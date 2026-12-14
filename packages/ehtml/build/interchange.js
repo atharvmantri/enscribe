@@ -9,9 +9,9 @@
 // ─── selectors ────────────────────────────────────────────────────────────────
 //
 // Six forms, on every side: `name`, `.class`, `[attr]`, `[attr=value]`, `[attr^=value]`,
-// `[attr>=number]`. This parser is the package's own rather than a general CSS parser (one is in
-// the dependency tree, under jats-xml): the package has no runtime dependency, and a general parser
-// accepts far more than these forms, all of which would have to be refused. What each form tests is
+// `[attr>=number]`. This parser is the package's own rather than a general CSS parser: the package
+// has no runtime dependency, and a general parser accepts far more than these forms, all of which
+// would have to be refused. What each form tests is
 // stated once, in src/selector.js (meetsSelector, excludeEachOther), which the compiled module exports.
 
 // A name may carry a namespace prefix (`mml:math`), as an XML name does.

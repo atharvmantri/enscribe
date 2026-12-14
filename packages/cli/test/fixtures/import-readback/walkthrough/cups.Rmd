@@ -1,0 +1,32 @@
+---
+title: "How Fast a Cup of Tea Cools"
+author: "Rae Ostrander"
+output: bookdown::html_document2
+bibliography: refs.bib
+---
+
+# Introduction
+
+A small cup loses heat to the room at a rate set by how much hotter
+it is than the air [@okafor2019]. The temperature then falls as
+
+\begin{equation}
+T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
+(\#eq:cooling)
+\end{equation}
+
+where $k$ depends on the cup. Equation \@ref(eq:cooling) has one free
+constant, and Figure \@ref(fig:curve) shows the curve it gives.
+
+```{r curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."}
+knitr::include_graphics("cooling.png")
+```
+
+# Fitting the constant
+
+```{r fit}
+k <- log(2) / 6.5
+k
+```
+
+With a half-life of 6.5 minutes, $k$ is about `r round(log(2)/6.5, 3)` per minute.

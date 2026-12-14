@@ -6,13 +6,17 @@
 
 <nav>
 	<item src="home" +homepage | Home>
+	<nav-group +dropdown title="Import and Export">
+		<item src="bring-your-document" | Bring Your Own Document>
+		<item src="import-export" | How Import and Export Work>
+		<item src="interchange" | What Translates>
+		<item src="jats" | JATS Import and Export>
+		</nav-group>
 	<item src="design" | Design>
 	<item src="authoring_guide" | Authoring Guide>
 	<nav-group +dropdown title="Reference">
 		<item src="enscribe_vocabulary" | Enscribe Shorthand Vocabulary>
 		<item src="ehtml" | eHTML Vocabulary>
-		<item src="jats" | JATS Import and Export>
-		<item src="interchange" | What Translates>
 		</nav-group>
 	<item src="theming" | Theming>
 	<item src="try-it" | Try It!>

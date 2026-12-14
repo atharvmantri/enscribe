@@ -118,7 +118,7 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] JATS import — complex (colspan/rowspan/multi-row-header) tables keep their HTML grid layout but convert every cell like body content (no raw verbatim JATS in any cell; cell refs/cites/notes/math resolve; `<table-wrap-foot>` footnotes hoist; JATS re-export emits a real grid, not a placeholder)
 - [x] JATS import — theorem family, DSL blocks, and code listings
 - [x] JATS import — reduction policy (reader content preserved, publishing metadata dropped)
-- [x] JATS import — a real published article demonstration (NLM JATS sample, on the docs site)
+- [ ] JATS import — a real published article demonstration (NLM JATS sample, on the docs site): not on the current site; the old pages are kept in `notes/archive/old-docs-site/`
 - [x] JATS export — `<a>` → `<ext-link>` (external links) and `<xref>` (internal `#id` cross-references)
 - [x] JATS export — inline `<svg>` → a self-contained `<graphic>` (the SVG embedded losslessly as a base64 data URI; DTD-valid)
 - [x] The JATS disposition table ([#491](https://github.com/enscribejs/enscribe/issues/491)) — what the formats allow each construct to become in JATS and what comes back, in both directions, as data (`packages/ehtml/interchange/jats.yaml`, `notes/specs/interchange.md`): checked when compiled, every row run through `export-jats` and `import-jats` by a test whose registry names what Enscribe does not do yet, and published as the generated page "What translates", which marks those rows. The converters do not read it yet (#496, #513)
@@ -130,11 +130,13 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] Home (what enscribe is)
 - [x] Design article (architecture and rationale)
 - [x] Quickstart guide (interactive in-browser playground)
+- [x] Bring your own document — the walk-through: install Pandoc and Enscribe, import a Quarto, R Markdown or LaTeX file to a page and to `.emd`, open it as a live page to edit; its listings held to the importer by a test
+- [x] How import and export work — what each does, what a round trip is, how to read a run's lines and the page What translates
 - [x] Authoring Guide (with rendered demonstrations)
 - [x] eHTML Vocabulary Reference (MDN-style, element by element)
 - [x] Authoring coverage gallery (the completeness surface — every construct a user can write: each vocab element generated from its entries, plus a curated non-vocabulary supplement for Enscribe-shorthand constructs with no vocab entry, e.g. `<list>`; source beside rendered output, with loud GAP markers) (#143)
 - [x] JATS-relationship article
-- [x] Imported-article demonstration page (a real published paper, via `import-jats`)
+- [ ] Imported-article demonstration page (a real published paper, via `import-jats`): not on the current site; the old pages are kept in `notes/archive/old-docs-site/`
 - [x] Shorthand + eHTML reference catalogs (generated from the shorthand tag-forms source and the vocab `elements/*.md` — every form/element listed, never hand-maintained) (#236)
 - [x] Rendering guide — the three orthogonal axes (rendering · file-structure · editing), a yes/no render-choice flowchart, and the generated `<config>` option grid (one row per `CONFIG_KWARGS` key, guarded in lockstep so it cannot drift from what the engine accepts) (#239)
 - [x] Vocabulary intros — the two curated register introductions (Enscribe Shorthand · eHTML): the conceptual idea plus a few featured constructs rendered live from the vocab source (the guarded `FEATURED_*` lists, so they can't drift), each linking into its comprehensive catalog. The eHTML intro shows each construct's shorthand → canonical `ehtml` → live render (#241)

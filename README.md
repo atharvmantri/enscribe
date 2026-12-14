@@ -95,14 +95,27 @@ enscribe ships as three npm packages: **`@enscribejs/enscribe`** (the library â€
 # The library, for use in a Node or browser project:
 npm install @enscribejs/enscribe
 
-# The command-line tool, to render and convert .emd documents:
+# The command-line tool (Node.js 18 or later), to render and convert .emd documents:
 npm install -g @enscribejs/cli
 enscribe render document.emd > document.html
 ```
 
+To import or export Quarto, R Markdown or LaTeX, the command also needs [Pandoc](https://pandoc.org/installing.html) 3.10 or later on your PATH. [Bring your own document](https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/) takes one of your files from import to a live page you can edit.
+
 In a browser, Enscribe needs Safari 16.4 or later, or a current Chrome, Edge or Firefox: a library it is built on uses a kind of text pattern (a regular-expression lookbehind) that older browsers cannot read.
 
-The CLI's `enscribe` command covers `render`, `export-jats`, `import-jats`, `import` (a Pandoc bridge for LaTeX / Quarto / DOCX / â€¦), `lift`, and `lower`.
+The `enscribe` command covers `render`, `build` (a document split across files, and live pages), `export-jats`, `export` (to Quarto or LaTeX, through Pandoc), `import-jats`, `import` (LaTeX, Quarto, R Markdown, DOCX and the other formats Pandoc reads), `lift`, and `lower`. `enscribe --help` lists them, and `enscribe <command> --help` says what each takes.
+
+### From the repository, for contributors
+
+```sh
+git clone https://github.com/enscribejs/enscribe.git
+cd enscribe
+npm ci
+npm install -g ./packages/cli
+```
+
+The last line links the `enscribe` command to the clone, so the clone must stay where it is.
 
 ## Reading order
 

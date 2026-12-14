@@ -1,0 +1,867 @@
+{
+ "pandoc": "3.10",
+ "from": "latex-auto_identifiers",
+ "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+ "source-sha256": "4768358bf52c9773e73ff8f7d156db3b99109a4545c94ac5415f7c6a33dd9750",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "author": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Rae"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Ostrander"
+       }
+      ]
+     }
+    ]
+   },
+   "bibliography": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "refs.bib"
+       }
+      ]
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "How"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Fast"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Cup"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Tea"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Cools"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "sec:intro",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Introduction"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "small"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "loses"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heat"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "to"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "room"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "at"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "rate"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "set"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "by"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "how"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "much"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "hotter"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "it"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "than"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "air"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "okafor2019",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\cite{okafor2019}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "temperature"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "then"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "falls"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "as"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "DisplayMath"
+       },
+       "\\begin{equation}\n  T(t) = T_{\\text{room}} + (T_0 - T_{\\text{room}})\\, e^{-k t}\n  \\label{eq:cooling}\n\\end{equation}"
+      ]
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "where"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "InlineMath"
+       },
+       "k"
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "depends"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "on"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Equation "
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "eqref"
+         ],
+         [
+          "reference",
+          "eq:cooling"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[eq:cooling]"
+        }
+       ],
+       [
+        "#eq:cooling",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "has"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "one"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "free"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "constant,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Figure "
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref"
+         ],
+         [
+          "reference",
+          "fig:curve"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1"
+        }
+       ],
+       [
+        "#fig:curve",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "shows"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "curve"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "it"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "gives."
+     }
+    ]
+   },
+   {
+    "t": "Figure",
+    "c": [
+     [
+      "fig:curve",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "The"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "temperature"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "of"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "one"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "cup"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "over"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "twenty"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "minutes."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      {
+       "t": "Plain",
+       "c": [
+        {
+         "t": "Image",
+         "c": [
+          [
+           "",
+           [],
+           [
+            [
+             "width",
+             "60%"
+            ]
+           ]
+          ],
+          [],
+          [
+           "cooling.png",
+           ""
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Fitting"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "the"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "constant"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "With"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "half-life"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "6.5"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "minutes,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "InlineMath"
+       },
+       "k"
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "about"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "0.107"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "per"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "minute"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "marsh2021",
+         "citationPrefix": [],
+         "citationSuffix": [
+          {
+           "t": "Str",
+           "c": "ch. 3"
+          }
+         ],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\cite[ch.~3]{marsh2021}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "enscribe:bibliography",
+        [],
+        [
+         [
+          "label",
+          "enscribe:bibliography"
+         ]
+        ]
+       ],
+       []
+      ]
+     }
+    ]
+   }
+  ],
+  "log": [
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amsmath.sty",
+    "source": "cups.tex",
+    "line": 2,
+    "column": 21,
+    "pretty": "Could not load include file amsmath.sty at cups.tex line 2 column 21"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "graphicx.sty",
+    "source": "cups.tex",
+    "line": 3,
+    "column": 22,
+    "pretty": "Could not load include file graphicx.sty at cups.tex line 3 column 22"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\maketitle",
+    "source": "cups.tex",
+    "line": 9,
+    "column": 11,
+    "pretty": "Skipped '\\maketitle' at cups.tex line 9 column 11"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\centering",
+    "source": "cups.tex",
+    "line": 24,
+    "column": 13,
+    "pretty": "Skipped '\\centering' at cups.tex line 24 column 13"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\bibliographystyle{plain}",
+    "source": "cups.tex",
+    "line": 35,
+    "column": 26,
+    "pretty": "Skipped '\\bibliographystyle{plain}' at cups.tex line 35 column 26"
+   }
+  ]
+ }
+}
