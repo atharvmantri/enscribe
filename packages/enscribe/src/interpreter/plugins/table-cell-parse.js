@@ -40,7 +40,8 @@ import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { parseTableData, DATA_TABLE_FORMATS } from '../handlers/table.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
 import { stampHtmlTable } from './html-table-cells.js';
-import { ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_ASSETS } from '../../core/file-data-keys.js';
+import { resolveAssetReference } from './asset-load.js';
 import { readNamedFile } from '../lib/named-files.js';
 
 // The formats this opt-in applies to: the table host's DATA formats, taken from its one
@@ -88,10 +89,15 @@ function stampTable(node, config, assetsDir, file) {
   // #626: a data table's file is read here, in the global pass, whether or not its cells are parsed —
   // through the one reader, which keeps the run's record — so the record holds every file the document
   // reads before any of it is compiled (a live book compiles a chapter only when it is opened). The
-  // table handler's read at compile is answered from the record. An `@id` names a stored dataset, not
-  // a file (asset resolution, later in the pass, hands it over).
+  // table handler's read at compile is answered from the record. An `@id` names a stored item: a
+  // dataset travels in the document, and asset resolution (later in the pass) hands it over; one that
+  // names a data file is read here too, by its file's name (the data store is built just before this).
   const srcPath = node.kwargs?.src ?? null;
   const got = srcPath && !String(srcPath).startsWith('@') ? readNamedFile(srcPath, { file, assetsDir }) : null;
+  if (srcPath && String(srcPath).startsWith('@')) {
+    const ref = resolveAssetReference(srcPath, file?.data?.[ENSCRIBE_ASSETS] ?? null);
+    if (ref?.found && ref.entry?.content == null && typeof ref.entry?.src === 'string') readNamedFile(ref.entry.src, { file, assetsDir });
+  }
 
   // Resolve the opt-in directive. `parse-text` (the +/- all-cells flag) goes
   // through readBoolKwarg so per-table +/- beats the global config beats the

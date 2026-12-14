@@ -20,7 +20,8 @@ run the *same* engine:
   disk with Node `fs`.
 - **Live / in-browser** — the browser façade
   (`packages/enscribe/src/interpreter/browser.js`): `render` / `renderInto`
-  (synchronous), `renderAsync` (pre-fetches `<library src>` bibliographies), and
+  (synchronous), `renderAsync` (reads a document's libraries and tables' data, fetching
+  what the run missed — `delivery-modes.md` §What travels with a document), and
   `renderMasterAsync` (fetches every file a multi-file master's assembly reads, at
   any depth — `master-document.md` §The files assembly reads). Each obtains its
   processor from the same `buildEnscribePipeline`, and

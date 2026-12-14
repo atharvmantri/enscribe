@@ -156,6 +156,26 @@ export async function run() {
     console.log('PASS: #626 — a one-file page renders from the files it carries, and fetches nothing');
   });
 
+  // ── a library named by a path from the computer's root is read as written ──────
+  kase("a library named from the computer's root", async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-live-reads-'));
+    writeFileSync(join(dir, 'zotero.bib'), BIB);
+    const proc = buildEnscribePipeline({ assetsDir: tmpdir() });
+    const file = { data: {} };
+    const html = String(proc.stringify(proc.runSync(proc.parse(`Cites <cite @k1>.\n\n<data>\n<library src=${join(dir, 'zotero.bib')} />\n</data>\n`), file), file));
+    assert.match(html, /Doe/, 'the citation resolves from the library at its absolute path');
+  });
+
+  // ── a table inside a minipage loads on the live page ────────────────────────────
+  kase('a table inside a minipage on the live page', async () => {
+    const files = { 'box.emd': '<meta type=article>\n<title | Q>\n</meta>\n\nIn a box:\n\n<minipage>\n<table csv src=data.csv />\n</minipage>\n\n<include src=inc.emd />\n', 'data.csv': CSV, 'inc.emd': 'Included.\n' };
+    const { restore } = installDom(files);
+    try {
+      const html = await renderMasterAsync(files['box.emd'], { masterName: 'box.emd' });
+      assert.match(html, /<td>82<\/td>/, 'the boxed table shows its rows, read through the document\'s record');
+    } finally { restore(); }
+  });
+
   // ── every read of the live page asks the server ─────────────────────────────────
   kase('every live read asks the server', async () => {
     const { requests, restore } = installDom({ 'paper.emd': ARTICLE, 'refs.bib': BIB, 'data.csv': CSV, 'inc.emd': 'Included words.\n' });

@@ -178,7 +178,8 @@ export { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
-import { ENSCRIBE_CONFIG, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ } from '../core/file-data-keys.js';
+import { filesReadRecord } from './lib/named-files.js';
 // #318: the render-time `<a {slug}>` page-link resolver — a hast tree-pass run in the compiler (just
 // before serialization) when the website builder has injected a resolver on file.data. Imported for USE
 // here; also re-exported at the barrel below (one home, cross-page-links.js).
@@ -917,6 +918,12 @@ export function enscribeInterpreter(options = {}) {
             ...(file?.data?.[ENSCRIBE_CITATIONS]
               ? { [ENSCRIBE_CITATIONS]: file.data[ENSCRIBE_CITATIONS] }
               : {}),
+            // #626: the files the run was given and the run's record of what it read, shared BY
+            // REFERENCE, like the citations: a table in a box reads its data through the one reader,
+            // and the document's live page learns of it (a file it missed is fetched, and the run
+            // runs again) as it does for a table outside a box.
+            ...(file?.data?.[ENSCRIBE_LOADED_SOURCES] ? { [ENSCRIBE_LOADED_SOURCES]: file.data[ENSCRIBE_LOADED_SOURCES] } : {}),
+            ...(filesReadRecord(file) ? { [ENSCRIBE_FILES_READ]: filesReadRecord(file) } : {}),
             [ENSCRIBE_MINIPAGE_SUBRUN]: true,
             [ENSCRIBE_MINIPAGE_DEPTH]: depth + 1,
           },

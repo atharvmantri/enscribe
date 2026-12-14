@@ -1293,7 +1293,7 @@ function swapLiveContent(region, html, { pageSrcDir = null, files = null } = {})
 function showCarriedFiles(container, files) {
   if (!files || !container || typeof container.querySelectorAll !== 'function') return;
   for (const el of container.querySelectorAll('[src]')) {
-    const carried = files[el.getAttribute('src')];
+    const carried = files[String(el.getAttribute('src')).replace(/[?#].*$/, '')];   // a `?…`/`#…` tail is not the name
     if (carried) el.setAttribute('src', `data:${carried.mime};base64,${carried.b64}`);
   }
 }

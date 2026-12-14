@@ -181,10 +181,16 @@ function documentFiles(masterPath) {
 }
 
 const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+const existsOn = (path) => { try { statSync(path); return true; } catch { return false; } };
+// A name that leaves the document's folder: a path from the computer's root, or one that climbs above
+// the folder. It is read where it is; a folder that holds the document's files cannot hold it at its
+// name without writing outside itself (#625).
+const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.startsWith('../');
 
 // The words a build says of a document's files, in one place (plain words; no issue numbers).
 const listFiles = (names) => (names.length === 1 ? `the file it names: ${names[0]}` : `the ${names.length} files it names: ${names.join(', ')}`);
 export const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
+const linkNotThere = (master, name) => `${master} links to ${name}, which is not there`;
 
 /**
  * Build a self-standing live folder for a master document — book OR article (#216): copy the master
@@ -252,10 +258,20 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     const doc = documentFiles(masterPath);
     children = doc.documents;
     for (const name of [...doc.read, ...doc.shown, ...doc.linked]) {
-      if (isFileOn(join(masterDir, name))) { copyInto(join(masterDir, name), name); files.push(name); }
-      else missing.push(name);
+      const from = resolve(masterDir, name);
+      const linkedOnly = doc.linked.includes(name);
+      if (!(linkedOnly ? existsOn(from) : isFileOn(from))) {
+        missing.push(name);
+        console.warn(linkedOnly ? linkNotThere(masterName, name) : notThere(masterName, name));
+      } else if (leavesFolder(name)) {
+        console.warn(`${masterName} names ${name}, which is outside its folder: the live folder does not hold it`);
+      } else if (!isFileOn(from)) {
+        console.warn(`${masterName} links to ${name}, a folder: the live folder does not copy it`);
+      } else {
+        copyInto(from, name);
+        files.push(name);
+      }
     }
-    for (const name of missing) console.warn(notThere(masterName, name));
   }
   for (const src of isWebsite ? children : []) {
     // #286: a website nav `<item src>` may resolve to a PAGE-DIRECTORY (src="home" → its body
@@ -342,6 +358,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
 const FILE_MIME = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.bmp': 'image/bmp',
+  '.tif': 'image/tiff', '.tiff': 'image/tiff', '.ico': 'image/x-icon',
   '.bib': 'text/plain', '.emd': 'text/plain', '.csv': 'text/csv', '.tsv': 'text/tab-separated-values',
   '.json': 'application/json', '.yaml': 'text/yaml', '.yml': 'text/yaml', '.txt': 'text/plain', '.pdf': 'application/pdf',
 };
@@ -398,15 +415,19 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const carried = [];
   const missing = [];
   for (const name of doc ? [...doc.read, ...doc.shown] : []) {
-    const abs = join(masterDir, name);
+    // Carried by its name, wherever it lives — the page's reader reads it by that name.
+    const abs = resolve(masterDir, name);
     if (!isFileOn(abs)) { missing.push(name); continue; }
     files[name] = { mime: FILE_MIME[extname(name).toLowerCase()] ?? 'application/octet-stream', b64: readFileSync(abs).toString('base64') };
     carried.push(name);
   }
   const linked = [];
-  for (const name of doc ? doc.linked : []) (isFileOn(join(masterDir, name)) ? linked : missing).push(name);
+  for (const name of doc ? doc.linked : []) {
+    if (existsOn(resolve(masterDir, name))) linked.push(name);
+    else { missing.push(name); warn(linkNotThere(masterName, name)); }
+  }
 
-  for (const name of missing) warn(notThere(masterName, name));
+  for (const name of missing) if (!doc?.linked.includes(name)) warn(notThere(masterName, name));
   for (const name of linked) warn(`${masterName} links to ${name}, which is not inside the page: the link works where that file sits beside the page`);
   if (websitePages.length > 0) {
     warn(`${masterName} is a website: the page holds one document, and its ${websitePages.length} pages are not inside it (it opens read-only)`);

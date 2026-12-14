@@ -182,6 +182,27 @@ export async function run_tests() {
     for (const f of ['ch/one.emd', 'ch/refs.bib', 'ch/data.csv']) assert.ok(existsSync(join(dir, 'live', f)), `the folder holds ${f}`);
   });
 
+  kase('a file outside the document\'s folder is read where it is: carried in a one-file page, said and not copied by a live folder', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'enscribe-travel-'));
+    writeTree(root, {
+      'shared/zotero.bib': BIB, 'shared/up.png': PNG,
+      'doc/paper.emd': `<meta type=article>\n<title | O>\n</meta>\n\nCites <cite @k1>.\n\n<fig #fig:u src=../shared/up.png | Above.>\n\nSee <a href=nowhere.pdf | a file>.\n\n<data>\n<library src=${join(root, 'shared', 'zotero.bib')} />\n</data>\n`,
+    });
+    const doc = join(root, 'doc');
+    const live = enscribe(doc, ['build', 'paper.emd', '--live', '--assets', 'cdn', '-o', 'live']);
+    assert.equal(live.code, 0, live.said);
+    assert.ok(!existsSync(join(doc, 'shared')), 'nothing is written outside the live folder');
+    assert.match(live.said, /names \.\.\/shared\/up\.png, which is outside its folder/, `the live folder says what it does not hold:\n${live.said}`);
+    assert.match(live.said, /links to nowhere\.pdf, which is not there/, `a link that is not there is said as a link:\n${live.said}`);
+    const one = enscribe(doc, ['build', 'paper.emd', '--single-file', '--assets', 'cdn', '-o', 'paper.html']);
+    assert.equal(one.code, 0, one.said);
+    const { source, files } = readOneFilePage(readFileSync(join(doc, 'paper.html'), 'utf8'));
+    assert.ok(files && files['../shared/up.png'] && files[join(root, 'shared', 'zotero.bib')], 'the one-file page carries both, by their names');
+    const { missed, root: el } = await withPage(() => null, (mount) => mountLiveDocument(mount, source, { masterName: 'paper.emd', files }));
+    assert.deepEqual(missed, [], 'the page fetches nothing');
+    assert.match(page(el), /Doe/, 'the citation resolves from the carried library');
+  });
+
   for (const [name, fn] of cases) {
     try { await fn(); passed++; console.log(`PASS: #626 — ${name}`); } catch (err) { failures.push(`${name}: ${(err && err.message ? err.message : String(err)).split('\n')[0]}`); }
   }

@@ -433,12 +433,17 @@ document somewhere moves them by one list, made by the reading itself — never 
 (`interpreter/lib/named-files.js`), which keeps a record of each name it is asked for and what it got:
 the file's text, the reason it could not be read, or — in a browser — that the file has not been fetched
 yet (`file.data` `enscribeFilesRead`). Assembly's reads go into the same record. Both are read in the
-global pass (`runSync`): a table's data is read there, not first when the table is compiled, so the
-record is whole before any part of the document is compiled. The files the page **shows** are the
+global pass (`runSync`): a table's data is read there, not first when the table is compiled — one named
+through the data store (`@id`) by its file's name, one inside a minipage by the box's run, which shares
+the record — so the record is whole before any part of the document is compiled. The files the page **shows** are the
 relative `src`s of the rendered page; the files it **links to** are its relative `href`s. A URL, a
 `data:` address, an `@id`, an in-page `#anchor` and a `?query` route name no file; a `src=` written
 inside a code example is never read, so it is never on the list. Each name is in the one spelling of
-`master-document.md` §Path resolution.
+`master-document.md` §Path resolution. A name is read relative to the document's folder; one that
+starts with `/` is read as written, from the computer's root. A file outside the document's folder (a
+name from the root, or one that climbs above the folder) is read where it is: a one-file page carries
+it by its name, but a live folder cannot hold it without writing outside itself, so it does not, and
+the run says so (whether a live page can reach such a file is #625's question).
 
 **Where each goes.**
 
@@ -451,7 +456,8 @@ inside a code example is never read, so it is never on the list. Each name is in
 
 **The run says what happened**, in plain words: the files it copied or carried, by name, and once each,
 every file the document names that is not there (the page shows it missing: a flagged box for a file
-read, an empty picture for a file shown). It does not call a page self-contained.
+read, an empty picture for a file shown), every file it links to that is not there, and every file it
+left out. It does not call a page self-contained.
 
 **The live page reads what it is missing.** In a browser the reader holds only the files fetched so far.
 The live page assembles (fetching what assembly asks for), runs the global pass, fetches each file the

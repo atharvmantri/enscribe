@@ -40,7 +40,8 @@ export const ENSCRIBE_ASSETS             = 'enscribeAssets';
 export const ENSCRIBE_LOADED_SOURCES     = 'enscribeLoadedSources';
 // #626: the run's record of every file it read — a library, a table's data (the one reader) and the files
 // assembly read (its callers) — keyed by the file's one name:
-//   Map<name, { content: string } | { error: string } | { missing: true, url: boolean }>
+//   Map<name, { content: string } | { error: string, from: 'given' | 'disk' } | { missing: true, url: boolean }
+//             | { document: true }>   (the last: a file assembly read, whose text is assembly's own)
 // The live page fetches what the record says it missed; a build that moves a document copies or carries
 // what it read (delivery-modes.md §"What travels with a document").
 export const ENSCRIBE_FILES_READ         = 'enscribeFilesRead';

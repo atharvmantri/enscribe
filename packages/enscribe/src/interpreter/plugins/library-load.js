@@ -50,10 +50,6 @@ import { DEFAULT_CITATION_STYLE, KNOWN_CITATION_STYLES } from '../lib/citation-s
 import { libraryErrorText } from '../handlers/cite.js';
 import { readNamedFile } from '../lib/named-files.js';
 
-// #133: a src string is "remote" (async-only) when it has a URL scheme. Anything
-// else is a filesystem path (sync-readable on the CLI; in the browser it is
-// resolved against the document base URL and fetched by the pre-load pass).
-const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 
 // C1 (#436): the citation-style vocabulary + default now live in lib/citation-styles.js — one
 // source for this warned-default guard AND the settings gear's picker (#445).
@@ -379,7 +375,7 @@ export function buildCitationIndex(tree, file, options = {}) {
           // browser has not fetched yet. The async renders read what the record says was missed.
           flag(libraryNode, src, got.url
             ? 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render'
-            : 'not loaded: a synchronous render reads only the files it is given (renderAsync fetches them)', LOAD_FAILED);
+            : 'not loaded: this render was given no copy of the file, and has no folder to read it from', LOAD_FAILED);
           continue;
         }
         if (got.error != null) { flag(libraryNode, src, got.error, LOAD_FAILED); continue; }

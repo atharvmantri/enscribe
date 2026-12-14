@@ -10,10 +10,12 @@
 // not read again when the table is compiled.
 //
 // The disk read is the environment-gated I/O render-parity.md names: in the browser bundle `node:fs` is
-// the throwing stub, and no browser caller sets assetsDir, so it is never reached there.
+// the throwing stub, and no browser caller sets assetsDir, so it is never reached there. A name is read
+// relative to the run's folder; a name that starts with `/` is read as written, from the computer's
+// root, as a library always was (whether a live page can reach such a file is #625's question).
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolve } from 'node:path';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_FILES_READ } from '../../core/file-data-keys.js';
 
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
@@ -47,7 +49,7 @@ export function readNamedFile(src, { file = null, loaded = file?.data?.[ENSCRIBE
       ? { error: String(entry.error), from: 'given' }
       : { content: typeof entry?.content === 'string' ? entry.content : '' };
   } else if (assetsDir && !URL_SCHEME.test(src)) {
-    try { result = { content: readFileSync(join(assetsDir, src), 'utf8') }; }
+    try { result = { content: readFileSync(resolve(assetsDir, src), 'utf8') }; }
     catch (err) { result = { error: err.message, from: 'disk' }; }
   } else {
     result = { missing: true, url: URL_SCHEME.test(src) };

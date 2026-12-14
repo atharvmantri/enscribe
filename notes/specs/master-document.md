@@ -171,9 +171,9 @@ from there; none keeps a list of its own, and nothing parses a file only to find
   short of what the live page reads (the live page names a website page's own file by a rule of its
   own).
 - **The browser**'s reader is the set of files fetched so far. A name not fetched yet is recorded as
-  missing; the missing files are fetched — the first wave with the master's own libraries and
-  tables — and assembly runs again, until nothing is missing: one pass per level of depth. Only the
-  last pass's warnings are said.
+  missing; the missing files are fetched and assembly runs again, until nothing is missing: one
+  pass per level of depth. Only the last pass's warnings are said. (The libraries and tables' data
+  are read after assembly, by the same rule: `delivery-modes.md` §What travels with a document.)
 - **The book editor**'s files are the files the master names itself, as assembly read them — its
   structural entries first, then its includes — matched to its chapters by position (each website
   book page's, from that page's own assembly).
