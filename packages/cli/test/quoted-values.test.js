@@ -6,7 +6,8 @@
 //   - the tag scanner (packages/enscribe/src/parser/syntax.js), which finds where a tag ends: a document parsed;
 //   - a citation's interior (packages/enscribe/src/interpreter/lib/cite-items.js), which picks a setting out of it;
 //   - the writer (`bareOrQuoted`, serialize-canonical.js): a value written, then read back.
-// A line break in a value has no spelling: the writer writes it as a space, and the run says so.
+// A line break in a value has no spelling: the gate reads it as a space and the run says so; the writer, given text
+// that never met the gate, writes it as a space too.
 import assert from 'node:assert';
 import { VFile } from 'vfile';
 import { liftToCanonicalMdast, canonicalizeTree } from '@enscribejs/enscribe';
