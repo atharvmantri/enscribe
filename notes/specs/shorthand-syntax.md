@@ -91,23 +91,31 @@ sameline_long_form  ::= "<" tag_name [ws+ attributes] ">" line_content "</" tag_
 tag_name         ::= [a-zA-Z] [a-zA-Z0-9_-]*
                      (* strict: for the word immediately after `<` and keyword keys *)
 identifier       ::= identifier_start identifier_cont*
-identifier_start ::= "\\" | "\|" | [^ \t\n<>|+\-#.@="'\[\],]
+identifier_start ::= "\\" | "\|" | [^ \t\r\n<>|+\-#.@="'\[\],]
                      (* excludes structural delimiters AND syntactic prefixes
                         (+, -, #, ., @, =); these may appear mid-identifier only.
                         An escaped pipe `\|` is one unit of the word, kept as
                         written: it is never the separator (#482). An escaped
                         backslash `\\` is one unit too, so in `x\\|` the pipe
                         separates *)
-identifier_cont  ::= "\\" | "\|" | [^ \t\n<>|"'\[\],]
+identifier_cont  ::= "\\" | "\|" | [^ \t\r\n<>|"'\[\],]
                      (* excludes structural delimiters; `=` is allowed so that
-                        URLs with query strings work as bare identifiers *)
+                        URLs with query strings work as bare identifiers. A line
+                        ending ends an identifier whichever way its file was
+                        saved: `\r` is excluded as `\n` is *)
 
 attributes      ::= attribute (ws+ attribute)*
 attribute       ::= positional | bracketed_list | flag | id | class | keyword | atref
 
 positional      ::= identifier
 bracketed_list  ::= "[" ws* list_item (ws* "," ws* list_item)* ws* "]"
-list_item       ::= identifier | quoted_string
+list_item       ::= quoted_string | item_char (ws* item_char)*
+                    (* an unquoted item holds no ws at its edges: `[ a , b ]` is
+                       `a` and `b`, and a list laid out over several lines is
+                       the same list. Spaces inside an item are kept. A quoted
+                       item keeps every character inside its quotes *)
+item_char       ::= "\," | [^,\[\] \t\r\n]
+                    (* `\,` is a comma that does not separate items *)
 flag            ::= ("+" | "-") tag_name
 id              ::= "#" identifier
 atref           ::= "@" identifier
@@ -132,7 +140,8 @@ content         ::= (text | construct)*
                     (* content is parsed normally for non-DSL tags *)
                     (* content is opaque text for sigil tags and DSL tags *)
 
-ws              ::= " " | "\t" | "\n"
+ws              ::= " " | "\t" | "\r" | "\n"
+                    (* a Windows line ending, `\r\n`, is read as a Unix one, `\n`, is *)
 ```
 
 This grammar is intentionally informal in places — the precise behavior of `identifier`, content scanning, and DSL recognition is described in prose below where the formal grammar would be cumbersome.
@@ -183,9 +192,11 @@ The **default is chosen independently of the name** (naming ≠ default). A posi
 
 ### Identifiers
 
-Identifiers are the values of `#id` attributes, `@ref` attributes, `key=value` keyword values (when unquoted), positional arguments, and bracketed list items. An identifier is a sequence of non-delimiter characters where the first character is not a syntactic prefix (`+`, `-`, `#`, `.`, `@`, `=`). Mid-identifier, prefix characters including `=` are allowed as literal data — so `fig:body-cross-section`, `my-cool-id`, `v1.2.3`, and `https://example.com?q=value` are all valid identifiers. Whitespace and the structural delimiters (`<`, `>`, `|`, `"`, `'`, `[`, `]`, `,`) are never allowed in identifiers; values containing those characters must be quoted.
+Identifiers are the values of `#id` attributes, `@ref` attributes, `key=value` keyword values (when unquoted), and positional arguments. An identifier is a sequence of non-delimiter characters where the first character is not a syntactic prefix (`+`, `-`, `#`, `.`, `@`, `=`). Mid-identifier, prefix characters including `=` are allowed as literal data — so `fig:body-cross-section`, `my-cool-id`, `v1.2.3`, and `https://example.com?q=value` are all valid identifiers. Whitespace and the structural delimiters (`<`, `>`, `|`, `"`, `'`, `[`, `]`, `,`) are never allowed in identifiers; values containing those characters must be quoted. A line ending is whitespace whichever way the file was saved: an identifier ends at a Windows line ending (`\r\n`) exactly as at a Unix one (`\n`), and no value holds a carriage return because of how its file was saved.
 
 The one exception is the **unquoted value in keyword position** (after `=`): it follows the identifier rule but may *additionally* begin with `#` or `.`, so `<a href=#section-2>` and `<a href=.foo>` parse as `href="#section-2"` / `href=".foo"` without quoting — matching the quoted form. This relaxation is scoped to value position; a bare `#id` or `.class` (no `=`) is still an id/class declaration, never a value (#291).
+
+An unquoted item of a bracketed list is read by its own rule (`list_item` above; `escape-rules-spec.md`, "Bracketed list items"): any characters but `,`, `[` and `]`, with the spaces and line breaks inside it kept and none at its edges.
 
 ### Quoted strings
 

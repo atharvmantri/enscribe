@@ -19,14 +19,14 @@ Nothing runs. A code cell comes in as a listing of its code, and an inline expre
 
 # What export does
 
-`enscribe export` writes an Enscribe document as Quarto or LaTeX, through Pandoc. The works it cites go in a `.bib` file named after the output, beside it.
+`enscribe export` writes an Enscribe document as Quarto or LaTeX, through Pandoc: it turns the document into Pandoc's tree by the export rows of <a interchange | What translates> for the format, and Pandoc's own writer writes the file. The works it cites go in a `.bib` file named after the output, beside it.
 
 ```
 enscribe export cups.emd --to quarto -o cups-back.qmd
 enscribe export cups.emd --to latex -o cups-back.tex
 ```
 
-The Quarto file has the title, the author and the bibliography in its front matter, and the labels and references in Quarto's forms: `$$ … $$ {#eq-cooling}`, `[Equation @eq-cooling]`. The LaTeX file is a complete document with Pandoc's own preamble, `\label` and `\ref`, and its citations written for biblatex (`\autocite`). What the export cannot write, it says, in lines like an import's.
+The Quarto file has the title, the author and the bibliography in its front matter, and the labels and references in Quarto's forms: `$$ … $$ {#eq-cooling}`, `[Equation @eq-cooling]`. The LaTeX file is a complete document with Pandoc's own preamble, `\label` and `\ref`, and its citations written for biblatex (`\autocite`). What the export cannot write, it says in the words of those rows, each once with its count, in lines like an import's.
 
 # A round trip
 

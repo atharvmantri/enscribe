@@ -62,7 +62,8 @@ states them in a table of its own, which names this one with `extends: pandoc`.
 
 **Which table reads a file.** A file of a format with a table of its own is read by
 that table, with the reader the table names (`reader`, "A file"): a `.qmd` and an
-`.Rmd` by the Quarto table, a `.tex` and a `.latex` by the LaTeX table. Any other file is read by the table of Pandoc's tree, with
+`.Rmd` by the Quarto table, a `.tex` and a `.latex` by the LaTeX table (`EXT_TO_TABLE`, the
+importer's one map of them, which the page "What translates" reads). Any other file is read by the table of Pandoc's tree, with
 the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc). A reader
 given by hand (`--from`) is read by the table of Pandoc's tree: the author has chosen
 how the file is read.
@@ -683,7 +684,16 @@ Three things read the tables:
   every row of every format. It groups a table's import rows by the part of the
   document their frame stands for (front matter, body, …); a frame the page has no
   part for makes the generator fail, naming the table and the frame, so that no row
-  is left off the page in silence;
+  is left off the page in silence. Each format's section opens with the files
+  `enscribe import` reads by its table, from the importer's map of them ("Which table
+  reads a file"; a table that extends Pandoc's and reads no file makes the generator
+  fail), and with a short table, "At a glance" (#646): one row for each construct both
+  sides name, the rows a table inherits included, and four columns, what an import, an
+  export and the round trip from Enscribe do, each the plain case's disposition with how
+  many of the construct's cases do less, and the round trip from the other format. A
+  round trip is the composition of the two conversions ("The four dispositions"), and
+  the tables hold it only for the one that starts in Enscribe (an export row's
+  `round-trip`); until import rows hold the other, its column says "not measured yet";
 - **the eHTML vocabulary pages**, which show each element's JATS target from its
   main export row.
 

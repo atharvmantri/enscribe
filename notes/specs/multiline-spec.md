@@ -9,9 +9,9 @@ Enscribe allows line endings inside many construct regions, so authors can struc
 | Tag name | No | Tag names are single-token. |
 | Identifier (id, class, kwarg key) | No | Identifiers are single-token. |
 | Between attributes (short-form and long-form opener) | Yes | Line endings act as whitespace separator. |
-| Inside unquoted attribute value | No | Unquoted values terminate at whitespace, including line endings. |
+| Inside unquoted attribute value | No | Unquoted values terminate at whitespace, including line endings, a Windows one (`\r\n`) as a Unix one (`\n`). |
 | Inside quoted attribute value | No | Quoted values are single-line. Literal line ending inside quotes is a parse error. |
-| Inside bracketed list | Yes | Line endings allowed between items, treated as whitespace. |
+| Inside bracketed list | Yes | Line endings allowed between items, treated as whitespace; an unquoted item holds none at its edges. One inside an item is a line break in a value (`escape-rules-spec.md`, "Escapes in attributes"). |
 | Named-tag content (after `\|`) | Yes | Preserved verbatim. Prose parser interprets later. |
 | Sigil-tag content (`<#...#>`, `<##...##>`, etc.) | Yes | Preserved verbatim. Prose parser interprets later. |
 | Math sigil content (`<$...$>`, `<$$...$$>`) | Yes | Preserved verbatim. Embedded language interprets. |
