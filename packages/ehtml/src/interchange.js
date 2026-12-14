@@ -44043,6 +44043,78 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "figure-other-id",
+          "from": "Figure",
+          "variant": "with an id that is not a figure's label",
+          "example": "![A heron.](probe.png){#heron width=40%}",
+          "disposition": "maps",
+          "to": "fig[numbered=false][width][id]",
+          "note": "Not numbered, as Quarto leaves it; its id is kept, so a link to it reaches it, and the labelled figures after it are numbered from 1.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "table-other-id",
+          "from": "Table",
+          "variant": "with an id that is not a table's label",
+          "example": "| x | y |\n|---|---|\n| 1 | *2* |\n\n: Counts. {#counts}",
+          "disposition": "maps",
+          "to": "table[numbered=false][parse-columns][caption]",
+          "note": "Not numbered, as Quarto leaves it; its id is kept. Quarto keeps `{#counts}` as words of the caption; the import reads it as the table's id, which loses nothing.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "parse-columns",
+                  "op": "present",
+                },
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "ref",
           "from": "Cite",
           "variant": "each of whose keys is a label",

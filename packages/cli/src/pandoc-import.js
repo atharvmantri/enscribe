@@ -928,6 +928,20 @@ function meetsRowFrom(id, n) {
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === id);
   return Boolean(row) && meetsSelector(row.selectors.from, pandocView(n));
 }
+/**
+ * Whether a node has an id that is not a label of the element its row makes (#187): an id that none of the table's
+ * format prefixes begins whose Enscribe prefix is that element's (`fig-` is a figure's, `tbl-` a table's). A case of
+ * the Quarto table reads it so, naming no kind: the element is the row's `to`, as the table states it.
+ */
+function idNotItsLabel(rowId, n) {
+  // The id the element is given (a figure's, or else its picture's), so the case and the element agree.
+  const id = VALUE_OF.id(n);
+  const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
+  const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
+  // A table with no map of labels, a row that makes no element, or an element with no prefix: nothing to tell.
+  if (!id || !_labels || !prefix) return false;
+  return !Object.entries(_labels).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
+}
 /** An item of a citation whose key is a label of the table. */
 const isLabelItem = (it) => Object.keys(_labels ?? {}).some((p) => keyAsLookedUp(it.citationId).startsWith(p));
 /** A citation each of whose keys is a label of the table: a reference. */
@@ -1088,6 +1102,9 @@ const CASES = {
   'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   'image-alone': (n, at) => imageAlone(n, at),
+  // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
+  'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),
+  'table-other-id': (n) => idNotItsLabel('table-other-id', n),
   // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
   // figure's label), else `quarto-image-alone` (the row of Pandoc's tree for a picture alone, overridden there).
   'quarto-image-alone figure-bare': (n, at) => (!imageAlone(n, at) ? null : meetsRowFrom('figure-bare', n) ? 'figure-bare' : 'quarto-image-alone'),
@@ -1565,7 +1582,7 @@ function writeTable(n, taken, attrs) {
     }).join('')}</tr>`).join('');
     const head = t.headRows.length ? `<thead>${rows(t.headRows, 'th')}</thead>` : '';
     const html = head + `<tbody>${rows([...t.bodyRows, ...t.footRows], 'td')}</tbody>`;
-    return makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs });
+    return makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs, booleans: placed('table', attrs).booleans });
   }
   const headRow = t.headRows[0] ?? null;
   const body = [...t.bodyRows, ...t.footRows];
@@ -1582,7 +1599,8 @@ function writeTable(n, taken, attrs) {
   // A row whose cells are all empty is still a row: written `""`, not a blank line.
   const csv = [...(headWritten ? [headWritten.map(csvCell)] : []), ...body.map(written)].map((cells) => cells.join(',') || '""').join('\n');
   if (parsedCols.size && !parseAll) kwargs['parse-columns'] = [...parsedCols].map((c) => headWritten[c]).join(', ');
-  const booleans = {};
+  // The flags its rows give it (`table-other-id`: not numbered), then the CSV's own.
+  const booleans = { ...placed('table', attrs).booleans };
   if (!headRow) booleans.headers = false;
   if (parseAll) booleans['parse-text'] = true;
   return makeOpaqueTag('table', csv, { contentHandler: 'table', positional: ['csv'], id: attrs.id ?? null, kwargs, booleans });

@@ -25,7 +25,7 @@ The survey walked `r 12` kilometres of bank and found the dens below.
 | Upper   |    7 |    5 |
 | Lower   |   11 |    8 |
 
-```{r dens, echo=FALSE, fig.cap="Dens per kilometre."}
+```{r dens, echo=FALSE, fig.cap="The otters' dens, per kilometre."}
 dens <- data.frame(stretch = c("Upper", "Lower"), per_km = c(1.2, 1.8))
 ggplot(dens, aes(stretch, per_km)) + geom_col()
 ```

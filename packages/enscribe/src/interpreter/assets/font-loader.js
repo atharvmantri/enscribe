@@ -80,7 +80,7 @@ export const DOCUMENT_FONTS_CDN_URL =
 // dependency bump fails loudly. Co-located here with DOCUMENT_FONTS_CDN_URL (the two linked
 // document-asset CDN URLs) and re-exported from index.js, so the static-website universal head
 // (master-document/website-shell.js) can link both without importing index.js (a cycle).
-const _katexVersion = '0.16.45';
+const _katexVersion = '0.16.47';
 
 /**
  * CDN URL for KaTeX CSS, pinned to the installed version.

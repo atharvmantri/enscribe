@@ -10,6 +10,8 @@
 // per-kwarg positions, so a bounded-span regex is the tightest safe unit — a whole-document regex would
 // be fragile across multiple config blocks and quoting, and parse→set→re-serialize would reflow the file.
 
+import { QUOTED_VALUE } from '../../core/quoted-value.js';
+
 /** Collect the real <config> nodes (with source positions), document order. */
 function collectConfigNodes(tree) {
   const out = [];
@@ -25,7 +27,7 @@ function collectConfigNodes(tree) {
   return out;
 }
 
-const kwargRe = (key) => new RegExp(`\\s*\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=(?:"[^"]*"|'[^']*'|[^\\s/>]+)`);
+const kwargRe = (key) => new RegExp(`\\s*\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=(?:${QUOTED_VALUE}|[^\\s/>]+)`);
 
 /** Set/replace `key=value` within a single `<config …>` source span; insert before the close if absent. */
 function setKwargInSpan(span, key, value) {

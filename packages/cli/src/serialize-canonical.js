@@ -79,7 +79,7 @@ const SECTION_TAGS = new Set(SECTION_TAGNAMES);
 // Apparatus containers serialized as multi-line long form holding block children.
 const BLOCK_CONTAINER_TAGS = new Set(['data', 'config', 'meta', 'bibliography']);
 
-// THE STATE OF ONE CALL (synchronous; no concurrency). Both are set when a call starts and
+// THE STATE OF ONE CALL (synchronous; no concurrency). Each is set when a call starts and
 // put back when it ends — also when it throws (withCallState) — so each call has its own,
 // and a listener may call back into this module without touching the write in flight.
 //
@@ -92,15 +92,21 @@ let TARGET = 'canonical';
 
 // The caller's listener for a node with no source form. Outside a call there is none.
 let ON_NO_SOURCE_FORM;
+// The caller's listener for a value whose line break is written as a space, and the values it has heard of (a node's
+// attributes may be written more than once in a call, as a trial form is): each is said once. Outside a call, none.
+let ON_LINE_BREAK;
+let LINE_BREAKS_SAID;
 
 /** Run `write` with this call's target and listener; the caller's own come back afterwards. */
-function withCallState(target, onNoSourceForm, write) {
-  const callers = [TARGET, ON_NO_SOURCE_FORM];
-  [TARGET, ON_NO_SOURCE_FORM] = [target, onNoSourceForm];
+function withCallState(target, onNoSourceForm, write, onLineBreakInValue) {
+  const callers = [TARGET, ON_NO_SOURCE_FORM, ON_LINE_BREAK, LINE_BREAKS_SAID];
+  // A nested call that passes its caller's listener on shares what has been said.
+  const said = onLineBreakInValue !== undefined && onLineBreakInValue === ON_LINE_BREAK ? LINE_BREAKS_SAID : new WeakMap();
+  [TARGET, ON_NO_SOURCE_FORM, ON_LINE_BREAK, LINE_BREAKS_SAID] = [target, onNoSourceForm, onLineBreakInValue, said];
   try {
     return write();
   } finally {
-    [TARGET, ON_NO_SOURCE_FORM] = callers;
+    [TARGET, ON_NO_SOURCE_FORM, ON_LINE_BREAK, LINE_BREAKS_SAID] = callers;
   }
 }
 
@@ -109,18 +115,21 @@ function withCallState(target, onNoSourceForm, write) {
  * @param {import('mdast').Root} tree
  * @param {{ target?: 'canonical'|'shorthand'|'markdown',
  *           onNoSourceForm?: (node: object) => void,
- *           onRegisterNotRead?: (swap: { asked: string, written: string, strictMode: string }) => void }} [opts]
+ *           onRegisterNotRead?: (swap: { asked: string, written: string, strictMode: string }) => void,
+ *           onLineBreakInValue?: (at: { tagname: string, key: string|null, node: object }) => void }} [opts]
  *   onNoSourceForm: called once for each node written as a marker, with the node.
  *   onRegisterNotRead: called once, when the target written is not the one asked for.
+ *   onLineBreakInValue: called once for each value (a setting's, or a list's item: key null) whose line break is
+ *     written as a space, a line break having no spelling (escape-rules-spec.md, "Escapes in attributes").
  */
-export function serializeCanonical(tree, { target = 'canonical', onNoSourceForm, onRegisterNotRead } = {}) {
+export function serializeCanonical(tree, { target = 'canonical', onNoSourceForm, onRegisterNotRead, onLineBreakInValue } = {}) {
   const strictMode = detectStrictMode(tree);
   const written = shortestRegisterRead(target, strictMode);
   if (written !== target) onRegisterNotRead?.({ asked: target, written, strictMode });
   return withCallState(written, onNoSourceForm, () => {
     const body = serializeBlocks(tree.children ?? []);
     return body.replace(/\n+$/, '') + '\n';
-  });
+  }, onLineBreakInValue);
 }
 
 // The targets, from the canonical register down to the shortest — the one list of them
@@ -205,7 +214,7 @@ function errorSource(node) {
  */
 function withMarkersHeld(write) {
   const markers = [];
-  const written = withCallState(TARGET, (node) => markers.push(node), write);
+  const written = withCallState(TARGET, (node) => markers.push(node), write, ON_LINE_BREAK);
   return { written, markers };
 }
 const handOn = (markers) => { for (const node of markers) ON_NO_SOURCE_FORM?.(node); };
@@ -480,13 +489,13 @@ function genericAttrs(node) {
   for (const c of node.classes ?? []) s += ' .' + c;
   for (const r of node.atRefs ?? []) s += ' @' + r;
   // A positional is a word, or a bracketed list of values (`[a, b]`).
-  for (const p of node.positional ?? []) s += ' ' + (Array.isArray(p) ? `[${p.map(listItem).join(', ')}]` : p);
+  for (const p of node.positional ?? []) s += ' ' + (Array.isArray(p) ? `[${p.map((v) => listItem(oneLine(v, node, null))).join(', ')}]` : p);
   for (const [k, v] of Object.entries(node.kwargs ?? {})) {
     // The gate's second home for a flag: it keeps some flags in `kwargs` as real booleans
     // (a structured child's `+corresponding`). Written back as the flag it was — the inverse
     // of the gate's move, not a repair of it. TRACKED in #490 (finding F4): the gate has two
     // homes for a flag; this line goes when it has one.
-    s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${kwargValue(v)}`;
+    s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${kwargValue(oneLine(v, node, k))}`;
   }
   for (const [k, v] of Object.entries(node.booleans ?? {})) s += flag(k, v);
   return s;
@@ -763,7 +772,32 @@ const listItem = (v) => bareOrQuoted(v, (s) => readsBareAfterEquals(s) && gramma
 function bareOrQuoted(v, readsBackBare) {
   const s = String(v ?? '');
   if (readsBackBare(s)) return s;
-  return s.includes('"') ? `'${s}'` : `"${s}"`;
+  // Quoted (escape-rules-spec.md, "Writing a value back"; #573): with `"`, or `'` when the value holds `"` and no `'`.
+  // That quote mark, and a backslash before it, before another backslash or at the end, take a backslash before them.
+  const q = s.includes('"') && !s.includes("'") ? "'" : '"';
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === q) out += '\\' + c;
+    else if (c === '\\' && (i + 1 === s.length || s[i + 1] === '\\' || s[i + 1] === q)) out += '\\\\';
+    else out += c;
+  }
+  return q + out + q;
+}
+
+/**
+ * A value as one line: a line break in it has no spelling, and is written as a space (escape-rules-spec.md, "Escapes
+ * in attributes"; #573), which the caller is told of (`onLineBreakInValue`), naming the tag and the setting.
+ */
+function oneLine(v, node, key) {
+  if (typeof v !== 'string' || !/[\r\n]/.test(v)) return v;
+  const said = LINE_BREAKS_SAID?.get(node) ?? new Set();
+  if (!said.has(`${key}\u0000${v}`)) {
+    said.add(`${key}\u0000${v}`);
+    LINE_BREAKS_SAID?.set(node, said);
+    ON_LINE_BREAK?.({ tagname: node.tagname, key, node });
+  }
+  return v.replace(/\r\n|\r|\n/g, ' ');
 }
 
 /**

@@ -1232,6 +1232,8 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` | maps |  |  |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` | maps |  |  |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` | maps |  |  |
+| `Figure` | with an id that is not a figure's label | `fig[numbered=false][width][id]` | maps |  |  |
+| `Table` | with an id that is not a table's label | `table[numbered=false][parse-columns][caption]` | maps |  |  |
 | `Cite` | each of whose keys is a label | `ref` | maps |  |  |
 | `Cite` | some of whose keys are labels and some works | `ref` | maps |  |  |
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | degrades | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |

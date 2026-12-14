@@ -868,6 +868,30 @@ import:
     to: fig[width]
     note: It takes in the paragraph it is alone in, as `quarto-image-alone` does, and is numbered, as Quarto numbers it. A picture with another id, or none, is `quarto-image-alone`'s.
 
+  # ── A figure or a table whose id is not its kind's label (#187; found on #638) ───────────────────
+  # Quarto numbers a figure or a table only by its label (measured, Quarto 1.11.9); the document's
+  # `number-figures=labeled` and `number-tables=labeled` would number any that has an id. The case reads the table's
+  # `labels`: none of the prefixes that map to the prefix of the element the row makes begins the id.
+  - id: figure-other-id
+    from: Figure
+    variant: with an id that is not a figure's label
+    example: '![A heron.](probe.png){#heron width=40%}'
+    disposition: maps
+    to: fig[numbered=false][width][id]
+    note: Not numbered, as Quarto leaves it; its id is kept, so a link to it reaches it, and the labelled figures after it are numbered from 1.
+  - id: table-other-id
+    from: Table
+    variant: with an id that is not a table's label
+    example: |-
+      | x | y |
+      |---|---|
+      | 1 | *2* |
+
+      : Counts. {#counts}
+    disposition: maps
+    to: table[numbered=false][parse-columns][caption]
+    note: Not numbered, as Quarto leaves it; its id is kept. Quarto keeps `{#counts}` as words of the caption; the import reads it as the table's id, which loses nothing.
+
   # ── References ─────────────────────────────────────────────────────────────
   # Quarto reads a citation whose key's prefix is a label as a cross-reference (its filter `resolveRefs`,
   # Quarto 1.8.27), and looks the key up with its first letter small (`@Fig-x` is `@fig-x`).

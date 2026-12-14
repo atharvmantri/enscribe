@@ -268,6 +268,37 @@ export function run_tests() {
     console.log('PASS: pandoc-import — Quarto: a picture with a figure\'s label and no caption is a numbered figure; in running text a link; a table with a label and no caption numbered (#187)');
   }
 
+  // ── A figure or a table whose id is not its kind's label (#187; found on #638): Quarto numbers a figure or a table
+  //    only by its label, so `{#heron}` on a captioned figure, and `{#counts}` on a captioned table, are not numbered,
+  //    and the labelled ones after them are numbered from 1 (measured, Quarto 1.11.9). Inputs of my own.
+  {
+    const cit = (id) => ({ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 1, citationHash: 0 });
+    const figure = (id, words) => ({ t: 'Figure', c: [[id, [], []], [null, [{ t: 'Plain', c: [S(words)] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [S(words)], ['a.png', '']] }] }]] });
+    const table = (id, words) => ({ t: 'Table', c: [[id, [], []], [null, [{ t: 'Plain', c: [S(words)] }]], [[colspec, { t: 'ColWidthDefault' }]], [A(), [row([cell([S('x')])])]], [[A(), 0, [], [row([cell([S('1')])])]]], [A(), []]] });
+    const run = (blocks, table = 'quarto') => {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(m) });
+      const html = String(renderArticleTreeFile(structuredClone(tree), {}));
+      const text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+      const flags = (name) => tagged(tree, name).map((t) => [t.id, t.booleans?.numbered ?? null]);
+      return { said, figs: flags('fig'), tables: flags('table'), text };
+    };
+    const quarto = run([figure('heron', 'Heron.'), figure('fig-b', 'Grey.'), table('counts', 'Counts.'), table('tbl-b', 'Upstream.'), figure('fig:x', 'Colon.'),
+      { t: 'Para', c: [S('See'), SP, { t: 'Cite', c: [[cit('fig-b')], [S('@fig-b')]] }, SP, S('and'), SP, { t: 'Cite', c: [[cit('tbl-b')], [S('@tbl-b')]] }, S('.')] }]);
+    assert.deepStrictEqual(quarto.figs, [['heron', false], ['fig:b', null], ['fig:x', false]], `a figure whose id is not a figure's label is not numbered: ${JSON.stringify(quarto.figs)}`);
+    assert.deepStrictEqual(quarto.tables, [['counts', false], ['tab:b', null]], `a table whose id is not a table's label is not numbered: ${JSON.stringify(quarto.tables)}`);
+    assert.ok(/See Figure 1 and Table 1\./.test(quarto.text), `the labelled ones are numbered from 1, as Quarto prints them: ${quarto.text.slice(quarto.text.indexOf('See'), quarto.text.indexOf('See') + 40)}`);
+    assert.deepStrictEqual(quarto.said, [], 'nothing is lost, so nothing is said');
+    // A table whose head cell spans its columns (an HTML table, `table-spans`) with such an id: not numbered either.
+    const spanned = { t: 'Table', c: [['wide', [], []], [null, [{ t: 'Plain', c: [S('Wide.')] }]], [[colspec, { t: 'ColWidthDefault' }], [colspec, { t: 'ColWidthDefault' }]],
+      [A(), [row([cellSpan([S('both')], 2)])]], [[A(), 0, [], [row([cell([S('1')]), cell([S('2')])])]]], [A(), []]] };
+    const html = run([spanned]);
+    assert.deepStrictEqual(html.tables, [['wide', false]], `a table of HTML rows whose id is not a table's label is not numbered: ${JSON.stringify(html.tables)}`);
+    const plain = run([figure('heron', 'Heron.'), table('counts', 'Counts.')], 'pandoc');
+    assert.deepStrictEqual([plain.figs, plain.tables], [[['heron', null]], [['counts', null]]], 'in a plain Markdown file, the rows of Pandoc\'s tree hold as before');
+    console.log('PASS: pandoc-import — Quarto: a figure or a table whose id is not its kind\'s label is not numbered, as Quarto prints it (#187)');
+  }
+
   // ── Two elements with one id (#638, item 4; interchange.md, "`labels`"): the Quarto table renames by the one step
   //    `labels: target` takes, so an id its map renames onto one another element already has is said in the LaTeX
   //    table's words, and the second keeps its whole label after its element's prefix; each reference and each

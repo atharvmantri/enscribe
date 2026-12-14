@@ -89,7 +89,7 @@ The opener `<csv\n    delimiter=","\n    header=true\n>` is parsed as a named ta
 elephant.">
 ```
 
-This is a parse error. Quoted attribute values are single-line. The author has two options:
+The tag is not read as a tag: a quoted value is read on one line (`escape-rules-spec.md`, "Escapes in attributes"), so the opener's text stands as text (#683 asks that it be marked). The author has two options:
 
 1. Keep the value on one line: `<figure caption="An adult elephant.">`.
 2. Move the prose to content: `<figure src=elephant.jpg | An adult elephant.>`.

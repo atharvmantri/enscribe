@@ -763,6 +763,18 @@ function makeNamedTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
             effects.consume(qCode)
             return attrSection
           }
+          // A backslash before the value's own quote mark or another backslash is one unit with it, as the grammar's
+          // QuotedStringValue reads it (escape-rules-spec.md, "Escapes in attributes"; #573).
+          if (qCode === BACKSLASH) {
+            effects.consume(qCode)
+            return function afterQuotedBackslash(next) {
+              if (next === quoteChar || next === BACKSLASH) {
+                effects.consume(next)
+                return scanQuoted
+              }
+              return scanQuoted(next)
+            }
+          }
           effects.consume(qCode)
           return scanQuoted
         }
@@ -1318,6 +1330,18 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
           if (qCode === quoteChar) {
             effects.consume(qCode)
             return scanOpenAttrs
+          }
+          // A backslash before the value's own quote mark or another backslash is one unit with it, as the grammar's
+          // QuotedStringValue reads it (escape-rules-spec.md, "Escapes in attributes"; #573).
+          if (qCode === BACKSLASH) {
+            effects.consume(qCode)
+            return function afterQuotedBackslash(next) {
+              if (next === quoteChar || next === BACKSLASH) {
+                effects.consume(next)
+                return scanQuoted
+              }
+              return scanQuoted(next)
+            }
           }
           effects.consume(qCode)
           return scanQuoted

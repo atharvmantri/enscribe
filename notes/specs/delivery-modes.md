@@ -187,7 +187,7 @@ fails — and before the source is emitted to standard output or to the `-o` fil
 2 apply as above. Channel 3 does not: there is no page to carry a recap. The exit code is 0, as
 for every command with warnings.
 
-The serializer (`packages/cli/src/serialize-canonical.js`) has two events. It hands each out as
+The serializer (`packages/cli/src/serialize-canonical.js`) has three events. It hands each out as
 a fact, through an optional callback on its options — the importers' `onDropped` pattern. It
 builds no message, and it knows no file and no channel. The command line (`cli.js`) owns the
 wording and the rule id. A listener belongs to one call: it may call the serializer again (to
@@ -197,21 +197,24 @@ call ends, also when the call throws.
 | Rule | The serializer's callback | When | In the written source | Position |
 |------|------|------|------|------|
 | `serializer:no-source-form` | `onNoSourceForm(node)` | the tree holds a node the serializer has no case for in the place where it stands: a type it has no case for at all, or a block where only inline content is written (a second paragraph in a section's title) | a marker stands where the node stood, `??serializer: no source form for a "<type>" node??`, and the node's own text is not written (always-renders: a visible marker, never a silent drop) | the node's own |
+| `serializer:line-break-in-value` | `onLineBreakInValue({ tagname, key, node })` | a setting's value, or an item of a bracketed list, holds a line break, which has no spelling (`escape-rules-spec.md`, "Escapes in attributes"; #573); said once for each value | the line break is written as a space | the tag's own |
 | `serializer:register-not-read` | `onRegisterNotRead({ asked, written, strictMode })` | the document's strict mode does not read the register that was asked for, so the shortest one it does read is written (`lower` on a `strict-mode=canonical` document; `lower --markdown` on `sigil` or `canonical`) | nothing is lost and nothing is flagged: the output is only longer than asked | none; the message names the file and the strict mode |
 
 The message texts, with the event's facts filled in:
 
 - `no source form for a "<type>" node: a marker was written in its place, and the node's text is not in the output`
 - `strict-mode=<mode>: this document does not read the "<asked>" register, so the output is written in the "<written>" register (a shorter form would be literal text here)`
+- ``The line break in the setting `<key>` of `<<tag>>` is written as a space.`` (an item of a list: ``The line break in an item of a list of `<<tag>>` is written as a space.``)
 
 `import --emd` and `import-jats --emd` write the canonical register through the same writer, so
 `serializer:no-source-form` is reported for them too, on the file that already holds the
 importer's own `dropped` messages. Before the writer they run the gate's steps over the
 importer's tree (`notes/specs/lift-lower-round-trip.md`, "Imported trees: the read-back law"),
 and what the gate reports goes on that same file, as it does when the import renders HTML. `serializer:register-not-read` cannot arise there: every
-document reads the canonical register. One path stands beside the writer: the JATS importer
-writes the content of a table cell through `inlineToCanonicalSource`, which takes no listener,
-so a marker written into a cell is not reported.
+document reads the canonical register. One path stands beside the writer: the importers (the JATS importer, and the
+importer of Pandoc's tree) write the content of a table cell through `inlineToCanonicalSource`,
+which takes no listener, so a marker written into a cell is not reported, nor a line break
+written as a space in a value of a tag inside a cell.
 
 Two things do not reach the seam on `lift` and `lower`. A message produced **before** the
 serializer (the gate's, the list step's) is lost, because the lift path's assembly

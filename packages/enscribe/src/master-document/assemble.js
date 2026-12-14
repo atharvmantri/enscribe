@@ -31,6 +31,7 @@
 
 import { isEnscribeTag } from '../core/tag.js';
 import { composeRel, dirOf } from '../core/paths.js';
+import { QUOTED_VALUE } from '../core/quoted-value.js';
 import { BOOK_PART_SHORTHANDS } from '../interpreter/plugins/normalize-to-canonical.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
 import { SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
@@ -128,7 +129,7 @@ const CHILD_STRIP_APPARATUS = new Set(['meta', 'config']);
 // Src-bearing apparatus inside a <data> block, for the master-relative rewrite (below).
 // Anchored to the opening tag and stopping at the first `|`, so a `src=` inside an inline
 // `<library bibtex | …>` body (e.g. a bibtex `url={…src=…}`) is never matched.
-const DATA_SRC_RE = /(<(?:library|fig|figure|table|csv|tsv)\b[^>|]*?\bsrc\s*=\s*)("[^"]*"|'[^']*'|[^\s/>|]+)/gi;
+const DATA_SRC_RE = new RegExp(String.raw`(<(?:library|fig|figure|table|csv|tsv)\b[^>|]*?\bsrc\s*=\s*)(${QUOTED_VALUE}|[^\s/>|]+)`, 'gi');
 
 /**
  * Assemble a master document into a single flat mdast tree (the document-class

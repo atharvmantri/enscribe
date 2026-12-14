@@ -18,6 +18,8 @@
 // comma or leading space (`, p. 24`, ` and passim`), as in Pandoc (#492). Nothing downstream
 // adds punctuation to it or takes any away.
 
+import { QUOTED_VALUE } from '../../core/quoted-value.js';
+
 // Locator vocabulary v1 (cite.md's table): recognized term → CSL label. For each label these
 // are the terms Pandoc reads (long and abbreviated, singular and plural, and the two symbols),
 // with the undotted abbreviations and `ch.` besides. The test binds this map to the table.
@@ -47,7 +49,8 @@ const WORD = `${NUMBER}(?:(?:--|[.:–-])${NUMBER})*`;
 const VALUE = new RegExp(`^${WORD}(?:(?:,\\s*|\\s+)${WORD})*(?![^\\s,])`, 'i');
 
 // Generic-attribute tokens to skip: kwargs (quoted or bare values), #id, .class, +/-bools.
-const ATTR_TOKEN = /(^|\s)(?:[A-Za-z][\w-]*=(?:"[^"]*"|'[^']*'|[^\s,;]+)|[#.][^\s,;]+|[+-][A-Za-z][\w-]*)(?=\s|$|[,;])/g;
+// A quoted value is read as the grammar reads one (QUOTED_VALUE; #573), so an escaped quote does not end the value.
+const ATTR_TOKEN = new RegExp(String.raw`(^|\s)(?:[A-Za-z][\w-]*=(?:${QUOTED_VALUE}|[^\s,;]+)|[#.][^\s,;]+|[+-][A-Za-z][\w-]*)(?=\s|$|[,;])`, 'g');
 
 /** Strip generic-attribute tokens from the raw args region, keeping citation prose. A comma
  *  left with nothing after it only separated an attribute that is now gone

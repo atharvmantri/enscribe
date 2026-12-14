@@ -1558,6 +1558,15 @@ are read by it.
   row of its own of the same `from` and variant (`quarto-image-alone`, which says what
   `image-alone` says), and one decider decides it and `figure-bare` together. A table with a
   label and no caption (`: {#tbl-a}`) is already a numbered table: Pandoc gives it its id.
+- **A figure or a table whose id is not its kind's label** (`![A heron.](a.png){#heron}`,
+  `: Counts. {#counts}`) is not numbered, as Quarto numbers a figure or a table only by its
+  label (measured, Quarto 1.11.9): two rows (`figure-other-id`, `table-other-id`), whose
+  case reads the table's `labels` (the node has an id, and none of the format's prefixes
+  that map to the prefix of the element the row makes begins it), so the code names no
+  kind. The id is kept, so a link to it still reaches it. Without them, the document's
+  `number-figures=labeled` numbers any figure with an id, and every figure after it bears
+  a number one higher than Quarto prints. (Quarto keeps `{#counts}` after a table's caption
+  as words of the caption; the import reads it as the table's id, which loses nothing.)
 - **A label written as words.** `{#eq-x}` after display mathematics, with only space
   between (Quarto reads only an id that starts `eq-` there), is the equation's id, taken
   in ("How rows combine on one node"). A table's label is not written as words: Pandoc's
