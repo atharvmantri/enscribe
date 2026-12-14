@@ -227,11 +227,10 @@ first, interpretation per consumer, packaging last.
 4. **Binary packaging** — a document's EXTERNAL referenced assets are carried into each self-contained
    deliverable so it renders its assets when opened from anywhere. Two deliverables, each packaging in the
    form its format wants:
-   - **Single-file HTML (DONE)** — `buildSingleFile` `embedExternalAssets`: a parse-guided source edit
-     rewrites each external `<fig src="local">` to a `data:` URI and each `<table … src="local"/>` to inline
-     long-form `<table …>bytes</table>`, reading the bytes at build; embedded `<fig #id>base64</fig>` /
-     `<dataset>` already travel in the source; an `@id`/`data:`/http(s) src is left untouched.
-     Round-trip-safe: opaque bytes, the engine re-parses normal source at mount, no serialize-then-reparse.
+   - **Single-file HTML (DONE)** — `buildSingleFile` carries each file the document reads or shows beside
+     its source, which it carries exactly as written (`delivery-modes.md` §Mode: Single-file, §What
+     travels with a document); embedded `<fig #id>base64</fig>` / `<dataset>` travel in the source; an
+     `@id`/`data:`/http(s) src names no file. Round-trip-safe: the source is never rewritten.
    - **JATS package (DONE)** — `enscribe export-jats --package -o <dir>` emits a `<dir>/<name>.xml` +
      `<dir>/assets/` package (the JATS article-package convention: binaries stay binaries, not inlined),
      copying every external file-backed asset in and rewriting each external `<graphic xlink:href>` to
