@@ -1526,8 +1526,9 @@ are kept.
   bytes stops the import with one line, and the check comes before anything is written,
   so a run that stops leaves no picture, no folder and no output. The run says what it
   wrote, in one line, as the render says what it copied beside a page ("Copied the 2
-  files the page shows beside it: …"): "Wrote the 2 pictures `heron.docx` holds beside
-  it, in `heron-media/`." It goes where the render's goes, on standard output, when the
+  files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
+  holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
+  it, in heron-media/."). It goes where the render's goes, on standard output, when the
   output is a file, and on standard error when the import itself goes to standard
   output. It is no loss, so it is no line of the account. A picture the file names that
   its media do not hold (a picture it links from outside) is any other picture: kept as
