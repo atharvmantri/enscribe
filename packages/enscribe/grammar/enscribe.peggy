@@ -524,9 +524,15 @@ UnquotedValue = $((IdentifierStart / [#.]) IdentifierCont*)
 
 // ─── Shared terminals ──────────────────────────────────────────────────────
 
+// A quoted value (escape-rules-spec.md, "Escapes in attributes"; #573): a backslash before the value's own quote
+// mark, or before another backslash, stands for that character; every other backslash is kept as typed. It is read
+// on one line. The tag scanner (src/parser/syntax.js, scanQuoted) reads the same units to find where a tag ends.
 QuotedStringValue
-  = '"' v:$([^"\n]*) '"' { return v }
-  / "'" v:$([^'\n]*) "'" { return v }
+  = '"' v:DoubleQuotedChar* '"' { return v.join('') }
+  / "'" v:SingleQuotedChar* "'" { return v.join('') }
+
+DoubleQuotedChar = "\\" c:["\\] { return c } / c:[^"\n] { return c }
+SingleQuotedChar = "\\" c:['\\] { return c } / c:[^'\n] { return c }
 
 // ─── Identifier ────────────────────────────────────────────────────────────
 //

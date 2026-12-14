@@ -60,7 +60,7 @@ const html = String(buildEnscribePipeline({ embedResources: true }).processSync(
 
 Options: `katexCss`, `hoverPreviewMode`, `assetsDir`, `embedResources`,
 `dslMode`, `toc`, `theme`. See
-[`notes/specs/interpreter.md`](../../notes/specs/interpreter.md) §12 for details.
+[`notes/specs/interpreter.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/interpreter.md) §12 for details.
 
 ## Layout
 
@@ -73,11 +73,11 @@ Options: `katexCss`, `hoverPreviewMode`, `assetsDir`, `embedResources`,
 
 ## Documentation
 
-- [`STATUS.md`](../../STATUS.md) — current project state.
-- [`notes/specs/interpreter.md`](../../notes/specs/interpreter.md) — interpreter
+- [`STATUS.md`](https://github.com/enscribejs/enscribe/blob/main/STATUS.md) — current project state.
+- [`notes/specs/interpreter.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/interpreter.md) — interpreter
   architecture: plugin chain, handler dispatch, schema dispatch, asset
   injection, error handling.
-- [`notes/specs/pipeline.md`](../../notes/specs/pipeline.md) — pipeline stages,
+- [`notes/specs/pipeline.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/pipeline.md) — pipeline stages,
   ordering, dependencies, data-flow examples.
 - Open work — [GitHub Issues](https://github.com/enscribejs/enscribe/issues);
-  [`ROADMAP.md`](../../ROADMAP.md) — the phase plan and release targets.
+  [`ROADMAP.md`](https://github.com/enscribejs/enscribe/blob/main/ROADMAP.md) — the phase plan and release targets.

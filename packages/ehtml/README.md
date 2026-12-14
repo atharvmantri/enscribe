@@ -14,16 +14,16 @@ the only one.
 
 ## What this package contains
 
-- [`SPEC.md`](SPEC.md) — high-level vocabulary specification (element
+- [`SPEC.md`](https://github.com/enscribejs/enscribe/blob/main/packages/ehtml/SPEC.md) — high-level vocabulary specification (element
   list by category, governing rules, design decisions).
-- [`elements/*.md`](elements/) — per-element entries with attribute lists,
+- [`elements/*.md`](https://github.com/enscribejs/enscribe/tree/main/packages/ehtml/elements) — per-element entries with attribute lists,
   content shapes, JATS mappings, and render-mode lowering specified. The
   interpreter (`enscribe/interpreter`) consumes these entries at load
   time.
 
 ## Governing rules
 
-The four rules from [`notes/specs/ehtml-naming.md`](../../notes/specs/ehtml-naming.md)
+The four rules from [`notes/specs/ehtml-naming.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/ehtml-naming.md)
 apply throughout:
 
 1. **Container-role naming.** Custom elements follow `<container-role>`
@@ -40,14 +40,14 @@ apply throughout:
 
 ## Documentation
 
-- [`STATUS.md`](../../STATUS.md) — current project state.
-- [`DESIGN.md`](../../DESIGN.md) — design rationale, JATS relationship,
+- [`STATUS.md`](https://github.com/enscribejs/enscribe/blob/main/STATUS.md) — current project state.
+- [`DESIGN.md`](https://github.com/enscribejs/enscribe/blob/main/DESIGN.md) — design rationale, JATS relationship,
   scope decisions.
-- [`notes/specs/ehtml-naming.md`](../../notes/specs/ehtml-naming.md) — the four
+- [`notes/specs/ehtml-naming.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/ehtml-naming.md) — the four
   governing rules.
-- [`notes/specs/shape-tokens.md`](../../notes/specs/shape-tokens.md) — the `inline` /
+- [`notes/specs/shape-tokens.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/shape-tokens.md) — the `inline` /
   `block` / `section` content shape tokens used in per-element entries.
-- [`notes/specs/pipeline.md`](../../notes/specs/pipeline.md) — the structural plugin
+- [`notes/specs/pipeline.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/pipeline.md) — the structural plugin
   pipeline that operates on eHTML elements.
-- [`notes/specs/interpreter.md`](../../notes/specs/interpreter.md) — handler dispatch
+- [`notes/specs/interpreter.md`](https://github.com/enscribejs/enscribe/blob/main/notes/specs/interpreter.md) — handler dispatch
   and schema dispatch that consume vocabulary entries.

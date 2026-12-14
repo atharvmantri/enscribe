@@ -7,6 +7,10 @@
 
 An academic publishing system that uses HTML+CSS+JS as its substrate and a shorthand authoring syntax on top — combining the simplicity of markdown with the expressiveness needed for scholarly work.
 
+# Bring your own document
+
+If you write in Quarto, R Markdown or LaTeX, <a bring-your-document | Bring your own document> takes one of your files to an Enscribe page you can open in a browser and edit.
+
 # Motto
 
 > Not re-inventing the wheel. Re-discovering the wheel.

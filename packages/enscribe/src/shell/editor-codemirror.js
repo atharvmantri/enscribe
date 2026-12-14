@@ -178,9 +178,10 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
         i++; continue;
       }
       if (c === '"' || c === "'") {
-        const j = text.indexOf(c, i + 1);
-        const nl = text.indexOf('\n', i + 1);
-        if (j > i && (nl === -1 || nl > j)) { add(i, j - i + 1, marks.string); i = j + 1; continue; }
+        // A quoted value, read on one line as the grammar reads it: \" (its own quote) and \\ are one unit (#573).
+        let j = i + 1;
+        while (j < text.length && text[j] !== c && text[j] !== '\n') j += text[j] === '\\' && (text[j + 1] === c || text[j + 1] === '\\') ? 2 : 1;
+        if (text[j] === c) { add(i, j - i + 1, marks.string); i = j + 1; continue; }
         i++; continue;
       }
       const am = /^[A-Za-z][\w-]*(?=\s*=)/.exec(text.slice(i, i + 48));

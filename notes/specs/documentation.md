@@ -36,6 +36,8 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | Home | Sourced (single-source) from `README.md` |
 | Design | Sourced (single-source) from `DESIGN.md` |
 | JATS (import/export) | Custom — hand-authored, not spec-generated |
+| **Bring your own document** (the walk-through: install, import, open live) | Custom — hand-authored. Its listings of a document, of what `enscribe import` prints and of the `.emd` it writes are held to the importer by a test (`packages/cli/test/walkthrough-page.test.js`), over three documents that are inputs of the import read-back guard (`packages/cli/test/fixtures/import-readback/walkthrough/`) |
+| How import and export work | Custom — hand-authored: what import and export do, what a round trip is, how to read a run's lines and the page What translates, which it links to and whose rows it does not restate |
 | **What translates** (reference) | **Generated** from the disposition tables, `packages/ehtml/interchange/*.yaml` (`notes/specs/interchange.md`) — every row of every format, both directions — and from the guard's registry of known failures, which marks a row that Enscribe does not do yet; the JATS page links to it instead of keeping a mapping table of its own |
 | Try It | The in-browser editor app, not generated content |
 

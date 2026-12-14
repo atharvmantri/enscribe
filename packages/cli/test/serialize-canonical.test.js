@@ -115,9 +115,8 @@ function flagKeptInKwargsSurvives() {
 // back, and quoted otherwise; it asks the grammar's parser rather than keeping a copy of
 // its rules. The values below sit on both sides of that line, and the spelling is checked
 // too: a serializer that quoted everything would read back correctly and still be wrong
-// (bare is the house style of canonical output). (Not here: a value holding a newline, or
-// both quote characters. Quoted values have no escape, so the grammar has no spelling for
-// them at all — a grammar gap, not a serializer one.)
+// (bare is the house style of canonical output). (Not here: a value holding both quote
+// characters, or a line break, which quoted-values.test.js holds, by the rule of #573.)
 const AWKWARD_VALUES = {
   bareAfterEquals: ['plain', '50%', '3', 'true', 'α', 'a=b', 'a/', 'a\\b', 'a\\', '#sec', '.cls', './next.html'],
   quotedAfterEquals: ['@fig:x', '-neg', '+pos', '[x]', 'a]b', 'a,b', 'a b', 'a|b', 'a>b', 'a<b', '',

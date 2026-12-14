@@ -17,14 +17,12 @@
   ],
   "comments": {
     "overrides": {
-      "adm-zip": "adm-zip is forced to ^0.6.1 (#503; first raised to ^0.6.0 in July for Dependabot #7) to clear the advisories fixed in 0.6.1. Its only consumer is jats-xml, a dependency of this private root that no code, test or script uses; jats-xml declares adm-zip ^0.5.10 (still in its latest release, 1.1.8), so the override is the only path to the fixed line. Lift it when jats-xml goes or widens its range.",
-      "katex": "katex is pinned to 0.16.45 to reproduce the pre-consolidation dependency baseline: the headline `enscribe` package and its transitive `mermaid` both depend on katex within a `^0.16` range, and a fresh lockfile floats both to 0.16.47. The interpreter's live-link CDN URL literal pins 0.16.45 (guarded by test/cdn-versions.test.js); this override keeps the rendered output byte-stable across the package consolidation. Lift this override in a dedicated katex-bump maintenance slice that also updates the CDN literal and regenerates fixture snapshots.",
+      "katex": "katex is pinned to 0.16.47, the newest 0.16 version a reader's install resolves (the engine declares ^0.16.47, mermaid ^0.16.9, micromark-extension-math ^0.16.0), so the repository, the pages' CDN address (`_katexVersion` in packages/enscribe/src/interpreter/assets/font-loader.js, guarded by test/cdn-versions.test.js) and a reader's install agree (#503, reply 32-16). The pin keeps the repository's lockfile on the version the address names. When a newer 0.16 ships, move the pin, the engine's floor and the address together and make the fixture pages again. A bump past 0.16 (0.18.2 fixes GHSA-238p-pmpm-9mq7) is a slice of its own: it changes rendered output.",
       "esbuild": "esbuild is forced to ^0.28.1 (#387) to clear GHSA-g7r4-m6w7-qqqr (a dev-server path-traversal advisory covering 0.27.3–0.28.0; not exploitable here — this repo only ever runs tsup's batch `build:lib`, never esbuild's `serve` — but parked pending a clean bump). Our only esbuild consumer is tsup 8.5.1, whose declared range `esbuild: ^0.27.0` stops at <0.28.0, and no tsup release (8.5.1 is latest; there is no 9.x) widens it — so the override is the only path to the fixed line. The tsup 8.5.1 + esbuild 0.28.1 pairing is unblessed by tsup's range but verified to build all three bundles correctly; the only 0.28.0 breaking change is install-time binary-integrity embedding (lockfile metadata, not the build API tsup calls), and every 0.28.1 change is a minify/bundle correctness fix. Lift this override when tsup ships a version declaring `esbuild: ^0.28` (or wider) — at that point it is redundant."
     }
   },
   "overrides": {
-    "adm-zip": "^0.6.1",
-    "katex": "0.16.45",
+    "katex": "0.16.47",
     "esbuild": "^0.28.1"
   },
   "scripts": {
@@ -45,8 +43,5 @@
     "build:site": "npm run docs:gen && rm -rf site && node packages/cli/bin/enscribe.js build docs-source/index.emd -o site",
     "build:site-live": "npm run build:lib -w @enscribejs/enscribe && node scripts/build-site-live.mjs",
     "build:site-all": "npm run build:site && npm run build:site-live"
-  },
-  "dependencies": {
-    "jats-xml": "^1.1.5"
   }
 }

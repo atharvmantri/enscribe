@@ -81,10 +81,7 @@ drops pure publishing metadata. What it does with each JATS element is listed on
 
 Import lets a published article — otherwise locked in JATS at a publisher or an
 archive — be pulled back into editable Enscribe source: to correct an erratum, to
-re-display it on the open web without a JATS viewer, or to build on it. For a live
-demonstration, see the **demo papers** — real published articles
-from a spread of publishers, converted into Enscribe automatically by `enscribe
-import-jats`.
+re-display it on the open web without a JATS viewer, or to build on it.
 
 <# A worked example #>
 
@@ -188,7 +185,7 @@ Enscribe — work today.
 
 For how eHTML is shaped to make this possible, read the
 <a design | Design article>; to write your first document, start with
-the <a try-it | Quickstart>.
+the <a try-it | Getting Started> page.
 
 <data>
 <library |

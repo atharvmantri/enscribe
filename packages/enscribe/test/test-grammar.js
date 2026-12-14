@@ -593,10 +593,13 @@ console.log('\nAll escape-rules bracketed-list grammar tests passed.')
 }
 
 {
-  // Quoted attribute value: backslash NOT processed (verbatim storage)
+  // Quoted attribute value (escape-rules-spec.md, "Escapes in attributes"; #573): \\ is one backslash, and a
+  // backslash before anything but the value's own quote mark or another backslash is kept as typed.
   const n = p('<figure caption="value with backslash \\\\">')
-  assert.equal(n.kwargs.caption, 'value with backslash \\\\')
-  console.log('PASS grammar: backslash in quoted attribute value stored verbatim')
+  assert.equal(n.kwargs.caption, 'value with backslash \\')
+  const path = p('<figure caption="C:\\path\\to">')
+  assert.equal(path.kwargs.caption, 'C:\\path\\to')
+  console.log('PASS grammar: in a quoted attribute value, \\\\ is one backslash and any other backslash is kept')
 }
 
 console.log('\nAll escape-rules opaque-region grammar tests passed.')

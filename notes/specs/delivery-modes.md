@@ -209,9 +209,11 @@ The message texts, with the event's facts filled in:
 importer's own `dropped` messages. Before the writer they run the gate's steps over the
 importer's tree (`notes/specs/lift-lower-round-trip.md`, "Imported trees: the read-back law"),
 and what the gate reports goes on that same file, as it does when the import renders HTML. `serializer:register-not-read` cannot arise there: every
-document reads the canonical register. One path stands beside the writer: the JATS importer
-writes the content of a table cell through `inlineToCanonicalSource`, which takes no listener,
-so a marker written into a cell is not reported.
+document reads the canonical register. One path stands beside the writer: the importers (the JATS importer, and the
+importer of Pandoc's tree) write the content of a table cell through `inlineToCanonicalSource`,
+which takes no listener, so a marker written into a cell is not reported, nor a line break
+written as a space in a value of a tag inside a cell (everywhere else the gate reads a line
+break in a value as a space and says so: `escape-rules-spec.md`, "Escapes in attributes").
 
 Two things do not reach the seam on `lift` and `lower`. A message produced **before** the
 serializer (the gate's, the list step's) is lost, because the lift path's assembly

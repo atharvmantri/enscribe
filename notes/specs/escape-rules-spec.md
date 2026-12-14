@@ -95,7 +95,8 @@ Which characters are escape-significant — and what an escape produces — is d
 - **Named-tag content:** the rule just above. Every ASCII punctuation escape, `\<` and `\>` included, is one unit for the tag's extent and is read once, by the prose parse of the content; anything else is an `enscribeParseError`.
 - **Super/subscript interiors** (`^{…}` / `_{…}`): the same escape structure (the interior is read as prose too, once), but the interior stops at `}` (the brace closer) as well as `>`, and opaque-span recognition is **not** applied there (the `}` closer is ambiguous with math braces such as `\mathbb{Y}`).
 - **Bracketed list items:** exactly one grammar-level escape, `\,`, producing a literal comma that does not split items.
-- **Quoted attribute values** and **opaque bodies** (math / code sigils, DSL-tag content): stored verbatim — no escape processing, the escape rules do not apply.
+- **Quoted attribute values:** a backslash escapes the value's own quote mark and a backslash, and nothing else ("Escapes in attributes"; #573).
+- **Opaque bodies** (math / code sigils, DSL-tag content): stored verbatim — no escape processing, the escape rules do not apply.
 
 Sigil characters (`#`, `$`, `` ` ``) are significant only at sigil-*opening* positions (`<#`, `<$`, `` <` ``); in prose they are markdown pass-through, handled by remark.
 
@@ -117,11 +118,16 @@ An escape is never read twice. Before #482 (Q4, #553) the grammar removed the ba
 
 ## Escapes in attributes
 
-**Quoted attribute values** are stored verbatim by enscribe. Escape processing is deferred to the recursive-content stage. The grammar rule for quoted values is `[^"\n]*` (or `[^'\n]*` for single-quoted), so the value closes at the first matching quote character regardless of any preceding backslash. A `\"` inside a double-quoted value closes the value prematurely and causes the tag to fail to parse. Authors who need a literal double-quote inside a double-quoted value must switch quote types:
+**Quoted attribute values** (a setting's value, or an item of a bracketed list) are written in `"…"` or `'…'`. Inside a quoted value, a backslash before the value's own quote mark or before another backslash stands for that character; every other backslash is kept as typed (#573, ruled 2026-12-11 and 2026-12-13). So:
 
-```
-<figure caption='An adult "elephant"'>
-```
+- inside `"…"` the escapes are `\"` and `\\`, and inside `'…'` they are `\'` and `\\`; nothing else is one;
+- a value that holds both quote marks is written with one of them escaped: `<figure caption="Smith's \"big\" run">`;
+- a Windows path (`"C:\path\to\file.png"`) and a TeX command (`"$\alpha$"`, and `\'e` inside double quotes) are kept as typed; TeX's `\\` is not: it is one backslash, and is written `\\\\`;
+- `\\` is one backslash, so a value that ends in a backslash is written `"C:\dir\\"`. Written `"C:\dir\"`, the last two characters are a quote mark, and the value does not close.
+
+A quoted value is read on one line: a value left open stops at the end of its line, and the tag is not read as a tag. A line break in a value has no spelling. Pandoc and Quarto read one in a value as a space, so the gate (`normalize-to-canonical`) reads one as a space wherever a tree meets it, an imported tree's included, and the run says so once for each value, in one line naming the tag and the setting (`normalize-to-canonical:line-break-in-value`). The page an import shows and the file it saves then agree (`lift-lower-round-trip.md`, the read-back law). Text written before the gate, a table's cell that an importer writes as source, has its line break written as a space by the writer, unsaid, as a marker in a cell is (`delivery-modes.md`).
+
+**Writing a value back** (the canonical writer). A value the grammar reads bare is written bare (a list's item only where it also reads bare as an item). Any other is quoted with `"`, or with `'` when it holds `"` and no `'`. Inside the quotes, that quote mark, and a backslash that stands before it, before another backslash or at the end, are written with a backslash before them; every other character as it is.
 
 **Bracketed list items** support one grammar-level escape: `\,` produces a literal `,` that does not act as a list item separator. This allows a single list item to contain a comma:
 
@@ -263,7 +269,7 @@ Escape rules do not apply to:
 - Dollar sigil bodies (`SigilBodyDollar1/2`): opaque, unchanged
 - Backtick sigil bodies (`SigilBodyBt1/3`): opaque, unchanged
 - DSL tag content: opaque, unchanged
-- `QuotedStringValue`: attribute values are stored verbatim; escape processing deferred
+- `QuotedStringValue`: `\"` (`\'` in single quotes) and `\\` are one character each; every other backslash is kept as typed ("Escapes in attributes"; #573)
 
 ## Writing text back
 

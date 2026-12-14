@@ -6,8 +6,10 @@ import { run_tests as runCliTests } from './cli.test.js';
 import { run_tests as runLiftTests } from './lift.test.js';
 import { run_tests as runRegisterRoundtripTests } from './register-roundtrip.test.js';
 import { run_tests as runImportReadbackTests } from './import-readback.test.js';
+import { run_tests as runWalkthroughPageTests } from './walkthrough-page.test.js';
 import { run_tests as runInterchangeRowsTests } from './interchange-rows.test.js';
 import { run_tests as runSerializeCanonicalTests } from './serialize-canonical.test.js';
+import { run_tests as runQuotedValuesTests } from './quoted-values.test.js';
 import { run_tests as runTableIdentityTests } from './table-identity.test.js';
 import { run_tests as runPandocTests } from './pandoc-import.test.js';
 import { run_tests as runImportLossesTests } from './import-losses.test.js';
@@ -41,8 +43,10 @@ try {
   runLiftTests();
   runRegisterRoundtripTests(); // #477: the register round-trip law — render(t) === render(serialize(parse(t)))
   runImportReadbackTests(); // #187: the read-back law — render(t) === render(parse(serialize(gate(t)))) for an imported tree
+  runWalkthroughPageTests(); // the import pages' listings are the documents and what `enscribe import` prints and writes for them
   runInterchangeRowsTests(); // #491: every row of the disposition tables, run through its converter, holds
   runSerializeCanonicalTests(); // #477: the serializer's mechanisms, each bound to its single source
+  runQuotedValuesTests(); // #573: a quoted value, read alike by every reader and written back by the rule
   runTableIdentityTests(); // #478: a Markdown table is one node in two spellings (node, eHTML, JATS, lift)
   runPandocTests();
   runImportLossesTests(); // #187 slice 3: nothing an imported document holds vanishes without a report

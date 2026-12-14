@@ -731,8 +731,8 @@ console.log('\nAll Slice 4 long-form tag tests passed.')
 console.log('\n74/74 tests passed.')
 
 // ─── Escape rules ─────────────────────────────────────────────────────────
-// Tests 1-11 of the escape-rules spec (test 8 rewritten per design decision
-// that quoted attribute values are stored verbatim by enscribe). Since #482 (Q4), an escape in
+// Tests 1-11 of the escape-rules spec (test 8: a backslash in a quoted attribute value, read
+// by the rule of #573, "Escapes in attributes"). Since #482 (Q4), an escape in
 // tag content is read once, by the prose parse of the content: the parser keeps a punctuation
 // escape as written (tests 1-3, 11), and the rendered text holds the literal character.
 
@@ -796,9 +796,8 @@ console.log('\n74/74 tests passed.')
   console.log('PASS escape: [@key1\\, @key2] in bracketed list → single item with comma')
 }
 
-// Test 8 (rewritten): backslash in quoted attribute value stored verbatim by enscribe.
-// \" inside same-quote type closes the grammar's value prematurely (no escape processing).
-// The spec says: switch quote types to embed a quote. Here we confirm backslash is stored as-is.
+// Test 8: in a quoted attribute value, a backslash before anything but the value's own quote mark or
+// another backslash is kept as typed (#573; `\"` and `\\` are escapes: packages/cli/test/quoted-values.test.js).
 {
   const node = parseTag('<figure caption="path\\value">')
   assert.equal(node.kwargs.caption, 'path\\value')

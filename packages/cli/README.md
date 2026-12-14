@@ -59,8 +59,7 @@ enscribe export-jats paper.emd -o paper.xml   # XML to a file
 ### `enscribe export`
 
 Export an `.emd` file to Quarto (`.qmd`) or LaTeX (`.tex`) through
-[pandoc](https://pandoc.org): the document becomes pandoc's tree, by the rows of
-the table of pandoc's tree, and pandoc's own writer writes the file.
+[pandoc](https://pandoc.org). **Requires Pandoc 3.10 or later on `PATH`.**
 
 ```bash
 enscribe export paper.emd --to quarto -o paper.qmd
@@ -68,11 +67,9 @@ enscribe export paper.emd --to latex -o paper.tex
 enscribe export paper.emd --to latex          # LaTeX to stdout
 ```
 
-What does not translate is reported in plain words, each once with its count;
-the docs page "What translates" lists every construct and what it becomes. The
-same two limits as `import` apply (`--pandoc-time`, `--pandoc-memory`).
-**Requires Pandoc 3.10 or later on `PATH`.** A document holding a construct the export does
-not write yet stops with one line naming it, and nothing is written.
+`enscribe export --help` lists its options. [How import and export work](https://enscribejs.github.io/enscribe/import-and-export/import-export/)
+says what an export writes and how to read what a run prints, and
+[What translates](https://enscribejs.github.io/enscribe/import-and-export/interchange/) lists every construct and what it becomes.
 
 Beside the output the export writes what the output names: the document's
 libraries as one BibTeX file (`paper.bib`, which LaTeX's output cites with
@@ -147,10 +144,9 @@ mapping.
 
 ### `enscribe import`
 
-Import LaTeX, Quarto, DOCX — anything [pandoc](https://pandoc.org) reads — into
-Enscribe: a **complete, styled standalone HTML page** by default (the standalone
-flags `--fragment`, `--css`, `--emit-css`, and `--title` apply, as for `render`),
-or canonical `.emd` source with `--emd`.
+Import LaTeX, Quarto, R Markdown, DOCX — anything [pandoc](https://pandoc.org) reads — into
+Enscribe: a complete, styled HTML page by default, or Enscribe source with `--emd`.
+**Requires Pandoc 3.10 or later on `PATH`.**
 
 ```bash
 enscribe import paper.tex -o paper.html     # LaTeX → HTML
@@ -160,44 +156,16 @@ enscribe import report.docx -o report.html  # DOCX
 enscribe import notes.rst --from rst        # override format detection
 ```
 
-Enscribe runs pandoc on the input, in the input's folder (so `\input` and
-`\include` resolve as LaTeX resolves them) and under a time and a memory limit
-(`--pandoc-time <seconds>`, default 120; `--pandoc-memory <size>`, default `2g`),
-because some inputs make pandoc read without end. It converts pandoc's AST to
-Enscribe — sections, inline formatting, math, figures, tables (CSV for simple,
-raw HTML for spanning), lists, and footnotes. A `.qmd` or `.Rmd` file is read as
-Quarto reads it: Pandoc's Markdown reader, after a pre-pass for code cells and
-shortcodes. Each code cell (` ```{r} `, ` ```{python} `, ` ```{r setup, echo=FALSE} `)
-becomes a listing of its code, its `#|` lines included, with its header's options
-kept for export; nothing runs, and the run says so once. Inline expressions
-(`` `r mean(x)` ``) and shortcodes (`{{< meta title >}}`) are kept as typed, and
-reported. A line holding only `{{< include _part.qmd >}}` is replaced by that file's
-text, as Quarto does, and the run names the files; the split into files is not kept.
-**Requires Pandoc 3.10 or later on `PATH`**;
-if it's missing or older you get one line and a pointer to <https://pandoc.org/installing.html>. The
-format is detected from the extension (`.tex .qmd .Rmd .md .docx .rst .adoc .org …`),
-overridable with `--from`. A `.qmd` or `.Rmd` is read with Quarto's own conventions,
-from the Quarto table: `@fig-x` and its kin become cross-references, Quarto's labels
-become Enscribe's (`fig-river` is `fig:river`), an equation's `{#eq-x}` label is its
-id, only labelled equations, figures and tables are numbered, and references print
-Quarto's words ("Figure 1"). Citations resolve from the files the document's
-`bibliography` field names: each is written as a `<library src>` naming the file
-(with `--emd`, at a path from the folder the `.emd` is written to), and a named
-file that does not exist is said once. A picture the document names that is not
-there is said, one line for each. A Word, OpenDocument, EPUB or RTF file holds its
-pictures inside it, and so does a notebook what its cells printed; the import does
-not write them out ([#677](https://github.com/enscribejs/enscribe/issues/677)), so
-the run says that each was not brought over. A `.tex` is read with LaTeX's own conventions,
-from the LaTeX table: each `\label` is renamed by the element it names (`eq:newton`
-on an equation is `eqn:newton`); `\ref`, `\eqref`, `\autoref` and `\cref` become
-references, `\ref` printing the number after the word the author typed; displays are
-numbered as LaTeX numbers them, by environment; theorems and proofs keep their kind,
-label and title; an article's sections are numbered; and `\appendix` makes the sections
-after it appendices. LaTeX's typesetting commands are not carried, and each loss is
-reported: what Pandoc's reader leaves out of its tree (a command it skips, a file it
-cannot find) is said once for each command or file, with its lines, the preamble's
-settings and the packages are counted in one line each, and the body's comments are
-counted with their lines. The page "What translates" lists every row.
+`enscribe import --help` lists its options and the conventions each format is read with.
+[Bring your own document](https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/) takes a file from import to a live
+page you can edit, [How import and export work](https://enscribejs.github.io/enscribe/import-and-export/import-export/) says how to read
+what a run prints, and [What translates](https://enscribejs.github.io/enscribe/import-and-export/interchange/) lists every construct.
+
+A picture the document names that is not there is said, one line for each. A Word,
+OpenDocument, EPUB or RTF file holds its pictures inside it, and so does a notebook
+what its cells printed; the import does not write them out
+([#677](https://github.com/enscribejs/enscribe/issues/677)), so the run says that each
+was not brought over.
 
 ### Help and version
 

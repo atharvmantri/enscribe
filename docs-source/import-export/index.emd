@@ -1,0 +1,68 @@
+<meta type=article slug=import-export>
+  <title | How import and export work>
+  <subtitle | What each does, what a round trip is, and how to read what a run prints>
+  <author | The Enscribe Project>
+</meta>
+
+<config toc toc-location=right />
+
+Import and export do not aim at complete fidelity: the formats differ. They aim at a practical level of function, and say what does not translate. Every example on this page was run on the documents of <a bring-your-document | Bring your own document>.
+
+# What import does
+
+`enscribe import` runs Pandoc on your file, in your file's folder, and turns what Pandoc reads into Enscribe. A `.qmd` or an `.Rmd` is read with Quarto's conventions, a `.tex` with LaTeX's.
+
+- With `-o cups.html`, it writes a complete page: styled, with its citations resolved and its equations and figures numbered. It opens in any browser.
+- With `--emd -o cups.emd`, it writes Enscribe source. Pictures and the bibliography stay files beside it: the source names them, as `<fig src=cooling.png …>` and `<library src=refs.bib />`.
+
+Nothing runs. A code cell comes in as a listing of its code, and an inline expression as the code typed.
+
+# What export does
+
+`enscribe export` writes an Enscribe document as Quarto or LaTeX, through Pandoc. The works it cites go in a `.bib` file named after the output, beside it.
+
+```
+enscribe export cups.emd --to quarto -o cups-back.qmd
+enscribe export cups.emd --to latex -o cups-back.tex
+```
+
+The Quarto file has the title, the author and the bibliography in its front matter, and the labels and references in Quarto's forms: `$$ … $$ {#eq-cooling}`, `[Equation @eq-cooling]`. The LaTeX file is a complete document with Pandoc's own preamble, `\label` and `\ref`, and its citations written for biblatex (`\autocite`). What the export cannot write, it says, in lines like an import's.
+
+# A round trip
+
+A round trip is the two conversions one after the other. It runs either way:
+
+- **From Enscribe:** export, then import what the export wrote. The LaTeX document of <a bring-your-document | Bring your own document>, once imported, exported and imported again, comes back with its labels, its references and its citations. Its figure gains a text for screen readers (`alt=`, the caption's words), and its bibliography file has the new name.
+- **From your file:** import, then export. The Quarto document comes back as Quarto with its equation's label, `{#eq-cooling}`. Its reference comes back as `[Equation @eq-cooling]`: the word Enscribe prints, written before the reference.
+
+A round trip keeps a construct when the same construct comes back and the page looks the same. The column "After a round trip" of <a interchange | What translates> says it for each construct, starting from Enscribe.
+
+# Reading what a run prints
+
+An import of the LaTeX document prints:
+
+<code-block #code:ie-said>
+cups.tex
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). dropped pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). dropped pandoc-import
+ warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). dropped pandoc-import
+
+⚠ 3 warnings
+enscribe: diagnostics summary — 3 messages in 1 file
+  cups.tex: 3
+    3 × pandoc-import:dropped
+</code-block>
+
+- The first line names the file.
+- Each line after it is one kind of thing the import left out or changed, in a sentence. It says how many times when that is more than once, and, for LaTeX, the line of your file where it stood. The words at its end name the kind of line: `dropped pandoc-import` is the import's account of what it left out or changed, and `dropped pandoc-export` the export's.
+- The summary counts the lines, file by file.
+
+A line is not an error. The page or the source is written, and the command ends normally. When you import to a page, the same sentences are in the browser's console as you open that page.
+
+# Reading "What translates"
+
+<a interchange | What translates> is generated from the translation tables, and a test runs every row of them. Its first paragraphs say how a row reads.
+
+Read two sections for your format. Quarto and R Markdown are read by the rows of the section "Quarto" and those of "Pandoc's tree", and LaTeX by "LaTeX" and "Pandoc's tree". Each format's own conventions are in its section; paragraphs, lists, tables and the rest are in "Pandoc's tree".
+
+In each section, "From Enscribe to …" is the export, with what comes back after a round trip, and "From … to Enscribe" is the import, with how a loss is reported. A row marked **not working yet** is one Enscribe does not do yet, with the issue that will make it work.

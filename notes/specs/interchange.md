@@ -1344,7 +1344,8 @@ are kept.
   citation item grammar). A prefix and a suffix are their words; markup in either is
   `cite-markup`'s. A prefix that ends with a comma cannot stand before its key, where a
   comma starts a new item: a citation of one item writes it as `prefix=`, which `<cite>`
-  reads onto its one item; in a citation of several, the comma is dropped, and
+  reads onto its one item, written by the writer's rule for a value, whatever quote marks it
+  holds (`escape-rules-spec.md`, "Writing a value back"); in a citation of several, the comma is dropped, and
   `cite-markup` says so. Where only words are kept (a table's caption), a citation's
   words are itself as Pandoc's syntax writes it (`see @key, p. 4`). The citation's second part, the citation as the reader saw it written,
   is not read: Enscribe prints the citation again from the library.

@@ -1,0 +1,155 @@
+// The listings of the import pages are what the import gives (notes/specs/documentation.md, the page
+// table). "Bring your own document" (docs-source/bring-your-document/index.emd) shows three documents,
+// what `enscribe import` prints for each, and the .emd it writes; "How import and export work"
+// (docs-source/import-export/index.emd) shows what it prints for one of them. Each such listing is a
+// <code-block> with an id; LISTINGS names every one and what it is held to, so a change to the importer
+// that moves a listing fails here, naming the listing and the page.
+//
+// The documents are inputs of the import read-back guard (fixtures/import-readback/walkthrough/), each
+// with the tree Pandoc made of it stored beside it, so the import runs here with no Pandoc: the stored
+// tree down the command's own path for `--emd` (doImport, cli.js: the table that reads the file, the
+// account of what is left out, writeImported, the diagnostics seam), with the document named as the
+// reader types it, in its own folder. Where this machine has the Pandoc that made the stored trees, the
+// command itself also runs, in process, and must print and write the same: the path here cannot drift
+// from the command's in a run of the gate.
+//
+// A listing is held whole, or, marked `excerpt`, line by line: each of its lines is a line of the
+// output, in order. Printed lines are compared line by line with their spacing collapsed (the reporter
+// pads its columns) and with no colour codes; blank lines are not compared.
+
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { VFile } from 'vfile';
+import { run, writeImported, lossAccount } from '../src/cli.js';
+import { createDiagnostics } from '../src/diagnostics.js';
+import { convertPandoc, tableFor } from '../src/pandoc-import.js';
+import { TREE_SUFFIX, FIXTURES_DIR, pandocVersion } from './make-pandoc-trees.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const DOCS = join(ROOT, 'docs-source');
+const DIR = join(FIXTURES_DIR, 'import-readback', 'walkthrough');
+
+// Every listing of a document or of an import's output on these pages, and what it is held to:
+// `source`, the document's text; `said`, what the import prints; `emd`, the .emd it writes.
+const LISTINGS = {
+  'bring-your-document': {
+    'code:byod-qmd': { doc: 'cups.qmd', what: 'source' },
+    'code:byod-qmd-said': { doc: 'cups.qmd', what: 'said' },
+    'code:byod-qmd-emd': { doc: 'cups.qmd', what: 'emd' },
+    'code:byod-rmd': { doc: 'cups.Rmd', what: 'source', excerpt: true },
+    'code:byod-rmd-emd': { doc: 'cups.Rmd', what: 'emd', excerpt: true },
+    'code:byod-rmd-said': { doc: 'cups.Rmd', what: 'said' },
+    'code:byod-tex': { doc: 'cups.tex', what: 'source' },
+    'code:byod-tex-said': { doc: 'cups.tex', what: 'said' },
+  },
+  'import-export': {
+    'code:ie-said': { doc: 'cups.tex', what: 'said' },
+  },
+};
+// The prefixes of the ids above: a listing with one of them that LISTINGS does not name fails, so no
+// listing of output is left unheld. (A listing of commands, such as the live step, has another id.)
+const HELD_PREFIXES = ['code:byod-', 'code:ie-'];
+
+function sink() {
+  return { text: '', write(s) { this.text += s; return true; } };
+}
+
+/** The <code-block #id> listings of a page's source: id → its text, as typed. */
+function listingsOf(slug) {
+  const text = readFileSync(join(DOCS, slug, 'index.emd'), 'utf8');
+  return new Map([...text.matchAll(/^<code-block #(code:[\w-]+)>\n([\s\S]*?)\n<\/code-block>$/gm)].map((m) => [m[1], m[2]]));
+}
+
+/** `enscribe import <name> --emd`, from the stored tree, on the command's path: what it writes and prints. */
+function importStored(name) {
+  const source = join(DIR, name);
+  const stored = JSON.parse(readFileSync(source + TREE_SUFFIX, 'utf8'));
+  const file = new VFile({ path: name });
+  const losses = lossAccount();
+  const tree = convertPandoc(structuredClone(stored.tree), {
+    table: tableFor(source), reader: stored.from, source: { name, text: readFileSync(source, 'utf8') },
+    onDropped: losses.onDropped, paths: { source: DIR, target: DIR },
+  });
+  losses.report(file);
+  const err = sink();
+  const diag = createDiagnostics({ err });
+  const emd = writeImported(tree, file, diag);
+  diag.summary();
+  return { emd, said: err.text, pandoc: stored.pandoc };
+}
+
+/** The command itself, in process, in the document's folder, as the page has the reader type it. */
+function importByCommand(name) {
+  const out = sink(), err = sink();
+  const here = process.cwd();
+  process.chdir(DIR);
+  try {
+    const code = run(['import', name, '--emd'], { stdout: out, stderr: err });
+    return { code, emd: out.text, said: err.text };
+  } finally {
+    process.chdir(here);
+  }
+}
+
+// eslint-disable-next-line no-control-regex
+const saidLines = (text) => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+
+/** Why `listing` is not `output` (null when it is): held whole, or, as an excerpt, line by line in order. */
+function difference(listing, output, { excerpt, said }) {
+  const want = said ? saidLines(listing) : listing.split('\n');
+  const have = said ? saidLines(output) : output.replace(/\n+$/, '').split('\n');
+  if (!excerpt) {
+    const at = want.findIndex((l, i) => l !== have[i]);
+    if (at === -1 && want.length === have.length) return null;
+    const i = at === -1 ? Math.min(want.length, have.length) : at;
+    return `line ${i + 1}: the page has ${JSON.stringify(want[i] ?? '(nothing)')}, the import gives ${JSON.stringify(have[i] ?? '(nothing)')}`;
+  }
+  let from = 0;
+  for (const line of want) {
+    const found = have.indexOf(line, from);
+    if (found === -1) return `the page's line ${JSON.stringify(line)} is not a line of what the import gives (after line ${from})`;
+    from = found + 1;
+  }
+  return null;
+}
+
+export function run_tests() {
+  const docs = [...new Set(Object.values(LISTINGS).flatMap((l) => Object.values(l).map((x) => x.doc)))];
+  const imported = Object.fromEntries(docs.map((d) => [d, importStored(d)]));
+
+  // Where this machine has the Pandoc that made the stored trees, the command gives what the stored path gives.
+  const here = pandocVersion();
+  const made = [...new Set(Object.values(imported).map((x) => x.pandoc))];
+  if (here && made.length === 1 && made[0] === here) {
+    for (const d of docs) {
+      const got = importByCommand(d);
+      assert.equal(got.code, 0, `walk-through: \`enscribe import ${d} --emd\` exits 0, got ${got.code}:\n${got.said}`);
+      assert.equal(got.emd.replace(/\n+$/, ''), imported[d].emd.replace(/\n+$/, ''), `walk-through: the command writes for ${d} what the stored tree gives`);
+      assert.deepEqual(saidLines(got.said), saidLines(imported[d].said), `walk-through: the command prints for ${d} what the stored tree gives`);
+    }
+    console.log(`PASS: walk-through: the command, run with Pandoc ${here}, writes and prints for each of the ${docs.length} documents what its stored tree gives`);
+  } else {
+    console.log(`walk-through: the stored trees were made with Pandoc ${made.join(', ')}; this machine has ${here ? `Pandoc ${here}` : 'no Pandoc'}: the command itself was not run`);
+  }
+
+  const problems = [];
+  let held = 0;
+  for (const [slug, listings] of Object.entries(LISTINGS)) {
+    const onPage = listingsOf(slug);
+    for (const [id, spec] of Object.entries(listings)) {
+      if (!onPage.has(id)) { problems.push(`${slug}: no listing #${id} on the page`); continue; }
+      const output = spec.what === 'source' ? readFileSync(join(DIR, spec.doc), 'utf8') : imported[spec.doc][spec.what];
+      const why = difference(onPage.get(id), output, { excerpt: spec.excerpt, said: spec.what === 'said' });
+      if (why) problems.push(`${slug} #${id} (${spec.what} of ${spec.doc}): ${why}`);
+      else held++;
+    }
+    for (const id of onPage.keys()) {
+      if (HELD_PREFIXES.some((p) => id.startsWith(p)) && !(id in listings)) problems.push(`${slug}: the listing #${id} is held to nothing (name it in LISTINGS)`);
+    }
+  }
+  for (const p of problems) console.error(`  WALK-THROUGH: ${p}`);
+  assert.equal(problems.length, 0, `walk-through: ${problems.length} listing(s) of the import pages are not what the import gives`);
+  console.log(`PASS: walk-through: the ${held} listings of the import pages are the documents and what \`enscribe import\` prints and writes for them`);
+}
