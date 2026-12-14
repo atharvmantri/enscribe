@@ -542,6 +542,53 @@ export function run_tests() {
     }
   });
 
+  check('a link at a picture\'s name stops the import, and is kept', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    const here = process.cwd();
+    try {
+      mkdirSync(join(dir, 'in', 'figs'), { recursive: true });
+      copyFileSync(join(INPUTS, 'pictures', 'two.docx'), join(dir, 'in', 'two.docx'));
+      // A link at a picture's name, pointing at nothing: the run does not write through it, and leaves it.
+      mkdirSync(join(dir, 'a'));
+      invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'a', 'a.emd')]);
+      const [name] = readdirSync(join(dir, 'a', 'a-media')).sort();
+      mkdirSync(join(dir, 'l', 'l-media'), { recursive: true });
+      symlinkSync(join(dir, 'nowhere.png'), join(dir, 'l', 'l-media', name));
+      const linked = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'l', 'l.emd')]);
+      assert.equal(linked.code, 1, `a link at a picture's name: exits 1; stderr:\n${linked.err}`);
+      assert.ok(!/^\s+at /m.test(linked.err) && linked.lines.filter((l) => l.startsWith('enscribe: ')).length === 1 && linked.err.includes(name), `one line naming it:\n${linked.err}`);
+      assert.deepEqual([readdirSync(join(dir, 'l')), readdirSync(join(dir, 'l', 'l-media')), existsSync(join(dir, 'nowhere.png'))], [['l-media'], [name], false], 'the link kept, nothing written through it, no output');
+    } finally {
+      process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('-o naming a link is standard output for every path the .emd names', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    const here = process.cwd();
+    try {
+      mkdirSync(join(dir, 'in', 'figs'), { recursive: true });
+      // -o naming a link two folders down, from a current folder one down: a picture the document names beside it is
+      // named from the current folder, as for standard output, not from the link's folder.
+      writeFileSync(join(dir, 'in', 'figs', 'a.png'), 'not really a picture');
+      writeFileSync(join(dir, 'in', 'notes.md'), '# Notes\n\n![A picture.](figs/a.png)\n');
+      mkdirSync(join(dir, 'e', 'deep'), { recursive: true });
+      writeFileSync(join(dir, 'e', 'deep', 'real.emd'), '');
+      symlinkSync(join(dir, 'e', 'deep', 'real.emd'), join(dir, 'e', 'deep', 'link.emd'));
+      mkdirSync(join(dir, 'cwd'));
+      process.chdir(join(dir, 'cwd'));
+      const viaLink = invoke(['import', join(dir, 'in', 'notes.md'), '--emd', '-o', join(dir, 'e', 'deep', 'link.emd')]);
+      process.chdir(here);
+      assert.equal(viaLink.code, 0, `a link as -o: exits 0; stderr:\n${viaLink.err}`);
+      const written = readFileSync(join(dir, 'e', 'deep', 'real.emd'), 'utf8');
+      assert.ok(written.includes('../in/figs/a.png') && !written.includes('../../in/figs/a.png'), `named from the current folder:\n${written}`);
+    } finally {
+      process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   check('a reader whose file holds no pictures inside gets no filter and gives no media', true, () => {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
     try {
