@@ -1497,7 +1497,8 @@ are kept.
   they stand. The HTML path renders with the source's folder as the base, so the same
   paths resolve there, and the document's citations with them. A link's address (an
   `<a>`, and an image in running text, which becomes a link) is the reader's to follow,
-  not a file Enscribe reads, and is written as the document wrote it. A bibliography
+  not a file Enscribe reads, and is written as the document wrote it, but for a picture
+  the file holds inside, which names the file the import writes (below). A bibliography
   file the document names is written as named, whether it is there or not: the saved
   file keeps which bibliography the document named. When it cannot be read, what happens
   is what happens for any document whose library cannot be read: on the HTML path the
@@ -1516,15 +1517,20 @@ are kept.
   scheme, as `https:` or `data:`, or `//` and a host), and one with no path. The look
   needs the source's folder, so it is made where the import is given one (`enscribe
   import`), and not on a tree alone, as the guards run a row's example. **A picture the
-  file holds inside** (the call's `media`, "The call to Pandoc") is written out beside
-  the output, as the export writes the pictures a document holds: into a folder named
-  after the output (`paper-media/` beside `paper.emd`, `page-media/` beside
-  `page.html`; for standard output, after the source, in the current folder), under a
-  name made from its bytes (the hash of its bytes, then its own extension), and the
-  output names it from the output's folder, where a reader of the `.emd` or of the page
-  finds it. A file of that name holds those bytes, and is left; one that holds other
-  bytes stops the import with one line, and the check comes before anything is written,
-  so a run that stops leaves no picture, no folder and no output. The run says what it
+  file holds inside** (the call's `media`, "The call to Pandoc"), and that the output
+  names, is written out beside the output, as the export writes the pictures a document
+  holds: into a folder named after the output (`paper-media/` beside `paper.emd`,
+  `page-media/` beside `page.html`; for standard output, after the source, in the
+  current folder: `-o` that names no plain file, a link or a device such as
+  `/dev/stdout`, is standard output, as for the render), under a name made from its
+  bytes (the hash of its bytes, then its own extension), and the output names it from
+  the output's folder, where a reader of the `.emd` or of the page finds it; a picture
+  in running text with no description of its own takes that name as its words. One the
+  output does not name (inside a link, a figure's panels after its first) is not
+  written. A file of that name holds those bytes, and is left; one that holds other
+  bytes, a folder of that name, or a file where the folder goes, stops the import with
+  one line. The check comes before anything is written, so a run that stops leaves no
+  picture, no folder and no output. The run says what it
   wrote, in one line, as the render says what it copied beside a page ("Copied the 2
   files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
   holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
@@ -2522,7 +2528,8 @@ longer makes. In the same way, a stored tree holds Pandoc's log as its `log`, an
 the reading table has macro lines, their hash (`macros-sha256`), and, for a file that
 holds pictures inside, its `media`: each picture's path in the file and the name the
 import gives it, so that an import from the stored tree (the guards) names the same files
-as the command and writes none. A stored tree with no log, or one made with other lines,
+as the command and writes none, with the hash of the filter that wrote them out
+(`media-filter-sha256`); one made by another version of the filter is stale. A stored tree with no log, or one made with other lines,
 is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the
