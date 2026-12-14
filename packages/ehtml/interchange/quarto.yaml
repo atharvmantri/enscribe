@@ -3,7 +3,8 @@
 # The design of record is notes/specs/interchange.md, "The Quarto table", "`extends`", "`reader`" and
 # "`labels`". Quarto reads a `.qmd` with Pandoc's Markdown reader and lays its conventions on the tree
 # Pandoc returns, so this table extends the table of Pandoc's tree (`pandoc.yaml`) and holds only those
-# conventions; every row of Pandoc's tree applies as it stands. A `.qmd` and an `.Rmd` are read by it.
+# conventions; every row of Pandoc's tree applies as it stands. A `.qmd` is read by it, and an `.Rmd` by the R Markdown
+# table (`rmarkdown.yaml`), which extends it.
 #
 # Compiled by packages/ehtml/build/generate-data-module.js with the other tables, and held to the
 # importer by packages/cli/test/interchange-rows.test.js, which runs this table's own rows from the
