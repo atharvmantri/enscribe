@@ -353,9 +353,14 @@ export async function run_tests() {
     const file = new VFile({ path: 'losses.md' });
     account.report(file);
     assert.deepEqual(file.messages.map((m) => `${m.source}:${m.ruleId} ${m.reason}`), [
-      "pandoc-import:dropped pandoc-import: A line block's line breaks are not kept; its lines join into one paragraph. (3 times)",
-      'pandoc-import:dropped pandoc-import: A hard line break is not kept; the two lines join with a space.',
-    ], 'import: each loss said once, in its row\'s words, with its count');
+      "pandoc-import:noted pandoc-import: A line block's line breaks are not kept; its lines join into one paragraph. (3 times)",
+      'pandoc-import:noted pandoc-import: A hard line break is not kept; the two lines join with a space.',
+    ], 'import: each loss said once, in its row\'s words, with its count, under the word `noted`, true of every line (reply 29-26)');
+    const exported = lossAccount('pandoc-export');
+    exported.onDropped('A probe line.');
+    const out = new VFile({ path: 'probe.emd' });
+    exported.report(out);
+    assert.deepEqual(out.messages.map((m) => `${m.source}:${m.ruleId}`), ['pandoc-export:noted'], 'export: the same word');
     console.log('PASS: diagnostics — import: each loss is said once in the table\'s words, with its count');
   }
 
@@ -369,16 +374,16 @@ export async function run_tests() {
     const reported = [];
     const diag = { report: (file) => reported.push(file) };
     const deep = new VFile({ path: 'deep.emd' });
-    deep.message('pandoc-import: dropped Probe', undefined, 'pandoc-import:dropped');
+    deep.message('pandoc-import: A probe line.', undefined, 'pandoc-import:noted');
     writeImported({ type: 'root', children: [{ type: 'heading', depth: 5, children: [{ type: 'text', value: 'Deep' }] }] }, deep, diag);
     assert.deepEqual(reported, [deep], 'writeImported: the file goes to the seam once');
     assert.deepEqual(deep.messages.map((m) => `${m.source}:${m.ruleId}`),
-      ['pandoc-import:dropped', 'normalize-to-canonical:heading-depth-out-of-range'],
+      ['pandoc-import:noted', 'normalize-to-canonical:heading-depth-out-of-range'],
       'writeImported: the gate\'s message lands on the file that holds the importer\'s');
 
     reported.length = 0;
     const broken = new VFile({ path: 'broken.emd' });
-    broken.message('pandoc-import: dropped Probe', undefined, 'pandoc-import:dropped');
+    broken.message('pandoc-import: A probe line.', undefined, 'pandoc-import:noted');
     assert.throws(() => writeImported({ type: 'root', children: [null] }, broken, diag), 'writeImported: a malformed tree throws');
     assert.deepEqual(reported, [broken], 'writeImported: when the gate throws, the file still goes to the seam, once');
     console.log('PASS: diagnostics — writeImported: the gate\'s messages join the importer\'s on one file; a throw in the gate loses none');

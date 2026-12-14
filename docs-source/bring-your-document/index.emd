@@ -82,12 +82,12 @@ The page has the citations and the list of references, the equation with its num
 
 <code-block #code:byod-qmd-said>
 cups.qmd
- warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. dropped pandoc-import
+ warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. noted pandoc-import
 
 ⚠ 1 warning
 enscribe: diagnostics summary — 1 message in 1 file
   cups.qmd: 1
-    1 × pandoc-import:dropped
+    1 × pandoc-import:noted
 </code-block>
 
 To edit it in Enscribe, import it to Enscribe source instead, a `.emd` file:
@@ -153,7 +153,7 @@ In what the import writes, the label is the equation's id, the references point 
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 $$>
 
-where <$k$> depends on the cup. Equation <ref @eqn:cooling format=number> has one free constant, and Figure <ref @fig:curve format=number> shows the curve it gives.
+where <$k$> depends on the cup. Equation (<ref @eqn:cooling format=number>) has one free constant, and Figure <ref @fig:curve format=number> shows the curve it gives.
 
 <fig #fig:curve>
 <caption | The temperature of one cup over twenty minutes.>
@@ -167,14 +167,14 @@ The run's lines are about the two chunks (their code is not run, so the picture 
 
 <code-block #code:byod-rmd-said>
 cups.Rmd
- warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (2 times) dropped pandoc-import
- warning pandoc-import: An inline expression is kept as code, as typed, and not run, so its value is not on the page. dropped pandoc-import
- warning pandoc-import: The output format is not imported, only whether it numbers the sections: `bookdown::html_document2`. dropped pandoc-import
+ warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (2 times) noted pandoc-import
+ warning pandoc-import: An inline expression is kept as code, as typed, and not run, so its value is not on the page. noted pandoc-import
+ warning pandoc-import: The output format is not imported, only whether it numbers the sections: `bookdown::html_document2`. noted pandoc-import
 
 ⚠ 3 warnings
 enscribe: diagnostics summary — 3 messages in 1 file
   cups.Rmd: 3
-    3 × pandoc-import:dropped
+    3 × pandoc-import:noted
 </code-block>
 
 <## LaTeX ##>
@@ -226,14 +226,14 @@ imports with the equation numbered, "Equation (1)", "Figure 1" and both citation
 
 <code-block #code:byod-tex-said>
 cups.tex
- warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). dropped pandoc-import
- warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). dropped pandoc-import
- warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). dropped pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). noted pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import
+ warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). noted pandoc-import
 
 ⚠ 3 warnings
 enscribe: diagnostics summary — 3 messages in 1 file
   cups.tex: 3
-    3 × pandoc-import:dropped
+    3 × pandoc-import:noted
 </code-block>
 
 LaTeX mixes meaning and typesetting; Enscribe does not. A command that only sets type, such as `\centering`, is left out, and the line names it with where it stood.

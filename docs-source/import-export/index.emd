@@ -43,18 +43,18 @@ An import of the LaTeX document prints:
 
 <code-block #code:ie-said>
 cups.tex
- warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). dropped pandoc-import
- warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). dropped pandoc-import
- warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). dropped pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). noted pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import
+ warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). noted pandoc-import
 
 ⚠ 3 warnings
 enscribe: diagnostics summary — 3 messages in 1 file
   cups.tex: 3
-    3 × pandoc-import:dropped
+    3 × pandoc-import:noted
 </code-block>
 
 - The first line names the file.
-- Each line after it is one kind of thing the import left out or changed, in a sentence. It says how many times when that is more than once, and, for LaTeX, the line of your file where it stood. The words at its end name the kind of line: `dropped pandoc-import` is the import's account of what it left out or changed, and `dropped pandoc-export` the export's.
+- Each line after it is one kind of thing the import left out or changed, in a sentence. It says how many times when that is more than once, and, for LaTeX, the line of your file where it stood. The words at its end name the kind of line: `noted pandoc-import` is the import's account of what it left out or changed, and `noted pandoc-export` the export's.
 - The summary counts the lines, file by file.
 
 A line is not an error. The page or the source is written, and the command ends normally. When you import to a page, the same sentences are in the browser's console as you open that page.
