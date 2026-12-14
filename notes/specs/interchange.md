@@ -1075,8 +1075,10 @@ written once, and a convention of Quarto's once. The rules:
   hold applies as it is;
 - a file inherits the rows of a list (`export`, `import`) only when it has that list,
   even an empty one: a format Enscribe reads and does not write (R Markdown) has no
-  export list, and inherits no export row; and it inherits a choice only with a row that
-  names it, so R Markdown inherits none of Quarto's export choices;
+  export list, and inherits no export row; a file without a list passes the rows of
+  that list from further up the chain on to a file that extends it and has the list.
+  It inherits a choice only with a row that names it, so R Markdown inherits none of
+  Quarto's export choices;
 - a choice key is declared in one file of the chain, never two;
 - a row's example sits in a frame of its own file: a row inherited from the extended
   file keeps that file's frames, and the compiled row names the file it comes from;
@@ -1289,8 +1291,9 @@ are kept.
   (check 6). A table that extends this one may give a word a row with a case, for a
   form of its own that Pandoc gives as a word (R Markdown's `\@ref(…)`, "The R Markdown
   table"): a word meets that row only where its case holds, and is the words everywhere
-  else, as a word with no row is. `text` is the one file key a table inherits along its
-  chain: Pandoc's text is the text of every table that extends it.
+  else, as a word with no row is. `text` is inherited along a chain, as rows and
+  choices are, and unlike `reader` and `labels`: Pandoc's text is the text of every
+  table that extends it.
 - **A node a `none` row takes leaves a marker** where it stood, in the reading flow
   ("Import loss accounting"), and nothing of what it holds. One kind holds nothing to
   mark: a line break (`LineBreak`, the row `line-break`) leaves the space between its two
@@ -1761,7 +1764,11 @@ stay as typed, as Quarto shows them.
   renamed by the element it names: `eq:cooling` on a display is `eqn:cooling`, a
   section's `methods` is `sec:methods`, a chunk's figure keeps `fig:curve`; every
   reference to it follows. Quarto's map is not inherited: in an `.Rmd`, a citation is a
-  citation, as in bookdown, whose references are `\@ref(…)`.
+  citation, as in bookdown, whose references are `\@ref(…)`. Under `target`, an
+  element's label is an id that begins with its prefix and a colon, as a renamed label
+  does (`fig:heron`): a figure or a table whose id is another (`{#heron}`) is not
+  numbered, as the Quarto table's `figure-other-id` and `table-other-id` say, and as
+  bookdown leaves it, numbering only what it labels.
 - **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
   backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
@@ -1782,8 +1789,10 @@ stay as typed, as Quarto shows them.
   listing where the picture would be (ruled on #187, 2026-12-13), one element. The row
   maps: the chunk also takes the Quarto table's `cell`, which adds to the listing, and
   its line says what is lost (the code is not run, so what it draws is not on the page),
-  once, as for every chunk. A chunk whose `fig.cap` is R code that computes it stays a
-  listing.
+  once, as for every chunk. A chunk with no label is labelled as knitr labels it,
+  `unnamed-chunk-` and its number among the document's chunks with no label, so that it
+  is numbered as bookdown numbers it. A chunk whose `fig.cap` is R code that computes it
+  stays a listing.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
@@ -1795,7 +1804,9 @@ stay as typed, as Quarto shows them.
   Markdown renders with, the first where it names several; Pandoc's tree keeps the keys
   of a map in alphabetical order, not as written, so the first in that order is read.
   The sections are numbered
-  when that format's `number_sections` is true or, where the author does not set it,
+  when that format's `number_sections` is true (read as R reads its YAML: `yes`, `true`
+  and `on` are true, `no`, `false` and `off` false, in any case; Pandoc reads `yes` as
+  a word) or, where the author does not set it,
   when the format numbers them unless told not to: a format on the list
   `numbered-outputs`. The row writes `<config number-sections=true>` then, and nothing
   otherwise, since Enscribe numbers no section unless told. The rest of the format is not
