@@ -16,19 +16,16 @@
 
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { existsSync, readFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { execSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { buildSingleFile, buildLiveFolder, SHELL_ASSET_SPECS } from '../src/build-live.js';
 import { buildEnscribePipeline } from '@enscribejs/enscribe';
 import { runBrowserTier } from './delivery-browser.mjs';
+import { buildEngineFromTree } from '../../enscribe/test/engine-bundle.mjs';
 
-const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(__dirname, 'fixtures', 'delivery-doc.emd');
-const ENSCRIBE_PKG = resolve(__dirname, '../../enscribe');
 const CHROME_ASSETS = Object.keys(SHELL_ASSET_SPECS);   // the four chrome filenames
 
 // A shell OUTSIDE the inlined engine <script>: the minified engine bundle carries CDN URL LITERALS
@@ -40,11 +37,9 @@ const netRefs = (h) => [...stripEngine(h).matchAll(/(?:href|src)="(https?:[^"]+)
 const countEsm = (h) => (h.match(/esm\.sh/g) || []).length;
 
 export async function run_tests() {
-  // The inlined/cdn deliveries read the engine + editor bundles from dist/; a fresh worktree has none.
-  // Build once if absent (the same self-containment build-live.test.js / bundle-load.test.js use).
-  let bundlePresent = false;
-  try { bundlePresent = existsSync(require.resolve('@enscribejs/enscribe/browser-global')); } catch { bundlePresent = false; }
-  if (!bundlePresent) execSync('npm run build:lib', { cwd: ENSCRIBE_PKG, stdio: 'pipe' });
+  // The inlined/cdn deliveries read the engine + editor bundles from dist/, and the browser tier runs
+  // them: prepare them from this tree (engine-bundle.mjs, the one preparation every such test uses).
+  buildEngineFromTree('delivery-modes');
 
   const esm = {};   // per-output esm.sh counts → asserted 0 across all five at the end
 

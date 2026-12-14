@@ -123,6 +123,7 @@ const WORD_RULE_LIST = {
   // imported, and the run names it.
   'rmarkdown import bookdown-ref': { to: 'W3' },
   'rmarkdown import bookdown-ref-to-code': { to: 'W3' },
+  'rmarkdown import bookdown-ref-equation': { to: 'W3' },
   'rmarkdown import output-number-sections': { to: 'W9' },
   'latex import latex-document': { to: 'W1' },
   'latex import latex-eqref': { to: 'W1' },

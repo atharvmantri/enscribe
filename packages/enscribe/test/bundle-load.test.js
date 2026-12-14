@@ -12,29 +12,23 @@
 // builtin — fails here instead of at a user's browser.
 //
 // It builds the bundle itself (rather than assuming `dist/` is fresh) so it is
-// correct whether run via `npm test`, `npm run verify`, or `node test/run.js`.
+// correct whether run via `npm test`, `npm run verify`, or `node test/run.js`
+// (engine-bundle.mjs: every test that loads the bundle builds it from its tree).
 
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync, existsSync } from 'node:fs';
-import { execSync } from 'node:child_process';
+import { buildEngineFromTree, ENGINE_BUNDLE } from './engine-bundle.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const bundlePath = join(pkgRoot, 'dist', 'enscribe.browser.global.js');
+const bundlePath = ENGINE_BUNDLE;
 const editorPath = join(pkgRoot, 'dist', 'editor-codemirror.js');
 
 export async function run() {
-  // Build fresh so the test reflects current src/ + tsup.config.js. A build
-  // failure (e.g. a new un-aliased `node:` builtin with removeNodeProtocol:false)
-  // surfaces here as a clear test failure rather than a silent gap.
-  try {
-    execSync('npm run build:lib', { cwd: pkgRoot, stdio: 'pipe' });
-  } catch (err) {
-    const out = `${err.stdout || ''}${err.stderr || ''}`.toString();
-    throw new Error(`bundle-load: \`npm run build:lib\` failed:\n${out.slice(-1500)}`);
-  }
+  // Build fresh so the test reflects current src/ + tsup.config.js.
+  buildEngineFromTree('bundle-load');
   assert.ok(existsSync(bundlePath), `bundle-load: expected ${bundlePath} after build`);
   const code = readFileSync(bundlePath, 'utf8');
 

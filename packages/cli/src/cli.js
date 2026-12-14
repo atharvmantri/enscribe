@@ -696,7 +696,8 @@ export function lossAccount(source = 'pandoc-import') {
   return {
     onDropped: (message) => said.set(message, (said.get(message) ?? 0) + 1),
     report: (file) => {
-      for (const [text, count] of said) file.message(`${source}: ${pandocSaid({ text, count })}`, undefined, `${source}:dropped`);
+      // One word for every line, true of each: the sentence says what happened (reply 29-26; interchange.md).
+      for (const [text, count] of said) file.message(`${source}: ${pandocSaid({ text, count })}`, undefined, `${source}:noted`);
     },
   };
 }

@@ -12,24 +12,21 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { existsSync, readFileSync, writeFileSync, renameSync, rmSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { buildLiveFolder, buildSingleFile, copyShellAssets } from '../src/build-live.js';
 import { CliError } from '../src/lib/cli-error.js';
+import { buildEngineFromTree } from '../../enscribe/test/engine-bundle.mjs';
 import { buildEnscribePipeline } from '@enscribejs/enscribe';
 import { ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EXAMPLE_MASTER = resolve(__dirname, '../../../examples/savanna-live/book.emd');
-const ENSCRIBE_PKG = resolve(__dirname, '../../enscribe');
 
 export function run_tests() {
   // buildLiveFolder copies the engine bundle (resolved via the @enscribejs/enscribe/browser-global
-  // export); build it first if it isn't there, so this gate is self-contained.
-  let bundlePresent = false;
-  try { bundlePresent = existsSync(require.resolve('@enscribejs/enscribe/browser-global')); } catch { bundlePresent = false; }
-  if (!bundlePresent) execSync('npm run build:lib', { cwd: ENSCRIBE_PKG, stdio: 'pipe' });
+  // export): prepare it from this tree (engine-bundle.mjs, the one preparation every such test uses).
+  buildEngineFromTree('build-live');
 
   const out = mkdtempSync(join(tmpdir(), 'enscribe-live-'));
   try {
@@ -533,7 +530,7 @@ export function run_tests() {
     // copyShellAssets copies the ~3 MB engine bundle (a tsup artifact, absent on a fresh tree). Before
     // the guard, a missing bundle threw a raw MODULE_NOT_FOUND ("Cannot find module …/dist/enscribe.
     // browser.global.js") that surfaced as a Node stack. Simulate the unbuilt state by moving the built
-    // bundle aside (it is gitignored; the top-of-run execSync guarantees it exists here), then restore.
+    // bundle aside (it is gitignored; the preparation at the top of the run makes it), then restore.
     const bundle = require.resolve('@enscribejs/enscribe/browser-global');
     const stashed = bundle + '.c3-stashed';
     const dest = mkdtempSync(join(tmpdir(), 'enscribe-c3-'));
