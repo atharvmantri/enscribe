@@ -10,10 +10,16 @@
 // browser dep would weigh on every install/CI). The browser checks therefore run opportunistically —
 // when a driver is present — and skip gracefully otherwise. To turn them always-on, add a driver.
 
-import { writeFileSync, mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, rmSync, existsSync, readdirSync, mkdirSync, readFileSync, statSync, utimesSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+// #626: a paper with a library, a picture and a table read from a file (delivery-modes.md §What travels).
+const TRAVEL_BIB = '@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n';
+const TRAVEL_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const TRAVEL_PAPER = '<meta type=article>\n<title | T>\n</meta>\n\nCites <cite @k1>.\n\n<fig #fig:p src=pic.png | A picture.>\n\n<table #tab:t csv src=data.csv caption="Readings." />\n\n<data>\n<library src=refs.bib />\n</data>\n';
 
 // Locate a Chromium binary the `-core` drivers can use (they do not download one). Checks the
 // Playwright and Puppeteer caches. Returns a path or null.
@@ -56,6 +62,7 @@ export async function openBrowser(driver, executablePath) {
         const p = await context.newPage();
         return {
           goto: (url) => p.goto(url, { waitUntil: 'load' }),
+          reload: () => p.reload({ waitUntil: 'load' }),   // an ordinary reload (not one that skips the cache)
           setViewport: ({ width, height }) => p.setViewportSize({ width, height }),
           waitFor: (sel, timeout) => p.waitForSelector(sel, { timeout }),
           eval: (fn, ...a) => p.evaluate(fn, ...a),
@@ -81,6 +88,7 @@ export async function openBrowser(driver, executablePath) {
       if (offline) await p.setOfflineMode(true);
       return {
         goto: (url) => p.goto(url, { waitUntil: 'load' }),
+        reload: () => p.reload({ waitUntil: 'load' }),   // an ordinary reload (not one that skips the cache)
         setViewport: ({ width, height }) => p.setViewport({ width, height }),
         waitFor: (sel, timeout) => p.waitForSelector(sel, { timeout }),
         eval: (fn, ...a) => p.evaluate(fn, ...a),
@@ -98,7 +106,7 @@ export async function openBrowser(driver, executablePath) {
   };
 }
 
-export async function runBrowserTier({ FIXTURE, buildSingleFile }) {
+export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder }) {
   const driver = await detectDriver();
   if (!driver) {
     console.log(
@@ -214,6 +222,9 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile }) {
         window.addEventListener('error', (e) => { window.__saveErr = String(e.message || e.error); });
         const orig = URL.createObjectURL.bind(URL);
         URL.createObjectURL = (blob) => { window.__savedBlob = blob; return orig(blob); };
+        window.__savedName = null;
+        const click = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () { if (this.download) window.__savedName = this.download; return click.call(this); };
       });
       await page.click('[data-edit-save]');
       const savedHtml = await page.eval(async () => {
@@ -228,6 +239,9 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile }) {
       // (a) carries the edited .emd; (b) is a self-contained vessel; status flips back to "saved".
       if (!savedHtml.includes('SAVEMARK_351')) throw new Error('Tier 2 save: the saved file does not carry the edited source');
       if (!savedHtml.includes('<template id="enscribe-source">')) throw new Error('Tier 2 save: the saved file is not a single-file vessel');
+      // #626: the download is named after the page the reader opened, so it replaces that file.
+      const savedName = await page.eval(() => window.__savedName);
+      if (savedName !== 'save-edit.html') throw new Error(`Tier 2 save: the download is named "${savedName}", not the page's own name "save-edit.html"`);
       const clean = await page.eval(() => document.querySelector('[data-edit-status]')?.textContent ?? '');
       if (clean !== 'saved') throw new Error(`Tier 2 save: status did not flip to "saved" after saving (got "${clean}")`);
 
@@ -252,6 +266,70 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile }) {
         'Human check, in Chromium/Edge: open an editable single-file via ?edit, edit, click Save → a save picker appears; ' +
         'choose/overwrite the file; edit again + Save → it overwrites IN PLACE with no picker (the handle persisted).',
       );
+    }
+
+    // (D) #626 — a paper's one-file page, opened from disk with NO network, is whole: the citation
+    //     resolves from the carried library, the carried picture shows, the table shows its rows.
+    {
+      const paperDir = join(dir, 'paper');
+      mkdirSync(paperDir, { recursive: true });
+      writeFileSync(join(paperDir, 'paper.emd'), TRAVEL_PAPER);
+      writeFileSync(join(paperDir, 'refs.bib'), TRAVEL_BIB);
+      writeFileSync(join(paperDir, 'data.csv'), 'minute,temperature\n0,82\n');
+      writeFileSync(join(paperDir, 'pic.png'), Buffer.from(TRAVEL_PNG_B64, 'base64'));
+      const { html } = buildSingleFile({ master: join(paperDir, 'paper.emd'), delivery: 'inlined', warn: () => {} });
+      const file = join(dir, 'paper.html');
+      writeFileSync(file, html, 'utf8');
+      const page = await browser.page(/* offline */ true);
+      await page.goto(pathToFileURL(file).href);
+      await page.waitFor('table', 8000);
+      const probe = await page.eval(() => ({
+        cite: /Doe/.test(document.body.textContent) && !/\?\?cite/.test(document.body.textContent),
+        picture: [...document.querySelectorAll('img')].some((i) => i.getAttribute('src').startsWith('data:image/png') && i.naturalWidth > 0),
+        rows: /82/.test(document.querySelector('table')?.textContent ?? ''),
+      }));
+      const A = (c, m) => { if (!c) throw new Error(`Tier 2 one-file paper: ${m}`); };
+      A(probe.cite, 'the citation does not resolve from the carried library (offline, from disk)');
+      A(probe.picture, 'the carried picture does not show (offline, from disk)');
+      A(probe.rows, 'the table does not show the carried rows (offline, from disk)');
+      console.log(`PASS: #626 Tier 2 — a paper's one-file page, opened from disk OFFLINE, is whole in ${driver.name} (carried library, picture, table)`);
+    }
+
+    // (F) #626 — an ordinary reload of a served live page shows a file edited since it was loaded, from a
+    //     server that says when each file last changed but not how long to keep it (as Python's does).
+    if (buildLiveFolder) {
+      const liveSrc = join(dir, 'reload');
+      mkdirSync(liveSrc, { recursive: true });
+      writeFileSync(join(liveSrc, 'paper.emd'), '<meta type=article title="R" />\n\nTea cools by convection.\n');
+      const out = join(dir, 'reload-live');
+      buildLiveFolder({ master: join(liveSrc, 'paper.emd'), outDir: out, delivery: 'inlined' });
+      const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000);
+      for (const f of readdirSync(out)) utimesSync(join(out, f), twoHoursAgo, twoHoursAgo);
+      const server = createServer((req, res) => {
+        const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+        const p = join(out, rel);
+        if (!p.startsWith(out) || !existsSync(p) || !statSync(p).isFile()) { res.writeHead(404); res.end(); return; }
+        const mtime = statSync(p).mtime;
+        const since = req.headers['if-modified-since'];
+        if (since && Math.floor(mtime.getTime() / 1000) <= Math.floor(Date.parse(since) / 1000)) { res.writeHead(304); res.end(); return; }
+        res.writeHead(200, { 'Last-Modified': mtime.toUTCString(), 'Content-Type': rel.endsWith('.html') ? 'text/html' : 'text/plain' });
+        res.end(readFileSync(p));
+      });
+      await new Promise((r) => server.listen(0, '127.0.0.1', r));
+      try {
+        const url = `http://127.0.0.1:${server.address().port}/`;
+        const page = await browser.page(/* offline */ false);
+        await page.goto(url);
+        await page.waitFor('p', 8000);
+        writeFileSync(join(out, 'paper.emd'), '<meta type=article title="R" />\n\nTea cools mostly by convection.\n');
+        await page.reload();
+        await page.waitFor('p', 8000);
+        const shown = await page.eval(() => document.querySelector('p')?.textContent ?? '');
+        if (!/mostly/.test(shown)) throw new Error(`Tier 2 reload: an ordinary reload shows the old text ("${shown}"), not the edited file`);
+        console.log(`PASS: #626 Tier 2 — an ordinary reload of a served live page shows the edited file in ${driver.name}`);
+      } finally {
+        await new Promise((r) => server.close(r));
+      }
     }
 
     return { ran: true, driver: driver.name };
