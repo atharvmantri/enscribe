@@ -1282,11 +1282,12 @@ hover-preview libraries, live-link DSL); a caller can override any of them.
 A pair of async variants handle documents that must fetch external sources
 before the synchronous render. `renderAsync(source, options)` pre-fetches each
 external `<library src>` bibliography (#133); `renderMasterAsync(source,
-options)` pre-fetches every file a multi-file master document names, at any
-depth — its structural `src` entries and `<include>`s, and those of every file
-they name, each by its one spelling (`master-document.md` §Path resolution) —
-and stitches them, via the shared `assembleMasterDocument`, the same assembler
-the CLI `build` command uses, into one article or book (#194, #620). Both
+options)` fetches every file a multi-file master document's assembly reads, at
+any depth, each by its one spelling (`master-document.md` §Path resolution) — it
+assembles with the files fetched so far, fetches each file assembly asked for
+that is not there yet, and assembles again until nothing is missing, through the
+shared `assembleMasterDocument`, the same assembler the CLI `build` command uses
+(§The files assembly reads; #194, #620, #633). Both
 resolve relative `src` paths against `document.baseURI`, then run the same
 synchronous pipeline over the loaded content; a source that fails to fetch
 renders a visible inline error (always-renders), and each has a `…IntoAsync`
