@@ -2096,13 +2096,14 @@ export function run_tests() {
     const said = [];
     const tree = convertPandoc(structuredClone(doc(html2)), { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
     const refs = tagged(tree, 'ref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
-    assert.deepEqual(refs, [['eqn:cooling', 'number'], ['fig:curve', 'number'], ['tab:counts', 'number'], ['intro', 'number']],
-      `each \\@ref(…) is a reference that prints the number, its target renamed by bookdown's labels: ${JSON.stringify(refs)}`);
+    assert.deepEqual(refs, [['eqn:cooling', 'number'], ['fig:curve', 'number'], ['tab:counts', 'number'], ['sec:intro', 'number']],
+      `each \\@ref(…) is a reference that prints the number, its target renamed by the element it names: ${JSON.stringify(refs)}`);
+    assert.equal(tagged(tree, 'section')[0]?.id, 'sec:intro', 'a section\'s id, which bookdown gives no prefix, takes the section\'s');
     const words = JSON.stringify(tree);
     assert.ok(!words.includes('@ref('), 'no `@ref(` is left as words');
     const para = (tree.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length === 4);
     const after = (target) => { const kids = para?.children ?? []; const i = kids.findIndex((k) => k.atRefs?.[0] === target); return kids[i + 1]?.value ?? null; };
-    assert.deepEqual([after('tab:counts')?.slice(0, 1), after('intro')], [',', '.'], 'what the word holds after the reference stays beside it');
+    assert.deepEqual([after('tab:counts')?.slice(0, 1), after('sec:intro')], [',', '.'], 'what the word holds after the reference stays beside it');
     const [display] = tagged(tree, 'display-math');
     assert.equal(display?.id, 'eqn:cooling', `the display's id is its bookdown label, renamed: ${JSON.stringify(display?.id)}`);
     assert.ok(display && !String(display.content).includes('#eq:') && /a = b/.test(String(display.content)), `the label leaves the formula: ${JSON.stringify(display?.content)}`);
@@ -2130,6 +2131,7 @@ export function run_tests() {
     const source = writeImported(structuredClone(tree), new VFile({ path }), null);
     assert.deepEqual(brokenLaws(tree, path, undefined, page, source), [], 'the page and the saved file agree');
     assert.ok(/Figure 1\./.test(page) && /class="ref"[^>]*>1</.test(page), 'the figure is numbered, and a reference to it prints its number');
+    assert.deepEqual([...page.matchAll(/class="ref-error"[^>]*>([^<]*)</g)].map((m) => m[1]), ['??ref: tab:counts??'], 'only the reference to what code makes is missing');
 
     // Section numbering: the author's `number_sections`, or the format's default (`numbered-outputs`).
     const numbered = (output) => {
@@ -2144,10 +2146,20 @@ export function run_tests() {
     assert.equal(numbered(map('rmarkdown::html_document', { number_sections: { t: 'MetaBool', c: true } })), 'true', 'the author\'s true on a format that numbers none');
     assert.equal(numbered(undefined), 'unset', 'no output: nothing');
 
-    // In an `.Rmd`, a citation is a reference only with bookdown's labels; Quarto's are not inherited.
+    // In an `.Rmd`, a citation is a citation, as in bookdown; Quarto's map is not inherited.
     const cit = (id) => ({ t: 'Cite', c: [[{ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 }], [S('@x')]] });
     const mixed = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [cit('fig-x'), SP, cit('fig:y')] }] }, { table: 'rmarkdown', onDropped: () => {} });
-    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').map((r) => r.atRefs?.[0])], [1, ['fig:y']], 'a Quarto label is a citation in an .Rmd, a bookdown one a reference');
+    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [2, 0], 'a citation in an .Rmd is a citation, whatever its key');
+
+    // A reference to a label the document gives is not to what code makes, even beside a chunk of the same name after
+    // the label's prefix (an equation `eq:share`, a kable chunk `share`).
+    const near = [];
+    convertPandoc({ meta: {}, blocks: [
+      { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}\np = 1\n(\\#eq:share)\n\\end{equation}'] }] },
+      { t: 'Para', c: [S('Equation'), SP, S('@ref(eq:share).')] },
+      cellNode('share, echo=FALSE', 'knitr::kable(shares)'),
+    ] }, { table: 'rmarkdown', onDropped: (m) => near.push(String(m)) });
+    assert.ok(!near.includes(line('bookdown-ref-to-code')), `the equation's reference is not said to be made by code: ${JSON.stringify(near)}`);
 
     // A `.qmd` keeps `\@ref(…)` as typed, as Quarto shows it.
     const qmd = convertPandoc(structuredClone(doc(undefined)), { table: 'quarto', onDropped: () => {} });
