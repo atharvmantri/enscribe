@@ -497,8 +497,8 @@ ListItems
 // ListItem uses EscapedListItem instead of bare Identifier so that \, inside
 // a bracketed list produces a literal comma rather than acting as a separator.
 // Example: [smith2024\, jones2024] → one item "smith2024, jones2024".
-// EscapedListItem is more permissive than Identifier (allows spaces mid-value
-// after an escaped comma) but is confined to the bracketed-list context.
+// EscapedListItem is more permissive than Identifier (it takes spaces, line breaks and `< > | " '` inside an
+// item; none at its edges) but is confined to the bracketed-list context.
 
 ListItem = QuotedStringValue / EscapedListItem
 
