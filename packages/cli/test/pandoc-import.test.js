@@ -1936,19 +1936,23 @@ export function run_tests() {
   }
 
   // A picture that is not there (#639; interchange.md, "Paths an import writes"): each picture the page names,
-  // looked for from the source's folder, one line for each; one the file holds inside, which the import does not
-  // write out, as not brought over, by the reader that read it. The three files are my own: Pandoc 3.10 wrote six
-  // lines of Markdown with one picture, a PNG of 8 by 6 pixels, to each (`pandoc src.md -o heron.docx`, and so for
-  // .odt and .epub); the PNG is not beside them.
+  // looked for from the source's folder, one line for each. A picture the file holds inside is written out (#677): the
+  // stored record names each one's path in the file and the name the import gives it, so an import from the stored tree
+  // names the file the command writes, beside its output, and does not look for it. The three files are my own: Pandoc
+  // 3.10 wrote six lines of Markdown with one picture, a PNG of 8 by 6 pixels, to each (`pandoc src.md -o heron.docx`,
+  // and so for .odt and .epub); the PNG is not beside them.
   {
     const pictureLines = (said) => said.filter((m) => m.startsWith('The picture `'));
-    const inside = (picture, file) => `The picture \`${picture}\` is inside \`${file}\` and was not brought over; the page names a file that is not there.`;
     const dir = join(FIXTURES, 'import-readback', 'office');
     for (const [file, reader, picture] of [['heron.docx', 'docx', 'media/rId9.png'], ['heron.odt', 'odt', 'Pictures/0.png'], ['heron.epub', 'epub', 'media/file0.png']]) {
       const stored = JSON.parse(readFileSync(join(dir, `${file}.pandoc.json`), 'utf8'));
+      const name = stored.media?.[picture];
+      assert.ok(/^[0-9a-f]{40}\.png$/.test(name ?? ''), `${file}: the record names its picture ${picture} by its bytes: ${JSON.stringify(stored.media)}`);
       const said = [];
-      convertPandoc(structuredClone(stored.tree), { table: tableFor(file), reader, source: { name: file, text: '' }, onDropped: (m) => said.push(m), paths: { source: dir, target: dir } });
-      assert.deepEqual(pictureLines(said), [inside(picture, file)], `${file}: one line, naming the picture and the file: ${JSON.stringify(said)}`);
+      const tree = convertPandoc(structuredClone(stored.tree), { table: tableFor(file), reader, source: { name: file, text: '' }, onDropped: (m) => said.push(m),
+        paths: { source: dir, target: dir }, media: { names: stored.media, folder: join(dir, 'heron-media'), base: dir } });
+      assert.deepEqual(pictureLines(said), [], `${file}: the picture it holds is not looked for: ${JSON.stringify(said)}`);
+      assert.equal(tagged(tree, 'fig')[0]?.kwargs?.src, `heron-media/${name}`, `${file}: the figure names the file the command writes`);
       const unlooked = [];
       convertPandoc(structuredClone(stored.tree), { table: tableFor(file), reader, source: { name: file, text: '' }, onDropped: (m) => unlooked.push(m) });
       assert.deepEqual(pictureLines(unlooked), [], `${file}: given no folder, the import looks for nothing`);
@@ -1986,22 +1990,24 @@ export function run_tests() {
         assert.deepEqual(pictureLines(said), lines,
           `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link, a figure's later panel: ${JSON.stringify(said)}`);
       }
-      const byReader = (reader, name, ...srcs) => {
+      // Which pictures the file holds inside is the call's `media` (the record's, for a stored tree), not the reader's
+      // name nor the file's: one it holds is written out and not looked for; one it does not hold is looked for.
+      const byMedia = (reader, name, names, ...srcs) => {
         const said = [];
-        convertPandoc({ meta: {}, blocks: srcs.map((s) => ({ t: 'Para', c: [img(s)] })) }, { reader, source: { name, text: '' }, onDropped: (m) => said.push(m), paths: { source, target: source } });
-        return pictureLines(said);
+        const tree = convertPandoc({ meta: {}, blocks: srcs.map((s) => ({ t: 'Para', c: [img(s)] })) }, { reader, source: { name, text: '' }, onDropped: (m) => said.push(m),
+          paths: { source, target: source }, ...(names ? { media: { names, folder: join(source, 'paper-media'), base: source } } : {}) });
+        return { said: pictureLines(said), srcs: [...JSON.stringify(tree).matchAll(/"src":"([^"]*)"|"href":"([^"]*)"/g)].map((m) => m[1] ?? m[2]) };
       };
       const hash = '5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png';
-      assert.deepEqual(byReader('docx', 'paper.docx', '/nowhere/at/all.png'), ['The picture `/nowhere/at/all.png` is not there.'], 'a picture a Word file names by an absolute path is not one it holds inside');
-      assert.deepEqual(byReader('docx', 'report.bin', 'media/image1.png'), [inside('media/image1.png', 'report.bin')], 'held inside by the reader that read the file, whatever its name');
-      assert.deepEqual(byReader('markdown', 'paper.docx', 'media/image1.png'), ['The picture `media/image1.png` is not there.'], 'and not by its name');
-      assert.deepEqual(byReader('rtf', 'paper.rtf', hash), [inside(hash, 'paper.rtf')], 'an RTF file holds its pictures inside');
-      assert.deepEqual(byReader('ipynb', 'notes.ipynb', hash, 'heron.png'), [inside(hash, 'notes.ipynb'), 'The picture `heron.png` is not there.'],
-        'a notebook holds what its cells printed, named by a hash; an attachment comes under its own name');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, '/nowhere/at/all.png').said, ['The picture `/nowhere/at/all.png` is not there.'], 'a picture a Word file names by an absolute path is looked for');
+      assert.deepEqual(byMedia('docx', 'report.bin', { 'media/image1.png': hash }, 'media/image1.png'), { said: [], srcs: [`paper-media/${hash}`] }, 'one the file holds is written out, named from the output\'s folder, whatever the file is called');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
+      assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
+        'a notebook holds what its cells printed and what is attached to them: both written out');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-    console.log('PASS: pandoc-import — a picture that is not there is said, one line each; one the file holds inside as not brought over, by its reader (#639)');
+    console.log('PASS: pandoc-import — a picture that is not there is said, one line each; one the file holds inside is written out, named from the output\'s folder, and not looked for (#639, #677)');
   }
 
   // A citation that mixes labels and works (#638, item 2; interchange.md, "The Quarto table", References): both, in

@@ -46,6 +46,7 @@ import { fileURLToPath } from 'node:url';
 import { delimiter, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
@@ -360,32 +361,103 @@ export function run_tests() {
     assert.match(r.err, /1 × pandoc-import:noted/, `counted as the import's own account:\n${r.err}`);
   });
 
-  // A picture that is not there (#639; interchange.md, "Paths an import writes"): `enscribe import` gives the
-  // importer the source's folder and the reader, so a picture a file holds inside is said as not brought over,
-  // naming the file, wherever the input is and whatever it is called. The notebook and the RTF file under
-  // pictures/ are my own, each holding the PNG of the office fixtures: the notebook as an attachment and as
-  // what a cell printed, the RTF file as a picture.
-  check('a picture a file holds inside is said as not brought over, naming the file, by the reader that read it', true, () => {
-    const inside = (picture, file) => `The picture \`${picture}\` is inside \`${file}\` and was not brought over; the page names a file that is not there.`;
-    const hash = '5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png';
+  // The pictures a file holds inside it (#677; interchange.md, "The call to Pandoc", "Paths an import writes"): the import
+  // writes each beside its output, into `<output>-media/`, under its bytes' name, and says so in one line, as the render
+  // says what it copied. By the one list of readers whose file holds its pictures inside: Word, OpenDocument, EPUB, RTF and
+  // a notebook (what its cells printed and what is attached to them). Every input is my own: the office files and the
+  // notebook and RTF file hold the PNG of the office fixtures; two.docx holds two PNGs of mine (Pandoc 3.10 wrote it from
+  // three lines of Markdown).
+  const sha1 = (bytes) => createHash('sha1').update(bytes).digest('hex');
+  const wrote = (n, from, folder) => (n === 1 ? `Wrote the picture ${from} holds beside it, in ${folder}/.` : `Wrote the ${n} pictures ${from} holds beside it, in ${folder}/.`);
+  /** The files of a folder, each with its name and whether that name is its bytes' (`<sha1>.<ext>`). */
+  const pictures = (folder) => (existsSync(folder) ? readdirSync(folder).sort().map((f) => ({ f, named: f.startsWith(`${sha1(readFileSync(join(folder, f)))}.`) })) : []);
+  check('the pictures a file holds inside are written beside the output, under their bytes\' names, by every reader that holds them', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    try {
+      const office = join(__dirname, 'fixtures', 'import-readback', 'office');
+      const cases = [
+        ['heron.docx', join(office, 'heron.docx'), [], 1],
+        ['heron.odt', join(office, 'heron.odt'), [], 1],
+        ['heron.epub', join(office, 'heron.epub'), [], 1],
+        ['heron.rtf', join(INPUTS, 'pictures', 'heron.rtf'), [], 1],
+        ['heron.ipynb', join(INPUTS, 'pictures', 'heron.ipynb'), [], 2],
+        ['report.bin', join(office, 'heron.docx'), ['--from', 'docx'], 1],
+      ];
+      for (const [name, from, flags, n] of cases) {
+        const at = join(dir, name.replace('.', '-'));
+        mkdirSync(join(at, 'in'), { recursive: true });
+        mkdirSync(join(at, 'out'));
+        copyFileSync(from, join(at, 'in', name));
+        const r = invoke(['import', join(at, 'in', name), '--emd', '-o', join(at, 'out', 'paper.emd'), ...flags]);
+        assert.equal(r.code, 0, `${name}: exits 0; stderr:\n${r.err}`);
+        const files = pictures(join(at, 'out', 'paper-media'));
+        assert.equal(files.length, n, `${name}: ${n} picture(s) in paper-media/: ${JSON.stringify(files)}`);
+        assert.ok(files.every((x) => x.named), `${name}: each named by its bytes: ${JSON.stringify(files)}`);
+        const emd = readFileSync(join(at, 'out', 'paper.emd'), 'utf8');
+        for (const { f } of files) assert.ok(emd.includes(`paper-media/${f}`), `${name}: the .emd names paper-media/${f}:\n${emd}`);
+        assert.ok(!r.err.includes('was not brought over') && !r.err.includes('The picture `'), `${name}: no picture is said to be missing:\n${r.err}`);
+        assert.equal(r.out.trim(), wrote(n, name, 'paper-media'), `${name}: one line says what it wrote, where the render says what it copied:\n${r.out}`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('a page made by import, and an import to standard output, name the pictures they write beside them', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    const here = process.cwd();
+    try {
+      mkdirSync(join(dir, 'in'));
+      mkdirSync(join(dir, 'site'));
+      copyFileSync(join(INPUTS, 'pictures', 'two.docx'), join(dir, 'in', 'two.docx'));
+      const page = invoke(['import', join(dir, 'in', 'two.docx'), '-o', join(dir, 'site', 'page.html')]);
+      assert.equal(page.code, 0, `the page: exits 0; stderr:\n${page.err}`);
+      const shown = pictures(join(dir, 'site', 'page-media'));
+      assert.equal(shown.length, 2, `the page: two pictures in page-media/: ${JSON.stringify(shown)}`);
+      const html = readFileSync(join(dir, 'site', 'page.html'), 'utf8');
+      for (const { f } of shown) assert.ok(html.includes(`src="page-media/${f}"`), `the page shows page-media/${f}`);
+      assert.equal(page.out.trim(), wrote(2, 'two.docx', 'page-media'), `the page: its line:\n${page.out}`);
+      // To standard output: the folder is named after the source, in the current folder; the line goes to standard error.
+      mkdirSync(join(dir, 'here'));
+      process.chdir(join(dir, 'here'));
+      const piped = invoke(['import', join(dir, 'in', 'two.docx'), '--emd']);
+      process.chdir(here);
+      assert.equal(piped.code, 0, `standard output: exits 0; stderr:\n${piped.err}`);
+      const files = pictures(join(dir, 'here', 'two-media'));
+      assert.equal(files.length, 2, `standard output: two pictures in two-media/ in the current folder: ${JSON.stringify(files)}`);
+      for (const { f } of files) assert.ok(piped.out.includes(`two-media/${f}`), `standard output names two-media/${f}`);
+      assert.ok(!piped.out.includes('Wrote the') && piped.err.includes(wrote(2, 'two.docx', 'two-media')), `standard output: the line is on standard error, not in the document:\n${piped.err}`);
+    } finally {
+      process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('a picture whose name holds other bytes stops the import before anything is written', true, () => {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
     try {
       mkdirSync(join(dir, 'in'));
-      const word = join(__dirname, 'fixtures', 'import-readback', 'office', 'heron.docx');
-      copyFileSync(word, join(dir, 'in', 'heron.docx'));
-      copyFileSync(word, join(dir, 'in', 'report.bin'));
-      const cases = [
-        [['import', join(dir, 'in', 'heron.docx'), '--emd'], [inside('media/rId9.png', 'heron.docx')]],
-        [['import', join(dir, 'in', 'report.bin'), '--emd', '--from', 'docx'], [inside('media/rId9.png', 'report.bin')]],
-        [['import', join(INPUTS, 'pictures', 'heron.ipynb'), '--emd'], [inside(hash, 'heron.ipynb'), 'The picture `heron.png` is not there.']],
-        [['import', join(INPUTS, 'pictures', 'heron.rtf'), '--emd'], [inside(hash, 'heron.rtf')]],
-      ];
-      for (const [argv, lines] of cases) {
-        const r = invoke(argv);
-        assert.equal(r.code, 0, `${argv[1]}: exits 0; stderr:\n${r.err}`);
-        const said = r.lines.filter((l) => l.includes('The picture `')).map((l) => l.replace(/^.*?(The picture `)/, '$1').replace(/\s+noted\s+pandoc-import\s*$/, '').trim());
-        assert.deepEqual(said, lines, `${argv[1]}: the run's lines about pictures:\n${r.err}`);
-      }
+      copyFileSync(join(INPUTS, 'pictures', 'two.docx'), join(dir, 'in', 'two.docx'));
+      // The names the import gives the two pictures, in the document's order.
+      mkdirSync(join(dir, 'a'));
+      const first = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'a', 'a.emd')]);
+      assert.equal(first.code, 0, `the first run: exits 0; stderr:\n${first.err}`);
+      const named = [...readFileSync(join(dir, 'a', 'a.emd'), 'utf8').matchAll(/a-media\/([0-9a-f]{40}\.png)/g)].map((m) => m[1]);
+      assert.equal(named.length, 2, `two pictures named: ${JSON.stringify(named)}`);
+      // The second collides, after a first that does not.
+      mkdirSync(join(dir, 'b', 'b-media'), { recursive: true });
+      writeFileSync(join(dir, 'b', 'b-media', named[1]), 'other bytes');
+      const r = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'b', 'b.emd')]);
+      assert.equal(r.code, 1, `exits 1; stderr:\n${r.err}`);
+      const line = r.lines.filter((l) => l.startsWith('enscribe: '));
+      assert.equal(line.length, 1, `one line:\n${r.err}`);
+      assert.ok(line[0].includes(join('b-media', named[1])) && /another picture/.test(line[0]), `naming the file:\n${line[0]}`);
+      assert.deepEqual(readdirSync(join(dir, 'b')).sort(), ['b-media'], 'no output file');
+      assert.deepEqual(readdirSync(join(dir, 'b', 'b-media')), [named[1]], 'the first picture is not written, and the other file is left as it was');
+      assert.equal(readFileSync(join(dir, 'b', 'b-media', named[1]), 'utf8'), 'other bytes');
+      // A file of the name that holds those bytes is left, and the import goes on.
+      const again = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'a', 'a.emd')]);
+      assert.equal(again.code, 0, `the same pictures again: exits 0; stderr:\n${again.err}`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
