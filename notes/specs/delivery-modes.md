@@ -64,6 +64,13 @@ author-time act over source; static is the read-time projection of a past author
 absence of an edit capability is the definition of the mode, not a missing feature. (This is the
 same read-time/author-time boundary the live/static parity contract rests on; `render-parity.md`.)
 
+**The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
+libraries, its tables' data, its included files — but shows a picture by its name, so the picture must
+sit beside the page. When `render -o` or `build -o` writes a page (or a book's separate pages) into a
+folder other than the document's, the build copies each file the page shows beside it, at its one name,
+and says what it copied; a file the page links to is not copied, and the run names it; each file the
+document names that is not there is named once (§What travels with a document).
+
 **Invariants.**
 - Output is self-displaying HTML: a reader needs only a browser and the referenced stylesheet; no
   network round-trip to enscribe, no runtime composition.
@@ -439,6 +446,7 @@ inside a code example is never read, so it is never on the list. Each name is in
 |---|---|---|---|
 | A live folder (`build --live`) | copied, each to its name | copied | copied |
 | A one-file page (`build --single-file`) | carried inside the page | carried | not carried; the run names each |
+| A page built into another folder (`render -o`, `build -o`) | baked into the page | copied beside it | not copied; the run names each |
 | A website | each page's own folder, as `website.md` and §Mode: Live state | | |
 
 **The run says what happened**, in plain words: the files it copied or carried, by name, and once each,

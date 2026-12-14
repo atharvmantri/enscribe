@@ -184,7 +184,7 @@ const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { ret
 
 // The words a build says of a document's files, in one place (plain words; no issue numbers).
 const listFiles = (names) => (names.length === 1 ? `the file it names: ${names[0]}` : `the ${names.length} files it names: ${names.join(', ')}`);
-const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
+export const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
 
 /**
  * Build a self-standing live folder for a master document — book OR article (#216): copy the master

@@ -15,7 +15,7 @@
 // JATS code into `enscribe` would bloat the library and couple it to the
 // filesystem-bound CLI surface.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
@@ -27,8 +27,8 @@ import { renderArticleFile, runArticleFile, assembleAndNumber } from './render-d
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, cpGuarded, mkdirGuarded } from './lib/safe-write.js';
-import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords } from './build-live.js';
-import { buildStaticWebsite } from './static-website.js';
+import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
+import { buildStaticWebsite, pageFileNames } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
@@ -1050,6 +1050,51 @@ function doExportJatsPackage(opts, diag) {
 }
 
 /** Write a command's result to `-o` file or to stdout (with a trailing newline). */
+/**
+ * #626 (delivery-modes.md §"What travels with a document", §Mode: Static): a page built into a folder takes
+ * the files it shows with it. Each file the pages show (their relative `src`s) is copied from the
+ * document's folder to the pages' folder, at its one name, and said; each the document names that is not
+ * there is said once; each file the pages link to that is not beside them is said once. Built in the
+ * document's own folder, nothing is copied and every link already works. (A built page bakes the files
+ * the engine reads — its libraries, its tables' data, its included files — into itself.)
+ * @param {string[]} pages - the HTML of the pages written.
+ * @param {object} opts - the command's options (`input`, `quiet`).
+ * @param {string} outDir - the folder the pages were written to.
+ * @param {NodeJS.WritableStream} out
+ */
+function placeShownFiles(pages, opts, outDir, out) {
+  const sourceDir = dirname(resolve(opts.input));
+  const master = basename(opts.input);
+  const elsewhere = resolve(outDir) !== sourceDir;
+  const shown = [];
+  const linked = [];
+  for (const html of pages) {
+    const names = pageFileNames(html);
+    for (const name of names.shown) if (!shown.includes(name)) shown.push(name);
+    for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
+  }
+  const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+  const copied = [];
+  const say = (m) => { if (!opts.quiet) console.warn(m); };
+  for (const name of shown) {
+    const from = join(sourceDir, name);
+    if (!isFileOn(from)) { say(notThere(master, name)); continue; }
+    if (!elsewhere) continue;
+    mkdirGuarded(dirname(join(outDir, name)));
+    copyFileGuarded(from, join(outDir, name));
+    copied.push(name);
+  }
+  if (elsewhere) {
+    for (const name of linked) {
+      if (shown.includes(name) || isFileOn(join(outDir, name))) continue;
+      say(`the page links to ${name}, which is not beside it: the link works where that file sits beside the page`);
+    }
+  }
+  if (copied.length && !opts.quiet) {
+    out.write(`Copied ${copied.length === 1 ? 'the file the page shows' : `the ${copied.length} files the page shows`} beside it: ${copied.join(', ')}.\n`);
+  }
+}
+
 function emit(result, opts, out) {
   if (opts.output) {
     // #413 C1: map fs write failures to a clean CliError (one line, no raw stack) that names the
@@ -1099,12 +1144,15 @@ export function run(argv, io = {}) {
         const rendered = doRender(opts, diag);
         // #133 / #413 L5: doRender returns a Promise only when URL <library src> or
         // <table src> sources need fetching; otherwise it is the rendered string (sync path).
-        if (rendered && typeof rendered.then === 'function') {
-          return rendered.then((html) => { emit(html, opts, out); diag.summary(); return 0; });
-        }
-        emit(rendered, opts, out);
-        diag.summary();
-        return 0;
+        // #626: a page written to a file takes the files it shows with it (placeShownFiles).
+        const written = (html) => {
+          emit(html, opts, out);
+          if (opts.output && !opts.fragment) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
+          diag.summary();
+          return 0;
+        };
+        if (rendered && typeof rendered.then === 'function') return rendered.then(written);
+        return written(rendered);
       }
       case 'build': {
         const opts = parseCommandArgs(rest);
@@ -1155,6 +1203,7 @@ export function run(argv, io = {}) {
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
+          if (opts.output && !opts.fragment) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;
         }
@@ -1198,6 +1247,7 @@ export function run(argv, io = {}) {
           writeFileGuarded(join(opts.output, name), html);
         }
         if (!opts.quiet) out.write(`Wrote ${result.pages.size} pages to ${opts.output}/ (chapter pages + index.html)\n`);
+        placeShownFiles([...result.pages.values()], opts, opts.output, out);   // #626
         diag.summary();
         return 0;
       }

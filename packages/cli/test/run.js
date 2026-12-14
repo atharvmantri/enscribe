@@ -32,6 +32,7 @@ import { run_tests as runStaticWebsiteTests } from './static-website.test.js';
 import { run_tests as runWebsiteXrefTests } from './website-xref.test.js';
 import { run_tests as runLiveFolderReadsTests } from './live-folder-reads.test.js';
 import { run_tests as runFilesTravelTests } from './files-travel.test.js';
+import { run_tests as runStaticPageFilesTests } from './static-page-files.test.js';
 import { run_tests as runWebsiteAssetLinksTests } from './website-asset-links.test.js';
 import { run_tests as runDiagnosticsTests } from './diagnostics.test.js';
 import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
@@ -66,6 +67,7 @@ try {
   await runWebsiteXrefTests(); // #320: static ≡ live website parity (real mountLiveWebsite, all 4 directions)
   await runLiveFolderReadsTests(); // #633: a live folder holds every file its live page reads
   await runFilesTravelTests(); // #626: what travels with a document — the live folder, the one-file page, the run's words
+  await runStaticPageFilesTests(); // #626: a page built into another folder takes the files it shows
   await runDiagnosticsTests(); // #402/#415: the reporting seam (three channels; Tier 2 browser recap)
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
