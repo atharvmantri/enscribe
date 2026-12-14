@@ -223,6 +223,12 @@ const WORD_RULE_LIST = {
   'quarto export svg-unnumbered': { to: 'W5' },
   'quarto export svg-uncaptioned': { to: 'W5', back: 'W5' },
   'latex export bibliography-before-appendix': { to: 'W1', back: 'W1' },
+  // A book (#536, part 3): LaTeX's matter commands, written raw before what they open; and
+  // Quarto's lettered appendix, as Pandoc's.
+  'latex export book-front': { to: 'W8' },
+  'latex export book-body': { to: 'W8' },
+  'latex export book-back': { to: 'W8' },
+  'quarto export book-part-appendix-lettered': { to: 'W8' },
   // An article's appendix (#536, step 2c): LaTeX's \\appendix, then its heading.
   'pandoc export book-part-appendix': { to: 'W8' },
   // LaTeX's references (#536, step 2b): the words the render prints, round `\\ref` or linked.
@@ -1112,6 +1118,12 @@ function pandocElements(tree) {
   for (const [key, value] of Object.entries(tree.meta ?? {})) {
     const node = { t: 'Meta', key, value };
     out.push({ name: 'Meta', view: pandocView(node), parent: root, words: new Set(wordsIn(pandocText(value))) });
+    // An entry of a map in the metadata, as the export names it (`crossref:chapters`, writeOption).
+    if (value?.t === 'MetaMap') {
+      for (const [inner, v] of Object.entries(value.c ?? {})) {
+        out.push({ name: 'Meta', view: pandocView({ t: 'Meta', key: `${key}:${inner}`, value: v }), parent: root, words: new Set(wordsIn(pandocText(v))) });
+      }
+    }
   }
   const visit = (x, parent) => {
     if (Array.isArray(x)) { for (const y of x) visit(y, parent); return; }

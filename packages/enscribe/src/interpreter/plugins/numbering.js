@@ -203,7 +203,7 @@ for (const key of Object.values(CONFIG_KEY)) {
 // when scope is 'section'. The set defines WHICH counter types respect
 // the scope; types not in this set always count globally (today: all
 // numbered types respect scope when the document is a book).
-const SCOPED_COUNTER_TYPES = new Set([
+export const SCOPED_COUNTER_TYPES = new Set([
   'equation', 'figure', 'table',
   'theorem', 'definition', 'example',
 ]);

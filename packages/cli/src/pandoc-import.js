@@ -584,7 +584,8 @@ export function pandocView(node, table = _table) {
       if (c[2][1]) attrs.set('title', c[2][1]); else attrs.delete('title');
       break;
     case 'Math': case 'Quoted': attrs.set('type', c[0].t); break;
-    case 'RawBlock': case 'RawInline': attrs.set('format', c[0]); break;
+    // A raw node's text too, so that a row can name the exact line a form of the format's own writes.
+    case 'RawBlock': case 'RawInline': attrs.set('format', c[0]); attrs.set('text', c[1]); break;
     case 'OrderedList': attrs.set('start', String(c[0][0])); attrs.set('style', c[0][1].t); attrs.set('delim', c[0][2].t); break;
     case 'Cite': {
       const modes = new Set((c[0] ?? []).map((cit) => cit.citationMode?.t));
