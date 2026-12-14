@@ -757,7 +757,7 @@ const PHRASING_TYPES = new Set(['text', 'strong', 'emphasis', 'inlineCode', 'bre
  * attributes or the tag on.
  */
 const readsBareAfterEquals = (s) => grammarReads(`k=${s}`, 'kwargs', { k: s });
-const kwargValue = (v) => bareOrQuoted(v, readsBareAfterEquals);
+export const kwargValue = (v) => bareOrQuoted(v, readsBareAfterEquals);
 const listItem = (v) => bareOrQuoted(v, (s) => readsBareAfterEquals(s) && grammarReads(`[${s}, x]`, 'positional', [[s, 'x']]));
 
 function bareOrQuoted(v, readsBackBare) {
