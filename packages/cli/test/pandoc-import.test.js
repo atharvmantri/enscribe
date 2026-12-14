@@ -2161,6 +2161,35 @@ export function run_tests() {
     ] }, { table: 'rmarkdown', onDropped: (m) => near.push(String(m)) });
     assert.ok(!near.includes(line('bookdown-ref-to-code')), `the equation's reference is not said to be made by code: ${JSON.stringify(near)}`);
 
+    // From the review: what bookdown leaves unnumbered and numbers, R's YAML, and the words round a reference.
+    {
+      const fig = (id, words) => ({ t: 'Figure', c: [[id, [], []], [null, [{ t: 'Plain', c: [S(words)] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [S(words)], ['heron.png', '']] }] }]] });
+      const said2 = [];
+      const t2 = convertPandoc({ meta: {}, blocks: [
+        fig('heron', 'A heron.'),
+        cellNode('', 'x <- 1'),
+        cellNode('fig.cap="A *bold* | b < c."', 'plot(x)'),
+        { t: 'Para', c: [S('(@ref(fig:unnamed-chunk-2),@ref(fig:heron))')] },
+        { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}a = b (\\#eq:mid) \\end{equation}'] }] },
+      ] }, { table: 'rmarkdown', onDropped: (m) => said2.push(String(m)) });
+      const figs2 = tagged(t2, 'fig');
+      assert.deepEqual(figs2.map((f) => [f.id ?? null, f.booleans?.numbered ?? null]), [['fig:heron', false], ['fig:unnamed-chunk-2', null]],
+        `a figure whose id is not a figure's label is not numbered, and a chunk with no label is knitr's unnamed-chunk-N: ${JSON.stringify(figs2.map((f) => [f.id, f.booleans]))}`);
+      const para2 = (t2.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length === 2);
+      assert.deepEqual((para2?.children ?? []).map((k) => (k.atRefs ? `@${k.atRefs[0]}` : k.value)), ['(', '@fig:unnamed-chunk-2', ',', '@fig:heron', ')'],
+        'a word holding two references, with words before, between and after them');
+      const [mid] = tagged(t2, 'display-math');
+      assert.ok(mid?.id === 'eqn:mid' && !String(mid.content).includes('#eq') && /a = b/.test(String(mid.content)), `a label in the middle of a line leaves it: ${JSON.stringify([mid?.id, mid?.content])}`);
+      const page2 = String(renderArticleTreeFile(structuredClone(t2), { assetsDir: FIXTURES }));
+      const source2 = writeImported(structuredClone(t2), new VFile({ path: join(FIXTURES, 'rmd-review.emd') }), null);
+      assert.deepEqual(brokenLaws(t2, join(FIXTURES, 'rmd-review.emd'), undefined, page2, source2), [], 'a caption holding markup, | and < reads back');
+      assert.ok(/Figure 1\./.test(page2) && !/Figure 2\./.test(page2), 'the chunk\'s figure is Figure 1: the heron is not numbered');
+      // number_sections as R reads YAML: Pandoc gives `yes` and `no` as words.
+      const word = (w) => ({ t: 'MetaInlines', c: [S(w)] });
+      assert.equal(numbered(map('rmarkdown::html_document', { number_sections: word('yes') })), 'true', '`yes` is true, as R reads it');
+      assert.equal(numbered(map('bookdown::html_document2', { number_sections: word('No') })), 'unset', '`No` is false, as R reads it');
+    }
+
     // A `.qmd` keeps `\@ref(…)` as typed, as Quarto shows it.
     const qmd = convertPandoc(structuredClone(doc(undefined)), { table: 'quarto', onDropped: () => {} });
     assert.equal(tagged(qmd, 'ref').length, 0, 'a .qmd has no reference made of \\@ref(…)');

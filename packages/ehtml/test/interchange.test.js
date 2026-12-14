@@ -234,6 +234,11 @@ provoke('`extends` naming a file that does not exist', 12, (f) => { f.ext.extend
 // reply 29-23); a loop is refused, wherever it closes.
 provoke('`extends` that comes back to the file it starts from', 12, (f) => { f.base.extends = 'ext'; }, { file: 'ext' });
 provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; }, { file: 'ext' });
+// A loop further up, which does not pass through the file: top → ext → base → ext.
+provoke('`extends` leading into a loop further up', 12, (f) => {
+  f.top = { format: 'top', name: 'Top', extends: 'ext', frames: { import: { body: '{example}' } }, import: [] };
+  f.base.extends = 'ext';
+}, { file: 'top' });
 {
   // A chain of three: `sub` extends `ext`, which extends `base`. It compiles; `sub` holds its own rows and those
   // it inherits from both, each naming the file it comes from; its row overrides the row with the same `from`
@@ -287,6 +292,16 @@ provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; 
   check('a read-only format inherits no choice its rows do not name; one with the export list inherits them',
     Object.keys(lists.readonly?.choices ?? {}).length === 0 && ['notes', 'style'].every((k) => k in (lists.writes?.choices ?? {})),
     JSON.stringify({ readonly: Object.keys(lists.readonly?.choices ?? {}), writes: Object.keys(lists.writes?.choices ?? {}) }));
+  // A file without a list passes the rows of that list from further up to a file that extends it and has the list:
+  // `through` has no import list, and `top`, which has one, inherits base's import rows through it.
+  const passing = valid();
+  passing.through = { format: 'through', name: 'Through', extends: 'base', frames: { import: { body: '{example}' } } };
+  passing.top = { format: 'top', name: 'Top', extends: 'through', frames: { import: { body: '{example}' } }, import: [] };
+  const { tables: passed, errors: passErrors } = compile(passing);
+  const topOrigins = (passed.top?.import ?? []).map((r) => r.inherited);
+  check('a list passes through a file without it to one that has it, each row naming its file',
+    passErrors.length === 0 && (passed.through?.import ?? []).length === 0 && topOrigins.length === passing.base.import.length && topOrigins.every((o) => o === 'base'),
+    JSON.stringify({ errors: passErrors.map((e) => `${e.file} [${e.check}] ${e.message}`), through: (passed.through?.import ?? []).length, top: topOrigins }));
   // Without the base's `text`, a row with a case on a word has no main row.
   const untexted = valid();
   untexted.sub = structuredClone(files.sub);
