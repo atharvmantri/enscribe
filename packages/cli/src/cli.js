@@ -600,10 +600,6 @@ function writeSource(tree, file, diag, target) {
       onRegisterNotRead: ({ asked, written, strictMode }) => file.message(
         `strict-mode=${strictMode}: this document does not read the "${asked}" register, so the output is written in the "${written}" register (a shorter form would be literal text here)`,
         undefined, 'serializer:register-not-read'),
-      // A line break in a setting's value has no spelling (escape-rules-spec.md, "Escapes in attributes"): written as a space.
-      onLineBreakInValue: ({ tagname, key, node }) => file.message(
-        `The line break in ${key ? `the setting \`${key}\`` : 'an item of a list'} of \`<${tagname}>\` is written as a space.`,
-        node?.position, 'serializer:line-break-in-value'),
     });
   } finally {
     diag?.report(file);

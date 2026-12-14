@@ -27,7 +27,7 @@ import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
 import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
-import { inlineToCanonicalSource } from './serialize-canonical.js';
+import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
 
@@ -1110,7 +1110,7 @@ const CASES = {
   'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width'),
   // Citations.
   'cite-markup': (n) => n.c[0].some((it) => !plainWords(it.citationPrefix) || !plainWords(it.citationSuffix))
-    || n.c[0].some((it) => endsWithComma(line(wordsOf(it.citationPrefix))) && (n.c[0].length > 1 || line(wordsOf(it.citationPrefix)).includes('"'))),
+    || (n.c[0].length > 1 && n.c[0].some((it) => endsWithComma(line(wordsOf(it.citationPrefix))))),
   'cite-mixed': (n) => new Set(n.c[0].map((it) => it.citationMode?.t)).size > 1,
   // The metadata. An entry given as blocks, where its element holds a line ("The metadata").
   'meta-author-map': (n) => metaItems(n.value).some((v) => v.t === 'MetaMap'),
@@ -1776,13 +1776,14 @@ const BUILDERS = {
   // leads a locator. Its `style` is the form its rows give it.
   //
   // A prefix that ends with a comma cannot stand before its key (`, @key` starts a new item): a
-  // citation of one item takes it as `prefix=`, which `<cite>` reads onto its one item; in a citation
-  // of several, the comma is dropped, and `cite-markup` says so.
+  // citation of one item takes it as `prefix=`, which `<cite>` reads onto its one item, written by the
+  // writer's rule for a value, whatever quote marks it holds (#573); in a citation of several, the comma is
+  // dropped, and `cite-markup` says so.
   cite(n, at, taken, attrs) {
     const lone = n.c[0].length === 1 ? line(wordsOf(n.c[0][0].citationPrefix)) : '';
-    const prefix = endsWithComma(lone) && !lone.includes('"') ? lone : null;
+    const prefix = endsWithComma(lone) ? lone : null;
     const kwargs = { ...(attrs.style ? { style: attrs.style } : {}), ...(prefix ? { prefix } : {}) };
-    const rawArgs = ` ${attrs.style ? `style=${attrs.style} ` : ''}${prefix ? `prefix="${prefix}" ` : ''}${citeItems(n, { written: true, prefixAsAttribute: Boolean(prefix) })}`;
+    const rawArgs = ` ${attrs.style ? `style=${attrs.style} ` : ''}${prefix ? `prefix=${kwargValue(prefix)} ` : ''}${citeItems(n, { written: true, prefixAsAttribute: Boolean(prefix) })}`;
     // A citation holds no content: its words are its items'.
     return { ...makeTag('cite', [], { kwargs }), atRefs: n.c[0].map((it) => it.citationId), rawArgs, content: null };
   },

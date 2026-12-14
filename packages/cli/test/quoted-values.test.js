@@ -6,14 +6,19 @@
 //   - the tag scanner (packages/enscribe/src/parser/syntax.js), which finds where a tag ends: a document parsed;
 //   - a citation's interior (packages/enscribe/src/interpreter/lib/cite-items.js), which picks a setting out of it;
 //   - the writer (`bareOrQuoted`, serialize-canonical.js): a value written, then read back.
-// A line break in a value has no spelling: the writer writes it as a space, and the run says so.
+// A line break in a value has no spelling: the gate reads it as a space and the run says so; the writer, given text
+// that never met the gate, writes it as a space too.
 import assert from 'node:assert';
 import { VFile } from 'vfile';
-import { liftToCanonicalMdast } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, canonicalizeTree } from '@enscribejs/enscribe';
 import { parse as parseTag } from '@enscribejs/enscribe/parser/generated/parser';
 import { parseCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
+import { renderArticleTreeFile } from '../src/render-document.js';
+import { brokenLaws } from './round-trip-law.js';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** What an author types after `k=` (a setting the parse keeps a setting), and the value read, or null where the tag is no longer a tag. */
 export const CASES = [
@@ -59,14 +64,13 @@ function byList(typed) {
   return { grammar, document };
 }
 
-/** A list's item written by the writer, and what it reads back; and what the writer said. */
+/** A list's item written by the writer, and what it reads back. */
 function writtenInList(value) {
   const tree = liftToCanonicalMdast('<aside [x, z] | Alpha.>\n');
   (function walk(n) { if (n?.tagname === 'aside') n.positional = [[value, 'z']]; for (const c of n?.children ?? []) walk(c); })(tree);
-  const breaks = [];
-  const source = serializeCanonical(tree, { onLineBreakInValue: (at) => breaks.push(at) });
+  const source = serializeCanonical(tree);
   const m = /<aside \[(.*), z\]/.exec(source);
-  return { source, back: m ? byList(m[1]).document : null, breaks };
+  return { source, back: m ? byList(m[1]).document : null };
 }
 
 /** A citation's items (each key and the words before it) and what it could not read, its interior holding `prefix=<typed>`. */
@@ -75,13 +79,12 @@ function byCitation(typed) {
   return { items: (read.items ?? []).map((it) => [it.key, it.prefix]), malformed: read.malformed ?? [] };
 }
 
-/** A value written by the writer, and what it reads back; and what the writer said. */
+/** A value written by the writer, and what it reads back. */
 function written(value) {
   const tree = liftToCanonicalMdast('<aside k=x | Alpha.>\n');
   (function walk(n) { if (n?.tagname === 'aside') n.kwargs.k = value; for (const c of n?.children ?? []) walk(c); })(tree);
-  const breaks = [];
-  const source = serializeCanonical(tree, { onLineBreakInValue: (at) => breaks.push(at) });
-  return { source, back: byDocument(source.match(/k=(.*?) \| Alpha/)?.[1] ?? ''), breaks };
+  const source = serializeCanonical(tree);
+  return { source, back: byDocument(source.match(/k=(.*?) \| Alpha/)?.[1] ?? '') };
 }
 
 export function run_tests() {
@@ -99,18 +102,43 @@ export function run_tests() {
       expect(`the writer (wrote ${w.source.trim().replace(/\n/g, ' ')})`, typed, w.back, value);
     }
   }
-  // A line break: written as a space, and said, naming the tag and the setting.
-  const broken = written('line one\nline two');
-  expect('the writer, a line break', '(a line break)', broken.back, 'line one line two');
-  expect('the writer, a line break said', '(a line break)', broken.breaks.map(({ tagname, key }) => [tagname, key]), [['aside', 'k']]);
-  const brokenItem = writtenInList('line one\nline two');
-  expect('the writer, a line break in a list\'s item', '(a line break)', [brokenItem.back, brokenItem.breaks.map(({ tagname, key }) => [tagname, key])], ['line one line two', [['aside', null]]]);
-  const tree = liftToCanonicalMdast('<aside k=x | Alpha.>\n');
-  (function walk(n) { if (n?.tagname === 'aside') n.kwargs.k = 'line one\nline two'; for (const c of n?.children ?? []) walk(c); })(tree);
-  const file = new VFile({ path: 'x.emd' });
-  try { writeImported(tree, file, null); } catch (e) { wrong.push(`the run, a line break: threw ${e.message}`); }
-  expect('the run, a line break', '(a line break)', file.messages.map((m) => m.reason), ['The line break in the setting `k` of `<aside>` is written as a space.']);
+  // A line break in a value (escape-rules-spec.md, "Escapes in attributes"; reply 29-22): the gate reads it as a space
+  // and says so once for each value, so the page an import shows and the file it saves agree (the read-back law). The
+  // writer, given text that never met the gate, writes one as a space too.
+  expect('the writer, a line break', '(a line break)', written('line one\nline two').back, 'line one line two');
+  expect('the writer, a line break in a list\'s item', '(a line break)', writtenInList('line one\nline two').back, 'line one line two');
+  const imported = () => {
+    const tree = liftToCanonicalMdast('<aside k=x [y, z] | Alpha <a href=https://example.org title=t | here>.>\n');
+    (function walk(n) {
+      if (n?.tagname === 'aside') { n.kwargs.k = 'line one\nline two'; n.positional = [['item one\nitem two', 'z']]; }
+      if (n?.tagname === 'a') n.kwargs.title = 'line one\r\nline two';
+      for (const c of [...(n?.children ?? []), ...(Array.isArray(n?.content) ? n.content : [])]) walk(c);
+    })(tree);
+    return tree;
+  };
+  const values = (tree) => {
+    const out = [];
+    (function walk(n) {
+      if (n?.tagname === 'aside') out.push(n.kwargs?.k, n.positional?.[0]?.[0]);
+      if (n?.tagname === 'a') out.push(n.kwargs?.title);
+      for (const c of [...(n?.children ?? []), ...(Array.isArray(n?.content) ? n.content : [])]) walk(c);
+    })(tree);
+    return out;
+  };
+  const LINES = ['The line break in the setting `k` of `<aside>` becomes a space.', 'The line break in an item of a list of `<aside>` becomes a space.',
+    'The line break in the setting `title` of `<a>` becomes a space.'];
+  const gated = new VFile({ path: 'x.emd' });
+  expect('the gate, a line break', '(a line break)', values(canonicalizeTree(imported(), gated)), ['line one line two', 'item one item two', 'line one line two']);
+  expect('the gate, said once for each value', '(a line break)', gated.messages.map((m) => [m.reason, m.ruleId]), LINES.map((l) => [l, 'line-break-in-value']));
+  const tree = imported();
+  const path = join(dirname(fileURLToPath(import.meta.url)), 'x.emd');
+  const saved = new VFile({ path });
+  let source = '';
+  try { source = writeImported(structuredClone(tree), saved, null); } catch (e) { wrong.push(`the run, a line break: threw ${e.message}`); }
+  expect('the run, a line break', '(a line break)', saved.messages.map((m) => m.reason), LINES);
+  const page = String(renderArticleTreeFile(structuredClone(tree), { assetsDir: dirname(path) }));
+  expect('the read-back law, a line break in a value', '(a line break)', brokenLaws(tree, path, undefined, page, source), []);
   for (const line of wrong) console.error(`  QUOTED VALUE: ${line}`);
   assert.strictEqual(wrong.length, 0, `quoted values: ${wrong.length} disagreement(s) with the rule`);
-  console.log(`PASS: quoted values — ${CASES.length} cases, each read alike by the grammar, a document's tag scanner and a citation's interior, and written so that it reads back; a line break written as a space and said`);
+  console.log(`PASS: quoted values — ${CASES.length} cases, each read alike by the grammar, a document's tag scanner and a citation's interior, and written so that it reads back; a line break a space at the gate, said once, the page and the saved file agreeing`);
 }

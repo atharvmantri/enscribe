@@ -16,7 +16,7 @@ import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
-import { buildEnscribePipeline } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast } from '@enscribejs/enscribe';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
@@ -2049,5 +2049,21 @@ export function run_tests() {
       rmSync(root, { recursive: true, force: true });
     }
     console.log('PASS: pandoc-import — a citation that mixes labels and works is both, in the order written, nothing lost or said (#638)');
+  }
+
+  // A citation's prefix written as `prefix=` (interchange.md, "The table of Pandoc's tree"; #573): by the writer's rule
+  // for a value, whatever quote marks or backslashes it holds, so it reads back. Before, a prefix holding `"` lost its
+  // comma and said so, and one holding `\\` read back with one backslash. Inputs of my own.
+  {
+    const item = (words) => ({ citationId: 'smith2020', citationPrefix: [S(words)], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 });
+    for (const words of ['Smith\'s "view",', 'paths a\\\\b,', 'see,']) {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [{ t: 'Cite', c: [[item(words)], [S('[…]')]] }] }] }, { onDropped: (m) => said.push(m) });
+      assert.equal(tagged(tree, 'cite')[0]?.kwargs?.prefix, words, `the prefix ${JSON.stringify(words)} is the citation's: ${JSON.stringify(tagged(tree, 'cite')[0]?.kwargs)}`);
+      assert.deepEqual(said, [], `nothing is lost, so nothing is said: ${JSON.stringify(said)}`);
+      const emd = writeImported(structuredClone(tree), new VFile({ path: 'x.emd' }), null);
+      assert.equal(tagged(liftToCanonicalMdast(emd), 'cite')[0]?.kwargs?.prefix, words, `and it reads back from ${emd.trim()}`);
+    }
+    console.log('PASS: pandoc-import — a citation\'s prefix is written by the writer\'s rule for a value, and reads back (#573)');
   }
 }

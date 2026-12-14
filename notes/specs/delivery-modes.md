@@ -213,12 +213,15 @@ document reads the canonical register. One path stands beside the writer: the im
 importer of Pandoc's tree) write the content of a table cell through `inlineToCanonicalSource`,
 which takes no listener, so a marker written into a cell is not reported, nor a line break
 written as a space in a value of a tag inside a cell (everywhere else the gate reads a line
-break in a value as a space and says so: `escape-rules-spec.md`, "Escapes in attributes").
+break in a value as a space, and says so where its messages reach the run: `escape-rules-spec.md`,
+"Escapes in attributes").
 
 Two things do not reach the seam on `lift` and `lower`. A message produced **before** the
 serializer (the gate's, the list step's) is lost, because the lift path's assembly
 (`liftToCanonicalMdast`) takes no file. And a document's own `<config quiet>` does not apply
-(below). Both belong to the lift path's assembly and are open work there (#486).
+(below). Both belong to the lift path's assembly and are open work there (#486). A data table's
+cell that holds markup is read the same way, on every command: through the gate's steps with no
+file (`parseInlineCellToMdast`), so what the gate says in it is lost too (#486).
 
 **Quiet semantics — two "quiet" notions, two scopes, both pre-existing:**
 - `<config quiet>` (per-document) clears `file.messages` **in-pipeline**
