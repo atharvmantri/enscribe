@@ -75,6 +75,13 @@ expect('an escaped comma, a space after the item', attrs('<aside [@smith2024\\, 
 expect('a quoted item keeps its spaces', attrs('<aside [" a ", b ]>').positional, [[' a ', 'b']]);
 expect('a quoted setting keeps its spaces', attrs('<aside k=" a ">').kwargs, { k: ' a ' });
 
+// 4b. What stays as it was: an escaped comma at an item's end, an atref over a Windows line ending, and the lists
+// that were never read (an empty list, an empty item) are still not read.
+expect('an escaped comma ends an item, then a space', attrs('<aside [a\\, ]>').positional, [['a,']]);
+expect('two atrefs over a Windows line ending', parse('<cite @a\r\n  @b>').atRefs, ['a', 'b']);
+const notRead = (opener) => { try { parse(opener); return 'read'; } catch { return 'not read'; } };
+for (const opener of ['<aside [ ]>', '<aside [a , ]>', '<aside [a, , b]>']) expect(`${opener} is still not a tag`, notRead(opener), 'not read');
+
 // 5. A line break inside an item is a line break in a value, Windows or Unix: read as a space and said once.
 for (const [name, source] of [['Unix', '<aside [one\ntwo, z] | Alpha.>\n'], ['Windows', '<aside [one\r\ntwo, z] | Alpha.>\r\n']]) {
   expect(`a line break inside an item (${name}), as read`, attrs(source.split(' | ')[0] + '>').positional, [[name === 'Unix' ? 'one\ntwo' : 'one\r\ntwo', 'z']]);
