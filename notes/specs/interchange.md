@@ -1493,7 +1493,8 @@ are kept.
   import writes, since the `.emd` reads it from there: as the document wrote it when the
   `.emd` is written beside the source; rebased when `-o` names another folder; and,
   when the `.emd` goes to standard output, relative to the current folder, where a
-  redirect puts it. An absolute path, and an address with a scheme, are written as
+  redirect puts it. `-o` that names no plain file, a link or a device such as
+  `/dev/stdout`, is standard output, as for the render. An absolute path, and an address with a scheme, are written as
   they stand. The HTML path renders with the source's folder as the base, so the same
   paths resolve there, and the document's citations with them. A link's address (an
   `<a>`, and an image in running text, which becomes a link) is the reader's to follow,
@@ -1521,18 +1522,20 @@ are kept.
   names, is written out beside the output, as the export writes the pictures a document
   holds: into a folder named after the output (`paper-media/` beside `paper.emd`,
   `page-media/` beside `page.html`; for standard output, after the source, in the
-  current folder: `-o` that names no plain file, a link or a device such as
-  `/dev/stdout`, is standard output, as for the render), under a name made from its
+  current folder), under a name made from its
   bytes (the hash of its bytes, then its own extension), and the output names it from
   the output's folder, where a reader of the `.emd` or of the page finds it; a picture
   in running text with no description of its own takes that name as its words. One the
   output does not name (inside a link, a figure's panels after its first) is not
   written. A file of that name holds those bytes, and is left; one that holds other
-  bytes, a folder of that name, or a file where the folder goes, stops the import with
-  one line. The check comes before anything is written, and the pictures are written
-  before the output, each taken back, with the folder the run made, when a later write
-  fails (the output's path is a folder, a disk is full): a run that stops leaves no
-  picture, no folder it made and no output. The run says what it
+  bytes, anything there that is not a plain file (a folder, a link), or a file where
+  the folder goes, stops the import with one line. The check comes before anything is
+  written, and the pictures are written before the output; when a later write fails
+  (the output's path is a folder, a disk is full), what the run made is taken back, its
+  pictures, a picture cut short, its folder and an output it made: a run that stops
+  leaves no picture, no folder it made and no output it made. An output already there
+  that a full disk cuts short is not restored, as for every command: the CLI writes its
+  output in place. The run says what it
   wrote, in one line, as the render says what it copied beside a page ("Copied the 2
   files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
   holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
