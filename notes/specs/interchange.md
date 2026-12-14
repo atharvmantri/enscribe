@@ -61,8 +61,8 @@ and cross-reference prefixes, LaTeX's theorem environments, R Markdown's labels)
 states them in a table of its own, which names this one with `extends: pandoc`.
 
 **Which table reads a file.** A file of a format with a table of its own is read by
-that table, with the reader the table names (`reader`, "A file"): a `.qmd` and an
-`.Rmd` by the Quarto table, a `.tex` and a `.latex` by the LaTeX table (`EXT_TO_TABLE`, the
+that table, with the reader the table names (`reader`, "A file"): a `.qmd` by the
+Quarto table, an `.Rmd` by the R Markdown table, a `.tex` and a `.latex` by the LaTeX table (`EXT_TO_TABLE`, the
 importer's one map of them, which the page "What translates" reads). Any other file is read by the table of Pandoc's tree, with
 the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc). A reader
 given by hand (`--from`) is read by the table of Pandoc's tree: the author has chosen
@@ -711,6 +711,7 @@ extends: pandoc              # optional; see "extends" below
 reader: markdown-smart                    # optional, with extends; see "reader" below
 labels: { 'fig-': 'fig:', … }             # optional, with extends; see "labels" below
 starred: true                             # optional, with extends; see "Selectors" below
+numbered-outputs: [ … ]                   # optional, with extends; see "The R Markdown table" below
 frames:                      # where an example sits, per direction; {example} occurs once
   export: { body: "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n", … }
   import: { body: "<?xml …?><article>…<body>\n{example}\n</body></article>\n", … }
@@ -1058,25 +1059,31 @@ selected yet.
 
 ### `extends`
 
-A format that Pandoc reads (Quarto, R Markdown, LaTeX, DOCX) names the table of
-Pandoc's tree with `extends: pandoc`, and holds only its own rows: the conventions it
-lays on Pandoc's tree, and its choices. A rule about Pandoc's tree is then written
-once. The rules:
+A format that Pandoc reads (Quarto, R Markdown, LaTeX, DOCX) names the table it builds
+on with `extends`: the table of Pandoc's tree (`extends: pandoc`), or a table that
+itself builds on it, where the format is read by another's conventions and adds its
+own (R Markdown's table extends Quarto's: an `.Rmd` is read as Quarto reads it, with
+bookdown's forms on top; "The R Markdown table"). It holds only its own rows: the
+conventions it lays on the tree, and its choices. A rule about Pandoc's tree is then
+written once, and a convention of Quarto's once. The rules:
 
-- the file it names must exist, and cannot itself extend another;
-- a row of the extending file overrides the row of the extended file with the same
-  `from` and `variant`; the extended file's other rows apply as they are;
-- a choice key is declared in one of the two files, never both;
+- the file it names must exist; following `extends` from file to file ends at a file
+  that extends none, and meets no file twice;
+- a row of the extending file overrides the row with the same `from` and `variant` of
+  the file it extends, or of a file that one extends, and so on; every other row they
+  hold applies as it is;
+- a choice key is declared in one file of the chain, never two;
 - a row's example sits in a frame of its own file: a row inherited from the extended
   file keeps that file's frames, and the compiled row names the file it comes from;
 - `limit: reader` is allowed only in a file that extends another or is extended:
   a format with a direct converter (JATS) has no outside reader;
-- `reader`, `labels` and `starred` are a file's own: only a file that extends another
-  has them, and none is inherited. `labels` is a map ("`labels`") or the word `target`;
-  `starred` is `true` ("Selectors").
+- `reader`, `labels`, `starred` and `numbered-outputs` are a file's own: only a file
+  that extends another has them, and none is inherited, from the file it extends or
+  any further: a file that reads as another does names its reader again. `labels` is a
+  map ("`labels`") or the word `target`; `starred` is `true` ("Selectors").
 
-The converter loads the extending file's rows with those it inherits, and decides the
-cases of both: a case is named by a row of a table it loads, and every row with a
+The converter loads the extending file's rows with those it inherits along the chain,
+and decides the cases of all of them: a case is named by a row of a table it loads, and every row with a
 `variant` in a table it loads has its case ("How rows combine on one node"). The guard
 runs an extending file's own rows, each example in a frame of that file and read with
 its `reader`; a row it inherits is run in the file it comes from. The page lists an
@@ -1270,7 +1277,10 @@ are kept.
 - **Pandoc's text has no row.** `Str`, `Space` and `SoftBreak` are the words, as
   character data is in XML; the importer makes them text, one node for each run of
   text, as the parser does. They are named, with that reason, on a list in the guard,
-  which only shrinks.
+  which only shrinks. A table that extends this one may give a word a row with a case,
+  for a form of its own that Pandoc gives as a word (R Markdown's `\@ref(…)`, "The R
+  Markdown table"): a word meets that row only where its case holds, and is the words
+  everywhere else.
 - **A node a `none` row takes leaves a marker** where it stood, in the reading flow
   ("Import loss accounting"), and nothing of what it holds. One kind holds nothing to
   mark: a line break (`LineBreak`, the row `line-break`) leaves the space between its two
@@ -1494,8 +1504,8 @@ are kept.
 
 `quarto.yaml` extends the table of Pandoc's tree and reads with
 `quarto.lua-smart` (`reader`; "The Quarto reader"). It holds Quarto's conventions, each as
-Quarto's own filters find it in Pandoc's tree (Quarto 1.11.9); a `.qmd` and an `.Rmd`
-are read by it.
+Quarto's own filters find it in Pandoc's tree (Quarto 1.11.9); a `.qmd` is read by it,
+and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table").
 
 - **The document.** Quarto numbers an equation, a figure or a table only when it
   carries a label, and a reference prints Quarto's word, with its capital ("Figure 1").
@@ -1722,6 +1732,59 @@ does not keep is not Pandoc's and not a row's: the number of backticks of a cell
 its indentation in a list item, the spaces around its braces, and the space or comma
 after its language. Pandoc keeps none of these for any fence, and knitr and Quarto read
 a cell the same whichever was written.
+
+### The R Markdown table
+
+An `.Rmd` is read as Quarto reads it: Enscribe's Quarto reader reads knitr's chunks and
+inline expressions ("The Quarto reader"), and every row of the Quarto table applies.
+bookdown, the R package that numbers and cross-references most R Markdown documents,
+adds forms of its own, which Quarto does not read and shows as typed. `rmarkdown.yaml`
+extends the Quarto table and reads them (ruled on #187, 2026-12-13); in a `.qmd` they
+stay as typed, as Quarto shows them.
+
+- **`reader`** is `quarto.lua-smart`, the Quarto table's, named again: a file's reader
+  is its own ("`extends`").
+- **`labels`** are bookdown's: `fig:` and `tab:` as they stand, `eq:` to `eqn:`. bookdown
+  labels a chunk's figure `fig:` and the chunk's label, writes an equation's label
+  `(\#eq:…)`, and gives a section its id with no prefix. Quarto's map is not inherited:
+  in an `.Rmd`, a citation is a reference only when its keys are bookdown's labels
+  (`@fig:x`), and an id with Quarto's prefix is kept as it is (`fig-x`). bookdown's
+  theorem kinds join the map when their blocks are read.
+- **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
+  backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
+  target renamed by `labels`: bookdown prints the number alone, and the author writes
+  the word before it. What the same word holds before or after it (a closing
+  parenthesis, a full stop) stays beside the reference. The table gives the word its
+  main row (`word`: the words), so that its case can be met ("The table of Pandoc's
+  tree").
+- **`(\#eq:x)` in a display** (the row `bookdown-math-label`). Pandoc gives a math
+  environment in Markdown as raw TeX, which the rows of Pandoc's tree make a display.
+  bookdown's label in it leaves the TeX and is the display's id, renamed by `labels`; the
+  row maps, so it stands beside those rows and combines with them. A display that holds
+  more than one such label (an aligned display, a label to each row) is not read by it:
+  its labels stay in the formula as typed, and a reference to one shows Enscribe's
+  missing-target mark. Reading it as LaTeX's `\label` is read ("The LaTeX table") needs a
+  row that degrades, which cannot stand beside rows that map: that is open work.
+- **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
+  options give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
+  chunk's label, with that caption, its words as written, and holding the chunk's
+  listing where the picture would be (ruled on #187, 2026-12-13), one element. The code
+  is not run, so the picture is not on the page, and the run says so. A chunk whose
+  `fig.cap` is R code that computes it stays a listing.
+- **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
+  `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
+  rows and its caption in R code, out of reach without running it: no element carries
+  its label. A reference whose target, after its prefix, is the label of a chunk that
+  stays a listing shows Enscribe's missing-target mark, and the run says why.
+- **Section numbering** (the row `output-number-sections`). `output:` names the format R
+  Markdown renders with, the first where it names several. The sections are numbered
+  when that format's `number_sections` is true or, where the author does not set it,
+  when the format numbers them unless told not to: a format on the list
+  `numbered-outputs`. The row writes `<config number-sections=true>` then, and nothing
+  otherwise, since Enscribe numbers no section unless told. The rest of the format is not
+  imported, and the run says so. The list holds bookdown's formats that number their
+  sections, every one but its fragments, notebooks, vignettes, slides and `tufte_html2`
+  (bookdown 0.48.1's source); R Markdown's own formats number none (rmarkdown 2.31).
 
 ### The LaTeX table
 
@@ -1953,9 +2016,10 @@ The generator refuses to write the module, naming the file and the row, when:
 10. a row with `round-trip: maps` has a `back` that is not its own `from` element;
 11. a row's `frame` is not a frame of its direction, or a frame holds `{example}`
     other than once;
-12. `extends` names a file that does not exist, or one that itself extends another;
-13. `reader`, `labels` or `starred` is in a file that extends no other; `starred` is not
-    `true`; `reader` is not a word
+12. `extends` names a file that does not exist, or following it from file to file meets
+    a file twice;
+13. `reader`, `labels`, `starred` or `numbered-outputs` is in a file that extends no other;
+    `starred` is not `true`; `numbered-outputs` is not a list of words; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
     the word `target` nor a map of strings, or, as a map, has an empty prefix, gives two of the format's prefixes or two of
     Enscribe's the same value, has a prefix that begins with another prefix of the same
@@ -2261,8 +2325,8 @@ The CLI surface (the existing `enscribe import` bridge is the foundation; export
 new):
 
 - `enscribe import <file>` — Quarto / LaTeX / DOCX → HTML, or canonical `.emd`
-  (`--emd`). Every format through Pandoc's readers; Quarto and R Markdown with the
-  Quarto table ("Which table reads a file").
+  (`--emd`). Every format through Pandoc's readers; Quarto with the Quarto table, and
+  R Markdown with the R Markdown table, which extends it ("Which table reads a file").
 - `enscribe export <file> --to <quarto|latex>` — `.emd` → the target format, for
   every format through Pandoc's tree and Pandoc's writer ("Export through Pandoc's
   tree"). A format joins `--to` with a writer and rows of its own (DOCX: #189).
