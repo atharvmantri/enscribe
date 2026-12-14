@@ -357,7 +357,7 @@ export function run_tests() {
     const message = INTERCHANGE.latex.import.find((x) => x.id === 'latex-file-missing').message.replace(/\.$/, '');
     assert.ok(r.err.includes(`${message}: \`missing-part.tex\` (line 5).`), `the row's line, with the file and its line:\n${r.err}`);
     assert.ok(!r.err.includes('Could not load include file'), `and not Pandoc's words too:\n${r.err}`);
-    assert.match(r.err, /1 × pandoc-import:dropped/, `counted as the import's own account:\n${r.err}`);
+    assert.match(r.err, /1 × pandoc-import:noted/, `counted as the import's own account:\n${r.err}`);
   });
 
   // A picture that is not there (#639; interchange.md, "Paths an import writes"): `enscribe import` gives the

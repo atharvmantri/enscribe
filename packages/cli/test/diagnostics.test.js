@@ -353,9 +353,14 @@ export async function run_tests() {
     const file = new VFile({ path: 'losses.md' });
     account.report(file);
     assert.deepEqual(file.messages.map((m) => `${m.source}:${m.ruleId} ${m.reason}`), [
-      "pandoc-import:dropped pandoc-import: A line block's line breaks are not kept; its lines join into one paragraph. (3 times)",
-      'pandoc-import:dropped pandoc-import: A hard line break is not kept; the two lines join with a space.',
-    ], 'import: each loss said once, in its row\'s words, with its count');
+      "pandoc-import:noted pandoc-import: A line block's line breaks are not kept; its lines join into one paragraph. (3 times)",
+      'pandoc-import:noted pandoc-import: A hard line break is not kept; the two lines join with a space.',
+    ], 'import: each loss said once, in its row\'s words, with its count, under the word `noted`, true of every line (reply 29-26)');
+    const exported = lossAccount('pandoc-export');
+    exported.onDropped('A probe line.');
+    const out = new VFile({ path: 'probe.emd' });
+    exported.report(out);
+    assert.deepEqual(out.messages.map((m) => `${m.source}:${m.ruleId}`), ['pandoc-export:noted'], 'export: the same word');
     console.log('PASS: diagnostics — import: each loss is said once in the table\'s words, with its count');
   }
 

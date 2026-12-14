@@ -2103,7 +2103,11 @@ export function run_tests() {
     assert.ok(!words.includes('@ref('), 'no `@ref(` is left as words');
     const para = (tree.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length === 4);
     const after = (target) => { const kids = para?.children ?? []; const i = kids.findIndex((k) => k.atRefs?.[0] === target); return kids[i + 1]?.value ?? null; };
+    const before = (target) => { const kids = para?.children ?? []; const i = kids.findIndex((k) => k.atRefs?.[0] === target); return kids[i - 1]?.value ?? null; };
     assert.deepEqual([after('tab:counts')?.slice(0, 1), after('sec:intro')], [',', '.'], 'what the word holds after the reference stays beside it');
+    // bookdown prints an equation's number in parentheses, a figure's, a table's and a section's bare (reply 29-26).
+    assert.deepEqual([before('eqn:cooling')?.slice(-1), after('eqn:cooling')?.slice(0, 1)], ['(', ')'], `a reference to an equation is written in parentheses: ${JSON.stringify(para?.children?.slice(0, 6))}`);
+    assert.deepEqual([before('fig:curve')?.slice(-1), after('fig:curve')?.slice(0, 1)], [' ', ' '], 'a reference to a figure is not');
     const [display] = tagged(tree, 'display-math');
     assert.equal(display?.id, 'eqn:cooling', `the display's id is its bookdown label, renamed: ${JSON.stringify(display?.id)}`);
     assert.ok(display && !String(display.content).includes('#eq:') && /a = b/.test(String(display.content)), `the label leaves the formula: ${JSON.stringify(display?.content)}`);
@@ -2131,6 +2135,7 @@ export function run_tests() {
     const source = writeImported(structuredClone(tree), new VFile({ path }), null);
     assert.deepEqual(brokenLaws(tree, path, undefined, page, source), [], 'the page and the saved file agree');
     assert.ok(/Figure 1\./.test(page) && /class="ref"[^>]*>1</.test(page), 'the figure is numbered, and a reference to it prints its number');
+    assert.ok(/Equation \(<a [^>]*class="ref"[^>]*>1<\/a>\)/.test(page), `the page prints "Equation (1)", as bookdown does: ${page.match(/Equation.{0,120}/)?.[0]}`);
     assert.deepEqual([...page.matchAll(/class="ref-error"[^>]*>([^<]*)</g)].map((m) => m[1]), ['??ref: tab:counts??'], 'only the reference to what code makes is missing');
 
     // Section numbering: the author's `number_sections`, or the format's default (`numbered-outputs`).
