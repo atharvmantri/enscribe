@@ -25,6 +25,9 @@ export const INTERCHANGE = deepFreeze({
     "jats": {
       "format": "jats",
       "name": "JATS 1.3 (articles) and BITS 2.0 (books)",
+      "chain": [
+        "jats",
+      ],
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
@@ -9894,10 +9897,19 @@ export const INTERCHANGE = deepFreeze({
       "format": "latex",
       "name": "LaTeX",
       "extends": "pandoc",
+      "chain": [
+        "latex",
+        "pandoc",
+      ],
       "reader": "latex-auto_identifiers",
       "starred": true,
       "export-note": "Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (#663).",
       "labels": "target",
+      "text": [
+        "Str",
+        "Space",
+        "SoftBreak",
+      ],
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
@@ -22426,6 +22438,14 @@ export const INTERCHANGE = deepFreeze({
     "pandoc": {
       "format": "pandoc",
       "name": "Pandoc's tree (every format Pandoc reads and writes)",
+      "chain": [
+        "pandoc",
+      ],
+      "text": [
+        "Str",
+        "Space",
+        "SoftBreak",
+      ],
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
@@ -32433,6 +32453,10 @@ export const INTERCHANGE = deepFreeze({
       "format": "quarto",
       "name": "Quarto",
       "extends": "pandoc",
+      "chain": [
+        "quarto",
+        "pandoc",
+      ],
       "reader": "quarto.lua-smart",
       "labels": {
         "fig-": "fig:",
@@ -32452,6 +32476,11 @@ export const INTERCHANGE = deepFreeze({
         "alg-": null,
         "sol-": null,
       },
+      "text": [
+        "Str",
+        "Space",
+        "SoftBreak",
+      ],
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
@@ -45357,6 +45386,5036 @@ export const INTERCHANGE = deepFreeze({
               "name": "remark",
               "classes": [],
               "attrs": [],
+            },
+          },
+        },
+      ],
+    },
+    "rmarkdown": {
+      "format": "rmarkdown",
+      "name": "R Markdown",
+      "extends": "quarto",
+      "chain": [
+        "rmarkdown",
+        "quarto",
+        "pandoc",
+      ],
+      "reader": "quarto.lua-smart",
+      "labels": {
+        "fig:": "fig:",
+        "tab:": "tab:",
+        "eq:": "eqn:",
+      },
+      "numbered-outputs": [
+        "bookdown::html_document2",
+        "bookdown::markdown_document2",
+        "bookdown::pdf_document2",
+        "bookdown::word_document2",
+        "bookdown::odt_document2",
+        "bookdown::rtf_document2",
+        "bookdown::powerpoint_presentation2",
+        "bookdown::context_document2",
+        "bookdown::github_document2",
+        "bookdown::tufte_handout2",
+        "bookdown::tufte_book2",
+        "bookdown::gitbook",
+        "bookdown::html_book",
+        "bookdown::html_chapters",
+        "bookdown::tufte_html_book",
+        "bookdown::pdf_book",
+        "bookdown::epub_book",
+        "bookdown::bs4_book",
+      ],
+      "text": [
+        "Str",
+        "Space",
+        "SoftBreak",
+      ],
+      "frames": {
+        "import": {
+          "body": "Alpha bravo.\n\n{example}\n\nCharlie delta.\n",
+          "meta": "---\n{example}\n---\n\nAlpha bravo.\n",
+        },
+      },
+      "choices": {
+        "section-numbering": {
+          "follows": "number-sections",
+          "default": "unnumbered",
+          "unmatched": "unnumbered",
+          "message": "The document's section numbering is a value the render does not take: the sections are written unnumbered.",
+          "options": {
+            "unnumbered": {
+              "description": "the sections unnumbered (`number-sections: false`)",
+              "for": [
+                "false",
+              ],
+              "writes": "Meta[key=number-sections][number-sections=false]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "number-sections",
+                    },
+                    {
+                      "name": "number-sections",
+                      "op": "=",
+                      "value": "false",
+                    },
+                  ],
+                },
+              },
+            },
+            "numbered": {
+              "description": "the sections numbered, as the page numbers them (`number-sections: true`)",
+              "for": [
+                "true",
+              ],
+              "writes": "Meta[key=number-sections][number-sections=true]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "number-sections",
+                    },
+                    {
+                      "name": "number-sections",
+                      "op": "=",
+                      "value": "true",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "chapter-numbers": {
+          "follows": "book-numbering",
+          "default": "running",
+          "unmatched": "running",
+          "message": "Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book.",
+          "options": {
+            "running": {
+              "description": "numbered on through the document (`crossref: chapters: false`)",
+              "for": [
+                "false",
+              ],
+              "writes": "Meta[key=crossref:chapters][crossref:chapters=false]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "crossref:chapters",
+                    },
+                    {
+                      "name": "crossref:chapters",
+                      "op": "=",
+                      "value": "false",
+                    },
+                  ],
+                },
+              },
+            },
+            "within-chapters": {
+              "description": "numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`)",
+              "for": [
+                "true",
+              ],
+              "writes": "Meta[key=crossref:chapters][crossref:chapters=true]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "crossref:chapters",
+                    },
+                    {
+                      "name": "crossref:chapters",
+                      "op": "=",
+                      "value": "true",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+      "export": [],
+      "import": [
+        {
+          "id": "meta",
+          "from": "Meta",
+          "frame": "meta",
+          "example": "custom-setting: A value",
+          "disposition": "none",
+          "message": "A metadata field with no row of its own is not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-title",
+          "from": "Meta[key=title]",
+          "frame": "meta",
+          "example": "title: A Probe Title",
+          "disposition": "maps",
+          "to": "title",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "title",
+                },
+              ],
+            },
+            "to": {
+              "name": "title",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-title-blocks",
+          "from": "Meta[key=title]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "title: |\n  First paragraph of the probe title\n\n  Second paragraph of the probe title",
+          "disposition": "degrades",
+          "to": "title",
+          "message": "A title given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "title",
+                },
+              ],
+            },
+            "to": {
+              "name": "title",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-subtitle",
+          "from": "Meta[key=subtitle]",
+          "frame": "meta",
+          "example": "title: A Probe Title\nsubtitle: A Second Line",
+          "disposition": "maps",
+          "to": "subtitle",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "subtitle",
+                },
+              ],
+            },
+            "to": {
+              "name": "subtitle",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-subtitle-blocks",
+          "from": "Meta[key=subtitle]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "title: A Probe Title\nsubtitle: |\n  First line of the probe subtitle\n\n  Second line of the probe subtitle",
+          "disposition": "degrades",
+          "to": "subtitle",
+          "message": "A subtitle given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "subtitle",
+                },
+              ],
+            },
+            "to": {
+              "name": "subtitle",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-author",
+          "from": "Meta[key=author]",
+          "frame": "meta",
+          "example": "author:\n  - Ada Probe\n  - Bea Probe",
+          "disposition": "maps",
+          "to": "author",
+          "note": "One `<author>` for each name in the list.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "author",
+                },
+              ],
+            },
+            "to": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-author-blocks",
+          "from": "Meta[key=author]",
+          "variant": "given as several paragraphs, or as a block that is not a paragraph",
+          "frame": "meta",
+          "example": "author:\n  - |\n    Ada Probe\n\n    of the probe laboratory",
+          "disposition": "degrades",
+          "to": "author",
+          "message": "An author's name given as several paragraphs or other blocks is imported as one line; its paragraphs join, and its other blocks give their words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "author",
+                },
+              ],
+            },
+            "to": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-author-map",
+          "from": "Meta[key=author]",
+          "variant": "an author given as a map of fields",
+          "frame": "meta",
+          "example": "author:\n  - name: Ada Probe\n    email: ada@example.org",
+          "disposition": "degrades",
+          "to": "author",
+          "message": "An author given as a map of fields is imported by its name alone; Pandoc's tree gives its other fields no meaning.",
+          "limit": "format",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "author",
+                },
+              ],
+            },
+            "to": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-date",
+          "from": "Meta[key=date]",
+          "frame": "meta",
+          "example": "date: 2024-03-15",
+          "disposition": "maps",
+          "to": "date",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "date",
+                },
+              ],
+            },
+            "to": {
+              "name": "date",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-date-blocks",
+          "from": "Meta[key=date]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "date: |\n  - the first probe day\n  - the second probe day",
+          "disposition": "degrades",
+          "to": "date",
+          "message": "A date given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "date",
+                },
+              ],
+            },
+            "to": {
+              "name": "date",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-abstract",
+          "from": "Meta[key=abstract]",
+          "frame": "meta",
+          "example": "abstract: A short abstract of the probe.",
+          "disposition": "maps",
+          "to": "abstract",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "abstract",
+                },
+              ],
+            },
+            "to": {
+              "name": "abstract",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-keywords",
+          "from": "Meta[key=keywords]",
+          "frame": "meta",
+          "example": "keywords:\n  - elephants\n  - savanna",
+          "disposition": "maps",
+          "to": "keywords",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "keywords",
+                },
+              ],
+            },
+            "to": {
+              "name": "keywords",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-keywords-blocks",
+          "from": "Meta[key=keywords]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "keywords:\n  - elephants\n  - |\n    savanna\n\n    grassland",
+          "disposition": "degrades",
+          "to": "keywords",
+          "message": "A keyword given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "keywords",
+                },
+              ],
+            },
+            "to": {
+              "name": "keywords",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-lang",
+          "from": "Meta[key=lang]",
+          "frame": "meta",
+          "example": "lang: fr-CA",
+          "disposition": "maps",
+          "to": "lang",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "lang",
+                },
+              ],
+            },
+            "to": {
+              "name": "lang",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-lang-blocks",
+          "from": "Meta[key=lang]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "lang: |\n  fr-CA\n\n  en-CA",
+          "disposition": "degrades",
+          "to": "lang",
+          "message": "A language given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "lang",
+                },
+              ],
+            },
+            "to": {
+              "name": "lang",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-reference-section-title",
+          "from": "Meta[key=reference-section-title]",
+          "frame": "meta",
+          "example": "reference-section-title: Works Cited",
+          "disposition": "maps",
+          "to": "config[bibliography-heading]",
+          "note": "The list's heading, as words (markup is not kept, and the run says so). As Quarto shows: a heading of the author's that heads the list before a `refs` block wins, and the field is not used, which the run says; a document that ends with a heading keeps it as a section, and the field heads the list.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "reference-section-title",
+                },
+              ],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "bibliography-heading",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-reference-section-title-blocks",
+          "from": "Meta[key=reference-section-title]",
+          "variant": "given as several paragraphs, as a block that is not a paragraph, or as a map of fields",
+          "frame": "meta",
+          "example": "reference-section-title: |\n  Works\n\n  Cited",
+          "disposition": "degrades",
+          "to": "config[bibliography-heading]",
+          "message": "A heading for the list of references given as several paragraphs, other blocks or a map of fields is imported as one line of its words.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "reference-section-title",
+                },
+              ],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "bibliography-heading",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-bibliography",
+          "from": "Meta[key=bibliography]",
+          "frame": "meta",
+          "example": "bibliography: probe.bib",
+          "disposition": "maps",
+          "to": "library[src]",
+          "note": "The library names the file; its entries are not copied into the document. One `<library>` for each file named.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "bibliography",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "src",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-csl",
+          "from": "Meta[key=csl]",
+          "frame": "meta",
+          "example": "csl: probe.csl",
+          "disposition": "none",
+          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "csl",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-nocite",
+          "from": "Meta[key=nocite]",
+          "frame": "meta",
+          "example": "nocite: \"@probe2024\"",
+          "disposition": "none",
+          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "nocite",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "para",
+          "from": "Para",
+          "example": "A plain paragraph of the probe.",
+          "disposition": "maps",
+          "to": "p",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Para",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "p",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "plain",
+          "from": "Plain",
+          "example": "- A tight item.",
+          "disposition": "maps",
+          "to": "p",
+          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Plain",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "p",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "line-block",
+          "from": "LineBlock",
+          "example": "| First line of the block\n| Second line of the block",
+          "disposition": "degrades",
+          "to": "p",
+          "message": "A line block's line breaks are not kept; its lines join into one paragraph.",
+          "limit": "language",
+          "note": "`<br />` is ruled and not built (#481); this row becomes `maps` with it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "LineBlock",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "p",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "code-block",
+          "from": "CodeBlock",
+          "example": "```{#probe-code .python}\nprobe = 1\n```",
+          "disposition": "maps",
+          "to": "code-block[id]",
+          "note": "Its first class is its language.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code-block",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "code-block-attributes",
+          "from": "CodeBlock",
+          "variant": "with a key-value attribute that no row it meets keeps",
+          "example": "```{.python .numberLines key=\"value\"}\nprobe = 1\n```",
+          "disposition": "degrades",
+          "to": "code-block",
+          "message": "A code block's key-value attributes are not kept; its classes are.",
+          "limit": "language",
+          "note": "A row of a table that extends this one may keep one: the Quarto table's `cell` keeps a cell's `options`. An attribute of another format whose name an Enscribe attribute has (`src`, which reads a stored dataset) is not that attribute, and is not kept.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code-block",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block",
+          "from": "RawBlock",
+          "example": "```{=html}\n<div class=\"probe\">Raw words</div>\n```",
+          "disposition": "none",
+          "message": "Raw content written for one output format is not imported; a marker stands in its place.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block-comment",
+          "from": "RawBlock[format=html]",
+          "variant": "holding only an HTML comment",
+          "example": "<!-- A comment in the probe. -->",
+          "disposition": "maps",
+          "to": "comment",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "html",
+                },
+              ],
+            },
+            "to": {
+              "name": "comment",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block-math-latex",
+          "from": "RawBlock[format=latex]",
+          "variant": "holding one LaTeX math environment",
+          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block-appendix-latex",
+          "from": "RawBlock[format=latex]",
+          "variant": "holding only `\\appendix`, in the flow of the document",
+          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+              ],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block-math-tex",
+          "from": "RawBlock[format=tex]",
+          "variant": "holding one LaTeX math environment",
+          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "note": "Decided together with `raw-block-appendix-tex`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "tex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-block-appendix-tex",
+          "from": "RawBlock[format=tex]",
+          "variant": "holding only `\\appendix`, in the flow of the document",
+          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "tex",
+                },
+              ],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "block-quote",
+          "from": "BlockQuote",
+          "example": "> A quoted line of the probe.",
+          "disposition": "maps",
+          "to": "blockquote",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "BlockQuote",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "blockquote",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "bullet-list",
+          "from": "BulletList",
+          "example": "- one\n- two",
+          "disposition": "maps",
+          "to": "list",
+          "note": "An item that holds more than one block keeps its paragraphs.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "BulletList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "bullet-list-loose",
+          "from": "BulletList",
+          "variant": "loose, with blank lines between its items",
+          "example": "- one\n\n- two",
+          "disposition": "degrades",
+          "to": "list",
+          "message": "The space between a list's items is not kept.",
+          "limit": "language",
+          "note": "A flag on `<list>` for it is ruled and not built (#484).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "BulletList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list",
+          "from": "OrderedList",
+          "example": "3. three\n4. four",
+          "disposition": "maps",
+          "to": "list[ordered=true][start]",
+          "note": "Its start number is kept.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "start",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list-style",
+          "from": "OrderedList",
+          "variant": "numbered with letters or Roman numerals",
+          "example": "a. one\nb. two",
+          "disposition": "maps",
+          "to": "list[ordered=true][marker]",
+          "note": "The number style is written `marker=` (`lower-alpha`, `upper-roman`, …).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list-one-paren",
+          "from": "OrderedList[delim=OneParen]",
+          "example": "1) one\n2) two",
+          "disposition": "degrades",
+          "to": "list[ordered=true]",
+          "message": "A list's number delimiter, `1)`, is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "delim",
+                  "op": "=",
+                  "value": "OneParen",
+                },
+              ],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list-two-parens",
+          "from": "OrderedList[delim=TwoParens]",
+          "example": "(1) one\n(2) two",
+          "disposition": "degrades",
+          "to": "list[ordered=true]",
+          "message": "A list's number delimiter, `(1)`, is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "delim",
+                  "op": "=",
+                  "value": "TwoParens",
+                },
+              ],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list-example",
+          "from": "OrderedList[style=Example]",
+          "example": "(@) First example.\n(@) Second example.",
+          "disposition": "degrades",
+          "to": "list[ordered=true]",
+          "message": "An example list's numbering across the document is not kept; the list counts from its own start.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "style",
+                  "op": "=",
+                  "value": "Example",
+                },
+              ],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "ordered-list-loose",
+          "from": "OrderedList",
+          "variant": "loose, with blank lines between its items",
+          "example": "1. one\n\n2. two",
+          "disposition": "degrades",
+          "to": "list[ordered=true]",
+          "message": "The space between a list's items is not kept.",
+          "limit": "language",
+          "note": "A flag on `<list>` for it is ruled and not built (#484).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "OrderedList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "ordered",
+                  "op": "=",
+                  "value": "true",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "definition-list",
+          "from": "DefinitionList",
+          "example": "Probe term\n:   The probe's definition.",
+          "disposition": "maps",
+          "to": "dl",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "DefinitionList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "dl",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "definition-list-loose",
+          "from": "DefinitionList",
+          "variant": "loose, its definitions paragraphs",
+          "example": "Probe term\n\n:   The probe's definition.",
+          "disposition": "degrades",
+          "to": "dl",
+          "message": "The space between a definition list's items is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "DefinitionList",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "dl",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header",
+          "from": "Header",
+          "example": "# A Probe Heading",
+          "disposition": "maps",
+          "to": "section[id]",
+          "note": "A heading of the first level. Its id is the section's (Pandoc's Markdown reader gives every heading one).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "section",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-2",
+          "from": "Header[level=2]",
+          "example": "## A Probe Heading",
+          "disposition": "maps",
+          "to": "sub-section",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "2",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-3",
+          "from": "Header[level=3]",
+          "example": "### A Probe Heading",
+          "disposition": "maps",
+          "to": "sub-sub-section",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "3",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-deep",
+          "from": "Header[level>=4]",
+          "example": "#### A Probe Heading",
+          "disposition": "degrades",
+          "to": "sub-sub-section",
+          "message": "A heading below the third level is imported as a third-level section.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": ">=",
+                  "value": "4",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-nested",
+          "from": "Header",
+          "variant": "inside a block quote, a list item, a definition, a note, an abstract or a statement",
+          "example": "> ## A Probe Heading",
+          "disposition": "degrades",
+          "to": "p",
+          "message": "A heading inside a block quote, a list, a note, an abstract or a statement is imported as a paragraph; an imported document has sections only in the flow of the document.",
+          "note": "A heading inside a statement is one its title does not take in (a second heading, or one beside `name=`). A heading in a table's cell is the table's to take in (`table-cell-blocks`). An abstract may hold sections, but sections an importer builds in one are folded into a paragraph when the page is rendered (#635). After `\\appendix` too, a heading inside a block quote, a list, a note or an abstract is a paragraph (decided together with `header-appendix`).",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "p",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix",
+          "from": "Header[level=1]",
+          "variant": "after `\\appendix`, in the flow of the document",
+          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "An `<appendix>`, with the heading's id; what follows it, its sub-sections included, is the appendix's, up to the next first-level heading. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-2",
+          "from": "Header[level=2]",
+          "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
+          "example": "\\appendix\n\n# Notation\n\n## Symbols\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "section",
+          "note": "One level up, as Enscribe's export writes an appendix's sections (`##` under the appendix's `#`), so that a round trip keeps the level. Decided together with `header-nested`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "2",
+                },
+              ],
+            },
+            "to": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-3",
+          "from": "Header[level=3]",
+          "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
+          "example": "\\appendix\n\n# Notation\n\n## Symbols\n\n### Greek\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "sub-section",
+          "note": "One level up. Decided together with `header-nested`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "3",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-4",
+          "from": "Header[level=4]",
+          "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
+          "example": "\\appendix\n\n# Notation\n\n## Symbols\n\n### Greek\n\n#### Upper case\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "sub-sub-section",
+          "note": "One level up. Decided together with `header-nested`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "4",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-deep",
+          "from": "Header[level>=5]",
+          "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
+          "example": "\\appendix\n\n# Notation\n\n## Symbols\n\n### Greek\n\n#### Upper case\n\n##### Omega\n\nAppendix text.",
+          "disposition": "degrades",
+          "to": "sub-sub-section",
+          "message": "A heading below the third level of an appendix is imported as a third-level section.",
+          "limit": "language",
+          "note": "Decided together with `header-nested`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": ">=",
+                  "value": "5",
+                },
+              ],
+            },
+            "to": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-unnumbered",
+          "from": "Header.unnumbered",
+          "example": "# A Probe Heading {.unnumbered}",
+          "disposition": "maps",
+          "to": "section[numbered=false]",
+          "note": "At any level, its element is the level's.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "section",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-unlisted",
+          "from": "Header.unlisted",
+          "example": "# A Probe Heading {.unlisted}",
+          "disposition": "maps",
+          "to": "section[listed=false]",
+          "note": "At any level, its element is the level's.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "unlisted",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "section",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "listed",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-attributes",
+          "from": "Header",
+          "variant": "with classes other than `unnumbered` and `unlisted`, or key-value attributes",
+          "example": "# A Probe Heading {.probe-class key=\"value\"}",
+          "disposition": "degrades",
+          "to": "section",
+          "message": "A heading's classes and key-value attributes are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "horizontal-rule",
+          "from": "HorizontalRule",
+          "example": "* * *",
+          "disposition": "maps",
+          "to": "hr",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "HorizontalRule",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "hr",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table",
+          "from": "Table",
+          "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
+          "disposition": "maps",
+          "to": "table[parse-columns][caption]",
+          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "parse-columns",
+                  "op": "present",
+                },
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-spans",
+          "from": "Table",
+          "variant": "with a cell spanning rows or columns, more than one head row, or markup in a head cell",
+          "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
+          "disposition": "maps",
+          "to": "table",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-cell-blocks",
+          "from": "Table",
+          "variant": "of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph)",
+          "example": "+-----------+-------------+\n| Name      | Items       |\n+===========+=============+\n| probe     | - one       |\n|           | - two       |\n+-----------+-------------+",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-layout",
+          "from": "Table",
+          "variant": "of one cell, whose content is not a single paragraph of text",
+          "frame": "html",
+          "example": "<table><tr><td><p>Table 1. A probe caption</p><table><tr><th>A</th></tr><tr><td>1</td></tr></table></td></tr></table>",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table.",
+          "limit": "language",
+          "note": "A table of one cell holding a single paragraph of text stays a table.",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-caption-markup",
+          "from": "Table",
+          "variant": "with markup in its caption",
+          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
+          "limit": "language",
+          "note": "#515.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-alignment",
+          "from": "Table",
+          "variant": "with aligned columns or cells",
+          "example": "| A | B |\n|--:|:-:|\n| 1 | 2 |",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "The alignment of a table's columns and cells is not kept.",
+          "limit": "language",
+          "note": "#514.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-widths",
+          "from": "Table",
+          "variant": "with column widths",
+          "example": "+-------+-------+\n| A     | B     |\n+=======+=======+\n| 1     | 2     |\n+-------+-------+",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's column widths are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-attributes",
+          "from": "Table",
+          "variant": "with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell",
+          "frame": "html",
+          "example": "<table class=\"probe\"><tr><td>1</td></tr><tr><td>2</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-row-heads",
+          "from": "Table",
+          "variant": "with cells that head their row",
+          "frame": "html",
+          "example": "<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><th>x</th><td>1</td></tr></tbody></table>",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A cell that heads its row is imported as an ordinary cell.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-bodies",
+          "from": "Table",
+          "variant": "with more than one body, or head rows inside a body",
+          "frame": "html",
+          "example": "<table><tbody><tr><td>1</td></tr></tbody><tbody><tr><td>2</td></tr></tbody></table>",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's bodies are imported as one, and head rows inside a body as its rows.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-short-caption",
+          "from": "Table",
+          "variant": "with a short caption",
+          "frame": "tree",
+          "example": "{\"t\":\"Table\",\"c\":[[\"\",[],[]],[[{\"t\":\"Str\",\"c\":\"Short\"}],[{\"t\":\"Plain\",\"c\":[{\"t\":\"Str\",\"c\":\"A\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"probe\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"table\"}]}]],[[{\"t\":\"AlignDefault\"},{\"t\":\"ColWidthDefault\"}]],[[\"\",[],[]],[[[\"\",[],[]],[[[\"\",[],[]],{\"t\":\"AlignDefault\"},1,1,[{\"t\":\"Plain\",\"c\":[{\"t\":\"Str\",\"c\":\"A\"}]}]]]]]],[[[\"\",[],[]],0,[],[[[\"\",[],[]],[[[\"\",[],[]],{\"t\":\"AlignDefault\"},1,1,[{\"t\":\"Plain\",\"c\":[{\"t\":\"Str\",\"c\":\"1\"}]}]]]]]]],[[\"\",[],[]],[]]]}",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's short caption, for a list of tables, is not kept.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "table-foot",
+          "from": "Table",
+          "variant": "with foot rows",
+          "frame": "html",
+          "example": "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody><tfoot><tr><td>Sum</td></tr></tfoot></table>",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's foot rows are imported as rows of its body.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure",
+          "from": "Figure",
+          "example": "![A probe caption](probe.png){#fig-probe width=50%}",
+          "disposition": "maps",
+          "to": "fig[width][id]",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-image-attributes",
+          "from": "Figure",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "example": "![A probe caption](probe.png){height=2cm}",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-panels",
+          "from": "Figure",
+          "variant": "holding more than one image",
+          "frame": "html",
+          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-other-blocks",
+          "from": "Figure",
+          "variant": "holding a block other than its images, or no image",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-short-caption",
+          "from": "Figure",
+          "variant": "with a short caption",
+          "frame": "tree",
+          "example": "{\"t\":\"Figure\",\"c\":[[\"\",[],[]],[[{\"t\":\"Str\",\"c\":\"Short\"}],[{\"t\":\"Plain\",\"c\":[{\"t\":\"Str\",\"c\":\"A\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"probe\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"caption\"}]}]],[{\"t\":\"Plain\",\"c\":[{\"t\":\"Image\",\"c\":[[\"\",[],[]],[],[\"probe.png\",\"\"]]}]}]]}",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A figure's short caption, for a list of figures, is not kept.",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "div",
+          "from": "Div",
+          "example": "::: {.probe-class}\nWords in the block.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "div-refs",
+          "from": "Div[id=refs]",
+          "example": "# References {.unnumbered}\n\n::: {#refs}\n:::",
+          "disposition": "maps",
+          "to": "bibliography",
+          "note": "Pandoc's place for the list of references, which Quarto and R Markdown inherit: Enscribe's `<bibliography />` marker, what the block holds standing before it. Where the block is the whole of a section, its heading heads the list (the step of \"The list of references\"): its words are the list's heading, its id the list's, and no section is written. A heading that is not `.unnumbered`, in a document whose sections are numbered, is numbered by Quarto; the list's heading has no number.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "refs",
+                },
+              ],
+            },
+            "to": {
+              "name": "bibliography",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "div-refs-moved",
+          "from": "Div[id=refs]",
+          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
+          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "disposition": "degrades",
+          "to": "bibliography",
+          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "limit": "language",
+          "note": "The loss is tracked as #521.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "refs",
+                },
+              ],
+            },
+            "to": {
+              "name": "bibliography",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "div-refs-own-heading",
+          "from": "Div[id=refs]",
+          "variant": "not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block)",
+          "example": "# References {.unnumbered}\n\nThe works below are cited.\n\n::: {#refs}\n:::",
+          "disposition": "degrades",
+          "to": "bibliography",
+          "message": "The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds.",
+          "limit": "language",
+          "note": "The loss is tracked as #521.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "refs",
+                },
+              ],
+            },
+            "to": {
+              "name": "bibliography",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "div-refs-attributes",
+          "from": "Div[id=refs]",
+          "variant": "with classes or attributes",
+          "example": "::: {#refs .small}\n:::",
+          "disposition": "degrades",
+          "to": "bibliography",
+          "message": "The `refs` block's classes and attributes are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "refs",
+                },
+              ],
+            },
+            "to": {
+              "name": "bibliography",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "block",
+          "from": "Block",
+          "frame": "tree",
+          "example": "{\"t\":\"Para\",\"c\":[{\"t\":\"Str\",\"c\":\"Alpha\"}]},{\"t\":\"ProbeBlock\",\"c\":[]}",
+          "disposition": "none",
+          "message": "A block of a kind this table has no row for is not imported; a marker stands in its place.",
+          "selectors": {
+            "from": {
+              "name": "Block",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "emph",
+          "from": "Emph",
+          "example": "An *emphasised* word.",
+          "disposition": "maps",
+          "to": "i",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Emph",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "i",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "strong",
+          "from": "Strong",
+          "example": "A **strong** word.",
+          "disposition": "maps",
+          "to": "b",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Strong",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "b",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "underline",
+          "from": "Underline",
+          "example": "An [underlined]{.underline} word.",
+          "disposition": "maps",
+          "to": "u",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Underline",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "u",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "strikeout",
+          "from": "Strikeout",
+          "example": "A ~~struck~~ word.",
+          "disposition": "maps",
+          "to": "s",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Strikeout",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "s",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "superscript",
+          "from": "Superscript",
+          "example": "The probe^two^ word.",
+          "disposition": "maps",
+          "to": "sup",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Superscript",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "sup",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "subscript",
+          "from": "Subscript",
+          "example": "The probe~two~ word.",
+          "disposition": "maps",
+          "to": "sub",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Subscript",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "sub",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "small-caps",
+          "from": "SmallCaps",
+          "example": "Some [Probe Caps]{.smallcaps} here.",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "Small capitals are not kept; the words are.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "SmallCaps",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "quoted",
+          "from": "Quoted",
+          "example": "A \"quoted phrase\" here.",
+          "disposition": "maps",
+          "to": "q",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Quoted",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "q",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "quoted-single",
+          "from": "Quoted[type=SingleQuote]",
+          "example": "A 'quoted phrase' here.",
+          "disposition": "degrades",
+          "to": "q",
+          "message": "Single quotation marks become double; Enscribe's `<q>` sets its own marks.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Quoted",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "SingleQuote",
+                },
+              ],
+            },
+            "to": {
+              "name": "q",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "code",
+          "from": "Code",
+          "example": "Call `probe()` here.",
+          "disposition": "maps",
+          "to": "inline-code",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Code",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "code-language",
+          "from": "Code",
+          "variant": "with an id or a class",
+          "example": "Call `probe()`{.python} here.",
+          "disposition": "maps",
+          "to": "code[language]",
+          "note": "Its first class is its language; its id is kept.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Code",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "language",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "code-attributes",
+          "from": "Code",
+          "variant": "with more than one class, or key-value attributes",
+          "example": "Call `probe()`{key=\"value\"} here.",
+          "disposition": "degrades",
+          "to": "inline-code",
+          "message": "Inline code's classes after its language, and its key-value attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Code",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math",
+          "from": "Math",
+          "example": "The probe $a^2$ here.",
+          "disposition": "maps",
+          "to": "inline-math",
+          "note": "Inline math; display math has rows of its own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "inline-math",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display",
+          "from": "Math[type=DisplayMath]",
+          "example": "The probe $$a = b$$ here.",
+          "disposition": "maps",
+          "to": "display-math",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-alone",
+          "from": "Math[type=DisplayMath]",
+          "variant": "alone in a paragraph or a tight block, or beside other display equations only",
+          "example": "$$a = b$$",
+          "disposition": "maps",
+          "to": "display-math",
+          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-wrapped",
+          "from": "Math[type=DisplayMath]",
+          "variant": "inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing)",
+          "example": "*The probe $$a = b$$ holds.*",
+          "disposition": "maps",
+          "to": "display-math",
+          "note": "The equation stays inside the wrapper, in the line, as display math.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-environment",
+          "from": "Math[type=DisplayMath]",
+          "variant": "holding one LaTeX math environment that Enscribe has a word for (`\\begin{align} … \\end{align}`)",
+          "example": "$$\\begin{align}\na &= b \\\\\nc &= d\n\\end{align}$$",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "note": "The environment's name is the display's word and its body the display's content (#543), so the mathematics engine is given the form that prints no number of its own and the display has one number, Enscribe's. A Markdown display and an environment that Pandoc's LaTeX reader keeps inside the mathematics are read alike. A word Enscribe has no entry for (`aligned`) stays in the TeX. The word is written without its star, since whether a display is numbered is each format's convention (LaTeX's star, Quarto's label), and a star that is not LaTeX's numbering star (`pmatrix*`) is no word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-multline",
+          "from": "Math[type=DisplayMath]",
+          "variant": "holding one `multline` environment, which the mathematics engine cannot draw",
+          "example": "$$\\begin{multline}\na = b \\\\\n+ c\n\\end{multline}$$",
+          "disposition": "degrades",
+          "to": "display-math[environment=gather]",
+          "message": "A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right.",
+          "limit": "language",
+          "note": "Ruled 2026-12-12 (#188, Q1). Enscribe writes `eqnarray` as `aligned` for the same reason.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "=",
+                  "value": "gather",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "link",
+          "from": "Link",
+          "example": "A [probe link](https://example.org \"A title\") here.",
+          "disposition": "maps",
+          "to": "a[href][title]",
+          "note": "Its target and its title are kept.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "href",
+                  "op": "present",
+                },
+                {
+                  "name": "title",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "link-uri",
+          "from": "Link.uri",
+          "example": "See <https://example.org> here.",
+          "disposition": "maps",
+          "to": "a",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Link",
+              "classes": [
+                "uri",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "link-attributes",
+          "from": "Link",
+          "variant": "with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted)",
+          "example": "A [probe link](https://example.org){.external} here.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A link's classes and key-value attributes are not kept.",
+          "limit": "language",
+          "note": "Pandoc gives a cross-reference (LaTeX's `\\ref` and its kin) its kind and its label as two attributes of its own, which the LaTeX table reads; they are not counted here, as an autolink's own classes are not. Read by this table alone (`--from latex`), such a link keeps Pandoc's words, and its kind is not reported.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "link-image",
+          "from": "Link",
+          "variant": "holding an image",
+          "example": "A [![probe icon](probe.png)](https://example.org) here.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line.",
+          "limit": "language",
+          "note": "The image takes no row of its own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-inline",
+          "from": "Image",
+          "example": "Text ![probe icon](probe.png) more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "An image in running text is imported as a link to the image; Enscribe has no image inside a line.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-attributes",
+          "from": "Image",
+          "variant": "with a title, or attributes other than an id and `width`",
+          "example": "Text ![probe icon](probe.png \"A title\") more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "cite",
+          "from": "Cite",
+          "frame": "cited",
+          "example": "As shown [see @probe2024].",
+          "disposition": "maps",
+          "to": "cite",
+          "note": "Each item's prefix, locator and suffix are kept (the locator is held by the rows after this one, whose examples carry one).",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "cite",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "cite-narrative",
+          "from": "Cite[mode=AuthorInText]",
+          "frame": "cited",
+          "example": "As @probe2024 [p. 33] shows.",
+          "disposition": "maps",
+          "to": "cite[style=narrative]",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "mode",
+                  "op": "=",
+                  "value": "AuthorInText",
+                },
+              ],
+            },
+            "to": {
+              "name": "cite",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "style",
+                  "op": "=",
+                  "value": "narrative",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "cite-suppress-author",
+          "from": "Cite[mode=SuppressAuthor]",
+          "frame": "cited",
+          "example": "As shown [-@probe2024, p. 7].",
+          "disposition": "maps",
+          "to": "cite[style=suppress-author]",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "mode",
+                  "op": "=",
+                  "value": "SuppressAuthor",
+                },
+              ],
+            },
+            "to": {
+              "name": "cite",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "style",
+                  "op": "=",
+                  "value": "suppress-author",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "note",
+          "from": "Note",
+          "example": "Text.^[A probe note.]",
+          "disposition": "maps",
+          "to": "note",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Note",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "note",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "span",
+          "from": "Span",
+          "example": "Some [probe words]{.probe-class} here.",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "An inline span is not kept, nor its id, classes and attributes; its words are.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline",
+          "from": "RawInline",
+          "example": "Text `<b>raw</b>`{=html} more.",
+          "disposition": "none",
+          "message": "Raw content written for one output format is not imported; a marker stands in its place.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline-comment",
+          "from": "RawInline[format=html]",
+          "variant": "holding only an HTML comment",
+          "example": "Text <!-- a probe comment --> more.",
+          "disposition": "maps",
+          "to": "comment",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "html",
+                },
+              ],
+            },
+            "to": {
+              "name": "comment",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline-math-tex",
+          "from": "RawInline[format=tex]",
+          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
+          "example": "Text \\begin{align}q &= r\\end{align} more.",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "tex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline-math-tex-alone",
+          "from": "RawInline[format=tex]",
+          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
+          "example": "\\begin{align}\nq &= r\n\\end{align}",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "tex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline-math-latex",
+          "from": "RawInline[format=latex]",
+          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
+          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "raw-inline-math-latex-alone",
+          "from": "RawInline[format=latex]",
+          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
+          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
+          "disposition": "maps",
+          "to": "display-math[environment]",
+          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "environment",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "line-break",
+          "from": "LineBreak",
+          "example": "Line one\\\nline two.",
+          "disposition": "none",
+          "message": "A hard line break is not kept; the two lines join with a space.",
+          "report": "summary",
+          "limit": "language",
+          "note": "`<br />` is ruled and not built (#481); this row becomes `maps` with it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "LineBreak",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "inline",
+          "from": "Inline",
+          "frame": "tree",
+          "example": "{\"t\":\"Para\",\"c\":[{\"t\":\"Str\",\"c\":\"Text\"},{\"t\":\"ProbeInline\",\"c\":[]}]}",
+          "disposition": "none",
+          "message": "An inline node of a kind this table has no row for is not imported; a marker stands in its place.",
+          "selectors": {
+            "from": {
+              "name": "Inline",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "document",
+          "from": "Pandoc",
+          "example": "A plain paragraph of the probe.",
+          "disposition": "maps",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "note": "The words are the default of the choice of reference words (ruled on",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Pandoc",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "number-equations",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-figures",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-tables",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "ref-prefix-fig",
+                  "op": "=",
+                  "value": "Figure",
+                },
+                {
+                  "name": "ref-prefix-tab",
+                  "op": "=",
+                  "value": "Table",
+                },
+                {
+                  "name": "ref-prefix-eqn",
+                  "op": "=",
+                  "value": "Equation",
+                },
+                {
+                  "name": "ref-prefix-sec",
+                  "op": "=",
+                  "value": "Section",
+                },
+                {
+                  "name": "ref-prefix-thm",
+                  "op": "=",
+                  "value": "Theorem",
+                },
+                {
+                  "name": "ref-prefix-lem",
+                  "op": "=",
+                  "value": "Lemma",
+                },
+                {
+                  "name": "ref-prefix-cor",
+                  "op": "=",
+                  "value": "Corollary",
+                },
+                {
+                  "name": "ref-prefix-prop",
+                  "op": "=",
+                  "value": "Proposition",
+                },
+                {
+                  "name": "ref-prefix-def",
+                  "op": "=",
+                  "value": "Definition",
+                },
+                {
+                  "name": "ref-prefix-ex",
+                  "op": "=",
+                  "value": "Example",
+                },
+                {
+                  "name": "ref-prefix-prf",
+                  "op": "=",
+                  "value": "Proof",
+                },
+                {
+                  "name": "ref-prefix-rem",
+                  "op": "=",
+                  "value": "Remark",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "meta-number-sections",
+          "from": "Meta[key=number-sections]",
+          "frame": "meta",
+          "example": "number-sections: true",
+          "disposition": "maps",
+          "to": "config[number-sections]",
+          "note": "The author's value, `true` or `false`.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "number-sections",
+                },
+              ],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "number-sections",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "meta-toc",
+          "from": "Meta[key=toc]",
+          "frame": "meta",
+          "example": "toc: true",
+          "disposition": "maps",
+          "to": "config[toc]",
+          "note": "The author's value, `true` or `false`.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "toc",
+                },
+              ],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "toc",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "math-display-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "followed by a label, `{#eq-…}`, with only spaces between",
+          "example": "$$\na = b\n$$ {#eq-probe}",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "Quarto reads only an id that starts `eq-` there; `{#eq-x}.` and `{#other}` stay as written, as in Quarto.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-image-alone",
+          "from": "Image",
+          "variant": "alone in a paragraph or a tight block",
+          "example": "![](probe.png){width=40%}",
+          "disposition": "maps",
+          "to": "fig[numbered=false][width]",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. One with a figure's label is `figure-bare`'s.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "figure-bare",
+          "from": "Image[id^=fig-]",
+          "variant": "alone in a paragraph or a tight block, with a figure's label and no caption",
+          "example": "![](probe.png){#fig-probe width=40%}",
+          "disposition": "maps",
+          "to": "fig[width]",
+          "note": "It takes in the paragraph it is alone in, as `quarto-image-alone` does, and is numbered, as Quarto numbers it. A picture with another id, or none, is `quarto-image-alone`'s.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "figure-other-id",
+          "from": "Figure",
+          "variant": "with an id that is not a figure's label",
+          "example": "![A heron.](probe.png){#heron width=40%}",
+          "disposition": "maps",
+          "to": "fig[numbered=false][width][id]",
+          "note": "Not numbered, as Quarto leaves it; its id is kept, so a link to it reaches it, and the labelled figures after it are numbered from 1.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "table-other-id",
+          "from": "Table",
+          "variant": "with an id that is not a table's label",
+          "example": "| x | y |\n|---|---|\n| 1 | *2* |\n\n: Counts. {#counts}",
+          "disposition": "maps",
+          "to": "table[numbered=false][parse-columns][caption]",
+          "note": "Not numbered, as Quarto leaves it; its id is kept. Quarto keeps `{#counts}` as words of the caption; the import reads it as the table's id, which loses nothing.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "parse-columns",
+                  "op": "present",
+                },
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "ref",
+          "from": "Cite",
+          "variant": "each of whose keys is a label",
+          "example": "See @fig-probe and [@tbl-probe; -@fig-probe] here.",
+          "disposition": "maps",
+          "to": "ref",
+          "note": "One `<ref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author's before it (`[Fig. @x]`), prints its number alone after them (\"Fig. 1\"); words after a key stand after it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "ref-and-cite",
+          "from": "Cite",
+          "frame": "cited",
+          "variant": "some of whose keys are labels and some works",
+          "example": "See [@fig-probe; @probe2024] here.",
+          "disposition": "maps",
+          "to": "ref",
+          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "cite-markup-of-works",
+          "from": "Cite",
+          "frame": "cited",
+          "variant": "with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma",
+          "example": "As shown [*see* @probe2024].",
+          "disposition": "degrades",
+          "to": "cite",
+          "message": "The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are.",
+          "limit": "language",
+          "note": "It overrides the row of Pandoc's tree for a citation whose keys are not all labels; a reference keeps the markup of the words before its key.",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "cite",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "cite-mixed-of-works",
+          "from": "Cite",
+          "frame": "cited",
+          "variant": "whose items have different forms",
+          "example": "As shown [-@probe2024, p. 7; @other2023].",
+          "disposition": "degrades",
+          "to": "cite",
+          "message": "A citation whose items have different forms takes one form for all of them.",
+          "limit": "language",
+          "note": "It overrides the row of Pandoc's tree for a citation whose keys are not all labels; a reference keeps each key's form.",
+          "selectors": {
+            "from": {
+              "name": "Cite",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "cite",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "cell",
+          "from": "CodeBlock.cell",
+          "example": "```{r setup, echo=FALSE}\nx <- 1\n```",
+          "disposition": "degrades",
+          "to": "code-block.cell[options]",
+          "message": "A code cell is kept as a listing of its code and not run, so what it would print is not on the page.",
+          "limit": "language",
+          "note": "Its `#|` lines and its code are the listing's text, and `options` keeps its header's label and options as written, so that an export writes the cell back. The page shows the code, not `options`. A cell its author hid (`echo: false`) is shown, until running code is designed (#642).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code-block",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [
+                {
+                  "name": "options",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "code-expression",
+          "from": "Code",
+          "variant": "an inline expression, whose text starts with `r` and a space or `#` (knitr's form), or with a language in braces and a space (Quarto's)",
+          "example": "The mean is `r mean(x)` here.",
+          "disposition": "degrades",
+          "to": "inline-code",
+          "message": "An inline expression is kept as code, as typed, and not run, so its value is not on the page.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Code",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "shortcode",
+          "from": "Span.shortcode",
+          "example": "Press {{< kbd Ctrl-C >}} to stop.",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A Quarto shortcode is not expanded; it is kept as written.",
+          "limit": "language",
+          "note": "The reader gives a shortcode in running text as a span with the class `shortcode`, holding it as written. An `include` that starts its line is pasted by the reader before anything reads the text (#665), and comes here only when its line is kept as typed: after a list marker or `>`, as Quarto keeps it, or where the run says why (a loop, a file that cannot be read, the cap). Those with an Enscribe form (`meta`, `var`, `kbd`) are for rows of their own; a shortcode in an address or an attribute is kept as typed, and not reported yet (#642).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [
+                "shortcode",
+              ],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-thm",
+          "from": "Div[id^=thm-]",
+          "example": "::: {#thm-line}\n## Straight lines\n\nThrough two points passes one line.\n:::",
+          "disposition": "maps",
+          "to": "theorem[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "thm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-lem",
+          "from": "Div[id^=lem-]",
+          "example": "::: {#lem-helper name=\"A helper\"}\nEvery line has two points.\n:::",
+          "disposition": "maps",
+          "to": "lemma[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cor",
+          "from": "Div[id^=cor-]",
+          "example": "::: {#cor-plain name=\"Plain lines\"}\nA corollary.\n:::",
+          "disposition": "maps",
+          "to": "corollary[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "cor-",
+                },
+              ],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prp",
+          "from": "Div[id^=prp-]",
+          "example": "::: {#prp-deep}\n### A title one level down\n\nA proposition.\n:::",
+          "disposition": "maps",
+          "to": "proposition[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prp-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-def",
+          "from": "Div[id^=def-]",
+          "example": "::: {#def-line}\n## Lines\n\nA line is straight.\n:::",
+          "disposition": "maps",
+          "to": "definition[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "def-",
+                },
+              ],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-exm",
+          "from": "Div[id^=exm-]",
+          "example": "::: {#exm-two}\n## Two points\n\nAnd a line.\n:::",
+          "disposition": "maps",
+          "to": "example[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "exm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-rem",
+          "from": "Div[id^=rem-]",
+          "example": "::: {#rem-note}\n## On lines\n\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "rem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prf",
+          "from": "Div[id^=prf-]",
+          "example": "::: {#prf-main name=\"Of the theorem\"}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[id][name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prf-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-proof",
+          "from": "Div.proof",
+          "example": "::: {.proof name=\"Of the lemma\"}\nTake the two points.\n:::",
+          "disposition": "maps",
+          "to": "proof[name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-remark",
+          "from": "Div.remark",
+          "example": "::: {.remark}\n## In passing\n\nA remark.\n:::",
+          "disposition": "maps",
+          "to": "remark[name]",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-thm-title",
+          "from": "Div[id^=thm-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#thm-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "theorem[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "thm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-lem-title",
+          "from": "Div[id^=lem-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#lem-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "lemma[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cor-title",
+          "from": "Div[id^=cor-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#cor-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "corollary[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "cor-",
+                },
+              ],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prp-title",
+          "from": "Div[id^=prp-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#prp-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "proposition[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prp-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-def-title",
+          "from": "Div[id^=def-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#def-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "definition[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "def-",
+                },
+              ],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-exm-title",
+          "from": "Div[id^=exm-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#exm-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "example[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "exm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-rem-title",
+          "from": "Div[id^=rem-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#rem-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "remark[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "rem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prf-title",
+          "from": "Div[id^=prf-]",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {#prf-bound}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "proof[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prf-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-proof-title",
+          "from": "Div.proof",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {.proof}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "proof[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-remark-title",
+          "from": "Div.remark",
+          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
+          "example": "::: {.remark}\n## Bound on $x$\n\nA statement.\n:::",
+          "disposition": "degrades",
+          "to": "remark[name]",
+          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cnj",
+          "from": "Div[id^=cnj-]",
+          "example": "::: {#cnj-guess}\nEvery circle is round.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Conjecture",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and title in bold, with no number. The word is Quarto's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "cnj-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-exr",
+          "from": "Div[id^=exr-]",
+          "example": "::: {#exr-count}\nCount the otters.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Exercise",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and title in bold, with no number. The word is Quarto's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "exr-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-alg",
+          "from": "Div[id^=alg-]",
+          "example": "::: {#alg-walk}\nWalk the river.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Algorithm",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and title in bold, with no number. The word is Quarto's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "alg-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-sol",
+          "from": "Div[id^=sol-]",
+          "example": "::: {#sol-count}\nThree otters.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Solution",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and title in bold, with no number. The word is Quarto's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "sol-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-solution",
+          "from": "Div.solution",
+          "example": "::: {.solution}\nThree otters.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Solution",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and title in bold, with no number. The word is Quarto's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "solution",
+              ],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-thm-attributes",
+          "from": "Div[id^=thm-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#thm-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "theorem",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "thm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-lem-attributes",
+          "from": "Div[id^=lem-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#lem-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "lemma",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cor-attributes",
+          "from": "Div[id^=cor-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#cor-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "corollary",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "cor-",
+                },
+              ],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prp-attributes",
+          "from": "Div[id^=prp-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#prp-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "proposition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prp-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-def-attributes",
+          "from": "Div[id^=def-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#def-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "definition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "def-",
+                },
+              ],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-exm-attributes",
+          "from": "Div[id^=exm-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#exm-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "example",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "exm-",
+                },
+              ],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-rem-attributes",
+          "from": "Div[id^=rem-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#rem-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "remark",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "rem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prf-attributes",
+          "from": "Div[id^=prf-]",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {#prf-a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "proof",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prf-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-proof-attributes",
+          "from": "Div.proof",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.proof .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "proof",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-remark-attributes",
+          "from": "Div.remark",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.remark .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "remark",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "bookdown-ref",
+          "from": "Str",
+          "variant": "holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\\@ref(…)`",
+          "example": "See Figure \\@ref(fig:probe).",
+          "disposition": "maps",
+          "to": "ref[format=number]",
+          "note": "bookdown prints the number alone, and the author writes the word before it. Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Str",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "number",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-ref-to-code",
+          "from": "Str",
+          "variant": "holding bookdown's reference to what a chunk that stays a listing makes, which is not run",
+          "example": "See Table \\@ref(tab:probe).\n\n```{r probe}\nknitr::kable(probe)\n```",
+          "disposition": "degrades",
+          "to": "ref[format=number]",
+          "message": "A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page.",
+          "limit": "language",
+          "note": "A table that code makes (`knitr::kable(…, caption = \"…\")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Str",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "number",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-math-label",
+          "from": "RawInline[format=tex]",
+          "variant": "holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\\#eq:…)`",
+          "example": "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed by `labels`. A display with more than one such label is not read by this row; its labels stay in the formula as typed (notes/specs/interchange.md, \"The R Markdown table\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "tex",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-figure-chunk",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a caption as a string, `fig.cap`",
+          "example": "```{r probe, fig.cap=\"A probe figure.\"}\nplot(1)\n```",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "output-number-sections",
+          "from": "Meta[key=output]",
+          "frame": "meta",
+          "example": "output: bookdown::html_document2",
+          "disposition": "degrades",
+          "to": "config[number-sections]",
+          "message": "The output format is not imported, only whether it numbers the sections.",
+          "limit": "language",
+          "note": "The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "output",
+                },
+              ],
+            },
+            "to": {
+              "name": "config",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "number-sections",
+                  "op": "present",
+                },
+              ],
             },
           },
         },

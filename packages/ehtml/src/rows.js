@@ -96,8 +96,11 @@ function decision(row, side) {
  * @param {{ key: Function, takesAttribute: Function }} how.to - the side `to` names
  * @param {string} how.table - how the refusals name the table ("the table of Pandoc's tree")
  * @param {string} how.converter - how they name the converter ("the importer")
+ * @param {string[]} [how.text] - the kinds of the format's text (the table's `text`): they need no main row, and a
+ *   node of one that meets none of its rows takes none (`take` gives no deciding row), and is the converter's words
  */
-export function loadRows(rows, { cases, view, from, to, table, converter }) {
+export function loadRows(rows, { cases, view, from, to, table, converter, text = [] }) {
+  const textKinds = new Set(text.map((k) => from.key(k)));
   const byKind = new Map();
   for (const row of rows) {
     const kind = from.key(row.selectors.from.name);
@@ -142,12 +145,16 @@ export function loadRows(rows, { cases, view, from, to, table, converter }) {
     // An element and its aliases are one kind, each name with a main row of its own: every main row
     // decides, and a node takes the one of the name it is written under (`take`, below).
     const main = list.find((r) => isMainRow(r) && from.key(r.selectors.from.name) === r.selectors.from.name) ?? list.find(isMainRow);
-    if (!main) throw new Error(`${table}: the kind ${kind} has no main row (one with no test and no case)`);
+    // A kind of the format's text needs none ("Pandoc's text has no row"): each of its rows decides, from the words.
+    if (!main && !textKinds.has(kind)) throw new Error(`${table}: the kind ${kind} has no main row (one with no test and no case)`);
+    if (!main) {
+      for (const row of list) deciding.set(row.id, true);
+    }
     // A row's base: its kind's main row, except that a row with a case whose own `from` has a row with
     // no case, which decides, is compared with that row (`math-display-alone` with `math-display`), so
     // a display's cases add to the display and combine.
     const ownFrom = (row) => list.find((r) => r.variant === undefined && !isMainRow(r) && r.from === row.from && rowDecides(r, main, to));
-    for (const row of list) deciding.set(row.id, isMainRow(row) || rowDecides(row, (row.variant !== undefined && ownFrom(row)) || main, to));
+    if (main) for (const row of list) deciding.set(row.id, isMainRow(row) || rowDecides(row, (row.variant !== undefined && ownFrom(row)) || main, to));
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
         const [a, b] = [list[i], list[j]];

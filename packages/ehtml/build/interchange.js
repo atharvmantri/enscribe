@@ -112,10 +112,39 @@ export function compileInterchange(files, vocabulary) {
       });
     }
   }
+  // A table compiled with what it inherits along its chain ("`extends`"): the rows of the file it extends, as that
+  // file holds them with its own inheritance, and its choices likewise. A loop is not followed (check 12 refuses it).
+  const full = {};
+  const compileFile = (file, seen) => {
+    if (full[file]) return full[file];
+    const src = files[file];
+    const named = typeof src?.extends === 'string' ? src.extends : null;
+    const base = named && parsed[named] && files[named] && !seen.includes(named) && named !== file ? named : null;
+    const from = base ? compileFile(base, [...seen, file]) : null;
+    const lists = {};
+    for (const list of LISTS) {
+      const own = parsed[file][list];
+      // A file inherits a list's rows only when it has that list ("`extends`"): one read and not written has no export.
+      if (!from || !Array.isArray(src?.[list])) { lists[list] = own; continue; }
+      const key = (r) => `${r.selectors.from ? canonicalSelector(r.selectors.from) : r.from}\u0000${r.variant ?? ''}`;
+      const overridden = new Map(own.map((r) => [key(r), r]));
+      lists[list] = [
+        // A row keeps the name of the file it comes from, however far up the chain.
+        ...from.lists[list].filter((r) => !overridden.has(key(r))).map((r) => ({ ...r, inherited: r.inherited ?? base })),
+        ...own,
+      ];
+    }
+    // The kinds of the format's text: the base file's, inherited along the chain ("`extends`").
+    const text = from ? from.text : Array.isArray(src?.text) ? [...src.text] : undefined;
+    full[file] = { base, lists, text, chain: [file, ...(from ? from.chain : [])], choices: { ...(from ? from.choices : {}), ...(isObject(src?.choices) ? src.choices : {}) } };
+    return full[file];
+  };
   for (const [file, src] of Object.entries(files)) {
-    const base = typeof src?.extends === 'string' && parsed[src.extends] && files[src.extends] ? src.extends : null;
+    const { base, lists, choices, text, chain } = compileFile(file, []);
     const table = { format: src?.format, name: src?.name };
     if (base) table.extends = base;
+    // The file and every file up its chain, so that a reader asks once whether a table reads Pandoc's tree.
+    table.chain = chain;
     // A file's own, never inherited ("reader", "labels"; check 13 keeps them to a file that extends).
     if (typeof src?.reader === 'string') table.reader = src.reader;
     // Its reader names a starred environment's block with a `*` ("Selectors").
@@ -124,20 +153,15 @@ export function compileInterchange(files, vocabulary) {
     if (typeof src?.['export-note'] === 'string') table['export-note'] = src['export-note'];
     if (isObject(src?.labels)) table.labels = { ...src.labels };
     else if (src?.labels === 'target') table.labels = 'target'; // a label renamed by the element it names ("`labels: target`")
+    // The output formats that number the sections unless told not to (R Markdown's; "The R Markdown table").
+    if (Array.isArray(src?.['numbered-outputs'])) table['numbered-outputs'] = [...src['numbered-outputs']];
+    // The kinds of its text, which need no row (check 6): its base file's.
+    if (text) table.text = text;
     // A row's example sits in a frame of its own file: an inherited row (`inherited: <file>`)
     // keeps the frames of the file it comes from.
     table.frames = src?.frames;
-    table.choices = compileChoices({ ...(base ? files[base].choices : {}), ...src?.choices });
-    for (const list of LISTS) {
-      const own = parsed[file][list];
-      if (!base) { table[list] = own; continue; }
-      const key = (r) => `${r.selectors.from ? canonicalSelector(r.selectors.from) : r.from}\u0000${r.variant ?? ''}`;
-      const overridden = new Map(own.map((r) => [key(r), r]));
-      table[list] = [
-        ...parsed[base][list].filter((r) => !overridden.has(key(r))).map((r) => ({ ...r, inherited: base })),
-        ...own,
-      ];
-    }
+    table.choices = compileChoices(choices);
+    for (const list of LISTS) table[list] = lists[list];
     tables[file] = table;
   }
   for (const [file, src] of Object.entries(files)) checkFile(file, src, files, tables, vocabulary, errors);
@@ -160,11 +184,26 @@ function compileChoices(choices) {
   return out;
 }
 
+/**
+ * A file's chain ("`extends`"): the file, the file it extends, the one that extends, and so on, to a file that extends
+ * none or names one that does not exist. `loop` is the first file met twice, where the chain comes back.
+ */
+function chainOf(file, files) {
+  const chain = [file];
+  let at = files[file];
+  while (typeof at?.extends === 'string' && files[at.extends]) {
+    if (chain.includes(at.extends)) return { chain, loop: at.extends };
+    chain.push(at.extends);
+    at = files[at.extends];
+  }
+  return { chain, loop: null };
+}
+
 // ─── the checks, numbered as notes/specs/interchange.md numbers them ──────────
 
 /** A Pandoc reader as `-f` takes it: a name (a word, or a path to a custom reader), then extensions. */
 const READER_FORM = /^[A-Za-z0-9_./-]+(?:[+-][A-Za-z0-9_]+)*$/;
-const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'frames', 'choices', 'export-note', 'export', 'import']);
+const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'export', 'import']);
 const ROW_FIELDS = {
   export: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'back', 'round-trip', 'vocabulary']),
   import: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'word', 'macro']),
@@ -301,21 +340,25 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     }
   }
 
-  // 12 — extends.
-  const extendedBy = Object.entries(files).filter(([, f]) => f?.extends === file).map(([n]) => n);
+  // 12 — extends: the chain from this file ends at a file that extends none, and meets no file twice.
+  const { chain, loop } = chainOf(file, files);
+  const extendedBy = Object.keys(files).filter((n) => n !== file && chainOf(n, files).chain.includes(file));
   if (typeof src.extends === 'string') {
     if (!files[src.extends]) err(12, `"extends" names "${src.extends}", and there is no such table`);
-    else if (files[src.extends].extends !== undefined) err(12, `"extends" names "${src.extends}", which itself extends "${files[src.extends].extends}"`);
+    else if (loop) err(12, `"extends" comes back to "${loop}": ${[...chain, loop].join(' → ')}`);
   }
-  const base = typeof src.extends === 'string' && files[src.extends] ? files[src.extends] : null;
   const hasOutsideReader = Boolean(src.extends) || extendedBy.length > 0;
 
   // 13 — reader and labels: a file's own, only in a file that extends another. `labels` is one to
   // one, so that it reads in both directions ("labels"): no empty prefix, no two Enscribe prefixes
   // the same, no prefix that begins with another of its side, and each Enscribe prefix a label's
   // form, ending with ":". (A map's keys are different by construction.)
-  for (const key of ['reader', 'labels', 'starred']) {
+  for (const key of ['reader', 'labels', 'starred', 'numbered-outputs']) {
     if (src[key] !== undefined && typeof src.extends !== 'string') err(13, `"${key}" is in a file that extends no other`);
+  }
+  const outputs = src['numbered-outputs'];
+  if (outputs !== undefined && (!Array.isArray(outputs) || outputs.some((o) => typeof o !== 'string' || !/^\S+$/.test(o)))) {
+    err(13, `"numbered-outputs" must be a list of output formats, each one word, not ${JSON.stringify(outputs)}`);
   }
   if (src.starred !== undefined && src.starred !== true) err(13, `"starred" is \`true\` or absent, not ${JSON.stringify(src.starred)}`);
   if (src.reader !== undefined && (typeof src.reader !== 'string' || !READER_FORM.test(src.reader))) {
@@ -387,10 +430,12 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
 
   // 7 — choices: declared once, named by a row, two options or more, a default among them.
   const declared = isObject(src.choices) ? src.choices : {};
-  const baseChoices = base && isObject(base.choices) ? base.choices : {};
+  // Every file up the chain: a choice key is declared in one of them ("`extends`").
+  const above = chain.slice(1);
   const readers = [file, ...extendedBy];
   for (const [key, c] of Object.entries(declared)) {
-    if (key in baseChoices) err(7, `the choice "${key}" is declared here and in "${src.extends}"`);
+    const twice = above.find((f) => isObject(files[f]?.choices) && key in files[f].choices);
+    if (twice) err(7, `the choice "${key}" is declared here and in "${twice}"`);
     const named = readers.some((f) => LISTS.some((l) => (Array.isArray(files[f]?.[l]) ? files[f][l] : []).some((r) => r?.choice === key)));
     if (!named) err(7, `the choice "${key}" is named by no row`);
     if (namesIssue(c?.message)) err(8, `the choice "${key}": its "message" names an issue (${namesIssue(c.message)}): an author reading the run does not know one`);
@@ -447,7 +492,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       }
 
       // 7 — a row's choice.
-      if (r.choice !== undefined && !(r.choice in declared) && !(r.choice in baseChoices)) err(7, `the choice "${r.choice}" is not declared`, id);
+      if (r.choice !== undefined && !(r.choice in declared) && !above.some((f) => isObject(files[f]?.choices) && r.choice in files[f].choices)) err(7, `the choice "${r.choice}" is not declared`, id);
       if ((r.choice !== undefined) !== (r.disposition === 'choice')) err(7, '"choice" and "disposition: choice" go together', id);
 
       // 8 — the disposition against the fields.
@@ -489,7 +534,13 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     for (const key of Object.keys(vocabulary)) if (!named.has(key)) err(5, `"${key}" is in the vocabulary and has no export row`);
   }
 
-  // 6 — one main row per element; rows with one `from` differ in `variant`.
+  // 6 — one main row per element, but a kind of the format's text (`text`, the base file's); rows with one `from`
+  // differ in `variant`.
+  if (src.text !== undefined) {
+    if (typeof src.extends === 'string') err(6, '"text" is in a file that extends another: the kinds of the text are the base file\'s');
+    if (!Array.isArray(src.text) || src.text.some((k) => typeof k !== 'string' || !/^\S+$/.test(k))) err(6, `"text" must be a list of kinds, each one word, not ${JSON.stringify(src.text)}`);
+  }
+  const textKinds = new Set(Array.isArray(table.text) ? table.text : []);
   for (const list of LISTS) {
     const rows = table[list] ?? [];
     const main = new Map();
@@ -504,7 +555,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       else keys.set(k, r.id);
     }
     for (const [name, ids] of main) {
-      if (ids.length === 0) err(6, `"${name}" has no main row (a row with no attribute tests and no "variant") in the ${list} list`);
+      if (ids.length === 0 && !textKinds.has(name)) err(6, `"${name}" has no main row (a row with no attribute tests and no "variant") in the ${list} list`);
       if (ids.length > 1) err(6, `"${name}" has ${ids.length} main rows in the ${list} list: ${ids.join(', ')}`);
     }
   }
