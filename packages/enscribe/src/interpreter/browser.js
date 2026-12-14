@@ -1015,7 +1015,7 @@ function mountEditLoop({ root, proc, masterSource, childSrcs, loadedFile, editor
  * cross-reference (the standard pipeline's global pass), so the document just renders into the mount.
  *
  *   READ mode → the assembled article, mounted (renderMasterAsync — the SAME path the non-live
- *     renderMasterIntoAsync takes: discover any `<section src>` children, fetch, assemble, render).
+ *     renderMasterIntoAsync takes: fetch every file its assembly reads, assemble, render).
  *   EDIT mode (an `editor` adapter) → the #211 Write/Preview loop collapsed to one editable unit:
  *     the master source. Editing it (debounced) re-assembles + re-renders the WHOLE article and
  *     refreshes the Preview pane; references within it stay correct because the single global pass
@@ -1041,7 +1041,7 @@ export async function mountLiveArticle(target, source, options = {}) {
   }
 
   // READ mode: the assembled article, mounted. renderMasterAsync handles both a multi-file article
-  // (discover + fetch `<section src>` children, then assemble) and a single-file article (no `src`
+  // (fetch every file its assembly reads, then assemble) and a single-file article (no `src`
   // → the ordinary async render) — the simple case needs no model, no router, no chrome.
   if (!editor) {
     // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
@@ -1052,7 +1052,7 @@ export async function mountLiveArticle(target, source, options = {}) {
 
   // EDIT mode (#216): pre-fetch any `<section src>` children (+ the master's own `<library src>` /
   // `<table src>`) ONCE so each edit re-renders synchronously from memory, then run the single-unit
-  // edit loop. (A single-file article fetches nothing here — childSrcs is empty.)
+  // edit loop. (A single-file article reads no file, so assembly asks for none.)
   const proc = getPipeline(pipelineOptions);
   const { loadedFile } = await loadAndAssembleMaster(proc, source, undefined, masterName);   // #633
   return mountArticleEditLoop({

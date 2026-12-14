@@ -100,9 +100,10 @@ export { composeRel };
  * The files a master pulls in are exactly the files assembly reads for it (#633; master-document.md
  * §"The files assembly reads"). Assemble `source` with `readFile` — which reads a file by its one name,
  * master-relative, and may throw — and return, with the assembled tree, the names assembly asked
- * for: `read`, every one, each once, in the order asked; `named`, those the master names itself, in
- * its order (the book editor's chapter files). A name is recorded before its read, so a file that
- * cannot be read is listed too; a file that would close a cycle is not read, so it is not listed.
+ * for: `read`, every one, each once, in the order asked; `named`, those the master names itself — its
+ * structural entries first, then its includes — the book editor's files, which it matches to its
+ * chapters by position. A name is recorded before its read, so a file that cannot be read is listed
+ * too; a file that would close a cycle is not read, so it is not listed.
  * No caller parses a file only to find the files it names.
  *
  * @param {object} opts
@@ -115,16 +116,17 @@ export { composeRel };
  */
 export function assembleRecordingReads({ source, readFile, parse, warn, selfSrc = '' }) {
   const read = [];
-  const named = [];
+  const ownStructural = [];
+  const ownIncluded = [];
   const tree = assembleMasterDocument({
     source, readFile, parse, warn, selfSrc,
     resolve: (name) => name,
-    onRead: (name, includedBy) => {
+    onRead: (name, includedBy, structural) => {
       if (!read.includes(name)) read.push(name);
-      if (includedBy === '' && !named.includes(name)) named.push(name);
+      if (includedBy === '') (structural ? ownStructural : ownIncluded).push(name);
     },
   });
-  return { tree, read, named };
+  return { tree, read, named: [...new Set([...ownStructural, ...ownIncluded])] };
 }
 
 // Placement markers the spec defines but no slice assembles yet.
@@ -153,9 +155,10 @@ const DATA_SRC_RE = /(<(?:library|fig|figure|table|csv|tsv)\b[^>|]*?\bsrc\s*=\s*
  * @param {(rel: string) => string}  opts.resolve  - resolve a child `src` (relative to the master file) to a path for readFile
  * @param {(source: string) => object} opts.parse  - parse .emd source -> mdast root (the same parser the renderer uses)
  * @param {(msg: string) => void}    [opts.warn]   - diagnostic sink (always-renders: notes, never silent loss)
- * @param {(name: string, includedBy: string) => void} [opts.onRead] - told, before each read, the
- *   file's one name and the one name of the file that names it ('' for the master's own entries) —
- *   the recording reader of #633 (assembleRecordingReads); a file that would close a cycle is not read
+ * @param {(name: string, includedBy: string, structural: boolean) => void} [opts.onRead] - told, before
+ *   each read, the file's one name, the one name of the file that names it ('' for the master's own
+ *   entries), and whether the entry is structural (not an `<include>`) — the recording reader of #633
+ *   (assembleRecordingReads); a file that would close a cycle is not read
  * @returns {{ type: 'root', children: object[] }} a flat tree ready for the interpreter pipeline
  */
 export function assembleMasterDocument({ source, readFile, resolve, parse, warn = () => {}, selfSrc = '', onRead = null }) {
@@ -276,7 +279,7 @@ function spliceSource(node, baseSrc, chain, ctx) {
     ctx.warn(`include: cycle detected — the splice is skipped: ${display}`);
     body = [includeErrorNode(node.kwargs.src, `include cycle: ${display}`)];
   } else {
-    if (ctx.onRead) ctx.onRead(composed, baseSrc);
+    if (ctx.onRead) ctx.onRead(composed, baseSrc, structural);
     try {
       ({ body, metaTitle } = loadFileBody(composed, [...chain, composed], ctx));
     } catch (err) {

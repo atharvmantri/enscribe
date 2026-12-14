@@ -4,7 +4,7 @@
 // Covers:
 //   - assembleRecordingReads: every file assembly reads, each once, in the order asked; a file that
 //     cannot be read is listed; a file that would close a cycle is not read and not listed; the
-//     files the master names itself, in its order
+//     files the master names itself, structural entries first, then includes
 //   - the live page (renderMasterAsync) fetches exactly those files, at every depth
 //   - a one-level book's chapters are each parsed once, and its bibliography is never parsed as a
 //     document (nothing parses a file only to find the files it names)
@@ -86,7 +86,8 @@ export async function run() {
     });
     assert.deepEqual(read, ['ch/a.emd', 'ch/sub.emd', 'parts/x.emd', 'gone.emd'],
       'every file assembly reads, once, in the order asked; the missing file listed; the master (a cycle) not read');
-    assert.deepEqual(named, ['ch/a.emd', 'parts/x.emd', 'gone.emd'], 'the files the master names itself, in its order');
+    assert.deepEqual(named, ['ch/a.emd', 'gone.emd', 'parts/x.emd'],
+      'the files the master names itself: its structural entries first, then its includes (the book editor matches them to chapters by position)');
     console.log('PASS: #633 — assembly\'s reader lists every file it reads, and the files the master names itself');
     passed++;
   }

@@ -112,17 +112,18 @@ const DELIVERY_VALUES = new Set(['siblings', 'cdn', 'inlined']);
  * every file, each once (the live folder's copy list); `named` is the files the master names itself.
  * A file that is not there is listed too (assembly asked for it); nothing parses a file only to find
  * the files it names. Assembly's own warnings are not said here: the page says them when it renders.
+ * The chain is not seeded with the master's own name, so a loop back to the master lists the master
+ * too: the copy is never short of what the live page reads, which names a website page's own file
+ * by a rule of its own (#633's comment, item 4).
  *
  * @param {object} proc - the pipeline whose parser assembly uses.
  * @param {string} source - the master's source.
- * @param {string} masterName - the master's own file name (heads the include chain, #630).
  * @param {string} dir - the master's folder.
  * @returns {{ read: string[], named: string[] }}
  */
-function filesAssemblyReads(proc, source, masterName, dir) {
+function filesAssemblyReads(proc, source, dir) {
   const { read, named } = assembleRecordingReads({
     source,
-    selfSrc: masterName,
     parse: (s) => proc.parse(s),
     readFile: (name) => readFileSync(join(dir, name), 'utf8'),
   });
@@ -206,10 +207,9 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   //    the nav model instead (#223/#246), so the folder ships every page the shell will fetch. Book and
   //    article masters keep the assembler child set — byte-identical.
   //
-  //    ONE structuring pass (#316/1-E): parse the master ONCE and derive BOTH the website decision and
-  //    the page/child set from it (the discovery helpers each re-parse, for external callers). A website
-  //    needs the structuring runSync (its pages live in the nav model on file.data); a book/article needs
-  //    only the parse (its children are `<… src>` nodes in the parsed tree).
+  //    ONE structuring pass (#316/1-E): parse the master ONCE for the website decision. A website needs
+  //    the structuring runSync (its pages live in the nav model on file.data); a book/article's children
+  //    are the files its assembly reads (#633).
   const masterSource = readFileSync(masterPath, 'utf8');
   copyInto(masterPath, masterName);
   const proc = buildEnscribePipeline({});
@@ -221,7 +221,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     proc.runSync(tree, file);
     children = collectWebsitePageSrcs(file.data[ENSCRIBE_NAV_MODEL]);
   } else {
-    children = filesAssemblyReads(proc, masterSource, masterName, masterDir).read;   // #633
+    children = filesAssemblyReads(proc, masterSource, masterDir).read;   // #633
   }
   for (const src of children) {
     // #286: a website nav `<item src>` may resolve to a PAGE-DIRECTORY (src="home" → its body
@@ -264,7 +264,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // master-relative runtime fetch finds it there (and two books' same-named children stay distinct). The
     // SAME list the standalone-book path (the `else` branch) uses: the files the page's assembly reads (#633).
     if (isWebsite) {
-      const pageFiles = filesAssemblyReads(proc, readFileSync(pageSourcePath, 'utf8'), basename(pageSourcePath), resolved.pageDir);
+      const pageFiles = filesAssemblyReads(proc, readFileSync(pageSourcePath, 'utf8'), resolved.pageDir);
       for (const childSrc of pageFiles.read) {
         copyInto(join(resolved.pageDir, childSrc), join(src, childSrc));
       }
@@ -461,7 +461,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const type = classifyDocType(tree).type;
   // #424/#633: the files the master names itself, as its assembly reads them (an <include> is a pull too).
   const pullsFiles = hasMasterSrcEntries(tree);
-  const childSrcs = pullsFiles ? filesAssemblyReads(proc, masterSource, masterName, masterDir).named : [];
+  const childSrcs = pullsFiles ? filesAssemblyReads(proc, masterSource, masterDir).named : [];
   const websitePages = type === 'website' ? discoverWebsitePages(masterSource) : [];
   // Editability is about `<… src>` STRUCTURE children (article/book/website pages), NOT asset references —
   // computed from the parsed tree, BEFORE embedding assets, so embedding external assets (a fig/table

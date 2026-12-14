@@ -165,14 +165,17 @@ too, and a file that would close a cycle is not read and not listed. Every surfa
 from there; none keeps a list of its own, and nothing parses a file only to find the files it names.
 
 - **The command line** reads from the master's folder, so one assembly gives the whole list: the
-  files a live folder copies (for a website, each book page's own), and the files the master names
-  itself, which a one-file page counts as not carried.
+  files a live folder copies (for a website, each page's own), and the files the master names
+  itself, which a one-file page counts as not carried. Its chain is not seeded with the master's
+  own name, so a loop back to the master lists the master too and the copy is never short of what
+  a live page reads (a website page's own file is named by a rule of the live page's own).
 - **The browser**'s reader is the set of files fetched so far. A name not fetched yet is recorded as
   missing; the missing files are fetched — the first wave with the master's own libraries and
   tables — and assembly runs again, until nothing is missing: one pass per level of depth. Only the
   last pass's warnings are said.
-- **The book editor**'s chapter files are the files the master names itself, in its order, as
-  assembly read them (each website book page's, from that page's own assembly).
+- **The book editor**'s files are the files the master names itself, as assembly read them — its
+  structural entries first, then its includes — matched to its chapters by position (each website
+  book page's, from that page's own assembly).
 
 A library or a table's data is not a document: assembly does not read it, and no list counts it as
 one.
