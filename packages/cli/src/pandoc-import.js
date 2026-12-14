@@ -938,8 +938,12 @@ function idNotItsLabel(rowId, n) {
   const id = VALUE_OF.id(n);
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
-  // A table with no map of labels, a row that makes no element, or an element with no prefix: nothing to tell.
-  if (!id || !_labels || !prefix) return false;
+  // A table with no labels, a row that makes no element, or an element with no prefix: nothing to tell.
+  const labels = INTERCHANGE[_table]?.labels;
+  if (!id || !labels || !prefix) return false;
+  // Under `labels: target`, an element's label is an id that begins with its prefix and a colon, as a renamed label
+  // does (`fig:heron`; the R Markdown table).
+  if (labels === 'target') return !id.startsWith(`${prefix}:`);
   return !Object.entries(_labels).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
 }
 // ─── bookdown's forms, read by the R Markdown table ("The R Markdown table", notes/specs/interchange.md) ──────
@@ -999,12 +1003,29 @@ function rString(code) {
 let _ast = null; // per run: the tree read
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
 let _givenLabels = null; // per run, on first need: the labels the document gives
+let _unnamedChunks = null; // per run, on first need: each chunk with no label → its number among them
+/**
+ * A chunk's label: its own, or the one knitr gives a chunk with none, `unnamed-chunk-` and its number among the
+ * document's chunks with no label (the chunks of the table's `cell` row).
+ */
+function chunkLabelOf(n) {
+  const { label } = chunkOptions(optionsOf(n));
+  if (label) return label;
+  if (!_unnamedChunks) {
+    _unnamedChunks = new Map();
+    for (const { node } of pandocNodes(_ast)) {
+      if (node.t === 'CodeBlock' && meetsRowFrom('cell', node) && !chunkOptions(optionsOf(node)).label) _unnamedChunks.set(node, _unnamedChunks.size + 1);
+    }
+  }
+  const k = _unnamedChunks.get(n);
+  return k ? `unnamed-chunk-${k}` : null;
+}
 /** The labels of the chunks that stay listings: chunks of the table's `cell` row that its figure row does not take. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
   _listingChunks = new Set([...pandocNodes(_ast)].map(({ node }) => node)
     .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !(meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)))
-    .map((n) => chunkOptions(optionsOf(n)).label).filter(Boolean));
+    .map(chunkLabelOf).filter(Boolean));
   return _listingChunks;
 }
 /**
@@ -1039,11 +1060,17 @@ function madeByCode(target) {
 function chunkFigureLabel(rowId, n) {
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
-  const { label } = chunkOptions(optionsOf(n));
+  const label = chunkLabelOf(n);
   return label && prefix ? `${prefix}:${label}` : null;
 }
 /** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. */
 let _labelTexts = new WeakMap();
+/** A flag as R reads YAML (`yes`, `true` and `on`; `no`, `false` and `off`; any case), which Pandoc gives as a word: true, false, or null. */
+function rYamlFlag(word) {
+  if (/^(?:yes|true|on)$/i.test(word ?? '')) return true;
+  if (/^(?:no|false|off)$/i.test(word ?? '')) return false;
+  return null;
+}
 /** The output format an `output` entry names, its first (in Pandoc's order), and that format's options. */
 function outputFormat(value) {
   if (value?.t !== 'MetaMap') return { format: metaScalar(value), options: {} };
@@ -1057,8 +1084,8 @@ function outputFormat(value) {
 function outputNumbering(value) {
   const { format, options } = outputFormat(value);
   if (!format) return null;
-  const set = options.number_sections !== undefined ? metaScalar(options.number_sections) : null;
-  const numbered = set !== null ? set === 'true' : (INTERCHANGE[_table]?.['numbered-outputs'] ?? []).includes(format);
+  const set = options.number_sections !== undefined ? rYamlFlag(metaScalar(options.number_sections)) : null;
+  const numbered = set !== null ? set : (INTERCHANGE[_table]?.['numbered-outputs'] ?? []).includes(format);
   return numbered ? 'true' : null;
 }
 
@@ -2912,6 +2939,7 @@ export function convertPandoc(ast, opts = {}) {
   _ast = ast;
   _listingChunks = null;
   _givenLabels = null;
+  _unnamedChunks = null;
   try {
     const { head, tail } = mapMeta(ast.meta);
     if (_metaFieldsRow) say(_metaFieldsRow.id, fieldsLine(_metaFieldsRow.message, _metaFields));
@@ -2967,5 +2995,6 @@ export function convertPandoc(ast, opts = {}) {
     _ast = null;
     _listingChunks = null;
     _givenLabels = null;
+    _unnamedChunks = null;
   }
 }
