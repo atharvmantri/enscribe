@@ -121,25 +121,41 @@ export function compileInterchange(files, vocabulary) {
     const named = typeof src?.extends === 'string' ? src.extends : null;
     const base = named && parsed[named] && files[named] && !seen.includes(named) && named !== file ? named : null;
     const from = base ? compileFile(base, [...seen, file]) : null;
+    // What the file holds (`lists`), and what it passes on to a file that extends it (`through`): its lists, each row
+    // naming the file it comes from, or, for a list it does not have, the one it would inherit, so that a list passes
+    // through a file without it ("`extends`").
     const lists = {};
+    const through = {};
+    const passed = (rows) => rows.map((r) => (r.inherited ? r : { ...r, inherited: file }));
     for (const list of LISTS) {
       const own = parsed[file][list];
+      const has = Array.isArray(src?.[list]);
       // A file inherits a list's rows only when it has that list ("`extends`"): one read and not written has no export.
-      if (!from || !Array.isArray(src?.[list])) { lists[list] = own; continue; }
+      if (!from || !has) {
+        lists[list] = own;
+        through[list] = from && !has ? from.through[list] : passed(own);
+        continue;
+      }
       const key = (r) => `${r.selectors.from ? canonicalSelector(r.selectors.from) : r.from}\u0000${r.variant ?? ''}`;
       const overridden = new Map(own.map((r) => [key(r), r]));
       lists[list] = [
         // A row keeps the name of the file it comes from, however far up the chain.
-        ...from.lists[list].filter((r) => !overridden.has(key(r))).map((r) => ({ ...r, inherited: r.inherited ?? base })),
+        ...from.through[list].filter((r) => !overridden.has(key(r))),
         ...own,
       ];
+      through[list] = passed(lists[list]);
     }
     // The kinds of the format's text: the base file's, inherited along the chain ("`extends`").
     const text = from ? from.text : Array.isArray(src?.text) ? [...src.text] : undefined;
-    // A choice comes with a row that names it ("`extends`"): one no row of this table names is not inherited.
+    // A choice comes with a row that names it ("`extends`"): one no row of this table names is not inherited, but is
+    // passed on, with the rest of the chain's choices, to a file that extends this one.
+    const ownChoices = isObject(src?.choices) ? src.choices : {};
     const choiceNamed = new Set(LISTS.flatMap((list) => lists[list].map((r) => r.choice).filter(Boolean)));
-    const inherited = from ? Object.fromEntries(Object.entries(from.choices).filter(([key]) => choiceNamed.has(key))) : {};
-    full[file] = { base, lists, text, chain: [file, ...(from ? from.chain : [])], choices: { ...inherited, ...(isObject(src?.choices) ? src.choices : {}) } };
+    const inherited = from ? Object.fromEntries(Object.entries(from.allChoices).filter(([key]) => choiceNamed.has(key))) : {};
+    full[file] = {
+      base, lists, through, text, chain: [file, ...(from ? from.chain : [])],
+      choices: { ...inherited, ...ownChoices }, allChoices: { ...(from ? from.allChoices : {}), ...ownChoices },
+    };
     return full[file];
   };
   for (const [file, src] of Object.entries(files)) {
