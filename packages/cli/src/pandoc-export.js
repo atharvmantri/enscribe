@@ -18,6 +18,8 @@ import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numb
 import { isMetaBearing } from '@enscribejs/enscribe/interpreter/plugins/book-structuring';
 import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
+import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES } from '@enscribejs/enscribe/interpreter/lib/book-regions';
+import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { KNOWN_CITATION_STYLES, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
 import { enscribeTableCellParse } from '@enscribejs/enscribe/interpreter/plugins/table-cell-parse';
 import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
@@ -126,6 +128,12 @@ const CASES = {
   // An equation in Quarto with an id the render does not number: written on Pandoc's span, which Quarto
   // leaves unnumbered and links reach, and which the import does not keep.
   'display-math-id': (n, at) => !at.doc.numbered(n) && Boolean(n.id),
+  // The document's `<meta>`, in a book: the choice of the format's class for a book.
+  'meta-book': (n, at) => at.doc.documentType === 'book' && !at.inMeta,
+  // A book part's own author (`<author>` written for a chapter): written under its heading.
+  'author-in-part': (n, at) => !at.inMeta && at.doc.documentType === 'book' && Boolean(at.doc.partOpen),
+  // An appendix the page letters (in a document that numbers its sections), which Quarto numbers on.
+  'book-part-appendix-lettered': (n, at) => numbersSections(at.doc) && at.doc.numbered(n),
   // A list of references that stands before an appendix (the page's order, inPageOrder): biblatex prints
   // it at the end of the document, after the appendices.
   'bibliography-before-appendix': (n, at) => at.doc.listsBeforeAppendix.has(n),
@@ -195,7 +203,7 @@ for (const kind of Object.keys(VOCABULARY)) {
 // takes one stops the export with one line naming it, so nothing is written in a form the table does
 // not say.
 const NOT_EXPORTED_YET = new Set(['bib-entry',
-  'book', 'book-title', 'book-subtitle', 'book-front', 'book-body', 'book-back', 'book-part', 'book-part-title', 'book-part-subtitle']);
+  'book', 'book-part-title', 'book-part-subtitle']);
 
 /**
  * The export rows of every table that writes through Pandoc's tree, loaded: the table of Pandoc's tree,
@@ -441,7 +449,9 @@ const COMMENT_IN = {
 const FORM_OF = {
   html: { table: (n) => ({ text: rawTableHtml(n) }) },
   markdown: { 'display-math': quartoDisplay },
-  latex: { 'display-math': latexDisplay, ref: latexReference, 'book-part': latexAppendix, ...Object.fromEntries([...THEOREM_PREFIXES.keys()].map((kind) => [kind, latexTheorem])) },
+  latex: {
+    'display-math': latexDisplay, ref: latexReference, 'book-part': latexBookPart,
+    'book-front': latexRegion, 'book-body': latexRegion, 'book-back': latexRegion, ...Object.fromEntries([...THEOREM_PREFIXES.keys()].map((kind) => [kind, latexTheorem])) },
 };
 /** What the forms of a format need in the file's preamble, from what they used (`doc.preamble`). */
 const PREAMBLE_OF = { latex: (needs) => latexPreamble(needs) };
@@ -526,6 +536,50 @@ const ENVIRONMENT_PACKAGE = { dcases: 'mathtools', rcases: 'mathtools' };
 const PACKAGE_ORDER = ['mathtools', 'amsthm'];
 
 /**
+ * A part of a document in LaTeX's own form: the command its row names (`[command=part]`: `\\part{Title}`,
+ * with its id as the `\\label`), or else an appendix (latexAppendix).
+ */
+/** A value a row's `to` gives a form of the format's own, which is no field of Pandoc's node (`[command=part]`). */
+const formField = (a, name) => a.fields[name] ?? a.kv.find(([k]) => k === name)?.[1];
+
+function latexBookPart(n, at, a, taken) {
+  // The command and its opening brace, as the row names it (`RawInline[format=latex][text=\\part{]`).
+  const command = formField(a, 'text');
+  if (!command) return latexAppendix(n, at, a, taken);
+  const raw = (text) => ({ t: 'RawInline', c: ['latex', text] });
+  const label = n.id ? `\\label{${latexLabel(String(n.id))}}` : '';
+  const words = lineOf(n, at);
+  while (words[0]?.t === 'Space') words.shift();
+  while (words[words.length - 1]?.t === 'Space') words.pop();
+  return { nodes: [{ t: 'Plain', c: [raw(command), ...words, raw(`}${label}`)] }], anchored: true };
+}
+
+/** LaTeX's commands of a book's matter that turn the numbering of chapters off. */
+const NUMBERING_OFF = new Set(['\\frontmatter', '\\backmatter']);
+
+/**
+ * A region of a book in LaTeX (interchange.md, "A book"): LaTeX's command for it, the line its row names
+ * (`RawBlock[format=latex][text=\\frontmatter]`), then what it holds. A command that turns the numbering of
+ * chapters off (`\\frontmatter`, `\\backmatter`) stands after the last part of the region the page
+ * numbers, so that an appendix before it keeps its letter; `\\mainmatter` stands first.
+ */
+function latexRegion(n, at, a) {
+  const kids = children(n);
+  const command = formField(a, 'text');
+  const raw = { t: 'RawBlock', c: ['latex', command] };
+  let at0 = 0;
+  if (NUMBERING_OFF.has(command)) {
+    const last = kids.reduce((k, x, i) => (x?.type === 'enscribeTag' && x.tagname === 'book-part' && at.doc.numbered(x) ? i : k), -1);
+    if (last >= 0) {
+      const next = kids.findIndex((x, i) => i > last && x?.type === 'enscribeTag' && x.tagname === 'book-part');
+      if (next < 0) return { nodes: mapNodes(kids, at), anchored: true };
+      at0 = next;
+    }
+  }
+  return { nodes: [...mapNodes(kids.slice(0, at0), at), raw, ...mapNodes(kids.slice(at0), at)], anchored: true };
+}
+
+/**
  * An article's appendix (interchange.md, "An appendix"): a first-level heading, with its id and classes,
  * and before the first appendix of the document LaTeX's `\\appendix`, once, as raw LaTeX: the line the
  * import reads back. No row writes another part of a book in this form.
@@ -534,22 +588,30 @@ function latexAppendix(n, at, a, taken) {
   if (n.kwargs?.type !== 'appendix') throw new Error(`pandoc-export: a <book-part> of type ${n.kwargs?.type} reached the form of an appendix`);
   // `\\appendix` stands only in the flow of the document, which is where the import reads it.
   if (at.nested) throw new ExportRefusal('export: an <appendix> inside another construct cannot be exported: LaTeX\'s \\appendix stands only in the flow of the document.');
-  for (const c of children(n)) refuseAppendixMeta(c);
-  // What follows it, up to the next appendix or list, is the appendix's (sectionLevel; inPageOrder).
-  at.doc.appendixOpen = true;
+  for (const c of children(n)) refusePartMeta(c, n, at);
+  // What follows it, up to the next part or list, is the appendix's (sectionLevel; inPageOrder).
+  at.doc.partOpen = n;
   // The heading is the kind's main row's, with what the rows that add to it give it (`.unnumbered`,
   // `.unlisted`) and the node's own id and classes, as any node's attributes are made.
   const main = at.doc.rows.rowsOf('book-part').find(isMainRow);
-  const heading = BUILDERS.Header(n, at, attributesFor(n, { deciding: main, also: [], adding: taken.adding }, 'Header', at.doc.rows));
+  // Only a row that writes a heading gives it attributes: a row of the appendix's own form (a raw line) gives none.
+  const adding = taken.adding.filter((r) => r.selectors.to?.name === 'Header');
+  const heading = BUILDERS.Header(n, at, attributesFor(n, { deciding: main, also: [], adding }, 'Header', at.doc.rows));
   if (at.doc.once.has('appendix')) return { nodes: [heading], anchored: true };
   at.doc.once.add('appendix');
   return { nodes: [{ t: 'RawBlock', c: ['latex', '\\appendix'] }, heading], anchored: true };
 }
 
-/** A title, a subtitle, an author or a `<meta>` written for an appendix (the render's isMetaBearing): it stops the export, since it has no form yet and would be the paper's. */
-function refuseAppendixMeta(n) {
+/**
+ * A title, a subtitle, an author or a `<meta>` written for a part (the render's isMetaBearing): it stops
+ * the export, since it has no form yet and would be the document's. In a book, a part's own author is
+ * written under its heading, and its row says so (`author-in-part`).
+ */
+function refusePartMeta(n, part, at) {
   if (n?.type === 'enscribeTag' && (isMetaBearing(n) || n.tagname === 'meta')) {
-    throw new ExportRefusal(`export: a <${n.tagname}> written for an <appendix> is not exported yet: an appendix's own metadata has no form, and it would be the paper's.`);
+    if (n.tagname === 'author' && at.doc.documentType === 'book') return;
+    const kind = part?.kwargs?.type ?? 'part';
+    throw new ExportRefusal(`export: a <${n.tagname}> written for ${kind === 'appendix' ? 'an' : 'a'} <${kind}> is not exported yet: a part's own metadata has no form, and it would be the document's.`);
   }
 }
 
@@ -578,8 +640,55 @@ function inPageOrder(children) {
   return [...body, ...back];
 }
 
-/** A section's heading level: one down after an article's appendix, which holds it (interchange.md, "An appendix"). */
-const sectionLevel = (n, at, level) => level + (at.doc.appendixOpen && !at.nested && SECTION_TAGNAMES.includes(n.tagname) ? 1 : 0);
+/** The regions of a book, each a node of the export's own made as the render makes it, which its row writes. */
+const BOOK_REGION_TAGS = new Set(['book-front', 'book-body', 'book-back']);
+const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'code', 'table', 'thematicBreak']);
+
+/**
+ * A book's top-level content in the order and the regions the page sets (the render's book structuring,
+ * book-structuring.js, with its region sets, book-regions.js): the document's `<meta>`; then the front
+ * region (what stands before the first part, where the book has a cover, and each part of a front kind),
+ * the body (each part of any other kind, and what follows a list and is no part), and the back (each part
+ * of a back kind, and each list), each region a node of its own (`book-front`, `book-body`, `book-back`).
+ * Each part holds what follows it up to the next part, list or the document's `<meta>`. Without a cover
+ * (`cover=false`), what stands before the first part opens the first part of the body. Settings and data
+ * make no block, and stand outside the regions.
+ */
+function inBookOrder(children, config) {
+  const tagOf = (node) => (node?.type === 'enscribeTag' ? node.tagname : null);
+  const metaNode = (children ?? []).find((node) => tagOf(node) === 'meta');
+  const outside = [];
+  const loose = [];
+  const regions = { front: [], body: [], back: [] };
+  let part = null;
+  let seenPart = false;
+  for (const node of children ?? []) {
+    const tag = tagOf(node);
+    if (node === metaNode || tag === 'config' || tag === 'data') { outside.push(node); if (node === metaNode) part = null; continue; }
+    if (tag === 'book-part') {
+      seenPart = true;
+      const type = node.kwargs?.type;
+      part = BOOK_PART_FRONT_TYPES.has(type) ? regions.front : BOOK_PART_BACK_TYPES.has(type) ? regions.back : regions.body;
+      part.push(node);
+      continue;
+    }
+    if (BACK_MATTER_TAGS.has(tag)) { part = null; regions.back.push(node); continue; }
+    if (part) part.push(node);
+    else if (!seenPart) loose.push(node);
+    else regions.body.push(node);
+  }
+  if (loose.length) {
+    const first = regions.body.findIndex((x) => tagOf(x) === 'book-part');
+    if (!readConfigBool(config, 'cover', true) && first >= 0) regions.body.splice(first + 1, 0, ...loose);
+    else regions.front.unshift(...loose);
+  }
+  const region = (tagname, content) => ({ type: 'enscribeTag', tagname, positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content });
+  return [...outside, ...[['book-front', regions.front], ['book-body', regions.body], ['book-back', regions.back]]
+    .filter(([, content]) => content.length).map(([tagname, content]) => region(tagname, content))];
+}
+
+/** A section's heading level: one down inside a part (an article's appendix, a book's chapter), which holds it (interchange.md, "An appendix", "A book"). */
+const sectionLevel = (n, at, level) => level + (at.doc.partOpen && !at.nested && SECTION_TAGNAMES.includes(n.tagname) ? 1 : 0);
 
 /**
  * A theorem, lemma, corollary, proposition, definition, example or remark in LaTeX (interchange.md, "A
@@ -669,7 +778,7 @@ function writeChoices(tree, table, doc) {
       // The render's value: the document's, where the render accepts it (it says a value it does not,
       // and takes its default), else its default.
       const setting = RENDER_SETTINGS[choice.follows];
-      const given = doc.config?.get(choice.follows);
+      const given = setting.of ? setting.of(doc) : doc.config?.get(choice.follows);
       const value = given !== undefined && given !== null && setting.accepts.has(String(given)) ? String(given) : setting.default;
       option = Object.entries(choice.options).find(([, o]) => o.for.includes(value))?.[0];
       if (!option) {
@@ -686,6 +795,8 @@ const RENDER_SETTINGS = {
   'citation-style': { accepts: KNOWN_CITATION_STYLES, default: DEFAULT_CITATION_STYLE },
   // A boolean, false unless the document sets it (numbering.js, resolveNumberSections).
   'number-sections': { accepts: new Set(['true', 'false']), default: 'false' },
+  // Whether a book numbers its chapters and what they hold (a book whose sections are numbered).
+  'book-numbering': { accepts: new Set(['true', 'false']), default: 'false', of: (doc) => String(doc.documentType === 'book' && numbersSections(doc)) },
 };
 // A choice follows a setting the render has, and its default is the option for the render's default.
 for (const table of Object.values(INTERCHANGE)) {
@@ -704,7 +815,13 @@ function writeOption(tree, option) {
   const value = sel.attrs.find((a) => a.name === key && a.op === '=')?.value;
   if (sel.name !== 'Meta' || !key || value === undefined) throw new Error(`the exporter cannot write ${option.writes}: an option it writes is an entry of the metadata, Meta[key=K][K=V]`);
   // A setting that is true or false is the format's boolean: a template reads the word "false" as set.
-  tree.meta[key] = value === 'true' || value === 'false' ? { t: 'MetaBool', c: value === 'true' } : { t: 'MetaString', c: value };
+  const written = value === 'true' || value === 'false' ? { t: 'MetaBool', c: value === 'true' } : { t: 'MetaString', c: value };
+  // A key `outer:inner` is an entry of a map in the metadata (Quarto's `crossref: chapters`).
+  const [outer, inner] = key.split(':');
+  if (inner === undefined) { tree.meta[key] = written; return; }
+  const map = tree.meta[outer]?.t === 'MetaMap' ? tree.meta[outer] : { t: 'MetaMap', c: {} };
+  map.c[inner] = written;
+  tree.meta[outer] = map;
 }
 
 /**
@@ -760,7 +877,8 @@ function quartoNumbersAsThePage(ref, target, at) {
  * inPageOrder): each element written with a label of a kind Quarto counts (prepareLabels, `labelled`),
  * counted on its own kind's count, and, where the document numbers its sections, each heading the page
  * numbers, numbered as Pandoc numbers headings (`1`, `1.1`; a level written with none above it counts 0).
- * A heading after an article's appendix is a level down (sectionLevel). A heading in another construct is
+ * A heading after a part (an article's appendix, a book's chapter) is a level down (sectionLevel), and a
+ * part the page numbers is a heading of the first level. A heading in another construct is
  * one the page does not number, and is written unnumbered (`<kind>-not-numbered`), so Quarto does not
  * count it either.
  */
@@ -769,7 +887,12 @@ function quartoNumbering(root, doc) {
   const counts = new Map();
   const levels = [];
   const sections = numbersSections(doc);
-  let afterAppendix = false;
+  // A book whose sections are numbered is numbered within its chapters in Quarto (the choice
+  // `chapter-numbers`): an element's number is its chapter's and its own (1.2), counted afresh in each.
+  // In a part Quarto does not number, Quarto's number for it is not known, and none is given.
+  const withinChapters = RENDER_SETTINGS['book-numbering'].of(doc) === 'true';
+  let chapter = null;
+  let afterPart = false;
   const walk = (x, top) => {
     if (!x || typeof x !== 'object') return;
     if (Array.isArray(x)) { for (const y of x) walk(y, top); return; }
@@ -778,19 +901,25 @@ function quartoNumbering(root, doc) {
       if (prefix !== undefined) {
         const k = (counts.get(prefix) ?? 0) + 1;
         counts.set(prefix, k);
-        numbers.set(x, String(k));
+        if (!withinChapters) numbers.set(x, String(k));
+        else if (chapter !== null) numbers.set(x, `${chapter}.${k}`);
       }
-      const appendix = top && x.tagname === 'book-part' && x.kwargs?.type === 'appendix';
+      const part = top && x.tagname === 'book-part';
       const depth = SECTION_TAGNAMES.indexOf(x.tagname);
-      if (sections && top && (appendix || depth >= 0) && doc.numbered(x)) {
-        const level = appendix ? 1 : depth + 1 + (afterAppendix ? 1 : 0);
+      if (sections && top && (part || depth >= 0) && doc.numbered(x)) {
+        const level = part ? 1 : depth + 1 + (afterPart ? 1 : 0);
         levels.length = level;
         levels[level - 1] = (levels[level - 1] ?? 0) + 1;
         numbers.set(x, Array.from(levels, (v) => v ?? 0).join('.'));
       }
-      if (appendix) afterAppendix = true;
+      if (part) {
+        afterPart = true;
+        if (withinChapters) { counts.clear(); chapter = numbers.get(x) ?? null; }
+      }
     }
-    for (const k of ['children', 'content']) if (Array.isArray(x[k])) walk(x[k], false);
+    // A book's region holds the document's own flow: its parts are at the top.
+    const inner = x.type === 'enscribeTag' && BOOK_REGION_TAGS.has(x.tagname) ? top : false;
+    for (const k of ['children', 'content']) if (Array.isArray(x[k])) walk(x[k], inner);
   };
   walk(root.children ?? [], true);
   return numbers;
@@ -820,7 +949,14 @@ function numbersSections(doc) {
 function carriesLabel(n, at) {
   const id = `${n.tagname}-uncaptioned`;
   const row = at.doc.rows.rowsOf(n.tagname)?.find((r) => r.id === id);
-  return !(row && row.disposition === 'degrades' && CASES[id]?.(n, at));
+  if (row && row.disposition === 'degrades' && CASES[id]?.(n, at)) return false;
+  // A figure Pandoc's Markdown writer writes as a figure of one picture: one that holds no picture (a
+  // caption alone) or more than its picture is written in HTML, which Quarto does not number. Its picture
+  // is its `src`, or the drawing an SVG holds, which the export writes as a picture's file.
+  if (at.doc.rows.rowsOf(n.tagname)?.find(isMainRow)?.selectors.to?.name === 'Figure') {
+    return (n.kwargs?.src != null || n.tagname === 'svg') && frameParts(n).held.length === 0;
+  }
+  return true;
 }
 
 /**
@@ -937,13 +1073,16 @@ function latexPreamble(environments) {
   const packages = PACKAGE_ORDER.filter((p) => environments.has(`package:${p}`));
   for (const need of environments) if (need.startsWith('package:') && !PACKAGE_ORDER.includes(need.slice(8))) throw new Error(`pandoc-export: the package ${need.slice(8)} has no place in PACKAGE_ORDER`);
   const lines = packages.map((p) => `\\usepackage{${p}}`);
+  // In a book whose chapters are numbered, each counter counts within its chapter (Theorem 2.1), as the
+  // page numbers a book's statements.
+  const within = environments.has('within:chapter') ? '[chapter]' : '';
   for (const style of AMSTHM_STYLES) {
     const declared = [];
     for (const kind of KINDS_OF_STYLE[style]) {
       const word = THEOREM_PREFIXES.get(kind);
       const counter = NUMBERED_TAGNAMES.get(kind);
       const shared = KINDS_OF_STYLE[style].some((k) => k !== kind && NUMBERED_TAGNAMES.get(k) === kind && environments.has(k));
-      if (environments.has(kind) || shared) declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
+      if (environments.has(kind) || shared) declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}${within}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
       if (environments.has(`${kind}*`)) declared.push(`\\newtheorem*{${kind}*}{${word}}`);
     }
     if (declared.length) lines.push(`\\theoremstyle{${style}}`, ...declared);
@@ -1047,11 +1186,24 @@ const BUILDERS = {
   // The document: what the node holds stands in its place.
   Pandoc: (n, at) => mapNodes(children(n), at),
   // An entry of the metadata, or the metadata itself (`<meta>`, `<data>`), whose children are entries.
-  Meta(n, at, a) {
+  Meta(n, at, a, taken) {
+    // An entry a row that adds to the metadata names with its value (`Meta[key=documentclass][documentclass=book]`,
+    // a book's): written as the row names it, beside what the node holds.
+    const named = (r) => {
+      const sel = r?.selectors?.to;
+      const key = sel?.name === 'Meta' ? sel.attrs.find((t) => t.name === 'key' && t.op === '=')?.value : undefined;
+      return key ? [key, sel.attrs.find((t) => t.name === key && t.op === '=')?.value] : [undefined, undefined];
+    };
+    for (const r of taken?.adding ?? []) {
+      const [key, value] = named(r);
+      if (value !== undefined) at.doc.meta[key] = { t: 'MetaString', c: value };
+    }
+    // The node's own entry is the one its deciding row names.
+    const [own] = taken?.deciding ? named(taken.deciding) : [a.fields.key];
     // A library: its entries go into the BibTeX file the metadata names, made once from the libraries
     // the render's loader read (exportPandocTree).
-    if (a.fields.key === 'bibliography') return [];
-    if (a.fields.key) { addMeta(at.doc, a.fields.key, metaValue(n, { ...at, inMeta: true }, a.fields.key)); return []; }
+    if (own === 'bibliography') return [];
+    if (own) { addMeta(at.doc, own, metaValue(n, { ...at, inMeta: true }, own)); return []; }
     return mapNodes(children(n), { ...at, inMeta: true });
   },
   // A paragraph: its line, which ends at a block made in it (the block stands between its two parts).
@@ -1441,8 +1593,16 @@ function mapNode(n, at) {
     if (n.literal) for (const w of words) if (w.t === 'Str') at.doc.literal.add(w);
     return words;
   }
-  // In the flow after an article's appendix, a title, subtitle, author or <meta> is the appendix's.
-  if (at.doc.appendixOpen && !at.nested && !at.inMeta) refuseAppendixMeta(n);
+  // In the flow after a part (an article's appendix, a book's chapter), a title, subtitle, author or <meta>
+  // is the part's.
+  if (at.doc.partOpen && !at.nested && !at.inMeta) refusePartMeta(n, at.doc.partOpen, at);
+  // A part opens: what follows it is its own (sectionLevel), up to the next.
+  if (n.type === 'enscribeTag' && n.tagname === 'book-part' && !at.nested) {
+    if (children(n).some((c) => c && typeof c === 'object' && BLOCK_TYPES.has(c.type))) {
+      throw new ExportRefusal(`export: a <${n.kwargs?.type ?? 'book-part'}> written round its body is not exported yet: its heading is the words its tag holds.`);
+    }
+    at.doc.partOpen = n;
+  }
   const taken = at.doc.rows.take(n, at);
   if (!taken) {
     if (n.type === 'root') return mapNodes(n.children, at);
@@ -1469,7 +1629,7 @@ function mapNode(n, at) {
   if (d.disposition === 'none' || !d.to) return [];
   // What a tag holds was parsed apart, its places counted from its own start: a message about it
   // names the line of the outermost construct it stands in (`within`), whose place is the document's.
-  const inner = n.type === 'enscribeTag' && !at.within ? { ...at, within: n } : at;
+  const inner = n.type === 'enscribeTag' && !at.within && n.position ? { ...at, within: n } : at;
   const made = d.to === 'text' ? mapNodes(contentOf(n, inner), inner)
     : [].concat(BUILDERS[d.selectors.to.name](n, inner, attributesFor(n, taken, d.selectors.to.name, at.doc.rows), taken));
   if (n.tagname === 'bibliography') for (const b of made) if (b?.t === 'Div') LIST_BLOCKS.add(b);
@@ -1565,7 +1725,9 @@ function textOfHtml(html) {
  * itself, not Pandoc (`--extract-media` would copy, fetch or drop the other pictures too).
  */
 export function documentWriterOptions(tree, { citations = [] } = {}) {
-  return cites(tree) ? citations : [];
+  // A book's first-level heading is a chapter (`\\chapter`), not a section: told, not left to Pandoc's guess.
+  const book = tree.meta.documentclass?.c === 'book' ? ['--top-level-division=chapter'] : [];
+  return [...(cites(tree) ? citations : []), ...book];
 }
 
 /** The options `enscribe export --to <format>` gives Pandoc's writer for a tree: its format's, and the document's. */
@@ -1638,7 +1800,7 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const canonical = liftToCanonicalMdast(source, { recover: true });
   const meta = canonical.children.find((c) => c.type === 'enscribeTag' && c.tagname === 'meta');
   const type = meta?.kwargs?.type;
-  if (type && type !== 'article') {
+  if (type && type !== 'article' && type !== 'book') {
     throw new ExportRefusal(`export: ${CLASS_WORDS[type] ?? `a document of type ${type}`} (<meta type=${type}>) is not exported yet.`);
   }
   const folder = dirname(resolve(path));
@@ -1731,7 +1893,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     // What a form writes once in a document (LaTeX's \\appendix, before the first appendix).
     once: new Set(),
     // Whether an article's appendix has begun: what follows is in it (sectionLevel).
-    appendixOpen: false,
+    partOpen: null,
+    // The document's class (`<meta type>`): an article or a book, which a choice of the format's table follows.
+    documentType: type ?? 'article',
     // The elements given a label of a kind Quarto counts (prepareLabels), each with the label's prefix.
     labelled: new Map(),
     // The statements given a label, which Quarto needs to know their kind (prepareLabels).
@@ -1779,10 +1943,11 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   doc.labelOf = (id) => renamed?.get(id) ?? id;
   // The document's content in the order the page sets it (inPageOrder): the list of references and the
   // appendices stand where the page puts them.
-  const ordered = { ...canonical, children: inPageOrder(canonical.children) };
+  const ordered = { ...canonical, children: type === 'book' ? inBookOrder(canonical.children, config) : inPageOrder(canonical.children) };
   // The lists of references that stand before an appendix, which LaTeX prints after it.
   const isAppendix = (x) => x?.type === 'enscribeTag' && x.tagname === 'book-part' && x.kwargs?.type === 'appendix';
-  doc.listsBeforeAppendix = new Set(ordered.children.filter((x, i) => x?.type === 'enscribeTag' && x.tagname === 'bibliography' && ordered.children.slice(i + 1).some(isAppendix)));
+  const flat = ordered.children.flatMap((x) => (BOOK_REGION_TAGS.has(x?.tagname) ? x.content : [x]));
+  doc.listsBeforeAppendix = new Set(flat.filter((x, i) => x?.type === 'enscribeTag' && x.tagname === 'bibliography' && flat.slice(i + 1).some(isAppendix)));
   // What Quarto numbers, and how, in the order the export writes the document.
   doc.quartoNumbers = renamed ? quartoNumbering(ordered, doc) : new Map();
   const blocks = asBlocks(mapNode(ordered, top));
@@ -1808,6 +1973,7 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   writeChoices(tree, INTERCHANGE[table], doc);
   // What the forms of the table's format used, declared in the file's preamble (LaTeX's theorems).
   const format = INTERCHANGE[table].format;
+  if (doc.preamble.size && RENDER_SETTINGS['book-numbering'].of(doc) === 'true') doc.preamble.add('within:chapter');
   if (doc.preamble.size && PREAMBLE_OF[format]) tree.meta['header-includes'] = { t: 'MetaBlocks', c: [{ t: 'RawBlock', c: [format, PREAMBLE_OF[format](doc.preamble)] }] };
   // The libraries, as one BibTeX file beside the output, which the metadata names.
   const library = sources.length ? libraryText(sources, basename(path)) : null;

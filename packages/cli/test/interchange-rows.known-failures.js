@@ -15,7 +15,7 @@ export const ROUND_TRIP_CHECKS = ['round trip', 'back'];
 // CLASSES: the root of each kind of failure, where it is, and the issue that removes it.
 export const CLASSES = {
   E1: {
-    root: 'packages/cli/src/pandoc-export.js — the exporter refuses, in one line, a construct whose builder comes with part 2 of pandoc-export (NOT_EXPORTED_YET: a table, a figure, a citation and its library, inline SVG, a book, code or a diagram read from a file; and a minipage, whose content it does not read yet), so the row is not run past the converter',
+    root: 'packages/cli/src/pandoc-export.js — the exporter refuses, in one line, a construct it does not write yet (NOT_EXPORTED_YET: a subtitle written for a part of a book; and a minipage, whose content it does not read yet), so the row is not run past the converter',
     owner: 'pandoc-export part 2 (#536)',
   },
   B1: {
@@ -65,14 +65,6 @@ export const KNOWN_FAILURES = {
   'pandoc export code-block-src': { 'round trip': ['G1'] },
   'pandoc export bib-entry': { from: ['B1'] },
   'pandoc export minipage': { converter: ['E1'] },
-  'pandoc export book': { converter: ['E1'] },
-  'pandoc export book-title': { converter: ['E1'] },
-  'pandoc export book-subtitle': { converter: ['E1'] },
-  'pandoc export book-front': { converter: ['E1'] },
-  'pandoc export book-body': { converter: ['E1'] },
-  'pandoc export book-back': { converter: ['E1'] },
-  'pandoc export book-part': { converter: ['E1'] },
-  'pandoc export book-part-title': { converter: ['E1'] },
   'pandoc export book-part-subtitle': { converter: ['E1'] },
 
   'jats export bib-entry': { from: ['B1'] },

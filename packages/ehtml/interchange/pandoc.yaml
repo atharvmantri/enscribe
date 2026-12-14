@@ -1690,6 +1690,21 @@ export:
     back: author
     round-trip: maps
     note: "One item of the list of authors for each `<author>`."
+  - id: author-in-part
+    from: author
+    variant: "written for a part of a book (a chapter's own author)"
+    frame: book
+    example: |-
+      <chapter | Origins>
+      <author | Guest Author>
+
+      The story.
+    disposition: degrades
+    to: Para
+    message: "A chapter's own author is written as a paragraph under its heading: the format has no author for a part of a book."
+    limit: format
+    back: p
+    round-trip: degrades
   - id: author-id
     from: author[id]
     frame: meta
@@ -3446,8 +3461,9 @@ export:
       Content of the chapter.
     disposition: maps
     to: Pandoc
-    back: book
+    back: article
     round-trip: degrades
+    note: "A book as the document itself: its regions and parts are written by their rows. The import reads no book: it comes back as an article."
   - id: book-title
     from: book-title
     frame: book
@@ -3514,7 +3530,7 @@ export:
       After the book.
     disposition: maps
     to: Pandoc
-    back: article-body
+    back: article-back
     round-trip: degrades
   - id: book-part
     from: book-part
@@ -3523,8 +3539,181 @@ export:
       <chapter | Origins>
 
       Content of the chapter.
+
+      <section | Early days>
+
+      More of it.
     disposition: maps
     to: Header[level=1]
+    back: section
+    round-trip: degrades
+    note: "A chapter of a book: a first-level heading, with its id and classes. What follows it, up to the next part or list, is in it: a section is a heading one level down, as the page numbers it (1.1). The page's regions (front, body, back) are the export's own nodes, each written by its row. The import reads no book: a chapter comes back as a section of an article."
+  - id: book-part-part
+    from: book-part[type=part]
+    frame: book
+    example: |-
+      <part | The First Part>
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].part
+    message: "A part is written as a chapter with its title, marked with its kind (a class): one file of the format has no part, so its chapters are not inside it."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-introduction
+    from: book-part[type=introduction]
+    frame: book
+    example: |-
+      <introduction | Introduction>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].introduction
+    message: "An introduction is written as a chapter with its title, marked with its kind (a class): the format has no introduction of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-conclusion
+    from: book-part[type=conclusion]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <conclusion | Conclusion>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].conclusion
+    message: "A conclusion is written as a chapter with its title, marked with its kind (a class): the format has no conclusion of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-other
+    from: book-part[type=other]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <book-part type=other | Interlude>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].other
+    message: "A part of another kind is written as a chapter with its title, marked with its kind (a class): the format has no part of that kind."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-preface
+    from: book-part[type=preface]
+    frame: book
+    example: |-
+      <preface | About this Book>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered.preface
+    message: "A preface is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no preface of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-foreword
+    from: book-part[type=foreword]
+    frame: book
+    example: |-
+      <foreword | Foreword>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered.foreword
+    message: "A foreword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no foreword of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-dedication
+    from: book-part[type=dedication]
+    frame: book
+    example: |-
+      <dedication | For Kim>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered.dedication
+    message: "A dedication is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no dedication of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-glossary
+    from: book-part[type=glossary]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <glossary | Terms>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered.glossary
+    message: "A glossary is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no glossary of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-afterword
+    from: book-part[type=afterword]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <afterword | Afterword>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered.afterword
+    message: "An afterword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no afterword of its own."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-colophon
+    from: book-part[type=colophon]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <book-part type=colophon | Colophon>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered.colophon
+    message: "A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own."
+    limit: format
     back: section
     round-trip: degrades
   - id: book-part-appendix
@@ -3542,8 +3731,8 @@ export:
     back: book-part[type=appendix]
     round-trip: maps
     note: "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back (`raw-block-appendix-latex`, or `raw-block-appendix-tex` on a line of its own). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c)."
-  - id: book-part-appendix-unnumbered
-    from: book-part[type=appendix][numbered=false]
+  - id: book-part-unnumbered
+    from: book-part[numbered=false]
     example: |-
       # Introduction
 
@@ -3554,11 +3743,11 @@ export:
       The symbols.
     disposition: maps
     to: Header[level=1].unnumbered
-    back: book-part[type=appendix][numbered=false]
+    back: book-part[numbered=false]
     round-trip: maps
-    note: "Its heading is unnumbered: LaTeX gives it no letter, as the page does not."
-  - id: book-part-appendix-unlisted
-    from: book-part[type=appendix][listed=false]
+    note: "Its heading is unnumbered: the format gives it no number or letter, as the page does not."
+  - id: book-part-unlisted
+    from: book-part[listed=false]
     example: |-
       # Introduction
 
@@ -3569,11 +3758,11 @@ export:
       The symbols.
     disposition: maps
     to: Header[level=1].unlisted
-    back: book-part[type=appendix][listed=false]
+    back: book-part[listed=false]
     round-trip: maps
     note: "Its heading is unlisted: it is in no table of contents, as on the page."
-  - id: book-part-appendix-numbering-style
-    from: book-part[type=appendix][numbering-style]
+  - id: book-part-numbering-style
+    from: book-part[numbering-style]
     example: |-
       # Introduction
 
@@ -3584,12 +3773,12 @@ export:
       The symbols.
     disposition: degrades
     to: Header[level=1]
-    message: "An appendix's numbering style is not written."
+    message: "A part's numbering style is not written."
     limit: format
     back: book-part[type=appendix]
     round-trip: degrades
-  - id: book-part-appendix-note-position
-    from: book-part[type=appendix][note-position]
+  - id: book-part-note-position
+    from: book-part[note-position]
     example: |-
       # Introduction
 
@@ -3600,7 +3789,7 @@ export:
       The symbols.
     disposition: degrades
     to: Header[level=1]
-    message: "An appendix's place for its notes is not written: each format places them itself."
+    message: "A part's place for its notes is not written: each format places them itself."
     limit: format
     back: book-part[type=appendix]
     round-trip: degrades

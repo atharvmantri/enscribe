@@ -54,6 +54,12 @@ frames:
       </meta>
 
       {example}
+    book: |
+      <meta type=book>
+      <title | Probe Book>
+      </meta>
+
+      {example}
   import:
     body: |
       Alpha bravo.
@@ -89,6 +95,15 @@ choices:
     options:
       unnumbered: { description: "the sections unnumbered (`number-sections: false`)", for: ["false"], writes: "Meta[key=number-sections][number-sections=false]" }
       numbered: { description: "the sections numbered, as the page numbers them (`number-sections: true`)", for: ["true"], writes: "Meta[key=number-sections][number-sections=true]" }
+  # A book whose sections are numbered numbers its figures, tables and equations within each chapter (1.1).
+  chapter-numbers:
+    follows: book-numbering
+    default: running
+    unmatched: running
+    message: "Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book."
+    options:
+      running: { description: "numbered on through the document (`crossref: chapters: false`)", for: ["false"], writes: "Meta[key=crossref:chapters][crossref:chapters=false]" }
+      within-chapters: { description: "numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`)", for: ["true"], writes: "Meta[key=crossref:chapters][crossref:chapters=true]" }
 
 # Quarto's own forms (#536, reply 28-12): what a Quarto export writes in Quarto's own form, the forms this
 # table's import rows read back. Every other export row is the table of Pandoc's tree's.
@@ -493,6 +508,67 @@ export:
     back: remark[name]
     round-trip: maps
     note: "Its name is the block's `name`, which Quarto prints as its title."
+
+  # ── A book in one file: its class, and its figures numbered within its chapters ──────────────────
+  - id: meta-book
+    from: meta
+    variant: "of a book (`<meta type=book>`)"
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+    disposition: maps
+    to: Meta[key=documentclass][documentclass=book]
+    back: meta
+    round-trip: degrades
+    note: "The book class (`documentclass: book`), for a format Quarto makes with LaTeX. The import reads no book: it comes back as an article."
+  - id: book-body
+    from: book-body
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      <$$ #eqn:one | a = b $$>
+    disposition: choice
+    choice: chapter-numbers
+    to: Pandoc
+    back: section
+    round-trip: degrades
+    note: "Its parts. Where the book numbers its sections, Quarto numbers figures, tables and equations within each chapter (1.1), as the page does: `crossref: chapters: true`, which the choice `chapter-numbers` writes."
+  - id: book-part
+    from: book-part
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+    disposition: choice
+    choice: section-numbering
+    to: Header[level=1]
+    back: section
+    round-trip: degrades
+    note: "A chapter: a first-level heading, numbered as the page numbers it, by the document's section numbering (`number-sections`), which the choice `section-numbering` writes."
+  - id: book-part-appendix-lettered
+    from: book-part[type=appendix]
+    variant: "lettered by the page (in a document that numbers its sections)"
+    example: |-
+      <config number-sections=true />
+
+      <section | Methods>
+
+      Text.
+
+      <appendix | Data>
+
+      The tables.
+    disposition: degrades
+    to: RawBlock[format=latex]
+    message: "An appendix is numbered by Quarto on from the chapters or sections before it, where the page letters it (A): Quarto letters appendices only in a book project."
+    limit: format
+    back: book-part[type=appendix]
+    round-trip: degrades
+    note: "LaTeX's `\\appendix` before the first, which Quarto hands to LaTeX, then its heading, as for any appendix. A heading with no id comes back with the one Pandoc gives it (as `section`)."
 
   # ── Equations, figures and tables: Quarto numbers each by its label ──────────────────────────────
   - id: display-math-labelled

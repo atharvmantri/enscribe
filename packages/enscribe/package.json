@@ -40,6 +40,7 @@
     "./interpreter/lib/section-kinds": "./src/interpreter/lib/section-kinds.js",
     "./interpreter/lib/book-regions": "./src/interpreter/lib/book-regions.js",
     "./interpreter/lib/back-matter": "./src/interpreter/lib/back-matter.js",
+    "./interpreter/lib/config-helpers": "./src/interpreter/lib/config-helpers.js",
     "./interpreter/lib/cite-items": "./src/interpreter/lib/cite-items.js",
     "./interpreter/lib/citation-styles": "./src/interpreter/lib/citation-styles.js",
     "./interpreter/lib/classify-doc-type": "./src/interpreter/lib/classify-doc-type.js",
