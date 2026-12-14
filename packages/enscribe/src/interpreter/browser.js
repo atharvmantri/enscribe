@@ -439,9 +439,11 @@ export async function renderAsync(source, options = {}) {
   const proc = getPipeline(pipelineOptions);
   const load = loadSource ?? fetchReader();
   const loaded = {};
+  let parsed = null;   // parsed once; each pass runs on a copy (the global pass changes its tree in place)
   for (;;) {
     const file = new VFile({ value: source, data: { [ENSCRIBE_LOADED_SOURCES]: loaded } });
-    const numbered = proc.runSync(proc.parse(file), file);
+    if (!parsed) parsed = proc.parse(file);
+    const numbered = proc.runSync(structuredClone(parsed), file);
     const missed = missedReads(file).filter((src) => !(src in loaded));
     if (missed.length === 0) {
       file.value = String(proc.stringify(numbered, file));
@@ -520,10 +522,13 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
   const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
   const load = loadSource ?? ((src) => fetchSourceText(src, baseUrl));
   const loaded = {};
-  let parsedMaster = masterTree;
+  // Each file is parsed once, however many passes run: a pass takes a copy of the kept parse (the global
+  // pass changes its tree in place), as the book editor's rebuilder does. The master the caller parsed
+  // for its gate is the master's kept parse.
+  const parses = new Map(masterTree ? [[source, masterTree]] : []);
   const parse = (s) => {
-    if (parsedMaster && s === source) { const t = parsedMaster; parsedMaster = null; return t; }
-    return proc.parse(s);
+    if (!parses.has(s)) parses.set(s, proc.parse(s));
+    return structuredClone(parses.get(s));
   };
   let tree;
   let named;
@@ -551,7 +556,7 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
   // freshly assembled tree (runSync works in place), until nothing is missing. Assembly's warnings were
   // said above; a fresh assembly over the same files says nothing new.
   const assemble = () => assembleRecordingReads({
-    source, selfSrc, parse: (s) => proc.parse(s), readFile: (src) => readPreloadedChild(loaded, src),
+    source, selfSrc, parse, readFile: (src) => readPreloadedChild(loaded, src),
   }).tree;
   for (let next = tree; ; next = assemble()) {
     const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
