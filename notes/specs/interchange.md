@@ -704,7 +704,10 @@ Three things read the tables:
   many of the construct's cases do less, and the round trip from the other format. A
   round trip is the composition of the two conversions ("The four dispositions"), and
   the tables hold it only for the one that starts in Enscribe (an export row's
-  `round-trip`); until import rows hold the other, its column says "not measured yet";
+  `round-trip`); until import rows hold the other, its column says "not measured yet". Below
+  it, each part's rows stand in a table for each disposition, in the legend's order, under a label
+  that names it in plain words and in the legend's word (`notes/specs/documentation.md`, the page
+  table);
 - **the eHTML vocabulary pages**, which show each element's JATS target from its
   main export row.
 
