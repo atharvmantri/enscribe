@@ -150,13 +150,16 @@ const decodeAttr = (v) => v
 /**
  * The files a rendered page shows and links to (#408, #626; delivery-modes.md §"What travels with a
  * document"): its relative `src`s (`shown`) and relative `href`s (`linked`), each once, in page order,
- * entity-decoded, a `#…` or `?…` tail dropped. `<pre>`, `<code>` and `<script>` regions are left out (a
+ * entity-decoded, a `#…` or `?…` tail dropped; of a whole page, its body only. `<pre>`, `<code>` and `<script>` regions are left out (a
  * docs page demonstrates `src=` in escaped examples; the diagnostics recap carries JSON).
  * @param {string} html
  * @returns {{ shown: string[], linked: string[] }}
  */
 export function pageFileNames(html) {
-  const scannable = String(html).replace(STRIPPABLE_RE, '');
+  // A whole page's head (its stylesheet and icon links) is the page's, not the document's: read its body.
+  const page = String(html);
+  const body = page.search(/<body\b/i);
+  const scannable = (body >= 0 ? page.slice(body) : page).replace(STRIPPABLE_RE, '');
   const names = (attr) => {
     const out = [];
     for (const m of scannable.matchAll(new RegExp(`\\b${attr}="([^"]+)"`, 'g'))) {

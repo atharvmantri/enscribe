@@ -69,7 +69,9 @@ libraries, its tables' data, its included files — but shows a picture by its n
 sit beside the page. When `render -o` or `build -o` writes a page (or a book's separate pages) into a
 folder other than the document's, the build copies each file the page shows beside it, at its one name,
 and says what it copied; a file the page links to is not copied, and the run names it; each file the
-document names that is not there is named once (§What travels with a document).
+document names that is not there is named once (§What travels with a document). A file outside the
+document's folder is named and not copied (it would land outside the page's folder). A page written to
+standard output, or a `--fragment` (not a page), copies nothing.
 
 **Invariants.**
 - Output is self-displaying HTML: a reader needs only a browser and the referenced stylesheet; no

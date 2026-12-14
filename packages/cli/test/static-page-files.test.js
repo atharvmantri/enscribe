@@ -7,7 +7,7 @@
 // built as separate pages.
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, openSync, closeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -74,6 +74,35 @@ export async function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(existsSync(join(dir, 'site', 'ch', 'fig.png')), 'the chapter\'s picture is copied beside its page, at its name');
     assert.match(said, /ch\/fig\.png/, `the run says what it copied:\n${said}`);
+  });
+
+  kase('written to stdout, as a fragment, or with its own stylesheet, a page copies and says nothing extra', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-static-'));
+    writeTree(dir, { 'paper.emd': PAPER, 'pics/pic.png': PNG, 'supp.pdf': '%PDF-1.4\n' });
+    mkdirSync(join(dir, 'out'));
+    // `-o /dev/stdout` with standard output sent to a file, as a shell's `> page.html` does (a pipe from
+    // this harness cannot be opened by that name at all, on main as here).
+    const fd = openSync(join(dir, 'piped.html'), 'w');
+    const r = spawnSync('node', [CLI, 'render', 'paper.emd', '-o', '/dev/stdout'], { cwd: dir, stdio: ['ignore', fd, 'pipe'], encoding: 'utf8' });
+    closeSync(fd);
+    assert.equal(r.status, 0, `-o /dev/stdout still works:\n${r.stderr}`);
+    assert.ok(!existsSync(join(dir, 'pics', 'pics')) && !/[Cc]opied/.test(r.stderr), 'nothing is copied for a page written to stdout');
+    const css = enscribe(dir, ['render', 'paper.emd', '--css', 'house.css', '-o', 'out/p.html']);
+    assert.equal(css.code, 0, css.said);
+    assert.doesNotMatch(css.said, /house\.css/, `the page's own stylesheet link is not the document's:\n${css.said}`);
+    const frag = enscribe(dir, ['render', 'paper.emd', '--fragment', '-o', 'out/f.html']);
+    assert.equal(frag.code, 0, frag.said);
+    assert.doesNotMatch(frag.said, /[Cc]opied/, 'a fragment is not a page: nothing is copied');
+  });
+
+  kase('a picture outside the document\'s folder is said and not copied', () => {
+    const root = mkdtempSync(join(tmpdir(), 'enscribe-static-'));
+    writeTree(root, { 'shared/a.png': PNG, 'doc/paper.emd': '<meta type=article>\n<title | O>\n</meta>\n\n<fig #fig:a src=../shared/a.png | Above.>\n' });
+    mkdirSync(join(root, 'doc', 'out'));
+    const { code, said } = enscribe(join(root, 'doc'), ['render', 'paper.emd', '-o', 'out/p.html']);
+    assert.equal(code, 0, said);
+    assert.ok(!existsSync(join(root, 'doc', 'shared')), 'nothing is written outside the page\'s folder');
+    assert.match(said, /names \.\.\/shared\/a\.png, which is outside its folder/, `the run says it:\n${said}`);
   });
 
   for (const [name, fn] of cases) {

@@ -15,7 +15,7 @@
 // JATS code into `enscribe` would bloat the library and couple it to the
 // filesystem-bound CLI surface.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
@@ -1054,23 +1054,27 @@ function doExportJatsPackage(opts, diag) {
   });
 }
 
-/** Write a command's result to `-o` file or to stdout (with a trailing newline). */
 /**
  * #626 (delivery-modes.md §"What travels with a document", §Mode: Static): a page built into a folder takes
- * the files it shows with it. Each file the pages show (their relative `src`s) is copied from the
- * document's folder to the pages' folder, at its one name, and said; each the document names that is not
- * there is said once; each file the pages link to that is not beside them is said once. Built in the
- * document's own folder, nothing is copied and every link already works. (A built page bakes the files
+ * the files it shows with it. Each file the pages show (their relative `src`s, in the body) is copied from
+ * the document's folder to the pages' folder, at its one name, and said; each the document names that is
+ * not there is said once; built into another folder, each file the pages link to that is not beside them
+ * is said once, and a file outside the document's folder is said and not copied (it would land outside the
+ * pages' folder). Built in the document's own folder, nothing is copied and every link already works.
+ * (The callers copy for a page written to a plain file, not to `-o /dev/stdout`.) (A built page bakes the files
  * the engine reads — its libraries, its tables' data, its included files — into itself.)
  * @param {string[]} pages - the HTML of the pages written.
- * @param {object} opts - the command's options (`input`, `quiet`).
+ * @param {object} opts - the command's options (`input`, `quiet`, `output`).
  * @param {string} outDir - the folder the pages were written to.
  * @param {NodeJS.WritableStream} out
  */
 function placeShownFiles(pages, opts, outDir, out) {
+  const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+  const existsOn = (path) => { try { statSync(path); return true; } catch { return false; } };
   const sourceDir = dirname(resolve(opts.input));
   const master = basename(opts.input);
   const elsewhere = resolve(outDir) !== sourceDir;
+  const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.startsWith('../');
   const shown = [];
   const linked = [];
   for (const html of pages) {
@@ -1078,21 +1082,23 @@ function placeShownFiles(pages, opts, outDir, out) {
     for (const name of names.shown) if (!shown.includes(name)) shown.push(name);
     for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
   }
-  const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
   const copied = [];
   const say = (m) => { if (!opts.quiet) console.warn(m); };
   for (const name of shown) {
-    const from = join(sourceDir, name);
+    const from = resolve(sourceDir, name);
     if (!isFileOn(from)) { say(notThere(master, name)); continue; }
     if (!elsewhere) continue;
+    if (leavesFolder(name)) { say(`${master} names ${name}, which is outside its folder: it is not copied beside the page`); continue; }
     mkdirGuarded(dirname(join(outDir, name)));
     copyFileGuarded(from, join(outDir, name));
     copied.push(name);
   }
   if (elsewhere) {
     for (const name of linked) {
-      if (shown.includes(name) || isFileOn(join(outDir, name))) continue;
-      say(`the page links to ${name}, which is not beside it: the link works where that file sits beside the page`);
+      if (shown.includes(name) || existsOn(resolve(outDir, name))) continue;
+      say(existsOn(resolve(sourceDir, name))
+        ? `the page links to ${name}, which is not beside it: the link works where that file sits beside the page`
+        : `the page links to ${name}, which is not there`);
     }
   }
   if (copied.length && !opts.quiet) {
@@ -1100,6 +1106,15 @@ function placeShownFiles(pages, opts, outDir, out) {
   }
 }
 
+/** Whether a single page went to a plain file with `-o` (not stdout; not `-o /dev/stdout`, which is a
+ *  link to whatever standard output is) as a whole page (not a `--fragment`): the case whose shown files
+ *  are placed beside it (#626). */
+function writtenToFile(opts) {
+  if (!opts.output || opts.fragment) return false;
+  try { return lstatSync(resolve(opts.output)).isFile(); } catch { return false; }
+}
+
+/** Write a command's result to `-o` file or to stdout (with a trailing newline). */
 function emit(result, opts, out) {
   if (opts.output) {
     // #413 C1: map fs write failures to a clean CliError (one line, no raw stack) that names the
@@ -1152,7 +1167,7 @@ export function run(argv, io = {}) {
         // #626: a page written to a file takes the files it shows with it (placeShownFiles).
         const written = (html) => {
           emit(html, opts, out);
-          if (opts.output && !opts.fragment) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
+          if (writtenToFile(opts)) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
           diag.summary();
           return 0;
         };
@@ -1208,7 +1223,7 @@ export function run(argv, io = {}) {
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
-          if (opts.output && !opts.fragment) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
+          if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;
         }
