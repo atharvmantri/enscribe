@@ -242,22 +242,29 @@ LaTeX mixes meaning and typesetting; Enscribe does not. A command that only sets
 
 Each line is one kind of thing the import left out or changed, in a sentence, with how many times it happened when that is more than once. A summary follows. When you import to a page, the same sentences are in the browser's console as you open that page. <a import-export | How import and export work> says how to read them, and where to look a construct up.
 
-# Open it as a live page you can edit
+# Open it in your browser, and try editing
 
-In the document's folder, build a live page beside the `.emd`, and serve the folder:
+This is a taste of editing in the browser, not a finished editor. For real work, edit `cups.emd` in your own editor: a change made in the browser is saved into the page, `cups.html`, not into `cups.emd`.
+
+Build one file that holds the document and the files it names:
 
 <code-block #code:open-live>
-enscribe build cups.emd --live -o .
-python3 -m http.server --bind 127.0.0.1
+enscribe build cups.emd --single-file --assets inlined -o cups.html
 </code-block>
 
-The second line needs Python 3; it serves the folder to this computer only. Then open `http://localhost:8000/?edit` in your browser. The page opens with **Source** and **Preview** tabs.
+It prints:
 
-Three things to know about this way of working:
+<code-block #code:byod-live-said>
+Wrote cups.html. It holds cups.emd and the 2 files it names: refs.bib, cooling.png.
+It can be edited in a browser, and Save writes the changes into the page.
+It needs no network.
+</code-block>
 
-- It writes `index.html` and the engine's files into the document's folder. An `index.html` already there is overwritten.
-- What you type in the Source tab changes the preview, and is not saved. To change the document, edit `cups.emd` in your own editor, and reload the page with Ctrl+Shift+R (Cmd+Shift+R on a Mac). An ordinary reload can show the old text.
-- Ctrl+C in the terminal stops the server.
+Open `cups.html` in your browser: double-click it, no server is needed. It shows the document with its citations, its picture and its list of references.
+
+- **Edit**, at the top right, opens the editor. The page then has two tabs: change a sentence in **Source**, and **Preview** shows it.
+- **Save** writes the change into `cups.html`. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`: move it over the old one.
+- **Read** goes back to the page. The gear beside **Edit** holds the reading settings: light or dark, text size, line spacing and width.
 
 # Going back
 
