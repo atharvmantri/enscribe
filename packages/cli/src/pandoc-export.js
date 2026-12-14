@@ -1827,7 +1827,7 @@ const CLASS_WORDS = { book: 'a book', 'book-part': 'a chapter kept as its own fi
  *   takes (`<name>.bib`, `<name>-media/`): the document's name by default
  * @param {(message: string) => void} [opts.onDropped] - each loss, in its row's words
  * @param {(node: object, taken: object) => void} [opts.onTaken] - the rows each node takes (the guard reads them)
- * @returns {{ tree: object, file: import('vfile').VFile, library: string|null, media: Array<{ name: string, bytes: Buffer }> }}
+ * @returns {{ tree: object, file: import('vfile').VFile, library: string|null, media: Array<{ name: string, bytes: Buffer }>, labels: Map<string, string> }}
  *   the tree, the render's file, the BibTeX file's text where the document holds a library the render
  *   read (the metadata names it, `<name>.bib`), and the pictures the document holds, each a file the
  *   output names (`<name>-media/…`), all beside the output
@@ -2025,5 +2025,6 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   // The libraries, as one BibTeX file beside the output, which the metadata names.
   const library = sources.length ? libraryText(sources, basename(path)) : null;
   if (library !== null) tree.meta.bibliography = { t: 'MetaInlines', c: [{ t: 'Str', c: `${stem}.bib` }] };
-  return { tree, file, library, media: [...doc.media].map(([file, bytes]) => ({ name: file, bytes })) };
+  // The labels the export wrote for the document's ids (Quarto's own forms: `eqn:one` is `eq-one`).
+  return { tree, file, library, media: [...doc.media].map(([file, bytes]) => ({ name: file, bytes })), labels: renamed ?? new Map() };
 }

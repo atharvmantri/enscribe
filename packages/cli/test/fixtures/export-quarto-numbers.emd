@@ -20,6 +20,10 @@ with the fit
 
 <$$ #eqn:fit | \hat{b} = \frac{\sum x y}{\sum x^2} $$>
 
+and a bound whose id is not of the display's own prefix
+
+<$$ #eq:bound | e \le 1 $$>
+
 <fig #fig:data src="@dot" | The data.>
 
 <fig src="@dot" | A figure with no id.>
@@ -56,4 +60,4 @@ x,y
 
 <section #sec:refs | References>
 
-We fit <ref @eqn:model> and <ref @eqn:fit> (<ref format=number @eqn:fit>), shown in <ref @fig:data>, as <ref @thm:main> and <ref @lem:half> say, with <ref @tab:fit> and <ref @tab:data>; see <ref @sec:intro>, <ref @sec:sub> and <ref @sec:tables>.
+We fit <ref @eqn:model> and <ref @eqn:fit> (<ref format=number @eqn:fit>) within <ref @eq:bound>, shown in <ref @fig:data>, as <ref @thm:main> and <ref @lem:half> say, with <ref @tab:fit> and <ref @tab:data>; see <ref @sec:intro>, <ref @sec:sub> and <ref @sec:tables>.

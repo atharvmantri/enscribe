@@ -22,7 +22,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
 import { buildEnscribePipeline } from '@enscribejs/enscribe';
-import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
+import { exportPandocTree } from '../src/pandoc-export.js';
 import { judgeRegistry } from './round-trip-law.js';
 import { CORPUS_ROOTS, emdFilesUnder } from './register-roundtrip.test.js';
 import { CLASSES, KNOWN_FAILURES } from './export-acceptance.known-failures.js';
@@ -88,8 +88,8 @@ const plainWords = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&nbsp
 
 /**
  * Whether the references Quarto prints as its own print the numbers they should (interchange.md,
- * "Accepted"): each reference in Quarto's page (`class="quarto-xref"`) is paired, by its label read
- * through Quarto's `labels`, with the page's references to the same target. A statement's (a block whose
+ * "Accepted"): each reference in Quarto's page (`class="quarto-xref"`) is paired, by the label the export
+ * wrote for an id (its own renaming, read back), with the page's references to the same target. A statement's (a block whose
  * title prints its number, Quarto's `theorem-title`) shows the number Quarto prints on the block, since
  * Quarto counts each kind of statement on its own and the page counts some together; any other's shows
  * the page's number. Returns the references that do not, one line each.
@@ -102,11 +102,11 @@ export function quartoNumbersHeld(doc, quartoPage) {
     if (!pageNumbers.has(m[1])) pageNumbers.set(m[1], new Set());
     pageNumbers.get(m[1]).add(numberAtEnd(m[2]));
   }
-  const prefixes = Object.entries(INTERCHANGE.quarto.labels ?? {}).filter(([, ours]) => ours);
-  const idOf = (label) => {
-    const pair = prefixes.find(([theirs]) => label.startsWith(theirs));
-    return pair ? `${pair[1]}${label.slice(pair[0].length)}` : label;
-  };
+  // The id each label was written for: the export's own renaming, read back (an id without its kind's
+  // prefix takes Quarto's in front of all of it, `eq:gauss` is `eq-eq:gauss`), so no prefix is guessed.
+  const { labels } = exportPandocTree(readFileSync(source, 'utf8'), source, { table: 'quarto', onDropped: () => {} });
+  const ids = new Map([...labels].map(([id, label]) => [label, id]));
+  const idOf = (label) => ids.get(label) ?? label;
   const broken = [];
   for (const m of quartoPage.matchAll(/<a href="#([^"]+)" class="quarto-xref"[^>]*>([\s\S]*?)<\/a>/g)) {
     const [label, printed] = [m[1], numberAtEnd(m[2])];
