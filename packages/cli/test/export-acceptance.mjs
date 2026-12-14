@@ -117,8 +117,10 @@ export function quartoNumbersHeld(doc, quartoPage) {
       if (printed !== own) broken.push(`numbers: Quarto prints ${printed} for a reference to ${label}, and ${own} on the statement itself`);
       continue;
     }
-    const expected = [...(pageNumbers.get(idOf(label)) ?? [])];
-    if (expected.length !== 1 || printed !== expected[0]) broken.push(`numbers: Quarto prints ${printed} for a reference to ${label}, the page ${expected.join(' or ') || 'none'}`);
+    // The page's numbers for the target, from each of its references there that ends in one (a reference
+    // the author gave words of their own ends in none).
+    const expected = [...(pageNumbers.get(idOf(label)) ?? [])].filter((x) => x !== null);
+    if (!expected.includes(printed)) broken.push(`numbers: Quarto prints ${printed} for a reference to ${label}, the page ${expected.join(' or ') || 'none'}`);
   }
   return broken;
 }

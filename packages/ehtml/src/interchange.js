@@ -15115,6 +15115,44 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "book-part-unnumbered",
           "from": "book-part[numbered=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -numbered | Notation>\n\nThe symbols.",
@@ -29005,6 +29043,43 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "book-part-unnumbered",
           "from": "book-part[numbered=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -numbered | Notation>\n\nThe symbols.",
@@ -38381,6 +38456,44 @@ export const INTERCHANGE = deepFreeze({
                   "value": "appendix",
                 },
               ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
             },
           },
           "inherited": "pandoc",

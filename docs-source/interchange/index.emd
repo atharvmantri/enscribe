@@ -737,6 +737,7 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `book-part[type=afterword]` |  | `Header[level=1].unnumbered.afterword` | degrades | An afterword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no afterword of its own. (a limit of Pandoc's tree) | `section` (degrades) |
 | `book-part[type=colophon]` |  | `Header[level=1].unnumbered.colophon` | degrades | A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own. (a limit of Pandoc's tree) | `section` (degrades) |
 | `book-part[type=appendix]` |  | `RawBlock[format=latex]` | maps |  | `book-part[type=appendix]` (maps) |
+| `book-part` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth) | `Header[level=1].unnumbered` | maps |  | `section` (degrades) |
 | `book-part[numbered=false]` |  | `Header[level=1].unnumbered` | maps |  | `book-part[numbered=false]` (maps) |
 | `book-part[listed=false]` |  | `Header[level=1].unlisted` | maps |  | `book-part[listed=false]` (maps) |
 | `book-part[numbering-style]` |  | `Header[level=1]` | degrades | A part's numbering style is not written. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |

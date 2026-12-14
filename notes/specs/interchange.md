@@ -258,13 +258,19 @@ paper.emd
     that a first-level heading is a chapter (`--top-level-division=chapter`).
   - **A part** of any kind is a first-level heading, a chapter, and what follows it is in
     it: a section is a heading one level down (1.1), as after an appendix. Its numbering
-    is the document's section numbering, which the part's row names as a section's does.
+    is the document's section numbering, which the part's row names as a section's does;
+    a part the page does not number in a document that numbers its sections (inside
+    another construct, or below `number-depth`) is written unnumbered, as a heading of a
+    section is (`book-part-not-numbered`). A part of a book in an article (no
+    `<meta type=book>`) stops the export in one line, as before part 3: the page does not
+    read such a document as an article. A `<chapter>` there is no element of the article's,
+    and is written as the page shows a tag it does not hold.
   - **The regions** in LaTeX are LaTeX's own commands, written raw: `\frontmatter` before
     the front parts (LaTeX numbers no chapter there), `\mainmatter` before the body, and
     `\backmatter` after the last part of the back the page numbers, so that an appendix
     before it keeps its letter. In Pandoc's tree and in Quarto a region is what it holds.
   - **The kinds.** A part of a kind LaTeX has a form for is written in it: a part is LaTeX's
-    `\part`, numbered apart from the chapters, so the chapters after it are numbered
+    `\part` (`\part*` where the page does not number it), numbered apart from the chapters, so the chapters after it are numbered
     otherwise than on the page, where a part takes a number of the chapters' count; the
     run says so in one line. A kind with no form of its own (an introduction, a
     conclusion, a part of another kind; a preface, a foreword, a dedication, a glossary,
@@ -275,15 +281,20 @@ paper.emd
     it back; LaTeX has no such mark.
   - **Numbers.** Where the book numbers its sections, LaTeX's book class numbers figures,
     tables and equations within each chapter (1.1), as the page does, and the export
-    declares each statement's counter within the chapter (`\newtheorem{theorem}{Theorem}[chapter]`);
+    declares each statement's counter as the page counts it: every counter shows its
+    chapter's number before its own, where the chapter has one (none before the first
+    chapter: Theorem 1), and a counter the render counts within each chapter (its
+    `SCOPED_COUNTER_TYPES`) starts again in each (`\newtheorem{theorem}{Theorem}[chapter]`,
+    Theorem 2.1), the others count on (Remark 2.3);
     Quarto does so with `crossref: chapters: true`, the choice `chapter-numbers`, written as
     an entry of a map in the metadata (`crossref:chapters`). An appendix Quarto numbers on
     from the chapters (3 where the page has A) is said in one line ("An appendix" in
     Quarto: the same line for an article whose sections are numbered).
   - **What stops the export.** A part written round its body (a glossary's long form), and
-    a title, a subtitle or a `<meta>` written for a part, stop the export in one line, as
-    for an appendix. A part's own author is written as a paragraph under its heading, and
-    the run says so. A book assembled from other files (a master document) and a website
+    a title, a subtitle or a `<meta>` written for a part, after it or in its own title, stop
+    the export in one line, as for an appendix. A part's own author written after it is
+    written as a paragraph under its heading, its words with each of its elements' apart
+    (`Jane Doe, MIT`), none of it in the document's metadata, and the run says so. A book assembled from other files (a master document) and a website
     stay refused.
   - **What comes back.** Neither import reads a book yet: a book comes back as an
     article, its parts as sections and appendices (the rows' round trips say so).
@@ -521,7 +532,9 @@ paper.emd
   itself, since Quarto counts each kind of statement on its own and the page counts
   theorem, lemma, corollary and proposition together. The export's count of what Quarto
   numbers ("Quarto's own forms") is a second statement of Quarto's rules, and this is
-  what checks it against Quarto each run. A pair
+  what checks it against Quarto each run. The page's number for a target is read from
+  each of its references there that ends in one (a reference the author gave words of
+  their own ends in none). A pair
   that is not is in the registry beside the run (`export-acceptance.known-failures.js`),
   judged by `judgeRegistry` as the guards' registries are: classes with owners, a list
   that only shrinks. It runs before a merge, where Quarto and LaTeX are; CI has

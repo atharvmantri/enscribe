@@ -14,7 +14,7 @@ import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/ha
 import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a';
 import { MATH_ENVIRONMENTS, DEFAULT_MATH_ENVIRONMENT, displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 import { THEOREM_PREFIXES } from '@enscribejs/enscribe/interpreter/handlers/theorem';
-import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
+import { NUMBERED_TAGNAMES, SCOPED_COUNTER_TYPES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { isMetaBearing } from '@enscribejs/enscribe/interpreter/plugins/book-structuring';
 import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
@@ -132,6 +132,9 @@ const CASES = {
   'meta-book': (n, at) => at.doc.documentType === 'book' && !at.inMeta,
   // A book part's own author (`<author>` written for a chapter): written under its heading.
   'author-in-part': (n, at) => !at.inMeta && at.doc.documentType === 'book' && Boolean(at.doc.partOpen),
+  // A part the page does not number in a document that numbers its sections (inside another construct, or
+  // below its number-depth): written unnumbered, as a heading of a section is.
+  'book-part-not-numbered': (n, at) => numbersSections(at.doc) && (Boolean(at.nested) || !at.doc.numbered(n)),
   // An appendix the page letters (in a document that numbers its sections), which Quarto numbers on.
   'book-part-appendix-lettered': (n, at) => numbersSections(at.doc) && at.doc.numbered(n),
   // A list of references that stands before an appendix (the page's order, inPageOrder): biblatex prints
@@ -539,13 +542,31 @@ const PACKAGE_ORDER = ['mathtools', 'amsthm'];
  * A part of a document in LaTeX's own form: the command its row names (`[command=part]`: `\\part{Title}`,
  * with its id as the `\\label`), or else an appendix (latexAppendix).
  */
-/** A value a row's `to` gives a form of the format's own, which is no field of Pandoc's node (`[command=part]`). */
+/** The words of an element and what it holds, each element's apart (`Jane Doe, MIT`): the words the page shows for a metadata element. */
+function wordsOfElement(n) {
+  const own = [];
+  let run = '';
+  for (const c of children(n) ?? []) {
+    if (c?.type === 'text') run += c.value ?? '';
+    else if (c?.type === 'enscribeTag') { if (run.trim()) own.push(run.trim()); run = ''; const w = wordsOfElement(c); if (w) own.push(w); }
+    else if (c && typeof c === 'object') run += wordsOfElement(c);
+  }
+  if (run.trim()) own.push(run.trim());
+  return own.join(', ');
+}
+
+/** A value a row's `to` gives a form of the format's own, which is no field of Pandoc's node (`[text=…]`). */
 const formField = (a, name) => a.fields[name] ?? a.kv.find(([k]) => k === name)?.[1];
 
 function latexBookPart(n, at, a, taken) {
   // The command and its opening brace, as the row names it (`RawInline[format=latex][text=\\part{]`).
-  const command = formField(a, 'text');
-  if (!command) return latexAppendix(n, at, a, taken);
+  const named = formField(a, 'text');
+  if (!named) return latexAppendix(n, at, a, taken);
+  // A part the page does not number (the rows that add `.unnumbered` to its heading) is LaTeX's starred
+  // command, which numbers it not and lists it not.
+  const main = at.doc.rows.rowsOf('book-part').find(isMainRow);
+  const classes = attributesFor(n, { deciding: main, also: [], adding: taken.adding.filter((r) => r.selectors.to?.name === 'Header') }, 'Header', at.doc.rows).classes;
+  const command = classes.includes('unnumbered') ? named.replace(/\{$/, '*{') : named;
   const raw = (text) => ({ t: 'RawInline', c: ['latex', text] });
   const label = n.id ? `\\label{${latexLabel(String(n.id))}}` : '';
   const words = lineOf(n, at);
@@ -1073,20 +1094,28 @@ function latexPreamble(environments) {
   const packages = PACKAGE_ORDER.filter((p) => environments.has(`package:${p}`));
   for (const need of environments) if (need.startsWith('package:') && !PACKAGE_ORDER.includes(need.slice(8))) throw new Error(`pandoc-export: the package ${need.slice(8)} has no place in PACKAGE_ORDER`);
   const lines = packages.map((p) => `\\usepackage{${p}}`);
-  // In a book whose chapters are numbered, each counter counts within its chapter (Theorem 2.1), as the
-  // page numbers a book's statements.
-  const within = environments.has('within:chapter') ? '[chapter]' : '';
+  // In a book whose chapters are numbered, a counter shows its chapter's number before its own, where
+  // the chapter has one (none before the first: Theorem 1), and a counter the render counts within each
+  // chapter (SCOPED_COUNTER_TYPES) starts again in each (Theorem 2.1); the others count on (Remark 2.3),
+  // as the page numbers them.
+  const chapters = environments.has('within:chapter');
+  const within = (kind) => (chapters && SCOPED_COUNTER_TYPES.has(kind) ? '[chapter]' : '');
+  const shown = [];
   for (const style of AMSTHM_STYLES) {
     const declared = [];
     for (const kind of KINDS_OF_STYLE[style]) {
       const word = THEOREM_PREFIXES.get(kind);
       const counter = NUMBERED_TAGNAMES.get(kind);
       const shared = KINDS_OF_STYLE[style].some((k) => k !== kind && NUMBERED_TAGNAMES.get(k) === kind && environments.has(k));
-      if (environments.has(kind) || shared) declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}${within}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
+      if (environments.has(kind) || shared) {
+        declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}${within(kind)}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
+        if (chapters && counter === kind) shown.push(`\\renewcommand{\\the${kind}}{\\ifnum\\value{chapter}>0 \\thechapter.\\fi\\arabic{${kind}}}`);
+      }
       if (environments.has(`${kind}*`)) declared.push(`\\newtheorem*{${kind}*}{${word}}`);
     }
     if (declared.length) lines.push(`\\theoremstyle{${style}}`, ...declared);
   }
+  lines.push(...shown);
   return lines.join('\n');
 }
 
@@ -1207,7 +1236,12 @@ const BUILDERS = {
     return mapNodes(children(n), { ...at, inMeta: true });
   },
   // A paragraph: its line, which ends at a block made in it (the block stands between its two parts).
-  Para: (n, at) => asBlocks(lineWith(lineNodes(n, at), inLine(at)).made),
+  Para: (n, at) => {
+    // A metadata element written as a paragraph (a chapter's own author): its words, each element's apart,
+    // and none of it in the document's metadata.
+    if (n.type === 'enscribeTag' && isMetaBearing(n)) return { t: 'Para', c: textInlines(wordsOfElement(n)) };
+    return asBlocks(lineWith(lineNodes(n, at), inLine(at)).made);
+  },
   Header(n, at, a) {
     // A list of references whose row makes its heading (Quarto's): the heading, then the empty block the
     // format fills, which the list's placement moves together (exportPandocTree).
@@ -1597,6 +1631,19 @@ function mapNode(n, at) {
   // is the part's.
   if (at.doc.partOpen && !at.nested && !at.inMeta) refusePartMeta(n, at.doc.partOpen, at);
   // A part opens: what follows it is its own (sectionLevel), up to the next.
+  // A part of a book (`<book-part>`, or a name the vocabulary gives it, `<chapter>`) outside a book: the
+  // page does not read such a document as an article. An article's appendix is its own.
+  if (n.type === 'enscribeTag' && VOCABULARY[n.tagname] && VOCABULARY[n.tagname] === VOCABULARY['book-part'] && at.doc.documentType !== 'book' && !(n.tagname === 'book-part' && n.kwargs?.type === 'appendix')) {
+    throw new ExportRefusal(`export: a <${n.tagname === 'book-part' ? n.kwargs?.type ?? 'book-part' : n.tagname}> outside a book (a document whose <meta> says type=book) is not exported: the page does not read the document as an article.`);
+  }
+  if (n.type === 'enscribeTag' && n.tagname === 'book-part') {
+    // A title, a subtitle, an author or a <meta> written in the part's own words (its title) is its own.
+    for (const c of children(n)) {
+      if (c?.type === 'enscribeTag' && (isMetaBearing(c) || c.tagname === 'meta')) {
+        throw new ExportRefusal(`export: a <${c.tagname}> written in a <${n.kwargs?.type ?? 'book-part'}>'s own title is not exported yet: a part's own metadata has no form, and it would be the document's.`);
+      }
+    }
+  }
   if (n.type === 'enscribeTag' && n.tagname === 'book-part' && !at.nested) {
     if (children(n).some((c) => c && typeof c === 'object' && BLOCK_TYPES.has(c.type))) {
       throw new ExportRefusal(`export: a <${n.kwargs?.type ?? 'book-part'}> written round its body is not exported yet: its heading is the words its tag holds.`);
