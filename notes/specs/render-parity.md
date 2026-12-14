@@ -21,8 +21,9 @@ run the *same* engine:
 - **Live / in-browser** — the browser façade
   (`packages/enscribe/src/interpreter/browser.js`): `render` / `renderInto`
   (synchronous), `renderAsync` (pre-fetches `<library src>` bibliographies), and
-  `renderMasterAsync` (pre-fetches every file a multi-file master names, at any
-  depth). Each obtains its processor from the same `buildEnscribePipeline`, and
+  `renderMasterAsync` (fetches every file a multi-file master's assembly reads, at
+  any depth — `master-document.md` §The files assembly reads). Each obtains its
+  processor from the same `buildEnscribePipeline`, and
   the multi-file path runs the same `assembleMasterDocument`. Content arrives via
   `fetch`.
 
