@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
+import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
@@ -2122,7 +2122,7 @@ export function run_tests() {
     // The lines said, each once a node: the output format's, the reference to what code makes, and the cell's, for
     // each chunk (the figure's chunk too: its figure row maps, and the cell's line says what is lost).
     const line = (id) => (rows[id] ?? INTERCHANGE.quarto.import.find((r) => r.id === id))?.message;
-    assert.deepEqual(said, [line('output-number-sections'), line('bookdown-ref-to-code'), line('cell'), line('cell')], `the run's lines: ${JSON.stringify(said, null, 1)}`);
+    assert.deepEqual(said, [fieldsLine(line('output-number-sections'), ['bookdown::html_document2']), line('bookdown-ref-to-code'), line('cell'), line('cell')], `the run's lines: ${JSON.stringify(said, null, 1)}`);
     assert.ok(!said.some((m) => /no row of its own is not imported: `output`/.test(m)), `\`output\` has a row now: ${JSON.stringify(said)}`);
     // The read-back law: the page the import shows and the page its saved file gives.
     const path = join(FIXTURES, 'rmd-refs.emd');

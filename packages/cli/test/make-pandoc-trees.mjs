@@ -182,9 +182,10 @@ export function readerOfFrame(frame, table = INTERCHANGE.pandoc) {
   return frame === 'html' ? 'html' : table.reader ?? 'markdown';
 }
 
-/** The tables that read Pandoc's tree: the table of Pandoc's tree, and each table that extends it. */
+/** The tables that read Pandoc's tree: the table of Pandoc's tree, and each table that extends it, directly or through
+ *  another (its chain reaches it: R Markdown through Quarto). */
 export function pandocTables() {
-  return Object.values(INTERCHANGE).filter((t) => t.format === 'pandoc' || t.extends === 'pandoc');
+  return Object.values(INTERCHANGE).filter((t) => (t.chain ?? [t.format]).includes('pandoc'));
 }
 
 /** A table's own rows: for a table that extends another, those it does not inherit. */

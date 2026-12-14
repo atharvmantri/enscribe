@@ -284,6 +284,9 @@ provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; 
   check('a read-only format inherits no export row; one with an export list, empty, inherits them all',
     listErrors.length === 0 && (lists.readonly?.export ?? []).length === 0 && (lists.writes?.export ?? []).length === reads.alpha.export.length,
     JSON.stringify({ errors: listErrors.map((e) => `${e.file} [${e.check}] ${e.message}`), readonly: (lists.readonly?.export ?? []).length, writes: (lists.writes?.export ?? []).length }));
+  check('a read-only format inherits no choice its rows do not name; one with the export list inherits them',
+    Object.keys(lists.readonly?.choices ?? {}).length === 0 && ['notes', 'style'].every((k) => k in (lists.writes?.choices ?? {})),
+    JSON.stringify({ readonly: Object.keys(lists.readonly?.choices ?? {}), writes: Object.keys(lists.writes?.choices ?? {}) }));
   // Without the base's `text`, a row with a case on a word has no main row.
   const untexted = valid();
   untexted.sub = structuredClone(files.sub);
