@@ -28,6 +28,7 @@ import { run, writeImported, lossAccount } from '../src/cli.js';
 import { createDiagnostics } from '../src/diagnostics.js';
 import { convertPandoc, tableFor } from '../src/pandoc-import.js';
 import { TREE_SUFFIX, FIXTURES_DIR, pandocVersion } from './make-pandoc-trees.mjs';
+import { buildEngineFromTree } from '../../enscribe/test/engine-bundle.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const DOCS = join(ROOT, 'docs-source');
@@ -100,9 +101,12 @@ function importByCommand(name) {
 /**
  * The one-file page's build, as the page has the reader type it: the .emd the import writes, beside the
  * files it names, in a folder of its own; then the command itself, in process, in that folder. What it
- * prints on standard output (the lines that say what the page holds and how it opens).
+ * prints on standard output (the lines that say what the page holds and how it opens). `--assets inlined`
+ * reads the built engine, so it is built from this tree first, as every test that loads it does
+ * (engine-bundle.mjs).
  */
 function buildOneFile(name, emd) {
+  buildEngineFromTree('walkthrough-page');
   const stem = name.replace(/\.[^.]+$/, '');
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-walkthrough-'));
   const out = sink(), err = sink();
