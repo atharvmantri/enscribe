@@ -283,11 +283,16 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       const page = await browser.page(/* offline */ true);
       await page.goto(pathToFileURL(file).href);
       await page.waitFor('table', 8000);
-      const probe = await page.eval(() => ({
-        cite: /Doe/.test(document.body.textContent) && !/\?\?cite/.test(document.body.textContent),
-        picture: [...document.querySelectorAll('img')].some((i) => i.getAttribute('src').startsWith('data:image/png') && i.naturalWidth > 0),
-        rows: /82/.test(document.querySelector('table')?.textContent ?? ''),
-      }));
+      // Read the document's mount point only: with --assets inlined the engine's own script is in the body,
+      // and its text holds the words of the engine's markers.
+      const probe = await page.eval(() => {
+        const root = document.getElementById('enscribe-book-root');
+        return {
+          cite: /Doe/.test(root.textContent) && !/\?\?cite/.test(root.textContent),
+          picture: [...root.querySelectorAll('img')].some((i) => i.getAttribute('src').startsWith('data:image/png') && i.naturalWidth > 0),
+          rows: /82/.test(root.querySelector('table')?.textContent ?? ''),
+        };
+      });
       const A = (c, m) => { if (!c) throw new Error(`Tier 2 one-file paper: ${m}`); };
       A(probe.cite, 'the citation does not resolve from the carried library (offline, from disk)');
       A(probe.picture, 'the carried picture does not show (offline, from disk)');

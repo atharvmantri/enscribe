@@ -196,7 +196,6 @@ import { parseCsv, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
 // parseCsv above.
 import { formatScopedNumber } from './lib/scoped-number.js';
 import { extractPlainText } from './lib/ast-helpers.js';
-import { TABLE_TAGS } from './lib/table-constants.js';
 // Phase 8 Slice 1: build-time table-of-contents. applyToc is a strict no-op
 // unless the `toc` option enables it, preserving byte-identical output otherwise.
 import { applyToc, readTocConfig, applyConfigToc } from './lib/toc.js';
@@ -1460,6 +1459,9 @@ export { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
 // the relocation from the CLI package was behavior-neutral; see
 // src/master-document/assemble.js.
 export { assembleMasterDocument, assembleRecordingReads, spliceBookInterstitial, isMasterSrcEntry, isIncludeEntry, composeRel, hasMasterSrcEntries, MASTER_SRC_TAGS } from '../master-document/assemble.js';
+// #626: the one reader of a library or a table's data, and the run's record of what it read
+// (delivery-modes.md §"What travels with a document").
+export { readNamedFile, recordAssemblyRead, missedReads, filesReadRecord } from './lib/named-files.js';
 // Lazy live book rendering, L1 (#204): the engine foundation. harvestCrossRefRegistry
 // reads anchor -> {number, title, type} off the numbered runSync tree (for L3 cross-
 // chapter preview); renderChapter projects one <book-part> to its HTML fragment,
@@ -1537,48 +1539,6 @@ export { renderLiveArticleEditView } from '../master-document/live-edit-view.js'
 // at src/shell/ (exported via package.json "./shell/*").
 export { emitLiveShell, emitSingleFileShell, resolveShellAssets, SINGLE_FILE_CDN_ROOT, SINGLE_FILE_ASSETS } from '../shell/emit-shell.js';
 
-export function collectLibrarySources(source) {
-  const tree = liftToCanonicalMdast(source);
-  const srcs = [];
-  (function walk(nodes) {
-    for (const n of nodes ?? []) {
-      if (n?.type === 'enscribeTag' && n.tagname === 'library' && n.kwargs?.src) {
-        srcs.push(n.kwargs.src);
-      }
-      if (n?.type === 'enscribeTag' && Array.isArray(n.content)) walk(n.content);
-      if (Array.isArray(n?.children)) walk(n.children);
-    }
-  })(tree.children ?? []);
-  return [...new Set(srcs)];
-}
-
-/**
- * #195: discover every external `<table src>` / `<csv src>` / `<tsv src>` data-source
- * string in a document, deduped, in document order — the table analog of
- * collectLibrarySources. Used by the async pre-load (browser renderAsync / the CLI
- * render command) to fetch table data before the synchronous render. After
- * liftToCanonicalMdast the gate has normalized `<csv>` / `<tsv>` to `<table>`, so the
- * data source rides on the `<table>` node's `src`; the {table,csv,tsv} set is kept for
- * robustness.
- *
- * @param {string} source - enscribe/markdown source text.
- * @returns {string[]} the unique table-data `src` strings.
- */
-export function collectTableSources(source) {
-  const tree = liftToCanonicalMdast(source);
-  const srcs = [];
-  (function walk(nodes) {
-    for (const n of nodes ?? []) {
-      if (n?.type === 'enscribeTag' && TABLE_TAGS.includes(n.tagname) && n.kwargs?.src) {
-        srcs.push(n.kwargs.src);
-      }
-      if (n?.type === 'enscribeTag' && Array.isArray(n.content)) walk(n.content);
-      if (Array.isArray(n?.children)) walk(n.children);
-    }
-  })(tree.children ?? []);
-  return [...new Set(srcs)];
-}
-
 /**
  * #414: the `<title>` text of an already-parsed/imported mdast tree, or '' if it has
  * none. The tree-walking core of extractDocumentTitle (below), split out so callers
@@ -1605,8 +1565,8 @@ export function extractTitleFromTree(tree) {
 }
 
 /**
- * #228: the document's `<title>` text, or '' if it has none. The source-introspection
- * analog of collectLibrarySources — used to default a live-shell `<title>` to the
+ * #228: the document's `<title>` text, or '' if it has none. A source-introspection
+ * helper used to default a live-shell `<title>` to the
  * document's own title instead of its filename. Uses liftToCanonicalMdast so the
  * `<title>` (raw text inside `<meta>` at parse stage) is structured, then the shared
  * plain-text collector (so inline markup in the title is stripped, not literal).

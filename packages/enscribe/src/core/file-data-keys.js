@@ -33,13 +33,17 @@ export const ENSCRIBE_CITATIONS          = 'enscribeCitations';
 // declarations inside <data>, and read by enscribeAssetResolution to rewrite a
 // body <fig src="@id"> into a data: URI. The asset twin of ENSCRIBE_CITATIONS.
 export const ENSCRIBE_ASSETS             = 'enscribeAssets';
-// #133: pre-fetched <library src> content, keyed by the raw src string:
+// #133: files the caller has already read for the run (a browser's fetches, a one-file page's carried
+// files, a URL the command line fetched), keyed by the file's one name:
 //   { [src]: { content: string } | { error: string } }
-// Set by the async pre-load pass (browser renderAsync / the CLI render command)
-// before runSync; buildCitationIndex consumes it for src nodes instead of a sync
-// read/fetch (which the browser cannot do). Absent → buildCitationIndex falls back
-// to readFileSync for filesystem paths (the sync CLI/processSync path, unchanged).
+// The one reader (interpreter/lib/named-files.js) looks here first, then — under Node — on disk.
 export const ENSCRIBE_LOADED_SOURCES     = 'enscribeLoadedSources';
+// #626: the run's record of every file it read — a library, a table's data (the one reader) and the files
+// assembly read (its callers) — keyed by the file's one name:
+//   Map<name, { content: string } | { error: string } | { missing: true, url: boolean }>
+// The live page fetches what the record says it missed; a build that moves a document copies or carries
+// what it read (delivery-modes.md §"What travels with a document").
+export const ENSCRIBE_FILES_READ         = 'enscribeFilesRead';
 export const ENSCRIBE_NOTES_PENDING      = 'enscribeNotesPending';
 export const ENSCRIBE_NUMBERING_PENDING  = 'enscribeNumberingPending';
 export const ENSCRIBE_COUNTER_RESET_SCOPE = 'enscribeCounterResetScope';

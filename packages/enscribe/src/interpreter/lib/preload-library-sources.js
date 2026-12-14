@@ -1,20 +1,12 @@
-// #133: shared async pre-load for <library src> external sources.
+// #133 / #626: the async load of the files a document names, for the runtimes that must fetch them.
 //
-// The interpreter pipeline is synchronous (processSync), but a browser <library
-// src> (and any URL source, in either runtime) needs an async fetch that cannot
-// run inside it. So the runtime entry points — the browser `renderAsync` and the
-// CLI render command — follow a "load-then-fill" pattern:
-//
-//   1. collectLibrarySources(source)  → the unique <library src> strings
-//      (exported from interpreter/index.js; discovers them via liftToCanonicalMdast).
-//   2. preloadSources(srcs, loadOne)  → a src → { content } | { error } map
-//      (this module; loadOne is the runtime loader: fetch / fs).
-//   3. processSync({ value: source, data: { [ENSCRIBE_LOADED_SOURCES]: map } })
-//      → buildCitationIndex consumes the map for src nodes; failures render
-//        visibly (always-renders).
-//
-// This keeps the sync pipeline (and the byte-identical inline path) intact; the
-// async work is confined to this pre-load step.
+// The interpreter pipeline is synchronous, but a browser read (and any URL, in either runtime) needs an
+// async fetch that cannot run inside it. So the runtimes read, then fetch what they missed: the global
+// pass reads each file through the one reader (lib/named-files.js), which keeps the run's record; the
+// names the record says nobody could read are loaded here (`preloadSources(names, loadOne)` → a name →
+// { content } | { error } map), and the pass runs again with them given (file.data
+// [ENSCRIBE_LOADED_SOURCES]), until nothing is missing. A file that fails to load renders visibly
+// (always-renders). The sync pipeline is untouched; the async work is confined to this step.
 
 /**
  * Load every unique src via `loadOne`, returning a src → result map. always-

@@ -18,15 +18,16 @@
 // (shell / fetch / asset seam, and the unbuilt single-file mode) is specced in
 // `notes/specs/delivery-modes.md`.
 
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, basename, join, resolve, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, SINGLE_FILE_ASSETS, isMarkdownTableFormat } from '@enscribejs/enscribe';
-import { ENSCRIBE_NAV_MODEL } from '@enscribejs/enscribe/core/file-data-keys';
+import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, mkdirGuarded } from './lib/safe-write.js';
-import { resolvePageSource, pageDirAssets } from './static-website.js';
+import { resolvePageSource, pageDirAssets, pageFileNames } from './static-website.js';
+import { renderArticleFile } from './render-document.js';
 
 const require = createRequire(import.meta.url);
 
@@ -162,6 +163,29 @@ export function discoverWebsitePages(masterSource) {
   return collectWebsitePageSrcs(file.data[ENSCRIBE_NAV_MODEL]);
 }
 
+// #626 (delivery-modes.md §"What travels with a document"): the files a book or an article names, made by
+// the reading itself. The document is rendered once, as `render` renders it; the run's record holds every
+// file it read — the files assembly read and the libraries and tables' data the engine read — and the
+// rendered page names the files it shows (its relative `src`s) and links to (its relative `href`s). A URL
+// names no file here. Each name is in the one spelling, relative to the master's folder.
+const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+function documentFiles(masterPath) {
+  const file = renderArticleFile({ value: readFileSync(masterPath, 'utf8'), path: masterPath }, { assetsDir: dirname(masterPath) });
+  const record = file.data[ENSCRIBE_FILES_READ] instanceof Map ? [...file.data[ENSCRIBE_FILES_READ]] : [];
+  const documents = record.filter(([, r]) => r.document).map(([name]) => name);
+  const read = [...documents, ...record.filter(([name, r]) => !r.document && !URL_SCHEME.test(name)).map(([name]) => name)];
+  const page = pageFileNames(String(file));
+  const shown = page.shown.filter((name) => !read.includes(name));
+  const linked = page.linked.filter((name) => !read.includes(name) && !shown.includes(name));
+  return { documents, read, shown, linked };
+}
+
+const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+
+// The words a build says of a document's files, in one place (plain words; no issue numbers).
+const listFiles = (names) => (names.length === 1 ? `the file it names: ${names[0]}` : `the ${names.length} files it names: ${names.join(', ')}`);
+const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
+
 /**
  * Build a self-standing live folder for a master document — book OR article (#216): copy the master
  * + its `src` children + the shell assets + engine bundle into `outDir` (flat), and write the
@@ -216,14 +240,24 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   const tree = proc.parse(masterSource);
   const isWebsite = classifyDocType(tree).type === 'website';
   let children;
+  const files = [];     // #626: every file of a book or an article the folder holds, by its one name
+  const missing = [];   // and every one it names that is not there
   if (isWebsite) {
     const file = { data: {} };
     proc.runSync(tree, file);
     children = collectWebsitePageSrcs(file.data[ENSCRIBE_NAV_MODEL]);
   } else {
-    children = filesAssemblyReads(proc, masterSource, masterDir).read;   // #633
+    // #626: a book or an article: every file it reads, shows or links to (documentFiles) is copied to its
+    // one name; one it names that is not there is said, once — the page shows it missing.
+    const doc = documentFiles(masterPath);
+    children = doc.documents;
+    for (const name of [...doc.read, ...doc.shown, ...doc.linked]) {
+      if (isFileOn(join(masterDir, name))) { copyInto(join(masterDir, name), name); files.push(name); }
+      else missing.push(name);
+    }
+    for (const name of missing) console.warn(notThere(masterName, name));
   }
-  for (const src of children) {
+  for (const src of isWebsite ? children : []) {
     // #286: a website nav `<item src>` may resolve to a PAGE-DIRECTORY (src="home" → its body
     // home/index.emd, the #278 page-body model). Map it to its entry FILE via the SAME resolver the
     // static build uses (resolvePageSource — one shared resolver, not a fork) so copyFileSync gets a
@@ -247,15 +281,6 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // has no children). The standalone book/article folder (the non-website `else` path) keeps its flat layout —
     // its children already sit beside their own master, no cross-page collision.
     const pageDest = isWebsite ? join(src, 'index.emd') : src;
-    // #413 C2 (never-fail chapter): a declared `<chapter/section/… src>` whose file is absent must NOT
-    // fail the --live build. Warn + skip the copy (the same policy the website nav-item path uses above),
-    // instead of the raw ENOENT copyFileSync threw here. The live shell fetches the child at runtime,
-    // the fetch fails, and assemble.js renders the flagged placeholder page (item S1) — the chapter keeps
-    // its number. So the folder builds, the CLI names the miss, and the reader sees a flagged placeholder.
-    if (!isWebsite && !existsSync(pageSourcePath)) {
-      console.warn(`enscribe build (--live): child source "${src}" not found under ${masterDir} — skipped; the live shell renders a flagged placeholder for it when it is fetched`);
-      continue;
-    }
     copyInto(pageSourcePath, pageDest);
 
     // A website PAGE may itself be a MULTI-FILE master — a book (`<meta type=book>` with `<chapter src>` /
@@ -309,127 +334,30 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     'utf8',
   );
 
-  return { outDir: out, master: masterName, children, assets: copiedAssets, delivery };
+  return { outDir: out, master: masterName, website: isWebsite, children, files, missing, assets: copiedAssets, delivery };
 }
 
-// #313 slice 4 — binary packaging: embed a single file's EXTERNAL referenced assets into its source so
-// the one file is truly self-contained (renders the assets when opened from anywhere, no dangling path).
-// EMBEDDED assets (`<fig #id fmt>base64</fig>`) and `<dataset>`s already travel — they are base64/text
-// INSIDE the .emd source. The gap is EXTERNAL file references; we close it as a parse-guided SOURCE edit
-// (the engine re-parses the edited source at mount — no serialize-then-reparse; the round-trip invariant,
-// data-store.md Piece 3), reusing the EXISTING rendering paths (no new format):
-//   - `<fig src="local.png">`   → swap the src VALUE to a `data:<mime>;base64,…` URI (the same data: URI
-//     an embedded asset resolves to; the fig handler emits it as an <img> verbatim).
-//   - `<table fmt src="local.csv"/>` → rewrite to inline long-form `<table fmt>…bytes…</table>` (the same
-//     inline-data path `<table fmt | …>` uses; long-form is `>`-safe where the pipe form is not).
-// The asset BYTES stay opaque (base64 / verbatim text), read at build (the build has fs access). A `@id`
-// ref / a `data:` URI / an http(s) URL / a missing file is left untouched (already portable, or warned).
-
-// Image extension → MIME for the embedded `data:` URI. External figs are format-agnostic by path, so we
-// map by extension (a superset of the embedded-asset FORMAT_MIME, since a data: URI can carry any type).
-const IMG_EXT_MIME = {
+// #626: the MIME type a carried file is labelled with, by its extension (a picture is shown from its bytes,
+// so its type matters; a text file is read as text whatever its label).
+const FILE_MIME = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.bmp': 'image/bmp',
+  '.bib': 'text/plain', '.emd': 'text/plain', '.csv': 'text/csv', '.tsv': 'text/tab-separated-values',
+  '.json': 'application/json', '.yaml': 'text/yaml', '.yml': 'text/yaml', '.txt': 'text/plain', '.pdf': 'application/pdf',
 };
 
-/** A `src` that names a LOCAL FILE to embed: not an `@id` store ref, not an already-inline `data:` URI,
- *  not an http(s)/protocol/absolute-network URL (those resolve from the web anywhere — already portable). */
-function isLocalAssetSrc(src) {
-  return typeof src === 'string' && src.length > 0
-    && !src.startsWith('@') && !src.startsWith('data:')
-    && !/^[a-z][a-z0-9+.-]*:\/\//i.test(src) && !src.startsWith('//');
-}
-
-/** Build a regex matching the `src=` attribute (optionally quoted) for an exact path value. */
-function srcAttrRegex(path) {
-  const esc = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(\\bsrc\\s*=\\s*)(["'])?${esc}\\2?`);
-}
-
 /**
- * Embed a document's external referenced assets INTO its `.emd` source, returning the rewritten source +
- * a count. Parse-guided: each external `<fig|figure src>` / `<table src>` body use-site is found in the
- * (bare-parsed) `tree` with its exact source span (so references inside opaque `<code>` examples — which
- * are not parsed nodes — are never touched), its bytes are read relative to `masterDir`, and the source
- * span is rewritten in place (edits applied back-to-front so offsets stay valid).
+ * Build a SINGLE HTML file for ONE document (delivery-modes.md §Mode: Single-file): the master `.emd`,
+ * EMBEDDED exactly as written (a `<template>` the engine reads at mount via `mountLiveDocument`), and
+ * beside it every file the document reads and shows — its section, chapter and included files, its
+ * libraries, its tables' data, its pictures — carried by their one names (#626; §"What travels with a
+ * document"). The chrome/display assets come from the web, or are inlined. The page renders with no fetch
+ * of the document or its files. A file the document only links to is not carried; it is named, once, as
+ * is each file the document names that is not there.
  *
- * @param {string} source - the master `.emd` source
- * @param {object} tree - the bare-parsed master (proc.parse) — body fig/table are nodes with positions
- * @param {string} masterDir - directory the external paths resolve against
- * @param {(msg:string)=>void} warn
- * @returns {{ source: string, embedded: number }}
- */
-function embedExternalAssets(source, tree, masterDir, warn) {
-  const edits = [];   // { start, end, newText }
-
-  const visit = (nodes) => {
-    for (const n of nodes ?? []) {
-      if (!n || typeof n !== 'object') continue;
-      const tag = n.tagname;
-      const src = n.kwargs?.src;
-      if ((tag === 'fig' || tag === 'figure' || tag === 'table') && isLocalAssetSrc(src) && n.position) {
-        const start = n.position.start.offset;
-        const end = n.position.end.offset;
-        const span = source.slice(start, end);
-        const abs = resolve(masterDir, src);
-        try {
-          if (tag === 'table') {
-            // A Markdown table does not take a `src=` (#478): `render` shows the table-error marker for
-            // `<table md src=…>`. Inlining the file here would turn it into a working table in this one
-            // build, so it is left exactly as written and renders the same marker.
-            // (Any positional: this is the bare parse, where a bare boolean can still precede the format word.)
-            if ((n.positional ?? []).some(isMarkdownTableFormat)) continue;
-            // A table needs INLINE data (the handler reads node.content). Rewrite the self-closing
-            // external table to long-form inline: drop the src attribute, turn `/>` into `>bytes</table>`.
-            if (!n.selfClosing && !/\/>\s*$/.test(span)) {
-              warn(`enscribe build (--single-file): <table src="${src}"> is not self-closing — not embedded (inline its data, or use a self-closing <table … src="…" />). Left as a path.`);
-              continue;
-            }
-            const bytes = readFileSync(abs, 'utf8');
-            const opening = span.replace(srcAttrRegex(src), '').replace(/\s*\/>\s*$/, '>');
-            // Long-form opaque content begins on the line AFTER the opening `>`, so newline-sandwich the
-            // bytes: `<table fmt>\n<bytes>\n</table>`. The CSV/TSV/… parser ignores the framing newlines.
-            edits.push({ start, end, newText: `${opening}\n${bytes}${bytes.endsWith('\n') ? '' : '\n'}</table>` });
-          } else {
-            // A fig embeds as a data: URI in its src (the same form an embedded asset resolves to).
-            const mime = IMG_EXT_MIME[extname(src).toLowerCase()];
-            if (!mime) {
-              warn(`enscribe build (--single-file): <fig src="${src}"> has an unrecognized image extension — not embedded. Left as a path.`);
-              continue;
-            }
-            const b64 = readFileSync(abs).toString('base64');
-            edits.push({ start, end, newText: span.replace(srcAttrRegex(src), `$1"data:${mime};base64,${b64}"`) });
-          }
-        } catch (err) {
-          warn(`enscribe build (--single-file): could not read external asset "${src}" (${err.message}) — left as a path (it will dangle if the file moves).`);
-          continue;
-        }
-      }
-      if (Array.isArray(n.content)) visit(n.content);
-      if (Array.isArray(n.children)) visit(n.children);
-    }
-  };
-  visit(tree.children ?? []);
-
-  if (edits.length === 0) return { source, embedded: 0 };
-  edits.sort((a, b) => b.start - a.start);   // back-to-front: earlier offsets stay valid as we splice
-  let out = source;
-  for (const e of edits) out = out.slice(0, e.start) + e.newText + out.slice(e.end);
-  return { source: out, embedded: edits.length };
-}
-
-/**
- * Build a SINGLE self-contained HTML file for ONE document (delivery-modes.md §Single-file): read the
- * master `.emd`, embed its EXTERNAL referenced assets into the source (#313 slice 4), EMBED that source in
- * the file (a `<template>` the engine reads at mount via `mountLiveDocument`), and reference the
- * chrome/display assets from the web. The file renders with no fetch of the document AND no fetch of its
- * assets — one truly self-contained file. No sibling assets, no sources folder.
- *
- * EDITABILITY GATE (scope C): the document is editable IFF it is self-contained — no `<… src>` structure
- * children (article/book) AND not a multi-page website (whose `<item src>` pages are external). A
- * non-self-contained master is emitted READ-ONLY (its children/pages are NOT embedded — single document,
- * scope B; site-in-a-file is a follow-on) and a warning is issued. The same signals the served build and the
- * browser live-loader use: the structural gate (`hasMasterSrcEntries`, #426) and `discoverWebsitePages`.
+ * EDITABILITY GATE (scope C): the document is editable IFF it is one file — no `<… src>` entry (the
+ * structural gate `hasMasterSrcEntries`, #426) — and not a website (whose `<item src>` pages are not
+ * carried). A document kept in several files is carried whole and opens read-only, and that is said.
  *
  * @param {object} opts
  * @param {string} opts.master - path to the master `.emd`.
@@ -441,7 +369,9 @@ function embedExternalAssets(source, tree, masterDir, warn) {
  *   the file so it opens from `file://` with NO network at all. `siblings` is invalid for a single file
  *   (there are no siblings) and throws.
  * @param {(msg:string)=>void} [opts.warn=console.warn] - warning sink (the CLI silences it under --quiet).
- * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, embeddedAssets: number, delivery: string }}
+ * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], delivery: string }}
+ *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the
+ *   files it names that are not there.
  */
 export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', warn = (m) => console.warn(m) }) {
   if (delivery === 'siblings') {
@@ -455,34 +385,71 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const masterDir = dirname(masterPath);
   const masterSource = readFileSync(masterPath, 'utf8');
 
-  // One structuring read: parse once, derive type + the external-source signals from it.
+  // One structuring read: parse once, derive the type and the editability gate from it.
   const proc = buildEnscribePipeline({});
   const tree = proc.parse(masterSource);
   const type = classifyDocType(tree).type;
-  // #424/#633: the files the master names itself, as its assembly reads them (an <include> is a pull too).
-  const pullsFiles = hasMasterSrcEntries(tree);
-  const childSrcs = pullsFiles ? filesAssemblyReads(proc, masterSource, masterDir).named : [];
   const websitePages = type === 'website' ? discoverWebsitePages(masterSource) : [];
-  // Editability is about `<… src>` STRUCTURE children (article/book/website pages), NOT asset references —
-  // computed from the parsed tree, BEFORE embedding assets, so embedding external assets (a fig/table
-  // `src` is not a structure child) never changes the classification (#313 slice 4).
-  const editable = !pullsFiles && websitePages.length === 0;
+  const editable = !hasMasterSrcEntries(tree) && websitePages.length === 0;
 
-  if (!editable) {
-    if (websitePages.length > 0) {
-      warn(`enscribe build (--single-file): "${masterName}" is a website with ${websitePages.length} external page(s) — a single self-contained file carries ONE document, not a site (site-in-a-file is a follow-on). Emitting READ-ONLY; the pages load from the web at render, and editing is disabled.`);
-    } else {
-      warn(`enscribe build (--single-file): "${masterName}" pulls in ${childSrcs.length} external <… src> child(ren), which are NOT embedded in a single file. Emitting READ-ONLY; the children load from the web at render, and editing is disabled. For a self-contained single file, inline the children into one document.`);
-    }
+  // #626: the files the document reads and shows are carried; a file it only links to is not.
+  const doc = type === 'website' ? null : documentFiles(masterPath);
+  const files = {};
+  const carried = [];
+  const missing = [];
+  for (const name of doc ? [...doc.read, ...doc.shown] : []) {
+    const abs = join(masterDir, name);
+    if (!isFileOn(abs)) { missing.push(name); continue; }
+    files[name] = { mime: FILE_MIME[extname(name).toLowerCase()] ?? 'application/octet-stream', b64: readFileSync(abs).toString('base64') };
+    carried.push(name);
   }
+  const linked = [];
+  for (const name of doc ? doc.linked : []) (isFileOn(join(masterDir, name)) ? linked : missing).push(name);
 
-  // #313 slice 4: embed EXTERNAL referenced assets (external <fig src>/<table src> files) into the source
-  // so the one file carries everything (embedded assets + <dataset>s already travel in the source).
-  const { source: packagedSource, embedded: embeddedAssets } = embedExternalAssets(masterSource, tree, masterDir, warn);
+  for (const name of missing) warn(notThere(masterName, name));
+  for (const name of linked) warn(`${masterName} links to ${name}, which is not inside the page: the link works where that file sits beside the page`);
+  if (websitePages.length > 0) {
+    warn(`${masterName} is a website: the page holds one document, and its ${websitePages.length} pages are not inside it (it opens read-only)`);
+  } else if (!editable) {
+    warn(`${masterName} is kept in ${1 + (doc?.documents.length ?? 0)} files: the page holds them all and opens read-only (the editor edits one file)`);
+  }
 
   const fileTitle = title ?? (extractDocumentTitle(masterSource) || masterName);
   // INLINED delivery (#364): embed the chrome + display bytes so the file needs no network at all.
   const inline = delivery === 'inlined' ? readInlineChrome() : undefined;
-  const html = emitSingleFileShell({ source: packagedSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName });   // #630: its name heads the include chain
-  return { html, master: masterName, editable, childSrcs, websitePages, type, embeddedAssets, delivery };
+  const html = emitSingleFileShell({ source: masterSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName, files });   // #630: its name heads the include chain
+  return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, delivery };
+}
+
+/**
+ * What a `--single-file` build wrote, in plain words, for the command line to print (#626): the page, the
+ * files inside it, and how it opens. (Each file not there, or linked and not carried, was said once by
+ * the build's warnings.)
+ * @param {string} output - the page's file name as the reader gave it.
+ * @param {ReturnType<typeof buildSingleFile>} res
+ * @returns {string[]}
+ */
+export function singleFileWords(output, res) {
+  const lines = [`Wrote ${output}. It holds ${res.master}${res.carried.length ? ` and ${listFiles(res.carried)}` : ''}.`];
+  if (res.editable) lines.push('It can be edited in a browser, and Save writes the changes into the page.');
+  lines.push(res.delivery === 'inlined' ? 'It needs no network.' : 'It loads Enscribe from the web when it is opened.');
+  return lines;
+}
+
+/**
+ * What a `--live` build wrote, in plain words (#626): the folder, the document and its files, the page,
+ * and the engine. (Each file not there was said once by the build's warnings.)
+ * @param {string} output - the folder as the reader gave it.
+ * @param {ReturnType<typeof buildLiveFolder>} res
+ * @returns {string}
+ */
+export function liveFolderWords(output, res) {
+  const n = res.files.length;
+  const what = res.website
+    ? `${res.master} and its ${res.children.length} page${res.children.length === 1 ? '' : 's'}`
+    : `${res.master}${n ? ` and ${n === 1 ? 'the file it names' : `the ${n} files it names`} (${res.files.join(', ')})` : ''}`;
+  const engine = res.delivery === 'inlined' ? 'and index.html, which holds Enscribe (it needs no network)'
+    : res.delivery === 'cdn' ? 'and index.html, which loads Enscribe from the web'
+    : `index.html, and the ${res.assets.length} files of Enscribe`;
+  return `Wrote a live folder to ${output.replace(/\/+$/, '')}/. It holds ${what}, ${engine}.`;
 }

@@ -139,12 +139,40 @@ export function pageDirAssets(pageDir, masterDir, destPrefix) {
 // visible build warning. <pre>/<code>/<script> regions are stripped first (docs pages
 // demonstrate src= syntax in escaped examples; the recap script carries JSON).
 const STRIPPABLE_RE = /<(pre|code|script)\b[\s\S]*?<\/\1>/gi;
+// A value that names no file: a URL (any scheme, `data:` included), an absolute path, a store `@id`,
+// an in-page `#anchor`, a `?query` route.
+const NOT_A_FILE = /^(?:[a-z][a-z0-9+.-]*:|\/|@|#|\?)/i;
+const decodeAttr = (v) => v
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/**
+ * The files a rendered page shows and links to (#408, #626; delivery-modes.md §"What travels with a
+ * document"): its relative `src`s (`shown`) and relative `href`s (`linked`), each once, in page order,
+ * entity-decoded, a `#…` or `?…` tail dropped. `<pre>`, `<code>` and `<script>` regions are left out (a
+ * docs page demonstrates `src=` in escaped examples; the diagnostics recap carries JSON).
+ * @param {string} html
+ * @returns {{ shown: string[], linked: string[] }}
+ */
+export function pageFileNames(html) {
+  const scannable = String(html).replace(STRIPPABLE_RE, '');
+  const names = (attr) => {
+    const out = [];
+    for (const m of scannable.matchAll(new RegExp(`\\b${attr}="([^"]+)"`, 'g'))) {
+      const value = decodeAttr(m[1]);
+      if (NOT_A_FILE.test(value)) continue;
+      const name = value.replace(/[?#].*$/, '');
+      if (name && !out.includes(name)) out.push(name);
+    }
+    return out;
+  };
+  return { shown: names('src'), linked: names('href') };
+}
+
 function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, label) {
   const out = [];
-  const scannable = html.replace(STRIPPABLE_RE, '');
-  for (const m of scannable.matchAll(/\bsrc="([^"]+)"/g)) {
-    const src = m[1];
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/|@|#)/i.test(src)) continue; // URLs, absolute, store refs, fragments
+  for (const src of pageFileNames(html).shown) {
     const to = `${destPrefix}${src}`;
     if (shipped.has(to)) continue;
     shipped.add(to);

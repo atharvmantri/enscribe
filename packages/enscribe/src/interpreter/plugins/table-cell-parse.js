@@ -35,14 +35,13 @@
 // directive on the table, not a mutation of the asset (the asset three-layer
 // model — format/identity untouched, display interpreted).
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { discover } from '../../core/walkers/discover.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { parseTableData, DATA_TABLE_FORMATS } from '../handlers/table.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
 import { stampHtmlTable } from './html-table-cells.js';
-import { ENSCRIBE_CONFIG, ENSCRIBE_LOADED_SOURCES } from '../../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
+import { readNamedFile } from '../lib/named-files.js';
 
 // The formats this opt-in applies to: the table host's DATA formats, taken from its one
 // format map. A Markdown table is not among them (its cells were read at the gate).
@@ -64,9 +63,6 @@ export function enscribeTableCellParse(options = {}) {
   const { assetsDir = null } = options;
   return function tableCellParse(tree, file) {
     const config = file?.data?.[ENSCRIBE_CONFIG] ?? null;
-    // #195: source-agnostic src= — pre-loaded sources (browser fetch / CLI async) ride
-    // file.data, exactly as library-load reads them.
-    const loaded = file?.data?.[ENSCRIBE_LOADED_SOURCES] ?? null;
     // Wave-1 walk merge: the #108 raw-HTML-grid stamp (stampHtmlTable) rides this same
     // `table` walk as a second branch. The two stamps are mutually exclusive on
     // positional[0] truthiness (data-format vs no-format), and each branch keeps its own
@@ -77,17 +73,25 @@ export function enscribeTableCellParse(options = {}) {
     // `<table csv|…>` nested inside a raw-grid cell now gets cell-parsed too (previously
     // invisible to the earlier, already-finished walk; unreachable in the fixture corpus).
     discover(tree, new Map([['table', (node) => {
-      stampTable(node, config, assetsDir, loaded);
+      stampTable(node, config, assetsDir, file);
       stampHtmlTable(node);
     }]]));
   };
 }
 
-function stampTable(node, config, assetsDir, loaded) {
+function stampTable(node, config, assetsDir, file) {
   const format = node.positional?.[0] ?? null;
   // Only data-format tables. A Markdown table (its cells were read at the gate), the
   // no-format raw-HTML escape-hatch and any out-of-accept-set token are left untouched.
   if (!format || !DATA_FORMAT_SET.has(format)) return;
+
+  // #626: a data table's file is read here, in the global pass, whether or not its cells are parsed —
+  // through the one reader, which keeps the run's record — so the record holds every file the document
+  // reads before any of it is compiled (a live book compiles a chapter only when it is opened). The
+  // table handler's read at compile is answered from the record. An `@id` names a stored dataset, not
+  // a file (asset resolution, later in the pass, hands it over).
+  const srcPath = node.kwargs?.src ?? null;
+  const got = srcPath && !String(srcPath).startsWith('@') ? readNamedFile(srcPath, { file, assetsDir }) : null;
 
   // Resolve the opt-in directive. `parse-text` (the +/- all-cells flag) goes
   // through readBoolKwarg so per-table +/- beats the global config beats the
@@ -99,22 +103,11 @@ function stampTable(node, config, assetsDir, loaded) {
     : null;
   if (!parseAll && (!parseCols || parseCols.length === 0)) return; // no opt-in → literal
 
-  // Read the data string (src= file or inline content). Read-only — the stored
-  // payload is never mutated.
+  // The data string (src= file or inline content). Read-only — the stored payload is never mutated.
   let rawData;
-  const srcPath = node.kwargs?.src ?? null;
   if (srcPath) {
-    // #195: pre-loaded src (browser fetch / CLI async) first, else a filesystem read.
-    if (loaded && Object.prototype.hasOwnProperty.call(loaded, srcPath)) {
-      const entry = loaded[srcPath];
-      if (entry?.error != null || typeof entry?.content !== 'string') return; // handler emits the error
-      rawData = entry.content;
-    } else if (assetsDir) {
-      try { rawData = readFileSync(join(assetsDir, srcPath), 'utf8'); }
-      catch { return; }                     // read error → handler emits the error table
-    } else {
-      return;                               // can't read → leave to the handler (literal)
-    }
+    if (!got || typeof got.content !== 'string') return;   // not read → the handler emits the error table
+    rawData = got.content;
   } else {
     rawData = typeof node.content === 'string' ? node.content : '';
   }

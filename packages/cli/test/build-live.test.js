@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { buildLiveFolder, buildSingleFile, copyShellAssets } from '../src/build-live.js';
 import { CliError } from '../src/lib/cli-error.js';
 import { buildEnscribePipeline } from '@enscribejs/enscribe';
+import { ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -323,35 +324,47 @@ export function run_tests() {
       // a document WITH `<… src>` children → render-only (gate C): warns, no editor wired
       const multiPath = join(dir, 'multi.emd');
       writeFileSync(multiPath, '<meta type=article>\n<title | Multi>\n</meta>\n\n<section src=a.emd />\n<section src=b.emd />');
-      let warned = '';
-      const multi = buildSingleFile({ master: multiPath, warn: (m) => { warned = m; } });
-      assert.strictEqual(multi.editable, false, 'a document with `<… src>` children is NOT editable (render-only)');
-      assert.deepStrictEqual([...multi.childSrcs].sort(), ['a.emd', 'b.emd'], 'the children are discovered');
-      assert.ok(/render-only|self-contained/i.test(warned), 'a non-self-contained single-file emit warns');
+      const warned = [];
+      const multi = buildSingleFile({ master: multiPath, warn: (m) => warned.push(m) });
+      assert.strictEqual(multi.editable, false, 'a document with `<… src>` children is NOT editable (read-only)');
+      assert.deepStrictEqual([...multi.childSrcs].sort(), ['a.emd', 'b.emd'], 'the files it names are found by its assembly');
+      assert.ok(warned.some((m) => /opens read-only/.test(m)), `a document kept in several files opens read-only, and the build says so: ${warned.join(' | ')}`);
+      assert.ok(['a.emd', 'b.emd'].every((f) => warned.some((m) => m.includes(`names ${f}, which is not there`))), 'each file it names that is not there is named');
+      assert.ok(!warned.some((m) => /self-contained|load from the web/.test(m)), 'the build calls no page self-contained, and says nothing loads from the web');
       assert.ok(!multi.html.includes('codeMirrorEditorFactory') && multi.html.includes('const opts = {};'),
-        'render-only → no editor module, edit disabled');
+        'read-only → no editor module, edit disabled');
 
-      console.log('PASS: single-file cli — buildSingleFile: self-contained→editable (embedded source, web assets); children→render-only (gate C)');
+      console.log('PASS: single-file cli — buildSingleFile: one file → editable (embedded source, web assets); several files → read-only, said (gate C)');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   }
 
-  // ── #313 slice 4: binary packaging — the single file EMBEDS its external referenced assets ──────────
+  // ── #313 slice 4 / #626: the single file CARRIES the files its document reads and shows ──────────
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-pkg-'));
-    // Render the source embedded in a single-file's <template> (decode the entities the template carries),
-    // through the SAME pipeline the browser mount uses — so we prove the embedded file actually renders.
-    const renderEmbedded = (html) => {
+    // The source carried in a single-file's <template> (decode the entities the template carries).
+    const embeddedSource = (html) => {
       // The REAL <template> element (its content), not the comment that mentions the literal tag — so
       // anchor on the LAST occurrence (lastIndexOf), exactly as the browser's getElementById would target it.
       const OPEN = '<template id="enscribe-source">';
       const after = html.slice(html.lastIndexOf(OPEN) + OPEN.length);
       const tpl = after.slice(0, after.indexOf('</template>'));
-      const src = tpl.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+      return tpl.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+    };
+    // The files a single file carries (its JSON block), as the engine's reader is given them.
+    const carriedFiles = (html) => {
+      const m = html.match(/<script type="application\/json" id="enscribe-files">([\s\S]*?)<\/script>/);
+      return m ? JSON.parse(m[1]) : {};
+    };
+    // Render the carried source through the SAME pipeline the browser mount uses, given the carried
+    // files as text (the one reader's given files) — so we prove the file renders from what it carries.
+    const renderEmbedded = (html) => {
+      const given = Object.fromEntries(Object.entries(carriedFiles(html))
+        .map(([name, f]) => [name, { content: Buffer.from(f.b64, 'base64').toString('utf8') }]));
       const proc = buildEnscribePipeline({});
-      const file = { data: {} };
-      return String(proc.stringify(proc.runSync(proc.parse(src), file), file));
+      const file = { data: { [ENSCRIBE_LOADED_SOURCES]: given } };
+      return String(proc.stringify(proc.runSync(proc.parse(embeddedSource(html)), file), file));
     };
     try {
       // A tiny real PNG + a CSV with a # in a cell (opacity check).
@@ -359,27 +372,29 @@ export function run_tests() {
       writeFileSync(join(dir, 'cat.png'), Buffer.from(PNG_B64, 'base64'));
       writeFileSync(join(dir, 'data.csv'), 'item,code\nbolt,#B-1\nnut,#N-2\n');
 
-      // (1) EXTERNAL fig → embedded as a data: URI in the source; no bare path survives.
+      // (1) EXTERNAL fig → carried beside the source, which stays exactly as written.
       const figPath = join(dir, 'ext-fig.emd');
-      writeFileSync(figPath, '<meta type=article>\n<title | F</title>\n</meta>\n\n<section | S>\n\n<fig src="cat.png" | A cat.>');
+      const figSrc = '<meta type=article>\n<title | F</title>\n</meta>\n\n<section | S>\n\n<fig src="cat.png" | A cat.>';
+      writeFileSync(figPath, figSrc);
       const fig = buildSingleFile({ master: figPath, warn: () => {} });
-      assert.strictEqual(fig.embeddedAssets, 1, 'external fig: one asset embedded');
-      assert.ok(fig.html.includes(`data:image/png;base64,${PNG_B64}`), 'external fig: the PNG bytes are embedded as a data: URI in the source');
-      assert.ok(!/src="cat\.png"|src=cat\.png/.test(fig.html), 'external fig: no bare external path survives');
-      assert.match(renderEmbedded(fig.html), new RegExp(`<img[^>]*src="data:image/png;base64,${PNG_B64.slice(0, 16)}`), 'external fig: the embedded source renders an <img> with the data: URI (self-contained)');
-      assert.strictEqual(fig.editable, true, 'embedding an external ASSET does not flip editability (it is not a structure child)');
+      assert.deepStrictEqual(fig.carried, ['cat.png'], 'external fig: the picture is carried');
+      assert.strictEqual(carriedFiles(fig.html)['cat.png']?.b64, PNG_B64, 'external fig: the PNG bytes are carried');
+      assert.strictEqual(embeddedSource(fig.html), figSrc, 'external fig: the source is carried exactly as written');
+      assert.match(renderEmbedded(fig.html), /<img[^>]*src="cat\.png"/, 'external fig: the page names the carried picture (the live page shows it from its bytes)');
+      assert.strictEqual(fig.editable, true, 'carrying a file the document shows does not flip editability (it is not a structure child)');
 
-      // (2) EXTERNAL table → embedded as inline long-form data; renders a grid; # cell is literal (opaque).
+      // (2) EXTERNAL table → its data carried; renders a grid from what is carried; # cell is literal (opaque).
       const tabPath = join(dir, 'ext-table.emd');
-      writeFileSync(tabPath, '<meta type=article>\n<title | T</title>\n</meta>\n\n<section | S>\n\n<table csv src="data.csv" />');
+      const tabSrc = '<meta type=article>\n<title | T</title>\n</meta>\n\n<section | S>\n\n<table csv src="data.csv" />';
+      writeFileSync(tabPath, tabSrc);
       const tab = buildSingleFile({ master: tabPath, warn: () => {} });
-      assert.strictEqual(tab.embeddedAssets, 1, 'external table: one asset embedded');
-      assert.ok(!/src="data\.csv"/.test(tab.html), 'external table: no bare external path survives');
+      assert.deepStrictEqual(tab.carried, ['data.csv'], 'external table: its data is carried');
+      assert.strictEqual(embeddedSource(tab.html), tabSrc, 'external table: the source is carried exactly as written');
       const tabHtml = renderEmbedded(tab.html);
-      assert.match(tabHtml, /<th>item<\/th>/, 'external table: the embedded data renders a grid (header)');
+      assert.match(tabHtml, /<th>item<\/th>/, 'external table: the carried data renders a grid (header)');
       assert.match(tabHtml, /<td>bolt<\/td>/, 'external table: a body cell renders');
       assert.ok(tabHtml.includes('#B-1') && !/<h1/.test(tabHtml), 'external table: a # in a cell is literal text (opaque), not a heading');
-      assert.strictEqual(tab.editable, true, 'embedding an external table source does not flip editability');
+      assert.strictEqual(tab.editable, true, 'carrying a table\'s data does not flip editability');
 
       // (2b) A Markdown table does not take a src= (#478): it is NOT embedded. The single file keeps the
       //      tag as written and renders the same table-error marker `render` shows — the two builds agree.
@@ -388,7 +403,7 @@ export function run_tests() {
       const mdSrc = '<meta type=article>\n<title | T</title>\n</meta>\n\n<section | S>\n\n<table md src="rows.md" />';
       writeFileSync(mdPath, mdSrc);
       const md = buildSingleFile({ master: mdPath, warn: () => {} });
-      assert.strictEqual(md.embeddedAssets, 0, 'Markdown table with src=: nothing is embedded');
+      assert.deepStrictEqual(md.carried, [], 'Markdown table with src=: its file is not read, so it is not carried');
       const marker = /class="enscribe-table-error"[^>]*>⚠ a Markdown table.s rows are written in the document/;
       const mdSingle = renderEmbedded(md.html);
       assert.match(mdSingle, marker, 'Markdown table with src=: the single file renders the flag row');
@@ -406,7 +421,7 @@ export function run_tests() {
         '<data>', `<fig #logo png>${PNG_B64}</fig>`, '<dataset #grid csv>\na,b\n1,2\n</dataset>', '</data>',
       ].join('\n'));
       const emb = buildSingleFile({ master: embPath, warn: () => {} });
-      assert.strictEqual(emb.embeddedAssets, 0, 'embedded asset + dataset: nothing external to embed (they already travel in the source)');
+      assert.deepStrictEqual(emb.carried, [], 'embedded asset + dataset: no file to carry (they travel in the source)');
       const embHtml = renderEmbedded(emb.html);
       assert.match(embHtml, new RegExp(`<img[^>]*src="data:image/png;base64,${PNG_B64.slice(0, 16)}`), 'embedded @id fig still resolves to a data: URI img');
       assert.match(embHtml, /<th>a<\/th>/, 'embedded @id dataset still renders a table grid');
@@ -415,10 +430,10 @@ export function run_tests() {
       const skipPath = join(dir, 'skip.emd');
       writeFileSync(skipPath, '<meta type=article>\n<title | K</title>\n</meta>\n\n<section | S>\n\n<fig src="@a" | x>\n\n<fig src="data:image/png;base64,ZZ" | y>\n\n<fig src="https://example.com/i.png" | z>');
       const skip = buildSingleFile({ master: skipPath, warn: () => {} });
-      assert.strictEqual(skip.embeddedAssets, 0, '@id / data: / http(s) srcs are not local files — none embedded');
+      assert.deepStrictEqual(skip.carried, [], '@id / data: / http(s) srcs name no file — none carried');
       assert.ok(skip.html.includes('https://example.com/i.png'), 'an http(s) src is left untouched (portable from the web)');
 
-      console.log('PASS: #313/4 cli — single-file embeds external fig (data: URI) + external table (inline); embedded/@id/dataset travel; editability unchanged');
+      console.log('PASS: #313/4 #626 cli — single-file carries the files it reads and shows beside a source kept as written; embedded/@id/dataset travel; editability unchanged');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -560,7 +575,7 @@ export function run_tests() {
       assert.ok(!existsSync(join(out, 'gone.emd')), 'C2: the missing child is skipped, not copied');
       assert.ok(res.children.includes('ch1.emd'), 'C2: the present child is reported');
       // The CLI names the missing source (channel: console/CLI warning).
-      assert.ok(warns.some((w) => /gone\.emd/.test(w) && /not found|skipped/.test(w)),
+      assert.ok(warns.some((w) => /names gone\.emd, which is not there/.test(w)),
         'C2: the CLI names the missing chapter source');
       // No-stack: the warning is a clean line, not a raw Node fs stack.
       assert.ok(!warns.some((w) => / at | node:fs/.test(w)), 'C2: the missing-chapter warning is clean (no raw stack)');

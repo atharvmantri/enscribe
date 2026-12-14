@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, collectLibrarySources, collectTableSources, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -27,7 +27,7 @@ import { renderArticleFile, runArticleFile, assembleAndNumber } from './render-d
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, cpGuarded, mkdirGuarded } from './lib/safe-write.js';
-import { buildLiveFolder, buildSingleFile, copyShellAssets } from './build-live.js';
+import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords } from './build-live.js';
 import { buildStaticWebsite } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
@@ -533,25 +533,23 @@ function doRender(opts, diag) {
   // see wrapStandalone below for the full rationale.
   const wrap = (html, messages, file) => wrapStandalone(html, opts, () => extractDocumentTitle(src), messages, configThemeVariant(file));
 
-  // #133 / #413 L5: external URL loading for BOTH `<library src>` bibliographies and
-  // `<table src>` data — they share the one ENSCRIBE_LOADED_SOURCES bus (src → text), so
-  // collect both, exactly as the browser's renderAsync does. Filesystem paths are read
-  // synchronously inside the pipeline (assetsDir, unchanged); only URL sources need an
-  // async fetch, so when any are present this returns a Promise the dispatcher awaits;
-  // otherwise it stays synchronous (so the existing sync test call sites are unaffected).
-  // #402: the vfile is seeded with the input path (filename provenance on every
-  // message) and handed to the diagnostics seam after the run.
-  const urlSrcs = [...collectLibrarySources(src), ...collectTableSources(src)].filter((s) => URL_SCHEME.test(s));
-  const renderSync = (data) => {
-    const file = withQuiet(opts.quiet, () =>
-      renderArticleFile({ value: src, path: opts.input, ...(data ? { data } : {}) }, pipeOpts));
+  // #133 / #413 L5 / #626: a file named by a URL (a library, a table's data) cannot be read in the
+  // synchronous render; a file on disk is read inside it (assetsDir). So render once, and when the
+  // run's record names URLs nobody could read, fetch them and render again with them given — the
+  // read-then-fetch rule every runtime follows (delivery-modes.md §"What travels with a document").
+  // A document that names no URL renders once and stays synchronous (the sync test call sites).
+  // #402: the vfile is seeded with the input path (filename provenance on every message), and only
+  // the run that is kept is handed to the diagnostics seam.
+  const run = (data) => withQuiet(opts.quiet, () =>
+    renderArticleFile({ value: src, path: opts.input, ...(data ? { data } : {}) }, pipeOpts));
+  const finish = (file) => {
     diag?.report(file);
     return wrap(String(file), file.messages, file);
   };
-  if (urlSrcs.length === 0) return renderSync();
-  return preloadSources(urlSrcs, fetchSourceText).then((loaded) =>
-    renderSync({ [ENSCRIBE_LOADED_SOURCES]: loaded }),
-  );
+  const first = run();
+  const urls = missedReads(first).filter((s) => URL_SCHEME.test(s));
+  if (urls.length === 0) return finish(first);
+  return preloadSources(urls, fetchSourceText).then((loaded) => finish(run({ [ENSCRIBE_LOADED_SOURCES]: loaded })));
 }
 
 // #133: a src string is a URL (async-only) when it carries a scheme.
@@ -1125,18 +1123,18 @@ export function run(argv, io = {}) {
         if (opts.assetDelivery === 'siblings' && opts.singleFile) {
           throw new CliError('--single-file --assets siblings is invalid (a single file has no siblings); use cdn or inlined');
         }
-        // --single-file (delivery-modes.md §Single-file): emit ONE self-contained .html that EMBEDS the
-        // document's source (read at mount, no fetch of the document) and references chrome/display
-        // assets from the web. One file — no sibling assets, no sources folder. Editable iff the
-        // document is self-contained (no `<… src>` children); a non-self-contained master is emitted
-        // read-only with a warning. Written to -o <file> or stdout, like the ordinary single build.
+        // --single-file (delivery-modes.md §Mode: Single-file): emit ONE .html holding the document's
+        // source exactly as written and, beside it, the files it reads and shows (#626); the chrome comes
+        // from the web or is inlined. Editable iff the document is one file; a document kept in several
+        // files opens read-only, and the build says so. Written to -o <file> or stdout, like the
+        // ordinary single build. Its words say what it wrote (singleFileWords); each file not there, or
+        // linked and not carried, is a warning, said once.
         if (opts.singleFile) {
           const res = withQuiet(opts.quiet, () =>
             buildSingleFile({ master: opts.input, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery }));
           emit(res.html, opts, out);
           if (!opts.quiet && opts.output) {
-            const offline = res.delivery === 'inlined' ? ', inlined → offline (no network)' : ' (assets from the web)';
-            out.write(`Wrote a single-file document to ${opts.output} (${res.editable ? 'self-contained → editable' : 'render-only — not self-contained'}${offline})\n`);
+            for (const line of singleFileWords(opts.output, res)) out.write(`${line}\n`);
           }
           return 0;
         }
@@ -1148,13 +1146,9 @@ export function run(argv, io = {}) {
           if (!opts.output) {
             throw new CliError('--live writes a live folder — give an output directory with -o <dir>');
           }
-          const res = buildLiveFolder({ master: opts.input, outDir: opts.output, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery });
-          if (!opts.quiet) {
-            const how = res.delivery === 'inlined' ? 'index.html inlines the chrome — no network'
-              : res.delivery === 'cdn' ? `index.html + ${res.assets.length} assets from the CDN`
-              : `index.html + ${res.assets.length} sibling assets`;
-            out.write(`Wrote a live folder to ${opts.output}/ (${res.master} + ${res.children.length} children + ${how}) [${res.delivery}]\n`);
-          }
+          const res = withQuiet(opts.quiet, () =>
+            buildLiveFolder({ master: opts.input, outDir: opts.output, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery }));
+          if (!opts.quiet) out.write(`${liveFolderWords(opts.output, res)}\n`);
           return 0;
         }
         const diag = createDiagnostics({ quiet: opts.quiet, err });

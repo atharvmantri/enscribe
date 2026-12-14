@@ -42,14 +42,13 @@
 // Node built-ins for the server/build path. In the browser bundle these are dead
 // code (browser defaults never call them); tsup aliases both the node: and bare
 // forms to a throwing stub. See packages/enscribe/src/interpreter/tsup.config.js.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import Cite from 'citation-js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_LOADED_SOURCES } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
 import { DEFAULT_CITATION_STYLE, KNOWN_CITATION_STYLES } from '../lib/citation-styles.js';
 import { libraryErrorText } from '../handlers/cite.js';
+import { readNamedFile } from '../lib/named-files.js';
 
 // #133: a src string is "remote" (async-only) when it has a URL scheme. Anything
 // else is a filesystem path (sync-readable on the CLI; in the browser it is
@@ -372,24 +371,19 @@ export function buildCitationIndex(tree, file, options = {}) {
       let lineOffset = 0;
 
       if (src) {
-        if (loaded && Object.prototype.hasOwnProperty.call(loaded, src)) {
-          // Pre-loaded by the async pass (browser renderAsync / CLI render command).
-          const entry = loaded[src];
-          if (entry?.error != null) { flag(libraryNode, src, String(entry.error), LOAD_FAILED); continue; }
-          content = typeof entry?.content === 'string' ? entry.content : '';
-        } else if (URL_SCHEME.test(src)) {
-          // A remote (URL) source cannot be fetched in a synchronous render.
-          flag(libraryNode, src, 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render', LOAD_FAILED);
+        // #626: the one reader (lib/named-files.js) — the run's given files, else the disk under Node —
+        // which keeps the run's record of what it read.
+        const got = readNamedFile(src, { file, loaded, assetsDir });
+        if (got.missing) {
+          // Nobody could read it in this run: a URL before an async render fetches it, or a file a
+          // browser has not fetched yet. The async renders read what the record says was missed.
+          flag(libraryNode, src, got.url
+            ? 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render'
+            : 'not loaded: a synchronous render reads only the files it is given (renderAsync fetches them)', LOAD_FAILED);
           continue;
-        } else {
-          // Filesystem path: synchronous read (CLI / processSync).
-          try {
-            content = readFileSync(resolve(assetsDir ?? '.', src), 'utf8');
-          } catch (err) {
-            flag(libraryNode, src, err.message, LOAD_FAILED);
-            continue;
-          }
         }
+        if (got.error != null) { flag(libraryNode, src, got.error, LOAD_FAILED); continue; }
+        content = got.content;
       } else if (typeof libraryNode.content === 'string') {
         const raw = libraryNode.content;
         content = raw.trim();
