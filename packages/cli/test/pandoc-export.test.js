@@ -190,7 +190,8 @@ function refusals() {
     const out = join(dir, 'out.qmd');
     const cases = [
       [write('minipage.emd', 'Alpha.\n\n<minipage | Boxed words.>\n'), /^enscribe: export: .*<minipage>.* not .*yet/],
-      [write('book.emd', '<meta type=book>\n<title | A Book>\n</meta>\n\n<chapter | One>\n\nText.\n'), /^enscribe: export: a book .* is not exported yet/],
+      // A book in one file is exported (part 3); a website is not.
+      [write('site.emd', '<meta type=website>\n<title | A Site>\n</meta>\n\nText.\n'), /^enscribe: export: a website .* is not exported yet/],
       [write('master.emd', `<meta type=article>\n<title | M>\n</meta>\n\n<section src="${write('child.emd', 'Child text.\n')}" | One>\n`), /^enscribe: export: a document assembled from other files .* is not exported yet/],
     ];
     for (const [input, line] of cases) {
@@ -207,7 +208,7 @@ function refusals() {
     assert.deepEqual(other.lines, ['enscribe: export cannot write docx yet: --to takes quarto or latex'], 'a format the export does not offer: one line');
     const limit = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '2x']);
     assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)'], 'a bad limit: one line, as for import');
-    console.log('PASS: pandoc-export — a minipage, a book and a master document are refused in one line with nothing written; --to and a bad limit are one line');
+    console.log('PASS: pandoc-export — a minipage, a website and a master document are refused in one line with nothing written; --to and a bad limit are one line');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1038,7 +1039,7 @@ function stepTwoC() {
     const { tree, reports } = exportOf(ARTICLE('<appendix -numbered | Notes>\n\n<appendix -listed | Proofs>\n\n<appendix numbering-style=roman note-position=end | Tables>'), 'probe.emd', 'latex');
     assert.deepEqual(shapeOf(tree), ['R:latex:\\appendix', 'H1::unnumbered:Notes', 'H1::unlisted:Proofs', 'H1:::Tables']);
     const said = (id) => INTERCHANGE.pandoc.export.find((r) => r.id === id)?.message;
-    for (const id of ['book-part-appendix-numbering-style', 'book-part-appendix-note-position']) assert.ok(said(id) && reports.includes(said(id)), `${id}: ${JSON.stringify(reports)}`);
+    for (const id of ['book-part-numbering-style', 'book-part-note-position']) assert.ok(said(id) && reports.includes(said(id)), `${id}: ${JSON.stringify(reports)}`);
   });
   check('review 4. the first appendix with a class and no id is no block of its own', () => {
     assert.deepEqual(shapeOf(exportOf(ARTICLE('<appendix .extra | Proofs>\n\nP.'), 'probe.emd', 'latex').tree), ['R:latex:\\appendix', 'H1::extra:Proofs', 'Para']);
@@ -1277,6 +1278,137 @@ function theReviewOfQuartoNumbers() {
   console.log('PASS: pandoc-export — the review of Quarto\'s numbers: a section\'s label, frames and diagrams, unnumbered headings, an equation\'s classes, what is counted');
 }
 
+/** A book in one file (part 3, reply 28-11 and 28-16): LaTeX's book class and Quarto's one file. */
+function booksInOneFile() {
+  const failures = [];
+  const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
+  const BOOK = (body, meta = '') => `<meta type=book>\n<title | Probe Book>\n${meta}</meta>\n\n${body}\n`;
+  const shapeOf = (tree) => tree.blocks.map((b) => (b.t === 'Header' ? `H${b.c[0]}:${b.c[1][0]}:${b.c[1][1].join('.')}:${textOf(b.c[2]).trim()}` : b.t === 'RawBlock' ? `R:${b.c[0]}:${b.c[1]}` : b.t === 'Plain' && b.c[0]?.t === 'RawInline' ? `P:${b.c.map((x) => (x.t === 'RawInline' ? x.c[1] : x.t === 'Str' ? x.c : x.t === 'Space' ? ' ' : '')).join('')}` : b.t));
+  const said = (table, id) => INTERCHANGE[table].export.find((r) => r.id === id)?.message ?? `(no row ${id})`;
+  const LIB = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
+  const BODY = '<config number-sections=true />\n\n<preface | About>\n\nWhy.\n\n<chapter #chapter:one | One>\n\nText.\n\n<section #sec:a | Early>\n\nMore.\n\n<appendix | Data>\n\nThe tables.\n\n<afterword | Afterword>\n\nThe end.';
+
+  check('LaTeX: the book class, its regions in LaTeX\'s own commands, chapters and their sections, an appendix lettered before the back matter', () => {
+    const { tree, reports } = exportOf(BOOK(BODY), 'probe.emd', 'latex');
+    assert.equal(tree.meta.documentclass?.c, 'book');
+    assert.deepEqual(tree.meta.numbersections, { t: 'MetaBool', c: true });
+    assert.deepEqual(shapeOf(tree), ['R:latex:\\frontmatter', 'H1::unnumbered:About', 'Para', 'R:latex:\\mainmatter', 'H1:chapter:one::One', 'Para', 'H2:sec:a::Early', 'Para', 'R:latex:\\appendix', 'H1:::Data', 'Para', 'R:latex:\\backmatter', 'H1::unnumbered:Afterword', 'Para']);
+    for (const id of ['book-part-preface', 'book-part-afterword']) assert.equal(reports.filter((r) => r === said('latex', id)).length, 1, `${id}: ${JSON.stringify(reports)}`);
+    assert.ok(documentWriterOptions(tree).includes('--top-level-division=chapter'), 'a book\'s first-level heading is a chapter');
+  });
+  check('Quarto: one file, chapters as first-level headings, the kinds as classes, numbers within chapters, the appendix said', () => {
+    const { tree, reports } = exportOf(BOOK(BODY), 'probe.emd', 'quarto');
+    assert.equal(tree.meta.documentclass?.c, 'book');
+    assert.deepEqual(tree.meta.crossref, { t: 'MetaMap', c: { chapters: { t: 'MetaBool', c: true } } });
+    // A chapter's id keeps its spelling: Quarto has no label of its own for a chapter.
+    assert.deepEqual(shapeOf(tree), ['H1::unnumbered.preface:About', 'Para', 'H1:chapter:one::One', 'Para', 'H2:sec-a::Early', 'Para', 'R:latex:\\appendix', 'H1:::Data', 'Para', 'H1::unnumbered.afterword:Afterword', 'Para']);
+    for (const id of ['book-part-preface', 'book-part-afterword', 'book-part-appendix-lettered']) assert.equal(reports.filter((r) => r === said('quarto', id)).length, 1, `${id}: ${JSON.stringify(reports)}`);
+    const off = exportOf(BOOK('<chapter | One>\n\nText.'), 'probe.emd', 'quarto').tree;
+    assert.deepEqual(off.meta.crossref, { t: 'MetaMap', c: { chapters: { t: 'MetaBool', c: false } } }, 'a book whose sections are not numbered numbers on through');
+  });
+  check('LaTeX: in a book whose sections are numbered, statements count within their chapter, as the page numbers them (Theorem 2.1)', () => {
+    const numbered = JSON.stringify(exportOf(BOOK('<config number-sections=true />\n\n<chapter | One>\n\n<theorem | A.>\n\n<lemma | B.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    assert.ok(numbered.includes('\\\\newtheorem{theorem}{Theorem}[chapter]') && numbered.includes('\\\\newtheorem{lemma}[theorem]{Lemma}'), numbered);
+    const running = JSON.stringify(exportOf(BOOK('<chapter | One>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    assert.ok(running.includes('\\\\newtheorem{theorem}{Theorem}') && !running.includes('[chapter]'), running);
+  });
+  check('a part: LaTeX\'s \\part, said; in Quarto a chapter with its title, said', () => {
+    const body = '<part #part:one | The First Part>\n\n<chapter | Origins>\n\nText.';
+    const latex = exportOf(BOOK(body), 'probe.emd', 'latex');
+    assert.deepEqual(shapeOf(latex.tree), ['R:latex:\\mainmatter', 'P:\\part{The First Part}\\label{part:one}', 'H1:::Origins', 'Para']);
+    assert.ok(latex.reports.includes(said('latex', 'book-part-part')), JSON.stringify(latex.reports));
+    const quarto = exportOf(BOOK(body), 'probe.emd', 'quarto');
+    assert.deepEqual(shapeOf(quarto.tree), ['H1:part:one:part:The First Part', 'H1:::Origins', 'Para']);
+    assert.ok(quarto.reports.includes(said('quarto', 'book-part-part')), JSON.stringify(quarto.reports));
+  });
+  check('a kind with no form of its own is a chapter with its title, each kind said once', () => {
+    const body = '<introduction | Introduction>\n\nI.\n\n<chapter | One>\n\nC.\n\n<conclusion | Conclusion>\n\nE.\n\n<book-part type=other | Interlude>\n\nO.';
+    for (const table of ['latex', 'quarto']) {
+      const { reports } = exportOf(BOOK(body), 'probe.emd', table);
+      for (const kind of ['introduction', 'conclusion', 'other']) assert.equal(reports.filter((r) => r === said(table, `book-part-${kind}`)).length, 1, `${table} ${kind}: ${JSON.stringify(reports)}`);
+    }
+  });
+  check('the page\'s order: a preface written after a chapter stands in front; what precedes the first part is front matter, or with no cover the first chapter\'s', () => {
+    const moved = shapeOf(exportOf(BOOK('<chapter | One>\n\nC.\n\n<preface | Late preface>\n\nP.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(moved, ['R:latex:\\frontmatter', 'H1::unnumbered:Late preface', 'Para', 'R:latex:\\mainmatter', 'H1:::One', 'Para']);
+    const cover = shapeOf(exportOf(BOOK('Before.\n\n<chapter | One>\n\nC.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(cover, ['R:latex:\\frontmatter', 'Para', 'R:latex:\\mainmatter', 'H1:::One', 'Para']);
+    const nocover = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<chapter | One>\n\nC.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(nocover, ['R:latex:\\mainmatter', 'H1:::One', 'Para', 'Para']);
+  });
+  check('\\backmatter stands after the last part the page numbers, so an appendix after a glossary keeps its letter', () => {
+    const body = '<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<glossary | Terms>\n\nG.\n\n<appendix | Data>\n\nA.';
+    assert.deepEqual(shapeOf(exportOf(BOOK(body), 'probe.emd', 'latex').tree), ['R:latex:\\mainmatter', 'H1:::One', 'Para', 'H1::unnumbered:Terms', 'Para', 'R:latex:\\appendix', 'H1:::Data', 'Para']);
+  });
+  check('a chapter\'s own author is a paragraph under its heading, said; a title written for it stops the export', () => {
+    for (const table of ['latex', 'quarto']) {
+      const { tree, reports } = exportOf(BOOK('<chapter | One>\n<author | Guest Author>\n\nC.'), 'probe.emd', table);
+      assert.ok(tree.blocks.some((b) => b.t === 'Para' && textOf(b.c).trim() === 'Guest Author'), JSON.stringify(tree.blocks));
+      assert.ok(reports.includes(said('pandoc', 'author-in-part')), JSON.stringify(reports));
+      assert.ok(!textOf(tree.meta.author ?? { c: [] }).includes('Guest'), 'the book\'s authors are the book\'s');
+    }
+    assert.throws(() => exportOf(BOOK('<chapter | One>\n<subtitle | A second line>\n\nC.'), 'probe.emd', 'latex'), (e) => e.name === 'ExportRefusal' && /<subtitle> written for a <chapter>/.test(e.message));
+  });
+  check('a part written round its body (a glossary\'s long form) stops the export in one line', () => {
+    assert.throws(() => exportOf(BOOK('<chapter | One>\n\nC.\n\n<glossary>\nTerm one is the first.\n\nTerm two is the second.\n</glossary>'), 'probe.emd', 'latex'), (e) => e.name === 'ExportRefusal' && /written round its body/.test(e.message) && !e.message.includes('\n'));
+  });
+  check('Quarto: a reference to a figure in a chapter is Quarto\'s, numbered within the chapter; one in the preface stays the page\'s words', () => {
+    const body = '<config number-sections=true />\n\n<preface | About>\n\n<fig #fig:p src=elephant.png | In the preface.>\n\n<chapter | One>\n\n<fig #fig:a src=elephant.png | In chapter one.>\n\nSee <ref @fig:a> and <ref @fig:p>.';
+    const { tree } = exportOf(BOOK(body), 'probe.emd', 'quarto');
+    assert.deepEqual(nodesNamed(tree, 'Cite').map((c) => c.c[0].map((x) => x.citationId).join(';')), ['fig-a']);
+    // The preface's figure is numbered on the page, so it carries its label; Quarto's number for it is not known.
+    assert.deepEqual(nodesNamed(tree, 'Link').map((l) => l.c[2][0]), ['#fig-p']);
+  });
+
+  assert.equal(failures.length, 0, `${failures.length} of the book cases fail:\n    - ${failures.join('\n    - ')}`);
+  console.log('PASS: pandoc-export — a book in one file: LaTeX\'s book class and its regions, Quarto\'s one file, parts, kinds, the page\'s order, a chapter\'s author, numbers within chapters');
+}
+
+/** The review of part 3, books in one file: each finding, a case. */
+function theReviewOfBooks() {
+  const failures = [];
+  const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
+  const BOOK = (body, meta = '') => `<meta type=book>\n<title | Probe Book>\n<author | The Author>\n${meta}</meta>\n\n${body}\n`;
+  const headers = (tree) => nodesNamed(tree, 'Header').map((h) => `${textOf(h.c[2]).trim()}|${h.c[1][1].join('.')}`);
+  const refused = (body, table, re) => assert.throws(() => exportOf(body, 'probe.emd', table), (e) => e.name === 'ExportRefusal' && re.test(e.message) && !e.message.includes('\n'));
+
+  check('1. a chapter\'s own author written with its parts is a paragraph of its words; the book\'s authors stay the book\'s', () => {
+    for (const table of ['latex', 'quarto']) {
+      const { tree } = exportOf(BOOK('<chapter | One>\n<author>\n<name | Jane Doe>\n<affiliation | MIT>\n</author>\n\nC.'), 'probe.emd', table);
+      assert.ok(tree.blocks.some((b) => b.t === 'Para' && textOf(b.c).trim() === 'Jane Doe, MIT'), `${table}: ${JSON.stringify(tree.blocks.map((b) => b.t))}`);
+      assert.ok(!JSON.stringify(tree.meta.author).includes('Jane'), `${table}: ${JSON.stringify(tree.meta.author)}`);
+    }
+  });
+  check('2. a subtitle written in a chapter\'s own title stops the export, as one written after it does', () => {
+    refused(BOOK('<chapter | Origins <subtitle | Where it began>>\n\nC.'), 'latex', /<subtitle> written in a <chapter>'s own title/);
+  });
+  check('3. LaTeX: a counter shows its chapter\'s number only where the chapter has one; only the render\'s scoped counters start again in each chapter', () => {
+    const pre = JSON.stringify(exportOf(BOOK('<config number-sections=true />\n\n<preface | P>\n\n<theorem | Early.>\n\n<chapter | One>\n\n<remark +numbered | R.>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    assert.ok(pre.includes('\\\\newtheorem{theorem}{Theorem}[chapter]'), pre);
+    assert.ok(pre.includes('\\\\newtheorem{remark}{Remark}') && !pre.includes('{Remark}[chapter]'), pre);
+    assert.ok(pre.includes('\\\\renewcommand{\\\\thetheorem}{\\\\ifnum\\\\value{chapter}>0 \\\\thechapter.\\\\fi\\\\arabic{theorem}}'), pre);
+    assert.ok(pre.includes('\\\\renewcommand{\\\\theremark}{\\\\ifnum\\\\value{chapter}>0 \\\\thechapter.\\\\fi\\\\arabic{remark}}'), pre);
+  });
+  check('4. a part the page does not number is written unnumbered: below number-depth, inside another construct', () => {
+    for (const table of ['latex', 'quarto']) {
+      assert.deepEqual(headers(exportOf(BOOK('<config number-sections=true number-depth=0 />\n\n<chapter | One>\n\nC.'), 'probe.emd', table).tree), ['One|unnumbered'], table);
+    }
+    const nested = exportOf(BOOK('<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<aside>\n<chapter | Inner>\n\nI.\n</aside>\n\n<chapter | Two>\n\n<fig #fig:x src=elephant.png | X.>\n\nSee <ref @fig:x>.'), 'probe.emd', 'quarto').tree;
+    assert.ok(headers(nested).includes('Inner|unnumbered'), JSON.stringify(headers(nested)));
+    assert.deepEqual(nodesNamed(nested, 'Cite').map((c) => c.c[0][0].citationId), ['fig-x']);
+  });
+  check('6. a part of a book in an article (no <meta type=book>) stops the export in one line, as before; a <chapter> there is no element of the article\'s, written as the page shows it', () => {
+    refused(ARTICLE('# Intro\n\n<book-part type=chapter | Two>\n\nText.'), 'latex', /<chapter> outside a book/);
+  });
+  check('7. LaTeX: a part the page does not number is LaTeX\'s \\part*', () => {
+    const { tree } = exportOf(BOOK('<part -numbered | Interlude>\n\n<chapter | One>\n\nC.'), 'probe.emd', 'latex');
+    assert.ok(JSON.stringify(tree.blocks).includes('"\\\\part*{"'), JSON.stringify(tree.blocks).slice(0, 300));
+  });
+
+  assert.equal(failures.length, 0, `${failures.length} of the review's cases of books fail:\n    - ${failures.join('\n    - ')}`);
+  console.log('PASS: pandoc-export — the review of books: a chapter\'s author\'s words, a subtitle in a title, counters within chapters, unnumbered parts, a chapter outside a book, \\part*');
+}
+
 /**
  * The page's order, read from the render itself (reply 28-14, section 2): for each ordering, the export's
  * headings stand in the order of the page's headings. The export states the page's order again
@@ -1286,11 +1418,13 @@ function thePagesOrder() {
   const failures = [];
   const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
   const LIB = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
-  const NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'References'];
+  const NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'References'];
   const named = (text) => NAMES.find((w) => text.includes(w));
   const pageOrder = (source) => {
     const html = String(buildEnscribePipeline({}).processSync(new VFile({ value: source, path: 'probe.emd' })));
-    const article = html.slice(html.indexOf('<article>'), html.lastIndexOf('</article>'));
+    // An article's page is an <article>, a book's a <book>.
+    const root = html.includes('<book>') ? 'book' : 'article';
+    const article = html.slice(html.indexOf(`<${root}>`), html.lastIndexOf(`</${root}>`));
     return [...article.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)].map((m) => named(m[1].replace(/<[^>]+>/g, ' '))).filter(Boolean);
   };
   const exportOrder = (source, table) => nodesNamed(exportOf(source, 'probe.emd', table).tree, 'Header').map((h) => named(textOf(h.c[2]))).filter(Boolean);
@@ -1301,22 +1435,29 @@ function thePagesOrder() {
     'two lists': 'Cite <cite @g24>.\n\n# Alpha\n\n<bibliography />\n\n# Bravo\n\nMore.\n\n<bibliography />\n\n<appendix | Charlie>\n\nThe tables.',
     'a <meta> written late': '# Alpha\n\nCite <cite @g24>.\n\n<appendix | Bravo>\n\nThe tables.\n\n<meta>\n<title | Late>\n</meta>\n\n# Charlie\n\nMore.\n\n<bibliography />\n\n# Delta',
   };
-  for (const [what, body] of Object.entries(ORDERINGS)) {
+  // A book's (part 3): the page sorts its parts into front, body and back by their kind.
+  const BOOK_ORDERINGS = {
+    // (No citation: the list the page adds at the end, with no marker, is the front matter's title.)
+    'a book: a preface after a chapter, an appendix before a chapter': '<chapter | Alpha>\n\nText.\n\n<preface | Bravo>\n\nWhy.\n\n<appendix | Charlie>\n\nData.\n\n<chapter | Delta>\n\nMore.',
+    'a book: a list, then a chapter after it, and an afterword': '<chapter | Alpha>\n\nCite <cite @g24>.\n\n<afterword | Bravo>\n\nThe end.\n\n<bibliography />\n\n<chapter | Charlie>\n\nMore.\n\n<appendix | Delta>\n\nData.',
+    'a book with sections in its chapters and a glossary before an appendix': '<config number-sections=true />\n\n<chapter | Alpha>\n\nCite <cite @g24>.\n\n<section | Bravo>\n\nText.\n\n<glossary | Charlie>\n\nTerms.\n\n<appendix | Delta>\n\nData.\n\n<bibliography />',
+  };
+  for (const [what, body] of [...Object.entries(ORDERINGS), ...Object.entries(BOOK_ORDERINGS).map(([w, b]) => [w, `<meta type=book>\n<title | Echo>\n</meta>\n\n${b}`])]) {
     check(what, () => {
       const source = `${body}\n\n${LIB}`;
-      const page = pageOrder(source);
+      const page = pageOrder(source).filter((w) => w !== 'Echo');
       assert.ok(page.length >= 3, `the page has its headings: ${JSON.stringify(page)}`);
       for (const table of ['quarto', 'pandoc']) assert.deepEqual(exportOrder(source, table), page, `${table}: the page's order of headings`);
     });
   }
 
   assert.equal(failures.length, 0, `${failures.length} of the page's orderings fail:\n    - ${failures.join('\n    - ')}`);
-  console.log('PASS: pandoc-export — the export\'s headings stand in the page\'s order, read from the render, for five orderings of lists, appendices and a late <meta>');
+  console.log('PASS: pandoc-export — the export\'s headings stand in the page\'s order, read from the render, for five orderings of lists, appendices and a late <meta>, and three of a book\'s parts');
 }
 
 export function run_tests() {
   const failures = [];
-  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, thePagesOrder, theCommand, refusals]) {
+  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, theCommand, refusals]) {
     try { block(); } catch (e) { failures.push(`${block.name}: ${e?.message ?? e}`); }
   }
   assert.equal(failures.length, 0, `pandoc-export: ${failures.length} case(s) failed:\n  - ${failures.join('\n  - ')}`);

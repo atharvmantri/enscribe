@@ -656,6 +656,7 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `subtitle` |  | `Meta[key=subtitle]` | maps |  | `subtitle` (maps) |
 | `article-subtitle` |  | `Meta[key=subtitle]` | maps |  | `article-subtitle` (maps) |
 | `author` |  | `Meta[key=author]` | maps |  | `author` (maps) |
+| `author` | written for a part of a book (a chapter's own author) | `Para` | degrades | A chapter's own author is written as a paragraph under its heading: the format has no author for a part of a book. (a limit of Pandoc's tree) | `p` (degrades) |
 | `author[id]` |  | `Meta[key=author]` | degrades | An element of the metadata keeps no id: Pandoc's metadata holds none. (a limit of Pandoc's tree) | `author` (degrades) |
 | `author[corresponding]` |  | `Meta[key=author]` | degrades | Which author is the corresponding one is not written: Pandoc's tree gives it no field. (a limit of Pandoc's tree) | `author` (degrades) |
 | `name` |  | `Meta[key=author]` | maps |  | `author` (degrades) |
@@ -688,9 +689,9 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `sub-section-subtitle` |  | `Para` | degrades | A section's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
 | `sub-sub-section-title` |  | `Header` | maps |  | `sub-sub-section-title` (maps) |
 | `sub-sub-section-subtitle` |  | `Para` | degrades | A section's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
-| `book-title` |  | `Meta[key=title]` | maps; **not working yet (#536)** |  | `title` (degrades) |
-| `book-subtitle` |  | `Meta[key=subtitle]` | maps; **not working yet (#536)** |  | `subtitle` (degrades) |
-| `book-part-title` |  | `Header` | maps; **not working yet (#536)** |  | `section-title` (degrades) |
+| `book-title` |  | `Meta[key=title]` | maps |  | `title` (degrades) |
+| `book-subtitle` |  | `Meta[key=subtitle]` | maps |  | `subtitle` (degrades) |
+| `book-part-title` |  | `Header` | maps |  | `section-title` (degrades) |
 | `book-part-subtitle` |  | `Para` | degrades; **not working yet (#536)** | A chapter's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
 
 <sub-sub-section | Structural scaffolding>
@@ -720,16 +721,27 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `sub-sub-section[numbering-style]` |  | `Header[level=3]` | degrades | A section's numbering style is not written. (a limit of Pandoc's tree) | `sub-sub-section` (degrades) |
 | `hr` |  | `HorizontalRule` | maps |  | `hr` (maps) |
 | `hr[type=scene-break]` |  | `HorizontalRule` | degrades | A break's type is not written. (a limit of Pandoc's tree) | `hr` (degrades) |
-| `book` |  | `Pandoc` | maps; **not working yet (#536)** |  | `book` (degrades) |
-| `book-front` |  | `Pandoc` | maps; **not working yet (#536)** |  | `article-body` (degrades) |
-| `book-body` |  | `Pandoc` | maps; **not working yet (#536)** |  | `article-body` (degrades) |
-| `book-back` |  | `Pandoc` | maps; **not working yet (#536)** |  | `article-body` (degrades) |
-| `book-part` |  | `Header[level=1]` | maps; **not working yet (#536)** |  | `section` (degrades) |
+| `book` |  | `Pandoc` | maps |  | `article` (degrades) |
+| `book-front` |  | `Pandoc` | maps |  | `article-body` (degrades) |
+| `book-body` |  | `Pandoc` | maps |  | `article-body` (degrades) |
+| `book-back` |  | `Pandoc` | maps |  | `article-back` (degrades) |
+| `book-part` |  | `Header[level=1]` | maps |  | `section` (degrades) |
+| `book-part[type=part]` |  | `Header[level=1].part` | degrades | A part is written as a chapter with its title, marked with its kind (a class): one file of the format has no part, so its chapters are not inside it. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=introduction]` |  | `Header[level=1].introduction` | degrades | An introduction is written as a chapter with its title, marked with its kind (a class): the format has no introduction of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=conclusion]` |  | `Header[level=1].conclusion` | degrades | A conclusion is written as a chapter with its title, marked with its kind (a class): the format has no conclusion of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=other]` |  | `Header[level=1].other` | degrades | A part of another kind is written as a chapter with its title, marked with its kind (a class): the format has no part of that kind. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=preface]` |  | `Header[level=1].unnumbered.preface` | degrades | A preface is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no preface of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=foreword]` |  | `Header[level=1].unnumbered.foreword` | degrades | A foreword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no foreword of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=dedication]` |  | `Header[level=1].unnumbered.dedication` | degrades | A dedication is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no dedication of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=glossary]` |  | `Header[level=1].unnumbered.glossary` | degrades | A glossary is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no glossary of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=afterword]` |  | `Header[level=1].unnumbered.afterword` | degrades | An afterword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no afterword of its own. (a limit of Pandoc's tree) | `section` (degrades) |
+| `book-part[type=colophon]` |  | `Header[level=1].unnumbered.colophon` | degrades | A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own. (a limit of Pandoc's tree) | `section` (degrades) |
 | `book-part[type=appendix]` |  | `RawBlock[format=latex]` | maps |  | `book-part[type=appendix]` (maps) |
-| `book-part[type=appendix][numbered=false]` |  | `Header[level=1].unnumbered` | maps |  | `book-part[type=appendix][numbered=false]` (maps) |
-| `book-part[type=appendix][listed=false]` |  | `Header[level=1].unlisted` | maps |  | `book-part[type=appendix][listed=false]` (maps) |
-| `book-part[type=appendix][numbering-style]` |  | `Header[level=1]` | degrades | An appendix's numbering style is not written. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
-| `book-part[type=appendix][note-position]` |  | `Header[level=1]` | degrades | An appendix's place for its notes is not written: each format places them itself. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
+| `book-part` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth) | `Header[level=1].unnumbered` | maps |  | `section` (degrades) |
+| `book-part[numbered=false]` |  | `Header[level=1].unnumbered` | maps |  | `book-part[numbered=false]` (maps) |
+| `book-part[listed=false]` |  | `Header[level=1].unlisted` | maps |  | `book-part[listed=false]` (maps) |
+| `book-part[numbering-style]` |  | `Header[level=1]` | degrades | A part's numbering style is not written. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
+| `book-part[note-position]` |  | `Header[level=1]` | degrades | A part's place for its notes is not written: each format places them itself. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
 | `nav` |  | — | does not translate | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `nav-group` |  | — | does not translate | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `item` |  | — | does not translate | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
@@ -961,6 +973,12 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `display-math[environment]` |  | `RawInline[format=latex]` | maps |  | `display-math` (maps) |
 | `display-math[environment]` | whose word is no display of LaTeX's (cases, a matrix) | `RawInline[format=latex]` | maps |  | `display-math` (degrades) |
 
+<sub-sub-section | Declarations & metadata>
+
+| Enscribe | Case | LaTeX | Disposition | What is lost | After a round trip |
+|---|---|---|---|---|---|
+| `meta` | of a book (`<meta type=book>`) | `Meta[key=documentclass][documentclass=book]` | maps |  | `meta` (degrades) |
+
 <sub-sub-section | Structural scaffolding>
 
 | Enscribe | Case | LaTeX | Disposition | What is lost | After a round trip |
@@ -968,6 +986,20 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `section` |  | `Header[level=1]` | maps with a choice |  | `section` (maps) |
 | `sub-section` |  | `Header[level=2]` | maps with a choice |  | `sub-section` (maps) |
 | `sub-sub-section` |  | `Header[level=3]` | maps with a choice |  | `sub-sub-section` (maps) |
+| `book-front` |  | `RawBlock[format=latex][text=\frontmatter]` | maps |  | `section` (degrades) |
+| `book-body` |  | `RawBlock[format=latex][text=\mainmatter]` | maps |  | `section` (degrades) |
+| `book-back` |  | `RawBlock[format=latex][text=\backmatter]` | maps |  | `article-back` (degrades) |
+| `book-part` |  | `Header[level=1]` | maps with a choice |  | `section` (degrades) |
+| `book-part[type=part]` |  | `RawInline[format=latex][text=\part{]` | degrades | A part is LaTeX's own part (`\part`), which LaTeX numbers apart from the chapters, so the chapters after it are numbered otherwise than on the page, where a part takes a number of the chapters' count. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=introduction]` |  | `Header[level=1]` | degrades | An introduction is written as a chapter with its title: LaTeX has no introduction of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=conclusion]` |  | `Header[level=1]` | degrades | A conclusion is written as a chapter with its title: LaTeX has no conclusion of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=other]` |  | `Header[level=1]` | degrades | A part of another kind is written as a chapter with its title: LaTeX has no other of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=preface]` |  | `Header[level=1].unnumbered` | degrades | A preface is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no preface of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=foreword]` |  | `Header[level=1].unnumbered` | degrades | A foreword is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no foreword of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=dedication]` |  | `Header[level=1].unnumbered` | degrades | A dedication is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no dedication of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=glossary]` |  | `Header[level=1].unnumbered` | degrades | A glossary is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no glossary of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=afterword]` |  | `Header[level=1].unnumbered` | degrades | An afterword is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no afterword of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+| `book-part[type=colophon]` |  | `Header[level=1].unnumbered` | degrades | A colophon is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no colophon of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
 
 <sub-sub-section | Constructs with no vocabulary file>
 
@@ -1059,7 +1091,7 @@ The choice `citation-style` (for `cite`) follows the document's `citation-style`
 | `numbered` | biblatex's own numeric style (`numeric`) |
 | any other | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
 
-The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`, `book-part`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
 | The document's `number-sections` | What Enscribe writes |
 |---|---|
@@ -1161,6 +1193,12 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `display-math` | numbered by the render, with no id and with classes | `RawInline[format=markdown]` | degrades | An equation with no id is given a label, which Quarto needs to number it, and its classes are not written: Quarto's numbered equation carries its label alone. (a limit of Quarto) | `display-math` (degrades) |
 | `display-math` | with an id, not numbered by the render | `Math[type=DisplayMath]` | degrades | An equation the render does not number keeps its id on a span round it, which Quarto leaves unnumbered; the Quarto import keeps no span's id, so the id does not come back. (a limit of Quarto) | `display-math` (degrades) |
 
+<sub-sub-section | Declarations & metadata>
+
+| Enscribe | Case | Quarto | Disposition | What is lost | After a round trip |
+|---|---|---|---|---|---|
+| `meta` | of a book (`<meta type=book>`) | `Meta[key=documentclass][documentclass=book]` | maps |  | `meta` (degrades) |
+
 <sub-sub-section | Structural scaffolding>
 
 | Enscribe | Case | Quarto | Disposition | What is lost | After a round trip |
@@ -1171,6 +1209,9 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=1].unnumbered` | maps |  | `section` (degrades) |
 | `sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=2].unnumbered` | maps |  | `sub-section` (degrades) |
 | `sub-sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=3].unnumbered` | maps |  | `sub-sub-section` (degrades) |
+| `book-body` |  | `Pandoc` | maps with a choice |  | `section` (degrades) |
+| `book-part` |  | `Header[level=1]` | maps with a choice |  | `section` (degrades) |
+| `book-part[type=appendix]` | lettered by the page (in a document that numbers its sections) | `RawBlock[format=latex]` | degrades | An appendix is numbered by Quarto on from the chapters or sections before it, where the page letters it (A): Quarto letters appendices only in a book project. (a limit of Quarto) | `book-part[type=appendix]` (degrades) |
 
 <sub-section | From Quarto to Enscribe>
 
@@ -1238,10 +1279,18 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 
 <sub-section | Choices>
 
-The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`, `book-part`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
 | The document's `number-sections` | What Enscribe writes |
 |---|---|
 | `false` (the default) | the sections unnumbered (`number-sections: false`) |
 | `true` | the sections numbered, as the page numbers them (`number-sections: true`) |
 | any other | the sections unnumbered (`number-sections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
+
+The choice `chapter-numbers` (for `book-body`) follows the document's `book-numbering`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+
+| The document's `book-numbering` | What Enscribe writes |
+|---|---|
+| `false` (the default) | numbered on through the document (`crossref: chapters: false`) |
+| `true` | numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`) |
+| any other | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |

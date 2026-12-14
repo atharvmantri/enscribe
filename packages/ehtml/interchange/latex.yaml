@@ -43,6 +43,12 @@ frames:
       </meta>
 
       {example}
+    book: |
+      <meta type=book>
+      <title | Probe Book>
+      </meta>
+
+      {example}
   import:
     # A LaTeX document. The environment `example` cannot be declared here: `{example}` is the frame's
     # placeholder (#648); a row that needs it declares it in its own example.
@@ -193,6 +199,251 @@ export:
     back: sub-sub-section
     round-trip: maps
     note: "Its numbering is the document's section numbering, the format's setting (`numbersections`), which the choice `section-numbering` writes, whatever level of heading the document has."
+
+  # ── A book: LaTeX's book class, its regions in LaTeX's own commands, a part as `\\part` ─────────
+  - id: meta-book
+    from: meta
+    variant: "of a book (`<meta type=book>`)"
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+    disposition: maps
+    to: Meta[key=documentclass][documentclass=book]
+    back: meta
+    round-trip: degrades
+    note: "The book class (`documentclass: book`), Pandoc's writer then makes a first-level heading LaTeX's `\\chapter`. The import reads no book: it comes back as an article."
+  - id: book-front
+    from: book-front
+    frame: book
+    example: |-
+      <preface | About this Book>
+
+      Why it was written.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: maps
+    to: RawBlock[format=latex][text=\frontmatter]
+    back: section
+    round-trip: degrades
+    note: "LaTeX's `\\frontmatter`, then its parts: LaTeX numbers no chapter there, as the page numbers no front part."
+  - id: book-body
+    from: book-body
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+    disposition: maps
+    to: RawBlock[format=latex][text=\mainmatter]
+    back: section
+    round-trip: degrades
+    note: "LaTeX's `\\mainmatter`, then its parts, numbered as the page numbers them where the document numbers its sections."
+  - id: book-back
+    from: book-back
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <appendix | Data>
+
+      The tables.
+
+      <afterword | Afterword>
+
+      The end.
+    disposition: maps
+    to: RawBlock[format=latex][text=\backmatter]
+    back: article-back
+    round-trip: degrades
+    note: "Its parts, with LaTeX's `\\backmatter` before the first part after the last one the page numbers, so that an appendix before it keeps its letter (Appendix A)."
+  - id: book-part
+    from: book-part
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+    disposition: choice
+    choice: section-numbering
+    to: Header[level=1]
+    back: section
+    round-trip: degrades
+    note: "A chapter: LaTeX's `\\chapter`, numbered as the page numbers it, by the document's section numbering (`numbersections`), which the choice `section-numbering` writes."
+  - id: book-part-part
+    from: book-part[type=part]
+    frame: book
+    example: |-
+      <part | The First Part>
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: RawInline[format=latex][text=\part{]
+    message: "A part is LaTeX's own part (`\\part`), which LaTeX numbers apart from the chapters, so the chapters after it are numbered otherwise than on the page, where a part takes a number of the chapters' count."
+    limit: format
+    back: section
+    round-trip: degrades
+    note: "`\\part{Title}`, with its id as the `\\label`."
+  - id: book-part-introduction
+    from: book-part[type=introduction]
+    frame: book
+    example: |-
+      <introduction | Introduction>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1]
+    message: "An introduction is written as a chapter with its title: LaTeX has no introduction of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-conclusion
+    from: book-part[type=conclusion]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <conclusion | Conclusion>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1]
+    message: "A conclusion is written as a chapter with its title: LaTeX has no conclusion of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-other
+    from: book-part[type=other]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <book-part type=other | Interlude>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1]
+    message: "A part of another kind is written as a chapter with its title: LaTeX has no other of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-preface
+    from: book-part[type=preface]
+    frame: book
+    example: |-
+      <preface | About this Book>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "A preface is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no preface of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-foreword
+    from: book-part[type=foreword]
+    frame: book
+    example: |-
+      <foreword | Foreword>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "A foreword is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no foreword of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-dedication
+    from: book-part[type=dedication]
+    frame: book
+    example: |-
+      <dedication | For Kim>
+
+      Its words.
+
+      <chapter | Origins>
+
+      The story.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "A dedication is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no dedication of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-glossary
+    from: book-part[type=glossary]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <glossary | Terms>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "A glossary is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no glossary of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-afterword
+    from: book-part[type=afterword]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <afterword | Afterword>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "An afterword is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no afterword of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
+  - id: book-part-colophon
+    from: book-part[type=colophon]
+    frame: book
+    example: |-
+      <chapter | Origins>
+
+      The story.
+
+      <book-part type=colophon | Colophon>
+
+      Its words.
+    disposition: degrades
+    to: Header[level=1].unnumbered
+    message: "A colophon is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no colophon of its own, and its kind is not written."
+    limit: format
+    back: section
+    round-trip: degrades
 
   # ── A citation: biblatex's, in the style the choice `citation-style` names ──────────────────────
   - id: cite

@@ -9901,6 +9901,7 @@ export const INTERCHANGE = deepFreeze({
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
+          "book": "<meta type=book>\n<title | Probe Book>\n</meta>\n\n{example}\n",
         },
         "import": {
           "body": "\\documentclass{article}\n\\usepackage{amsmath,amsthm,hyperref,cleveref}\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{lemma}[theorem]{Lemma}\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}\n\\begin{document}\nAlpha bravo.\n\n{example}\n\nCharlie delta.\n\\end{document}\n",
@@ -11665,6 +11666,37 @@ export const INTERCHANGE = deepFreeze({
             },
             "back": {
               "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "author-in-part",
+          "from": "author",
+          "variant": "written for a part of a book (a chapter's own author)",
+          "frame": "book",
+          "example": "<chapter | Origins>\n<author | Guest Author>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Para",
+          "message": "A chapter's own author is written as a paragraph under its heading: the format has no author for a part of a book.",
+          "limit": "format",
+          "back": "p",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Para",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "p",
               "classes": [],
               "attrs": [],
             },
@@ -14945,8 +14977,9 @@ export const INTERCHANGE = deepFreeze({
           "example": "<chapter | Origins>\n\nContent of the chapter.",
           "disposition": "maps",
           "to": "Pandoc",
-          "back": "book",
+          "back": "article",
           "round-trip": "degrades",
+          "note": "A book as the document itself: its regions and parts are written by their rows. The import reads no book: it comes back as an article.",
           "selectors": {
             "from": {
               "name": "book",
@@ -14959,7 +14992,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "book",
+              "name": "article",
               "classes": [],
               "attrs": [],
             },
@@ -15035,124 +15068,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-front",
-          "from": "book-front",
-          "frame": "book",
-          "example": "<preface | Preface>\n\nBefore the book.\n\n<chapter | Origins>\n\nContent of the chapter.",
-          "disposition": "maps",
-          "to": "Pandoc",
-          "back": "article-body",
-          "round-trip": "degrades",
-          "selectors": {
-            "from": {
-              "name": "book-front",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Pandoc",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "article-body",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "book-body",
-          "from": "book-body",
-          "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.",
-          "disposition": "maps",
-          "to": "Pandoc",
-          "back": "article-body",
-          "round-trip": "degrades",
-          "selectors": {
-            "from": {
-              "name": "book-body",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Pandoc",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "article-body",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "book-back",
-          "from": "book-back",
-          "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.\n\n<appendix | Notation>\n\nAfter the book.",
-          "disposition": "maps",
-          "to": "Pandoc",
-          "back": "article-body",
-          "round-trip": "degrades",
-          "selectors": {
-            "from": {
-              "name": "book-back",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Pandoc",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "article-body",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "book-part",
-          "from": "book-part",
-          "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.",
-          "disposition": "maps",
-          "to": "Header[level=1]",
-          "back": "section",
-          "round-trip": "degrades",
-          "selectors": {
-            "from": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Header",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "level",
-                  "op": "=",
-                  "value": "1",
-                },
-              ],
-            },
-            "back": {
-              "name": "section",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "book-part-appendix",
           "from": "book-part[type=appendix]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix #app:data | Data tables>\n\nThe tables.",
@@ -15200,25 +15115,58 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-unnumbered",
-          "from": "book-part[type=appendix][numbered=false]",
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-unnumbered",
+          "from": "book-part[numbered=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -numbered | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unnumbered",
-          "back": "book-part[type=appendix][numbered=false]",
+          "back": "book-part[numbered=false]",
           "round-trip": "maps",
-          "note": "Its heading is unnumbered: LaTeX gives it no letter, as the page does not.",
+          "note": "Its heading is unnumbered: the format gives it no number or letter, as the page does not.",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbered",
                   "op": "=",
@@ -15244,11 +15192,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
@@ -15259,12 +15202,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-unlisted",
-          "from": "book-part[type=appendix][listed=false]",
+          "id": "book-part-unlisted",
+          "from": "book-part[listed=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -listed | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unlisted",
-          "back": "book-part[type=appendix][listed=false]",
+          "back": "book-part[listed=false]",
           "round-trip": "maps",
           "note": "Its heading is unlisted: it is in no table of contents, as on the page.",
           "frame": "body",
@@ -15273,11 +15216,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "listed",
                   "op": "=",
@@ -15303,11 +15241,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "listed",
                   "op": "=",
                   "value": "false",
@@ -15318,12 +15251,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-numbering-style",
-          "from": "book-part[type=appendix][numbering-style]",
+          "id": "book-part-numbering-style",
+          "from": "book-part[numbering-style]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix numbering-style=roman | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's numbering style is not written.",
+          "message": "A part's numbering style is not written.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -15333,11 +15266,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbering-style",
                   "op": "present",
@@ -15370,12 +15298,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-note-position",
-          "from": "book-part[type=appendix][note-position]",
+          "id": "book-part-note-position",
+          "from": "book-part[note-position]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix note-position=end | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's place for its notes is not written: each format places them itself.",
+          "message": "A part's place for its notes is not written: each format places them itself.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -15385,11 +15313,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "note-position",
                   "op": "present",
@@ -15713,6 +15636,626 @@ export const INTERCHANGE = deepFreeze({
             },
             "back": {
               "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "meta-book",
+          "from": "meta",
+          "variant": "of a book (`<meta type=book>`)",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Meta[key=documentclass][documentclass=book]",
+          "back": "meta",
+          "round-trip": "degrades",
+          "note": "The book class (`documentclass: book`), Pandoc's writer then makes a first-level heading LaTeX's `\\chapter`. The import reads no book: it comes back as an article.",
+          "selectors": {
+            "from": {
+              "name": "meta",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "documentclass",
+                },
+                {
+                  "name": "documentclass",
+                  "op": "=",
+                  "value": "book",
+                },
+              ],
+            },
+            "back": {
+              "name": "meta",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-front",
+          "from": "book-front",
+          "frame": "book",
+          "example": "<preface | About this Book>\n\nWhy it was written.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "RawBlock[format=latex][text=\\frontmatter]",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "LaTeX's `\\frontmatter`, then its parts: LaTeX numbers no chapter there, as the page numbers no front part.",
+          "selectors": {
+            "from": {
+              "name": "book-front",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+                {
+                  "name": "text",
+                  "op": "=",
+                  "value": "\\frontmatter",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-body",
+          "from": "book-body",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "RawBlock[format=latex][text=\\mainmatter]",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "LaTeX's `\\mainmatter`, then its parts, numbered as the page numbers them where the document numbers its sections.",
+          "selectors": {
+            "from": {
+              "name": "book-body",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+                {
+                  "name": "text",
+                  "op": "=",
+                  "value": "\\mainmatter",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-back",
+          "from": "book-back",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<appendix | Data>\n\nThe tables.\n\n<afterword | Afterword>\n\nThe end.",
+          "disposition": "maps",
+          "to": "RawBlock[format=latex][text=\\backmatter]",
+          "back": "article-back",
+          "round-trip": "degrades",
+          "note": "Its parts, with LaTeX's `\\backmatter` before the first part after the last one the page numbers, so that an appendix before it keeps its letter (Appendix A).",
+          "selectors": {
+            "from": {
+              "name": "book-back",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+                {
+                  "name": "text",
+                  "op": "=",
+                  "value": "\\backmatter",
+                },
+              ],
+            },
+            "back": {
+              "name": "article-back",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part",
+          "from": "book-part",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.",
+          "disposition": "choice",
+          "choice": "section-numbering",
+          "to": "Header[level=1]",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "A chapter: LaTeX's `\\chapter`, numbered as the page numbers it, by the document's section numbering (`numbersections`), which the choice `section-numbering` writes.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-part",
+          "from": "book-part[type=part]",
+          "frame": "book",
+          "example": "<part | The First Part>\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "RawInline[format=latex][text=\\part{]",
+          "message": "A part is LaTeX's own part (`\\part`), which LaTeX numbers apart from the chapters, so the chapters after it are numbered otherwise than on the page, where a part takes a number of the chapters' count.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "`\\part{Title}`, with its id as the `\\label`.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "part",
+                },
+              ],
+            },
+            "to": {
+              "name": "RawInline",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+                {
+                  "name": "text",
+                  "op": "=",
+                  "value": "\\part{",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-introduction",
+          "from": "book-part[type=introduction]",
+          "frame": "book",
+          "example": "<introduction | Introduction>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1]",
+          "message": "An introduction is written as a chapter with its title: LaTeX has no introduction of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "introduction",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-conclusion",
+          "from": "book-part[type=conclusion]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<conclusion | Conclusion>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1]",
+          "message": "A conclusion is written as a chapter with its title: LaTeX has no conclusion of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "conclusion",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-other",
+          "from": "book-part[type=other]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=other | Interlude>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1]",
+          "message": "A part of another kind is written as a chapter with its title: LaTeX has no other of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "other",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-preface",
+          "from": "book-part[type=preface]",
+          "frame": "book",
+          "example": "<preface | About this Book>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "A preface is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no preface of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "preface",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-foreword",
+          "from": "book-part[type=foreword]",
+          "frame": "book",
+          "example": "<foreword | Foreword>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "A foreword is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no foreword of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "foreword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-dedication",
+          "from": "book-part[type=dedication]",
+          "frame": "book",
+          "example": "<dedication | For Kim>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "A dedication is written as an unnumbered chapter in LaTeX's front matter: LaTeX has no dedication of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "dedication",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-glossary",
+          "from": "book-part[type=glossary]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<glossary | Terms>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "A glossary is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no glossary of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "glossary",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-afterword",
+          "from": "book-part[type=afterword]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<afterword | Afterword>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "An afterword is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no afterword of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "afterword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-colophon",
+          "from": "book-part[type=colophon]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=colophon | Colophon>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered",
+          "message": "A colophon is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no colophon of its own, and its kind is not written.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "colophon",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
               "classes": [],
               "attrs": [],
             },
@@ -23415,6 +23958,36 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "author-in-part",
+          "from": "author",
+          "variant": "written for a part of a book (a chapter's own author)",
+          "frame": "book",
+          "example": "<chapter | Origins>\n<author | Guest Author>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Para",
+          "message": "A chapter's own author is written as a paragraph under its heading: the format has no author for a part of a book.",
+          "limit": "format",
+          "back": "p",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Para",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "p",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "author-id",
           "from": "author[id]",
           "frame": "meta",
@@ -27785,8 +28358,9 @@ export const INTERCHANGE = deepFreeze({
           "example": "<chapter | Origins>\n\nContent of the chapter.",
           "disposition": "maps",
           "to": "Pandoc",
-          "back": "book",
+          "back": "article",
           "round-trip": "degrades",
+          "note": "A book as the document itself: its regions and parts are written by their rows. The import reads no book: it comes back as an article.",
           "selectors": {
             "from": {
               "name": "book",
@@ -27799,7 +28373,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "book",
+              "name": "article",
               "classes": [],
               "attrs": [],
             },
@@ -27932,7 +28506,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "<chapter | Origins>\n\nContent of the chapter.\n\n<appendix | Notation>\n\nAfter the book.",
           "disposition": "maps",
           "to": "Pandoc",
-          "back": "article-body",
+          "back": "article-back",
           "round-trip": "degrades",
           "selectors": {
             "from": {
@@ -27946,7 +28520,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "article-body",
+              "name": "article-back",
               "classes": [],
               "attrs": [],
             },
@@ -27956,11 +28530,12 @@ export const INTERCHANGE = deepFreeze({
           "id": "book-part",
           "from": "book-part",
           "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.",
+          "example": "<chapter | Origins>\n\nContent of the chapter.\n\n<section | Early days>\n\nMore of it.",
           "disposition": "maps",
           "to": "Header[level=1]",
           "back": "section",
           "round-trip": "degrades",
+          "note": "A chapter of a book: a first-level heading, with its id and classes. What follows it, up to the next part or list, is in it: a section is a heading one level down, as the page numbers it (1.1). The page's regions (front, body, back) are the export's own nodes, each written by its row. The import reads no book: a chapter comes back as a section of an article.",
           "selectors": {
             "from": {
               "name": "book-part",
@@ -27970,6 +28545,442 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Header",
               "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-part",
+          "from": "book-part[type=part]",
+          "frame": "book",
+          "example": "<part | The First Part>\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].part",
+          "message": "A part is written as a chapter with its title, marked with its kind (a class): one file of the format has no part, so its chapters are not inside it.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "part",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "part",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-introduction",
+          "from": "book-part[type=introduction]",
+          "frame": "book",
+          "example": "<introduction | Introduction>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].introduction",
+          "message": "An introduction is written as a chapter with its title, marked with its kind (a class): the format has no introduction of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "introduction",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "introduction",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-conclusion",
+          "from": "book-part[type=conclusion]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<conclusion | Conclusion>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].conclusion",
+          "message": "A conclusion is written as a chapter with its title, marked with its kind (a class): the format has no conclusion of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "conclusion",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "conclusion",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-other",
+          "from": "book-part[type=other]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=other | Interlude>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].other",
+          "message": "A part of another kind is written as a chapter with its title, marked with its kind (a class): the format has no part of that kind.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "other",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "other",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-preface",
+          "from": "book-part[type=preface]",
+          "frame": "book",
+          "example": "<preface | About this Book>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.preface",
+          "message": "A preface is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no preface of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "preface",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "preface",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-foreword",
+          "from": "book-part[type=foreword]",
+          "frame": "book",
+          "example": "<foreword | Foreword>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.foreword",
+          "message": "A foreword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no foreword of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "foreword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "foreword",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-dedication",
+          "from": "book-part[type=dedication]",
+          "frame": "book",
+          "example": "<dedication | For Kim>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.dedication",
+          "message": "A dedication is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no dedication of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "dedication",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "dedication",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-glossary",
+          "from": "book-part[type=glossary]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<glossary | Terms>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.glossary",
+          "message": "A glossary is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no glossary of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "glossary",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "glossary",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-afterword",
+          "from": "book-part[type=afterword]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<afterword | Afterword>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.afterword",
+          "message": "An afterword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no afterword of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "afterword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "afterword",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-colophon",
+          "from": "book-part[type=colophon]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=colophon | Colophon>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.colophon",
+          "message": "A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "colophon",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "colophon",
+              ],
               "attrs": [
                 {
                   "name": "level",
@@ -28032,25 +29043,57 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "book-part-appendix-unnumbered",
-          "from": "book-part[type=appendix][numbered=false]",
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-unnumbered",
+          "from": "book-part[numbered=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -numbered | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unnumbered",
-          "back": "book-part[type=appendix][numbered=false]",
+          "back": "book-part[numbered=false]",
           "round-trip": "maps",
-          "note": "Its heading is unnumbered: LaTeX gives it no letter, as the page does not.",
+          "note": "Its heading is unnumbered: the format gives it no number or letter, as the page does not.",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbered",
                   "op": "=",
@@ -28076,11 +29119,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
@@ -28090,12 +29128,12 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "book-part-appendix-unlisted",
-          "from": "book-part[type=appendix][listed=false]",
+          "id": "book-part-unlisted",
+          "from": "book-part[listed=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -listed | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unlisted",
-          "back": "book-part[type=appendix][listed=false]",
+          "back": "book-part[listed=false]",
           "round-trip": "maps",
           "note": "Its heading is unlisted: it is in no table of contents, as on the page.",
           "frame": "body",
@@ -28104,11 +29142,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "listed",
                   "op": "=",
@@ -28134,11 +29167,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "listed",
                   "op": "=",
                   "value": "false",
@@ -28148,12 +29176,12 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "book-part-appendix-numbering-style",
-          "from": "book-part[type=appendix][numbering-style]",
+          "id": "book-part-numbering-style",
+          "from": "book-part[numbering-style]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix numbering-style=roman | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's numbering style is not written.",
+          "message": "A part's numbering style is not written.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -28163,11 +29191,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbering-style",
                   "op": "present",
@@ -28199,12 +29222,12 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "book-part-appendix-note-position",
-          "from": "book-part[type=appendix][note-position]",
+          "id": "book-part-note-position",
+          "from": "book-part[note-position]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix note-position=end | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's place for its notes is not written: each format places them itself.",
+          "message": "A part's place for its notes is not written: each format places them itself.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -28214,11 +29237,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "note-position",
                   "op": "present",
@@ -31437,6 +32455,7 @@ export const INTERCHANGE = deepFreeze({
       "frames": {
         "export": {
           "body": "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n",
+          "book": "<meta type=book>\n<title | Probe Book>\n</meta>\n\n{example}\n",
         },
         "import": {
           "body": "Alpha bravo.\n\n{example}\n\nCharlie delta.\n",
@@ -31494,6 +32513,64 @@ export const INTERCHANGE = deepFreeze({
                     },
                     {
                       "name": "number-sections",
+                      "op": "=",
+                      "value": "true",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "chapter-numbers": {
+          "follows": "book-numbering",
+          "default": "running",
+          "unmatched": "running",
+          "message": "Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book.",
+          "options": {
+            "running": {
+              "description": "numbered on through the document (`crossref: chapters: false`)",
+              "for": [
+                "false",
+              ],
+              "writes": "Meta[key=crossref:chapters][crossref:chapters=false]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "crossref:chapters",
+                    },
+                    {
+                      "name": "crossref:chapters",
+                      "op": "=",
+                      "value": "false",
+                    },
+                  ],
+                },
+              },
+            },
+            "within-chapters": {
+              "description": "numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`)",
+              "for": [
+                "true",
+              ],
+              "writes": "Meta[key=crossref:chapters][crossref:chapters=true]",
+              "selectors": {
+                "writes": {
+                  "name": "Meta",
+                  "classes": [],
+                  "attrs": [
+                    {
+                      "name": "key",
+                      "op": "=",
+                      "value": "crossref:chapters",
+                    },
+                    {
+                      "name": "crossref:chapters",
                       "op": "=",
                       "value": "true",
                     },
@@ -33064,6 +34141,37 @@ export const INTERCHANGE = deepFreeze({
             },
             "back": {
               "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "author-in-part",
+          "from": "author",
+          "variant": "written for a part of a book (a chapter's own author)",
+          "frame": "book",
+          "example": "<chapter | Origins>\n<author | Guest Author>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Para",
+          "message": "A chapter's own author is written as a paragraph under its heading: the format has no author for a part of a book.",
+          "limit": "format",
+          "back": "p",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "author",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Para",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "p",
               "classes": [],
               "attrs": [],
             },
@@ -36713,8 +37821,9 @@ export const INTERCHANGE = deepFreeze({
           "example": "<chapter | Origins>\n\nContent of the chapter.",
           "disposition": "maps",
           "to": "Pandoc",
-          "back": "book",
+          "back": "article",
           "round-trip": "degrades",
+          "note": "A book as the document itself: its regions and parts are written by their rows. The import reads no book: it comes back as an article.",
           "selectors": {
             "from": {
               "name": "book",
@@ -36727,7 +37836,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "book",
+              "name": "article",
               "classes": [],
               "attrs": [],
             },
@@ -36831,41 +37940,13 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-body",
-          "from": "book-body",
-          "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.",
-          "disposition": "maps",
-          "to": "Pandoc",
-          "back": "article-body",
-          "round-trip": "degrades",
-          "selectors": {
-            "from": {
-              "name": "book-body",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Pandoc",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "article-body",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "book-back",
           "from": "book-back",
           "frame": "book",
           "example": "<chapter | Origins>\n\nContent of the chapter.\n\n<appendix | Notation>\n\nAfter the book.",
           "disposition": "maps",
           "to": "Pandoc",
-          "back": "article-body",
+          "back": "article-back",
           "round-trip": "degrades",
           "selectors": {
             "from": {
@@ -36879,7 +37960,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "article-body",
+              "name": "article-back",
               "classes": [],
               "attrs": [],
             },
@@ -36887,23 +37968,435 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part",
-          "from": "book-part",
+          "id": "book-part-part",
+          "from": "book-part[type=part]",
           "frame": "book",
-          "example": "<chapter | Origins>\n\nContent of the chapter.",
-          "disposition": "maps",
-          "to": "Header[level=1]",
+          "example": "<part | The First Part>\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].part",
+          "message": "A part is written as a chapter with its title, marked with its kind (a class): one file of the format has no part, so its chapters are not inside it.",
+          "limit": "format",
           "back": "section",
           "round-trip": "degrades",
           "selectors": {
             "from": {
               "name": "book-part",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "part",
+                },
+              ],
             },
             "to": {
               "name": "Header",
+              "classes": [
+                "part",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
               "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-introduction",
+          "from": "book-part[type=introduction]",
+          "frame": "book",
+          "example": "<introduction | Introduction>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].introduction",
+          "message": "An introduction is written as a chapter with its title, marked with its kind (a class): the format has no introduction of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "introduction",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "introduction",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-conclusion",
+          "from": "book-part[type=conclusion]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<conclusion | Conclusion>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].conclusion",
+          "message": "A conclusion is written as a chapter with its title, marked with its kind (a class): the format has no conclusion of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "conclusion",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "conclusion",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-other",
+          "from": "book-part[type=other]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=other | Interlude>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].other",
+          "message": "A part of another kind is written as a chapter with its title, marked with its kind (a class): the format has no part of that kind.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "other",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "other",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-preface",
+          "from": "book-part[type=preface]",
+          "frame": "book",
+          "example": "<preface | About this Book>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.preface",
+          "message": "A preface is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no preface of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "preface",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "preface",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-foreword",
+          "from": "book-part[type=foreword]",
+          "frame": "book",
+          "example": "<foreword | Foreword>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.foreword",
+          "message": "A foreword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no foreword of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "foreword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "foreword",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-dedication",
+          "from": "book-part[type=dedication]",
+          "frame": "book",
+          "example": "<dedication | For Kim>\n\nIts words.\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.dedication",
+          "message": "A dedication is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no dedication of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "dedication",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "dedication",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-glossary",
+          "from": "book-part[type=glossary]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<glossary | Terms>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.glossary",
+          "message": "A glossary is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no glossary of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "glossary",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "glossary",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-afterword",
+          "from": "book-part[type=afterword]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<afterword | Afterword>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.afterword",
+          "message": "An afterword is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no afterword of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "afterword",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "afterword",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-colophon",
+          "from": "book-part[type=colophon]",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.\n\n<book-part type=colophon | Colophon>\n\nIts words.",
+          "disposition": "degrades",
+          "to": "Header[level=1].unnumbered.colophon",
+          "message": "A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own.",
+          "limit": "format",
+          "back": "section",
+          "round-trip": "degrades",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "colophon",
+                },
+              ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+                "colophon",
+              ],
               "attrs": [
                 {
                   "name": "level",
@@ -36968,25 +38461,58 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-unnumbered",
-          "from": "book-part[type=appendix][numbered=false]",
+          "id": "book-part-not-numbered",
+          "from": "book-part",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)",
+          "frame": "book",
+          "example": "<config number-sections=true number-depth=0 />\n\n<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`), as a heading of a section is: the format numbers every chapter of a document that numbers its sections, and the page does not number this one.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "book-part-unnumbered",
+          "from": "book-part[numbered=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -numbered | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unnumbered",
-          "back": "book-part[type=appendix][numbered=false]",
+          "back": "book-part[numbered=false]",
           "round-trip": "maps",
-          "note": "Its heading is unnumbered: LaTeX gives it no letter, as the page does not.",
+          "note": "Its heading is unnumbered: the format gives it no number or letter, as the page does not.",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbered",
                   "op": "=",
@@ -37012,11 +38538,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
@@ -37027,12 +38548,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-unlisted",
-          "from": "book-part[type=appendix][listed=false]",
+          "id": "book-part-unlisted",
+          "from": "book-part[listed=false]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix -listed | Notation>\n\nThe symbols.",
           "disposition": "maps",
           "to": "Header[level=1].unlisted",
-          "back": "book-part[type=appendix][listed=false]",
+          "back": "book-part[listed=false]",
           "round-trip": "maps",
           "note": "Its heading is unlisted: it is in no table of contents, as on the page.",
           "frame": "body",
@@ -37041,11 +38562,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "listed",
                   "op": "=",
@@ -37071,11 +38587,6 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-                {
                   "name": "listed",
                   "op": "=",
                   "value": "false",
@@ -37086,12 +38597,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-numbering-style",
-          "from": "book-part[type=appendix][numbering-style]",
+          "id": "book-part-numbering-style",
+          "from": "book-part[numbering-style]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix numbering-style=roman | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's numbering style is not written.",
+          "message": "A part's numbering style is not written.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -37101,11 +38612,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "numbering-style",
                   "op": "present",
@@ -37138,12 +38644,12 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "book-part-appendix-note-position",
-          "from": "book-part[type=appendix][note-position]",
+          "id": "book-part-note-position",
+          "from": "book-part[note-position]",
           "example": "# Introduction\n\nThe paper begins here.\n\n<appendix note-position=end | Notation>\n\nThe symbols.",
           "disposition": "degrades",
           "to": "Header[level=1]",
-          "message": "An appendix's place for its notes is not written: each format places them itself.",
+          "message": "A part's place for its notes is not written: each format places them itself.",
           "limit": "format",
           "back": "book-part[type=appendix]",
           "round-trip": "degrades",
@@ -37153,11 +38659,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "book-part",
               "classes": [],
               "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
                 {
                   "name": "note-position",
                   "op": "present",
@@ -38497,6 +39998,159 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "meta-book",
+          "from": "meta",
+          "variant": "of a book (`<meta type=book>`)",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.",
+          "disposition": "maps",
+          "to": "Meta[key=documentclass][documentclass=book]",
+          "back": "meta",
+          "round-trip": "degrades",
+          "note": "The book class (`documentclass: book`), for a format Quarto makes with LaTeX. The import reads no book: it comes back as an article.",
+          "selectors": {
+            "from": {
+              "name": "meta",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "documentclass",
+                },
+                {
+                  "name": "documentclass",
+                  "op": "=",
+                  "value": "book",
+                },
+              ],
+            },
+            "back": {
+              "name": "meta",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-body",
+          "from": "book-body",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\n<$$ #eqn:one | a = b $$>",
+          "disposition": "choice",
+          "choice": "chapter-numbers",
+          "to": "Pandoc",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Its parts. Where the book numbers its sections, Quarto numbers figures, tables and equations within each chapter (1.1), as the page does: `crossref: chapters: true`, which the choice `chapter-numbers` writes.",
+          "selectors": {
+            "from": {
+              "name": "book-body",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Pandoc",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part",
+          "from": "book-part",
+          "frame": "book",
+          "example": "<chapter | Origins>\n\nThe story.",
+          "disposition": "choice",
+          "choice": "section-numbering",
+          "to": "Header[level=1]",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "A chapter: a first-level heading, numbered as the page numbers it, by the document's section numbering (`number-sections`), which the choice `section-numbering` writes.",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "book-part-appendix-lettered",
+          "from": "book-part[type=appendix]",
+          "variant": "lettered by the page (in a document that numbers its sections)",
+          "example": "<config number-sections=true />\n\n<section | Methods>\n\nText.\n\n<appendix | Data>\n\nThe tables.",
+          "disposition": "degrades",
+          "to": "RawBlock[format=latex]",
+          "message": "An appendix is numbered by Quarto on from the chapters or sections before it, where the page letters it (A): Quarto letters appendices only in a book project.",
+          "limit": "format",
+          "back": "book-part[type=appendix]",
+          "round-trip": "degrades",
+          "note": "LaTeX's `\\appendix` before the first, which Quarto hands to LaTeX, then its heading, as for any appendix. A heading with no id comes back with the one Pandoc gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+            "to": {
+              "name": "RawBlock",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "latex",
+                },
+              ],
+            },
+            "back": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
                 },
               ],
             },
