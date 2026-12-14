@@ -230,7 +230,89 @@ provoke('a frame with `{example}` twice', 11, (f) => { f.alpha.frames.export.met
 
 // 12 — extends.
 provoke('`extends` naming a file that does not exist', 12, (f) => { f.ext.extends = 'gamma'; }, { file: 'ext' });
-provoke('`extends` naming a file that itself extends', 12, (f) => { f.base.extends = 'alpha'; f.ext.extends = 'base'; }, { file: 'ext' });
+// A table may extend one that itself extends another (R Markdown extends Quarto, which extends Pandoc's tree;
+// reply 29-23); a loop is refused, wherever it closes.
+provoke('`extends` that comes back to the file it starts from', 12, (f) => { f.base.extends = 'ext'; }, { file: 'ext' });
+provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; }, { file: 'ext' });
+// A loop further up, which does not pass through the file: top → ext → base → ext.
+provoke('`extends` leading into a loop further up', 12, (f) => {
+  f.top = { format: 'top', name: 'Top', extends: 'ext', frames: { import: { body: '{example}' } }, import: [] };
+  f.base.extends = 'ext';
+}, { file: 'top' });
+{
+  // A chain of three: `sub` extends `ext`, which extends `base`. It compiles; `sub` holds its own rows and those
+  // it inherits from both, each naming the file it comes from; its row overrides the row with the same `from`
+  // and `variant` two files up; its reader and labels are its own, inherited from neither.
+  const files = valid();
+  files.sub = {
+    format: 'sub',
+    name: 'A format that extends ext',
+    extends: 'ext',
+    reader: 'markdown-smart',
+    labels: { 'eq:': 'eqn:' },
+    'numbered-outputs': ['tool::numbered', 'tool::book'],
+    frames: { import: { body: '{example}' } },
+    import: [
+      { id: 'twice', from: 'MacroAlreadyDefined', example: 'x', disposition: 'none', message: 'A command defined twice is said once here.' },
+      // A row with a case on a kind of the base's text (`text`), which needs no main row (check 6).
+      { id: 'word-ref', from: 'Str', variant: 'holding a reference', example: 'See @ref(x).', disposition: 'maps', to: 'b' },
+    ],
+  };
+  files.base.text = ['Str', 'Space', 'SoftBreak'];
+  const { tables, errors } = compile(files);
+  check('a chain of three tables compiles with no error', errors.length === 0, errors.map((e) => `${e.file} ${e.row ?? ''} [${e.check}] ${e.message}`).join('\n      '));
+  const sub = tables.sub ?? { import: [] };
+  const origin = Object.fromEntries(sub.import.map((r) => [r.id, r.inherited ?? 'sub']));
+  check('the table at the end of the chain names the one it extends', sub.extends === 'ext', JSON.stringify(sub.extends));
+  check('it inherits the rows of the file it extends and of the file that one extends, each naming its file',
+    origin.callout === 'ext' && origin.header === 'ext' && origin.div === 'base' && origin.raw === 'base', JSON.stringify(origin));
+  check('its row overrides the row with the same `from` two files up', origin.twice === 'sub'
+    && sub.import.filter((r) => r.id === 'twice').length === 1 && sub.import.find((r) => r.id === 'twice')?.message === 'A command defined twice is said once here.', JSON.stringify(sub.import.filter((r) => r.id === 'twice')));
+  check('a row ext overrides is not brought back from base', sub.import.filter((r) => r.id === 'header').length === 1 && origin.header === 'ext', JSON.stringify(sub.import.filter((r) => r.id === 'header')));
+  check('its reader, labels and numbered outputs are its own', sub.reader === 'markdown-smart' && JSON.stringify(sub.labels) === JSON.stringify({ 'eq:': 'eqn:' })
+    && JSON.stringify(sub['numbered-outputs']) === JSON.stringify(['tool::numbered', 'tool::book']), JSON.stringify([sub.reader, sub.labels, sub['numbered-outputs']]));
+  check('the base\'s text is inherited along the chain', JSON.stringify(sub.text) === JSON.stringify(['Str', 'Space', 'SoftBreak']), JSON.stringify(sub.text));
+  const bare = valid();
+  bare.base.text = ['Str', 'Space', 'SoftBreak'];
+  bare.sub = { ...structuredClone(files.sub), reader: undefined, labels: undefined, 'numbered-outputs': undefined };
+  for (const k of ['reader', 'labels', 'numbered-outputs']) delete bare.sub[k];
+  const t2 = compile(bare).tables.sub ?? {};
+  check('a file that names no reader or labels inherits none along the chain', t2.reader === undefined && t2.labels === undefined, JSON.stringify([t2.reader, t2.labels]));
+  // A choice key declared in two files of the chain.
+  // A file inherits a list's rows only when it has that list: `sub` has no export list, and `alpha`'s rows reach a file
+  // that extends it only through an export list of its own, empty or not.
+  check('a file with no export list inherits no export row', (sub.export ?? []).length === 0, JSON.stringify((sub.export ?? []).map((r) => r.id)));
+  const reads = valid();
+  reads.readonly = { format: 'readonly', name: 'Read only', extends: 'alpha', frames: { import: { body: '{example}' } }, import: [] };
+  reads.writes = { format: 'writes', name: 'Writes too', extends: 'alpha', frames: { import: { body: '{example}' } }, import: [], export: [] };
+  const { tables: lists, errors: listErrors } = compile(reads);
+  check('a read-only format inherits no export row; one with an export list, empty, inherits them all',
+    listErrors.length === 0 && (lists.readonly?.export ?? []).length === 0 && (lists.writes?.export ?? []).length === reads.alpha.export.length,
+    JSON.stringify({ errors: listErrors.map((e) => `${e.file} [${e.check}] ${e.message}`), readonly: (lists.readonly?.export ?? []).length, writes: (lists.writes?.export ?? []).length }));
+  check('a read-only format inherits no choice its rows do not name; one with the export list inherits them',
+    Object.keys(lists.readonly?.choices ?? {}).length === 0 && ['notes', 'style'].every((k) => k in (lists.writes?.choices ?? {})),
+    JSON.stringify({ readonly: Object.keys(lists.readonly?.choices ?? {}), writes: Object.keys(lists.writes?.choices ?? {}) }));
+  // A file without a list passes the rows of that list from further up to a file that extends it and has the list:
+  // `through` has no import list, and `top`, which has one, inherits base's import rows through it.
+  const passing = valid();
+  passing.through = { format: 'through', name: 'Through', extends: 'base', frames: { import: { body: '{example}' } } };
+  passing.top = { format: 'top', name: 'Top', extends: 'through', frames: { import: { body: '{example}' } }, import: [] };
+  const { tables: passed, errors: passErrors } = compile(passing);
+  const topOrigins = (passed.top?.import ?? []).map((r) => r.inherited);
+  check('a list passes through a file without it to one that has it, each row naming its file',
+    passErrors.length === 0 && (passed.through?.import ?? []).length === 0 && topOrigins.length === passing.base.import.length && topOrigins.every((o) => o === 'base'),
+    JSON.stringify({ errors: passErrors.map((e) => `${e.file} [${e.check}] ${e.message}`), through: (passed.through?.import ?? []).length, top: topOrigins }));
+  // Without the base's `text`, a row with a case on a word has no main row.
+  const untexted = valid();
+  untexted.sub = structuredClone(files.sub);
+  const noMain = errorsOf(untexted).find((e) => e.check === 6 && e.file === 'sub');
+  check('check 6 fails on a cased row on a kind no file of the chain names as text', Boolean(noMain), errorsOf(untexted).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
+  const twice = valid();
+  twice.base.text = ['Str', 'Space', 'SoftBreak'];
+  twice.sub = { ...structuredClone(files.sub), choices: { headings: { default: 'paragraph', options: { paragraph: { description: 'a paragraph', writes: 'p' }, flatten: { description: 'a section', writes: 'section' } } } } };
+  const hit = errorsOf(twice).find((e) => e.check === 7 && e.file === 'sub');
+  check('check 7 fails on a choice key declared in a file and in one two files up', Boolean(hit), errorsOf(twice).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
+}
 
 // 13 — reader and labels: a file's own, only in a file that extends another; labels one to one.
 provoke('`reader` in a file that extends no other', 13, (f) => { f.base.reader = 'markdown'; }, { file: 'base' });
@@ -245,6 +327,11 @@ provoke('`labels` with an Enscribe prefix that begins with another', 13, (f) => 
 provoke('`labels` with an Enscribe prefix that does not end with a colon', 13, (f) => { f.ext.labels = { 'fig-': 'fig' }; }, { file: 'ext' });
 provoke('`labels` that is a word other than `target`', 13, (f) => { f.ext.labels = 'element'; }, { file: 'ext' });
 provoke('`labels: target` in a file that extends no other', 13, (f) => { f.base.labels = 'target'; }, { file: 'base' });
+provoke('`text` in a file that extends another', 6, (f) => { f.ext.text = ['Str']; }, { file: 'ext' });
+provoke('`text` that is not a list of words', 6, (f) => { f.base.text = 'Str'; }, { file: 'base' });
+provoke('`numbered-outputs` in a file that extends no other', 13, (f) => { f.base['numbered-outputs'] = ['tool::numbered']; }, { file: 'base' });
+provoke('`numbered-outputs` that is not a list', 13, (f) => { f.ext['numbered-outputs'] = 'tool::numbered'; }, { file: 'ext' });
+provoke('`numbered-outputs` holding something other than a word', 13, (f) => { f.ext['numbered-outputs'] = ['tool::numbered', 'two words']; }, { file: 'ext' });
 
 // 8 — a message names no issue (reply 32-13): an author reading the run does not know one.
 provoke('a message that names an issue', 8, (f) => { row(f, 'import', 'xref').message = 'The link is lost (#521).'; }, { row: 'xref' });

@@ -309,7 +309,7 @@ export class PandocMissingError extends Error {
  * Markdown (#187). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
  * code block: slice 7's pre-pass is its.
  */
-export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'quarto', '.tex': 'latex', '.latex': 'latex' };
+export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex' };
 
 /**
  * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by
@@ -644,8 +644,8 @@ export const PANDOC_SIDE = Object.freeze({
  * @param {object[]} rows - the table's import rows (INTERCHANGE.pandoc.import)
  * @param {Record<string, Function>} cases - row id → (node, at) => boolean
  */
-export function loadPandocRows(rows, cases, name = "the table of Pandoc's tree") {
-  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer' });
+export function loadPandocRows(rows, cases, name = "the table of Pandoc's tree", text = INTERCHANGE.pandoc.text ?? []) {
+  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text });
 }
 
 // ─── The cases: what a node holds or where it sits, by row id ───────────────
@@ -938,10 +938,157 @@ function idNotItsLabel(rowId, n) {
   const id = VALUE_OF.id(n);
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
-  // A table with no map of labels, a row that makes no element, or an element with no prefix: nothing to tell.
-  if (!id || !_labels || !prefix) return false;
+  // A table with no labels, a row that makes no element, or an element with no prefix: nothing to tell.
+  const labels = INTERCHANGE[_table]?.labels;
+  if (!id || !labels || !prefix) return false;
+  // Under `labels: target`, an element's label is an id that begins with its prefix and a colon, as a renamed label
+  // does (`fig:heron`; the R Markdown table).
+  if (labels === 'target') return !id.startsWith(`${prefix}:`);
   return !Object.entries(_labels).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
 }
+// ─── bookdown's forms, read by the R Markdown table ("The R Markdown table", notes/specs/interchange.md) ──────
+//
+// The cases and what their rows take in read them; the table says which rows there are, and its labels rename what
+// they give. R Markdown's own syntax is named here, as LaTeX's `\label{…}` is above: no element kind is.
+
+/** bookdown's reference in a word: `@ref(label)`, as Pandoc gives `\@ref(label)`. */
+const BOOKDOWN_REF = /@ref\(([^()\s]+)\)/g;
+/** The targets of the bookdown references a word holds. */
+const bookdownRefs = (word) => [...String(word ?? '').matchAll(BOOKDOWN_REF)].map((m) => m[1]);
+/** bookdown's labels in a display's TeX, `(\#eq:label)`: each label, and its text as written. */
+const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(/\(\\#([^()\s]+)\)/g)].map((m) => ({ id: m[1], text: m[0] }));
+/** A code block's header options, as the Quarto reader keeps them (`options`), or ''. */
+const optionsOf = (n) => (attrOf(n)[2] ?? []).find(([k]) => k === 'options')?.[1] ?? '';
+/**
+ * A knitr chunk's header options (`curve, echo=FALSE, fig.cap="…"`), split at the commas outside quotes and
+ * brackets: its label (the first part, where it names no option, or `label=`), and each option's value as written.
+ */
+function chunkOptions(header) {
+  const parts = [];
+  let cur = '';
+  let quote = null;
+  let depth = 0;
+  for (let i = 0; i < header.length; i++) {
+    const c = header[i];
+    if (quote) {
+      cur += c;
+      if (c === '\\' && i + 1 < header.length) cur += header[++i];
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") quote = c;
+    else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    else if (c === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const options = {};
+  let label = null;
+  parts.forEach((part, i) => {
+    const eq = part.indexOf('=');
+    if (eq < 0) { if (i === 0) label = part; return; }
+    options[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+  });
+  if (options.label !== undefined) label = rString(options.label) ?? label;
+  return { label, options };
+}
+/** An R string literal's value (`"…"` or `'…'`, with R's backslash escapes), or null where the text is R code. */
+function rString(code) {
+  const m = /^(["'])((?:\\.|(?!\1)[^\\])*)\1$/s.exec(String(code ?? '').trim());
+  if (!m) return null;
+  const escapes = { n: '\n', t: '\t', r: '\r', 0: '\0' };
+  return m[2].replace(/\\(.)/gs, (_, c) => escapes[c] ?? c);
+}
+let _ast = null; // per run: the tree read
+let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
+let _givenLabels = null; // per run, on first need: the labels the document gives
+let _unnamedChunks = null; // per run, on first need: each chunk with no label → its number among them
+/**
+ * A chunk's label: its own, or the one knitr gives a chunk with none, `unnamed-chunk-` and its number among the
+ * document's chunks with no label (the chunks of the table's `cell` row).
+ */
+function chunkLabelOf(n) {
+  const { label } = chunkOptions(optionsOf(n));
+  if (label) return label;
+  if (!_unnamedChunks) {
+    _unnamedChunks = new Map();
+    for (const { node } of pandocNodes(_ast)) {
+      if (node.t === 'CodeBlock' && meetsRowFrom('cell', node) && !chunkOptions(optionsOf(node)).label) _unnamedChunks.set(node, _unnamedChunks.size + 1);
+    }
+  }
+  const k = _unnamedChunks.get(n);
+  return k ? `unnamed-chunk-${k}` : null;
+}
+/** The labels of the chunks that stay listings: chunks of the table's `cell` row that its figure row does not take. */
+function listingChunks() {
+  if (_listingChunks) return _listingChunks;
+  _listingChunks = new Set([...pandocNodes(_ast)].map(({ node }) => node)
+    .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !(meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)))
+    .map(chunkLabelOf).filter(Boolean));
+  return _listingChunks;
+}
+/**
+ * The labels the document gives, as written: every id a node carries, every bookdown label a display's TeX holds, and
+ * every chunk's figure's. A reference to one of them is to that element, not to what code makes.
+ */
+function givenLabels() {
+  if (_givenLabels) return _givenLabels;
+  _givenLabels = new Set();
+  for (const { node } of pandocNodes(_ast)) {
+    if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
+    if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
+    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
+      const label = chunkFigureLabel('bookdown-figure-chunk', node);
+      if (label) _givenLabels.add(label);
+    }
+  }
+  return _givenLabels;
+}
+/**
+ * Whether a reference's target is what a chunk that stays a listing makes: no label the document gives, and its label
+ * after its first colon (bookdown labels a chunk's table `tab:` and the chunk's label) a listing chunk's.
+ */
+function madeByCode(target) {
+  return !givenLabels().has(target) && listingChunks().has(target.slice(target.indexOf(':') + 1));
+}
+/**
+ * A chunk's figure's label, as bookdown labels it: the prefix of the element the row makes (its `to`, read from the
+ * table, so no kind is named here; a figure's, `fig:`, is bookdown's too) and the chunk's label. The table's labels
+ * rename it by that element (`labels: target`), which keeps it.
+ */
+function chunkFigureLabel(rowId, n) {
+  const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
+  const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
+  const label = chunkLabelOf(n);
+  return label && prefix ? `${prefix}:${label}` : null;
+}
+/** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. */
+let _labelTexts = new WeakMap();
+/** A flag as R reads YAML (`yes`, `true` and `on`; `no`, `false` and `off`; any case), which Pandoc gives as a word: true, false, or null. */
+function rYamlFlag(word) {
+  if (/^(?:yes|true|on)$/i.test(word ?? '')) return true;
+  if (/^(?:no|false|off)$/i.test(word ?? '')) return false;
+  return null;
+}
+/** The output format an `output` entry names, its first (in Pandoc's order), and that format's options. */
+function outputFormat(value) {
+  if (value?.t !== 'MetaMap') return { format: metaScalar(value), options: {} };
+  const [first] = Object.keys(value.c);
+  return { format: first ?? null, options: value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
+}
+/**
+ * Whether R Markdown's output format numbers the sections: the first format `output` names (Pandoc's tree keeps a
+ * map's keys in alphabetical order, not as written), by its `number_sections`, else by the table's `numbered-outputs`.
+ */
+function outputNumbering(value) {
+  const { format, options } = outputFormat(value);
+  if (!format) return null;
+  const set = options.number_sections !== undefined ? rYamlFlag(metaScalar(options.number_sections)) : null;
+  const numbered = set !== null ? set : (INTERCHANGE[_table]?.['numbered-outputs'] ?? []).includes(format);
+  return numbered ? 'true' : null;
+}
+
 /** An item of a citation whose key is a label of the table. */
 const isLabelItem = (it) => Object.keys(_labels ?? {}).some((p) => keyAsLookedUp(it.citationId).startsWith(p));
 /** A citation each of whose keys is a label of the table: a reference. */
@@ -1073,6 +1220,15 @@ const CASES = {
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
   'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
   'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
+  // bookdown's forms (the R Markdown table): an equation's one label, a chunk's figure, and its reference, decided
+  // together with a reference to what a chunk that stays a listing makes.
+  'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
+  'bookdown-figure-chunk': (n) => rString(chunkOptions(optionsOf(n)).options['fig.cap']) !== null,
+  'bookdown-ref bookdown-ref-to-code': (n) => {
+    const targets = bookdownRefs(n.c);
+    if (!targets.length) return null;
+    return targets.some(madeByCode) ? 'bookdown-ref-to-code' : 'bookdown-ref';
+  },
   'raw-inline-math-latex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
   'raw-inline-math-latex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
   // Tables.
@@ -1126,7 +1282,9 @@ const CASES = {
  * refused, as is a tie, or a row with a case and none for it (loadPandocRows).
  */
 export function loadPandocTables(interchange, cases) {
-  const names = Object.keys(interchange).filter((n) => n === 'pandoc' || interchange[n].extends === 'pandoc');
+  // A table reads Pandoc's tree when its chain reaches it: the table of Pandoc's tree, and each that extends it,
+  // directly or through another (R Markdown through Quarto; "`extends`").
+  const names = Object.keys(interchange).filter((n) => (interchange[n].chain ?? [n]).includes('pandoc'));
   const cased = (rows) => new Set(rows.filter((r) => r.variant !== undefined).map((r) => r.id));
   // A case names one row; a decider several (their ids, a space between them): a table is given every
   // case and decider that names a row of its own, and the loader holds a decider to all of its rows.
@@ -1140,7 +1298,7 @@ export function loadPandocTables(interchange, cases) {
     const rows = interchange[n].import ?? [];
     const own = cased(rows);
     const label = n === 'pandoc' ? "the table of Pandoc's tree" : `the ${interchange[n].name} table`;
-    return [n, loadPandocRows(rows, Object.fromEntries(Object.entries(cases).filter(([key]) => namedRows(key).some((id) => own.has(id)))), label)];
+    return [n, loadPandocRows(rows, Object.fromEntries(Object.entries(cases).filter(([key]) => namedRows(key).some((id) => own.has(id)))), label, interchange[n].text ?? [])];
   }));
 }
 
@@ -1325,6 +1483,8 @@ function reportRow(row, n) {
 /** The rows whose line names what their node holds, by row id: those words. */
 const FIELDS_IN_LINE = {
   'latex-printbibliography-options': (n) => line(wordsOf(n.c[1] ?? [])) || null,
+  // The output format R Markdown renders with, which is not imported (the R Markdown table).
+  'output-number-sections': (n) => outputFormat(n.value).format,
 };
 /** The rows whose line names what their node is, by row id: what the name is. */
 const NAMED_IN_LINE = {
@@ -1400,6 +1560,8 @@ const imageKv = (img, key) => (img ? kvs(img).find(([k]) => k === key)?.[1] ?? n
 const VALUE_OF = {
   // A figure's id is its own, or else its image's.
   id: (n) => {
+    // A label a row took in is its node's id (a display's, a chunk's figure's).
+    if (_labelOf.has(n) && n.t !== 'Math') return _labelOf.get(n);
     if (n.t === 'Figure') return attrOf(n)[0] || figureImages(n)[0]?.c[0][0] || null;
     // A label read as words beside its node (an equation's, a table caption's) is its id.
     if (n.t === 'Math') return _labelOf.get(n) ?? null;
@@ -1415,6 +1577,8 @@ const VALUE_OF = {
   environment: (n) => displayEnvironment(n)?.word ?? null,
   // An image's `width`; a figure's is its first image's.
   width: (n) => imageKv(n.t === 'Figure' ? figureImages(n)[0] : n.t === 'Image' ? n : null, 'width'),
+  // Whether the sections are numbered: the entry's own value, or R Markdown's output format's (outputNumbering).
+  'number-sections': (n) => (n.t !== 'Meta' ? null : n.key === 'number-sections' ? metaScalar(n.value) : outputNumbering(n.value)),
   // The list's heading, from `reference-section-title`: its words. Whether it held formatting is kept for
   // the step, which says it where the field heads the list (takeInListHeading).
   'bibliography-heading': (n) => {
@@ -1491,6 +1655,16 @@ const TAKES_IN = {
     _labelOf.set(n, labels[0]);
     _texLabels.set(n, labels);
     if (labels.length > 1) _otherLabels.set(labels[0], labels.slice(1));
+  },
+  // bookdown's label leaves the TeX and is the display's id (the builder); a chunk's figure takes its label.
+  'bookdown-math-label': (n) => {
+    const [label] = bookdownLabelsIn(n.c[1]);
+    _labelOf.set(n, label.id);
+    _labelTexts.set(n, [label.text]);
+  },
+  'bookdown-figure-chunk': (n) => {
+    const label = chunkFigureLabel('bookdown-figure-chunk', n);
+    if (label) _labelOf.set(n, label);
   },
   'math-display-label': (n, at) => {
     const label = equationLabel(n, at);
@@ -1718,6 +1892,15 @@ const BUILDERS = {
     let body = n.t !== 'Math' ? displayEnvironment(n).body : attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
     if (labels) body = body.replace(/\\label\{[^}]*\}[ \t]*/g, '');
+    // bookdown's label leaves it too, with the line it stood alone on.
+    for (const t of _labelTexts.get(n) ?? []) {
+      const at = body.indexOf(t);
+      if (at < 0) continue;
+      const lineStart = body.lastIndexOf('\n', at - 1) + 1;
+      const lineEnd = body.indexOf('\n', at + t.length);
+      const alone = body.slice(lineStart, at).trim() === '' && body.slice(at + t.length, lineEnd < 0 ? body.length : lineEnd).trim() === '';
+      body = alone ? body.slice(0, lineStart) + body.slice(lineEnd < 0 ? body.length : lineEnd + 1) : body.slice(0, at) + body.slice(at + t.length).replace(/^[ \t]+/, '');
+    }
     const node = makeOpaqueTag('display-math', body, { contentHandler: 'math-display', ...placed('display-math', attrs) });
     // The row that takes in the paragraph may decide or add (a display's case adds to the display).
     if ([...decidingRows(taken), ...taken.adding].some((r) => TAKES_IN_PARAGRAPH.has(r.id))) node[STANDS_ALONE] = true;
@@ -1746,6 +1929,15 @@ const BUILDERS = {
   // (`figure-other-blocks`). An image alone in its paragraph is a figure built from the image: its
   // description is its `alt` (the row's note), and it takes in the paragraph.
   fig(n, at, taken, attrs) {
+    // A chunk that draws a figure (`bookdown-figure-chunk`): a figure with the chunk's caption, holding the chunk's
+    // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
+    if (n.t === 'CodeBlock') {
+      const cell = (_rows.rowsOf('CodeBlock') ?? []).find((r) => r.id === 'cell');
+      const { id: _own, ...listingAttrs } = cell ? attributesFor(n, { deciding: cell, also: [], adding: [] }, 'code-block') : {};
+      const listing = BUILDERS['code-block'](n, at, taken, listingAttrs);
+      const caption = rString(chunkOptions(optionsOf(n)).options['fig.cap']);
+      return { ...makeTag('fig', [listing], placed('fig', { ...attrs, ...(caption ? { caption } : {}) })), form: 'long' };
+    }
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const alt = line(wordsOf(n.c[1]));
@@ -1807,6 +1999,19 @@ const BUILDERS = {
   // citation takes (a reference, or a citation with its form and what it loses said); `; ` between them, as typed.
   ref(n, at, taken, attrs) {
     if (n.t === 'Link') return latexReference(n, taken, attrs);
+    // bookdown's references in a word (`bookdown-ref`): each a reference, what the word holds round them its words.
+    if (n.t === 'Str') {
+      const out = [];
+      let last = 0;
+      for (const m of n.c.matchAll(BOOKDOWN_REF)) {
+        if (m.index > last) out.push(text(n.c.slice(last, m.index)));
+        const kwargs = attrs.format ? { format: attrs.format } : {};
+        out.push({ ...makeTag('ref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null });
+        last = m.index + m[0].length;
+      }
+      if (last < n.c.length) out.push(text(n.c.slice(last)));
+      return out;
+    }
     if (someLabels(n)) {
       const runs = [];
       for (const it of n.c[0]) {
@@ -2236,8 +2441,13 @@ function mapInlines(inlines, at = FLOW) {
   const out = [];
   for (const [i, n] of (inlines ?? []).entries()) {
     if (isTakenIn(inlines, i)) continue;
-    if (n.t === 'Str') out.push(text(n.c));
-    else if (n.t === 'Space' || n.t === 'SoftBreak') out.push(text(' '));
+    // A word is the words, but where a row of the table meets it: a form of the format's own that Pandoc gives as a
+    // word ("Pandoc's text has no row"; R Markdown's `\@ref(…)`).
+    if (n.t === 'Str') {
+      const where = { ...at, siblings: inlines };
+      if (_rows.rowsOf('Str') && _rows.take(n, where)?.deciding) out.push(...[byRows(n, where, INLINES) ?? []].flat());
+      else out.push(text(n.c));
+    } else if (n.t === 'Space' || n.t === 'SoftBreak') out.push(text(' '));
     else { const r = byRows(n, { ...at, siblings: inlines }, INLINES); if (r) out.push(...(Array.isArray(r) ? r : [r])); }
   }
   return merged(out);
@@ -2722,9 +2932,14 @@ export function convertPandoc(ast, opts = {}) {
   _fieldMarkup = false;
   _labelOf = new WeakMap();
   _texLabels = new WeakMap();
+  _labelTexts = new WeakMap();
   _otherLabels = new Map();
   _cellLines = new Map();
   _writtenTables = [];
+  _ast = ast;
+  _listingChunks = null;
+  _givenLabels = null;
+  _unnamedChunks = null;
   try {
     const { head, tail } = mapMeta(ast.meta);
     if (_metaFieldsRow) say(_metaFieldsRow.id, fieldsLine(_metaFieldsRow.message, _metaFields));
@@ -2777,5 +2992,9 @@ export function convertPandoc(ast, opts = {}) {
     _rows = PANDOC_ROWS;
     _marks = false;
     _labels = null;
+    _ast = null;
+    _listingChunks = null;
+    _givenLabels = null;
+    _unnamedChunks = null;
   }
 }

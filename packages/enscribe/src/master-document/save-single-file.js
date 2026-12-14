@@ -58,13 +58,17 @@ export function serializeSavedFile(pristineHtml, editedSource) {
 }
 
 /**
- * A filesystem-safe filename (`.html`) derived from the document title (or a default). Used as the
- * download name and the save-picker's suggested name.
+ * The name Save suggests (the download name and the save-picker's suggested name): the page's own file
+ * name, from its address, so the reader replaces the file they opened (#626; delivery-modes.md
+ * §Mode: Single-file); else a filesystem-safe name derived from the document title (or a default).
  *
  * @param {string} [title] - the document title (e.g. `document.title`).
+ * @param {string} [address] - the page's own address (e.g. `location.href`).
  * @returns {string} a `.html` filename.
  */
-export function suggestedFileName(title) {
+export function suggestedFileName(title, address = '') {
+  const own = pageFileName(address);
+  if (own) return own;
   const stem = String(title || '')
     .trim()
     .replace(/[^\w.-]+/g, '-')   // collapse any non-word run to a single dash
@@ -119,4 +123,13 @@ export async function writeSavedFile(html, { fileHandle = null, suggestedName = 
   a.remove();
   URL.revokeObjectURL(url);
   return { method: 'download' };
+}
+
+/** The last part of a page's address when it names an HTML file (`paper.html`), else ''. */
+function pageFileName(address) {
+  let path;
+  try { path = new URL(String(address)).pathname; } catch { return ''; }
+  let last = path.slice(path.lastIndexOf('/') + 1);
+  try { last = decodeURIComponent(last); } catch { /* a stray % stays as written */ }
+  return /\.html?$/i.test(last) ? last : '';
 }

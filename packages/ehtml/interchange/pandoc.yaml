@@ -35,6 +35,11 @@
 format: pandoc
 name: Pandoc's tree (every format Pandoc reads and writes)
 
+# Pandoc's text: the words, which need no row (a word with no row is the words). A table that extends this one may
+# give one a row with a case, for a form Pandoc gives as a word (R Markdown's `\@ref(…)`); `text` is inherited along
+# the chain ("The table of Pandoc's tree", "`extends`").
+text: [Str, Space, SoftBreak]
+
 frames:
   export:
     body: |

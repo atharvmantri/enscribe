@@ -2,8 +2,9 @@
 // library-src.test.js: global.fetch is stubbed (no live network), proving the async dispatch
 // end to end. Before L5 the CLI collected only `<library src>` URLs, so a URL `<table src>`
 // never entered the preload — doRender returned synchronously and the table rendered EMPTY
-// (its data never fetched). After L5, collectTableSources joins the URL preload (mirroring the
-// browser's renderAsync), so a URL-sourced table fetches and renders like a URL library.
+// (its data never fetched). Since #626 the render reads, then fetches the URLs its run missed (a
+// library's or a table's alike, as the browser's renderAsync does), so a URL-sourced table fetches and
+// renders like a URL library.
 
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

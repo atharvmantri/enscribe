@@ -2,7 +2,7 @@
 title: "Otter Dens Along a Cold River"
 author: "A. Writer"
 date: "2026-12-13"
-output: html_document
+output: bookdown::html_document2
 bibliography: references.bib
 ---
 
@@ -16,9 +16,10 @@ library(ggplot2)
 Otters keep several dens along a river [@marsh2018], and use each for a few
 nights [@reed2020; @marsh2018, p. 12]. This note counts the dens on one stretch.
 
-# Data
+# Data {#data}
 
-The survey walked `r 12` kilometres of bank and found the dens below.
+The survey walked `r 12` kilometres of bank and found the dens below; Figure \@ref(fig:dens)
+shows them per kilometre.
 
 | Stretch | Dens | Used |
 |:--------|-----:|-----:|
@@ -34,11 +35,13 @@ ggplot(dens, aes(stretch, per_km)) + geom_col()
 
 The share of dens in use is
 
-$$
+\begin{equation}
 p = \frac{u}{n},
-$$
+(\#eq:share)
+\end{equation}
 
-which is $p = 13/18$ here.^[Two dens were counted twice and are left out.]
+which is $p = 13/18$ here, from the counts of Section \@ref(data).^[Two dens were counted twice and are left out.]
+Equation \@ref(eq:share) gives one share for the whole river.
 
 ```{r share, echo=FALSE}
 knitr::kable(data.frame(stretch = c("Upper", "Lower"), p = c(5/7, 8/11)), digits = 2)

@@ -285,24 +285,38 @@ ${NOSCRIPT_FALLBACK}
 // #630: the master's own file name heads the include chain on every surface, as the command line's
 // `basename(path)` does. The single file carries it to the mount (its children, when it has any, load
 // from the web and are named relative to it). JSON with `<` escaped, so a name cannot end the script.
+// #626: the files a document names — the files it reads and shows — carried beside its source under
+// their one names (delivery-modes.md §Mode: Single-file), as one JSON block: each file's bytes in
+// base64 with its MIME type, every `<` escaped (as the diagnostics recap does), read at mount.
+function carriedFilesBlock(files) {
+  return files && Object.keys(files).length
+    ? `<script type="application/json" id="enscribe-files">${JSON.stringify(files).replace(/</g, '\\u003c')}</script>\n`
+    : '';
+}
+const CARRIED_FILES_LINE = "\n  { const carried = document.getElementById('enscribe-files'); if (carried) opts.files = JSON.parse(carried.textContent); }";
+
 function masterNameLine(master) {
   return master ? `\n  opts.masterName = ${JSON.stringify(String(master)).replace(/</g, '\\u003c')};` : '';
 }
 
 /**
- * Emit a SINGLE self-contained HTML file for ONE document (delivery-modes.md §Single-file). Unlike
- * `emitLiveShell` (which references a master FETCHED at runtime), this EMBEDS the document's `.emd`
- * source inside the file and mounts it via `mountLiveDocument` — so the file renders with no fetch of
- * the master (assets still load from the web — the pinned npm CDN; see SINGLE_FILE_ASSETS). Pure (no
- * I/O): the caller (the CLI `--single-file` build) supplies the source text + the editability decision.
+ * Emit a SINGLE HTML file for ONE document (delivery-modes.md §Single-file). Unlike `emitLiveShell`
+ * (which references a master FETCHED at runtime), this EMBEDS the document's `.emd` source, exactly as
+ * written, and carries beside it the files the document reads and shows (`files`), and mounts it via
+ * `mountLiveDocument` with those files as its reader — so the file renders with no fetch of the document
+ * or its files (the chrome still loads from the web unless inlined — the pinned npm CDN; see
+ * SINGLE_FILE_ASSETS). Pure (no I/O): the caller (the CLI `--single-file` build) supplies the source
+ * text, the carried files and the editability decision.
  *
  * @param {object} opts
  * @param {string} opts.source - the document's `.emd` source text (embedded verbatim). Required.
  * @param {string} [opts.title] - the page <title>.
  * @param {boolean} [opts.edit=false] - default to the editor (only honored when `editable`); `?edit`
  *   flips it at runtime, also only when `editable`.
- * @param {boolean} [opts.editable=true] - whether the document is self-contained (no `<… src>`
- *   children) and therefore editable (gate C). When false the file is render-only (no editor loaded).
+ * @param {boolean} [opts.editable=true] - whether the document is one file (no `<… src>` entry) and
+ *   therefore editable (gate C). When false the page opens read-only (no editor loaded).
+ * @param {Object<string, {mime: string, b64: string}>} [opts.files] - the files the document reads and
+ *   shows, by their one names (#626), carried in one JSON block.
  * @param {string} [opts.assetBase] - a FLAT web base (e.g. a self-host) for the four chrome assets;
  *   when omitted the default is the pinned npm CDN per-asset map (SINGLE_FILE_ASSETS), since the npm
  *   package is not flat.
@@ -316,7 +330,7 @@ function masterNameLine(master) {
  *   include chain as on the command line (#630).
  * @returns {string} the single-file HTML.
  */
-export function emitSingleFileShell({ source, title, edit = false, editable = true, assetBase, assets, inline, headExtra = '', master } = {}) {
+export function emitSingleFileShell({ source, title, edit = false, editable = true, assetBase, assets, inline, headExtra = '', master, files = null } = {}) {
   if (typeof source !== 'string') {
     throw new Error('emitSingleFileShell: `source` (the document .emd text) is required');
   }
@@ -341,10 +355,10 @@ export function emitSingleFileShell({ source, title, edit = false, editable = tr
     // must NOT re-link them from the CDN — that is what makes this file open offline. (External-DSL
     // diagram libs are not bundled, so a diagram still needs the network; text + math + fonts are offline.)
     const editBootstrapInline = editable
-      ? `  // Editable (self-contained): the default editor adapter is loaded LAZILY (only when editing is on).\n` +
+      ? `  // Editable (the document is one file): the default editor adapter is loaded LAZILY (only when editing is on).\n` +
         `  const opts = { editorFactory: ${editorFactoryExpr}, documentFontsCss: 'skip', katexCss: 'skip' };\n` +
         `  if (new URLSearchParams(location.search).has('edit')) opts.edit = true;`
-      : `  // Render-only: external <… src> children are not embedded (one document). Editing is disabled.\n` +
+      : `  // Read-only: the document is kept in several files, carried in this page; the editor edits one file.\n` +
         `  const opts = { documentFontsCss: 'skip', katexCss: 'skip' };`;
     const masterLineInline = masterNameLine(master);
     return `<!DOCTYPE html>
@@ -355,16 +369,16 @@ export function emitSingleFileShell({ source, title, edit = false, editable = tr
 <title>${escapeHtml(pageTitle)}</title>${headExtra ? '\n' + headExtra : ''}
 
 <!--
-  A SINGLE fully self-contained enscribe document (delivery-modes.md §Single-file, INLINED delivery).
-  The document source AND the chrome/display assets (engine, CSS, fonts, KaTeX) are EMBEDDED — the file
-  opens and renders with NO network at all (the \`file://\` case). ${editable ? '`?edit` opens Write/Preview over the embedded source.' : 'Render-only (external <… src> children not embedded here).'}
+  A SINGLE enscribe document (delivery-modes.md §Single-file, INLINED delivery). The document source,
+  the files it reads and shows, AND the chrome/display assets (engine, CSS, fonts, KaTeX) are in this
+  file — it opens and renders with NO network at all (the \`file://\` case). ${editable ? '`?edit` opens Write/Preview over the source.' : 'Read-only: the document is kept in several files, carried here.'}
 -->
 ${inlineHeadAssets(inline)}
 </head>
 <body>
 <!-- The embedded document source — read at mount via .content.textContent (entities decoded on parse). -->
 <template id="enscribe-source">${embeddedSrc}</template>
-
+${carriedFilesBlock(files)}
 ${editorTemplate}${NOSCRIPT_FALLBACK}
 <div id="enscribe-book-root"${editAttrInline}></div>
 
@@ -372,7 +386,7 @@ ${editorTemplate}${NOSCRIPT_FALLBACK}
 ${inlineScriptTag(inline.engine)}
 
 <script type="module">
-${editBootstrapInline}${masterLineInline}
+${editBootstrapInline}${masterLineInline}${CARRIED_FILES_LINE}
 
   // Read the EMBEDDED source (no fetch of the document) and mount it. mountLiveDocument runs the same
   // <meta type> dispatch + edit switch as the served mountLiveShell, only without the master fetch.
@@ -396,18 +410,18 @@ ${editBootstrapInline}${masterLineInline}
   // `.emd` contains `</script>`, `<`, or `&` (a raw <script> data block would not decode entities and
   // would terminate early at a literal `</script>`).
   const embedded = escapeHtml(source);
-  // Gate C — editable IFF self-contained: a self-contained doc wires the editor + honors `?edit`; a doc
-  // WITH `<… src>` children is render-only (its children are not embedded — one document, scope B), so
-  // no editor module is loaded and `?edit` is inert.
+  // Gate C — editable IFF the document is one file: then it wires the editor + honors `?edit`; a doc
+  // WITH `<… src>` entries is read-only (its files are carried, but the editor edits one file), so no
+  // editor module is loaded and `?edit` is inert.
   const editAttr = (editable && edit) ? ' data-enscribe-edit' : '';
   const editBootstrap = editable
-    ? `  // Editable (self-contained): the default editor adapter (CodeMirror bundled in) is loaded LAZILY —
+    ? `  // Editable (the document is one file): the default editor adapter (CodeMirror bundled in) is loaded LAZILY —
   // the factory dynamically imports the editor asset, so it is fetched only when editing is on.
   // \`?edit\` flips it; the \`data-enscribe-edit\` on the mount <div> is the default.
   const opts = { editorFactory: () => import('${a.editor}').then((m) => m.codeMirrorEditorFactory()) };
   if (new URLSearchParams(location.search).has('edit')) opts.edit = true;`
-    : `  // Render-only: this document pulls in external <… src> children, which a single self-contained
-  // file does not embed (one document only). Editing is disabled; children load from the web at render.
+    : `  // Read-only: this document is kept in several files, carried in this page; the editor edits one
+  // file, so editing is off.
   const opts = {};`;
   const masterLine = masterNameLine(master);
 
@@ -419,9 +433,9 @@ ${editBootstrapInline}${masterLineInline}
 <title>${escapeHtml(pageTitle)}</title>${headExtra ? '\n' + headExtra : ''}
 
 <!--
-  A SINGLE self-contained enscribe document (delivery-modes.md §Single-file). The document source is
-  EMBEDDED below (the <template id="enscribe-source">); the engine reads it from there and renders —
-  no fetch of the document. ${editable ? 'Self-contained → editable: `?edit` opens Write/Preview over the embedded source.' : 'Render-only (it pulls in external <… src> children, not embedded here).'}
+  A SINGLE enscribe document (delivery-modes.md §Single-file). The document source is below (the
+  <template id="enscribe-source">), with the files it reads and shows; the engine reads them from here —
+  no fetch of the document or its files. ${editable ? '`?edit` opens Write/Preview over the source.' : 'Read-only: the document is kept in several files, carried here.'}
   The chrome/display assets load from the WEB (jsDelivr by default); the file itself carries no engine.
 -->
 <link rel="stylesheet" href="${a.defaultCss}">
@@ -431,7 +445,7 @@ ${HEAD_ASSET_LINKS}
 <body>
 <!-- The embedded document source — read at mount via .content.textContent (entities decoded on parse). -->
 <template id="enscribe-source">${embedded}</template>
-
+${carriedFilesBlock(files)}
 ${NOSCRIPT_FALLBACK}
 <div id="enscribe-book-root"${editAttr}></div>
 
@@ -439,7 +453,7 @@ ${NOSCRIPT_FALLBACK}
 <script src="${a.engine}"></script>
 
 <script type="module">
-${editBootstrap}${masterLine}
+${editBootstrap}${masterLine}${CARRIED_FILES_LINE}
 
   // Read the EMBEDDED source (no fetch of the document) and mount it. mountLiveDocument runs the same
   // <meta type> dispatch + edit switch as the served mountLiveShell, only without the master fetch.

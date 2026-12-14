@@ -20,8 +20,6 @@
 
 import {
   buildEnscribePipeline,
-  collectLibrarySources,
-  collectTableSources,
   assembleMasterDocument,
   assembleRecordingReads,
   spliceBookInterstitial,
@@ -49,7 +47,8 @@ import {
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
-import { HAS_TABLE_SRC } from './lib/table-constants.js';
+import { missedReads } from './lib/named-files.js';
+import { VFile } from 'vfile';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
 import { readConfigBool } from './lib/config-helpers.js';
 import { classifyDocType } from './lib/classify-doc-type.js';
@@ -401,53 +400,57 @@ export function render(source, options = {}) {
   return String(routeMessagesToConsole(getPipeline(options).processSync(source)));
 }
 
-// #133: a <library src> fast-path gate — true only if the source might carry an
-// external library source, so renderAsync can short-circuit to the sync render
-// for the common (inline / no-src) case without a discovery parse.
-const HAS_LIBRARY_SRC = /<library\b[^>]*\bsrc\s*=/i;
-// #195: the `<table|csv|tsv src>` data-source gate (analog of HAS_LIBRARY_SRC, so
-// renderAsync pre-fetches external table data) is HAS_TABLE_SRC, imported from
-// lib/table-constants.js (#253) where it is derived from the shared TABLE_TAGS set.
-
 /**
- * Fetch a library source's text, resolving a relative src against the document
- * base URL. Throws (→ a visible error) on a non-OK response or a network/CORS
- * failure — a runtime fact for cross-origin URLs, surfaced, not gated.
+ * Fetch a file a document names, resolving a relative name against the document base URL. Throws
+ * (→ a visible error) on a non-OK response or a network/CORS failure — a runtime fact for
+ * cross-origin URLs, surfaced, not gated. Every read asks the server whether the file changed
+ * (`cache: 'no-cache'`: the browser keeps its copy, and an unchanged file costs a 304 with no body),
+ * so an ordinary reload shows a file edited since the page was loaded (delivery-modes.md §Mode: Live).
  */
 async function fetchSourceText(src, baseUrl) {
   const url = baseUrl ? new URL(src, baseUrl).href : src;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
   return res.text();
 }
 
+/** The default reader of a live page: fetch, relative to the document's base URL. */
+function fetchReader() {
+  const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
+  return (src) => fetchSourceText(src, baseUrl);
+}
+
 /**
- * Render enscribe source to HTML, loading any external `<library src>` bibliography
- * and `<table src>` / `<csv src>` / `<tsv src>` data sources first (#133, #195). The
- * async counterpart of render(): it pre-fetches each source (relative paths against
- * `document.baseURI`; cross-origin URLs are CORS-limited and surface a visible error),
- * then runs the same synchronous pipeline with the loaded content. Sources that fail to
- * load render a visible error block; the document still renders (always-renders).
- *
- * For a document with no external `src` this is just render() — no fetch, no extra parse.
+ * Render enscribe source to HTML, reading the files its data names — a library, a table's data
+ * (#133, #195, #626; delivery-modes.md §"What travels with a document"). The async counterpart of
+ * render(): it runs the global pass, fetches each file the run's record says it asked for and did not
+ * have (relative names against `document.baseURI`; cross-origin URLs are CORS-limited and surface a
+ * visible error), and runs again until nothing is missing; then it compiles. A file that fails to load
+ * renders a visible error block; the document still renders (always-renders). A document that names no
+ * file runs once, as render() does.
  *
  * @param {string} source - enscribe/markdown source text.
- * @param {object} [options] - pipeline options (see render()).
+ * @param {object} [options] - pipeline options (see render()); `loadSource` reads a named file
+ *   (default: fetch) — the source-provider seam a one-file page fills with its carried files.
  * @returns {Promise<string>} Serialized HTML.
  */
 export async function renderAsync(source, options = {}) {
-  if (!HAS_LIBRARY_SRC.test(source) && !HAS_TABLE_SRC.test(source)) return render(source, options);
-  // #195: library bibliographies and table data both ride the one ENSCRIBE_LOADED_SOURCES
-  // bus (src → text); collect and fetch both in one pre-load pass.
-  const srcs = [...collectLibrarySources(source), ...collectTableSources(source)];
-  if (srcs.length === 0) return render(source, options);
-  const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
-  const loaded = await preloadSources(srcs, (src) => fetchSourceText(src, baseUrl));
-  return String(
-    routeMessagesToConsole(
-      getPipeline(options).processSync({ value: source, data: { [ENSCRIBE_LOADED_SOURCES]: loaded } }),
-    ),
-  );
+  const { loadSource, ...pipelineOptions } = options;
+  const proc = getPipeline(pipelineOptions);
+  const load = loadSource ?? fetchReader();
+  const loaded = {};
+  let parsed = null;   // parsed once; each pass runs on a copy (the global pass changes its tree in place)
+  for (;;) {
+    const file = new VFile({ value: source, data: { [ENSCRIBE_LOADED_SOURCES]: loaded } });
+    if (!parsed) parsed = proc.parse(file);
+    const numbered = proc.runSync(structuredClone(parsed), file);
+    const missed = missedReads(file).filter((src) => !(src in loaded));
+    if (missed.length === 0) {
+      file.value = String(proc.stringify(numbered, file));
+      return String(routeMessagesToConsole(file));
+    }
+    Object.assign(loaded, await preloadSources(missed, load));
+  }
 }
 
 /**
@@ -494,10 +497,11 @@ function readPreloadedChild(loaded, src) {
  * assembly asks for that is not there yet is recorded as missing; fetch the missing files and
  * assemble again, until nothing is missing — one pass per level of depth. Only the last pass's
  * warnings are said. Nothing parses a file only to find the files it names, and nothing reads a
- * library or a table's data as a document. The master's own `<library src>` and `<table src>` data
- * are fetched with the first wave of files (#197 / #195), and ride to the pipeline on
- * `file.data[ENSCRIBE_LOADED_SOURCES]`. The browser counterpart of the CLI's fs-read-then-assemble —
- * `fetch` vs `fs` is just the injected reader (#194/#201).
+ * library or a table's data as a document. Then the files the document's data names — a library, a
+ * table's data, in any of its files (#626; delivery-modes.md §"What travels with a document"): the
+ * global pass runs, the files its record says it missed are fetched, and it runs again, until nothing
+ * is missing. The browser counterpart of the CLI's read-then-assemble — `fetch` vs the disk is just
+ * the injected reader (#194/#201).
  *
  * Shared by renderMasterAsync (whole-book stringify), mountLiveBook (per-chapter live render), the
  * article editor and each website page: all need the assembled tree + the loaded-sources carrier.
@@ -508,24 +512,30 @@ function readPreloadedChild(loaded, src) {
  *   relative to `document.baseURI`) — the source-provider seam (single-file / #288).
  * @param {string} [selfSrc] - the master's own name (heads the include chain, #630).
  * @param {object} [masterTree] - the master already parsed by the caller (its gate); used once.
- * @returns {Promise<{ tree: object, loadedFile: { data: object }, named: string[] }>} the assembled
- *   tree, the VFile-shaped carrier holding file.data[ENSCRIBE_LOADED_SOURCES], and the files the
- *   master names itself, in its order (the book editor's chapter files).
+ * @returns {Promise<{ numbered: object, file: { data: object }, named: string[], loaded: object, assemble: () => object }>}
+ *   the assembled tree after the global pass and the run file it ran on (its file.data carries every file
+ *   read, for the compile); the files the master names itself (the book editor's files); the map of
+ *   every file read; and `assemble()`, a fresh, not-yet-run tree over those files, for a caller that runs
+ *   its own pass.
  */
 async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', masterTree = null) {
   const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
   const load = loadSource ?? ((src) => fetchSourceText(src, baseUrl));
   const loaded = {};
-  let alsoFetch = [...collectLibrarySources(source), ...collectTableSources(source)];
-  let parsedMaster = masterTree;
+  // Each file is parsed once, however many passes run: a pass takes a copy of the kept parse (the global
+  // pass changes its tree in place), as the book editor's rebuilder does. The master the caller parsed
+  // for its gate is the master's kept parse.
+  const parses = new Map(masterTree ? [[source, masterTree]] : []);
   const parse = (s) => {
-    if (parsedMaster && s === source) { const t = parsedMaster; parsedMaster = null; return t; }
-    return proc.parse(s);
+    if (!parses.has(s)) parses.set(s, proc.parse(s));
+    return structuredClone(parses.get(s));
   };
+  let tree;
+  let named;
   for (;;) {
     const missing = new Set();
     const warnings = [];
-    const { tree, named } = assembleRecordingReads({
+    ({ tree, named } = assembleRecordingReads({
       source,
       selfSrc,
       parse,
@@ -534,14 +544,26 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
         return readPreloadedChild(loaded, src);
       },
       warn: (m) => warnings.push(m),
-    });
-    const wave = [...new Set([...missing, ...alsoFetch])].filter((src) => !(src in loaded));
-    alsoFetch = [];
-    if (wave.length) Object.assign(loaded, await preloadSources(wave, load));
+    }));
     if (missing.size === 0) {
       if (typeof console !== 'undefined' && console.warn) for (const m of warnings) console.warn(m);
-      return { tree, loadedFile: { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } }, named };
+      break;
     }
+    Object.assign(loaded, await preloadSources([...missing], load));
+  }
+  // #626: the files the document's data names — a library, a table's data, in any of its files. Run
+  // the global pass; fetch what the run's record says it asked for and did not have; run again on a
+  // freshly assembled tree (runSync works in place), until nothing is missing. Assembly's warnings were
+  // said above; a fresh assembly over the same files says nothing new.
+  const assemble = () => assembleRecordingReads({
+    source, selfSrc, parse, readFile: (src) => readPreloadedChild(loaded, src),
+  }).tree;
+  for (let next = tree; ; next = assemble()) {
+    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
+    const numbered = proc.runSync(next, file);
+    const missed = missedReads(file).filter((src) => !(src in loaded));
+    if (missed.length === 0) return { numbered, file, named, loaded, assemble };
+    Object.assign(loaded, await preloadSources(missed, load));
   }
 }
 
@@ -566,21 +588,20 @@ export async function renderMasterAsync(source, options = {}) {
   // #630: `masterName` — the master's own file name — heads the include chain exactly as the command
   // line's `basename(path)` does, so a cycle through the master is caught at the same step live and
   // built. It is not a pipeline option.
-  const { masterName = '', ...pipelineOptions } = options;
+  const { masterName = '', loadSource, ...pipelineOptions } = options;
   const proc = getPipeline(pipelineOptions);
   // #426: structural gate — parse once, then ask the parsed tree. A fenced/inline src-form
   // is literal text, never an entry, so a page that TEACHES `<include src>` renders as the
   // plain article it is. The parsed master is the first pass's master (no second parse).
   const masterTree = proc.parse(source);
-  if (!hasMasterSrcEntries(masterTree)) return renderAsync(source, pipelineOptions);
-  const { tree, loadedFile } = await loadAndAssembleMaster(proc, source, undefined, masterName, masterTree);
-  // The loaded map rides one VFile through BOTH runSync (library-load resolves the
-  // master's bibliography; numbering and ref/cite resolution) AND stringify (the table
-  // handler reads the data via the compiler, which has the VFile — handlers do not). One
-  // file so config set during runSync is consistent at stringify too. #197 library + #195
-  // table; mirrors the CLI build path, fetched instead of fs-read.
-  const html = String(proc.stringify(proc.runSync(tree, loadedFile), loadedFile));
-  routeMessagesToConsole(loadedFile); // #402: the assembled master's diagnostics → console
+  if (!hasMasterSrcEntries(masterTree)) return renderAsync(source, { ...pipelineOptions, loadSource });
+  const { numbered, file } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  // The run file carries the files read through BOTH the global pass (library-load resolves the
+  // bibliographies; numbering and ref/cite resolution) AND stringify (the table handler reads the data
+  // via the compiler, which has the file — handlers do not), so config set during the pass is
+  // consistent at stringify too. Mirrors the CLI build path, fetched instead of read from disk.
+  const html = String(proc.stringify(numbered, file));
+  routeMessagesToConsole(file); // #402: the assembled master's diagnostics → console
   return html;
 }
 
@@ -682,7 +703,7 @@ function bindRouteNav(root, route, onNav) {
  * @returns {Promise<Element>} the mounted element (after the initial view renders).
  */
 export async function mountLiveBook(target, source, options = {}) {
-  const { editor = null, editDebounceMs, masterName = '', ...pipelineOptions } = options;
+  const { editor = null, editDebounceMs, masterName = '', loadSource, files = null, ...pipelineOptions } = options;
   const root = typeof target === 'string' ? document.querySelector(target) : target;
   if (!root) {
     throw new Error(`mountLiveBook: target not found: ${String(target)}`);
@@ -693,7 +714,7 @@ export async function mountLiveBook(target, source, options = {}) {
     throw new Error('mountLiveBook: source is not a multi-file master (no `<… src>` chapter children)');
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
-  const { tree, loadedFile, named: childSrcs } = await loadAndAssembleMaster(proc, source, undefined, masterName, masterTree);
+  const { numbered, file: loadedFile, named: childSrcs } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
 
   // EDIT MODE (#203): an editor adapter turns chapter views into a Write/Preview editor with
   // the incremental edit loop. Read mode below is untouched (byte-identical to #209).
@@ -707,7 +728,7 @@ export async function mountLiveBook(target, source, options = {}) {
   // The cheap global pass, ONCE: numbers every target and resolves every cross-reference
   // over the whole book without rendering. One VFile carries the registry from this pass
   // into the harvest AND the loaded sources into each per-chapter stringify.
-  const numbered = proc.runSync(tree, loadedFile);
+  // (loadAndAssembleMaster ran the pass, reading every file the book names before any chapter compiles.)
   const ctx = { proc, file: loadedFile };
   const model = buildLiveBook({ numbered, file: loadedFile });
   // #221: inject the active book-nav CSS once (no-op at defaults — a default book adds none).
@@ -742,7 +763,7 @@ export async function mountLiveBook(target, source, options = {}) {
       // mermaid) — innerHTML alone leaves them inert. Book read mode formerly bound only
       // back-to-top here, so every other injected script was dead. bindBackToTop stays a
       // direct binding (it wires the back-to-top button, not an injected <script>).
-      swapLiveContent(root, viewFor(key));
+      swapLiveContent(root, viewFor(key), { files });
       currentKey = key;
       if (model.bookNav.backToTop) bindBackToTop();
     }
@@ -841,7 +862,7 @@ function wireEditSave(root, { pristineHtml, getSource }) {
     btn.disabled = true;
     try {
       const html = serializeSavedFile(pristineHtml, getSource());
-      const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle) });
+      const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle, typeof location !== 'undefined' ? location.href : '') });
       if (res.method === 'fsa' && res.handle) fileHandle = res.handle;
       setStatus(false);   // clean — the file now matches the edited source
     } catch (err) {
@@ -1034,7 +1055,7 @@ function mountEditLoop({ root, proc, masterSource, childSrcs, loadedFile, editor
  * @returns {Promise<Element>} the mounted element (after the article renders).
  */
 export async function mountLiveArticle(target, source, options = {}) {
-  const { editor = null, editDebounceMs, saveContext = null, masterName = '', ...pipelineOptions } = options;
+  const { editor = null, editDebounceMs, saveContext = null, masterName = '', loadSource, files = null, ...pipelineOptions } = options;
   const root = typeof target === 'string' ? document.querySelector(target) : target;
   if (!root) {
     throw new Error(`mountLiveArticle: target not found: ${String(target)}`);
@@ -1046,7 +1067,7 @@ export async function mountLiveArticle(target, source, options = {}) {
   if (!editor) {
     // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
     // every injected script (hover previews, mermaid) dead. A single mount, so this runs once.
-    swapLiveContent(root, await renderMasterAsync(source, { ...pipelineOptions, masterName }));
+    swapLiveContent(root, await renderMasterAsync(source, { ...pipelineOptions, masterName, loadSource }), { files });
     return root;
   }
 
@@ -1054,10 +1075,10 @@ export async function mountLiveArticle(target, source, options = {}) {
   // `<table src>`) ONCE so each edit re-renders synchronously from memory, then run the single-unit
   // edit loop. (A single-file article reads no file, so assembly asks for none.)
   const proc = getPipeline(pipelineOptions);
-  const { loadedFile } = await loadAndAssembleMaster(proc, source, undefined, masterName);   // #633
+  const { file: loadedFile } = await loadAndAssembleMaster(proc, source, loadSource, masterName);   // #633, #626
   return mountArticleEditLoop({
     root, proc, masterSource: source, loadedFile, editor,
-    debounceMs: editDebounceMs ?? 250, saveContext, masterName,
+    debounceMs: editDebounceMs ?? 250, saveContext, masterName, files,
   });
 }
 
@@ -1071,7 +1092,7 @@ export async function mountLiveArticle(target, source, options = {}) {
  * the fetch — children ride in memory on `loaded`), so the preview matches the published article and
  * the single global pass keeps every in-article cross-reference correct after each edit.
  */
-function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, debounceMs, saveContext = null, masterName = '' }) {
+function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, debounceMs, saveContext = null, masterName = '', files = null }) {
   const loaded = loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {};
   let currentSource = masterSource;   // the single editable unit (the master)
 
@@ -1116,6 +1137,7 @@ function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, de
   // exactly as read mode (executeAssets runs the page's scripts; innerHTML does not).
   const runPreviewAssets = () => {
     const pane = root.querySelector('[data-edit-pane="preview"]');
+    if (pane && files) showCarriedFiles(pane, files);   // #626: a one-file page shows its carried pictures
     if (pane) executeAssets(pane).catch(() => {});
   };
   runPreviewAssets();
@@ -1175,7 +1197,7 @@ export async function mountLiveBookFromUrl(target, url, options = {}) {
  * mountLiveShell so the one-call bootstraps fetch the master the same way.
  */
 async function fetchMasterSource(url, who) {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });   // every read asks the server (fetchSourceText)
   if (!res.ok) {
     throw new Error(`${who}: could not fetch master "${url}": HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
   }
@@ -1263,10 +1285,39 @@ function resolveWebsitePageAssets(container, pageSrcDir) {
  * @param {string}  html    rendered document HTML (may carry `<script>` nodes)
  * @param {{ pageSrcDir?: string|null }} [opts]
  */
-function swapLiveContent(region, html, { pageSrcDir = null } = {}) {
+function swapLiveContent(region, html, { pageSrcDir = null, files = null } = {}) {
   region.innerHTML = html;
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
+  if (files) showCarriedFiles(region, files);
   executeAssets(region).catch(() => {});
+}
+
+// #626: a one-file page's display pass — the website's page-asset pass (resolveWebsitePageAssets, #352)
+// with the files the page carries as its base instead of a page folder: a content `src` that names a
+// carried file shows that file's bytes (delivery-modes.md §Mode: Single-file). A link is not carried.
+function showCarriedFiles(container, files) {
+  if (!files || !container || typeof container.querySelectorAll !== 'function') return;
+  for (const el of container.querySelectorAll('[src]')) {
+    const carried = files[String(el.getAttribute('src')).replace(/[?#].*$/, '')];   // a `?…`/`#…` tail is not the name
+    if (carried) el.setAttribute('src', `data:${carried.mime};base64,${carried.b64}`);
+  }
+}
+
+// #626: the reader of a one-file page — a carried file by its one name, as text; a URL from the web;
+// any other name is not in the page (its read fails visibly, as a missing file's does).
+function carriedFilesReader(files) {
+  const fromWeb = fetchReader();
+  return async (src) => {
+    const carried = files[src];
+    if (!carried) {
+      if (/^[a-z][a-z0-9+.-]*:\/\//i.test(src)) return fromWeb(src);
+      throw new Error(`"${src}" is not in this page`);
+    }
+    const bin = atob(carried.b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  };
 }
 
 /**
@@ -1421,9 +1472,9 @@ export async function mountLiveWebsite(target, source, options = {}) {
       // are named relative to that folder), as the static build's `basename(sourcePath)` does.
       const r = await loadAndAssembleMaster(proc, src,
         (childSrc) => fetchSourceText(childSrc, masterUrl), pageMasterName(p.src), srcTree);
-      loaded = r.loadedFile.data[ENSCRIBE_LOADED_SOURCES];
+      loaded = r.loaded;
       named = r.named;   // #633: the files the page master names itself (a book page's chapter files)
-      if (!isBook) assembled = r.tree;
+      if (!isBook) assembled = r.assemble();   // a fresh tree: the site's own pass runs it
     }
     return { p, src, isBook, loaded, assembled, named };
   })().catch((err) => {
@@ -1928,7 +1979,7 @@ export async function mountLiveShell(target, url, options = {}) {
  * @returns {Promise<Element>} the mounted element.
  */
 export async function mountLiveDocument(target, source, options = {}) {
-  const { edit, editorFactory, editDebounceMs, masterName, ...pipelineOptions } = options;
+  const { edit, editorFactory, editDebounceMs, masterName, files = null, ...pipelineOptions } = options;
   const el = typeof target === 'string'
     ? (typeof document !== 'undefined' ? document.querySelector(target) : null)
     : target;
@@ -1957,6 +2008,9 @@ export async function mountLiveDocument(target, source, options = {}) {
   const proc = getPipeline(pipelineOptions);
   const type = masterType(proc, source);
   const mountOptions = { ...pipelineOptions, editor, editDebounceMs, masterName };
+  // #626: a one-file page passes the files it carries; its reader reads them, and its display pass shows
+  // its pictures from them (delivery-modes.md §Mode: Single-file). A website's pages are not carried.
+  const carried = files ? { files, loadSource: carriedFilesReader(files) } : {};
   // #392: standalone shells (article/book — no top bar) get the FLOATING chrome corner (the Edit
   // toggle; the website type renders the corner inside its own top bar instead). #430: first honor the
   // document's <config theme-variant> default on the root (the live variant-drop fix) so the corner's
@@ -1977,9 +2031,9 @@ export async function mountLiveDocument(target, source, options = {}) {
     // follow-on, not this wiring. Read-only + book standalone surfaces get the reader tier alone.
     injectFloatingShellActions({ document: editEnabled && type === 'article', layout: editEnabled && type === 'article' });
   }
-  return type === 'book' ? mountLiveBook(target, source, mountOptions)
+  return type === 'book' ? mountLiveBook(target, source, { ...mountOptions, ...carried })
     : type === 'website' ? mountLiveWebsite(target, source, mountOptions)
-    : mountLiveArticle(target, source, { ...mountOptions, saveContext });
+    : mountLiveArticle(target, source, { ...mountOptions, ...carried, saveContext });
 }
 
 /**

@@ -38,7 +38,12 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC, booleanValuesOf, configValueSpellings } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
-import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT } from '../packages/cli/src/pandoc-import.js';
+import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
+import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
+import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
+import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
+import { VFile } from 'vfile';
+import { readFileSync } from 'node:fs';
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -304,9 +309,13 @@ function refWordsSection() {
   return out;
 }
 
+// An element's entry in the Enscribe Shorthand Vocabulary, by an id another page can refer to: a colon id,
+// the form a cross-page <ref> resolves (documentation.md, generation rule 11). The one statement of it: the
+// entry is written with it, and "What translates" links to it.
+const entryId = (name) => `sec:sh-${name}`;
 function shorthandSection(name) {
   const el = VOCABULARY[name];
-  let out = `<section #sh-${name} | ${taughtTitle(name)}>\n\n`;
+  let out = `<section #${entryId(name)} | ${taughtTitle(name)}>\n\n`;
   out += `<sub-section | General Usage>\n\n`;
   out += `Semantic role: *${el.semantic_role ?? name}*. Compiles to eHTML ${code('<' + (el.html_output?.element ?? name) + '>')}.\n\n`;
   out += `Registers:\n\n${registersLines(name)}\n\n`;
@@ -387,7 +396,7 @@ function importRegions(format, table) {
  * of Pandoc's log, or a comment of the source (notes/specs/interchange.md, "Selectors"). It leaves no mark
  * where it stood: its line says where.
  */
-const outsideTheFlow = (format, r) => (format === 'pandoc' || INTERCHANGE[format]?.extends === 'pandoc')
+const outsideTheFlow = (format, r) => (INTERCHANGE[format]?.chain ?? [format]).includes('pandoc')
   && !PANDOC_KINDS.includes(r.selectors.from.name) && !['Pandoc', 'Meta', 'Block', 'Inline'].includes(r.selectors.from.name);
 
 /** How the table says an import row's loss is reported: a degrade each time, a loss where it stood or
@@ -410,11 +419,34 @@ function reportedOf(r, format) {
 function readsLine(format, compiled) {
   const exts = format === 'pandoc' ? Object.keys(EXT_TO_FORMAT).filter((e) => !(e in EXT_TO_TABLE))
     : Object.keys(EXT_TO_TABLE).filter((e) => EXT_TO_TABLE[e] === format);
-  if (format !== 'pandoc' && compiled.extends !== 'pandoc') return '';
+  if (!(compiled.chain ?? [format]).includes('pandoc')) return '';
   if (!exts.length) throw new Error(`[docs-gen] What translates: the ${format} table extends Pandoc's, and the importer reads no file by it (EXT_TO_TABLE in packages/cli/src/pandoc-import.js): its rows would be rows no import reaches`);
   const list = exts.map(code);
   const named = list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0];
   return `\`enscribe import\` reads a file by this table when its name ends in ${named}, in capitals or not${format === 'pandoc' ? ', and any file whose format is given with \`--from\`' : ''}.\n\n`;
+}
+
+/**
+ * What `enscribe export --to` writes by a table, from the exporter's own lists: the formats it writes
+ * (PANDOC_WRITERS, each with its output's extension) and the table each is written by (exportTableFor). The
+ * table of Pandoc's tree is written by every format whose own table extends it. A table that extends Pandoc's
+ * and holds export rows of its own that no `--to` writes would be rows no export reaches: the generator fails
+ * on one, naming it. The JATS table is written by `export-jats`, not `--to`: no line.
+ */
+function writesLine(format, compiled) {
+  if (format !== 'pandoc' && compiled.extends !== 'pandoc') return '';
+  const formats = Object.keys(PANDOC_WRITERS);
+  const own = formats.filter((f) => exportTableFor(f) === format);
+  const through = format === 'pandoc' ? formats.filter((f) => exportTableFor(f) !== 'pandoc' && INTERCHANGE[exportTableFor(f)]?.extends === 'pandoc') : [];
+  if (format !== 'pandoc' && !own.length && (compiled.export ?? []).some((r) => !r.inherited)) {
+    throw new Error(`[docs-gen] What translates: the ${format} table holds export rows of its own, and no \`enscribe export --to\` writes by it (PANDOC_WRITERS in packages/cli/src/pandoc-import.js, exportTableFor in packages/cli/src/pandoc-export.js): they would be rows no export reaches`);
+  }
+  const form = (f) => `${code(`--to ${f}`)} (a ${code('.' + PANDOC_WRITERS[f].extension)})`;
+  const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  let out = '';
+  if (own.length) out += `\`enscribe export\` writes by this table with ${and(own.map(form))}.`;
+  if (through.length) out += `${out ? ' ' : ''}\`enscribe export\` with ${and(through.map(form))} writes by the rows of this table too, through the format's own table, which extends it.`;
+  return out ? `${out}\n\n` : '';
 }
 
 // "At a glance" (#646, step 1; Ariel, 2026-12-13): one row for each construct both sides name, the rows a
@@ -438,8 +470,8 @@ function glanceCell(rows, value, words, notYetOf) {
 }
 function glanceTable(format, compiled) {
   const label = formatLabel(format);
-  // A row a table inherits is registered, and marked, in the table it comes from.
-  const rowFormat = (r) => (r.inherited ? compiled.extends : format);
+  // A row a table inherits is registered, and marked, in the table it comes from, however far up its chain.
+  const rowFormat = (r) => r.inherited ?? format;
   const elementOf = (sel) => (sel?.name && VOCABULARY[sel.name] ? sel.name : null);
   const exp = compiled.export ?? [];
   const imp = compiled.import ?? [];
@@ -448,19 +480,71 @@ function glanceTable(format, compiled) {
   const family = (name) => FAMILY_ORDER.findIndex(([fam]) => fam === VOCABULARY[name].semantic_family);
   const names = [...exported].filter((n) => imported.has(n)).sort((a, b) => family(a) - family(b) || a.localeCompare(b));
   if (!names.length) return '';
+  // Each construct links to its entry in the Enscribe Shorthand Vocabulary, an alias to its element's; the
+  // entries are the members that surface renders, one section each (shorthandSection).
+  const entries = new Set(FAMILY_ORDER.flatMap(([fam]) => familyMembers(fam)));
+  const linked = (name) => {
+    const element = basename(VOCABULARY[name]._sourceFile, '.md');
+    if (!entries.has(element)) throw new Error(`[docs-gen] What translates: the construct ${name} of the ${format} table has no entry in the Enscribe Shorthand Vocabulary to link to (its element, ${element}, has no section there)`);
+    // No words of its own: a reference prints its target's title where the target has no number (ref.md), so
+    // the link shows the entry's title, the element as an author writes it.
+    return `<ref @${entryId(element)}>`;
+  };
   const rows = names.map((name) => {
     const e = exp.filter((r) => elementOf(r.selectors.from) === name);
     const i = imp.filter((r) => elementOf(r.selectors.to) === name);
-    return [code(name),
+    return [linked(name),
       glanceCell(i, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'import', r, [...OUT_CHECKS, ...BACK_CHECKS])),
       glanceCell(e, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'export', r, OUT_CHECKS)),
       glanceCell(e, (r) => r['round-trip'], ROUND_TRIP_WORDS, (r) => notYet(rowFormat(r), 'export', r, BACK_CHECKS)),
       'not measured yet'];
   });
   let out = '<sub-section | At a glance>\n\n';
-  out += `One row for each construct both sides have${compiled.extends ? `, the rows of ${formatLabel(compiled.extends)} included` : ''}. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to ${label}, and back" is what comes back when an export is imported again. "${label}, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.\n\n`;
+  const above = (compiled.chain ?? [format]).slice(1);
+  out += `One row for each construct both sides have${above.length ? `, the rows of ${above.map(formatLabel).join(' and of ')} included` : ''}. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to ${label}, and back" is what comes back when an export is imported again. "${label}, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.\n\n`;
   out += mdTable(['Construct', `${label} to Enscribe`, `Enscribe to ${label}`, `Enscribe, to ${label}, and back`, `${label}, to Enscribe, and back`], rows) + '\n';
   return out;
+}
+
+/**
+ * The site's repository address: the website master's `<config repo>`, read as the site build reads it (the
+ * master through the document pipeline, then its config; static-website.js). The issue numbers of "What
+ * translates" link to it; a master with none makes the generator fail, since the page would print numbers it
+ * cannot link.
+ */
+function siteRepository() {
+  const source = readFileSync(join(DOCS, 'index.emd'), 'utf8');
+  const proc = buildDocumentPipeline({ assetsDir: DOCS });
+  const file = new VFile({ path: 'index.emd', value: source });
+  proc.runSync(proc.parse(source), file);
+  const repo = file.data?.[ENSCRIBE_CONFIG]?.get?.('repo');
+  if (!repo) throw new Error('[docs-gen] What translates: the website master (docs-source/index.emd) holds no <config repo=…>, so the issue numbers the page prints cannot link to their issues');
+  return String(repo).replace(/\/+$/, '');
+}
+
+/**
+ * Every issue number the page prints (`#496`) as a link to that issue at the site's repository address. A
+ * number inside a code span is left as typed (a code span shows its text as written); a code span is a run of
+ * backticks and the next run of the same length, as Markdown reads it (the same rule esc() follows). In a
+ * table row the link's own pipe is written `\|`, as a tag's pipe in a cell is. Returns the page and the count.
+ */
+function linkIssues(page, repo) {
+  let linked = 0;
+  const lines = page.split('\n').map((line) => {
+    const pipe = line.startsWith('|') ? '\\|' : '|';
+    let out = '', i = 0;
+    const text = (t) => t.replace(/#(\d+)/g, (_, n) => { linked++; return `<a href="${repo}/issues/${n}" ${pipe} #${n}>`; });
+    for (;;) {
+      const m = /`+/.exec(line.slice(i));
+      if (!m) { out += text(line.slice(i)); break; }
+      const start = i + m.index, run = m[0], close = line.indexOf(run, start + run.length);
+      if (close === -1) { out += text(line.slice(i)); break; }
+      out += text(line.slice(i, start)) + line.slice(start, close + run.length);
+      i = close + run.length;
+    }
+    return out;
+  });
+  return { page: lines.join('\n'), linked };
 }
 
 function buildInterchangeEmd() {
@@ -493,7 +577,8 @@ function buildInterchangeEmd() {
 
   // A table that extends another is listed after it ("`extends`", notes/specs/interchange.md).
   const tables = Object.entries(INTERCHANGE);
-  const inOrder = tables.filter(([, x]) => !x.extends).flatMap((e) => [e, ...tables.filter(([, x]) => x.extends === e[0])]);
+  const after = (name) => tables.filter(([, x]) => x.extends === name).flatMap((e) => [e, ...after(e[0])]);
+  const inOrder = tables.filter(([, x]) => !x.extends).flatMap((e) => [e, ...after(e[0])]);
   for (const [format, compiled] of inOrder) {
     // A table's own rows: those a table inherits are listed with the table they come from ("`extends`",
     // notes/specs/interchange.md). A table with no rows of its own lists nothing.
@@ -501,14 +586,19 @@ function buildInterchangeEmd() {
     if (!t.export.length && !t.import.length) continue;
     out += `<section | ${t.name}>\n\n`;
     out += readsLine(format, compiled);
+    out += writesLine(format, compiled);
     // A table that extends another: how its files are read, and its labels ("`extends`", "`reader`",
     // "`labels`", notes/specs/interchange.md). Its other rows are the extended table's, listed there.
+    // Every table up its chain applies (R Markdown is read through Quarto, and so through Pandoc's tree).
+    const glance = glanceTable(format, compiled);
     if (compiled.extends) {
-      const base = INTERCHANGE[compiled.extends];
-      out += `${formatLabel(format)} is read through ${base.name}: every row of that table applies. "At a glance" counts them in; the tables after it list ${formatLabel(format)}'s own rows, and those of ${formatLabel(compiled.extends)} are listed in its section.`;
+      const above = (compiled.chain ?? [format, compiled.extends]).slice(1);
+      const through = above.map((f, i) => (i === above.length - 1 ? INTERCHANGE[f].name : formatLabel(f))).join(', and so through ');
+      const rest = `list ${formatLabel(format)}'s own rows, and those of ${above.map(formatLabel).join(' and of ')} are listed in ${above.length > 1 ? 'their sections' : 'its section'}.`;
+      out += `${formatLabel(format)} is read through ${through}: every row of ${above.length > 1 ? 'those tables' : 'that table'} applies. ${glance ? `"At a glance" counts them in; the tables after it ${rest}` : `The tables below ${rest}`}`;
       out += compiled.reader ? ` Pandoc reads it with the reader ${code(compiled.reader)}.\n\n` : '\n\n';
     }
-    out += glanceTable(format, compiled);
+    out += glance;
     if (compiled.extends && (compiled.labels === 'target' || Object.keys(compiled.labels ?? {}).length)) {
       out += `<sub-section | Labels>\n\n`;
       if (compiled.labels === 'target') {
@@ -539,7 +629,7 @@ function buildInterchangeEmd() {
     if (t.import?.length) {
       out += `<sub-section | From ${formatLabel(format)} to Enscribe>\n\n`;
       // Before the groups: after the last group's heading it would read as part of that group.
-      out += PRINTS_FROM_TABLE.has(format) || PRINTS_FROM_TABLE.has(compiled.extends)
+      out += (compiled.chain ?? [format]).some((f) => PRINTS_FROM_TABLE.has(f))
         ? '"Reported" is how the table says a loss is reported: the importer prints each loss in its row\'s own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.\n\n'
         : '"Reported" is how the table says a loss is to be reported. The converters do not print from the table yet.\n\n';
       for (const [title, frames] of importRegions(format, t)) {
@@ -894,7 +984,9 @@ const surfaces = [
 
 let pageCount = 0, elementCount = 0;
 // "What translates" (#491): one generated page, its own surface.
-writeFile(join(DOCS, 'interchange'), 'index.emd', buildInterchangeEmd());
+// Its issue numbers link to their issues at the site's repository address (linkIssues).
+const interchange = linkIssues(buildInterchangeEmd(), siteRepository());
+writeFile(join(DOCS, 'interchange'), 'index.emd', interchange.page);
 for (const s of surfaces) {
   const splits = FAMILY_SPLITS[s.slug] ?? {};
   // The surface's EFFECTIVE chapter list: FAMILY_ORDER with any split family expanded into its
@@ -936,4 +1028,4 @@ for (const s of surfaces) {
   pageCount++; // index
 }
 
-console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, and the What translates page; ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);
+console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, and the What translates page (${interchange.linked} issue numbers linked); ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);

@@ -1,0 +1,126 @@
+# The disposition table of R Markdown (#187): bookdown's forms, on top of Quarto's conventions.
+#
+# The design of record is notes/specs/interchange.md, "The R Markdown table" and "`extends`". An `.Rmd` is read as
+# Quarto reads it: Enscribe's Quarto reader reads knitr's chunks and inline expressions, and every row of the Quarto
+# table applies. bookdown, the R package that numbers and cross-references most R Markdown documents, adds forms of
+# its own, which Quarto shows as typed. This table extends the Quarto table and reads them (ruled on #187,
+# 2026-12-13); a `.qmd` keeps them as typed.
+#
+# Compiled by packages/ehtml/build/generate-data-module.js with the other tables, and held to the importer by
+# packages/cli/test/interchange-rows.test.js, which runs this table's own rows from the trees Pandoc made of their
+# examples, read with `reader` (packages/cli/test/make-pandoc-trees.mjs).
+
+format: rmarkdown
+name: R Markdown
+
+extends: quarto
+
+# The Quarto table's reader, named again: a file's reader is its own ("`extends`"). It reads knitr's chunks and
+# inline expressions, which an `.Rmd` shares with a `.qmd`.
+reader: quarto.lua-smart
+
+# bookdown's labels say their kind only in part (a chunk's figure is `fig:` and the chunk's label, an equation `eq:…`, a
+# section's label its id, with no prefix), so each is renamed by the element it names, as LaTeX's are: `eq:cooling` on
+# a display is `eqn:cooling`, a section's `methods` is `sec:methods`. Quarto's map is not inherited: in an `.Rmd`, a
+# citation is a citation; bookdown's references are `\@ref(…)`.
+labels: target
+
+# The output formats that number the sections unless `number_sections` says otherwise: bookdown's, all but its
+# fragments, notebooks, vignettes, slides and `tufte_html2` (bookdown 0.48.1's source: R/html.R, R/latex.R, R/word.R,
+# R/ebook.R, R/bs4_book.R). R Markdown's own formats number none (rmarkdown 2.31).
+numbered-outputs:
+  - bookdown::html_document2
+  - bookdown::markdown_document2
+  - bookdown::pdf_document2
+  - bookdown::word_document2
+  - bookdown::odt_document2
+  - bookdown::rtf_document2
+  - bookdown::powerpoint_presentation2
+  - bookdown::context_document2
+  - bookdown::github_document2
+  - bookdown::tufte_handout2
+  - bookdown::tufte_book2
+  - bookdown::gitbook
+  - bookdown::html_book
+  - bookdown::html_chapters
+  - bookdown::tufte_html_book
+  - bookdown::pdf_book
+  - bookdown::epub_book
+  - bookdown::bs4_book
+
+frames:
+  import:
+    body: |
+      Alpha bravo.
+
+      {example}
+
+      Charlie delta.
+    meta: |
+      ---
+      {example}
+      ---
+
+      Alpha bravo.
+
+import:
+  # ── bookdown's reference: `\@ref(x)`, which Pandoc gives as the word `@ref(x)` (the backslash keeps it from being a
+  # citation). Decided together: a reference to what a chunk that stays a listing makes finds nothing, and says so.
+  - id: bookdown-ref
+    from: Str
+    variant: holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)`
+    example: 'See Figure \@ref(fig:probe).'
+    disposition: maps
+    to: ref[format=number]
+    note: bookdown prints the number alone, and the author writes the word before it. Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.
+  - id: bookdown-ref-to-code
+    from: Str
+    variant: holding bookdown's reference to what a chunk that stays a listing makes, which is not run
+    example: |-
+      See Table \@ref(tab:probe).
+
+      ```{r probe}
+      knitr::kable(probe)
+      ```
+    disposition: degrades
+    to: ref[format=number]
+    message: A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page.
+    limit: language
+    note: A table that code makes (`knitr::kable(…, caption = "…")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.
+
+  # ── An equation's label, `(\#eq:x)`, in a LaTeX math environment, which Pandoc gives as raw TeX. The row maps, so it
+  # stands beside the rows of Pandoc's tree that make the display, and combines with them.
+  - id: bookdown-math-label
+    from: RawInline[format=tex]
+    variant: holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)`
+    example: |-
+      \begin{equation}
+      a = b
+      (\#eq:probe)
+      \end{equation}
+    disposition: maps
+    to: display-math[id]
+    note: The label leaves the TeX and is the display's id, renamed by `labels`. A display with more than one such label is not read by this row; its labels stay in the formula as typed (notes/specs/interchange.md, "The R Markdown table").
+
+  # ── A chunk that draws a figure: one whose options give `fig.cap` as a string (ruled on #187, 2026-12-13).
+  - id: bookdown-figure-chunk
+    from: CodeBlock.cell
+    variant: whose options give a caption as a string, `fig.cap`
+    example: |-
+      ```{r probe, fig.cap="A probe figure."}
+      plot(1)
+      ```
+    disposition: maps
+    to: fig
+    note: The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).
+
+  # ── The output format: whether it numbers the sections (`number_sections`, or the format's default).
+  - id: output-number-sections
+    from: Meta[key=output]
+    frame: meta
+    example: 'output: bookdown::html_document2'
+    disposition: degrades
+    to: config[number-sections]
+    message: The output format is not imported, only whether it numbers the sections.
+    limit: language
+    note: The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told.

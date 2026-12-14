@@ -28,9 +28,8 @@
 // Node built-ins for the server/build path. In the browser bundle these are dead
 // code (browser defaults never call them); tsup aliases both the node: and bare
 // forms to a throwing stub. See packages/enscribe/src/interpreter/tsup.config.js.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import yaml from 'js-yaml';
+import { readNamedFile } from '../lib/named-files.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
@@ -664,30 +663,19 @@ export function readTableData(node, options) {
   let rawData;
   const srcPath = node.kwargs?.src ?? null;
   if (srcPath) {
-    // #195: source-agnostic. A pre-loaded src (browser fetch / CLI async preload, on
-    // file.data[ENSCRIBE_LOADED_SOURCES], threaded here via options.loadedSources) is
-    // used first; otherwise a filesystem path is read synchronously (CLI / processSync).
-    // Mirrors plugins/library-load.js.
-    const loaded = options?.loadedSources ?? null;
-    if (loaded && Object.prototype.hasOwnProperty.call(loaded, srcPath)) {
-      const entry = loaded[srcPath];
-      if (entry?.error != null) {
-        return { error: `cannot load "${srcPath}": ${entry.error}` };
-      }
-      rawData = typeof entry?.content === 'string' ? entry.content : '';
-    } else {
-      const assetsDir = options?.assetsDir ?? null;
-      if (!assetsDir) {
-        return {
-          error: `src="${srcPath}" was not pre-loaded and no assetsDir is set — a path-style src needs an async render (renderAsync / the CLI render command)`,
-        };
-      }
-      try {
-        rawData = readFileSync(join(assetsDir, srcPath), 'utf8');
-      } catch (err) {
-        return { error: `cannot read file "${srcPath}": ${err.message}` };
-      }
+    // #195/#626: the one reader (lib/named-files.js): the run's given files, else the disk under Node.
+    // The global pass has usually read it already (table-cell-parse), so this is answered from the
+    // run's record.
+    const got = readNamedFile(srcPath, { file: options?.file ?? null, loaded: options?.loadedSources ?? null, assetsDir: options?.assetsDir ?? null });
+    if (got.missing) {
+      return {
+        error: `src="${srcPath}" was not pre-loaded and no assetsDir is set — a path-style src needs an async render (renderAsync / the CLI render command)`,
+      };
     }
+    if (got.error != null) {
+      return { error: got.from === 'disk' ? `cannot read file "${srcPath}": ${got.error}` : `cannot load "${srcPath}": ${got.error}` };
+    }
+    rawData = got.content;
   } else {
     rawData = typeof node.content === 'string' ? node.content : '';
   }

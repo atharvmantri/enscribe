@@ -1,6 +1,6 @@
 Statements about the work, not part of its discourse — titles, contributors, provenance, and configuration.
 
-<section #sh-abstract | `<abstract>`>
+<section #sec:sh-abstract | `<abstract>`>
 
 <sub-section | General Usage>
 
@@ -75,7 +75,7 @@ This paper presents...
 | `type` | kwarg | `unstructured` `structured` `graphical` `executive-summary` `other` (default `unstructured`) | Distinguishes abstract types. |
 | `word-limit` | kwarg |  | Optional documentation of the journal's word limit for this abstract. |
 
-<section #sh-affiliation | `<affiliation>`>
+<section #sec:sh-affiliation | `<affiliation>`>
 
 <sub-section | General Usage>
 
@@ -130,7 +130,7 @@ subsequent authors reference the same one by id via a
 self-closing tag. JATS exporter generates the appropriate
 &lt;xref ref-type="aff" rid="aff1"&gt; structure.*
 
-<section #sh-article-subtitle | `<article-subtitle>`>
+<section #sec:sh-article-subtitle | `<article-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -140,7 +140,7 @@ Registers:
 
 - Canonical: `<article-subtitle>`
 
-<section #sh-article-title | `<article-title>`>
+<section #sec:sh-article-title | `<article-title>`>
 
 <sub-section | General Usage>
 
@@ -150,7 +150,7 @@ Registers:
 
 - Canonical: `<article-title>`
 
-<section #sh-author | `<author>`>
+<section #sec:sh-author | `<author>`>
 
 <sub-section | General Usage>
 
@@ -238,7 +238,7 @@ as &lt;contrib-group&gt;.*
 | `email` | kwarg |  | Author's contact email address. |
 | `corresponding` | kwarg | `true` `false` | Marks this author as the corresponding author (JATS contrib corresp="yes"). |
 
-<section #sh-book-part-subtitle | `<book-part-subtitle>`>
+<section #sec:sh-book-part-subtitle | `<book-part-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -248,7 +248,7 @@ Registers:
 
 - Canonical: `<book-part-subtitle>`
 
-<section #sh-book-part-title | `<book-part-title>`>
+<section #sec:sh-book-part-title | `<book-part-title>`>
 
 <sub-section | General Usage>
 
@@ -258,7 +258,7 @@ Registers:
 
 - Canonical: `<book-part-title>`
 
-<section #sh-book-subtitle | `<book-subtitle>`>
+<section #sec:sh-book-subtitle | `<book-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -268,7 +268,7 @@ Registers:
 
 - Canonical: `<book-subtitle>`
 
-<section #sh-book-title | `<book-title>`>
+<section #sec:sh-book-title | `<book-title>`>
 
 <sub-section | General Usage>
 
@@ -278,7 +278,7 @@ Registers:
 
 - Canonical: `<book-title>`
 
-<section #sh-config | `<config>`>
+<section #sec:sh-config | `<config>`>
 
 <sub-section | General Usage>
 
@@ -330,7 +330,7 @@ numbering key takes `labeled`; the rule is in notes/specs/interpreter.md §3.7.*
 |---|---|---|---|
 | `notes` | kwarg |  |  |
 
-<section #sh-date | `<date>`>
+<section #sec:sh-date | `<date>`>
 
 <sub-section | General Usage>
 
@@ -398,7 +398,7 @@ machine readability and for predictable JATS export.*
 | `type` | kwarg | `publication` `submission` `acceptance` `revision` `retraction` `embargo` `other` (default `publication`) | Distinguishes different kinds of dates. |
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
 
-<section #sh-editor | `<editor>`>
+<section #sec:sh-editor | `<editor>`>
 
 <sub-section | General Usage>
 
@@ -441,7 +441,7 @@ attribute (data-role) — the one field that differs from &lt;author&gt;.*
 | `email` | kwarg |  | Editor's contact email address. |
 | `role` | kwarg | `editor` `co-editor` `series-editor` `volume-editor` `guest-editor` `other` (default `editor`) | The editorial role — the one field that distinguishes an &lt;editor&gt; from an &lt;author&gt;. |
 
-<section #sh-email | `<email>`>
+<section #sec:sh-email | `<email>`>
 
 <sub-section | General Usage>
 
@@ -480,7 +480,7 @@ kwarg on &lt;author&gt;).*
 *The same field as an attribute of &lt;author&gt;: the same element, and
 the same mailto: link.*
 
-<section #sh-keywords | `<keywords>`>
+<section #sec:sh-keywords | `<keywords>`>
 
 <sub-section | General Usage>
 
@@ -515,7 +515,7 @@ authoring form. The exporter splits on commas when emitting JATS.*
 
 *Kwarg-form authoring lifts to the child-tag form at the gate.*
 
-<section #sh-lang | `<lang>`>
+<section #sec:sh-lang | `<lang>`>
 
 <sub-section | General Usage>
 
@@ -551,7 +551,7 @@ the render-mode lowering) project it where each format expects.*
 
 *Kwarg-form authoring lifts to the child-tag form at the gate.*
 
-<section #sh-license | `<license>`>
+<section #sec:sh-license | `<license>`>
 
 <sub-section | General Usage>
 
@@ -592,7 +592,7 @@ form at the normalize-to-canonical gate.*
 |---|---|---|---|
 | `href` | kwarg |  | Optional URL of the license terms (e.g. |
 
-<section #sh-meta | `<meta>`>
+<section #sec:sh-meta | `<meta>`>
 
 <sub-section | General Usage>
 
@@ -658,7 +658,7 @@ wrapper.*
 | `icon` | kwarg |  | Optional brand icon for a website's top bar (#246): |
 | `slug` | kwarg |  | The page's stable public SLUG (#289) — its identity, independent of title and of where it sits in a website's &lt;nav&gt;. |
 
-<section #sh-name | `<name>`>
+<section #sec:sh-name | `<name>`>
 
 <sub-section | General Usage>
 
@@ -696,7 +696,7 @@ kwarg-to-child-tag lift. The `+corresponding` boolean stays as
 a kwarg/attribute on the canonical eHTML &lt;author&gt; (it is a
 scalar marker, not a structured field).*
 
-<section #sh-orcid | `<orcid>`>
+<section #sec:sh-orcid | `<orcid>`>
 
 <sub-section | General Usage>
 
@@ -738,7 +738,7 @@ Registers:
 
 *URL form is accepted but bare form is preferred.*
 
-<section #sh-publication-date | `<publication-date>`>
+<section #sec:sh-publication-date | `<publication-date>`>
 
 <sub-section | General Usage>
 
@@ -783,7 +783,7 @@ for predictable JATS export and machine readability.*
 |---|---|---|---|
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
 
-<section #sh-section-subtitle | `<section-subtitle>`>
+<section #sec:sh-section-subtitle | `<section-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -793,7 +793,7 @@ Registers:
 
 - Canonical: `<section-subtitle>`
 
-<section #sh-section-title | `<section-title>`>
+<section #sec:sh-section-title | `<section-title>`>
 
 <sub-section | General Usage>
 
@@ -803,7 +803,7 @@ Registers:
 
 - Canonical: `<section-title>`
 
-<section #sh-sub-section-subtitle | `<sub-section-subtitle>`>
+<section #sec:sh-sub-section-subtitle | `<sub-section-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -813,7 +813,7 @@ Registers:
 
 - Canonical: `<sub-section-subtitle>`
 
-<section #sh-sub-section-title | `<sub-section-title>`>
+<section #sec:sh-sub-section-title | `<sub-section-title>`>
 
 <sub-section | General Usage>
 
@@ -823,7 +823,7 @@ Registers:
 
 - Canonical: `<sub-section-title>`
 
-<section #sh-sub-sub-section-subtitle | `<sub-sub-section-subtitle>`>
+<section #sec:sh-sub-sub-section-subtitle | `<sub-sub-section-subtitle>`>
 
 <sub-section | General Usage>
 
@@ -833,7 +833,7 @@ Registers:
 
 - Canonical: `<sub-sub-section-subtitle>`
 
-<section #sh-sub-sub-section-title | `<sub-sub-section-title>`>
+<section #sec:sh-sub-sub-section-title | `<sub-sub-section-title>`>
 
 <sub-section | General Usage>
 
@@ -843,7 +843,7 @@ Registers:
 
 - Canonical: `<sub-sub-section-title>`
 
-<section #sh-subject | `<subject>`>
+<section #sec:sh-subject | `<subject>`>
 
 <sub-section | General Usage>
 
@@ -891,7 +891,7 @@ generates the appropriate &lt;subj-group subj-group-type="..."&gt; wrapper.*
 |---|---|---|---|
 | `scheme` | kwarg |  | Optional classification scheme this subject belongs to (e.g. |
 
-<section #sh-subtitle | `<subtitle>`>
+<section #sec:sh-subtitle | `<subtitle>`>
 
 <sub-section | General Usage>
 
@@ -915,7 +915,7 @@ Registers:
 </meta>
 </minipage>
 
-<section #sh-title | `<title>`>
+<section #sec:sh-title | `<title>`>
 
 <sub-section | General Usage>
 
@@ -972,7 +972,7 @@ Registers:
 *Titles can contain inline elements. The recursive content parsing
 handles nested constructs.*
 
-<section #sh-version | `<version>`>
+<section #sec:sh-version | `<version>`>
 
 <sub-section | General Usage>
 

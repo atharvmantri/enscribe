@@ -20,7 +20,8 @@ run the *same* engine:
   disk with Node `fs`.
 - **Live / in-browser** — the browser façade
   (`packages/enscribe/src/interpreter/browser.js`): `render` / `renderInto`
-  (synchronous), `renderAsync` (pre-fetches `<library src>` bibliographies), and
+  (synchronous), `renderAsync` (reads a document's libraries and tables' data, fetching
+  what the run missed — `delivery-modes.md` §What travels with a document), and
   `renderMasterAsync` (fetches every file a multi-file master's assembly reads, at
   any depth — `master-document.md` §The files assembly reads). Each obtains its
   processor from the same `buildEnscribePipeline`, and
@@ -81,8 +82,13 @@ to the **same content regardless of how the bytes arrived** — a Node `fs` read
 preloaded sources are handed to the pipeline on the shared `VFile` via
 `file.data[ENSCRIBE_LOADED_SOURCES]` (the bus key defined in
 `src/core/file-data-keys.js`), and the assembler reads through its injected
-`readFile`. *How* a `src=` payload was loaded is upstream of, and invisible to,
-the engine — so it cannot be a source of divergence.
+`readFile`. The engine reads a library or a table's data through one reader
+(`src/interpreter/lib/named-files.js`): the loaded content first, else — under
+Node only — the file in `assetsDir`; it keeps a record of each name it was asked
+for (`file.data[ENSCRIBE_FILES_READ]`), from which the live page fetches what it
+missed and the builds learn what a document's files are (`delivery-modes.md`
+§What travels with a document). *How* a `src=` payload was loaded is upstream of,
+and invisible to, the engine — so it cannot be a source of divergence.
 
 ## What is scoped out of byte-parity
 
@@ -103,7 +109,7 @@ are option-driven: matching the option brings the two surfaces into byte-parity.
 
 The divergences that remain are **environment-gated I/O, not engine
 divergences.** The Node-only `fs`/`path` code — asset inlining, `font-loader.js`,
-the `<table src>` branch, `library-load.js`, and the DSL `node-assets` loaders —
+the one reader's disk read (`named-files.js`), and the DSL `node-assets` loaders —
 runs only under Node. In the browser bundle those imports resolve to **throwing
 stubs** (`src/interpreter/assets/node-builtin-stub.js`) and their bodies are
 unreached dead code under the browser defaults. This is the build/run seam

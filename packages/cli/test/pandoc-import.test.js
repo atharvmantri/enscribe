@@ -11,10 +11,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
+import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
+import { brokenLaws } from './round-trip-law.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
 import { buildEnscribePipeline, liftToCanonicalMdast } from '@enscribejs/enscribe';
 
@@ -59,6 +60,11 @@ export function run_tests() {
     assert.equal(detectFormat('slides.qmd'), INTERCHANGE.quarto.reader, 'the reader is the Quarto table\'s own');
     assert.equal(tableFor('slides.qmd'), 'quarto');
     assert.equal(tableFor('notes.md'), 'pandoc', 'a plain Markdown file is read by the table of Pandoc\'s tree');
+    // An .Rmd is read by the R Markdown table, which extends the Quarto table, with its own reader, the same file
+    // (reply 29-23; "The R Markdown table").
+    assert.equal(tableFor('cups.Rmd'), 'rmarkdown');
+    assert.equal(detectFormat('cups.Rmd'), INTERCHANGE.rmarkdown?.reader ?? 'no R Markdown table', 'the reader is the R Markdown table\'s own');
+    assert.equal(detectFormat('cups.Rmd'), 'quarto.lua-smart', 'which is the Quarto reader');
     assert.equal(tableFor('paper.tex'), 'latex');
     assert.equal(tableFor('slides.qmd', 'markdown'), 'pandoc', 'a reader given by hand is read by the table of Pandoc\'s tree');
     assert.equal(detectFormat('slides.qmd', 'markdown'), 'markdown', '--from overrides the table\'s reader');
@@ -72,12 +78,16 @@ export function run_tests() {
   // ── the tables that read Pandoc's tree (notes/specs/interchange.md, "`extends`") ──
   {
     const tables = loadPandocTables(INTERCHANGE, IMPORTER_CASES);
-    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it');
+    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
     assert.throws(() => loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, 'case-of-no-row': () => true }),
       /case-of-no-row/, 'a case that names a row of no table the importer loads is refused');
     // A .qmd read by the Quarto table takes the rows it inherits (a heading is a section).
     const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Header', c: [1, A(), [S('Intro')]] }] }, { table: 'quarto' });
     assert.equal(tagged(tree, 'section').length, 1, 'the Quarto table takes the rows it inherits');
+    // An .Rmd read by the R Markdown table takes the rows it inherits from both files up its chain: Quarto's cell,
+    // and Pandoc's heading.
+    const rmd = convertPandoc({ meta: {}, blocks: [{ t: 'Header', c: [1, A(), [S('Intro')]] }, { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'setup']]], 'x <- 1'] }] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.deepEqual([tagged(rmd, 'section').length, tagged(rmd, 'code-block')[0]?.kwargs?.options], [1, 'setup'], 'the R Markdown table takes the rows of Quarto\'s and of Pandoc\'s tables');
     assert.throws(() => convertPandoc({ meta: {}, blocks: [] }, { table: 'nowhere' }), /nowhere/, 'a table no file declares is refused');
     console.log('PASS: pandoc-import — every table that reads Pandoc\'s tree is loaded, with its cases');
   }
@@ -2065,5 +2075,126 @@ export function run_tests() {
       assert.equal(tagged(liftToCanonicalMdast(emd), 'cite')[0]?.kwargs?.prefix, words, `and it reads back from ${emd.trim()}`);
     }
     console.log('PASS: pandoc-import — a citation\'s prefix is written by the writer\'s rule for a value, and reads back (#573)');
+  }
+
+  // ── R Markdown's own cross-references: bookdown's forms, read by the R Markdown table only (notes/specs/
+  //    interchange.md, "The R Markdown table"; #187, reply 29-23). Trees as the Quarto reader gives an `.Rmd`,
+  //    written by hand.
+  {
+    const rows = Object.fromEntries((INTERCHANGE.rmarkdown?.import ?? []).map((r) => [r.id, r]));
+    const cellNode = (options, code) => ({ t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', options]]], code] });
+    const meta = (output) => ({ title: { t: 'MetaInlines', c: [S('Cups')] }, ...(output ? { output } : {}) });
+    const doc = (output) => ({ meta: meta(output), blocks: [
+      { t: 'Header', c: [1, ['intro', [], []], [S('Introduction')]] },
+      { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}\na = b\n(\\#eq:cooling)\n\\end{equation}'] }] },
+      { t: 'Para', c: [S('Equation'), SP, S('@ref(eq:cooling)'), SP, S('and'), SP, S('Figure'), SP, S('@ref(fig:curve)'), SP,
+        S('and'), SP, S('Table'), SP, S('@ref(tab:counts),'), SP, S('see'), SP, S('Section'), SP, S('@ref(intro).')] },
+      cellNode('curve, echo=FALSE, fig.cap="The temperature of one cup."', 'plot(cooling)'),
+      cellNode('counts, echo=FALSE', 'knitr::kable(counts, caption = "Counts.")'),
+    ] });
+    const html2 = { t: 'MetaInlines', c: [S('bookdown::html_document2')] };
+    const said = [];
+    const tree = convertPandoc(structuredClone(doc(html2)), { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
+    const refs = tagged(tree, 'ref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
+    assert.deepEqual(refs, [['eqn:cooling', 'number'], ['fig:curve', 'number'], ['tab:counts', 'number'], ['sec:intro', 'number']],
+      `each \\@ref(…) is a reference that prints the number, its target renamed by the element it names: ${JSON.stringify(refs)}`);
+    assert.equal(tagged(tree, 'section')[0]?.id, 'sec:intro', 'a section\'s id, which bookdown gives no prefix, takes the section\'s');
+    const words = JSON.stringify(tree);
+    assert.ok(!words.includes('@ref('), 'no `@ref(` is left as words');
+    const para = (tree.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length === 4);
+    const after = (target) => { const kids = para?.children ?? []; const i = kids.findIndex((k) => k.atRefs?.[0] === target); return kids[i + 1]?.value ?? null; };
+    assert.deepEqual([after('tab:counts')?.slice(0, 1), after('sec:intro')], [',', '.'], 'what the word holds after the reference stays beside it');
+    const [display] = tagged(tree, 'display-math');
+    assert.equal(display?.id, 'eqn:cooling', `the display's id is its bookdown label, renamed: ${JSON.stringify(display?.id)}`);
+    assert.ok(display && !String(display.content).includes('#eq:') && /a = b/.test(String(display.content)), `the label leaves the formula: ${JSON.stringify(display?.content)}`);
+    const figs = tagged(tree, 'fig');
+    assert.equal(figs.length, 1, `one figure, the chunk that draws one: ${figs.length}`);
+    const [fig] = figs;
+    assert.equal(fig?.id, 'fig:curve', `the figure is labelled fig: and the chunk's label: ${JSON.stringify(fig?.id)}`);
+    // Its caption as the parser gives one (`caption=`), which the gate makes the figure's <caption>.
+    assert.equal(fig?.kwargs?.caption, 'The temperature of one cup.', `its caption is the chunk's fig.cap: ${JSON.stringify(fig?.kwargs)}`);
+    const inFig = tagged({ children: [fig] }, 'code-block');
+    assert.equal(inFig.length, 1, 'the figure holds the chunk\'s listing');
+    assert.equal(inFig[0]?.kwargs?.options, 'curve, echo=FALSE, fig.cap="The temperature of one cup."', 'the listing keeps the chunk\'s options as written');
+    const listings = tagged(tree, 'code-block');
+    assert.equal(listings.length, 2, 'the chunk that makes a table stays a listing, outside any figure');
+    const [config] = tagged(tree, 'config');
+    assert.equal(String(config?.kwargs?.['number-sections'] ?? config?.booleans?.['number-sections']), 'true', `bookdown's html_document2 numbers its sections: ${JSON.stringify(config?.kwargs)}`);
+    // The lines said, each once a node: the output format's, the reference to what code makes, and the cell's, for
+    // each chunk (the figure's chunk too: its figure row maps, and the cell's line says what is lost).
+    const line = (id) => (rows[id] ?? INTERCHANGE.quarto.import.find((r) => r.id === id))?.message;
+    assert.deepEqual(said, [fieldsLine(line('output-number-sections'), ['bookdown::html_document2']), line('bookdown-ref-to-code'), line('cell'), line('cell')], `the run's lines: ${JSON.stringify(said, null, 1)}`);
+    assert.ok(!said.some((m) => /no row of its own is not imported: `output`/.test(m)), `\`output\` has a row now: ${JSON.stringify(said)}`);
+    // The read-back law: the page the import shows and the page its saved file gives.
+    const path = join(FIXTURES, 'rmd-refs.emd');
+    const page = String(renderArticleTreeFile(structuredClone(tree), { assetsDir: FIXTURES }));
+    const source = writeImported(structuredClone(tree), new VFile({ path }), null);
+    assert.deepEqual(brokenLaws(tree, path, undefined, page, source), [], 'the page and the saved file agree');
+    assert.ok(/Figure 1\./.test(page) && /class="ref"[^>]*>1</.test(page), 'the figure is numbered, and a reference to it prints its number');
+    assert.deepEqual([...page.matchAll(/class="ref-error"[^>]*>([^<]*)</g)].map((m) => m[1]), ['??ref: tab:counts??'], 'only the reference to what code makes is missing');
+
+    // Section numbering: the author's `number_sections`, or the format's default (`numbered-outputs`).
+    const numbered = (output) => {
+      const t = convertPandoc(structuredClone(doc(output)), { table: 'rmarkdown', onDropped: () => {} });
+      const [c] = tagged(t, 'config');
+      return String(c?.kwargs?.['number-sections'] ?? c?.booleans?.['number-sections'] ?? 'unset');
+    };
+    const map = (format, options) => ({ t: 'MetaMap', c: { [format]: { t: 'MetaMap', c: options } } });
+    assert.equal(numbered({ t: 'MetaInlines', c: [S('html_document')] }), 'unset', 'R Markdown\'s html_document numbers none');
+    assert.equal(numbered(map('bookdown::html_document2', { number_sections: { t: 'MetaBool', c: false } })), 'unset', 'the author\'s false wins over the format\'s default');
+    assert.equal(numbered(map('bookdown::pdf_document2', { toc: { t: 'MetaBool', c: true } })), 'true', 'a format numbered by default, given other options');
+    assert.equal(numbered(map('rmarkdown::html_document', { number_sections: { t: 'MetaBool', c: true } })), 'true', 'the author\'s true on a format that numbers none');
+    assert.equal(numbered(undefined), 'unset', 'no output: nothing');
+
+    // In an `.Rmd`, a citation is a citation, as in bookdown; Quarto's map is not inherited.
+    const cit = (id) => ({ t: 'Cite', c: [[{ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 }], [S('@x')]] });
+    const mixed = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [cit('fig-x'), SP, cit('fig:y')] }] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [2, 0], 'a citation in an .Rmd is a citation, whatever its key');
+
+    // A reference to a label the document gives is not to what code makes, even beside a chunk of the same name after
+    // the label's prefix (an equation `eq:share`, a kable chunk `share`).
+    const near = [];
+    convertPandoc({ meta: {}, blocks: [
+      { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}\np = 1\n(\\#eq:share)\n\\end{equation}'] }] },
+      { t: 'Para', c: [S('Equation'), SP, S('@ref(eq:share).')] },
+      cellNode('share, echo=FALSE', 'knitr::kable(shares)'),
+    ] }, { table: 'rmarkdown', onDropped: (m) => near.push(String(m)) });
+    assert.ok(!near.includes(line('bookdown-ref-to-code')), `the equation's reference is not said to be made by code: ${JSON.stringify(near)}`);
+
+    // From the review: what bookdown leaves unnumbered and numbers, R's YAML, and the words round a reference.
+    {
+      const fig = (id, words) => ({ t: 'Figure', c: [[id, [], []], [null, [{ t: 'Plain', c: [S(words)] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [S(words)], ['heron.png', '']] }] }]] });
+      const said2 = [];
+      const t2 = convertPandoc({ meta: {}, blocks: [
+        fig('heron', 'A heron.'),
+        cellNode('', 'x <- 1'),
+        cellNode('fig.cap="A *bold* | b < c."', 'plot(x)'),
+        { t: 'Para', c: [S('(@ref(fig:unnamed-chunk-2),@ref(fig:heron))')] },
+        { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}a = b (\\#eq:mid) \\end{equation}'] }] },
+      ] }, { table: 'rmarkdown', onDropped: (m) => said2.push(String(m)) });
+      const figs2 = tagged(t2, 'fig');
+      assert.deepEqual(figs2.map((f) => [f.id ?? null, f.booleans?.numbered ?? null]), [['fig:heron', false], ['fig:unnamed-chunk-2', null]],
+        `a figure whose id is not a figure's label is not numbered, and a chunk with no label is knitr's unnamed-chunk-N: ${JSON.stringify(figs2.map((f) => [f.id, f.booleans]))}`);
+      const para2 = (t2.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length === 2);
+      assert.deepEqual((para2?.children ?? []).map((k) => (k.atRefs ? `@${k.atRefs[0]}` : k.value)), ['(', '@fig:unnamed-chunk-2', ',', '@fig:heron', ')'],
+        'a word holding two references, with words before, between and after them');
+      const [mid] = tagged(t2, 'display-math');
+      assert.ok(mid?.id === 'eqn:mid' && !String(mid.content).includes('#eq') && /a = b/.test(String(mid.content)), `a label in the middle of a line leaves it: ${JSON.stringify([mid?.id, mid?.content])}`);
+      const page2 = String(renderArticleTreeFile(structuredClone(t2), { assetsDir: FIXTURES }));
+      const source2 = writeImported(structuredClone(t2), new VFile({ path: join(FIXTURES, 'rmd-review.emd') }), null);
+      assert.deepEqual(brokenLaws(t2, join(FIXTURES, 'rmd-review.emd'), undefined, page2, source2), [], 'a caption holding markup, | and < reads back');
+      assert.ok(/Figure 1\./.test(page2) && !/Figure 2\./.test(page2), 'the chunk\'s figure is Figure 1: the heron is not numbered');
+      // number_sections as R reads YAML: Pandoc gives `yes` and `no` as words.
+      const word = (w) => ({ t: 'MetaInlines', c: [S(w)] });
+      assert.equal(numbered(map('rmarkdown::html_document', { number_sections: word('yes') })), 'true', '`yes` is true, as R reads it');
+      assert.equal(numbered(map('bookdown::html_document2', { number_sections: word('No') })), 'unset', '`No` is false, as R reads it');
+    }
+
+    // A `.qmd` keeps `\@ref(…)` as typed, as Quarto shows it.
+    const qmd = convertPandoc(structuredClone(doc(undefined)), { table: 'quarto', onDropped: () => {} });
+    assert.equal(tagged(qmd, 'ref').length, 0, 'a .qmd has no reference made of \\@ref(…)');
+    assert.ok(JSON.stringify(qmd).includes('@ref(eq:cooling)'), 'its words are kept as typed');
+    assert.equal(tagged(qmd, 'fig').length, 0, 'and a chunk with fig.cap stays a listing');
+    console.log('PASS: pandoc-import — R Markdown reads bookdown\'s \\@ref(…), (\\#eq:…) and a chunk\'s figure, numbers sections by its output format, and a .qmd keeps them as typed (#187)');
   }
 }
