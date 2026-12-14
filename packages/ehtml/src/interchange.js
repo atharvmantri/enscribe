@@ -12592,6 +12592,44 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "section-not-numbered",
+          "from": "section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=0 />\n\n<section | Introduction>\n\nThe paper begins here.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "section-unlisted",
           "from": "section[listed=false]",
           "example": "<section -listed | Acknowledgments>\n\nThanks.",
@@ -12816,6 +12854,44 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "sub-section-not-numbered",
+          "from": "sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=1 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Quantitative analysis>\n\nSub-section content.",
+          "disposition": "maps",
+          "to": "Header[level=2].unnumbered",
+          "back": "sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "2",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "sub-section-unlisted",
           "from": "sub-section[listed=false]",
           "example": "<section | Methods>\n\nText.\n\n<sub-section -listed | Aside>\n\nMore.",
@@ -13017,6 +13093,44 @@ export const INTERCHANGE = deepFreeze({
                   "value": "false",
                 },
               ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "3",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "sub-sub-section-not-numbered",
+          "from": "sub-sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=2 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Analysis>\n\nMore.\n\n<sub-sub-section | Regression>\n\nDetail.",
+          "disposition": "maps",
+          "to": "Header[level=3].unnumbered",
+          "back": "sub-sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
             },
             "to": {
               "name": "Header",
@@ -17297,7 +17411,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "RawInline[format=latex]",
           "back": "ref",
           "round-trip": "degrades",
-          "note": "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13).",
+          "note": "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -17326,7 +17440,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "ref-words",
           "from": "ref",
-          "variant": "to a target LaTeX does not number as the render does (one the render does not number, a section, a figure with no caption, a box)",
+          "variant": "to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box)",
           "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro>.",
           "disposition": "degrades",
           "to": "RawInline[format=latex]",
@@ -24890,6 +25004,43 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "section-not-numbered",
+          "from": "section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=0 />\n\n<section | Introduction>\n\nThe paper begins here.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "section-unlisted",
           "from": "section[listed=false]",
           "example": "<section -listed | Acknowledgments>\n\nThanks.",
@@ -25141,6 +25292,43 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "sub-section-not-numbered",
+          "from": "sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=1 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Quantitative analysis>\n\nSub-section content.",
+          "disposition": "maps",
+          "to": "Header[level=2].unnumbered",
+          "back": "sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "2",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "sub-section-unlisted",
           "from": "sub-section[listed=false]",
           "example": "<section | Methods>\n\nText.\n\n<sub-section -listed | Aside>\n\nMore.",
@@ -25370,6 +25558,43 @@ export const INTERCHANGE = deepFreeze({
                   "value": "false",
                 },
               ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "3",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "sub-sub-section-not-numbered",
+          "from": "sub-sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=2 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Analysis>\n\nMore.\n\n<sub-sub-section | Regression>\n\nDetail.",
+          "disposition": "maps",
+          "to": "Header[level=3].unnumbered",
+          "back": "sub-sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
             },
             "to": {
               "name": "Header",
@@ -35084,6 +35309,44 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "section-not-numbered",
+          "from": "section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=0 />\n\n<section | Introduction>\n\nThe paper begins here.",
+          "disposition": "maps",
+          "to": "Header[level=1].unnumbered",
+          "back": "section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "1",
+                },
+              ],
+            },
+            "back": {
+              "name": "section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "section-unlisted",
           "from": "section[listed=false]",
           "example": "<section -listed | Acknowledgments>\n\nThanks.",
@@ -35308,6 +35571,44 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "sub-section-not-numbered",
+          "from": "sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=1 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Quantitative analysis>\n\nSub-section content.",
+          "disposition": "maps",
+          "to": "Header[level=2].unnumbered",
+          "back": "sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "2",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "sub-section-unlisted",
           "from": "sub-section[listed=false]",
           "example": "<section | Methods>\n\nText.\n\n<sub-section -listed | Aside>\n\nMore.",
@@ -35509,6 +35810,44 @@ export const INTERCHANGE = deepFreeze({
                   "value": "false",
                 },
               ],
+            },
+            "to": {
+              "name": "Header",
+              "classes": [
+                "unnumbered",
+              ],
+              "attrs": [
+                {
+                  "name": "level",
+                  "op": "=",
+                  "value": "3",
+                },
+              ],
+            },
+            "back": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "sub-sub-section-not-numbered",
+          "from": "sub-sub-section",
+          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)",
+          "example": "<config number-sections=true number-depth=2 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Analysis>\n\nMore.\n\n<sub-sub-section | Regression>\n\nDetail.",
+          "disposition": "maps",
+          "to": "Header[level=3].unnumbered",
+          "back": "sub-sub-section",
+          "round-trip": "degrades",
+          "note": "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "sub-sub-section",
+              "classes": [],
+              "attrs": [],
             },
             "to": {
               "name": "Header",
@@ -38924,117 +39263,6 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Header",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "level",
-                  "op": "=",
-                  "value": "3",
-                },
-              ],
-            },
-            "back": {
-              "name": "sub-sub-section",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "section-not-numbered",
-          "from": "section",
-          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)",
-          "example": "<config number-sections=true number-depth=0 />\n\n<section | Introduction>\n\nThe paper begins here.",
-          "disposition": "maps",
-          "to": "Header[level=1].unnumbered",
-          "back": "section",
-          "round-trip": "degrades",
-          "note": "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`).",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "section",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Header",
-              "classes": [
-                "unnumbered",
-              ],
-              "attrs": [
-                {
-                  "name": "level",
-                  "op": "=",
-                  "value": "1",
-                },
-              ],
-            },
-            "back": {
-              "name": "section",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "sub-section-not-numbered",
-          "from": "sub-section",
-          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)",
-          "example": "<config number-sections=true number-depth=1 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Quantitative analysis>\n\nSub-section content.",
-          "disposition": "maps",
-          "to": "Header[level=2].unnumbered",
-          "back": "sub-section",
-          "round-trip": "degrades",
-          "note": "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`).",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "sub-section",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Header",
-              "classes": [
-                "unnumbered",
-              ],
-              "attrs": [
-                {
-                  "name": "level",
-                  "op": "=",
-                  "value": "2",
-                },
-              ],
-            },
-            "back": {
-              "name": "sub-section",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "sub-sub-section-not-numbered",
-          "from": "sub-sub-section",
-          "variant": "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)",
-          "example": "<config number-sections=true number-depth=2 />\n\n<section | Methods>\n\nText.\n\n<sub-section | Analysis>\n\nMore.\n\n<sub-sub-section | Regression>\n\nDetail.",
-          "disposition": "maps",
-          "to": "Header[level=3].unnumbered",
-          "back": "sub-sub-section",
-          "round-trip": "degrades",
-          "note": "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`).",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "sub-sub-section",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "Header",
-              "classes": [
-                "unnumbered",
-              ],
               "attrs": [
                 {
                   "name": "level",

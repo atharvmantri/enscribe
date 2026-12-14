@@ -146,60 +146,6 @@ export:
     back: sub-sub-section
     round-trip: degrades
     note: "Its numbering is the document's section numbering, the format's setting (`number-sections`), which the choice `section-numbering` writes, whatever level of heading the document has. A heading with no id comes back with the one Pandoc gives it (as `section`)."
-  - id: section-not-numbered
-    from: section
-    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)"
-    example: |-
-      <config number-sections=true number-depth=0 />
-
-      <section | Introduction>
-
-      The paper begins here.
-    disposition: maps
-    to: Header[level=1].unnumbered
-    back: section
-    round-trip: degrades
-    note: "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`)."
-  - id: sub-section-not-numbered
-    from: sub-section
-    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)"
-    example: |-
-      <config number-sections=true number-depth=1 />
-
-      <section | Methods>
-
-      Text.
-
-      <sub-section | Quantitative analysis>
-
-      Sub-section content.
-    disposition: maps
-    to: Header[level=2].unnumbered
-    back: sub-section
-    round-trip: degrades
-    note: "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`)."
-  - id: sub-sub-section-not-numbered
-    from: sub-sub-section
-    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`)"
-    example: |-
-      <config number-sections=true number-depth=2 />
-
-      <section | Methods>
-
-      Text.
-
-      <sub-section | Analysis>
-
-      More.
-
-      <sub-sub-section | Regression>
-
-      Detail.
-    disposition: maps
-    to: Header[level=3].unnumbered
-    back: sub-sub-section
-    round-trip: degrades
-    note: "Written unnumbered (`.unnumbered`): the format numbers every heading of a document that numbers its sections, and the page does not number this one. A heading with no id comes back with the one Pandoc gives it (as `section`)."
 
 
   # ── Statements: Quarto's blocks, marked by a label (a theorem's kind) or a class (a proof, a remark) ─
