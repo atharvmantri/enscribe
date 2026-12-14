@@ -1004,10 +1004,12 @@ let _ast = null; // per run: the tree read
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
 let _givenLabels = null; // per run, on first need: the labels the document gives
 let _displayLabels = null; // per run, on first need: the labels a display's TeX gives (`(\#…)`)
-/** The labels displays give, as written: a reference to one is to an equation. */
+/** The labels math displays give, as written: a reference to one is to an equation. A raw block that is no math
+ *  environment (a table's caption in raw TeX) gives none. */
 function displayLabels() {
   if (!_displayLabels) {
-    _displayLabels = new Set([...pandocNodes(_ast)].filter(({ node }) => node.t === 'RawInline' || node.t === 'RawBlock')
+    _displayLabels = new Set([...pandocNodes(_ast)]
+      .filter(({ node }) => (node.t === 'RawInline' || node.t === 'RawBlock') && mathEnvironment(node.c[0], node.c[1]) !== null)
       .flatMap(({ node }) => bookdownLabelsIn(node.c[1]).map((l) => l.id)));
   }
   return _displayLabels;
@@ -2010,16 +2012,16 @@ const BUILDERS = {
   ref(n, at, taken, attrs) {
     if (n.t === 'Link') return latexReference(n, taken, attrs);
     // bookdown's references in a word (`bookdown-ref`): each a reference, what the word holds round them its words. One
-    // to an equation is written in parentheses where its row says so (`bookdown-ref-equation`), as `\eqref`'s is.
+    // to an equation is written in parentheses, as `\eqref`'s is, wherever it stands (`bookdown-ref-equation` says so
+    // for a word that holds one; a word with a reference to what code makes is decided by that row).
     if (n.t === 'Str') {
-      const inParentheses = decidingRows(taken).some((r) => r.id === 'bookdown-ref-equation');
       const out = [];
       let last = 0;
       for (const m of n.c.matchAll(BOOKDOWN_REF)) {
         if (m.index > last) out.push(text(n.c.slice(last, m.index)));
         const kwargs = attrs.format ? { format: attrs.format } : {};
         const ref = { ...makeTag('ref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
-        out.push(...(inParentheses && displayLabels().has(m[1]) ? [text('('), ref, text(')')] : [ref]));
+        out.push(...(displayLabels().has(m[1]) ? [text('('), ref, text(')')] : [ref]));
         last = m.index + m[0].length;
       }
       if (last < n.c.length) out.push(text(n.c.slice(last)));

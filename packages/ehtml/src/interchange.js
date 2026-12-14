@@ -50156,7 +50156,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "See Figure \\@ref(fig:probe).",
           "disposition": "maps",
           "to": "ref[format=number]",
-          "note": "bookdown prints the number alone, and the author writes the word before it. Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
+          "note": "bookdown prints the number alone, and the author writes the word before it; an equation's number in parentheses (`bookdown-ref-equation`). Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
           "frame": "body",
           "selectors": {
             "from": {
