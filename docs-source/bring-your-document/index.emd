@@ -137,7 +137,7 @@ The `<config>` line numbers what Quarto numbers (what carries a label) and gives
 
 <## R Markdown ##>
 
-An R Markdown file, `.Rmd`, is read with Quarto's conventions: a reference is written `@fig-curve`, and an equation's label `{#eq-cooling}`. The cross-references of bookdown are not read yet. The R Markdown example is written with them; in it a chunk draws the figure, and the text holds an inline expression. These are its equation and the sentence that refers to it and to the figure:
+An R Markdown file, `.Rmd`, is read with Quarto's conventions and bookdown's cross-references: a reference is written `\@ref(fig:curve)`, an equation's label `(\#eq:cooling)`, and a chunk with a caption (`fig.cap`) is a figure. The R Markdown example is written with them; in it a chunk draws the figure, and the text holds an inline expression. These are its equation and the sentence that refers to it and to the figure:
 
 <code-block #code:byod-rmd>
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
@@ -146,21 +146,30 @@ where $k$ depends on the cup. Equation \@ref(eq:cooling) has one free
 constant, and Figure \@ref(fig:curve) shows the curve it gives.
 </code-block>
 
-In what the import writes, they are text, the label inside the equation:
+In what the import writes, the label is the equation's id, the references point at the equation and the figure, and the chunk is a numbered figure that holds its code:
 
 <code-block #code:byod-rmd-emd>
+<$$ #eqn:cooling |
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
-(\#eq:cooling)
-where <$k$> depends on the cup. Equation @ref(eq:cooling) has one free constant, and Figure @ref(fig:curve) shows the curve it gives.
+$$>
+
+where <$k$> depends on the cup. Equation <ref @eqn:cooling format=number> has one free constant, and Figure <ref @fig:curve format=number> shows the curve it gives.
+
+<fig #fig:curve>
+<caption | The temperature of one cup over twenty minutes.>
+
+<``` .cell r options='curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."' |knitr::include_graphics("cooling.png")
+```>
+</fig>
 </code-block>
 
-The run does not say so. Its lines are about the two chunks (the one that draws the figure comes in as its code, so the figure is not on the page), the `output` field, and the inline expression:
+The run's lines are about the two chunks (their code is not run, so the picture is not on the page), the inline expression, and the output format, of which only whether it numbers the sections is read:
 
 <code-block #code:byod-rmd-said>
 cups.Rmd
  warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (2 times) dropped pandoc-import
- warning pandoc-import: A metadata field with no row of its own is not imported: `output`. dropped pandoc-import
  warning pandoc-import: An inline expression is kept as code, as typed, and not run, so its value is not on the page. dropped pandoc-import
+ warning pandoc-import: The output format is not imported, only whether it numbers the sections: `bookdown::html_document2`. dropped pandoc-import
 
 ⚠ 3 warnings
 enscribe: diagnostics summary — 3 messages in 1 file

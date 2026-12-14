@@ -10,7 +10,7 @@ Import and export do not aim at complete fidelity: the formats differ. They aim 
 
 # What import does
 
-`enscribe import` runs Pandoc on your file, in your file's folder, and turns what Pandoc reads into Enscribe. A `.qmd` or an `.Rmd` is read with Quarto's conventions, a `.tex` with LaTeX's.
+`enscribe import` runs Pandoc on your file, in your file's folder, and turns what Pandoc reads into Enscribe. A `.qmd` is read with Quarto's conventions, an `.Rmd` with Quarto's and bookdown's cross-references, a `.tex` with LaTeX's.
 
 - With `-o cups.html`, it writes a complete page: styled, with its citations resolved and its equations and figures numbered. It opens in any browser.
 - With `--emd -o cups.emd`, it writes Enscribe source. Pictures and the bibliography stay files beside it: the source names them, as `<fig src=cooling.png …>` and `<library src=refs.bib />`.
@@ -63,6 +63,6 @@ A line is not an error. The page or the source is written, and the command ends 
 
 <a interchange | What translates> is generated from the translation tables, and a test runs every row of them. Its first paragraphs say how a row reads.
 
-Read two sections for your format. Quarto and R Markdown are read by the rows of the section "Quarto" and those of "Pandoc's tree", and LaTeX by "LaTeX" and "Pandoc's tree". Each format's own conventions are in its section; paragraphs, lists, tables and the rest are in "Pandoc's tree".
+Read the sections for your format. Quarto is read by the rows of the section "Quarto" and those of "Pandoc's tree", R Markdown by "R Markdown" as well, and LaTeX by "LaTeX" and "Pandoc's tree". Each format's own conventions are in its section; paragraphs, lists, tables and the rest are in "Pandoc's tree".
 
 In each section, "From Enscribe to …" is the export, with what comes back after a round trip, and "From … to Enscribe" is the import, with how a loss is reported. A row marked **not working yet** is one Enscribe does not do yet, with the issue that will make it work.

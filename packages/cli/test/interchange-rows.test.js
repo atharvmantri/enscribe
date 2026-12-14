@@ -119,6 +119,11 @@ const WORD_RULE_LIST = {
   'quarto import document': { to: 'W1' },
   'quarto import meta-number-sections': { to: 'W1' },
   'quarto import meta-toc': { to: 'W1' },
+  // R Markdown (#187): bookdown's reference prints a number; the output format's name is what its row says is not
+  // imported, and the run names it.
+  'rmarkdown import bookdown-ref': { to: 'W3' },
+  'rmarkdown import bookdown-ref-to-code': { to: 'W3' },
+  'rmarkdown import output-number-sections': { to: 'W9' },
   'latex import latex-document': { to: 'W1' },
   'latex import latex-eqref': { to: 'W1' },
   'latex import latex-appendix': { to: 'W1' },
@@ -1341,9 +1346,16 @@ function checkPandocTrees(tables) {
     if (!kinds.has(kind) && !TEXT_KINDS[kind]) problems.push(`the kind ${kind} (in ${where}) has no row of the table of Pandoc's tree, and is not Pandoc's text`);
     if (kind !== 'Meta' && !PANDOC_KINDS.includes(kind)) problems.push(`the kind ${kind} (in ${where}) is not in the importer's schema of Pandoc's tree (PANDOC_CONTENT in pandoc-import.js): what it holds is not read`);
   }
+  // A kind of text keeps no main row in any table; a table that extends Pandoc's may give it a row with a case (R
+  // Markdown's word that holds `\@ref(…)`), which leaves it text ("Pandoc's text has no row"). The table of Pandoc's
+  // tree names the same kinds (`text`), which the loader reads: the two lists agree.
+  const mainKinds = new Set(tables.flatMap((table) => (table.import ?? []).filter(isMainRow).map((r) => r.selectors.from.name)));
+  if (JSON.stringify([...(INTERCHANGE.pandoc.text ?? [])].sort()) !== JSON.stringify(Object.keys(TEXT_KINDS).sort())) {
+    problems.push(`the table of Pandoc's tree names its text ${JSON.stringify(INTERCHANGE.pandoc.text)}, and TEXT_KINDS ${JSON.stringify(Object.keys(TEXT_KINDS))}: they agree`);
+  }
   for (const [kind, reason] of Object.entries(TEXT_KINDS)) {
     if (!TEXT_KINDS_REASONS[reason]) problems.push(`${kind}: the reason ${reason} is not one of TEXT_KINDS_REASONS`);
-    if (kinds.has(kind)) problems.push(`${kind} has a row of its own now: delete it from TEXT_KINDS`);
+    if (mainKinds.has(kind)) problems.push(`${kind} has a row of its own now: delete it from TEXT_KINDS`);
     if (!seen.has(kind)) problems.push(`${kind} is in no stored tree: delete it from TEXT_KINDS`);
   }
   const withRow = [...seen.keys()].filter((k) => kinds.has(k)).length;
@@ -1676,8 +1688,8 @@ export function run_tests() {
   const listProblems = [];
   try {
     for (const [format, table] of Object.entries(INTERCHANGE)) {
-      // A table that extends Pandoc's is run by the Pandoc importer, reading by that table.
-      const conv = CONVERTERS[format] ?? (table.extends === 'pandoc' ? CONVERTERS.pandoc : undefined);
+      // A table that extends Pandoc's, directly or through another, is run by the Pandoc importer, reading by that table.
+      const conv = CONVERTERS[format] ?? ((table.chain ?? [format]).includes('pandoc') ? CONVERTERS.pandoc : undefined);
       assert.ok(conv, `interchange rows: the ${format} table has no converter in this guard, so nothing runs its rows`);
 
       // The bare frame, run once per frame: an example of nothing. For an export frame: its
