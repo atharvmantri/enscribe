@@ -380,7 +380,8 @@ export function run_tests() {
         ['heron.odt', join(office, 'heron.odt'), [], 1],
         ['heron.epub', join(office, 'heron.epub'), [], 1],
         ['heron.rtf', join(INPUTS, 'pictures', 'heron.rtf'), [], 1],
-        ['heron.ipynb', join(INPUTS, 'pictures', 'heron.ipynb'), [], 2],
+        // Its attachment and what its cell printed are the same PNG: one file, as the same picture is one file.
+        ['heron.ipynb', join(INPUTS, 'pictures', 'heron.ipynb'), [], 1],
         ['report.bin', join(office, 'heron.docx'), ['--from', 'docx'], 1],
       ];
       for (const [name, from, flags, n] of cases) {
@@ -395,6 +396,7 @@ export function run_tests() {
         assert.ok(files.every((x) => x.named), `${name}: each named by its bytes: ${JSON.stringify(files)}`);
         const emd = readFileSync(join(at, 'out', 'paper.emd'), 'utf8');
         for (const { f } of files) assert.ok(emd.includes(`paper-media/${f}`), `${name}: the .emd names paper-media/${f}:\n${emd}`);
+        assert.ok(!/media\/rId|Pictures\/|media\/file|attachment:|[^-]heron\.png/.test(emd), `${name}: no picture is named by its path in the file:\n${emd}`);
         assert.ok(!r.err.includes('was not brought over') && !r.err.includes('The picture `'), `${name}: no picture is said to be missing:\n${r.err}`);
         assert.equal(r.out.trim(), wrote(n, name, 'paper-media'), `${name}: one line says what it wrote, where the render says what it copied:\n${r.out}`);
       }
