@@ -1529,8 +1529,10 @@ are kept.
   output does not name (inside a link, a figure's panels after its first) is not
   written. A file of that name holds those bytes, and is left; one that holds other
   bytes, a folder of that name, or a file where the folder goes, stops the import with
-  one line. The check comes before anything is written, so a run that stops leaves no
-  picture, no folder and no output. The run says what it
+  one line. The check comes before anything is written, and the pictures are written
+  before the output, each taken back, with the folder the run made, when a later write
+  fails (the output's path is a folder, a disk is full): a run that stops leaves no
+  picture, no folder it made and no output. The run says what it
   wrote, in one line, as the render says what it copied beside a page ("Copied the 2
   files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
   holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
