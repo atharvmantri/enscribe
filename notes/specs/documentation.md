@@ -38,7 +38,7 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | JATS (import/export) | Custom — hand-authored, not spec-generated |
 | **Bring your own document** (the walk-through: install, import, open live) | Custom — hand-authored. Its listings of a document, of what `enscribe import` prints and of the `.emd` it writes are held to the importer by a test (`packages/cli/test/walkthrough-page.test.js`), over three documents that are inputs of the import read-back guard (`packages/cli/test/fixtures/import-readback/walkthrough/`) |
 | How import and export work | Custom — hand-authored: what import and export do, what a round trip is, how to read a run's lines and the page What translates, which it links to and whose rows it does not restate |
-| **What translates** (reference) | **Generated** from the disposition tables, `packages/ehtml/interchange/*.yaml` (`notes/specs/interchange.md`) — every row of every format, both directions — and from the guard's registry of known failures, which marks a row that Enscribe does not do yet; the JATS page links to it instead of keeping a mapping table of its own. Each format's section opens with the files `enscribe import` reads by its table, read from the importer's map of them, and a short table, "At a glance": one row for each construct both sides have, a table's inherited rows included, with what an import, an export and a round trip from Enscribe do, and the round trip from the other format, which the tables do not hold yet, said to be not measured yet (#646). How export works, and how to read a run's lines, are on the hand-written page "How import and export work", which this page links to |
+| **What translates** (reference) | **Generated** from the disposition tables, `packages/ehtml/interchange/*.yaml` (`notes/specs/interchange.md`) — every row of every format, both directions — and from the guard's registry of known failures, which marks a row that Enscribe does not do yet; the JATS page links to it instead of keeping a mapping table of its own. Each format's section opens with the files `enscribe import` reads by its table, read from the importer's map of them, and what `enscribe export --to` writes by it, read from the exporter's list of the formats it writes and of the table each is written by (a table that extends Pandoc's and reads no file, or holds export rows of its own that no `--to` writes, makes the generator fail, naming it); then a short table, "At a glance": one row for each construct both sides have, a table's inherited rows included, each construct's name a link to its entry in the Enscribe Shorthand Vocabulary (a construct with no entry there makes the generator fail, naming it), with what an import, an export and a round trip from Enscribe do, and the round trip from the other format, which the tables do not hold yet, said to be not measured yet (#646). How export works, and how to read a run's lines, are on the hand-written page "How import and export work", which this page links to. Every issue number the page prints (a row marked "not working yet (#496)", a construct with no vocabulary file, a row's own words) links to that issue at the site's repository address, the website master's `<config repo>`, which the generator reads as the site build reads it; a master with no `repo` makes the generator fail |
 | Try It | The in-browser editor app, not generated content |
 
 The single-source pages (Home ← README, Design ← DESIGN) are derived from their source file,
@@ -147,7 +147,16 @@ code, headerless tables, stale content — cannot recur:
     `core/ref-prefixes.js` (#559). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
 
-11. **A note keeps its code spans.** The generator escapes `<`, `>` and `&` in a note's prose,
+11. **An element's entry can be referred to from another page.** Each element's section in the
+    Enscribe Shorthand Vocabulary carries the colon id `sec:sh-<element>`, the form a cross-page
+    `<ref>` resolves (only colon ids are in the reference index), so a generated page links to an
+    element's entry with `<ref @sec:sh-<element>>`, which shows the entry's title (the element as an
+    author writes it), and the site realizes the link to the
+    chapter page that owns the entry on both surfaces (`website.md`, "URL schemes"). "What translates"
+    links its "At a glance" constructs this way. The eHTML Vocabulary and the Authoring Guide keep
+    their `eh-` and `ag-` ids.
+
+12. **A note keeps its code spans.** The generator escapes `<`, `>` and `&` in a note's prose,
     where an entity reads as its character, and leaves a code span as written, since a code
     span shows its text as typed. The freshness guard fails on an entity inside a code span of
     a generated page (#557).

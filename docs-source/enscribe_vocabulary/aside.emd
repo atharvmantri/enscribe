@@ -1,6 +1,6 @@
 The author steps aside in their own secondary voice — notes, boxed asides, and disclosure.
 
-<section #sh-aside | `<aside>`>
+<section #sec:sh-aside | `<aside>`>
 
 <sub-section | General Usage>
 
@@ -54,7 +54,7 @@ It can contain multiple paragraphs and other content like
 | `+numbered` / `-numbered` | flag | default off | Whether this aside is numbered. |
 | `+border` / `-border` | flag | default on | Frameable surface (#31). |
 
-<section #sh-details | `<details>`>
+<section #sec:sh-details | `<details>`>
 
 <sub-section | General Usage>
 
@@ -107,7 +107,7 @@ Maps to HTML's standard open attribute.*
 |---|---|---|---|
 | `open` | kwarg | `true` `false` | HTML's open attribute on &lt;details&gt;. |
 
-<section #sh-endnotes | `<endnotes>`>
+<section #sec:sh-endnotes | `<endnotes>`>
 
 <sub-section | General Usage>
 
@@ -117,7 +117,7 @@ Registers:
 
 - Canonical: `<endnotes>`
 
-<section #sh-note | `<note>`>
+<section #sec:sh-note | `<note>`>
 
 <sub-section | General Usage>
 
@@ -174,7 +174,7 @@ A definition<note position=margin | A margin note.>.
 | `position` | kwarg | `end` `foot` `margin` | Alias for "placement" (same values, same data-note-placement output). |
 | `type` | kwarg | `substantive` `technical` `editorial` `translator` `other` (default `substantive`) | Optional classification. |
 
-<section #sh-note-list | `<note-list>`>
+<section #sec:sh-note-list | `<note-list>`>
 
 <sub-section | General Usage>
 
@@ -190,7 +190,7 @@ Registers:
 |---|---|---|---|
 | `type` | kwarg | `end-notes` `chapter-notes` `footnotes-collected` `other` (default `end-notes`) |  |
 
-<section #sh-summary | `<summary>`>
+<section #sec:sh-summary | `<summary>`>
 
 <sub-section | General Usage>
 

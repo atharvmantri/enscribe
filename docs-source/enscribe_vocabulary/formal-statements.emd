@@ -1,6 +1,6 @@
 Labeled formal units asserted in the argument — theorems, proofs, definitions, and the definitional structures.
 
-<section #sh-corollary | `<corollary>`>
+<section #sec:sh-corollary | `<corollary>`>
 
 <sub-section | General Usage>
 
@@ -37,7 +37,7 @@ Any continuous function on a closed interval is bounded.
 | `name` | kwarg |  | Optional name suffix for the corollary's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
 | `+numbered` / `-numbered` | flag | default on | Whether this corollary participates in the propositional theorem-family shared counter. |
 
-<section #sh-dd | `<dd>`>
+<section #sec:sh-dd | `<dd>`>
 
 <sub-section | General Usage>
 
@@ -77,7 +77,7 @@ The second paragraph of the definition.
 *Multi-paragraph descriptions are valid — the pipe content's
 paragraph structure is preserved.*
 
-<section #sh-definition | `<definition>`>
+<section #sec:sh-definition | `<definition>`>
 
 <sub-section | General Usage>
 
@@ -116,7 +116,7 @@ $\cdot$ satisfying associativity, identity, and inverses.
 | `name` | kwarg |  | Optional name suffix for the definition's label. |
 | `+numbered` / `-numbered` | flag | default on | Whether this definition participates in the definition counter. |
 
-<section #sh-dl | `<dl>`>
+<section #sec:sh-dl | `<dl>`>
 
 <sub-section | General Usage>
 
@@ -169,7 +169,7 @@ authoring pattern.*
 
 *One term with multiple definitions — a valid HTML pattern.*
 
-<section #sh-dt | `<dt>`>
+<section #sec:sh-dt | `<dt>`>
 
 <sub-section | General Usage>
 
@@ -200,7 +200,7 @@ Registers:
 *Inline markup in a term. The recursive-content pass parses the
 pipe content normally.*
 
-<section #sh-example | `<example>`>
+<section #sec:sh-example | `<example>`>
 
 <sub-section | General Usage>
 
@@ -241,7 +241,7 @@ integer has an additive inverse.
 | `name` | kwarg |  | Optional name suffix for the example's label. |
 | `+numbered` / `-numbered` | flag | default on | Whether this example participates in the example counter. |
 
-<section #sh-glossary | `<glossary>`>
+<section #sec:sh-glossary | `<glossary>`>
 
 <sub-section | General Usage>
 
@@ -305,7 +305,7 @@ an article, except a phrase alone, which is its title. A &lt;title&gt; among
 the entries is its title too, and so is `<glossary | Glossary of Terms>`
 followed by its entries. With none of these it has no title.*
 
-<section #sh-glossary-entry | `<glossary-entry>`>
+<section #sec:sh-glossary-entry | `<glossary-entry>`>
 
 <sub-section | General Usage>
 
@@ -333,7 +333,7 @@ Registers:
 convention so cross-references like &lt;ref @term:enscribe&gt; can
 resolve into the entry.*
 
-<section #sh-lemma | `<lemma>`>
+<section #sec:sh-lemma | `<lemma>`>
 
 <sub-section | General Usage>
 
@@ -372,7 +372,7 @@ an upper bound contains a maximal element.
 | `name` | kwarg |  | Optional name suffix for the lemma's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
 | `+numbered` / `-numbered` | flag | default on | Whether this lemma participates in the propositional theorem- family shared counter. |
 
-<section #sh-proof | `<proof>`>
+<section #sec:sh-proof | `<proof>`>
 
 <sub-section | General Usage>
 
@@ -426,7 +426,7 @@ intervening text).*
 | `name` | kwarg |  | Optional name suffix — e.g. |
 | `+numbered` / `-numbered` | flag | default off | Whether this proof is numbered. |
 
-<section #sh-proposition | `<proposition>`>
+<section #sec:sh-proposition | `<proposition>`>
 
 <sub-section | General Usage>
 
@@ -465,7 +465,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 | `name` | kwarg |  | Optional name suffix for the proposition's label. |
 | `+numbered` / `-numbered` | flag | default on | Whether this proposition participates in the propositional theorem-family shared counter. |
 
-<section #sh-remark | `<remark>`>
+<section #sec:sh-remark | `<remark>`>
 
 <sub-section | General Usage>
 
@@ -504,7 +504,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 | `name` | kwarg |  | Optional name suffix for the remark's label. |
 | `+numbered` / `-numbered` | flag | default off | Whether this remark is numbered. |
 
-<section #sh-theorem | `<theorem>`>
+<section #sec:sh-theorem | `<theorem>`>
 
 <sub-section | General Usage>
 

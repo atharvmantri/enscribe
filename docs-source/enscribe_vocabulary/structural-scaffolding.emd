@@ -1,6 +1,6 @@
 The document’s skeleton — containers, regions, sections, the website page-set, and the section break.
 
-<section #sh-article | `<article>`>
+<section #sec:sh-article | `<article>`>
 
 <sub-section | General Usage>
 
@@ -96,7 +96,7 @@ article. &lt;article-front&gt; is omitted because there's no metadata.*
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
 
-<section #sh-article-back | `<article-back>`>
+<section #sec:sh-article-back | `<article-back>`>
 
 <sub-section | General Usage>
 
@@ -106,7 +106,7 @@ Registers:
 
 - Canonical: `<article-back>`
 
-<section #sh-article-body | `<article-body>`>
+<section #sec:sh-article-body | `<article-body>`>
 
 <sub-section | General Usage>
 
@@ -116,7 +116,7 @@ Registers:
 
 - Canonical: `<article-body>`
 
-<section #sh-article-front | `<article-front>`>
+<section #sec:sh-article-front | `<article-front>`>
 
 <sub-section | General Usage>
 
@@ -126,7 +126,7 @@ Registers:
 
 - Canonical: `<article-front>`
 
-<section #sh-book | `<book>`>
+<section #sec:sh-book | `<book>`>
 
 <sub-section | General Usage>
 
@@ -185,7 +185,7 @@ Content.
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
 
-<section #sh-book-back | `<book-back>`>
+<section #sec:sh-book-back | `<book-back>`>
 
 <sub-section | General Usage>
 
@@ -195,7 +195,7 @@ Registers:
 
 - Canonical: `<book-back>`
 
-<section #sh-book-body | `<book-body>`>
+<section #sec:sh-book-body | `<book-body>`>
 
 <sub-section | General Usage>
 
@@ -205,7 +205,7 @@ Registers:
 
 - Canonical: `<book-body>`
 
-<section #sh-book-front | `<book-front>`>
+<section #sec:sh-book-front | `<book-front>`>
 
 <sub-section | General Usage>
 
@@ -215,7 +215,7 @@ Registers:
 
 - Canonical: `<book-front>`
 
-<section #sh-book-part | `<book-part>`>
+<section #sec:sh-book-part | `<book-part>`>
 
 <sub-section | General Usage>
 
@@ -281,7 +281,7 @@ title, and with number-sections on, its number is its heading.*
 | `+listed` / `-listed` | flag | default on | Whether this book-part appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this book-part participates in numbering. |
 
-<section #sh-hr | `<hr>`>
+<section #sec:sh-hr | `<hr>`>
 
 <sub-section | General Usage>
 
@@ -329,7 +329,7 @@ Registers:
 |---|---|---|---|
 | `type` | kwarg | `scene-break` `section-break` `ornamental` `decorative` `other` | Optional classification of the thematic break's role. |
 
-<section #sh-item | `<item>`>
+<section #sec:sh-item | `<item>`>
 
 <sub-section | General Usage>
 
@@ -345,7 +345,7 @@ Registers:
 |---|---|---|---|
 | `src` | kwarg |  | For an EXTERNAL page: |
 
-<section #sh-nav | `<nav>`>
+<section #sec:sh-nav | `<nav>`>
 
 <sub-section | General Usage>
 
@@ -355,7 +355,7 @@ Registers:
 
 - Canonical: `<nav>`
 
-<section #sh-nav-group | `<nav-group>`>
+<section #sec:sh-nav-group | `<nav-group>`>
 
 <sub-section | General Usage>
 
@@ -371,7 +371,7 @@ Registers:
 |---|---|---|---|
 | `title` | kwarg |  | The group's display label — its heading in the top bar (a dropdown) and the sidebar (an expandable node). |
 
-<section #sh-section | `<section>`>
+<section #sec:sh-section | `<section>`>
 
 <sub-section | General Usage>
 
@@ -434,7 +434,7 @@ Sub-section content.
 | `+listed` / `-listed` | flag | default on | Whether this section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this section participates in heading numbering. |
 
-<section #sh-sub-section | `<sub-section>`>
+<section #sec:sh-sub-section | `<sub-section>`>
 
 <sub-section | General Usage>
 
@@ -487,7 +487,7 @@ Sub-section content.
 | `+listed` / `-listed` | flag | default on | Whether this sub-section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-section participates in heading numbering. |
 
-<section #sh-sub-sub-section | `<sub-sub-section>`>
+<section #sec:sh-sub-sub-section | `<sub-sub-section>`>
 
 <sub-section | General Usage>
 
