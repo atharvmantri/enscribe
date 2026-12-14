@@ -1,9 +1,10 @@
-// The listings of the import pages are what the import gives (notes/specs/documentation.md, the page
+// The listings of the import pages are what the commands give (notes/specs/documentation.md, the page
 // table). "Bring your own document" (docs-source/bring-your-document/index.emd) shows three documents,
-// what `enscribe import` prints for each, and the .emd it writes; "How import and export work"
-// (docs-source/import-export/index.emd) shows what it prints for one of them. Each such listing is a
-// <code-block> with an id; LISTINGS names every one and what it is held to, so a change to the importer
-// that moves a listing fails here, naming the listing and the page.
+// what `enscribe import` prints for each, the .emd it writes, and what `enscribe build --single-file`
+// prints for that .emd; "How import and export work" (docs-source/import-export/index.emd) shows what the
+// import prints for one of them. Each such listing is a <code-block> with an id; LISTINGS names every one
+// and what it is held to, so a change to the importer or the build that moves a listing fails here,
+// naming the listing and the page.
 //
 // The documents are inputs of the import read-back guard (fixtures/import-readback/walkthrough/), each
 // with the tree Pandoc made of it stored beside it, so the import runs here with no Pandoc: the stored
@@ -18,7 +19,8 @@
 // pads its columns) and with no colour codes; blank lines are not compared.
 
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
@@ -31,8 +33,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const DOCS = join(ROOT, 'docs-source');
 const DIR = join(FIXTURES_DIR, 'import-readback', 'walkthrough');
 
-// Every listing of a document or of an import's output on these pages, and what it is held to:
-// `source`, the document's text; `said`, what the import prints; `emd`, the .emd it writes.
+// Every listing of a document or of a command's output on these pages, and what it is held to:
+// `source`, the document's text; `said`, what the import prints; `emd`, the .emd it writes; `built`, what
+// `enscribe build <the .emd> --single-file --assets inlined -o <name>.html` prints for that .emd.
 const LISTINGS = {
   'bring-your-document': {
     'code:byod-qmd': { doc: 'cups.qmd', what: 'source' },
@@ -43,6 +46,7 @@ const LISTINGS = {
     'code:byod-rmd-said': { doc: 'cups.Rmd', what: 'said' },
     'code:byod-tex': { doc: 'cups.tex', what: 'source' },
     'code:byod-tex-said': { doc: 'cups.tex', what: 'said' },
+    'code:byod-live-said': { doc: 'cups.qmd', what: 'built' },
   },
   'import-export': {
     'code:ie-said': { doc: 'cups.tex', what: 'said' },
@@ -93,6 +97,29 @@ function importByCommand(name) {
   }
 }
 
+/**
+ * The one-file page's build, as the page has the reader type it: the .emd the import writes, beside the
+ * files it names, in a folder of its own; then the command itself, in process, in that folder. What it
+ * prints on standard output (the lines that say what the page holds and how it opens).
+ */
+function buildOneFile(name, emd) {
+  const stem = name.replace(/\.[^.]+$/, '');
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-walkthrough-'));
+  const out = sink(), err = sink();
+  const here = process.cwd();
+  try {
+    writeFileSync(join(dir, `${stem}.emd`), emd);
+    for (const f of ['refs.bib', 'cooling.png']) copyFileSync(join(DIR, f), join(dir, f));
+    process.chdir(dir);
+    const code = run(['build', `${stem}.emd`, '--single-file', '--assets', 'inlined', '-o', `${stem}.html`], { stdout: out, stderr: err });
+    assert.equal(code, 0, `walk-through: \`enscribe build ${stem}.emd --single-file\` exits 0, got ${code}:\n${err.text}`);
+    return out.text;
+  } finally {
+    process.chdir(here);
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // eslint-disable-next-line no-control-regex
 const saidLines = (text) => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
 
@@ -104,12 +131,12 @@ function difference(listing, output, { excerpt, said }) {
     const at = want.findIndex((l, i) => l !== have[i]);
     if (at === -1 && want.length === have.length) return null;
     const i = at === -1 ? Math.min(want.length, have.length) : at;
-    return `line ${i + 1}: the page has ${JSON.stringify(want[i] ?? '(nothing)')}, the import gives ${JSON.stringify(have[i] ?? '(nothing)')}`;
+    return `line ${i + 1}: the page has ${JSON.stringify(want[i] ?? '(nothing)')}, the command gives ${JSON.stringify(have[i] ?? '(nothing)')}`;
   }
   let from = 0;
   for (const line of want) {
     const found = have.indexOf(line, from);
-    if (found === -1) return `the page's line ${JSON.stringify(line)} is not a line of what the import gives (after line ${from})`;
+    if (found === -1) return `the page's line ${JSON.stringify(line)} is not a line of what the command gives (after line ${from})`;
     from = found + 1;
   }
   return null;
@@ -140,7 +167,8 @@ export function run_tests() {
     const onPage = listingsOf(slug);
     for (const [id, spec] of Object.entries(listings)) {
       if (!onPage.has(id)) { problems.push(`${slug}: no listing #${id} on the page`); continue; }
-      const output = spec.what === 'source' ? readFileSync(join(DIR, spec.doc), 'utf8') : imported[spec.doc][spec.what];
+      const output = spec.what === 'source' ? readFileSync(join(DIR, spec.doc), 'utf8')
+        : spec.what === 'built' ? buildOneFile(spec.doc, imported[spec.doc].emd) : imported[spec.doc][spec.what];
       const why = difference(onPage.get(id), output, { excerpt: spec.excerpt, said: spec.what === 'said' });
       if (why) problems.push(`${slug} #${id} (${spec.what} of ${spec.doc}): ${why}`);
       else held++;
@@ -150,6 +178,6 @@ export function run_tests() {
     }
   }
   for (const p of problems) console.error(`  WALK-THROUGH: ${p}`);
-  assert.equal(problems.length, 0, `walk-through: ${problems.length} listing(s) of the import pages are not what the import gives`);
-  console.log(`PASS: walk-through: the ${held} listings of the import pages are the documents and what \`enscribe import\` prints and writes for them`);
+  assert.equal(problems.length, 0, `walk-through: ${problems.length} listing(s) of the import pages are not what the command gives`);
+  console.log(`PASS: walk-through: the ${held} listings of the import pages are the documents and what \`enscribe import\` and \`enscribe build\` print and write for them`);
 }
