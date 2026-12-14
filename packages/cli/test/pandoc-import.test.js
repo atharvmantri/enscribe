@@ -2107,7 +2107,20 @@ export function run_tests() {
     assert.deepEqual([after('tab:counts')?.slice(0, 1), after('sec:intro')], [',', '.'], 'what the word holds after the reference stays beside it');
     // bookdown prints an equation's number in parentheses, a figure's, a table's and a section's bare (reply 29-26).
     assert.deepEqual([before('eqn:cooling')?.slice(-1), after('eqn:cooling')?.slice(0, 1)], ['(', ')'], `a reference to an equation is written in parentheses: ${JSON.stringify(para?.children?.slice(0, 6))}`);
-    assert.deepEqual([before('fig:curve')?.slice(-1), after('fig:curve')?.slice(0, 1)], [' ', ' '], 'a reference to a figure is not');
+    // Each reference to an equation in parentheses, wherever it stands; a figure's, a table's bare; the author's own kept.
+    const inWord = (para0) => convertPandoc(structuredClone({ ...doc(html2), blocks: [...doc(html2).blocks.slice(0, 2), { t: 'Para', c: [S(para0)] }, ...doc(html2).blocks.slice(3)] }), { table: 'rmarkdown', onDropped: () => {} });
+    const shape = (t) => ((t.children ?? []).find((c) => c.type === 'paragraph' && tagged(c, 'ref').length)?.children ?? []).map((k) => (k.atRefs ? `@${k.atRefs[0]}` : k.value)).join('');
+    assert.equal(shape(inWord('(@ref(eq:cooling),@ref(fig:curve))')), '((@eqn:cooling),@fig:curve)', 'an equation and a figure in one word');
+    assert.equal(shape(inWord('@ref(eq:cooling)–@ref(tab:counts)')), '(@eqn:cooling)–@tab:counts', 'an equation beside what code makes, in one word');
+    assert.equal(shape(inWord('(@ref(eq:cooling))')), '((@eqn:cooling))', 'parentheses the author typed stay, as bookdown keeps them');
+    // A label a raw block gives that is no math display's is no equation's.
+    const rawTable = convertPandoc({ meta: {}, blocks: [
+      { t: 'RawBlock', c: ['tex', '\\begin{table}\\caption{(\\#tab:raw) Counts.}\\end{table}'] },
+      { t: 'Para', c: [S('@ref(tab:raw)')] },
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.equal(shape(rawTable), '@tab:raw', 'a label in a raw table is no equation\'s: bare');
+    // A second run, with no display, keeps nothing of the first's equations.
+    assert.equal(shape(convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [S('@ref(eq:cooling)')] }] }, { table: 'rmarkdown', onDropped: () => {} })), '@eq:cooling', 'a run with no display: bare');
     const [display] = tagged(tree, 'display-math');
     assert.equal(display?.id, 'eqn:cooling', `the display's id is its bookdown label, renamed: ${JSON.stringify(display?.id)}`);
     assert.ok(display && !String(display.content).includes('#eq:') && /a = b/.test(String(display.content)), `the label leaves the formula: ${JSON.stringify(display?.content)}`);
