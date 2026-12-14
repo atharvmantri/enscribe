@@ -383,7 +383,7 @@ export function run_tests() {
       for (const [argv, lines] of cases) {
         const r = invoke(argv);
         assert.equal(r.code, 0, `${argv[1]}: exits 0; stderr:\n${r.err}`);
-        const said = r.lines.filter((l) => l.includes('The picture `')).map((l) => l.replace(/^.*?(The picture `)/, '$1').replace(/\s+dropped\s+pandoc-import\s*$/, '').trim());
+        const said = r.lines.filter((l) => l.includes('The picture `')).map((l) => l.replace(/^.*?(The picture `)/, '$1').replace(/\s+noted\s+pandoc-import\s*$/, '').trim());
         assert.deepEqual(said, lines, `${argv[1]}: the run's lines about pictures:\n${r.err}`);
       }
     } finally {

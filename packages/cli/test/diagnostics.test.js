@@ -374,16 +374,16 @@ export async function run_tests() {
     const reported = [];
     const diag = { report: (file) => reported.push(file) };
     const deep = new VFile({ path: 'deep.emd' });
-    deep.message('pandoc-import: dropped Probe', undefined, 'pandoc-import:dropped');
+    deep.message('pandoc-import: A probe line.', undefined, 'pandoc-import:noted');
     writeImported({ type: 'root', children: [{ type: 'heading', depth: 5, children: [{ type: 'text', value: 'Deep' }] }] }, deep, diag);
     assert.deepEqual(reported, [deep], 'writeImported: the file goes to the seam once');
     assert.deepEqual(deep.messages.map((m) => `${m.source}:${m.ruleId}`),
-      ['pandoc-import:dropped', 'normalize-to-canonical:heading-depth-out-of-range'],
+      ['pandoc-import:noted', 'normalize-to-canonical:heading-depth-out-of-range'],
       'writeImported: the gate\'s message lands on the file that holds the importer\'s');
 
     reported.length = 0;
     const broken = new VFile({ path: 'broken.emd' });
-    broken.message('pandoc-import: dropped Probe', undefined, 'pandoc-import:dropped');
+    broken.message('pandoc-import: A probe line.', undefined, 'pandoc-import:noted');
     assert.throws(() => writeImported({ type: 'root', children: [null] }, broken, diag), 'writeImported: a malformed tree throws');
     assert.deepEqual(reported, [broken], 'writeImported: when the gate throws, the file still goes to the seam, once');
     console.log('PASS: diagnostics — writeImported: the gate\'s messages join the importer\'s on one file; a throw in the gate loses none');
