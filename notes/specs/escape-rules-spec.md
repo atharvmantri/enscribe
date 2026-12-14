@@ -145,7 +145,7 @@ Produces one citation key `@smith2024, jones2024` (a single item with a comma in
 ] | …>
 ```
 
-holds the items `a` and `b`, and nothing is said. Spaces inside an item are kept, as in the example above. A line break inside an item is a line break in a value, read as a space and said, as above. A quoted item keeps every character inside its quotes: `[" a ", b]` is the items ` a ` and `b`, and the writer quotes an item whose edges hold a space.
+holds the items `a` and `b`, and nothing is said. Spaces inside an item are kept, as in `@smith2024, jones2024` above. A line break inside an item is a line break in a value, read as a space and said, as above. A quoted item keeps every character inside its quotes: `[" a ", b]` is the items ` a ` and `b`, and the writer quotes an item whose edges hold a space.
 
 **The `@` prefix in attribute positions** is a grammar-level sigil (F1: `@key` is an AtRef attribute). To write a literal `@` in an attribute value (e.g., a Twitter handle), use a quoted value:
 
