@@ -348,7 +348,7 @@ instead of fetch) and forecloses the server.
   book chapters / website pages, i.e. site-in-a-file — remains the deferred follow-on below.)
 - **Edit-when-self-contained (the principled line).** Edit needs a single source of truth, so the
   file is editable IFF it is **self-contained** — no `<… src>` children (the existing
-  `childSrcs.length === 0` test). A self-contained doc wires the editor + honors `?edit`; a master
+  structural gate `hasMasterSrcEntries`, #426). A self-contained doc wires the editor + honors `?edit`; a master
   with children (or a website) is emitted **render-only** with a warning (its children/pages are not
   embedded — see the widenings below).
 - **Save — the self-saving document (#351).** A single-file document's edits are no longer preview-only.
@@ -480,7 +480,7 @@ document** — and the split lands on the very view-vs-edit boundary above:
   #364/#365). See §"Asset delivery". (Display assets — fonts/KaTeX — are CDN by default, separately.)
 - **Single-file** — **built for one self-contained document.** `build --single-file` embeds the `.emd`
   in a `<template>` and mounts it via `mountLiveDocument` (read-from-provided-source, no master fetch);
-  editable iff self-contained (`childSrcs.length === 0`), else render-only with a warning; chrome +
+  editable iff self-contained (no `<… src>` entry, `hasMasterSrcEntries`), else render-only with a warning; chrome +
   display assets load from the web (the **pinned npm package** `@enscribejs/enscribe@0.5.0` on
   jsDelivr — *not* `raw.githubusercontent.com`, which serves `text/plain`+`nosniff` and won't execute)
   under the **`--assets cdn`** default; **`--assets inlined`** (#364/#365) instead embeds the engine +

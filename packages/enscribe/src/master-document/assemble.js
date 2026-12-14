@@ -98,21 +98,36 @@ export function hasMasterSrcEntries(tree) {
 export { composeRel };
 
 /**
- * The `<include src>` targets of a parsed tree's top level, composed against the
- * file's own (master-relative) path — the discovery primitive the browser's
- * transitive prefetch and the live-folder copy closure share (#424). When following
- * a child, include structural sources in the same walk (#620). Deduped, document order.
- * The `structural` switch and this second statement of "what names a file" go when assembly itself
- * becomes the discovery (#633).
+ * The files a master pulls in are exactly the files assembly reads for it (#633; master-document.md
+ * §"The files assembly reads"). Assemble `source` with `readFile` — which reads a file by its one name,
+ * master-relative, and may throw — and return, with the assembled tree, the names assembly asked
+ * for: `read`, every one, each once, in the order asked; `named`, those the master names itself — its
+ * structural entries first, then its includes — the book editor's files, which it matches to its
+ * chapters by position. A name is recorded before its read, so a file that cannot be read is listed
+ * too; a file that would close a cycle is not read, so it is not listed.
+ * No caller parses a file only to find the files it names.
+ *
+ * @param {object} opts
+ * @param {string} opts.source - the master's source.
+ * @param {(name: string) => string} opts.readFile - read a file by its one name.
+ * @param {(source: string) => object} opts.parse
+ * @param {(msg: string) => void} [opts.warn]
+ * @param {string} [opts.selfSrc] - the master's own name (heads the include chain, #630).
+ * @returns {{ tree: object, read: string[], named: string[] }}
  */
-export function collectIncludeSrcs(tree, baseSrc = '', { structural = false } = {}) {
-  return [
-    ...new Set(
-      (tree.children ?? [])
-        .filter(structural ? isSourceEntry : isIncludeEntry)
-        .map((n) => composeRel(baseSrc, n.kwargs.src)),
-    ),
-  ];
+export function assembleRecordingReads({ source, readFile, parse, warn, selfSrc = '' }) {
+  const read = [];
+  const ownStructural = [];
+  const ownIncluded = [];
+  const tree = assembleMasterDocument({
+    source, readFile, parse, warn, selfSrc,
+    resolve: (name) => name,
+    onRead: (name, includedBy, structural) => {
+      if (!read.includes(name)) read.push(name);
+      if (includedBy === '') (structural ? ownStructural : ownIncluded).push(name);
+    },
+  });
+  return { tree, read, named: [...new Set([...ownStructural, ...ownIncluded])] };
 }
 
 // Placement markers the spec defines but no slice assembles yet.
@@ -141,11 +156,15 @@ const DATA_SRC_RE = new RegExp(String.raw`(<(?:library|fig|figure|table|csv|tsv)
  * @param {(rel: string) => string}  opts.resolve  - resolve a child `src` (relative to the master file) to a path for readFile
  * @param {(source: string) => object} opts.parse  - parse .emd source -> mdast root (the same parser the renderer uses)
  * @param {(msg: string) => void}    [opts.warn]   - diagnostic sink (always-renders: notes, never silent loss)
+ * @param {(name: string, includedBy: string, structural: boolean) => void} [opts.onRead] - told, before
+ *   each read, the file's one name, the one name of the file that names it ('' for the master's own
+ *   entries), and whether the entry is structural (not an `<include>`) — the recording reader of #633
+ *   (assembleRecordingReads); a file that would close a cycle is not read
  * @returns {{ type: 'root', children: object[] }} a flat tree ready for the interpreter pipeline
  */
-export function assembleMasterDocument({ source, readFile, resolve, parse, warn = () => {}, selfSrc = '' }) {
+export function assembleMasterDocument({ source, readFile, resolve, parse, warn = () => {}, selfSrc = '', onRead = null }) {
   const master = parse(source);
-  const ctx = { readFile, resolve, parse, warn };
+  const ctx = { readFile, resolve, parse, warn, onRead };
   // #424: the include chain is seeded with the master's OWN (master-relative) name when the
   // caller knows it, so a chain that leads back to the master (a → b → a where a is the
   // master) flags at the FIRST re-entry. Without it the cycle still terminates — the repeat
@@ -261,6 +280,7 @@ function spliceSource(node, baseSrc, chain, ctx) {
     ctx.warn(`include: cycle detected — the splice is skipped: ${display}`);
     body = [includeErrorNode(node.kwargs.src, `include cycle: ${display}`)];
   } else {
+    if (ctx.onRead) ctx.onRead(composed, baseSrc, structural);
     try {
       ({ body, metaTitle } = loadFileBody(composed, [...chain, composed], ctx));
     } catch (err) {

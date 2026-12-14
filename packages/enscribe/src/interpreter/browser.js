@@ -23,11 +23,9 @@ import {
   collectLibrarySources,
   collectTableSources,
   assembleMasterDocument,
+  assembleRecordingReads,
   spliceBookInterstitial,
-  isMasterSrcEntry,
   isIncludeEntry,
-  collectIncludeSrcs,
-  composeRel,
   hasMasterSrcEntries,
   buildLiveBook,
   renderLiveChapterView,
@@ -491,123 +489,79 @@ function readPreloadedChild(loaded, src) {
 }
 
 /**
- * Render a multi-file MASTER document live (#194). The browser counterpart of the
- * CLI `enscribe build`: discover the master's top-level `src` structure entries
- * (`<section src>` for an article, `<chapter src>` / `<preface src>` / … for a book),
- * pre-fetch each child (async; relative paths resolve against `document.baseURI`,
- * exactly as <library src> does — the source-agnostic principle: fetch vs fs is just
- * the injected reader), then run the SAME pure `assembleMasterDocument` the CLI uses
- * to stitch the children into one flat tree, and render it through the standard
- * synchronous pipeline (which structures it as an article or book per `<meta type>`).
- * The async-fetch-then-sync-assemble handoff mirrors renderAsync's <library src> pre-load.
+ * Fetch every file a master's assembly reads, and assemble it (#633; master-document.md §"The files
+ * assembly reads"). The loader is the discovery: assemble with the files fetched so far; a file
+ * assembly asks for that is not there yet is recorded as missing; fetch the missing files and
+ * assemble again, until nothing is missing — one pass per level of depth. Only the last pass's
+ * warnings are said. Nothing parses a file only to find the files it names, and nothing reads a
+ * library or a table's data as a document. The master's own `<library src>` and `<table src>` data
+ * are fetched with the first wave of files (#197 / #195), and ride to the pipeline on
+ * `file.data[ENSCRIBE_LOADED_SOURCES]`. The browser counterpart of the CLI's fs-read-then-assemble —
+ * `fetch` vs `fs` is just the injected reader (#194/#201).
  *
- * Each child file may itself name structural sources or includes. Fetch those
- * recursively, relative to the file declaring them, before synchronous assembly.
+ * Shared by renderMasterAsync (whole-book stringify), mountLiveBook (per-chapter live render), the
+ * article editor and each website page: all need the assembled tree + the loaded-sources carrier.
+ *
+ * @param {object} proc - the pipeline.
+ * @param {string} source - the master's source.
+ * @param {(src: string) => Promise<string>} [loadSource] - how a named file is read (default: fetch
+ *   relative to `document.baseURI`) — the source-provider seam (single-file / #288).
+ * @param {string} [selfSrc] - the master's own name (heads the include chain, #630).
+ * @param {object} [masterTree] - the master already parsed by the caller (its gate); used once.
+ * @returns {Promise<{ tree: object, loadedFile: { data: object }, named: string[] }>} the assembled
+ *   tree, the VFile-shaped carrier holding file.data[ENSCRIBE_LOADED_SOURCES], and the files the
+ *   master names itself, in its order (the book editor's chapter files).
+ */
+async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', masterTree = null) {
+  const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
+  const load = loadSource ?? ((src) => fetchSourceText(src, baseUrl));
+  const loaded = {};
+  let alsoFetch = [...collectLibrarySources(source), ...collectTableSources(source)];
+  let parsedMaster = masterTree;
+  const parse = (s) => {
+    if (parsedMaster && s === source) { const t = parsedMaster; parsedMaster = null; return t; }
+    return proc.parse(s);
+  };
+  for (;;) {
+    const missing = new Set();
+    const warnings = [];
+    const { tree, named } = assembleRecordingReads({
+      source,
+      selfSrc,
+      parse,
+      readFile: (src) => {
+        if (!(src in loaded)) { missing.add(src); throw new Error(`not fetched yet: ${src}`); }
+        return readPreloadedChild(loaded, src);
+      },
+      warn: (m) => warnings.push(m),
+    });
+    const wave = [...new Set([...missing, ...alsoFetch])].filter((src) => !(src in loaded));
+    alsoFetch = [];
+    if (wave.length) Object.assign(loaded, await preloadSources(wave, load));
+    if (missing.size === 0) {
+      if (typeof console !== 'undefined' && console.warn) for (const m of warnings) console.warn(m);
+      return { tree, loadedFile: { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } }, named };
+    }
+  }
+}
+
+/**
+ * Render a multi-file MASTER document live (#194). The browser counterpart of the
+ * CLI `enscribe build`: fetch every file the master's assembly reads (loadAndAssembleMaster —
+ * relative paths resolve against `document.baseURI`, exactly as <library src> does: the
+ * source-agnostic principle, fetch vs fs is just the injected reader), stitched by the SAME pure
+ * `assembleMasterDocument` the CLI uses into one flat tree, and render it through the standard
+ * synchronous pipeline (which structures it as an article or book per `<meta type>`).
  *
  * always-renders: a child that fails to fetch (404 / network / CORS) renders a
  * visible "(could not load … source …)" note in place; the document still renders.
  * A source with no `src` structure entry is not a master — it falls back to
  * renderAsync (which itself falls back to render() when there is nothing to fetch).
  *
- * Scope: the master's `src` children AND its own `<library src>` bibliography are
- * pre-loaded together in one fetch pass (#197 folded the library into this loader) —
- * the structure children are stitched in by the assembler, the library sources ride to
- * the pipeline on `file.data[ENSCRIBE_LOADED_SOURCES]`.
- *
  * @param {string} source - the master document's enscribe source.
  * @param {object} [options] - pipeline options (see render()).
  * @returns {Promise<string>} Serialized HTML of the assembled document.
  */
-/**
- * Discover a master's top-level `src` structure children FROM ITS PARSED TREE — the SAME
- * predicate (isMasterSrcEntry) the assembler uses, so the discovered set is exactly the
- * set assembleMasterDocument resolves (one authority, no drift). Deduped child `src`s.
- * Takes the tree (not the source): #426 makes every call site parse ONCE and both gate
- * (hasMasterSrcEntries) and discover from that one parse — a src-form inside a code fence
- * is a text node, never an entry, so it neither gates nor is discovered (by construction).
- */
-function discoverChildSrcs(masterTree) {
-  return [
-    ...new Set([
-      ...(masterTree.children ?? [])
-        .filter(isMasterSrcEntry)
-        .map((n) => composeRel('', n.kwargs.src)),   // the one spelling the assembler reads by (#630)
-      // #424: the master's own top-level <include> targets join the first fetch wave;
-      // includes nested in fetched files are closed over in loadAndAssembleMaster.
-      ...collectIncludeSrcs(masterTree),
-    ]),
-  ];
-}
-
-/**
- * Fetch a master's `src` children (+ its own `<library src>` / `<table src>`) in one
- * deduped pass and stitch them into ONE flat tree via the pure assembler. The browser
- * counterpart of the CLI's fs-read-then-assemble — `fetch` vs `fs` is just the injected
- * reader (the assembler is already behind a readFile/resolve/parse seam; #194/#201).
- *
- * Shared by renderMasterAsync (whole-book stringify) and mountLiveBook (per-chapter live
- * render): both need the assembled tree + the loaded-sources carrier; only what they do
- * after — stringify the whole book vs. runSync-then-render-the-current-chapter — differs.
- *
- * @returns {Promise<{ tree: object, loadedFile: { data: object } }>} the assembled tree
- *   and the VFile-shaped carrier holding file.data[ENSCRIBE_LOADED_SOURCES] (the channel
- *   runSync + stringify read: #197 library bibliography, #195 table data).
- */
-async function loadAndAssembleMaster(proc, source, childSrcs, loadSource, selfSrc = '') {
-  const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
-  // The source-provider seam (single-file / #288): a caller may INJECT how a referenced source is
-  // read; the default is the HTTP fetch the served Live modes use. `preloadSources` already takes the
-  // loader as a parameter, so this is a one-line substitution — the embedded/in-place read path passes
-  // a non-fetch provider here while the website/folder/book modes keep fetching. (For a self-contained
-  // single document the list below is empty, so the provider is never invoked — only the master read,
-  // handled at the entry, differs; carrying embedded CHILDREN is the site-in-a-file follow-on.)
-  const load = loadSource ?? ((src) => fetchSourceText(src, baseUrl));
-  // #197 / #195: pre-load the master's OWN `<library src>` bibliography AND `<table src>`
-  // data in the SAME pass as its `src` structure children — one deduped fetch. The
-  // structure children are consumed by the assembler (readPreloadedChild); library +
-  // table sources ride to the pipeline on the VFile via file.data[ENSCRIBE_LOADED_SOURCES]
-  // (the channel renderAsync populates, library-load and the table handler read). No
-  // second assembler, no new fetch mechanism.
-  const librarySrcs = collectLibrarySources(source);
-  const tableSrcs = collectTableSources(source);
-  const loaded = await preloadSources(
-    [...childSrcs, ...librarySrcs, ...tableSrcs],
-    load,
-  );
-  // Follow both includes and structural sources in each fetched document (#424, #620).
-  // Only parse documents here, not table or library data fetched in the same batch.
-  const scanned = new Set();
-  let wave = childSrcs;
-  while (wave.length) {
-    const pending = new Set();
-    for (const src of wave) {
-      const entry = loaded[src];
-      if (scanned.has(src) || entry?.error != null || typeof entry?.content !== 'string') continue;
-      scanned.add(src);
-      for (const child of collectIncludeSrcs(proc.parse(entry.content), src, { structural: true })) {
-        if (!scanned.has(child)) pending.add(child);
-      }
-    }
-    wave = [...pending];
-    const missing = wave.filter((src) => !(src in loaded));
-    if (missing.length) Object.assign(loaded, await preloadSources(missing, load));
-  }
-  const tree = assembleMasterDocument({
-    source,
-    ...(selfSrc ? { selfSrc } : {}),
-    parse: (s) => proc.parse(s),
-    // The pre-load map is keyed by the raw child src (the URL was resolved against
-    // the base at fetch time), so resolve is identity and readFile is a cache hit.
-    resolve: (rel) => rel,
-    readFile: (src) => readPreloadedChild(loaded, src),
-    warn: (m) => {
-      if (typeof console !== 'undefined' && console.warn) console.warn(m);
-    },
-  });
-  const loadedFile = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
-  return { tree, loadedFile };
-}
-
 export async function renderMasterAsync(source, options = {}) {
   // #630: `masterName` — the master's own file name — heads the include chain exactly as the command
   // line's `basename(path)` does, so a cycle through the master is caught at the same step live and
@@ -616,13 +570,10 @@ export async function renderMasterAsync(source, options = {}) {
   const proc = getPipeline(pipelineOptions);
   // #426: structural gate — parse once, then ask the parsed tree. A fenced/inline src-form
   // is literal text, never an entry, so a page that TEACHES `<include src>` renders as the
-  // plain article it is (the childSrcs.length===0 fallback already handled the no-entry case;
-  // the gate is now correct-by-construction instead of a raw-regex fast-path).
+  // plain article it is. The parsed master is the first pass's master (no second parse).
   const masterTree = proc.parse(source);
   if (!hasMasterSrcEntries(masterTree)) return renderAsync(source, pipelineOptions);
-  const childSrcs = discoverChildSrcs(masterTree);
-  if (childSrcs.length === 0) return renderAsync(source, pipelineOptions);
-  const { tree, loadedFile } = await loadAndAssembleMaster(proc, source, childSrcs, undefined, masterName);
+  const { tree, loadedFile } = await loadAndAssembleMaster(proc, source, undefined, masterName, masterTree);
   // The loaded map rides one VFile through BOTH runSync (library-load resolves the
   // master's bibliography; numbering and ref/cite resolution) AND stringify (the table
   // handler reads the data via the compiler, which has the VFile — handlers do not). One
@@ -737,15 +688,12 @@ export async function mountLiveBook(target, source, options = {}) {
     throw new Error(`mountLiveBook: target not found: ${String(target)}`);
   }
   const proc = getPipeline(pipelineOptions);
-  const masterTree = proc.parse(source);   // #426: parse once — gate + discovery share it
+  const masterTree = proc.parse(source);   // #426: parse once — the gate, and the first pass's master
   if (!hasMasterSrcEntries(masterTree)) {
     throw new Error('mountLiveBook: source is not a multi-file master (no `<… src>` chapter children)');
   }
-  const childSrcs = discoverChildSrcs(masterTree);
-  if (childSrcs.length === 0) {
-    throw new Error('mountLiveBook: the master has no `<… src>` chapter children to assemble');
-  }
-  const { tree, loadedFile } = await loadAndAssembleMaster(proc, source, childSrcs, undefined, masterName);
+  // #633: the editor's chapter files are the files the master names itself, as assembly read them.
+  const { tree, loadedFile, named: childSrcs } = await loadAndAssembleMaster(proc, source, undefined, masterName, masterTree);
 
   // EDIT MODE (#203): an editor adapter turns chapter views into a Write/Preview editor with
   // the incremental edit loop. Read mode below is untouched (byte-identical to #209).
@@ -1067,7 +1015,7 @@ function mountEditLoop({ root, proc, masterSource, childSrcs, loadedFile, editor
  * cross-reference (the standard pipeline's global pass), so the document just renders into the mount.
  *
  *   READ mode → the assembled article, mounted (renderMasterAsync — the SAME path the non-live
- *     renderMasterIntoAsync takes: discover any `<section src>` children, fetch, assemble, render).
+ *     renderMasterIntoAsync takes: fetch every file its assembly reads, assemble, render).
  *   EDIT mode (an `editor` adapter) → the #211 Write/Preview loop collapsed to one editable unit:
  *     the master source. Editing it (debounced) re-assembles + re-renders the WHOLE article and
  *     refreshes the Preview pane; references within it stay correct because the single global pass
@@ -1093,7 +1041,7 @@ export async function mountLiveArticle(target, source, options = {}) {
   }
 
   // READ mode: the assembled article, mounted. renderMasterAsync handles both a multi-file article
-  // (discover + fetch `<section src>` children, then assemble) and a single-file article (no `src`
+  // (fetch every file its assembly reads, then assemble) and a single-file article (no `src`
   // → the ordinary async render) — the simple case needs no model, no router, no chrome.
   if (!editor) {
     // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
@@ -1104,10 +1052,9 @@ export async function mountLiveArticle(target, source, options = {}) {
 
   // EDIT mode (#216): pre-fetch any `<section src>` children (+ the master's own `<library src>` /
   // `<table src>`) ONCE so each edit re-renders synchronously from memory, then run the single-unit
-  // edit loop. (A single-file article fetches nothing here — childSrcs is empty.)
+  // edit loop. (A single-file article reads no file, so assembly asks for none.)
   const proc = getPipeline(pipelineOptions);
-  const childSrcs = discoverChildSrcs(proc.parse(source));   // #426: structural discovery
-  const { loadedFile } = await loadAndAssembleMaster(proc, source, childSrcs, undefined, masterName);
+  const { loadedFile } = await loadAndAssembleMaster(proc, source, undefined, masterName);   // #633
   return mountArticleEditLoop({
     root, proc, masterSource: source, loadedFile, editor,
     debounceMs: editDebounceMs ?? 250, saveContext, masterName,
@@ -1461,22 +1408,24 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // Phase 1's results (incl. unresolved cross-page refs) into Phase 2. Same as the static build, which
     // re-reads + re-assembles per phase. The children load MASTER-RELATIVE (the loadSource seam).
     // #424: fetch-assemble for ANY src-bearing page (a book's chapter children, or an
-    // article page carrying <include>/src entries — the include closure rides
-    // loadAndAssembleMaster). A book keeps only the loaded map (it re-assembles a fresh
+    // article page carrying <include>/src entries — every file its assembly reads is
+    // fetched by loadAndAssembleMaster, #633). A book keeps only the loaded map (it re-assembles a fresh
     // tree per phase); an ARTICLE page keeps the assembled tree itself and rides the
     // same tree seam the interstitial/inline pages use (static parity, #404 marker 7).
     let loaded = null;
     let assembled = null;
-    const srcTree = proc.parse(src);   // #426: one parse — structural gate + discovery
+    let named = null;
+    const srcTree = proc.parse(src);   // #426: one parse — the structural gate, and the first pass's master
     if (hasMasterSrcEntries(srcTree)) {
       // #630: the page master's own name in its own folder heads the include chain (its children
       // are named relative to that folder), as the static build's `basename(sourcePath)` does.
-      const r = await loadAndAssembleMaster(proc, src, discoverChildSrcs(srcTree),
-        (childSrc) => fetchSourceText(childSrc, masterUrl), pageMasterName(p.src));
+      const r = await loadAndAssembleMaster(proc, src,
+        (childSrc) => fetchSourceText(childSrc, masterUrl), pageMasterName(p.src), srcTree);
       loaded = r.loadedFile.data[ENSCRIBE_LOADED_SOURCES];
+      named = r.named;   // #633: the files the page master names itself (a book page's chapter files)
       if (!isBook) assembled = r.tree;
     }
-    return { p, src, isBook, loaded, assembled };
+    return { p, src, isBook, loaded, assembled, named };
   })().catch((err) => {
     // #405: a page that cannot be loaded is said; the rest of the site mounts.
     console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view`);
@@ -1497,8 +1446,9 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const dirOfSrc = (s) => { const i = String(s).lastIndexOf('/'); return i < 0 ? '' : String(s).slice(0, i); };
   const sourceBySlug = new Map();              // slug → source TEXT (the editor's value in edit mode; no re-fetch)
   const loadedBySrc = new Map();               // a book page's src → its cached (pre-fetched) child sources
+  const namedBySrc = new Map();                // a book page's src → the files its master names itself (#633)
   const usedSlugs = new Set();
-  const pageData = fetched.map(({ p, src, isBook, loaded, assembled, error, inline }) => {
+  const pageData = fetched.map(({ p, src, isBook, loaded, assembled, named, error, inline }) => {
     // #405: a page that failed to fetch/parse becomes an ERROR PAGE in the model — its nav
     // entry stays (the universal shell keeps routing), the router renders the shared
     // failed-page view for its slug, and it is excluded from Phase-1 composition.
@@ -1532,6 +1482,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     p.slug = slug;                             // remap the nav model entry → the chrome's ?page= links use it
     sourceBySlug.set(slug, src);
     if (loaded) loadedBySrc.set(p.src, loaded);
+    if (named) namedBySrc.set(p.src, named);
     // #404 marker 7 (live surface, mirroring the static build): interstitial master content
     // captured by the website structurer as the entry's `body` JOINS this page — spliced as
     // trailing content of the page's tree, so it numbers within the page (Phase 1 consumes
@@ -1821,7 +1772,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
       const loaded = loadedBySrc.get(pd.resolved.sourcePath) || {};
       currentBookEdit = mountEditLoop({
         root: contentRegion, proc, masterSource: pd.source,
-        childSrcs: discoverChildSrcs(proc.parse(pd.source)),   // #426: structural discovery
+        childSrcs: namedBySrc.get(pd.resolved.sourcePath) || [],   // #633: as its assembly read them
         loadedFile: { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } },
         editor, debounceMs, embedded: true, pageSlug: pd.slug, pageSrcDir: pd.resolved.sourcePath,
         masterName: pageMasterName(pd.resolved.sourcePath),   // #630

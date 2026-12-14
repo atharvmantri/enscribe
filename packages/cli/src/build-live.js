@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { dirname, basename, join, resolve, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, isMasterSrcEntry, collectIncludeSrcs, composeRel, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, SINGLE_FILE_ASSETS, isMarkdownTableFormat } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, SINGLE_FILE_ASSETS, isMarkdownTableFormat } from '@enscribejs/enscribe';
 import { ENSCRIBE_NAV_MODEL } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { CliError } from './lib/cli-error.js';
@@ -106,44 +106,28 @@ function readInlineChrome() {
 const DELIVERY_VALUES = new Set(['siblings', 'cdn', 'inlined']);
 
 /**
- * Discover a master document's `<… src>` structure children — the same `master + its src children`
- * recognition (isMasterSrcEntry) the assembler and the browser live-loader use, so a multi-file
- * document's child sources are copied alongside it. Deduped, document-order. Returns `[]` for a
- * single-file document (the common case today). Shared by buildLiveFolder and docs-live (#207).
+ * The files a master pulls in — its section and chapter files and its included files, at any depth —
+ * are exactly the files assembly reads for it (#633; master-document.md §"The files assembly reads"):
+ * assemble once, reading from the master's folder, and take the names assembly asked for. `read` is
+ * every file, each once (the live folder's copy list); `named` is the files the master names itself.
+ * A file that is not there is listed too (assembly asked for it); nothing parses a file only to find
+ * the files it names. Assembly's own warnings are not said here: the page says them when it renders.
+ * The chain is not seeded with the master's own name, so a loop back to the master lists the master
+ * too: the copy is never short of what the live page reads, which names a website page's own file
+ * by a rule of its own (#633's comment, item 4).
  *
- * @param {string} masterSource - the master document's `.emd` source text.
- * @returns {string[]} the child `src` filenames, deduped.
+ * @param {object} proc - the pipeline whose parser assembly uses.
+ * @param {string} source - the master's source.
+ * @param {string} dir - the master's folder.
+ * @returns {{ read: string[], named: string[] }}
  */
-/** The assembler `<… src>` children of an ALREADY-PARSED master tree, deduped, document order. The
- *  per-parsed-tree core (#316/1-E) so buildLiveFolder can reuse its single pass; discoverMasterSrcChildren
- *  wraps it with a parse for external callers. */
-function srcChildrenOf(tree) {
-  return [...new Set((tree.children ?? []).filter(isMasterSrcEntry).map((n) => composeRel('', n.kwargs.src)))];   // the one spelling (#630)
-}
-
-/** #424: the TRANSITIVE source closure a live folder must carry — the structural `<… src>`
- *  children plus every `<include src>` target, closed over both forms in any referenced
- *  file (an included file may include further files; a chapter file may include). Paths are
- *  composed file-relative (the including-file rule), which is exactly the master-relative
- *  path the live shell fetches at runtime. Cycle-safe (`seen`); a missing file is skipped
- *  here — the runtime assembler renders its visible degrade at splice time. */
-function transitiveSrcsOf(proc, tree, readRel) {
-  const out = [...srcChildrenOf(tree), ...collectIncludeSrcs(tree)];
-  const seen = new Set(out);
-  const queue = [...out];
-  while (queue.length) {
-    const src = queue.shift();
-    let sub;
-    try { sub = proc.parse(readRel(src)); } catch { continue; }
-    for (const inc of collectIncludeSrcs(sub, src, { structural: true })) {
-      if (!seen.has(inc)) { seen.add(inc); out.push(inc); queue.push(inc); }
-    }
-  }
-  return out;
-}
-
-export function discoverMasterSrcChildren(masterSource) {
-  return srcChildrenOf(buildEnscribePipeline({}).parse(masterSource));
+function filesAssemblyReads(proc, source, dir) {
+  const { read, named } = assembleRecordingReads({
+    source,
+    parse: (s) => proc.parse(s),
+    readFile: (name) => readFileSync(join(dir, name), 'utf8'),
+  });
+  return { read, named };
 }
 
 /** The external page `src`s of a website nav model (descending `<nav-group>`s), deduped, document order.
@@ -162,8 +146,8 @@ function collectWebsitePageSrcs(navModel) {
 
 /**
  * Discover a WEBSITE master's pages (#223 / #246). A website's pages are `<item src>` entries nested
- * inside `<nav>` — NOT assembler children (MASTER_SRC_TAGS excludes `<item>`), so discoverMasterSrcChildren
- * returns `[]` for a website and the live folder would 404 on every page fetch. The pages live in the nav
+ * inside `<nav>` — NOT assembler children (MASTER_SRC_TAGS excludes `<item>`), so assembly reads none of them
+ * and the live folder would 404 on every page fetch. The pages live in the nav
  * model: run the website pipeline once and read the external page srcs (descending `<nav-group>`s) — the
  * SAME set mountLiveWebsite fetches at runtime, so the folder ships exactly the pages the shell requests.
  * Deduped, document order.
@@ -223,10 +207,9 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   //    the nav model instead (#223/#246), so the folder ships every page the shell will fetch. Book and
   //    article masters keep the assembler child set — byte-identical.
   //
-  //    ONE structuring pass (#316/1-E): parse the master ONCE and derive BOTH the website decision and
-  //    the page/child set from it (the discovery helpers each re-parse, for external callers). A website
-  //    needs the structuring runSync (its pages live in the nav model on file.data); a book/article needs
-  //    only the parse (its children are `<… src>` nodes in the parsed tree).
+  //    ONE structuring pass (#316/1-E): parse the master ONCE for the website decision. A website needs
+  //    the structuring runSync (its pages live in the nav model on file.data); a book/article's children
+  //    are the files its assembly reads (#633).
   const masterSource = readFileSync(masterPath, 'utf8');
   copyInto(masterPath, masterName);
   const proc = buildEnscribePipeline({});
@@ -238,7 +221,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     proc.runSync(tree, file);
     children = collectWebsitePageSrcs(file.data[ENSCRIBE_NAV_MODEL]);
   } else {
-    children = transitiveSrcsOf(proc, tree, (s) => readFileSync(join(masterDir, s), 'utf8'));
+    children = filesAssemblyReads(proc, masterSource, masterDir).read;   // #633
   }
   for (const src of children) {
     // #286: a website nav `<item src>` may resolve to a PAGE-DIRECTORY (src="home" → its body
@@ -278,11 +261,11 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // A website PAGE may itself be a MULTI-FILE master — a book (`<meta type=book>` with `<chapter src>` /
     // `<appendix src>` children). Those children are NOT website pages, so collectWebsitePageSrcs never sees
     // them; without this they 404. Copy each child BESIDE the page master, under the page's own dir, so the
-    // master-relative runtime fetch finds it there (and two books' same-named children stay distinct). Reuses
-    // `srcChildrenOf` — the SAME child-source discovery the standalone-book path (the `else` branch) uses.
+    // master-relative runtime fetch finds it there (and two books' same-named children stay distinct). The
+    // SAME list the standalone-book path (the `else` branch) uses: the files the page's assembly reads (#633).
     if (isWebsite) {
-      for (const childSrc of transitiveSrcsOf(proc, proc.parse(readFileSync(pageSourcePath, 'utf8')),
-        (s) => readFileSync(join(resolved.pageDir, s), 'utf8'))) {
+      const pageFiles = filesAssemblyReads(proc, readFileSync(pageSourcePath, 'utf8'), resolved.pageDir);
+      for (const childSrc of pageFiles.read) {
         copyInto(join(resolved.pageDir, childSrc), join(src, childSrc));
       }
 
@@ -445,8 +428,8 @@ function embedExternalAssets(source, tree, masterDir, warn) {
  * EDITABILITY GATE (scope C): the document is editable IFF it is self-contained — no `<… src>` structure
  * children (article/book) AND not a multi-page website (whose `<item src>` pages are external). A
  * non-self-contained master is emitted READ-ONLY (its children/pages are NOT embedded — single document,
- * scope B; site-in-a-file is a follow-on) and a warning is issued. The same `srcChildrenOf` /
- * `discoverWebsitePages` signals the served build and the browser live-loader use.
+ * scope B; site-in-a-file is a follow-on) and a warning is issued. The same signals the served build and the
+ * browser live-loader use: the structural gate (`hasMasterSrcEntries`, #426) and `discoverWebsitePages`.
  *
  * @param {object} opts
  * @param {string} opts.master - path to the master `.emd`.
@@ -476,12 +459,14 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const proc = buildEnscribePipeline({});
   const tree = proc.parse(masterSource);
   const type = classifyDocType(tree).type;
-  const childSrcs = [...srcChildrenOf(tree), ...collectIncludeSrcs(tree)];   // #424: an <include> is an external pull too
+  // #424/#633: the files the master names itself, as its assembly reads them (an <include> is a pull too).
+  const pullsFiles = hasMasterSrcEntries(tree);
+  const childSrcs = pullsFiles ? filesAssemblyReads(proc, masterSource, masterDir).named : [];
   const websitePages = type === 'website' ? discoverWebsitePages(masterSource) : [];
   // Editability is about `<… src>` STRUCTURE children (article/book/website pages), NOT asset references —
   // computed from the parsed tree, BEFORE embedding assets, so embedding external assets (a fig/table
   // `src` is not a structure child) never changes the classification (#313 slice 4).
-  const editable = childSrcs.length === 0 && websitePages.length === 0;
+  const editable = !pullsFiles && websitePages.length === 0;
 
   if (!editable) {
     if (websitePages.length > 0) {
