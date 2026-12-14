@@ -32,7 +32,8 @@ import { buildStaticWebsite, pageFileNames } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
-import { detectFormat, tableFor, runPandoc, convertPandoc, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
+import { picturesFolder, heldPictureNames } from './picture-files.js';
+import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
 import { exportPandocTree, exportTableFor, writerOptions, ExportRefusal, LIBRARY_MARK } from './pandoc-export.js';
 
 const require = createRequire(import.meta.url);
@@ -804,12 +805,23 @@ function doImport(opts, diag) {
   // is -o's, or the current folder for standard output; the HTML path reads them from the source's.
   const source = dirname(resolve(opts.input));
   const target = opts.emd ? (opts.output ? dirname(resolve(opts.output)) : process.cwd()) : source;
-  return withQuiet(opts.quiet, () => {
+  // The pictures the file holds inside, which the tree names (#677; "Paths an import writes"): written beside the output,
+  // into a folder named after it, each under its bytes' name; the output names them from its own folder.
+  const named = new Set([...pandocNodes(ast)].filter(({ node }) => node.t === 'Image').map(({ node }) => node.c[2][0]));
+  const held = (ast.media ?? []).filter((m) => named.has(m.path));
+  const where = picturesFolder(opts.input, opts.output);
+  const media = held.length ? { names: heldPictureNames(held), ...where } : null;
+  const pictures = media ? {
+    folder: where.folder,
+    files: [...new Map(held.map((m) => [media.names[m.path], m.bytes])).entries()].map(([name, bytes]) => ({ name, bytes })),
+    from: basename(opts.input),
+  } : null;
+  const text = withQuiet(opts.quiet, () => {
     const losses = lossAccount();
     // The main file, as Pandoc names it in its log, and its text: where an entry stands, and its comments,
     // are read from it ("The LaTeX table").
     const main = { name: basename(opts.input), text: readFileSync(opts.input, 'utf8') };
-    const tree = convertPandoc(ast, { table, reader: detectFormat(opts.input, opts.from), source: main, onDropped: losses.onDropped, paths: { source, target } });
+    const tree = convertPandoc(ast, { table, reader: detectFormat(opts.input, opts.from), source: main, onDropped: losses.onDropped, paths: { source, target }, ...(media ? { media } : {}) });
     losses.report(file);
     if (opts.emd) {
       // Nothing is rendered: a library the .emd names that cannot be read is said here, once, in the
@@ -835,6 +847,32 @@ function doImport(opts, diag) {
     diag?.report(file);
     return wrapStandalone(html, opts, () => derivedTitle, file.messages, configThemeVariant(file));
   });
+  return { text, pictures };
+}
+
+/**
+ * The pictures an import writes beside its output (#677; "Paths an import writes"), checked before anything is written:
+ * a file of a picture's name holds its bytes, and is left; one that holds other bytes stops the import with one line.
+ */
+function checkPictures(pictures) {
+  for (const { name, bytes } of pictures?.files ?? []) {
+    const at = join(pictures.folder, name);
+    if (existsSync(at) && !readFileSync(at).equals(bytes)) {
+      throw new CliError(`import: ${at} is there, and holds another picture: it is not replaced, and nothing is written`);
+    }
+  }
+}
+
+/** Write the pictures, once the output is written, and say so in one line, as the render says what it copied. */
+function writePictures(pictures, opts, stream) {
+  if (!pictures) return;
+  mkdirGuarded(pictures.folder);
+  for (const { name, bytes } of pictures.files) {
+    const at = join(pictures.folder, name);
+    if (!existsSync(at)) writeFileGuarded(at, bytes);
+  }
+  const n = pictures.files.length;
+  if (!opts.quiet) stream.write(`Wrote the ${n === 1 ? 'picture' : `${n} pictures`} ${pictures.from} holds beside it, in ${basename(pictures.folder)}/.\n`);
 }
 
 let _defaultCss = null;
@@ -1320,7 +1358,13 @@ export function run(argv, io = {}) {
         if (opts.help) { out.write(IMPORT_HELP); return 0; }
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
-        emit(doImport(opts, diag), opts, out);
+        // The pictures are checked first, the output written, then the pictures (#677): a run that stops leaves none of them.
+        const made = doImport(opts, diag);
+        checkPictures(made.pictures);
+        emit(made.text, opts, out);
+        // The line goes where the render's goes, on standard output beside a file; on standard error when the
+        // output itself is on standard output.
+        writePictures(made.pictures, opts, opts.output ? out : err);
         diag.summary();
         return 0;
       }
