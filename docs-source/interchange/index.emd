@@ -1508,13 +1508,7 @@ R Markdown is read through Quarto: every row of that table applies. "At a glance
 
 <sub-section | Labels>
 
-A label's prefix is renamed, on ids, on the targets of references and on links to an id: R Markdown's on the left, Enscribe's on the right.
-
-| R Markdown | Enscribe |
-|---|---|
-| `fig:` | `fig:` |
-| `tab:` | `tab:` |
-| `eq:` | `eqn:` |
+Each label is renamed by the element it names: that element's prefix (a display's `eqn:`, a theorem's `thm:`), then the label after its own first colon (`eq:newton` on a display is `eqn:newton`). References and links to it follow.
 
 <sub-section | From R Markdown to Enscribe>
 
