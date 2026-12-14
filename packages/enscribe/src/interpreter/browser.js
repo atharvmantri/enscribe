@@ -403,11 +403,13 @@ export function render(source, options = {}) {
 /**
  * Fetch a file a document names, resolving a relative name against the document base URL. Throws
  * (→ a visible error) on a non-OK response or a network/CORS failure — a runtime fact for
- * cross-origin URLs, surfaced, not gated.
+ * cross-origin URLs, surfaced, not gated. Every read asks the server whether the file changed
+ * (`cache: 'no-cache'`: the browser keeps its copy, and an unchanged file costs a 304 with no body),
+ * so an ordinary reload shows a file edited since the page was loaded (delivery-modes.md §Mode: Live).
  */
 async function fetchSourceText(src, baseUrl) {
   const url = baseUrl ? new URL(src, baseUrl).href : src;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
   return res.text();
 }
@@ -855,7 +857,7 @@ function wireEditSave(root, { pristineHtml, getSource }) {
     btn.disabled = true;
     try {
       const html = serializeSavedFile(pristineHtml, getSource());
-      const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle) });
+      const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle, typeof location !== 'undefined' ? location.href : '') });
       if (res.method === 'fsa' && res.handle) fileHandle = res.handle;
       setStatus(false);   // clean — the file now matches the edited source
     } catch (err) {
@@ -1190,7 +1192,7 @@ export async function mountLiveBookFromUrl(target, url, options = {}) {
  * mountLiveShell so the one-call bootstraps fetch the master the same way.
  */
 async function fetchMasterSource(url, who) {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });   // every read asks the server (fetchSourceText)
   if (!res.ok) {
     throw new Error(`${who}: could not fetch master "${url}": HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
   }
