@@ -249,9 +249,11 @@ provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; 
     frames: { import: { body: '{example}' } },
     import: [
       { id: 'twice', from: 'MacroAlreadyDefined', example: 'x', disposition: 'none', message: 'A command defined twice is said once here.' },
-      { id: 'word', from: 'Str', example: 'Plain words.', disposition: 'maps', to: 'text' },
+      // A row with a case on a kind of the base's text (`text`), which needs no main row (check 6).
+      { id: 'word-ref', from: 'Str', variant: 'holding a reference', example: 'See @ref(x).', disposition: 'maps', to: 'b' },
     ],
   };
+  files.base.text = ['Str', 'Space', 'SoftBreak'];
   const { tables, errors } = compile(files);
   check('a chain of three tables compiles with no error', errors.length === 0, errors.map((e) => `${e.file} ${e.row ?? ''} [${e.check}] ${e.message}`).join('\n      '));
   const sub = tables.sub ?? { import: [] };
@@ -264,13 +266,21 @@ provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; 
   check('a row ext overrides is not brought back from base', sub.import.filter((r) => r.id === 'header').length === 1 && origin.header === 'ext', JSON.stringify(sub.import.filter((r) => r.id === 'header')));
   check('its reader, labels and numbered outputs are its own', sub.reader === 'markdown-smart' && JSON.stringify(sub.labels) === JSON.stringify({ 'eq:': 'eqn:' })
     && JSON.stringify(sub['numbered-outputs']) === JSON.stringify(['tool::numbered', 'tool::book']), JSON.stringify([sub.reader, sub.labels, sub['numbered-outputs']]));
+  check('the base\'s text is inherited along the chain', JSON.stringify(sub.text) === JSON.stringify(['Str', 'Space', 'SoftBreak']), JSON.stringify(sub.text));
   const bare = valid();
+  bare.base.text = ['Str', 'Space', 'SoftBreak'];
   bare.sub = { ...structuredClone(files.sub), reader: undefined, labels: undefined, 'numbered-outputs': undefined };
   for (const k of ['reader', 'labels', 'numbered-outputs']) delete bare.sub[k];
   const t2 = compile(bare).tables.sub ?? {};
   check('a file that names no reader or labels inherits none along the chain', t2.reader === undefined && t2.labels === undefined, JSON.stringify([t2.reader, t2.labels]));
   // A choice key declared in two files of the chain.
+  // Without the base's `text`, a row with a case on a word has no main row.
+  const untexted = valid();
+  untexted.sub = structuredClone(files.sub);
+  const noMain = errorsOf(untexted).find((e) => e.check === 6 && e.file === 'sub');
+  check('check 6 fails on a cased row on a kind no file of the chain names as text', Boolean(noMain), errorsOf(untexted).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
   const twice = valid();
+  twice.base.text = ['Str', 'Space', 'SoftBreak'];
   twice.sub = { ...structuredClone(files.sub), choices: { headings: { default: 'paragraph', options: { paragraph: { description: 'a paragraph', writes: 'p' }, flatten: { description: 'a section', writes: 'section' } } } } };
   const hit = errorsOf(twice).find((e) => e.check === 7 && e.file === 'sub');
   check('check 7 fails on a choice key declared in a file and in one two files up', Boolean(hit), errorsOf(twice).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
@@ -289,6 +299,8 @@ provoke('`labels` with an Enscribe prefix that begins with another', 13, (f) => 
 provoke('`labels` with an Enscribe prefix that does not end with a colon', 13, (f) => { f.ext.labels = { 'fig-': 'fig' }; }, { file: 'ext' });
 provoke('`labels` that is a word other than `target`', 13, (f) => { f.ext.labels = 'element'; }, { file: 'ext' });
 provoke('`labels: target` in a file that extends no other', 13, (f) => { f.base.labels = 'target'; }, { file: 'base' });
+provoke('`text` in a file that extends another', 6, (f) => { f.ext.text = ['Str']; }, { file: 'ext' });
+provoke('`text` that is not a list of words', 6, (f) => { f.base.text = 'Str'; }, { file: 'base' });
 provoke('`numbered-outputs` in a file that extends no other', 13, (f) => { f.base['numbered-outputs'] = ['tool::numbered']; }, { file: 'base' });
 provoke('`numbered-outputs` that is not a list', 13, (f) => { f.ext['numbered-outputs'] = 'tool::numbered'; }, { file: 'ext' });
 provoke('`numbered-outputs` holding something other than a word', 13, (f) => { f.ext['numbered-outputs'] = ['tool::numbered', 'two words']; }, { file: 'ext' });
