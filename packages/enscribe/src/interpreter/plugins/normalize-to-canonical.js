@@ -1457,16 +1457,57 @@ function promoteNodeBareBooleans(node) {
 //      past them), so injected format positionals are never promotion candidates —
 //      unchanged from the two-walk shape, where walk 1 had already finished.
 
-/** Merged predicate: any node the gate must visit — for bare-boolean promotion
- *  (an enscribeTag carrying positionals) and/or a normalization rule. */
-function needsGateVisit(node) {
-  return (isEnscribeTag(node) && (node.positional?.length ?? 0) > 0) || isNormalizable(node);
+// ─── A line break in a value (escape-rules-spec.md, "Escapes in attributes"; #573) ──────
+//
+// A quoted value is read on one line, so a line break in one has no spelling; Pandoc and Quarto
+// read one in a value as a space. The gate reads it as a space wherever a tree meets it, an
+// imported tree's included, so the page an import shows and the file it writes agree, and says so
+// once for each value (a setting's, or an item of a list), naming the tag and the setting. An
+// engine-internal tag (`__…`) is a plugin's product, not a value anyone wrote: its message may
+// run to several lines, and it is left as it is, as the dispatch leaves it (normalizeNode).
+
+const LINE_BREAK = /\r\n|\r|\n/g;
+const holdsLineBreak = (v) => typeof v === 'string' && /[\r\n]/.test(v);
+const isAuthoredTag = (node) => isEnscribeTag(node) && !node.tagname.startsWith('__');
+
+function hasLineBreakInValue(node) {
+  return Object.values(node.kwargs ?? {}).some(holdsLineBreak)
+    || (node.positional ?? []).some((p) => Array.isArray(p) && p.some(holdsLineBreak));
 }
 
-/** Merged per-node process: promote first (pre-alias, rule 1 above), then dispatch.
- *  A promotion-only node returns itself — walkNormalize's identity-splice path, whose
- *  descent is identical to the non-match branch. */
+function valuesOnOneLine(node, file) {
+  const say = (where) => file?.message?.(
+    `The line break in ${where} of \`<${node.tagname}>\` becomes a space.`,
+    node, 'normalize-to-canonical:line-break-in-value');
+  for (const [key, v] of Object.entries(node.kwargs ?? {})) {
+    if (!holdsLineBreak(v)) continue;
+    node.kwargs[key] = v.replace(LINE_BREAK, ' ');
+    say(`the setting \`${key}\``);
+  }
+  for (const list of node.positional ?? []) {
+    if (!Array.isArray(list)) continue;
+    list.forEach((v, i) => {
+      if (!holdsLineBreak(v)) return;
+      list[i] = v.replace(LINE_BREAK, ' ');
+      say('an item of a list');
+    });
+  }
+}
+
+/** Merged predicate: any node the gate must visit — for bare-boolean promotion
+ *  (an enscribeTag carrying positionals), a value holding a line break, and/or a
+ *  normalization rule. */
+function needsGateVisit(node) {
+  return (isEnscribeTag(node) && (node.positional?.length ?? 0) > 0)
+    || (isAuthoredTag(node) && hasLineBreakInValue(node))
+    || isNormalizable(node);
+}
+
+/** Merged per-node process: values on one line, promote (pre-alias, rule 1 above), then
+ *  dispatch. A node with no rule returns itself — walkNormalize's identity-splice path,
+ *  whose descent is identical to the non-match branch. */
 function promoteThenNormalize(node, file, run) {
+  if (isAuthoredTag(node)) valuesOnOneLine(node, file);
   if (isEnscribeTag(node)) promoteNodeBareBooleans(node);
   return isNormalizable(node) ? normalizeNode(node, file, run) : node;
 }
