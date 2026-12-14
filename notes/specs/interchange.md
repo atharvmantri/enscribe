@@ -1075,7 +1075,8 @@ written once, and a convention of Quarto's once. The rules:
   hold applies as it is;
 - a file inherits the rows of a list (`export`, `import`) only when it has that list,
   even an empty one: a format Enscribe reads and does not write (R Markdown) has no
-  export list, and inherits no export row;
+  export list, and inherits no export row; and it inherits a choice only with a row that
+  names it, so R Markdown inherits none of Quarto's export choices;
 - a choice key is declared in one file of the chain, never two;
 - a row's example sits in a frame of its own file: a row inherited from the extended
   file keeps that file's frames, and the compiled row names the file it comes from;
