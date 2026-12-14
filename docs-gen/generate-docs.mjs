@@ -38,7 +38,8 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC, booleanValuesOf, configValueSpellings } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
-import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT } from '../packages/cli/src/pandoc-import.js';
+import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
+import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -304,9 +305,13 @@ function refWordsSection() {
   return out;
 }
 
+// An element's entry in the Enscribe Shorthand Vocabulary, by an id another page can refer to: a colon id,
+// the form a cross-page <ref> resolves (documentation.md, generation rule 11). The one statement of it: the
+// entry is written with it, and "What translates" links to it.
+const entryId = (name) => `sec:sh-${name}`;
 function shorthandSection(name) {
   const el = VOCABULARY[name];
-  let out = `<section #sh-${name} | ${taughtTitle(name)}>\n\n`;
+  let out = `<section #${entryId(name)} | ${taughtTitle(name)}>\n\n`;
   out += `<sub-section | General Usage>\n\n`;
   out += `Semantic role: *${el.semantic_role ?? name}*. Compiles to eHTML ${code('<' + (el.html_output?.element ?? name) + '>')}.\n\n`;
   out += `Registers:\n\n${registersLines(name)}\n\n`;
@@ -417,6 +422,29 @@ function readsLine(format, compiled) {
   return `\`enscribe import\` reads a file by this table when its name ends in ${named}, in capitals or not${format === 'pandoc' ? ', and any file whose format is given with \`--from\`' : ''}.\n\n`;
 }
 
+/**
+ * What `enscribe export --to` writes by a table, from the exporter's own lists: the formats it writes
+ * (PANDOC_WRITERS, each with its output's extension) and the table each is written by (exportTableFor). The
+ * table of Pandoc's tree is written by every format whose own table extends it. A table that extends Pandoc's
+ * and holds export rows of its own that no `--to` writes would be rows no export reaches: the generator fails
+ * on one, naming it. The JATS table is written by `export-jats`, not `--to`: no line.
+ */
+function writesLine(format, compiled) {
+  if (format !== 'pandoc' && compiled.extends !== 'pandoc') return '';
+  const formats = Object.keys(PANDOC_WRITERS);
+  const own = formats.filter((f) => exportTableFor(f) === format);
+  const through = format === 'pandoc' ? formats.filter((f) => exportTableFor(f) !== 'pandoc' && INTERCHANGE[exportTableFor(f)]?.extends === 'pandoc') : [];
+  if (format !== 'pandoc' && !own.length && (compiled.export ?? []).some((r) => !r.inherited)) {
+    throw new Error(`[docs-gen] What translates: the ${format} table holds export rows of its own, and no \`enscribe export --to\` writes by it (PANDOC_WRITERS in packages/cli/src/pandoc-import.js, exportTableFor in packages/cli/src/pandoc-export.js): they would be rows no export reaches`);
+  }
+  const form = (f) => `${code(`--to ${f}`)} (a ${code('.' + PANDOC_WRITERS[f].extension)})`;
+  const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  let out = '';
+  if (own.length) out += `\`enscribe export\` writes by this table with ${and(own.map(form))}.`;
+  if (through.length) out += `${out ? ' ' : ''}\`enscribe export\` with ${and(through.map(form))} writes by the rows of this table too, through the format's own table, which extends it.`;
+  return out ? `${out}\n\n` : '';
+}
+
 // "At a glance" (#646, step 1; Ariel, 2026-12-13): one row for each construct both sides name, the rows a
 // table inherits included, so a reader of one format reads one table. A cell is what the plain case does
 // (the best disposition among the construct's rows), then how many of its other cases come through weaker or
@@ -448,10 +476,20 @@ function glanceTable(format, compiled) {
   const family = (name) => FAMILY_ORDER.findIndex(([fam]) => fam === VOCABULARY[name].semantic_family);
   const names = [...exported].filter((n) => imported.has(n)).sort((a, b) => family(a) - family(b) || a.localeCompare(b));
   if (!names.length) return '';
+  // Each construct links to its entry in the Enscribe Shorthand Vocabulary, an alias to its element's; the
+  // entries are the members that surface renders, one section each (shorthandSection).
+  const entries = new Set(FAMILY_ORDER.flatMap(([fam]) => familyMembers(fam)));
+  const linked = (name) => {
+    const element = basename(VOCABULARY[name]._sourceFile, '.md');
+    if (!entries.has(element)) throw new Error(`[docs-gen] What translates: the construct ${name} of the ${format} table has no entry in the Enscribe Shorthand Vocabulary to link to (its element, ${element}, has no section there)`);
+    // No words of its own: a reference prints its target's title where the target has no number (ref.md), so
+    // the link shows the entry's title, the element as an author writes it.
+    return `<ref @${entryId(element)}>`;
+  };
   const rows = names.map((name) => {
     const e = exp.filter((r) => elementOf(r.selectors.from) === name);
     const i = imp.filter((r) => elementOf(r.selectors.to) === name);
-    return [code(name),
+    return [linked(name),
       glanceCell(i, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'import', r, [...OUT_CHECKS, ...BACK_CHECKS])),
       glanceCell(e, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'export', r, OUT_CHECKS)),
       glanceCell(e, (r) => r['round-trip'], ROUND_TRIP_WORDS, (r) => notYet(rowFormat(r), 'export', r, BACK_CHECKS)),
@@ -501,6 +539,7 @@ function buildInterchangeEmd() {
     if (!t.export.length && !t.import.length) continue;
     out += `<section | ${t.name}>\n\n`;
     out += readsLine(format, compiled);
+    out += writesLine(format, compiled);
     // A table that extends another: how its files are read, and its labels ("`extends`", "`reader`",
     // "`labels`", notes/specs/interchange.md). Its other rows are the extended table's, listed there.
     if (compiled.extends) {

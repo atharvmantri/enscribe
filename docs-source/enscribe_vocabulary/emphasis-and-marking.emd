@@ -1,6 +1,6 @@
 Marks the author places on their own words — emphasis and the small typographic and semantic marks.
 
-<section #sh-abbr | `<abbr>`>
+<section #sec:sh-abbr | `<abbr>`>
 
 <sub-section | General Usage>
 
@@ -38,7 +38,7 @@ has already been introduced earlier in the document.*
 |---|---|---|---|
 | `title` | kwarg |  | The abbreviation's expansion. |
 
-<section #sh-b | `<b>`>
+<section #sec:sh-b | `<b>`>
 
 <sub-section | General Usage>
 
@@ -71,7 +71,7 @@ Use <b type=product-name | Acrobat> to read the file.
 |---|---|---|---|
 | `type` | kwarg | `keyword` `product-name` `lead` `offset` `other` |  |
 
-<section #sh-em | `<em>`>
+<section #sec:sh-em | `<em>`>
 
 <sub-section | General Usage>
 
@@ -111,7 +111,7 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 <em #key-term .highlighted | distinguishing feature>
 </minipage>
 
-<section #sh-i | `<i>`>
+<section #sec:sh-i | `<i>`>
 
 <sub-section | General Usage>
 
@@ -152,7 +152,7 @@ The technical term <i type=technical | mitochondria> refers to organelles.
 |---|---|---|---|
 | `type` | kwarg | `foreign` `taxonomic` `technical` `thought` `ship-name` `other` | Optional classification of the italic's role. |
 
-<section #sh-kbd | `<kbd>`>
+<section #sec:sh-kbd | `<kbd>`>
 
 <sub-section | General Usage>
 
@@ -186,7 +186,7 @@ Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 render the outer block as the chord and the inner blocks as
 individual keys, both monospace.*
 
-<section #sh-lost | `<lost>`>
+<section #sec:sh-lost | `<lost>`>
 
 <sub-section | General Usage>
 
@@ -214,7 +214,7 @@ and the italic goes on after it.*
 | `what` | kwarg |  | What was lost, as the importer names it. |
 | `line` | kwarg |  | The line of the source the lost thing stood on, where the importer's reader gives one (the JATS importer's XML parser does; Pandoc's tree has no positions). |
 
-<section #sh-output | `<output>`>
+<section #sec:sh-output | `<output>`>
 
 <sub-section | General Usage>
 
@@ -237,7 +237,7 @@ distinct from &lt;samp&gt; — &lt;samp&gt; is what a program prints (a
 display artifact); &lt;output&gt; is the result of a computation
 (a semantic value). Browsers render both similarly.*
 
-<section #sh-s | `<s>`>
+<section #sec:sh-s | `<s>`>
 
 <sub-section | General Usage>
 
@@ -273,7 +273,7 @@ The claim <s type=retracted | was unsupported> has been corrected.
 |---|---|---|---|
 | `type` | kwarg | `outdated` `retracted` `deleted` `other` |  |
 
-<section #sh-samp | `<samp>`>
+<section #sec:sh-samp | `<samp>`>
 
 <sub-section | General Usage>
 
@@ -307,7 +307,7 @@ Set <var | threshold> to <samp | 0.05>.
 name — the natural pair for documenting configuration in
 technical writing.*
 
-<section #sh-strong | `<strong>`>
+<section #sec:sh-strong | `<strong>`>
 
 <sub-section | General Usage>
 
@@ -345,7 +345,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong #critical .warning | This is critical.>
 </minipage>
 
-<section #sh-sub | `<sub>`>
+<section #sec:sh-sub | `<sub>`>
 
 <sub-section | General Usage>
 
@@ -371,7 +371,7 @@ The vector x<sub | i> represents the i-th component.
 The vector x<sub | i> represents the i-th component.
 </minipage>
 
-<section #sh-sup | `<sup>`>
+<section #sec:sh-sup | `<sup>`>
 
 <sub-section | General Usage>
 
@@ -405,7 +405,7 @@ The isotope <sup | 12>C is abundant.
 The isotope <sup | 12>C is abundant.
 </minipage>
 
-<section #sh-term | `<term>`>
+<section #sec:sh-term | `<term>`>
 
 <sub-section | General Usage>
 
@@ -440,7 +440,7 @@ back to it. Subsequent uses of the same term (without an id)
 still mark it as a term being referenced, distinct from running
 prose, without re-asserting the introduction.*
 
-<section #sh-u | `<u>`>
+<section #sec:sh-u | `<u>`>
 
 <sub-section | General Usage>
 
@@ -472,7 +472,7 @@ The Chinese name <u type=proper-name | 王明> appears here.
 |---|---|---|---|
 | `type` | kwarg | `misspelling` `proper-name` `editorial-correction` `other` |  |
 
-<section #sh-var | `<var>`>
+<section #sec:sh-var | `<var>`>
 
 <sub-section | General Usage>
 

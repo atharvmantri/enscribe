@@ -1,6 +1,6 @@
 Supporting material showcased in isolation — figures, tables, diagrams, and framed boxes.
 
-<section #sh-caption | `<caption>`>
+<section #sec:sh-caption | `<caption>`>
 
 <sub-section | General Usage>
 
@@ -10,7 +10,7 @@ Registers:
 
 - Canonical: `<caption>`
 
-<section #sh-diagram | `<diagram>`>
+<section #sec:sh-diagram | `<diagram>`>
 
 <sub-section | General Usage>
 
@@ -70,7 +70,7 @@ CDEFGABc
 | `caption` | kwarg |  | Optional caption text. |
 | `src` | kwarg |  | An @id reference (#313 consumer wiring) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and feeds its opaque bytes as the diagram's engine source — e.g. |
 
-<section #sh-fig | `<fig>`>
+<section #sec:sh-fig | `<fig>`>
 
 <sub-section | General Usage>
 
@@ -172,7 +172,7 @@ be the caption.*
 | `+numbered` / `-numbered` | flag | default on | Whether this figure participates in the document-wide figure sequence. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
-<section #sh-frame | `<frame>`>
+<section #sec:sh-frame | `<frame>`>
 
 <sub-section | General Usage>
 
@@ -238,7 +238,7 @@ Make sure to read this carefully.
 | `+numbered` / `-numbered` | flag | default on | Whether this frame participates in the document-wide figure sequence. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
-<section #sh-minipage | `<minipage>`>
+<section #sec:sh-minipage | `<minipage>`>
 
 <sub-section | General Usage>
 
@@ -318,7 +318,7 @@ though figures are numbered by default.*
 | `+numbered` / `-numbered` | flag | default on | Whether this minipage is numbered. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
-<section #sh-svg | `<svg>`>
+<section #sec:sh-svg | `<svg>`>
 
 <sub-section | General Usage>
 
@@ -374,7 +374,7 @@ to "Figure N".*
 | `+numbered` / `-numbered` | flag | default on | Whether this SVG participates in the document-wide figure sequence (shares the `figure` counter with &lt;fig&gt;, &lt;mermaid&gt;, &lt;abc&gt;). |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
-<section #sh-table | `<table>`>
+<section #sec:sh-table | `<table>`>
 
 <sub-section | General Usage>
 

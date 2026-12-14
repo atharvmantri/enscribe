@@ -1,6 +1,6 @@
 Opaque data held under an id for a consumer to interpret — the data container, bibliography sources, and datasets.
 
-<section #sh-data | `<data>`>
+<section #sec:sh-data | `<data>`>
 
 <sub-section | General Usage>
 
@@ -29,7 +29,7 @@ Registers:
 registers entries in the citation system. The &lt;data&gt; block itself
 produces no rendered output.*
 
-<section #sh-dataset | `<dataset>`>
+<section #sec:sh-dataset | `<dataset>`>
 
 <sub-section | General Usage>
 
@@ -65,7 +65,7 @@ consuming element decides how to present the opaque bytes.*
 | `format` | format-word | `csv` `tsv` `json` `other` | The format word — the canonical way to name the payload language (`<dataset #id csv>…</dataset>`). |
 | `format` | kwarg | `csv` `tsv` `json` `other` | Attribute-form equivalent of the format-word positional (`<dataset #id format=csv>…</dataset>`). |
 
-<section #sh-library | `<library>`>
+<section #sec:sh-library | `<library>`>
 
 <sub-section | General Usage>
 

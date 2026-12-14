@@ -1,6 +1,6 @@
 Others’ words, and pointers at sources — quotation, citation, cross-reference, and links.
 
-<section #sh-a | `<a>`>
+<section #sec:sh-a | `<a>`>
 
 <sub-section | General Usage>
 
@@ -118,7 +118,7 @@ the in-scope &lt;section #section-2&gt; the link targets.*
 | `rel` | kwarg |  | Relationship between the current document and the link target. |
 | `title` | kwarg |  | Tooltip text shown on hover. |
 
-<section #sh-bib-entry | `<bib-entry>`>
+<section #sec:sh-bib-entry | `<bib-entry>`>
 
 <sub-section | General Usage>
 
@@ -134,7 +134,7 @@ Registers:
 |---|---|---|---|
 | `type` | kwarg | `article` `book` `chapter` `thesis` `proceedings` `report` `webpage` `other` | The bibliography entry type. |
 
-<section #sh-bibliography | `<bibliography>`>
+<section #sec:sh-bibliography | `<bibliography>`>
 
 <sub-section | General Usage>
 
@@ -152,7 +152,7 @@ Registers:
 | `sort` | kwarg | `alpha` `citation-order` `year` `none` (default `alpha`) | Future — not yet implemented: |
 | `type` | kwarg | `cited-only` `full` `hybrid` (default `cited-only`) | Future — not yet implemented: |
 
-<section #sh-blockquote | `<blockquote>`>
+<section #sec:sh-blockquote | `<blockquote>`>
 
 <sub-section | General Usage>
 
@@ -219,7 +219,7 @@ the same eHTML output.*
 | `cite` | kwarg |  | URL of the source being quoted. |
 | `type` | kwarg | `verse` `dialogue` `epigraph` `pullquote` `other` | Optional classification of the quotation's role. |
 
-<section #sh-cite | `<cite>`>
+<section #sec:sh-cite | `<cite>`>
 
 <sub-section | General Usage>
 
@@ -337,7 +337,7 @@ printed as typed.*
 | `suffix` | kwarg |  | Text to appear after the citation. |
 | `style` | kwarg | `parenthetical` `narrative` `suppress-author` (default `parenthetical`) | The per-citation FORM (#418) — the rendering mode of the one document-wide citation style, never a per-cite CSL-style switch (the document has ONE style; the References list stays coherent). |
 
-<section #sh-doi | `<doi>`>
+<section #sec:sh-doi | `<doi>`>
 
 <sub-section | General Usage>
 
@@ -373,7 +373,7 @@ Registers:
 normalize-to-canonical gate (per the apparatus-tag reconciliation,
 DESIGN.md §"Apparatus-tag positioning").*
 
-<section #sh-q | `<q>`>
+<section #sec:sh-q | `<q>`>
 
 <sub-section | General Usage>
 
@@ -408,7 +408,7 @@ The phrase <q cite=https://example.com | to be or not to be> is iconic.
 |---|---|---|---|
 | `cite` | kwarg |  | URL of the source being quoted. |
 
-<section #sh-ref | `<ref>`>
+<section #sec:sh-ref | `<ref>`>
 
 <sub-section | General Usage>
 

@@ -1,6 +1,6 @@
 Foreign formal-language content a DSL owns — mathematics and code, embedded when small and exhibited when large.
 
-<section #sh-code | `<code>`>
+<section #sec:sh-code | `<code>`>
 
 <sub-section | General Usage>
 
@@ -55,7 +55,7 @@ but supports attributes.*
 | `language` | kwarg |  | The programming language of the code. |
 | `src` | kwarg |  | An @id reference (#313 consumer wiring) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the verbatim code body — e.g. |
 
-<section #sh-code-block | `<code-block>`>
+<section #sec:sh-code-block | `<code-block>`>
 
 <sub-section | General Usage>
 
@@ -109,7 +109,7 @@ extraction.*
 | `options` | kwarg |  | A code cell's label and options, as its header wrote them. |
 | `src` | kwarg |  | An @id reference (Option A / #313) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the code block's verbatim body — e.g. |
 
-<section #sh-display-math | `<math>` and `<$$ … $$>`>
+<section #sec:sh-display-math | `<math>` and `<$$ … $$>`>
 
 <sub-section | General Usage>
 
@@ -273,7 +273,7 @@ in new documents.*
 | `environment` | format-word | `equation` `align` `gather` `alignat` `eqnarray` `cases` `dcases` `rcases` `matrix` `pmatrix` `bmatrix` `Bmatrix` `vmatrix` `Vmatrix` `smallmatrix` | The LaTeX environment whose body the display's content is; no word means `equation`. |
 | `+numbered` / `-numbered` | flag | default on | Whether this equation participates in the document-wide numbered sequence. |
 
-<section #sh-inline-code | `<inline-code>`>
+<section #sec:sh-inline-code | `<inline-code>`>
 
 <sub-section | General Usage>
 
@@ -308,7 +308,7 @@ Call <` python | factorial(n) `> to recurse.
 as a `language-X` class on the &lt;code&gt; (discoverable by highlighters;
 the interpreter applies no highlighting itself).*
 
-<section #sh-inline-math | `<inline-math>`>
+<section #sec:sh-inline-math | `<inline-math>`>
 
 <sub-section | General Usage>
 
