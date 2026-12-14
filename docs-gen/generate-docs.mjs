@@ -38,7 +38,7 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC, booleanValuesOf, configValueSpellings } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
-import { PANDOC_KINDS } from '../packages/cli/src/pandoc-import.js';
+import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT } from '../packages/cli/src/pandoc-import.js';
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -400,6 +400,69 @@ function reportedOf(r, format) {
   return r.selectors.from.name === 'Meta' && isMainRow(r) ? 'once per run, in one line that names the fields' : 'once per run, in one line';
 }
 
+/**
+ * Which files `enscribe import` reads by a table, from the importer's own map of them (EXT_TO_TABLE, and
+ * EXT_TO_FORMAT for the table of Pandoc's tree, which reads every other file Pandoc reads, and a file read
+ * with `--from`; notes/specs/interchange.md, "Which table reads a file"). A table that extends Pandoc's and
+ * reads no file would be rows no import reaches: the generator fails on one, naming it. The JATS table is
+ * read by `import-jats`, not by a file's name: no line.
+ */
+function readsLine(format, compiled) {
+  const exts = format === 'pandoc' ? Object.keys(EXT_TO_FORMAT).filter((e) => !(e in EXT_TO_TABLE))
+    : Object.keys(EXT_TO_TABLE).filter((e) => EXT_TO_TABLE[e] === format);
+  if (format !== 'pandoc' && compiled.extends !== 'pandoc') return '';
+  if (!exts.length) throw new Error(`[docs-gen] What translates: the ${format} table extends Pandoc's, and the importer reads no file by it (EXT_TO_TABLE in packages/cli/src/pandoc-import.js): its rows would be rows no import reaches`);
+  const list = exts.map(code);
+  const named = list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0];
+  return `\`enscribe import\` reads a file by this table when its name ends in ${named}, in capitals or not${format === 'pandoc' ? ', and any file whose format is given with \`--from\`' : ''}.\n\n`;
+}
+
+// "At a glance" (#646, step 1; Ariel, 2026-12-13): one row for each construct both sides name, the rows a
+// table inherits included, so a reader of one format reads one table. A cell is what the plain case does
+// (the best disposition among the construct's rows), then how many of its other cases come through weaker or
+// are lost, and whether any is not working yet. The round trip from the other format is not in the tables
+// yet (step 2, a field of import rows): its column says so.
+const RANK = { maps: 0, choice: 0, degrades: 1, none: 2 };
+const ROUND_TRIP_WORDS = { maps: 'maps', degrades: 'degrades', none: 'does not come back' };
+function glanceCell(rows, value, words, notYetOf) {
+  const cases = rows.filter((r) => value(r) !== undefined);
+  if (!cases.length) return '—';
+  const best = cases.map(value).reduce((a, b) => (RANK[a] <= RANK[b] ? a : b));
+  const degrade = cases.filter((r) => RANK[value(r)] === 1 && RANK[best] < 1).length;
+  const lostCases = cases.filter((r) => RANK[value(r)] === 2 && RANK[best] < 2).length;
+  let text = words[best];
+  const parts = [degrade ? `${degrade} ${degrade === 1 ? 'degrades' : 'degrade'}` : '', lostCases ? `${lostCases} ${lostCases === 1 ? 'is' : 'are'} lost` : ''].filter(Boolean);
+  if (parts.length) text += `; of its ${cases.length} cases, ${parts.join(' and ')}`;
+  const issues = [...new Set(cases.flatMap((r) => notYetOf(r)?.match(/#\d+/g) ?? []))].sort();
+  return issues.length ? `${text}; **not working yet** in some cases (${issues.join(', ')})` : text;
+}
+function glanceTable(format, compiled) {
+  const label = formatLabel(format);
+  // A row a table inherits is registered, and marked, in the table it comes from.
+  const rowFormat = (r) => (r.inherited ? compiled.extends : format);
+  const elementOf = (sel) => (sel?.name && VOCABULARY[sel.name] ? sel.name : null);
+  const exp = compiled.export ?? [];
+  const imp = compiled.import ?? [];
+  const exported = new Set(exp.map((r) => elementOf(r.selectors.from)).filter(Boolean));
+  const imported = new Set(imp.map((r) => elementOf(r.selectors.to)).filter(Boolean));
+  const family = (name) => FAMILY_ORDER.findIndex(([fam]) => fam === VOCABULARY[name].semantic_family);
+  const names = [...exported].filter((n) => imported.has(n)).sort((a, b) => family(a) - family(b) || a.localeCompare(b));
+  if (!names.length) return '';
+  const rows = names.map((name) => {
+    const e = exp.filter((r) => elementOf(r.selectors.from) === name);
+    const i = imp.filter((r) => elementOf(r.selectors.to) === name);
+    return [code(name),
+      glanceCell(i, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'import', r, [...OUT_CHECKS, ...BACK_CHECKS])),
+      glanceCell(e, (r) => r.disposition, DISPOSITION_WORDS, (r) => notYet(rowFormat(r), 'export', r, OUT_CHECKS)),
+      glanceCell(e, (r) => r['round-trip'], ROUND_TRIP_WORDS, (r) => notYet(rowFormat(r), 'export', r, BACK_CHECKS)),
+      'not measured yet'];
+  });
+  let out = '<sub-section | At a glance>\n\n';
+  out += `One row for each construct both sides have${compiled.extends ? `, the rows of ${formatLabel(compiled.extends)} included` : ''}. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to ${label}, and back" is what comes back when an export is imported again. "${label}, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.\n\n`;
+  out += mdTable(['Construct', `${label} to Enscribe`, `Enscribe to ${label}`, `Enscribe, to ${label}, and back`, `${label}, to Enscribe, and back`], rows) + '\n';
+  return out;
+}
+
 function buildInterchangeEmd() {
   // Messages, variants and option descriptions are written for the page: every tag name in them is in
   // a code span, so they pass through as written (the docs-clean guard fails a stray tag).
@@ -425,7 +488,7 @@ function buildInterchangeEmd() {
     ['does not translate', 'It is left out.'],
   ]) + '\n';
   out += 'A format that Pandoc reads (Markdown, Quarto, R Markdown, LaTeX, Word and the rest) is imported through Pandoc\'s tree: by the rows of the table of Pandoc\'s tree, and by those of a table of its own, where it has one.\n\n';
-  out += 'A format that Pandoc writes is exported the same way, the other way round: `enscribe export paper.emd --to quarto -o paper.qmd` (or `--to latex`) turns the document into Pandoc\'s tree by the export rows of the table of Pandoc\'s tree, and Pandoc\'s own writer writes the file. The run says what does not translate, in the words of the rows below, each once with its count.\n\n';
+  out += 'How a document is exported, and how to read what a run prints, is on the page <a import-export | How import and export work>.\n\n';
   out += 'A construct is named the way the tables name it: an element, then a test of its attributes or classes in brackets. `note[position=margin]` is a `<note>` whose `position` is `margin`; `Div.callout-note` is a node with the class `callout-note`. "After a round trip" is what comes back when the export is imported again: it **maps** only when the same construct comes back and the two documents render the same.\n\n';
 
   // A table that extends another is listed after it ("`extends`", notes/specs/interchange.md).
@@ -437,12 +500,17 @@ function buildInterchangeEmd() {
     const t = { ...compiled, export: (compiled.export ?? []).filter((r) => !r.inherited), import: (compiled.import ?? []).filter((r) => !r.inherited) };
     if (!t.export.length && !t.import.length) continue;
     out += `<section | ${t.name}>\n\n`;
+    out += readsLine(format, compiled);
     // A table that extends another: how its files are read, and its labels ("`extends`", "`reader`",
     // "`labels`", notes/specs/interchange.md). Its other rows are the extended table's, listed there.
     if (compiled.extends) {
       const base = INTERCHANGE[compiled.extends];
-      out += `${formatLabel(format)} is read through ${base.name}: every row of that table applies, and the rows below are ${formatLabel(format)}'s own.`;
+      out += `${formatLabel(format)} is read through ${base.name}: every row of that table applies. "At a glance" counts them in; the tables after it list ${formatLabel(format)}'s own rows, and those of ${formatLabel(compiled.extends)} are listed in its section.`;
       out += compiled.reader ? ` Pandoc reads it with the reader ${code(compiled.reader)}.\n\n` : '\n\n';
+    }
+    out += glanceTable(format, compiled);
+    if (compiled.extends && (compiled.labels === 'target' || Object.keys(compiled.labels ?? {}).length)) {
+      out += `<sub-section | Labels>\n\n`;
       if (compiled.labels === 'target') {
         out += `Each label is renamed by the element it names: that element's prefix (a display's ${code('eqn:')}, a theorem's ${code('thm:')}), then the label after its own first colon (${code('eq:newton')} on a display is ${code('eqn:newton')}). References and links to it follow.\n\n`;
       }

@@ -34,7 +34,7 @@ import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
 // Input extension → pandoc `--from` format. Override with the `from` option.
-const EXT_TO_FORMAT = {
+export const EXT_TO_FORMAT = {
   '.tex': 'latex', '.latex': 'latex',
   '.qmd': 'markdown', '.md': 'markdown', '.markdown': 'markdown', '.rmd': 'markdown',
   '.docx': 'docx', '.odt': 'odt', '.epub': 'epub',
@@ -309,7 +309,7 @@ export class PandocMissingError extends Error {
  * Markdown (#187). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
  * code block: slice 7's pre-pass is its.
  */
-const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'quarto', '.tex': 'latex', '.latex': 'latex' };
+export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'quarto', '.tex': 'latex', '.latex': 'latex' };
 
 /**
  * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by

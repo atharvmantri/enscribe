@@ -19,11 +19,62 @@ A row says what the two formats allow. Where Enscribe does not do that yet, the 
 
 A format that Pandoc reads (Markdown, Quarto, R Markdown, LaTeX, Word and the rest) is imported through Pandoc's tree: by the rows of the table of Pandoc's tree, and by those of a table of its own, where it has one.
 
-A format that Pandoc writes is exported the same way, the other way round: `enscribe export paper.emd --to quarto -o paper.qmd` (or `--to latex`) turns the document into Pandoc's tree by the export rows of the table of Pandoc's tree, and Pandoc's own writer writes the file. The run says what does not translate, in the words of the rows below, each once with its count.
+How a document is exported, and how to read what a run prints, is on the page <a import-export | How import and export work>.
 
 A construct is named the way the tables name it: an element, then a test of its attributes or classes in brackets. `note[position=margin]` is a `<note>` whose `position` is `margin`; `Div.callout-note` is a node with the class `callout-note`. "After a round trip" is what comes back when the export is imported again: it **maps** only when the same construct comes back and the two documents render the same.
 
 <section | JATS 1.3 (articles) and BITS 2.0 (books)>
+
+<sub-section | At a glance>
+
+One row for each construct both sides have. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to JATS, and back" is what comes back when an export is imported again. "JATS, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
+
+| Construct | JATS to Enscribe | Enscribe to JATS | Enscribe, to JATS, and back | JATS, to Enscribe, and back |
+|---|---|---|---|---|
+| `p` | maps; **not working yet** in some cases (#513) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (#496) | maps; of its 2 cases, 1 degrades | not measured yet |
+| `abbr` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `b` | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| `i` | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| `s` | maps | maps | maps | not measured yet |
+| `sub` | maps | maps | maps | not measured yet |
+| `sup` | maps | maps | maps | not measured yet |
+| `term` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `u` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `aside` | maps; of its 2 cases, 1 degrades | maps; of its 7 cases, 1 degrades | maps; of its 7 cases, 1 degrades; **not working yet** in some cases (#496, #513) | not measured yet |
+| `note` | maps; **not working yet** in some cases (#119) | maps | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `a` | maps; **not working yet** in some cases (#513) | maps | maps; **not working yet** in some cases (#513) | not measured yet |
+| `bibliography` | maps | maps with a choice | degrades | not measured yet |
+| `blockquote` | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (#513) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (#480) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (#480) | not measured yet |
+| `cite` | maps | maps; of its 8 cases, 1 degrades | maps; of its 8 cases, 5 degrade; **not working yet** in some cases (#496, #513) | not measured yet |
+| `doi` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `ref` | maps; **not working yet** in some cases (#513) | maps; of its 10 cases, 1 degrades; **not working yet** in some cases (#496) | maps; of its 10 cases, 2 degrade; **not working yet** in some cases (#496, #513) | not measured yet |
+| `diagram` | maps | maps with a choice | maps | not measured yet |
+| `fig` | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (#513) | maps | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `table` | maps; of its 3 cases, 1 degrades | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `dl` | maps | maps | maps; **not working yet** in some cases (#496) | not measured yet |
+| `glossary` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `theorem` | maps; of its 3 cases, 2 degrade | maps | maps; **not working yet** in some cases (#513) | not measured yet |
+| `code-block` | maps; **not working yet** in some cases (#513) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (#480, #496) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (#480, #496, #513) | not measured yet |
+| `display-math` | maps | maps with a choice | maps; **not working yet** in some cases (#513) | not measured yet |
+| `inline-code` | maps | maps | maps | not measured yet |
+| `inline-math` | maps | maps with a choice | maps | not measured yet |
+| `library` | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| `abstract` | maps; **not working yet** in some cases (#513) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (#496) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (#496) | not measured yet |
+| `affiliation` | maps; **not working yet** in some cases (#513) | maps with a choice | maps | not measured yet |
+| `author` | maps; of its 5 cases, 2 degrade; **not working yet** in some cases (#513) | maps with a choice; **not working yet** in some cases (#496) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (#496, #513) | not measured yet |
+| `date` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `editor` | maps | maps | maps | not measured yet |
+| `email` | maps | maps | maps | not measured yet |
+| `keywords` | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `license` | degrades; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `orcid` | maps | maps | maps | not measured yet |
+| `subject` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `title` | maps | maps | maps | not measured yet |
+| `version` | maps; **not working yet** in some cases (#513) | maps; **not working yet** in some cases (#496) | maps; **not working yet** in some cases (#496, #513) | not measured yet |
+| `book` | maps; **not working yet** in some cases (#580) | maps | maps; **not working yet** in some cases (#580) | not measured yet |
+| `book-part` | maps; **not working yet** in some cases (#513) | maps | maps; **not working yet** in some cases (#496, #513, #580) | not measured yet |
+| `section` | maps; of its 9 cases, 6 degrade; **not working yet** in some cases (#513) | maps | maps; **not working yet** in some cases (#513) | not measured yet |
+| `sub-sub-section` | degrades | maps | maps | not measured yet |
 
 <sub-section | From Enscribe to JATS>
 
@@ -485,6 +536,50 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 
 <section | Pandoc's tree (every format Pandoc reads and writes)>
 
+`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.docx`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file whose format is given with `--from`.
+
+<sub-section | At a glance>
+
+One row for each construct both sides have. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to Pandoc's tree, and back" is what comes back when an export is imported again. "Pandoc's tree, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
+
+| Construct | Pandoc's tree to Enscribe | Enscribe to Pandoc's tree | Enscribe, to Pandoc's tree, and back | Pandoc's tree, to Enscribe, and back |
+|---|---|---|---|---|
+| `p` | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `b` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `i` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `s` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `sub` | maps | maps | maps | not measured yet |
+| `sup` | maps | maps | maps | not measured yet |
+| `u` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `note` | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `a` | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| `bibliography` | maps; of its 4 cases, 3 degrade | maps | maps; of its 2 cases, 1 degrades | not measured yet |
+| `blockquote` | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `cite` | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| `q` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `fig` | maps; of its 6 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 4 degrade and 1 is lost | not measured yet |
+| `table` | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| `dl` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `code` | maps | maps | maps | not measured yet |
+| `code-block` | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (#480) | not measured yet |
+| `display-math` | maps; of its 11 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `inline-code` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `inline-math` | maps | maps | maps | not measured yet |
+| `library` | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| `abstract` | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| `author` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| `config` | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| `date` | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| `keywords` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `lang` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `subtitle` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `title` | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `book-part` | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| `hr` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `section` | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `sub-section` | maps | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+
 <sub-section | From Enscribe to Pandoc's tree>
 
 <sub-sub-section | Primary prose>
@@ -904,7 +999,62 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 
 <section | LaTeX>
 
-LaTeX is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies, and the rows below are LaTeX's own. Pandoc reads it with the reader `latex-auto_identifiers`.
+`enscribe import` reads a file by this table when its name ends in `.tex` or `.latex`, in capitals or not.
+
+LaTeX is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list LaTeX's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `latex-auto_identifiers`.
+
+<sub-section | At a glance>
+
+One row for each construct both sides have, the rows of Pandoc's tree included. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to LaTeX, and back" is what comes back when an export is imported again. "LaTeX, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
+
+| Construct | LaTeX to Enscribe | Enscribe to LaTeX | Enscribe, to LaTeX, and back | LaTeX, to Enscribe, and back |
+|---|---|---|---|---|
+| `p` | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `b` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `i` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `s` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `sub` | maps | maps | maps | not measured yet |
+| `sup` | maps | maps | maps | not measured yet |
+| `u` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `note` | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `a` | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| `bibliography` | maps; of its 9 cases, 6 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `blockquote` | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `cite` | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| `q` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `ref` | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
+| `fig` | maps; of its 7 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| `table` | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| `corollary` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `definition` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `dl` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `example` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `lemma` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `proof` | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| `proposition` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `remark` | maps; of its 4 cases, 1 degrades | maps | maps | not measured yet |
+| `theorem` | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| `code` | maps | maps | maps | not measured yet |
+| `code-block` | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (#480) | not measured yet |
+| `display-math` | maps; of its 17 cases, 4 degrade | maps | maps; of its 4 cases, 2 degrade | not measured yet |
+| `inline-code` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `inline-math` | maps | maps | maps | not measured yet |
+| `library` | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| `abstract` | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| `author` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| `config` | maps; of its 6 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| `date` | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| `keywords` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `lang` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `subtitle` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `title` | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `book-part` | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| `hr` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `section` | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `sub-section` | maps | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+
+<sub-section | Labels>
 
 Each label is renamed by the element it names: that element's prefix (a display's `eqn:`, a theorem's `thm:`), then the label after its own first colon (`eq:newton` on a display is `eqn:newton`). References and links to it follow.
 
@@ -1104,7 +1254,62 @@ The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`,
 
 <section | Quarto>
 
-Quarto is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies, and the rows below are Quarto's own. Pandoc reads it with the reader `quarto.lua-smart`.
+`enscribe import` reads a file by this table when its name ends in `.qmd` or `.rmd`, in capitals or not.
+
+Quarto is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list Quarto's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `quarto.lua-smart`.
+
+<sub-section | At a glance>
+
+One row for each construct both sides have, the rows of Pandoc's tree included. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to Quarto, and back" is what comes back when an export is imported again. "Quarto, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
+
+| Construct | Quarto to Enscribe | Enscribe to Quarto | Enscribe, to Quarto, and back | Quarto, to Enscribe, and back |
+|---|---|---|---|---|
+| `p` | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `b` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `i` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `s` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `sub` | maps | maps | maps | not measured yet |
+| `sup` | maps | maps | maps | not measured yet |
+| `u` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `note` | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `a` | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| `bibliography` | maps; of its 4 cases, 3 degrade | maps | maps | not measured yet |
+| `blockquote` | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `cite` | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| `q` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `ref` | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
+| `fig` | maps; of its 8 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| `table` | maps; of its 12 cases, 9 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
+| `corollary` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `definition` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `dl` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `example` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `lemma` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `proof` | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| `proposition` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `remark` | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| `theorem` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| `code` | maps | maps | maps | not measured yet |
+| `code-block` | maps; of its 3 cases, 2 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (#480) | not measured yet |
+| `display-math` | maps; of its 12 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
+| `inline-code` | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
+| `inline-math` | maps | maps | maps | not measured yet |
+| `library` | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| `abstract` | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| `author` | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| `config` | maps; of its 5 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| `date` | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| `keywords` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `lang` | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| `subtitle` | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `title` | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| `book-part` | maps | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
+| `hr` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| `section` | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+| `sub-section` | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+
+<sub-section | Labels>
 
 A label's prefix is renamed, on ids, on the targets of references and on links to an id: Quarto's on the left, Enscribe's on the right.
 
