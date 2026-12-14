@@ -576,9 +576,9 @@ One row for each construct both sides have. A cell says what the plain case does
 | `title` | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | `book-part` | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | `hr` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| `section` | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
-| `sub-section` | maps | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
-| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `section` | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `sub-section` | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 
 <sub-section | From Enscribe to Pandoc's tree>
 
@@ -1050,9 +1050,9 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | `title` | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | `book-part` | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | `hr` | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| `section` | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
-| `sub-section` | maps | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
-| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| `section` | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `sub-section` | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| `sub-sub-section` | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 
 <sub-section | Labels>
 
