@@ -283,6 +283,19 @@ page; section titles form a visibly descending heading hierarchy.
   (`section-title > h2` and family) carries `font: inherit` and `margin: 0`,
   so the title elements' own rules (RQ-DOC-S2/S3) remain the single visual
   source and the wrapped rendering is pixel-identical to the unwrapped one.
+- **`RQ-DOC-S6`** (#703) — **nothing in the reading column is drawn outside
+  it.** A block wider than the column — a display equation (`RQ-MATH-S1`), a
+  code block, a table (`RQ-FRM-S3`) — scrolls sideways inside its own box
+  (`overflow-x: auto`, with `overflow-y: hidden` so the box never gains a
+  vertical scrollbar, #217), and nothing of it is drawn past the column's edge:
+  a rail beside the column, the page margin and the window's edge never have the
+  column's content under or beyond them. That is why a contents rail has no
+  background of its own (`RQ-TOC`): nothing passes under it, and a background
+  would only hide whatever else leaked out. Margin notes are not the column's
+  content: they are placed in a gutter beside it by design
+  (`notes/specs/sidenotes.md`). A box that scrolls takes no keyboard mechanism
+  of its own: a keyboard reader reaches and scrolls it as the browser provides
+  for any box that scrolls.
 
 **Out of spec.** Render-mode lowering of titles to `<h1>`/`<h2>` (§0.2);
 visual treatment keyed on `data-sec-type` (theme territory); depth-4+ headings
@@ -395,6 +408,11 @@ for the admonition types; see §8, `RQ-FRM-S7`.)
 
 - **`RQ-INL-S1`** — `strong` renders `font-weight: 700`; `em` renders
   `font-style: italic`.
+- **`RQ-INL-S2`** (#703) — inline `code` is a shade smaller than the words
+  around it, wherever it stands: its size, `--enscribe-text-code`, is `0.95em`
+  of its surroundings — in running text, a table cell, a heading, a caption
+  alike — never one size fixed to the page. (Code in a code block keeps the code
+  block's own size.)
 
 ### 7.2 Generic-implicit inline elements
 
@@ -471,7 +489,7 @@ styling), and the external DSLs (§9, which share the figure counter).
   (table family), or `<p class="title">` (boxed prose / `aside`). The **caption**
   is the **last child** (after the body) for the figure and boxed-prose families;
   for `<table>` the `<caption>` is emitted as the table's first child (HTML
-  requires `<caption>` to precede the rows) and `caption-side: top` keeps it
+  requires `<caption>` to precede the rows), and its place there keeps it
   visually at the top. The bottom caption is a bare `<figcaption>` / `<caption>`
   for the figure/table families, and a `<p class="caption">` for boxed prose.
 - **`RQ-FRM-M7`** (label-only caption) — when a frameable is numbered but has no
@@ -517,9 +535,19 @@ styling), and the external DSLs (§9, which share the figure counter).
   KaTeX's own `.katex-display`, independent of the `figure` rule. `figcaption` and
   `caption` render at small size, secondary colour, left-aligned (caption text reads
   as caption, not body).
-- **`RQ-FRM-S3`** — `table` renders `border-collapse`, full content width;
-  `th`/`td` are bordered; `th` is header-styled (subtle background, sans,
-  accent colour); `thead th` carries a heavier bottom border.
+- **`RQ-FRM-S3`** (#703) — **a table is its own box** (`display: block`), and
+  keeps to the reading column (`RQ-DOC-S6`). A table no wider than the column is
+  as wide as its contents, as in LaTeX, Pandoc and GitHub, not stretched across
+  the column. A table whose contents are wider than the column scrolls sideways
+  inside its box (`overflow-x: auto`, `overflow-y: hidden`); code in a cell never
+  breaks in the middle of a word to make it fit. Its title and caption
+  (`RQ-FRM-M6`) are blocks of the box, as wide as the column, so they read whole
+  above the rows without scrolling. Inside the box the rows still lay out as a
+  table, and assistive technology still meets a table, with its rows, header
+  cells and cells. On a narrow screen (at most 480px wide) a table's text is one
+  step smaller (`--enscribe-text-xs`). `th`/`td` are bordered
+  (`border-collapse`); `th` is header-styled (subtle background, sans, accent
+  colour); `thead th` carries a heavier bottom border.
 - **`RQ-FRM-S4`** — the `frameable-border` class renders a visible outline box
   around the frameable (a `border` on `.frameable-border`), setting the bordered
   callout off from the body text around it.
@@ -749,7 +777,9 @@ environments").
 - **`RQ-MATH-S1`** — `display-math` renders `display: flex` with vertical
   margin; `display-math > .katex-display` grows to fill (`flex: 1`); `display-math
   > .equation-number` renders flush-right (does not grow), sans, small,
-  secondary colour.
+  secondary colour. An equation wider than the column scrolls sideways inside its
+  own box: `display-math` and `display-math > .katex-display` carry
+  `overflow-x: auto` with `overflow-y: hidden` (#217; `RQ-DOC-S6`).
 - **`RQ-MATH-S2`** — `inline-math` renders `display: inline`.
 - **`RQ-MATH-S3`** — no environment has a stylesheet rule of its own: every
   display, whatever its word, is presented by the `display-math` rules (S1),

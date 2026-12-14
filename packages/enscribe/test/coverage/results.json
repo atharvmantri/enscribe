@@ -15,6 +15,14 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-DOC-S5": {
+    "kind": "S",
+    "pass": true
+  },
+  "RQ-DOC-S6": {
+    "kind": "S",
+    "pass": true
+  },
   "RQ-META-S1": {
     "kind": "S",
     "pass": true
@@ -28,6 +36,10 @@
     "pass": true
   },
   "RQ-INL-S1": {
+    "kind": "S",
+    "pass": true
+  },
+  "RQ-INL-S2": {
     "kind": "S",
     "pass": true
   },
@@ -302,6 +314,10 @@
     "kind": "M",
     "pass": true
   },
+  "RQ-DOC-M4": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-META-M1": {
     "kind": "M",
     "pass": true
@@ -344,7 +360,8 @@
   },
   "RQ-THM-M1": {
     "kind": "M",
-    "pass": true
+    "pass": false,
+    "bug": "?"
   },
   "RQ-THM-M2": {
     "kind": "M",

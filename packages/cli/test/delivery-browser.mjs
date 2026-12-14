@@ -74,6 +74,9 @@ export async function openBrowser(driver, executablePath) {
           // (prefers-color-scheme). Playwright: emulateMedia({colorScheme}).
           emulateColorScheme: (scheme) => p.emulateMedia({ colorScheme: scheme }),
           onConsole: (cb) => p.on('console', (msg) => cb(msg.type(), msg.text())), // #402: capture the recap
+          // #703: the roles the browser's accessibility tree gives the nth element matching `sel` and
+          // everything in it, in tree order (e.g. table, rowgroup, row, columnheader, cell, …).
+          axRoles: async (sel, i) => [...(await p.locator(sel).nth(i).ariaSnapshot()).matchAll(/^\s*-\s*([a-z]+)/gm)].map((m) => m[1]),
         };
       },
       close: () => browser.close(),
@@ -100,6 +103,16 @@ export async function openBrowser(driver, executablePath) {
         // emulateMediaFeatures. Makes the auto-variant acceptance path testable rather than a no-op.
         emulateColorScheme: (scheme) => p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]),
         onConsole: (cb) => p.on('console', (msg) => cb(msg.type(), msg.text())), // #402: capture the recap
+        // #703: the roles the browser's accessibility tree gives the nth element matching `sel` and
+        // everything in it, in tree order (e.g. table, row, columnheader, cell, …).
+        axRoles: async (sel, i) => {
+          const h = (await p.$$(sel))[i];
+          if (!h) return [];
+          const roles = [];
+          (function walk(n) { if (!n) return; roles.push(n.role); (n.children || []).forEach(walk); })(
+            await p.accessibility.snapshot({ root: h, interestingOnly: false }));
+          return roles;
+        },
       };
     },
     close: () => browser.close(),
