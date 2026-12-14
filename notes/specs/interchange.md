@@ -1782,7 +1782,9 @@ stay as typed, as Quarto shows them.
   its label. A reference whose target, after its prefix, is the label of a chunk that
   stays a listing shows Enscribe's missing-target mark, and the run says why.
 - **Section numbering** (the row `output-number-sections`). `output:` names the format R
-  Markdown renders with, the first where it names several. The sections are numbered
+  Markdown renders with, the first where it names several; Pandoc's tree keeps the keys
+  of a map in alphabetical order, not as written, so the first in that order is read.
+  The sections are numbered
   when that format's `number_sections` is true or, where the author does not set it,
   when the format numbers them unless told not to: a format on the list
   `numbered-outputs`. The row writes `<config number-sections=true>` then, and nothing
