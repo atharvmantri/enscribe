@@ -23,7 +23,7 @@ once here and referenced by each mode that admits them.
 |---|---|---|---|---|---|
 | **Static** | already HTML (pre-rendered) | no | no | view only | yes |
 | **Live** | `.emd`, **fetched** from siblings | yes (in browser) | yes (HTTP) | view, or view+edit | yes |
-| **Single-file** | `.emd` + its referenced assets, **embedded** in the HTML | yes (in browser) | no (only the chrome needs network) | view+edit | **yes** (one document + its assets; chrome from web) |
+| **Single-file** | `.emd` + the files it names, **carried** in the HTML | yes (in browser) | no (only the chrome needs network) | view+edit | **yes** (a document + the files it reads and shows; chrome from web) |
 
 **The two cross-cutting axes (the overlaps):**
 
@@ -63,6 +63,15 @@ source — there is nothing to edit *against* and nothing to re-render *from*. E
 author-time act over source; static is the read-time projection of a past author-time render. The
 absence of an edit capability is the definition of the mode, not a missing feature. (This is the
 same read-time/author-time boundary the live/static parity contract rests on; `render-parity.md`.)
+
+**The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
+libraries, its tables' data, its included files — but shows a picture by its name, so the picture must
+sit beside the page. When `render -o` or `build -o` writes a page (or a book's separate pages) into a
+folder other than the document's, the build copies each file the page shows beside it, at its one name,
+and says what it copied; a file the page links to is not copied, and the run names it; each file the
+document names that is not there is named once (§What travels with a document). A file outside the
+document's folder is named and not copied (it would land outside the page's folder). A page written to
+standard output, or a `--fragment` (not a page), copies nothing.
 
 **Invariants.**
 - Output is self-displaying HTML: a reader needs only a browser and the referenced stylesheet; no
@@ -303,14 +312,25 @@ view is single-sourced across article and book so the two cannot drift.
   sub-path demo of a static site.)
 - A live render is equivalent to the static render of the same source on display number and
   scheme-normalized owner (the parity contract; `render-parity.md`).
+- **Every read asks the server.** The live page reads the document's files with
+  `fetch(url, { cache: 'no-cache' })`: the browser keeps its copy but asks the server whether it has
+  changed (an unchanged file costs a 304 with no body), so an ordinary reload shows a file edited since
+  the last load. A server that says when a file changed but not how long to keep it (Python's
+  `http.server`) otherwise lets the browser reuse its copy unasked for a while, and the reload shows the
+  old text. A picture is loaded by the browser itself, not by these reads, so a replaced picture can
+  still need a hard reload.
+- **The live folder holds what the page reads.** `build --live` copies the document's files into the
+  folder, each to its one name (§What travels with a document), so the served page finds every file it
+  reads, shows or links to.
 
-## Mode: Single-file  *(built: one self-contained document, web assets, edit-when-self-contained)*
+## Mode: Single-file  *(built: a document and the files it names, carried; editable when the document is one file)*
 
 **Axis choices:** content = `.emd`, **embedded** in the HTML; engine at read time = yes (in
 browser); assets = inlined **or** CDN (never siblings — it is one file); capability = view+edit;
 server = **none** (`file://` works).
 
-A **single self-contained HTML file** that is both viewer and editor for the document it carries.
+A **single HTML file** that is both viewer and editor for the document it carries, with the files the
+document reads and shows carried inside it (§What travels with a document).
 You hand the file to someone; they open it (even from disk, no server); it renders, and `?edit` /
 the editor toggle gives them Write/Preview over the embedded source. The defining difference from
 Live is **embedded content + no server**: where the Live shell *fetches* the master and children,
@@ -329,28 +349,28 @@ instead of fetch) and forecloses the server.
   **`mountLiveDocument`** — the read-from-provided-source entry that runs the same `<meta type>`
   dispatch + edit switch as the served `mountLiveShell`, only WITHOUT fetching the master. The
   source-provider seam: `mountLiveShell` fetches then delegates to `mountLiveDocument`; the single-file
-  shell reads its `<template>` and calls `mountLiveDocument` directly. The child-loader inside
-  `loadAndAssembleMaster` is now injectable too (default = fetch), so the same seam carries embedded
-  CHILDREN when that lands.
-- **Embedded referenced ASSETS (#313 slice 4 — the binary-packaging piece).** A single file carries not
-  just the source but the assets the source references, so it renders its figures and data tables when
-  opened from anywhere (no dangling external path). EMBEDDED assets (`<fig #id fmt>base64</fig>`) and
-  `<dataset>`s already travel — they are bytes inside the `.emd`. For EXTERNAL references, `buildSingleFile`
-  (`embedExternalAssets`) reads the files at build (relative to the master dir) and rewrites the source
-  in place — a parse-guided edit (each external use-site is a parsed node with a source span, so refs
-  inside opaque `<code>` examples are never touched): an external `<fig src="local.png">` becomes a
-  `data:<mime>;base64,…` URI (the same form an embedded asset resolves to); an external
-  `<table fmt src="local.csv"/>` becomes inline long-form `<table fmt>…bytes…</table>` (the same
-  inline-data path `<table fmt | …>` uses). The asset bytes stay opaque; the engine re-parses ordinary
-  source at mount (no serialize-then-reparse — the data-store round-trip invariant). An `@id`/`data:`/
-  http(s) src is left untouched (already portable). Embedding an external ASSET never changes editability
-  — an asset reference is not a `<… src>` STRUCTURE child. (Embedding external STRUCTURE children —
-  book chapters / website pages, i.e. site-in-a-file — remains the deferred follow-on below.)
-- **Edit-when-self-contained (the principled line).** Edit needs a single source of truth, so the
-  file is editable IFF it is **self-contained** — no `<… src>` children (the existing
-  structural gate `hasMasterSrcEntries`, #426). A self-contained doc wires the editor + honors `?edit`; a master
-  with children (or a website) is emitted **render-only** with a warning (its children/pages are not
-  embedded — see the widenings below).
+  shell reads its `<template>` and calls `mountLiveDocument` directly, with the carried files as its
+  reader (`files`), so every file the page reads comes from the page and none is fetched.
+- **The files it names, carried.** The page carries the document's source exactly as written and,
+  beside it, each file the document reads or shows — a section, chapter or included file, a library, a
+  table's data, a picture — by its one name, in one JSON block (`<script type="application/json"
+  id="enscribe-files">`; each file's bytes in base64 with a MIME type from its extension; every `<`
+  written `\u003c`, as in the diagnostics recap). The list is the build's record of what its render read
+  and what the rendered page shows (§What travels with a document); `buildSingleFile` renders the document
+  once to make it. At mount the live page's reader reads the carried files instead of fetching, and a
+  carried picture is shown from its bytes by the content's display pass — the website's page-asset pass
+  (`resolveWebsitePageAssets`, #352) with the carried files as its base: a content `src` that names a
+  carried file gets a `data:` URL. The produced HTML is the same as the served page's; only the shown
+  picture's address differs. Nothing is written into the source: the editor shows the author's file as it
+  is, and Save keeps it so. A file the document only **links to** is not carried (a linked PDF could weigh
+  many megabytes in every Save); the run names it, and the link works where that file sits beside the
+  page. Embedded assets (`<fig #id fmt>base64</fig>`) and `<dataset>`s travel inside the source, as ever;
+  an `@id`, `data:` or URL `src` names no file.
+- **Editable when the document is one file (the principled line).** Edit needs a single source of
+  truth, and the editor edits one file: the page is editable IFF the master names no other document
+  file (the structural gate `hasMasterSrcEntries`, #426) and is not a website. Then it wires the editor
+  and honors `?edit`. A master with section, chapter or included files is carried whole and renders
+  whole, **read-only**, and the run says so; a website's pages are not carried (below).
 - **Save — the self-saving document (#351).** A single-file document's edits are no longer preview-only.
   **Save** serializes the edited source back into the vessel by REUSING its exact structure: the pristine
   file HTML (snapshotted at mount, before the render / editor mutate the DOM) with ONLY the
@@ -359,9 +379,11 @@ instead of fetch) and forecloses the server.
   construction (inlined stays inlined, CDN stays CDN) and it self-renders when reopened; no re-build, no
   re-render. It writes via the **File System Access API** (Chromium/Edge — overwrite the opened file IN
   PLACE, the handle persisted for the session so later saves need no prompt) with a **download fallback**
-  everywhere else (Firefox/Safari — a fresh self-contained file); feature-detected, never hard-failing.
+  everywhere else (Firefox/Safari — a fresh copy of the page); feature-detected, never hard-failing.
   Save is offered ONLY for the single-file vessel — a served/live document stays preview-only (there is
-  no file to write back into) — and only when self-contained (editable). The edit-view status
+  no file to write back into) — and only when the page is editable. Save suggests the page's own file
+  name (the last part of its address), so the reader replaces the file they opened; the document's title
+  is the fallback when the page has no file name. The edit-view status
   dirty-tracks `saved` ↔ `unsaved`. The write path (`writeSavedFile`) lives beside `serializeSavedFile`
   in `master-document/save-single-file.js`; the vessel structure is unchanged (no `emitSingleFileShell`
   edit — the pristine HTML is snapshotted at runtime).
@@ -376,12 +398,10 @@ instead of fetch) and forecloses the server.
   + `nosniff`, which browsers refuse to execute — hence jsDelivr.)
 
 **What is still unbuilt (the widenings, recorded as axes, not gaps in the core).**
-- **Site-in-a-file** — embedding a MULTI-document master (a book's chapters, a website's pages) in one
-  file. The read-path seam already exists (the injectable child loader); what is missing is carrying
-  the children inside the file and reading them from there. The core here is ONE document.
-- **Inlined assets / offline.** To open from `file://` with **no network at all**, the engine + CSS
-  must be *inlined* (larger file, offline-complete) rather than web-loaded. The current build is
-  web-assets only; inlined-assets is the asset-delivery axis (inlined-or-CDN), a flag, not built.
+- **Site-in-a-file** — a WEBSITE in one file. A book or a multi-file article is carried whole (its
+  section, chapter and included files are among the files it reads) and renders read-only; a website's
+  pages are not carried, so the build says the page holds one document, not a site, and names the
+  pages it does not hold.
 
 **Relationship to zero-build-in-place (#288), corrected.** A shell that renders a *directory of source
 in place* (no copy, no build — GitHub issue #288) shares THIS mode's read-from-provided-source seam:
@@ -390,9 +410,9 @@ instead of carrying the `.emd` embedded, the shell reads sibling `.emd` files. B
 `fetch()` sibling files (browsers block `file://` XHR/fetch), so in-place reading of siblings needs an
 HTTP server — exactly the server #288 wants to avoid. Over **HTTP**, in-place is near-free (point the
 provider at sibling URLs instead of the embedded `<template>`); over `file://` it would need the
-children inlined too (the site-in-a-file widening), not just the seam. **Status:** single-file (one
-document, web assets) is **built**; site-in-a-file and inlined-offline are unbuilt; #288 over HTTP is
-near-free on the seam, #288 over `file://` is not.
+children carried too, which the single file now does. **Status:** single-file is **built**, with the
+files a document names carried and inlined-offline assets (`--assets inlined`); a website in one file is
+unbuilt; #288 over HTTP is near-free on the seam, #288 over `file://` is not.
 
 **Invariants (target, for when it is built).**
 - The file opens and renders with **no server and no sibling files** (the `file://` test) when
@@ -403,6 +423,50 @@ near-free on the seam, #288 over `file://` is not.
   contract extends to this mode).
 
 ---
+
+## What travels with a document
+
+A document is its source file and the files it names: its section, chapter and included files (read
+by assembly, `master-document.md` §The files assembly reads), its libraries and its tables' data (read
+by the engine), its pictures (shown by its page), and the files it links to. Every surface that moves a
+document somewhere moves them by one list, made by the reading itself — never by a list of tags.
+
+**The list.** The engine reads a library or a table's data through one reader
+(`interpreter/lib/named-files.js`), which keeps a record of each name it is asked for and what it got:
+the file's text, the reason it could not be read, or — in a browser — that the file has not been fetched
+yet (`file.data` `enscribeFilesRead`). Assembly's reads go into the same record. Both are read in the
+global pass (`runSync`): a table's data is read there, not first when the table is compiled — one named
+through the data store (`@id`) by its file's name, one inside a minipage by the box's run, which shares
+the record — so the record is whole before any part of the document is compiled. The files the page **shows** are the
+relative `src`s of the rendered page; the files it **links to** are its relative `href`s. A URL, a
+`data:` address, an `@id`, an in-page `#anchor` and a `?query` route name no file; a `src=` written
+inside a code example is never read, so it is never on the list. Each name is in the one spelling of
+`master-document.md` §Path resolution. A name is read relative to the document's folder; one that
+starts with `/` is read as written, from the computer's root. A file outside the document's folder (a
+name from the root, or one that climbs above the folder) is read where it is: a one-file page carries
+it by its name, but a live folder cannot hold it without writing outside itself, so it does not, and
+the run says so (whether a live page can reach such a file is #625's question).
+
+**Where each goes.**
+
+| Surface | Files read | Files shown | Files linked to |
+|---|---|---|---|
+| A live folder (`build --live`) | copied, each to its name | copied | copied |
+| A one-file page (`build --single-file`) | carried inside the page | carried | not carried; the run names each |
+| A page built into another folder (`render -o`, `build -o`) | baked into the page | copied beside it | not copied; the run names each |
+| A website | each page's own folder, as `website.md` and §Mode: Live state | | |
+
+**The run says what happened**, in plain words: the files it copied or carried, by name, and once each,
+every file the document names that is not there (the page shows it missing: a flagged box for a file
+read, an empty picture for a file shown), every file it links to that is not there, and every file it
+left out. It does not call a page self-contained.
+
+**The live page reads what it is missing.** In a browser the reader holds only the files fetched so far.
+The live page assembles (fetching what assembly asks for), runs the global pass, fetches each file the
+record says it asked for and did not have, and runs again, until nothing is missing; then it compiles, a
+book's chapters as the reader opens them. Only the last run's messages are said. So a chapter's own
+library or table loads live as it does built. A one-file page is the same live page with another reader:
+the carried files. A file named by a URL is read the same way, on every surface that can fetch.
 
 ## Cross-cutting axis: Asset delivery
 
@@ -478,17 +542,15 @@ document** — and the split lands on the very view-vs-edit boundary above:
   `enscribe build --assets <siblings|cdn|inlined>` (#363): **siblings** (default), **cdn** (pinned
   jsDelivr), and **inlined** (engine + CSS + display + editor embedded → a no-network served folder;
   #364/#365). See §"Asset delivery". (Display assets — fonts/KaTeX — are CDN by default, separately.)
-- **Single-file** — **built for one self-contained document.** `build --single-file` embeds the `.emd`
-  in a `<template>` and mounts it via `mountLiveDocument` (read-from-provided-source, no master fetch);
-  editable iff self-contained (no `<… src>` entry, `hasMasterSrcEntries`), else render-only with a warning; chrome +
+- **Single-file** — **built.** `build --single-file` carries the `.emd` exactly as written in a
+  `<template>` and the files it reads and shows beside it (§What travels with a document), and mounts
+  it via `mountLiveDocument` with the carried files as its reader; editable iff the document is one
+  file (no `<… src>` entry, `hasMasterSrcEntries`), else read-only, and the run says so; chrome +
   display assets load from the web (the **pinned npm package** `@enscribejs/enscribe@0.5.0` on
   jsDelivr — *not* `raw.githubusercontent.com`, which serves `text/plain`+`nosniff` and won't execute)
   under the **`--assets cdn`** default; **`--assets inlined`** (#364/#365) instead embeds the engine +
   CSS + fonts + KaTeX + the bundled editor so the file opens from `file://` with **no network at all**
-  (external-DSL diagram libs still load from the CDN). **Still unbuilt:** site-in-a-file (embedding a
-  multi-document master's children). The read-path seam is shared with #288, but #288 does **not** fall
-  out free — over `file://` a page cannot fetch siblings, so in-place needs HTTP (or the children
-  inlined); only #288-over-HTTP is near-free on the seam.
+  (external-DSL diagram libs still load from the CDN). **Still unbuilt:** a website in one file.
 
 This document is the single home for the *delivery-mode model*; whether each mode is built is a
 STATUS/ROADMAP question, tracked there. The spec relocates and unifies a model previously implicit

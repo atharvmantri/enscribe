@@ -864,7 +864,7 @@ export function run_tests() {
       // outside the inlined engine).
       const inl = invoke(['build', FIXTURE, '--single-file', '--assets', 'inlined', '-o', join(dir, 'inl.html')]);
       assert.equal(inl.code, 0, '--single-file --assets inlined exits 0');
-      assert.ok(/inlined → offline/.test(inl.out), 'the message reports the inlined/offline delivery');
+      assert.ok(/It needs no network\./.test(inl.out), 'the message reports the inlined/offline delivery');
       const inlHtml = readFileSync(join(dir, 'inl.html'), 'utf8').replace(/<script>[\s\S]*?<\/script>/, 'X');
       const inlRefs = [...inlHtml.matchAll(/(?:href|src)="(https?:[^"]+)"|import\('(https?:[^']+)'/g)].map((m) => m[1] || m[2]);
       assert.deepStrictEqual(inlRefs, [], '--assets inlined: the file has ZERO network references (offline)');
@@ -891,7 +891,7 @@ export function run_tests() {
       // --live threads the delivery into buildLiveFolder (cdn → the shell references the CDN, no copies).
       const live = invoke(['build', WEBSITE_FIXTURE, '--live', '--assets', 'cdn', '-o', join(dir, 'live')]);
       assert.equal(live.code, 0, '--live --assets cdn exits 0');
-      assert.ok(/\[cdn\]/.test(live.out), 'the live-folder message reports the cdn delivery');
+      assert.ok(/loads Enscribe from the web/.test(live.out), 'the live-folder message reports the cdn delivery');
       assert.ok(!existsSync(join(dir, 'live', 'enscribe.browser.global.js')), '--live --assets cdn copies no chrome (referenced from the CDN)');
 
       console.log('PASS: #363 — the --assets option selects siblings/cdn/inlined per mode; invalid combinations error clearly');

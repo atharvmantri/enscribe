@@ -169,7 +169,7 @@ export async function run_tests() {
   }
 
   // ── Tier 2: in-browser offline render + editor mount (real browser if a driver is present) ─────────
-  await runBrowserTier({ FIXTURE, buildSingleFile });
+  await runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder });
 
   console.log('All delivery-modes (#369) tests passed.');
 }

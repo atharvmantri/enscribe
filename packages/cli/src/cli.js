@@ -15,10 +15,10 @@
 // JATS code into `enscribe` would bloat the library and couple it to the
 // filesystem-bound CLI surface.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, collectLibrarySources, collectTableSources, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -27,8 +27,8 @@ import { renderArticleFile, runArticleFile, assembleAndNumber } from './render-d
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, cpGuarded, mkdirGuarded } from './lib/safe-write.js';
-import { buildLiveFolder, buildSingleFile, copyShellAssets } from './build-live.js';
-import { buildStaticWebsite } from './static-website.js';
+import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
+import { buildStaticWebsite, pageFileNames } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
@@ -47,7 +47,7 @@ Usage:
   enscribe <command> [options]
 
 Commands:
-  render <input.emd>       Render an Enscribe document to self-contained HTML
+  render <input.emd>       Render an Enscribe document to a standalone HTML page
   build <master.emd>       Assemble a multi-file master document, then render it
   export-jats <input.emd>  Export an Enscribe document to JATS 1.3 XML
   export <input.emd>       Export an Enscribe document to Quarto or LaTeX via pandoc
@@ -194,13 +194,14 @@ Usage:
   enscribe render <input.emd> [options]
 
 Examples:
-  enscribe render paper.emd -o paper.html      # styled, self-contained page
+  enscribe render paper.emd -o paper.html      # a styled, standalone page
   enscribe render paper.emd --css house.css    # link YOUR stylesheet instead
   enscribe render --emit-css > enscribe.css    # obtain the default stylesheet
   enscribe render paper.emd --fragment         # bare eHTML for embedding
 
 Options:
-  -o, --output <file>  Write to <file> (default: stdout)
+  -o, --output <file>  Write to <file> (default: stdout). In another folder than
+                       the document's, the pictures it shows are copied beside it
   --fragment           Emit the bare eHTML fragment (no doctype/head/stylesheet)
                        for embedding in a host page or pipeline — the pre-1.0
                        default, now opt-in
@@ -209,7 +210,7 @@ Options:
                        pair with --emit-css to start from the default sheet)
   --emit-css           Print the default stylesheet and exit (no input needed)
   --title <text>       Override the derived page title
-  --embed              Self-contained math/font assets, inlined (default)
+  --embed              Math and font styles inlined into the page (default)
   --no-embed           Link math/font assets from CDNs instead (smaller file,
                        needs network; the document stylesheet is inlined either
                        way — use --css to externalize it)
@@ -245,7 +246,9 @@ Usage:
   enscribe build <master.emd> [options]
 
 Options:
-  -o, --output <path>  Output file (single-page) or DIRECTORY (separate-pages book)
+  -o, --output <path>  Output file (single-page) or DIRECTORY (separate-pages book);
+                       in another folder than the document's, the pictures the
+                       pages show are copied beside them
   --separate-pages     Build a book as separate per-chapter pages (book default)
   --single-page        Build the whole book/article as one complete, styled,
                        standalone HTML document (doctype, <head>, default.css)
@@ -255,18 +258,20 @@ Options:
   --css <href>         --single-page: link this stylesheet instead of inlining
                        default.css
   --title <text>       --single-page: override the document <title>
-  --live               Build a self-standing live folder (-o <dir>): the engine
-                       renders client-side; ?edit mounts the editor
-  --single-file        Emit ONE self-contained .html for one document: the source
-                       is embedded (read at mount, no fetch); chrome/display assets
-                       load from the web. Editable iff the document is self-contained
+  --live               Build a live folder (-o <dir>): the document, every file it
+                       reads, shows or links to, and a page that renders it in
+                       the browser (serve the folder; ?edit opens the editor)
+  --single-file        Build ONE .html holding the document, exactly as written,
+                       and the files it reads and shows (not a file it only links
+                       to); it opens from disk. Editable when the document is one
+                       file; Save writes the changes into the page
   --assets <mode>      Chrome/display asset delivery for --live / --single-file:
                        siblings (default for --live: copy assets flat),
                        cdn (default for --single-file: pinned jsDelivr),
                        inlined (embed engine + CSS + fonts + KaTeX + editor →
                        no network; --single-file opens from file://). External-DSL
                        diagram libs (mermaid/abc) still load from the CDN.
-  --embed              Self-contained HTML, assets inlined (default)
+  --embed              Math and font styles inlined into the page (default)
   --no-embed           Link assets externally (fonts / KaTeX CSS from CDNs)
   --dsl-mode <mode>    DSL rendering mode: skip, live-link, live-inline, static
   --quiet              Suppress warnings
@@ -533,25 +538,23 @@ function doRender(opts, diag) {
   // see wrapStandalone below for the full rationale.
   const wrap = (html, messages, file) => wrapStandalone(html, opts, () => extractDocumentTitle(src), messages, configThemeVariant(file));
 
-  // #133 / #413 L5: external URL loading for BOTH `<library src>` bibliographies and
-  // `<table src>` data — they share the one ENSCRIBE_LOADED_SOURCES bus (src → text), so
-  // collect both, exactly as the browser's renderAsync does. Filesystem paths are read
-  // synchronously inside the pipeline (assetsDir, unchanged); only URL sources need an
-  // async fetch, so when any are present this returns a Promise the dispatcher awaits;
-  // otherwise it stays synchronous (so the existing sync test call sites are unaffected).
-  // #402: the vfile is seeded with the input path (filename provenance on every
-  // message) and handed to the diagnostics seam after the run.
-  const urlSrcs = [...collectLibrarySources(src), ...collectTableSources(src)].filter((s) => URL_SCHEME.test(s));
-  const renderSync = (data) => {
-    const file = withQuiet(opts.quiet, () =>
-      renderArticleFile({ value: src, path: opts.input, ...(data ? { data } : {}) }, pipeOpts));
+  // #133 / #413 L5 / #626: a file named by a URL (a library, a table's data) cannot be read in the
+  // synchronous render; a file on disk is read inside it (assetsDir). So render once, and when the
+  // run's record names URLs nobody could read, fetch them and render again with them given — the
+  // read-then-fetch rule every runtime follows (delivery-modes.md §"What travels with a document").
+  // A document that names no URL renders once and stays synchronous (the sync test call sites).
+  // #402: the vfile is seeded with the input path (filename provenance on every message), and only
+  // the run that is kept is handed to the diagnostics seam.
+  const run = (data) => withQuiet(opts.quiet, () =>
+    renderArticleFile({ value: src, path: opts.input, ...(data ? { data } : {}) }, pipeOpts));
+  const finish = (file) => {
     diag?.report(file);
     return wrap(String(file), file.messages, file);
   };
-  if (urlSrcs.length === 0) return renderSync();
-  return preloadSources(urlSrcs, fetchSourceText).then((loaded) =>
-    renderSync({ [ENSCRIBE_LOADED_SOURCES]: loaded }),
-  );
+  const first = run();
+  const urls = missedReads(first).filter((s) => URL_SCHEME.test(s));
+  if (urls.length === 0) return finish(first);
+  return preloadSources(urls, fetchSourceText).then((loaded) => finish(run({ [ENSCRIBE_LOADED_SOURCES]: loaded })));
 }
 
 // #133: a src string is a URL (async-only) when it carries a scheme.
@@ -1051,6 +1054,66 @@ function doExportJatsPackage(opts, diag) {
   });
 }
 
+/**
+ * #626 (delivery-modes.md §"What travels with a document", §Mode: Static): a page built into a folder takes
+ * the files it shows with it. Each file the pages show (their relative `src`s, in the body) is copied from
+ * the document's folder to the pages' folder, at its one name, and said; each the document names that is
+ * not there is said once; built into another folder, each file the pages link to that is not beside them
+ * is said once, and a file outside the document's folder is said and not copied (it would land outside the
+ * pages' folder). Built in the document's own folder, nothing is copied and every link already works.
+ * (The callers copy for a page written to a plain file, not to `-o /dev/stdout`.) (A built page bakes the files
+ * the engine reads — its libraries, its tables' data, its included files — into itself.)
+ * @param {string[]} pages - the HTML of the pages written.
+ * @param {object} opts - the command's options (`input`, `quiet`, `output`).
+ * @param {string} outDir - the folder the pages were written to.
+ * @param {NodeJS.WritableStream} out
+ */
+function placeShownFiles(pages, opts, outDir, out) {
+  const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+  const existsOn = (path) => { try { statSync(path); return true; } catch { return false; } };
+  const sourceDir = dirname(resolve(opts.input));
+  const master = basename(opts.input);
+  const elsewhere = resolve(outDir) !== sourceDir;
+  const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.startsWith('../');
+  const shown = [];
+  const linked = [];
+  for (const html of pages) {
+    const names = pageFileNames(html);
+    for (const name of names.shown) if (!shown.includes(name)) shown.push(name);
+    for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
+  }
+  const copied = [];
+  const say = (m) => { if (!opts.quiet) console.warn(m); };
+  for (const name of shown) {
+    const from = resolve(sourceDir, name);
+    if (!isFileOn(from)) { say(notThere(master, name)); continue; }
+    if (!elsewhere) continue;
+    if (leavesFolder(name)) { say(`${master} names ${name}, which is outside its folder: it is not copied beside the page`); continue; }
+    mkdirGuarded(dirname(join(outDir, name)));
+    copyFileGuarded(from, join(outDir, name));
+    copied.push(name);
+  }
+  if (elsewhere) {
+    for (const name of linked) {
+      if (shown.includes(name) || existsOn(resolve(outDir, name))) continue;
+      say(existsOn(resolve(sourceDir, name))
+        ? `the page links to ${name}, which is not beside it: the link works where that file sits beside the page`
+        : `the page links to ${name}, which is not there`);
+    }
+  }
+  if (copied.length && !opts.quiet) {
+    out.write(`Copied ${copied.length === 1 ? 'the file the page shows' : `the ${copied.length} files the page shows`} beside it: ${copied.join(', ')}.\n`);
+  }
+}
+
+/** Whether a single page went to a plain file with `-o` (not stdout; not `-o /dev/stdout`, which is a
+ *  link to whatever standard output is) as a whole page (not a `--fragment`): the case whose shown files
+ *  are placed beside it (#626). */
+function writtenToFile(opts) {
+  if (!opts.output || opts.fragment) return false;
+  try { return lstatSync(resolve(opts.output)).isFile(); } catch { return false; }
+}
+
 /** Write a command's result to `-o` file or to stdout (with a trailing newline). */
 function emit(result, opts, out) {
   if (opts.output) {
@@ -1101,12 +1164,15 @@ export function run(argv, io = {}) {
         const rendered = doRender(opts, diag);
         // #133 / #413 L5: doRender returns a Promise only when URL <library src> or
         // <table src> sources need fetching; otherwise it is the rendered string (sync path).
-        if (rendered && typeof rendered.then === 'function') {
-          return rendered.then((html) => { emit(html, opts, out); diag.summary(); return 0; });
-        }
-        emit(rendered, opts, out);
-        diag.summary();
-        return 0;
+        // #626: a page written to a file takes the files it shows with it (placeShownFiles).
+        const written = (html) => {
+          emit(html, opts, out);
+          if (writtenToFile(opts)) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
+          diag.summary();
+          return 0;
+        };
+        if (rendered && typeof rendered.then === 'function') return rendered.then(written);
+        return written(rendered);
       }
       case 'build': {
         const opts = parseCommandArgs(rest);
@@ -1125,18 +1191,18 @@ export function run(argv, io = {}) {
         if (opts.assetDelivery === 'siblings' && opts.singleFile) {
           throw new CliError('--single-file --assets siblings is invalid (a single file has no siblings); use cdn or inlined');
         }
-        // --single-file (delivery-modes.md §Single-file): emit ONE self-contained .html that EMBEDS the
-        // document's source (read at mount, no fetch of the document) and references chrome/display
-        // assets from the web. One file — no sibling assets, no sources folder. Editable iff the
-        // document is self-contained (no `<… src>` children); a non-self-contained master is emitted
-        // read-only with a warning. Written to -o <file> or stdout, like the ordinary single build.
+        // --single-file (delivery-modes.md §Mode: Single-file): emit ONE .html holding the document's
+        // source exactly as written and, beside it, the files it reads and shows (#626); the chrome comes
+        // from the web or is inlined. Editable iff the document is one file; a document kept in several
+        // files opens read-only, and the build says so. Written to -o <file> or stdout, like the
+        // ordinary single build. Its words say what it wrote (singleFileWords); each file not there, or
+        // linked and not carried, is a warning, said once.
         if (opts.singleFile) {
           const res = withQuiet(opts.quiet, () =>
             buildSingleFile({ master: opts.input, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery }));
           emit(res.html, opts, out);
           if (!opts.quiet && opts.output) {
-            const offline = res.delivery === 'inlined' ? ', inlined → offline (no network)' : ' (assets from the web)';
-            out.write(`Wrote a single-file document to ${opts.output} (${res.editable ? 'self-contained → editable' : 'render-only — not self-contained'}${offline})\n`);
+            for (const line of singleFileWords(opts.output, res)) out.write(`${line}\n`);
           }
           return 0;
         }
@@ -1148,19 +1214,16 @@ export function run(argv, io = {}) {
           if (!opts.output) {
             throw new CliError('--live writes a live folder — give an output directory with -o <dir>');
           }
-          const res = buildLiveFolder({ master: opts.input, outDir: opts.output, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery });
-          if (!opts.quiet) {
-            const how = res.delivery === 'inlined' ? 'index.html inlines the chrome — no network'
-              : res.delivery === 'cdn' ? `index.html + ${res.assets.length} assets from the CDN`
-              : `index.html + ${res.assets.length} sibling assets`;
-            out.write(`Wrote a live folder to ${opts.output}/ (${res.master} + ${res.children.length} children + ${how}) [${res.delivery}]\n`);
-          }
+          const res = withQuiet(opts.quiet, () =>
+            buildLiveFolder({ master: opts.input, outDir: opts.output, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery }));
+          if (!opts.quiet) out.write(`${liveFolderWords(opts.output, res)}\n`);
           return 0;
         }
         const diag = createDiagnostics({ quiet: opts.quiet, err });
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
+          if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;
         }
@@ -1204,6 +1267,7 @@ export function run(argv, io = {}) {
           writeFileGuarded(join(opts.output, name), html);
         }
         if (!opts.quiet) out.write(`Wrote ${result.pages.size} pages to ${opts.output}/ (chapter pages + index.html)\n`);
+        placeShownFiles([...result.pages.values()], opts, opts.output, out);   // #626
         diag.summary();
         return 0;
       }

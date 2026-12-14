@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, detectStrictMode, buildStrictOffProcessor } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, detectStrictMode, buildStrictOffProcessor, recordAssemblyRead } from '@enscribejs/enscribe';
 import { ENSCRIBE_STRICT_ASSEMBLED } from '@enscribejs/enscribe/core/file-data-keys';
 
 /**
@@ -104,6 +104,7 @@ export function runArticleFile(source, pipeOpts = {}) {
         : strictParse,
       warn: (m) => file.message(m),
       ...(typeof source === 'object' && source.path ? { selfSrc: basename(source.path) } : {}),
+      onRead: (name) => recordAssemblyRead(file, name),   // #626: the run's record of what it read
     });
   }
   return { tree: proc.runSync(tree, file), file, proc };
@@ -201,6 +202,7 @@ export function assembleAndNumber({ source, sourcePath, masterDir, warn, pipeOpt
     // #424: seed the include-cycle chain with the master's own name, so a chain that
     // leads back to the master flags at the first re-entry with the full chain named.
     ...(sourcePath ? { selfSrc: basename(sourcePath) } : {}),
+    onRead: (name) => recordAssemblyRead(file, name),   // #626: the run's record of what it read
   });
   // #433: a website book page's TRAILING interstitial (marker-7 body) splices into the LAST book-part
   // before numbering, so its figures number in that chapter's scope and its ids are owned by that page.
