@@ -2,6 +2,7 @@
  "pandoc": "3.10",
  "from": "odt",
  "source-sha256": "6f5a670c2c2f9904452810271fb27ede8d60ecf3d32aaa415168ceddc90f1a60",
+ "media-filter-sha256": "7467083ea97651ab80473b1ffa42e47553448aa5e27bcb02ba4477f14c4e89b5",
  "media": {
   "Pictures/0.png": "5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png"
  },
