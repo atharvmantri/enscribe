@@ -47,7 +47,7 @@ Usage:
   enscribe <command> [options]
 
 Commands:
-  render <input.emd>       Render an Enscribe document to self-contained HTML
+  render <input.emd>       Render an Enscribe document to a standalone HTML page
   build <master.emd>       Assemble a multi-file master document, then render it
   export-jats <input.emd>  Export an Enscribe document to JATS 1.3 XML
   export <input.emd>       Export an Enscribe document to Quarto or LaTeX via pandoc
@@ -194,13 +194,14 @@ Usage:
   enscribe render <input.emd> [options]
 
 Examples:
-  enscribe render paper.emd -o paper.html      # styled, self-contained page
+  enscribe render paper.emd -o paper.html      # a styled, standalone page
   enscribe render paper.emd --css house.css    # link YOUR stylesheet instead
   enscribe render --emit-css > enscribe.css    # obtain the default stylesheet
   enscribe render paper.emd --fragment         # bare eHTML for embedding
 
 Options:
-  -o, --output <file>  Write to <file> (default: stdout)
+  -o, --output <file>  Write to <file> (default: stdout). In another folder than
+                       the document's, the pictures it shows are copied beside it
   --fragment           Emit the bare eHTML fragment (no doctype/head/stylesheet)
                        for embedding in a host page or pipeline — the pre-1.0
                        default, now opt-in
@@ -209,7 +210,7 @@ Options:
                        pair with --emit-css to start from the default sheet)
   --emit-css           Print the default stylesheet and exit (no input needed)
   --title <text>       Override the derived page title
-  --embed              Self-contained math/font assets, inlined (default)
+  --embed              Math and font styles inlined into the page (default)
   --no-embed           Link math/font assets from CDNs instead (smaller file,
                        needs network; the document stylesheet is inlined either
                        way — use --css to externalize it)
@@ -245,7 +246,9 @@ Usage:
   enscribe build <master.emd> [options]
 
 Options:
-  -o, --output <path>  Output file (single-page) or DIRECTORY (separate-pages book)
+  -o, --output <path>  Output file (single-page) or DIRECTORY (separate-pages book);
+                       in another folder than the document's, the pictures the
+                       pages show are copied beside them
   --separate-pages     Build a book as separate per-chapter pages (book default)
   --single-page        Build the whole book/article as one complete, styled,
                        standalone HTML document (doctype, <head>, default.css)
@@ -255,18 +258,20 @@ Options:
   --css <href>         --single-page: link this stylesheet instead of inlining
                        default.css
   --title <text>       --single-page: override the document <title>
-  --live               Build a self-standing live folder (-o <dir>): the engine
-                       renders client-side; ?edit mounts the editor
-  --single-file        Emit ONE self-contained .html for one document: the source
-                       is embedded (read at mount, no fetch); chrome/display assets
-                       load from the web. Editable iff the document is self-contained
+  --live               Build a live folder (-o <dir>): the document, every file it
+                       reads, shows or links to, and a page that renders it in
+                       the browser (serve the folder; ?edit opens the editor)
+  --single-file        Build ONE .html holding the document, exactly as written,
+                       and the files it reads and shows (not a file it only links
+                       to); it opens from disk. Editable when the document is one
+                       file; Save writes the changes into the page
   --assets <mode>      Chrome/display asset delivery for --live / --single-file:
                        siblings (default for --live: copy assets flat),
                        cdn (default for --single-file: pinned jsDelivr),
                        inlined (embed engine + CSS + fonts + KaTeX + editor →
                        no network; --single-file opens from file://). External-DSL
                        diagram libs (mermaid/abc) still load from the CDN.
-  --embed              Self-contained HTML, assets inlined (default)
+  --embed              Math and font styles inlined into the page (default)
   --no-embed           Link assets externally (fonts / KaTeX CSS from CDNs)
   --dsl-mode <mode>    DSL rendering mode: skip, live-link, live-inline, static
   --quiet              Suppress warnings
