@@ -712,6 +712,7 @@ reader: markdown-smart                    # optional, with extends; see "reader"
 labels: { 'fig-': 'fig:', … }             # optional, with extends; see "labels" below
 starred: true                             # optional, with extends; see "Selectors" below
 numbered-outputs: [ … ]                   # optional, with extends; see "The R Markdown table" below
+text: [Str, Space, SoftBreak]             # optional, without extends: the kinds of the format's text, which need no row
 frames:                      # where an example sits, per direction; {example} occurs once
   export: { body: "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n", … }
   import: { body: "<?xml …?><article>…<body>\n{example}\n</body></article>\n", … }
@@ -1081,6 +1082,9 @@ written once, and a convention of Quarto's once. The rules:
   that extends another has them, and none is inherited, from the file it extends or
   any further: a file that reads as another does names its reader again. `labels` is a
   map ("`labels`") or the word `target`; `starred` is `true` ("Selectors").
+- `text`, the kinds of a format's text, is the base file's: it is inherited along the
+  chain, since a format read through Pandoc's tree has Pandoc's text ("The table of
+  Pandoc's tree").
 
 The converter loads the extending file's rows with those it inherits along the chain,
 and decides the cases of all of them: a case is named by a row of a table it loads, and every row with a
@@ -1277,10 +1281,12 @@ are kept.
 - **Pandoc's text has no row.** `Str`, `Space` and `SoftBreak` are the words, as
   character data is in XML; the importer makes them text, one node for each run of
   text, as the parser does. They are named, with that reason, on a list in the guard,
-  which only shrinks. A table that extends this one may give a word a row with a case,
-  for a form of its own that Pandoc gives as a word (R Markdown's `\@ref(…)`, "The R
-  Markdown table"): a word meets that row only where its case holds, and is the words
-  everywhere else.
+  which only shrinks, and the table names them in `text`: kinds that need no main row
+  (check 6). A table that extends this one may give a word a row with a case, for a
+  form of its own that Pandoc gives as a word (R Markdown's `\@ref(…)`, "The R Markdown
+  table"): a word meets that row only where its case holds, and is the words everywhere
+  else, as a word with no row is. `text` is the one file key a table inherits along its
+  chain: Pandoc's text is the text of every table that extends it.
 - **A node a `none` row takes leaves a marker** where it stood, in the reading flow
   ("Import loss accounting"), and nothing of what it holds. One kind holds nothing to
   mark: a line break (`LineBreak`, the row `line-break`) leaves the space between its two
@@ -1754,9 +1760,8 @@ stay as typed, as Quarto shows them.
   backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
   the word before it. What the same word holds before or after it (a closing
-  parenthesis, a full stop) stays beside the reference. The table gives the word its
-  main row (`word`: the words), so that its case can be met ("The table of Pandoc's
-  tree").
+  parenthesis, a full stop) stays beside the reference. A word is Pandoc's text, which
+  needs no main row: one that meets no row is the words ("The table of Pandoc's tree").
 - **`(\#eq:x)` in a display** (the row `bookdown-math-label`). Pandoc gives a math
   environment in Markdown as raw TeX, which the rows of Pandoc's tree make a display.
   bookdown's label in it leaves the TeX and is the display's id, renamed by `labels`; the
@@ -1994,8 +1999,10 @@ The generator refuses to write the module, naming the file and the row, when:
    a value the element does not list;
 5. a format has an export list and some key of the vocabulary (each element, each
    alias) has no export row in it;
-6. an element named in a `from` has no main row, or two rows with the same `from`
-   have the same `variant`;
+6. an element named in a `from` has no main row (a kind of the format's text, named in
+   `text` by the file or by a file up its chain, needs none), or two rows with the same
+   `from` have the same `variant`; `text` is in a file that extends another, or is not a
+   list of words;
 7. a choice key is declared twice (in one file, or in a file and the file it
    extends), is named by no row, has fewer than two options, or has a default that is
    not one of them, or the default's `writes` is another option's; a choice that
