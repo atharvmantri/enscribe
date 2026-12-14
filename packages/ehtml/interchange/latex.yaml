@@ -810,10 +810,10 @@ export:
     to: RawInline[format=latex]
     back: ref
     round-trip: degrades
-    note: "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13)."
+    note: "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13)."
   - id: ref-words
     from: ref
-    variant: "to a target LaTeX does not number as the render does (one the render does not number, a section, a figure with no caption, a box)"
+    variant: "to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box)"
     example: |-
       <section #sec:intro | Introduction>
 

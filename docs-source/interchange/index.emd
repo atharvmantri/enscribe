@@ -706,16 +706,19 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `article[note-position]` |  | `Pandoc` | degrades | An article's place for its notes is not written: each format places them itself. (a limit of Pandoc's tree) | `article` (degrades) |
 | `section` |  | `Header[level=1]` | maps |  | `section` (maps) |
 | `section[numbered=false]` |  | `Header[level=1].unnumbered` | maps |  | `section` (maps) |
+| `section` | not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number) | `Header[level=1].unnumbered` | maps |  | `section` (degrades) |
 | `section[listed=false]` |  | `Header[level=1].unlisted` | maps |  | `section` (maps) |
 | `section[sec-type]` |  | `Header[level=1]` | degrades | A section's type is not written. (a limit of Pandoc's tree) | `section` (degrades) |
 | `section[numbering-style]` |  | `Header[level=1]` | degrades | A section's numbering style is not written. (a limit of Pandoc's tree) | `section` (degrades) |
 | `sub-section` |  | `Header[level=2]` | maps |  | `sub-section` (maps) |
 | `sub-section[numbered=false]` |  | `Header[level=2].unnumbered` | maps |  | `sub-section` (maps) |
+| `sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number) | `Header[level=2].unnumbered` | maps |  | `sub-section` (degrades) |
 | `sub-section[listed=false]` |  | `Header[level=2].unlisted` | maps |  | `sub-section` (maps) |
 | `sub-section[sec-type]` |  | `Header[level=2]` | degrades | A section's type is not written. (a limit of Pandoc's tree) | `sub-section` (degrades) |
 | `sub-section[numbering-style]` |  | `Header[level=2]` | degrades | A section's numbering style is not written. (a limit of Pandoc's tree) | `sub-section` (degrades) |
 | `sub-sub-section` |  | `Header[level=3]` | maps |  | `sub-sub-section` (maps) |
 | `sub-sub-section[numbered=false]` |  | `Header[level=3].unnumbered` | maps |  | `sub-sub-section` (maps) |
+| `sub-sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number) | `Header[level=3].unnumbered` | maps |  | `sub-sub-section` (degrades) |
 | `sub-sub-section[listed=false]` |  | `Header[level=3].unlisted` | maps |  | `sub-sub-section` (maps) |
 | `sub-sub-section[sec-type]` |  | `Header[level=3]` | degrades | A section's type is not written. (a limit of Pandoc's tree) | `sub-sub-section` (degrades) |
 | `sub-sub-section[numbering-style]` |  | `Header[level=3]` | degrades | A section's numbering style is not written. (a limit of Pandoc's tree) | `sub-sub-section` (degrades) |
@@ -927,7 +930,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=biblio-title]` | maps |  | `bibliography` (maps) |
 | `bibliography[id]` |  | `Meta[key=biblio-title]` | degrades | The id of a list of references is not written: biblatex's list has none. (a limit of LaTeX) | `bibliography` (degrades) |
 | `ref` |  | `RawInline[format=latex]` | maps |  | `ref` (degrades) |
-| `ref` | to a target LaTeX does not number as the render does (one the render does not number, a section, a figure with no caption, a box) | `RawInline[format=latex]` | degrades | A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\hyperref`) unless it links nothing: LaTeX does not keep them up to date. (a limit of LaTeX) | `a` (degrades) |
+| `ref` | to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box) | `RawInline[format=latex]` | degrades | A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\hyperref`) unless it links nothing: LaTeX does not keep them up to date. (a limit of LaTeX) | `a` (degrades) |
 | `ref[type]` |  | `RawInline[format=latex]` | degrades | The `type` of a reference is not written. (a limit of LaTeX) | `ref` (degrades) |
 | `ref[link=false]` |  | `RawInline[format=latex]` | maps |  | `ref` (degrades) |
 
@@ -1206,9 +1209,6 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `section` |  | `Header[level=1]` | maps with a choice |  | `section` (degrades) |
 | `sub-section` |  | `Header[level=2]` | maps with a choice |  | `sub-section` (degrades) |
 | `sub-sub-section` |  | `Header[level=3]` | maps with a choice |  | `sub-sub-section` (degrades) |
-| `section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=1].unnumbered` | maps |  | `section` (degrades) |
-| `sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=2].unnumbered` | maps |  | `sub-section` (degrades) |
-| `sub-sub-section` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its `number-depth`) | `Header[level=3].unnumbered` | maps |  | `sub-sub-section` (degrades) |
 | `book-body` |  | `Pandoc` | maps with a choice |  | `section` (degrades) |
 | `book-part` |  | `Header[level=1]` | maps with a choice |  | `section` (degrades) |
 | `book-part[type=appendix]` | lettered by the page (in a document that numbers its sections) | `RawBlock[format=latex]` | degrades | An appendix is numbered by Quarto on from the chapters or sections before it, where the page letters it (A): Quarto letters appendices only in a book project. (a limit of Quarto) | `book-part[type=appendix]` (degrades) |

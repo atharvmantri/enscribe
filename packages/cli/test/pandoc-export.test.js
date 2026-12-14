@@ -1455,9 +1455,83 @@ function thePagesOrder() {
   console.log('PASS: pandoc-export — the export\'s headings stand in the page\'s order, read from the render, for five orderings of lists, appendices and a late <meta>, and three of a book\'s parts');
 }
 
+/**
+ * A reference to a heading in LaTeX (reply 28-17, section 3; interchange.md, "A reference" and "Section
+ * numbering"): a heading the page does not number is written unnumbered in LaTeX, as in Quarto, so LaTeX
+ * numbers exactly the headings the page numbers, with the page's numbers; a reference to one of them is
+ * LaTeX's own `\ref`, as a figure's is, but in a book with a part the page numbers, which LaTeX numbers
+ * otherwise. Measured in compiled PDFs (the slice's report); here, the trees.
+ */
+function sectionReferences() {
+  const failures = [];
+  const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
+  const ON = '<config number-sections=true />\n\n';
+  const BOOK = (body, config = ON) => `<meta type=book>\n<title | Probe Book>\n</meta>\n\n${config}${body}\n`;
+  const latex = (source) => exportOf(source, 'probe.emd', 'latex');
+  const raws = (tree) => nodesNamed(tree, 'RawInline').map((r) => r.c[1]);
+  const headers = (tree) => nodesNamed(tree, 'Header').map((h) => `${textOf(h.c[2]).trim()}|${h.c[1][1].join('.')}`);
+  // The words and LaTeX of the paragraph that starts with the marker (`R1`), as one string.
+  const para = (tree, mark) => {
+    const p = tree.blocks.find((b) => b.t === 'Para' && b.c[0]?.t === 'Str' && b.c[0].c === mark);
+    assert.ok(p, `a paragraph ${mark}`);
+    return p.c.map((x) => (x.t === 'Str' ? x.c : x.t === 'Space' ? ' ' : x.t === 'RawInline' ? x.c[1] : `<${x.t}>`)).join('');
+  };
+  const WORDS = /A cross-reference to a target LaTeX does not number as the page does/;
+
+  check('1. a section the page numbers: its words round LaTeX\'s \\ref; one that links nothing, \\ref*; the run says nothing of it', () => {
+    const { tree, reports } = latex(ARTICLE(`${ON}<section #sec:a | Alpha>\n\nR1 <ref @sec:b>.\n\nR2 <ref @sec:b -link>.\n\n<section #sec:b | Bravo>\n\nW.`));
+    assert.equal(para(tree, 'R1'), 'R1 section \\ref{sec:b}.');
+    assert.equal(para(tree, 'R2'), 'R2 section \\ref*{sec:b}.');
+    assert.ok(!reports.some((m) => WORDS.test(m)), reports.join(' | '));
+  });
+  check('2. a sub-section and a sub-sub-section the page numbers; an appendix and its section', () => {
+    const { tree } = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <ref @sec:a1>.\n\nR2 <ref @sec:a1x>.\n\nR3 <ref @app:a>.\n\nR4 <ref @app:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.\n\n<sub-sub-section #sec:a1x | A one one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.\n\n<section #app:a1 | Data one>\n\nW.`));
+    assert.equal(para(tree, 'R1'), 'R1 section \\ref{sec:a1}.');
+    assert.equal(para(tree, 'R2'), 'R2 section \\ref{sec:a1x}.');
+    assert.equal(para(tree, 'R3'), 'R3 appendix \\ref{app:a}.');
+    assert.equal(para(tree, 'R4'), 'R4 appendix \\ref{app:a1}.');
+  });
+  check('3. a book: a chapter, a section in it, an appendix, with an unnumbered chapter between', () => {
+    const { tree } = latex(BOOK('<preface #ch:pre | Preface>\n\nR1 <ref @ch:1>.\n\nR2 <ref @sec:2-1>.\n\nR3 <ref @app:a>.\n\nR4 <ref @ch:pre>.\n\n<chapter #ch:1 | One>\n\nW.\n\n<chapter -numbered | Interlude>\n\nW.\n\n<chapter #ch:2 | Two>\n\nW.\n\n<section #sec:2-1 | Two one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.'));
+    assert.equal(para(tree, 'R1'), 'R1 \\ref{ch:1}.');
+    assert.equal(para(tree, 'R2'), 'R2 section \\ref{sec:2-1}.');
+    assert.equal(para(tree, 'R3'), 'R3 appendix \\ref{app:a}.');
+    assert.equal(para(tree, 'R4'), 'R4 \\hyperref[ch:pre]{Preface}.');
+  });
+  check('4. a heading the page does not number keeps its words: -numbered, below number-depth, in a box, in a document that numbers no section', () => {
+    const numbered = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <ref @sec:u>.\n\nR2 <ref @sec:boxed>.\n\n<section #sec:u -numbered | U>\n\nW.\n\n<aside>\n<section #sec:boxed | Boxed>\n\nW.\n</aside>`)).tree;
+    assert.equal(para(numbered, 'R1'), 'R1 \\hyperref[sec:u]{U}.');
+    assert.equal(para(numbered, 'R2'), 'R2 \\hyperref[sec:boxed]{Boxed}.');
+    const deep = latex(ARTICLE('<config number-sections=true number-depth=1 />\n\n<section #sec:a | A>\n\nR1 <ref @sec:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.')).tree;
+    assert.equal(para(deep, 'R1'), 'R1 \\hyperref[sec:a1]{A one}.');
+    const off = latex(ARTICLE('<section #sec:a | A>\n\nR1 <ref @sec:a>.')).tree;
+    assert.equal(para(off, 'R1'), 'R1 \\hyperref[sec:a]{A}.');
+  });
+  check('5. a book with a part the page numbers: a reference to a part or a chapter keeps its words (LaTeX numbers them otherwise)', () => {
+    const { tree, reports } = latex(BOOK('<chapter #ch:0 | Opening>\n\nR1 <ref @ch:0>.\n\nR2 <ref @part:1>.\n\nR3 <ref @ch:1>.\n\n<part #part:1 | Part one>\n\n<chapter #ch:1 | First>\n\nW.'));
+    assert.equal(para(tree, 'R1'), 'R1 \\hyperref[ch:0]{1}.');
+    assert.equal(para(tree, 'R2'), 'R2 \\hyperref[part:1]{part 2}.');
+    assert.equal(para(tree, 'R3'), 'R3 \\hyperref[ch:1]{3}.');
+    assert.ok(reports.some((m) => WORDS.test(m)), reports.join(' | '));
+  });
+  check('6. LaTeX, as Quarto: a heading the page does not number is written unnumbered (inside a section the page does not number, below number-depth, in a box), so the section after a box keeps the page\'s number', () => {
+    for (const table of ['latex', 'quarto']) {
+      const tree = exportOf(ARTICLE(`${ON}<section | A>\n\nW.\n\n<section -numbered | U>\n\nW.\n\n<sub-section | Inside U>\n\nW.\n\n<aside>\n<section | Boxed>\n\nW.\n</aside>\n\n<section #sec:b | B>\n\nW.`), 'probe.emd', table).tree;
+      assert.deepEqual(headers(tree), ['A|', 'U|unnumbered', 'Inside U|unnumbered', 'Boxed|unnumbered', 'B|'], table);
+      const deep = exportOf(ARTICLE('<config number-sections=true number-depth=2 />\n\n<section | A>\n\n<sub-section | A one>\n\n<sub-sub-section | A one one>\n\nW.'), 'probe.emd', table).tree;
+      assert.deepEqual(headers(deep), ['A|', 'A one|', 'A one one|unnumbered'], table);
+      const book = exportOf(BOOK('<chapter | One>\n\n<section | One one>\n\nW.', '<config number-sections=true number-depth=1 />\n\n'), 'probe.emd', table).tree;
+      assert.deepEqual(headers(book).filter((h) => h.startsWith('One')), ['One|', 'One one|unnumbered'], table);
+    }
+  });
+
+  assert.equal(failures.length, 0, `${failures.length} of the cases of references to headings fail:\n    - ${failures.join('\n    - ')}`);
+  console.log('PASS: pandoc-export — references to headings: LaTeX\'s \\ref where LaTeX numbers the heading as the page does, words otherwise; the headings the page does not number written unnumbered in LaTeX, as in Quarto');
+}
+
 export function run_tests() {
   const failures = [];
-  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, theCommand, refusals]) {
+  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, sectionReferences, theCommand, refusals]) {
     try { block(); } catch (e) { failures.push(`${block.name}: ${e?.message ?? e}`); }
   }
   assert.equal(failures.length, 0, `pandoc-export: ${failures.length} case(s) failed:\n  - ${failures.join('\n  - ')}`);

@@ -2017,6 +2017,20 @@ export:
     to: Header[level=1].unnumbered
     back: section
     round-trip: maps
+  - id: section-not-numbered
+    from: section
+    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)"
+    example: |-
+      <config number-sections=true number-depth=0 />
+
+      <section | Introduction>
+
+      The paper begins here.
+    disposition: maps
+    to: Header[level=1].unnumbered
+    back: section
+    round-trip: degrades
+    note: "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`)."
   - id: section-unlisted
     from: section[listed=false]
     example: |-
@@ -2102,6 +2116,24 @@ export:
     to: Header[level=2].unnumbered
     back: sub-section
     round-trip: maps
+  - id: sub-section-not-numbered
+    from: sub-section
+    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)"
+    example: |-
+      <config number-sections=true number-depth=1 />
+
+      <section | Methods>
+
+      Text.
+
+      <sub-section | Quantitative analysis>
+
+      Sub-section content.
+    disposition: maps
+    to: Header[level=2].unnumbered
+    back: sub-section
+    round-trip: degrades
+    note: "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`)."
   - id: sub-section-unlisted
     from: sub-section[listed=false]
     example: |-
@@ -2215,6 +2247,28 @@ export:
     to: Header[level=3].unnumbered
     back: sub-sub-section
     round-trip: maps
+  - id: sub-sub-section-not-numbered
+    from: sub-sub-section
+    variant: "not numbered by the page, in a document that numbers its sections (inside another construct, below its `number-depth`, or inside a heading the page does not number)"
+    example: |-
+      <config number-sections=true number-depth=2 />
+
+      <section | Methods>
+
+      Text.
+
+      <sub-section | Analysis>
+
+      More.
+
+      <sub-sub-section | Regression>
+
+      Detail.
+    disposition: maps
+    to: Header[level=3].unnumbered
+    back: sub-sub-section
+    round-trip: degrades
+    note: "Written unnumbered (`.unnumbered`): each format numbers every heading of a document that numbers its sections (LaTeX to `secnumdepth` 5, below every level the page has), and the page does not number this one; so the format numbers exactly the headings the page numbers, with the page's numbers. A heading with no id comes back with the one Pandoc's reader gives it (as `section`)."
   - id: sub-sub-section-unlisted
     from: sub-sub-section[listed=false]
     example: |-
