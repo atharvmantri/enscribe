@@ -1073,6 +1073,9 @@ written once, and a convention of Quarto's once. The rules:
 - a row of the extending file overrides the row with the same `from` and `variant` of
   the file it extends, or of a file that one extends, and so on; every other row they
   hold applies as it is;
+- a file inherits the rows of a list (`export`, `import`) only when it has that list,
+  even an empty one: a format Enscribe reads and does not write (R Markdown) has no
+  export list, and inherits no export row;
 - a choice key is declared in one file of the chain, never two;
 - a row's example sits in a frame of its own file: a row inherited from the extended
   file keeps that file's frames, and the compiled row names the file it comes from;
@@ -1773,9 +1776,11 @@ stay as typed, as Quarto shows them.
 - **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
   options give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
   chunk's label, with that caption, its words as written, and holding the chunk's
-  listing where the picture would be (ruled on #187, 2026-12-13), one element. The code
-  is not run, so the picture is not on the page, and the run says so. A chunk whose
-  `fig.cap` is R code that computes it stays a listing.
+  listing where the picture would be (ruled on #187, 2026-12-13), one element. The row
+  maps: the chunk also takes the Quarto table's `cell`, which adds to the listing, and
+  its line says what is lost (the code is not run, so what it draws is not on the page),
+  once, as for every chunk. A chunk whose `fig.cap` is R code that computes it stays a
+  listing.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
