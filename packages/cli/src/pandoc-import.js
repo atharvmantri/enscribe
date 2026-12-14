@@ -1401,14 +1401,13 @@ function pathFor(p) {
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
 /** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
 export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
-/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`). */
-const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
+export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
   return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();
 }
-let _media = null; // per run: the pictures the file holds inside, `{ names, folder, base }` (heldPath)
-let _sourceName = null; // per run: the source's file name, as the run names it
+let _media = null; // per run: the pictures the file holds inside, `{ names, folder, base, used }` (heldPath)
 let _lookedFor = new Set(); // per run: the files looked for, so each is said once
 
 /**
@@ -1419,7 +1418,7 @@ let _lookedFor = new Set(); // per run: the files looked for, so each is said on
  * row's example). Called where the import writes a picture, so a picture it does not write is not looked for.
  */
 function lookForPicture(src) {
-  if (!_paths?.source || !src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//') || heldPath(src)) return;
+  if (!_paths?.source || !src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//') || _media?.names?.[src]) return;
   let read = src;
   try { read = decodeURIComponent(src); } catch { /* not escaped: as written */ }
   const file = resolve(_paths.source, read.replace(/[?#].*$/, ''));
@@ -1432,11 +1431,14 @@ function lookForPicture(src) {
 
 /**
  * Where the output names a picture the file holds inside (#677; "Paths an import writes"): the file the import writes
- * beside it, from the output's folder; null for any other picture.
+ * beside it, from the output's folder; null for any other picture. Each name given is noted in the run's `used`, so the
+ * import writes only the pictures the output names (not one inside a link, not a figure's later panels).
  */
 function heldPath(src) {
   const name = _media?.names?.[src];
-  return name ? (relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.') : null;
+  if (!name) return null;
+  _media.used?.add(name);
+  return relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.';
 }
 
 // ─── The mapping: each node by the rows it takes ────────────────────────────
@@ -1947,8 +1949,10 @@ const BUILDERS = {
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const words = mapInlines(n.c[1], { ...at, wrappers: at.wrappers + 1 });
-      // A picture the file holds inside is the file the import writes beside the output (#677).
-      return makeTag('a', words.length ? words : [text(n.c[2][0])], placed('a', { ...attrs, href: heldPath(n.c[2][0]) ?? n.c[2][0] }));
+      // A picture the file holds inside is the file the import writes beside the output (#677), and with no description
+      // its words are that name, not its path in the file.
+      const href = heldPath(n.c[2][0]) ?? n.c[2][0];
+      return makeTag('a', words.length ? words : [text(href)], placed('a', { ...attrs, href }));
     }
     const takesImages = taken.adding.some((r) => r.id === 'link-image');
     const inlines = takesImages ? withoutImages(n.c[1]) : n.c[1];
@@ -2947,10 +2951,9 @@ export function convertPandoc(ast, opts = {}) {
   _onDropped = opts.onDropped ?? null; // #412: complete drop account via the CLI's file.message
   _onTaken = opts.onTaken ?? null;
   _paths = opts.paths ?? null;
-  // The reader, by its name alone (`docx+styles` and a path to `docx` are `docx`), and the source's file name.
-  // The pictures the file holds inside: each one's name, the folder they are written to, and the output's folder (#677).
+  // The pictures the file holds inside: each one's name, the folder they are written to, the output's folder, and the
+  // set the names the output gives are noted in (#677).
   _media = opts.media ?? null;
-  _sourceName = opts.source?.name ?? null;
   _lookedFor = new Set();
   // `table`: the name of the table that reads the tree; `tables`: the tables loaded by loadPandocTables,
   // where they are not the committed ones (a test runs a table changed in memory).
@@ -3023,7 +3026,6 @@ export function convertPandoc(ast, opts = {}) {
     _onTaken = null;
     _paths = null;
     _media = null;
-    _sourceName = null;
     _cellLines = new Map();
     _writtenTables = [];
     _rows = PANDOC_ROWS;
