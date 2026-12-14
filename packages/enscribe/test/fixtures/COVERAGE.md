@@ -8,8 +8,8 @@
 ## Summary
 
 - **Behavior cells:** 371  ·  **fixtures:** 111  ·  **annexed (generated) elements:** 19
-- **Covered:** 39 (11%)
-- **By status:** `deferred` 18 · `divergent:#703` 16 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 39
+- **Covered:** 55 (15%)
+- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 55
 - **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 322
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
@@ -148,29 +148,29 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
-| `abbr` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `b` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `code` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `abbr` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `b` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `code` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `em` | base | specified | — | 🔴 gap |
 | `em` | id | specified | — | 🔴 gap |
 | `em` | class | specified | — | 🔴 gap |
-| `em` | form:pipe | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `em` | form:long | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `i` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `kbd` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `output` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `q` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `s` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `samp` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `em` | form:pipe | specified | `sweep/swp-inline.emd` | 🟢 pass |
+| `em` | form:long | specified | `sweep/swp-inline.emd` | 🟢 pass |
+| `i` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `kbd` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `output` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `q` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `s` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `samp` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `strong` | base | specified | — | 🔴 gap |
 | `strong` | id | specified | — | 🔴 gap |
 | `strong` | class | specified | — | 🔴 gap |
-| `strong` | form:pipe | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `strong` | form:pipe | specified | `sweep/swp-inline.emd` | 🟢 pass |
 | `strong` | form:long | specified | — | 🔴 gap |
-| `sub` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `sup` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `u` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
-| `var` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `sub` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `sup` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `u` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `var` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 
 ## RQ-FRM — Frameables
 

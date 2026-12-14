@@ -7,8 +7,7 @@
   },
   "byStatus": {
     "gap": 287,
-    "divergent:#703": 16,
-    "pass": 39,
+    "pass": 55,
     "deferred": 18,
     "divergent:?": 9,
     "needs-review": 2
@@ -207,7 +206,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "abc/base",
@@ -985,7 +984,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "bib-entry/base",
@@ -1894,7 +1893,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "code-block/deferred",
@@ -2595,7 +2594,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "em/form:long",
@@ -2612,7 +2611,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "email/deferred",
@@ -3749,7 +3748,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "img/base",
@@ -4017,7 +4016,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "keywords/deferred",
@@ -4941,7 +4940,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "p/blanket",
@@ -5176,7 +5175,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "quote/alias",
@@ -5438,7 +5437,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "samp/blanket",
@@ -5455,7 +5454,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "section/base",
@@ -5733,7 +5732,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "strong/form:long",
@@ -5765,7 +5764,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "sub-section/base",
@@ -6345,7 +6344,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "svg/base",
@@ -7252,7 +7251,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "var/blanket",
@@ -7269,7 +7268,7 @@
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "version/deferred",

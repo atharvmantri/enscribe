@@ -41,8 +41,7 @@
   },
   "RQ-INL-S2": {
     "kind": "S",
-    "pass": false,
-    "bug": "#703"
+    "pass": true
   },
   "RQ-FRM-S1": {
     "kind": "S",

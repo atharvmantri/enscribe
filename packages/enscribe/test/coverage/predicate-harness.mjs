@@ -42,7 +42,6 @@ const CSS = readFileSync(CSS_PATH, 'utf8');
 // real divergences are triaged and filed.
 const FILED_BUGS = {
   // 'RQ-XXX-Sn': '#NN',
-  'RQ-INL-S2': '#703',   // code is one size fixed to the page
 };
 
 // ── CSS helpers for S checkers ───────────────────────────────────────────────

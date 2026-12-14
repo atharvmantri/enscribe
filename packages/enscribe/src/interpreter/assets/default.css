@@ -72,7 +72,7 @@
   --enscribe-text-base:  1rem;
   --enscribe-text-sm:    0.875rem;
   --enscribe-text-xs:    0.75rem;
-  --enscribe-text-code:  0.95rem;
+  --enscribe-text-code:  0.95em;    /* of the words around it, wherever code stands (RQ-INL-S2) */
 
   /* Heading scale */
   --enscribe-h1-size: 2.25rem;
