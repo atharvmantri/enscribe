@@ -88,7 +88,7 @@ Every `--enscribe-*` token a theme may retune, its default, and which shipped th
 | `--enscribe-text-base` | fixed | Base body font size. | `1rem` | `compact` |
 | `--enscribe-text-sm` | fixed | Small text size — captions, notes. | `0.875rem` | `compact` |
 | `--enscribe-text-xs` | fixed | Extra-small text size — note markers, labels. | `0.75rem` | — |
-| `--enscribe-text-code` | fixed | Code font size. | `0.95rem` | `compact` |
+| `--enscribe-text-code` | fixed | Code font size. | `0.95em` | — |
 | `--enscribe-h1-size` | fixed | Heading size, level 1 (`article-title` / `book-title`). | `2.25rem` | `compact`, `tufte` |
 | `--enscribe-h2-size` | fixed | Heading size, level 2 (`section-title`). | `1.5rem` | `compact`, `tufte` |
 | `--enscribe-h3-size` | fixed | Heading size, level 3 (`sub-section-title`). | `1.2rem` | `compact`, `tufte` |

@@ -8,15 +8,15 @@
 ## Summary
 
 - **Behavior cells:** 371  ·  **fixtures:** 111  ·  **annexed (generated) elements:** 19
-- **Covered:** 64 (17%)
-- **By status:** `deferred` 18 · `gap` 287 · `needs-review` 2 · `pass` 64
+- **Covered:** 55 (15%)
+- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 55
 - **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 322
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
 ## RQ-DOC — Document structure (article)
 
-**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`
+**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`, `RQ-DOC-S6`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 ## RQ-INL — Inline prose
 
-**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-M2`
+**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-S2`, `RQ-INL-M2`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
@@ -324,49 +324,49 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `corollary` | id | specified | — | 🔴 gap |
 | `corollary` | class | specified | — | 🔴 gap |
 | `corollary` | kwarg:name | specified | — | 🔴 gap |
-| `corollary` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `corollary` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `corollary` | form:long | specified | — | 🔴 gap |
 | `definition` | base | specified | — | 🔴 gap |
 | `definition` | id | specified | — | 🔴 gap |
 | `definition` | class | specified | — | 🔴 gap |
 | `definition` | kwarg:name | specified | — | 🔴 gap |
-| `definition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `definition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `definition` | form:long | specified | — | 🔴 gap |
 | `example` | base | specified | — | 🔴 gap |
 | `example` | id | specified | — | 🔴 gap |
 | `example` | class | specified | — | 🔴 gap |
 | `example` | kwarg:name | specified | — | 🔴 gap |
-| `example` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `example` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `example` | form:long | specified | — | 🔴 gap |
 | `lemma` | base | specified | — | 🔴 gap |
 | `lemma` | id | specified | — | 🔴 gap |
 | `lemma` | class | specified | — | 🔴 gap |
 | `lemma` | kwarg:name | specified | — | 🔴 gap |
-| `lemma` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `lemma` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `lemma` | form:long | specified | — | 🔴 gap |
 | `proof` | base | specified | — | 🔴 gap |
 | `proof` | id | specified | — | 🔴 gap |
 | `proof` | class | specified | — | 🔴 gap |
 | `proof` | kwarg:name | specified | — | 🔴 gap |
 | `proof` | form:pipe | specified | — | 🔴 gap |
-| `proof` | form:long | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `proof` | form:long | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `proposition` | base | specified | — | 🔴 gap |
 | `proposition` | id | specified | — | 🔴 gap |
 | `proposition` | class | specified | — | 🔴 gap |
 | `proposition` | kwarg:name | specified | — | 🔴 gap |
-| `proposition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `proposition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `proposition` | form:long | specified | — | 🔴 gap |
 | `remark` | base | specified | — | 🔴 gap |
 | `remark` | id | specified | — | 🔴 gap |
 | `remark` | class | specified | — | 🔴 gap |
 | `remark` | kwarg:name | specified | — | 🔴 gap |
-| `remark` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `remark` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `remark` | form:long | specified | — | 🔴 gap |
 | `theorem` | base | specified | — | 🔴 gap |
 | `theorem` | id | specified | — | 🔴 gap |
 | `theorem` | class | specified | — | 🔴 gap |
-| `theorem` | kwarg:name | specified | `sweep/swp-theorem.emd` | 🟢 pass |
-| `theorem` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `theorem` | kwarg:name | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
+| `theorem` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `theorem` | form:long | specified | — | 🔴 gap |
 
 ## RQ-XREF — Cross-references and citations
