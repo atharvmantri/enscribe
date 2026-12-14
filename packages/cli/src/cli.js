@@ -811,12 +811,12 @@ function doImport(opts, diag) {
   }
   // Paths an import writes (notes/specs/interchange.md): relative to the folder of the `.emd`, which
   // is -o's, or the current folder for standard output; the HTML path reads them from the source's.
-  const source = dirname(resolve(opts.input));
-  const target = opts.emd ? (opts.output ? dirname(resolve(opts.output)) : process.cwd()) : source;
-  // The pictures the file holds inside, which the tree names (#677; "Paths an import writes"): written beside the output,
-  // into a folder named after it, each under its bytes' name; the output names them from its own folder.
   // `-o` that names no plain file (a link, a device such as /dev/stdout) is standard output, as for the render.
   const toFile = namesPlainFile(opts.output);
+  const source = dirname(resolve(opts.input));
+  const target = opts.emd ? (toFile ? dirname(resolve(opts.output)) : process.cwd()) : source;
+  // The pictures the file holds inside, which the tree names (#677; "Paths an import writes"): written beside the output,
+  // into a folder named after it, each under its bytes' name; the output names them from its own folder.
   const named = new Set([...pandocNodes(ast)].filter(({ node }) => node.t === 'Image').map(({ node }) => node.c[2][0]));
   const held = (ast.media ?? []).filter((m) => named.has(m.path));
   const where = picturesFolder(opts.input, toFile ? opts.output : undefined);
@@ -859,7 +859,12 @@ function doImport(opts, diag) {
     files: [...files].map(([name, bytes]) => ({ name, bytes })),
     from: basename(opts.input),
   } : null;
-  return { text, pictures, toFile };
+  return { text, pictures, toFile, outputThere: toFile && entryAt(resolve(opts.output)) !== null };
+}
+
+/** What is at a path, not through a link (a link is itself), or null. */
+function entryAt(at) {
+  try { return lstatSync(at); } catch { return null; }
 }
 
 /** Whether `-o` names a plain file: one that is there, not through a link, or one the run will make. */
@@ -875,14 +880,14 @@ function namesPlainFile(output) {
  */
 function checkPictures(pictures) {
   if (!pictures) return;
-  const there = (at) => { try { return statSync(at); } catch { return null; } };
-  const folder = there(pictures.folder);
+  // The folder may be a link to a folder; a picture's name holds a plain file or nothing, so nothing is written through a link.
+  const folder = (() => { try { return statSync(pictures.folder); } catch { return null; } })();
   if (folder && !folder.isDirectory()) {
     throw new CliError(`import: ${pictures.folder} is there, and is not a folder: the pictures are not written in it, and nothing is written`);
   }
   for (const { name, bytes } of pictures.files) {
     const at = join(pictures.folder, name);
-    const file = there(at);
+    const file = entryAt(at);
     if (file && !file.isFile()) throw new CliError(`import: ${at} is there, and is not a picture: it is not replaced, and nothing is written`);
     if (file && !readFileSync(at).equals(bytes)) throw new CliError(`import: ${at} is there, and holds another picture: it is not replaced, and nothing is written`);
   }
@@ -898,14 +903,15 @@ function writePictures(pictures, made) {
   if (!existsSync(pictures.folder)) { mkdirGuarded(pictures.folder, {}); made.push(pictures.folder); }
   for (const { name, bytes } of pictures.files) {
     const at = join(pictures.folder, name);
-    if (!existsSync(at)) { writeFileGuarded(at, bytes); made.push(at); }
+    // Noted before it is written, so a picture a full disk cuts short is taken back too.
+    if (entryAt(at) === null) { made.push(at); writeFileGuarded(at, bytes); }
   }
 }
 
-/** Take back what a run made, the last first (its pictures, then its folder), when a later write fails. */
+/** Take back what a run made, the last first (an output it made, its pictures, then its folder), when a later write fails. */
 function takeBack(made) {
   for (const at of made.reverse()) {
-    // A picture is unlinked; the folder, made by this run, is removed only when empty.
+    // A file is unlinked; the folder, made by this run, is removed only when empty.
     try { unlinkSync(at); } catch { try { rmdirSync(at); } catch { /* left: the run's own line names the failure */ } }
   }
 }
@@ -1401,12 +1407,13 @@ export function run(argv, io = {}) {
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
         // The pictures are checked first, then written, then the output (#677): a run that stops leaves no picture,
-        // no folder it made and no output.
+        // no folder it made and no output it made.
         const made = doImport(opts, diag);
         checkPictures(made.pictures);
         const written = [];
         try {
           writePictures(made.pictures, written);
+          if (made.toFile && !made.outputThere) written.push(resolve(opts.output));
           emit(made.text, opts, out);
         } catch (e) {
           takeBack(written);
