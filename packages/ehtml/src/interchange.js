@@ -50208,6 +50208,34 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "bookdown-ref-equation",
+          "from": "Str",
+          "variant": "holding bookdown's reference to an equation, a label a display's `(\\#…)` gives",
+          "example": "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}\n\nSee Equation \\@ref(eq:probe).",
+          "disposition": "maps",
+          "to": "ref[format=number]",
+          "note": "Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\\eqref` is read (`latex-eqref`).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Str",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "number",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "bookdown-math-label",
           "from": "RawInline[format=tex]",
           "variant": "holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\\#eq:…)`",
@@ -50273,7 +50301,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "config[number-sections]",
           "message": "The output format is not imported, only whether it numbers the sections.",
           "limit": "language",
-          "note": "The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told.",
+          "note": "The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told. Where `output` names several formats, the first in alphabetical order is read, not the first the author wrote, since Pandoc's tree keeps a map's keys in that order.",
           "selectors": {
             "from": {
               "name": "Meta",

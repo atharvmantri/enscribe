@@ -88,6 +88,22 @@ import:
     limit: language
     note: A table that code makes (`knitr::kable(…, caption = "…")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.
 
+  # bookdown prints a reference to an equation in parentheses, "Equation (1)", and a figure's, table's, section's or
+  # theorem's number bare (bookdown 0.48.1's source: `ref_to_number` in R/html.R), as LaTeX's `\eqref` prints.
+  - id: bookdown-ref-equation
+    from: Str
+    variant: holding bookdown's reference to an equation, a label a display's `(\#…)` gives
+    example: |-
+      \begin{equation}
+      a = b
+      (\#eq:probe)
+      \end{equation}
+
+      See Equation \@ref(eq:probe).
+    disposition: maps
+    to: ref[format=number]
+    note: Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\eqref` is read (`latex-eqref`).
+
   # ── An equation's label, `(\#eq:x)`, in a LaTeX math environment, which Pandoc gives as raw TeX. The row maps, so it
   # stands beside the rows of Pandoc's tree that make the display, and combines with them.
   - id: bookdown-math-label
@@ -123,4 +139,4 @@ import:
     to: config[number-sections]
     message: The output format is not imported, only whether it numbers the sections.
     limit: language
-    note: The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told.
+    note: The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told. Where `output` names several formats, the first in alphabetical order is read, not the first the author wrote, since Pandoc's tree keeps a map's keys in that order.

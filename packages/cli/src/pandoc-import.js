@@ -1003,6 +1003,15 @@ function rString(code) {
 let _ast = null; // per run: the tree read
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
 let _givenLabels = null; // per run, on first need: the labels the document gives
+let _displayLabels = null; // per run, on first need: the labels a display's TeX gives (`(\#…)`)
+/** The labels displays give, as written: a reference to one is to an equation. */
+function displayLabels() {
+  if (!_displayLabels) {
+    _displayLabels = new Set([...pandocNodes(_ast)].filter(({ node }) => node.t === 'RawInline' || node.t === 'RawBlock')
+      .flatMap(({ node }) => bookdownLabelsIn(node.c[1]).map((l) => l.id)));
+  }
+  return _displayLabels;
+}
 let _unnamedChunks = null; // per run, on first need: each chunk with no label → its number among them
 /**
  * A chunk's label: its own, or the one knitr gives a chunk with none, `unnamed-chunk-` and its number among the
@@ -1224,10 +1233,11 @@ const CASES = {
   // together with a reference to what a chunk that stays a listing makes.
   'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'bookdown-figure-chunk': (n) => rString(chunkOptions(optionsOf(n)).options['fig.cap']) !== null,
-  'bookdown-ref bookdown-ref-to-code': (n) => {
+  'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
     if (!targets.length) return null;
-    return targets.some(madeByCode) ? 'bookdown-ref-to-code' : 'bookdown-ref';
+    if (targets.some(madeByCode)) return 'bookdown-ref-to-code';
+    return targets.some((t) => displayLabels().has(t)) ? 'bookdown-ref-equation' : 'bookdown-ref';
   },
   'raw-inline-math-latex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
   'raw-inline-math-latex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
@@ -1999,14 +2009,17 @@ const BUILDERS = {
   // citation takes (a reference, or a citation with its form and what it loses said); `; ` between them, as typed.
   ref(n, at, taken, attrs) {
     if (n.t === 'Link') return latexReference(n, taken, attrs);
-    // bookdown's references in a word (`bookdown-ref`): each a reference, what the word holds round them its words.
+    // bookdown's references in a word (`bookdown-ref`): each a reference, what the word holds round them its words. One
+    // to an equation is written in parentheses where its row says so (`bookdown-ref-equation`), as `\eqref`'s is.
     if (n.t === 'Str') {
+      const inParentheses = decidingRows(taken).some((r) => r.id === 'bookdown-ref-equation');
       const out = [];
       let last = 0;
       for (const m of n.c.matchAll(BOOKDOWN_REF)) {
         if (m.index > last) out.push(text(n.c.slice(last, m.index)));
         const kwargs = attrs.format ? { format: attrs.format } : {};
-        out.push({ ...makeTag('ref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null });
+        const ref = { ...makeTag('ref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
+        out.push(...(inParentheses && displayLabels().has(m[1]) ? [text('('), ref, text(')')] : [ref]));
         last = m.index + m[0].length;
       }
       if (last < n.c.length) out.push(text(n.c.slice(last)));
@@ -2939,6 +2952,7 @@ export function convertPandoc(ast, opts = {}) {
   _ast = ast;
   _listingChunks = null;
   _givenLabels = null;
+  _displayLabels = null;
   _unnamedChunks = null;
   try {
     const { head, tail } = mapMeta(ast.meta);
@@ -2995,6 +3009,7 @@ export function convertPandoc(ast, opts = {}) {
     _ast = null;
     _listingChunks = null;
     _givenLabels = null;
+    _displayLabels = null;
     _unnamedChunks = null;
   }
 }
