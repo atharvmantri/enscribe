@@ -998,6 +998,7 @@ function rString(code) {
 }
 let _ast = null; // per run: the tree read
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
+let _givenLabels = null; // per run, on first need: the labels the document gives
 /** The labels of the chunks that stay listings: chunks of the table's `cell` row that its figure row does not take. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
@@ -1006,21 +1007,40 @@ function listingChunks() {
     .map((n) => chunkOptions(optionsOf(n)).label).filter(Boolean));
   return _listingChunks;
 }
-/** Whether a reference's target is what a chunk that stays a listing makes: its label, after the table's prefix, is the chunk's. */
-function madeByCode(target) {
-  const prefix = Object.keys(_labels ?? {}).find((p) => target.startsWith(p)) ?? '';
-  return listingChunks().has(target.slice(prefix.length));
+/**
+ * The labels the document gives, as written: every id a node carries, every bookdown label a display's TeX holds, and
+ * every chunk's figure's. A reference to one of them is to that element, not to what code makes.
+ */
+function givenLabels() {
+  if (_givenLabels) return _givenLabels;
+  _givenLabels = new Set();
+  for (const { node } of pandocNodes(_ast)) {
+    if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
+    if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
+    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
+      const label = chunkFigureLabel('bookdown-figure-chunk', node);
+      if (label) _givenLabels.add(label);
+    }
+  }
+  return _givenLabels;
 }
 /**
- * A chunk's figure's label, as its format labels it: the format's prefix for the element the row makes (the table's
- * `labels`, read for the row's `to`, as `idNotItsLabel` reads them) and the chunk's label.
+ * Whether a reference's target is what a chunk that stays a listing makes: no label the document gives, and its label
+ * after its first colon (bookdown labels a chunk's table `tab:` and the chunk's label) a listing chunk's.
+ */
+function madeByCode(target) {
+  return !givenLabels().has(target) && listingChunks().has(target.slice(target.indexOf(':') + 1));
+}
+/**
+ * A chunk's figure's label, as bookdown labels it: the prefix of the element the row makes (its `to`, read from the
+ * table, so no kind is named here; a figure's, `fig:`, is bookdown's too) and the chunk's label. The table's labels
+ * rename it by that element (`labels: target`), which keeps it.
  */
 function chunkFigureLabel(rowId, n) {
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
-  const theirs = Object.entries(_labels ?? {}).find(([, ours]) => prefix && ours === `${prefix}:`)?.[0] ?? '';
   const { label } = chunkOptions(optionsOf(n));
-  return label ? theirs + label : null;
+  return label && prefix ? `${prefix}:${label}` : null;
 }
 /** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. */
 let _labelTexts = new WeakMap();
@@ -2891,6 +2911,7 @@ export function convertPandoc(ast, opts = {}) {
   _writtenTables = [];
   _ast = ast;
   _listingChunks = null;
+  _givenLabels = null;
   try {
     const { head, tail } = mapMeta(ast.meta);
     if (_metaFieldsRow) say(_metaFieldsRow.id, fieldsLine(_metaFieldsRow.message, _metaFields));
@@ -2945,5 +2966,6 @@ export function convertPandoc(ast, opts = {}) {
     _labels = null;
     _ast = null;
     _listingChunks = null;
+    _givenLabels = null;
   }
 }

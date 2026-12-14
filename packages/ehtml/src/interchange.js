@@ -45401,11 +45401,7 @@ export const INTERCHANGE = deepFreeze({
         "pandoc",
       ],
       "reader": "quarto.lua-smart",
-      "labels": {
-        "fig:": "fig:",
-        "tab:": "tab:",
-        "eq:": "eqn:",
-      },
+      "labels": "target",
       "numbered-outputs": [
         "bookdown::html_document2",
         "bookdown::markdown_document2",

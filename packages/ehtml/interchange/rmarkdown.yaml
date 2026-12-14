@@ -19,13 +19,11 @@ extends: quarto
 # inline expressions, which an `.Rmd` shares with a `.qmd`.
 reader: quarto.lua-smart
 
-# bookdown's labels: a chunk's figure is `fig:` and the chunk's label, a table `tab:`, an equation `eq:`; a section's
-# label is its id, with no prefix, and stays as it is. Quarto's map is not inherited: in an `.Rmd`, a citation is a
-# reference only when its keys are bookdown's labels. bookdown's theorem kinds join when their blocks are read.
-labels:
-  'fig:': 'fig:'
-  'tab:': 'tab:'
-  'eq:': 'eqn:'
+# bookdown's labels say their kind only in part (a chunk's figure is `fig:` and the chunk's label, an equation `eq:…`, a
+# section's label its id, with no prefix), so each is renamed by the element it names, as LaTeX's are: `eq:cooling` on
+# a display is `eqn:cooling`, a section's `methods` is `sec:methods`. Quarto's map is not inherited: in an `.Rmd`, a
+# citation is a citation; bookdown's references are `\@ref(…)`.
+labels: target
 
 # The output formats that number the sections unless `number_sections` says otherwise: bookdown's, all but its
 # fragments, notebooks, vignettes, slides and `tufte_html2` (bookdown 0.48.1's source: R/html.R, R/latex.R, R/word.R,
