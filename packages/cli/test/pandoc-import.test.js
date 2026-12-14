@@ -2004,6 +2004,20 @@ export function run_tests() {
       assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
       assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
         'a notebook holds what its cells printed and what is attached to them: both written out');
+      // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link and a
+      // figure's later panel are not named; a picture in running text with no description takes the written name as its words.
+      {
+        const used = new Set();
+        const linked = { t: 'Link', c: [A(), [img('media/in-link.png')], ['https://example.org', '']] };
+        const panels = { t: 'Figure', c: [A(), [null, [{ t: 'Plain', c: [S('Panels.')] }]], [{ t: 'Plain', c: [img('media/first.png'), img('media/second.png')] }]] };
+        const bare = { t: 'Image', c: [A(), [], ['media/bare.png', '']] };
+        const names = { 'media/in-link.png': 'a.png', 'media/first.png': 'b.png', 'media/second.png': 'c.png', 'media/bare.png': 'd.png' };
+        const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [linked] }, panels, { t: 'Para', c: [S('See'), SP, bare, SP, S('here.')] }] },
+          { reader: 'docx', source: { name: 'p.docx', text: '' }, onDropped: () => {}, paths: { source, target: source }, media: { names, folder: join(source, 'p-media'), base: source, used } });
+        assert.deepEqual([...used].sort(), ['b.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
+        const bareLink = tagged(tree, 'a').find((a) => a.kwargs?.href === 'p-media/d.png');
+        assert.equal(bareLink?.content?.[0]?.value, 'p-media/d.png', `a picture with no description reads as the written name, not its path in the file: ${JSON.stringify(bareLink?.content)}`);
+      }
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

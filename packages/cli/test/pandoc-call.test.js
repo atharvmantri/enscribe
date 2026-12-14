@@ -465,6 +465,67 @@ export function run_tests() {
     }
   });
 
+  check('a folder or a file in the way stops the import with one line, before anything is written; a link as -o is standard output; --quiet hides the line', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    const here = process.cwd();
+    try {
+      mkdirSync(join(dir, 'in'));
+      copyFileSync(join(INPUTS, 'pictures', 'two.docx'), join(dir, 'in', 'two.docx'));
+      const noStack = (r) => !/^\s+at /m.test(r.err);
+      // A file where the folder goes.
+      mkdirSync(join(dir, 'c'));
+      writeFileSync(join(dir, 'c', 'c-media'), 'a file, not a folder');
+      const blocked = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'c', 'c.emd')]);
+      assert.equal(blocked.code, 1, `a file where the folder goes: exits 1; stderr:\n${blocked.err}`);
+      assert.deepEqual(readdirSync(join(dir, 'c')), ['c-media'], `a file where the folder goes: no output:\n${blocked.err}`);
+      assert.ok(noStack(blocked) && blocked.lines.filter((l) => l.startsWith('enscribe: ')).length === 1 && blocked.err.includes(join('c', 'c-media')), `one line naming it:\n${blocked.err}`);
+      // A folder of a picture's name.
+      mkdirSync(join(dir, 'a'));
+      invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'a', 'a.emd')]);
+      const [name] = readdirSync(join(dir, 'a', 'a-media')).sort();
+      mkdirSync(join(dir, 'd', 'd-media', name), { recursive: true });
+      const folder = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'd', 'd.emd')]);
+      assert.equal(folder.code, 1, `a folder of a picture's name: exits 1; stderr:\n${folder.err}`);
+      assert.ok(noStack(folder) && folder.lines.filter((l) => l.startsWith('enscribe: ')).length === 1, `one line, no stack:\n${folder.err}`);
+      assert.deepEqual([readdirSync(join(dir, 'd')), readdirSync(join(dir, 'd', 'd-media'))], [['d-media'], [name]], 'no output, nothing written');
+      // -o naming a link is standard output, as for the render: the pictures in the current folder, named after the source.
+      mkdirSync(join(dir, 'e'));
+      writeFileSync(join(dir, 'e', 'real.emd'), '');
+      symlinkSync(join(dir, 'e', 'real.emd'), join(dir, 'e', 'link.emd'));
+      mkdirSync(join(dir, 'cwd'));
+      process.chdir(join(dir, 'cwd'));
+      const linked = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'e', 'link.emd')]);
+      const page = invoke(['import', join(dir, 'in', 'two.docx')]);
+      const quiet = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'a', 'a.emd'), '--quiet']);
+      process.chdir(here);
+      assert.equal(linked.code, 0, `a link as -o: exits 0; stderr:\n${linked.err}`);
+      assert.equal(readdirSync(join(dir, 'cwd', 'two-media')).length, 2, 'a link as -o: the pictures in the current folder, named after the source');
+      assert.ok(readFileSync(join(dir, 'e', 'real.emd'), 'utf8').includes('two-media/') && !existsSync(join(dir, 'e', 'link-media')), 'and named from there');
+      assert.ok(!linked.out.includes('Wrote the') && linked.err.includes(wrote(2, 'two.docx', 'two-media')), `the line on standard error:\n${linked.err}`);
+      // A page to standard output names them from the current folder.
+      assert.equal(page.code, 0, `a page to standard output: exits 0; stderr:\n${page.err}`);
+      assert.equal((page.out.match(/src="two-media\/[0-9a-f]{40}\.png"/g) ?? []).length, 2, 'a page to standard output shows two-media/…');
+      // --quiet: the line is not said.
+      assert.ok(quiet.code === 0 && !quiet.out.includes('Wrote the') && !quiet.err.includes('Wrote the'), `--quiet hides the line:\n${quiet.out}${quiet.err}`);
+    } finally {
+      process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('a reader whose file holds no pictures inside gets no filter and gives no media', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    try {
+      writeFileSync(join(dir, 'notes.md'), '# Notes\n\n![A picture.](a.png)\n');
+      const tree = pandocImport.runPandoc(join(dir, 'notes.md'), 'markdown', { onMessage: () => {} });
+      assert.equal(tree.media, undefined, 'no media beside the tree');
+      const held = pandocImport.runPandoc(join(INPUTS, 'pictures', 'two.docx'), 'docx', { onMessage: () => {} });
+      assert.deepEqual(held.media.map((m) => m.path), ['media/rId12.png', 'media/rId9.png'], 'a Word file: its two pictures, by their paths in the file');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   check('a warning Pandoc gave before it stopped is reported, then the one line', true, () => {
     const input = join(INPUTS, 'warning', 'stopped-after.tex');
     const r = invoke(['import', input, '--emd']);

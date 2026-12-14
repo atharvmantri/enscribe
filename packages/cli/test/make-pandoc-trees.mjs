@@ -55,7 +55,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, MEDIA_FILTER } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 
 // The version of the Pandoc on this machine (`3.10`), or null when there is none: read by the
@@ -84,6 +84,20 @@ export function readerSha256(from) {
 const readerField = (from) => {
   const hash = readerSha256(from);
   return hash ? { 'reader-sha256': hash } : {};
+};
+
+/**
+ * The hash of the filter that writes out the pictures a file holds (#677; src/pandoc-media.lua), for a reader whose file
+ * holds them, whose record the filter made; null for any other reader.
+ */
+export function mediaFilterSha256(from) {
+  return HOLDS_PICTURES_INSIDE.has(readerName(from)) ? sourceSha256(MEDIA_FILTER) : null;
+}
+
+/** The record's field for the filter's hash, where the reader is one whose file holds its pictures. */
+const mediaFilterField = (from) => {
+  const hash = mediaFilterSha256(from);
+  return hash ? { 'media-filter-sha256': hash } : {};
 };
 
 /** The hash of a table's macro file ("The macro file"), or null for a table with none. */
@@ -129,6 +143,7 @@ export function makeTree(source, from) {
     ...macrosField(table),
     'source-sha256': sourceSha256(source),
     ...includedField(source, pasted),
+    ...mediaFilterField(from),
     ...(media.length ? { 'media': heldPictureNames(media) } : {}),
     'tree': tree,
   };
