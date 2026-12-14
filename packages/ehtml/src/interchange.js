@@ -50156,7 +50156,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "See Figure \\@ref(fig:probe).",
           "disposition": "maps",
           "to": "ref[format=number]",
-          "note": "bookdown prints the number alone, and the author writes the word before it. Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
+          "note": "bookdown prints the number alone, and the author writes the word before it; an equation's number in parentheses (`bookdown-ref-equation`). Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -50187,6 +50187,34 @@ export const INTERCHANGE = deepFreeze({
           "message": "A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page.",
           "limit": "language",
           "note": "A table that code makes (`knitr::kable(…, caption = \"…\")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Str",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "ref",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "number",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-ref-equation",
+          "from": "Str",
+          "variant": "holding bookdown's reference to an equation, a label a display's `(\\#…)` gives",
+          "example": "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}\n\nSee Equation \\@ref(eq:probe).",
+          "disposition": "maps",
+          "to": "ref[format=number]",
+          "note": "Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\\eqref` is read (`latex-eqref`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -50273,7 +50301,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "config[number-sections]",
           "message": "The output format is not imported, only whether it numbers the sections.",
           "limit": "language",
-          "note": "The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told.",
+          "note": "The first format `output` names numbers the sections when its `number_sections` is true or, where the author does not set it, when it is on the list `numbered-outputs`; the row writes `number-sections=true` then, and nothing otherwise, since Enscribe numbers no section unless told. Where `output` names several formats, the first in alphabetical order is read, not the first the author wrote, since Pandoc's tree keeps a map's keys in that order.",
           "selectors": {
             "from": {
               "name": "Meta",

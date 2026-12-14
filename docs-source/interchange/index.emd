@@ -1532,5 +1532,6 @@ Each label is renamed by the element it names: that element's prefix (a display'
 |---|---|---|---|---|---|
 | `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` | maps |  |  |
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | degrades | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` | maps |  |  |
 | `RawInline[format=tex]` | holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)` | `display-math[id]` | maps |  |  |
 | `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` | maps |  |  |
