@@ -49,19 +49,12 @@ export const CLASSES = {
     owner: '#119',
   },
   // LaTeX's export rows write LaTeX's own forms (#536, step 2b); LaTeX's import rows read them back (#188, L4).
-  // The export's own (#536, reply 28-13): a figure Quarto numbers that the Quarto import reads unnumbered.
-  C1: {
-    root: 'packages/cli/src/pandoc-import.js (the Quarto table) — a figure with a label and no caption (`![](elephant.png){#fig-bare}`) is read as an unnumbered figure, where Quarto numbers it by its label (Quarto prints "Figure 2" for it, measured 2026-12-13): the Quarto round trip of a numbered figure with no caption comes back unnumbered',
-    owner: 'the Quarto reader (#187)',
-  },
 };
 
 // KNOWN_FAILURES: "<format> <list> <row id>" → check → the classes that block it.
 export const KNOWN_FAILURES = {
   // The export rows of Pandoc's tree (#536).
   // LaTeX's own rows, run through the file Pandoc's LaTeX writer makes and the tree its reader reads back.
-  // Quarto's own rows, run through the .qmd Pandoc's writer makes and the tree Enscribe's Quarto reader reads back.
-  'quarto export fig-uncaptioned': { 'round trip': ['C1'] },
   'pandoc export code-block-src': { 'round trip': ['G1'] },
   'pandoc export bib-entry': { from: ['B1'] },
   'pandoc export minipage': { converter: ['E1'] },

@@ -152,7 +152,8 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
     let ok = false;
     try { ok = statSync(from).isFile(); } catch { /* missing */ }
     if (ok) out.push({ from, to });
-    else warnings.push(`page "${label}": referenced asset "${src}" not found under ${baseDir} — the emitted page will 404 it (#408)`);
+    // #408: a referenced asset that is not there is said, never a silent 404.
+    else warnings.push(`page "${label}": referenced asset "${src}" not found under ${baseDir} — the emitted page will 404 it`);
   }
   return out;
 }
@@ -294,7 +295,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         // #405: the page cannot be read — it degrades to an ERROR PAGE AT ITS OWN ADDRESS
         // (the decision: never a silent skip, never a chrome link into a 404). The nav
         // entry keeps its structurer slug; the stub emits after the render loop.
-        warnings.push(`nav item src "${page.src}" did not resolve to a .emd or page-directory — its address ships the failed-page view (#405)`);
+        warnings.push(`nav item src "${page.src}" did not resolve to a .emd or page-directory — its address ships the failed-page view`);
         failedPages.push({ slug: page.slug, title: page.title || page.slug, reason: `source "${page.src}" could not be read` });
         continue;
       }
@@ -352,12 +353,13 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         `author internal links to it as <a ${baseSlug}> (slugs are lowercase letters, digits, hyphens).`,
       );
     }
+    // #300: a duplicate slug is said, and the build completes.
     const slug = allocatePageSlug(baseSlug, pinned, usedSlugs, (kind, s) => {
       warnings.push(
         kind === 'pinned'
-          ? `#300: duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
+          ? `duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
             `ambiguous and won't resolve, but the build completes`
-          : `#300: duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
+          : `duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
             `<meta slug=…> or title so the public URL is stable`,
       );
     });
@@ -473,7 +475,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     try {
       if (statSync(join(masterDir, icon)).isFile()) { assets.push({ from: join(masterDir, icon), to: icon }); return icon; }
     } catch { /* missing */ }
-    warnings.push(`<meta icon="${icon}"> not found under ${masterDir} — the top bar renders without it (#405)`);
+    // #405: a missing icon is said; the top bar renders without it.
+    warnings.push(`<meta icon="${icon}"> not found under ${masterDir} — the top bar renders without it`);
     return null;
   })();
   // #392 chrome corner: the STATIC pages get the GitHub mark only (`<config repo=…>` on the master;
@@ -546,7 +549,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       needsNotFound = true;
       warnings.push(
         `cross-page reference to "#${anchor}" — its owning page was not emitted; the link routes to the ` +
-        `not-found page (#404 routing invariant). This usually means that page failed to build (see its warning).`,
+        `not-found page. This usually means that page failed to build (see its warning).`,
       );
       return `${upFrom(currentOutPath)}${NOT_FOUND_SLUG}/`;
     }
@@ -648,7 +651,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       }
     } catch (err) {
       // #405: a page that fails to parse/render degrades the same way — error page at its address.
-      warnings.push(`page "${slug}" failed to render: ${err.message} — its address ships the failed-page view (#405)`);
+      warnings.push(`page "${slug}" failed to render: ${err.message} — its address ships the failed-page view`);
       failedPages.push({ slug, title: page.title || slug, reason: err.message });
       continue;
     }
@@ -681,7 +684,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     });
   }
   if (failedPages.length > 0) {
-    warnings.push(`${failedPages.length} of ${pageData.length + failedPages.length} pages failed — each ships the failed-page view at its address (#405)`);
+    // #405: the count of failed pages, each shipped as the failed-page view.
+    warnings.push(`${failedPages.length} of ${pageData.length + failedPages.length} pages failed — each ships the failed-page view at its address`);
   }
 
   // The live-diagram runtime block for the universal head — the pinned-CDN <script src> + init for each

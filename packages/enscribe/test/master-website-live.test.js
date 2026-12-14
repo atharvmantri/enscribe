@@ -263,6 +263,31 @@ export async function run() {
     }
   }
 
+  // ── A page that cannot be fetched: the rest of the site mounts, the console says which page failed, and
+  //    the warning names no issue (reply 32-15: an author reading the console does not know one) ──
+  {
+    const { orig } = installDom();
+    const warned = [];
+    const consoleWarn = console.warn;
+    console.warn = (...a) => { warned.push(a.join(' ')); };
+    try {
+      const goneMaster = [
+        '<meta type=website>', '<title | Gone Site>', '</meta>', '',
+        '<nav>', '<item src="home.emd" | Home>', '<item src="absent.emd" | Absent>', '</nav>',
+      ].join('\n');
+      const root = await mountLiveWebsite('#root', goneMaster);
+      assert.ok(root.querySelector('[data-enscribe-content]').innerHTML.includes('Welcome to the site'), 'the rest of the site mounts');
+      const failed = warned.filter((w) => /absent/.test(w) && /failed to load/.test(w));
+      assert.equal(failed.length, 1, `the console says the page failed to load: ${JSON.stringify(warned)}`);
+      const ISSUE = /(?:^|[\s(\[])#\d+/;
+      assert.deepEqual(warned.filter((w) => ISSUE.test(w)), [], 'no console warning names an issue');
+      console.log('PASS: a website page that cannot be fetched warns once, naming the page and no issue; the rest mounts');
+    } finally {
+      console.warn = consoleWarn;
+      restoreDom(orig);
+    }
+  }
+
   // ── #246/core: a website is UNNUMBERED by default (section numbering off for ALL types) ──
   // Section headings carry no number; the per-page numbering MACHINERY stays intact, proven by the FLOAT
   // counters (they still reset per page); a cross-page ref to an unnumbered section shows its TITLE.

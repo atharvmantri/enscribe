@@ -1140,7 +1140,7 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | Enscribe | Case | Quarto | Disposition | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `fig` | numbered by the render, with no id | `Figure` | degrades | A figure with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `fig` (degrades) |
-| `fig` | numbered by the render, with no caption | `Figure` | maps |  | `fig` (maps); **not working yet (#187)** |
+| `fig` | numbered by the render, with no caption | `Figure` | maps |  | `fig` (maps) |
 | `fig` | not numbered by the render | `Figure` | maps |  | `fig` (maps) |
 | `svg` | numbered by the render, with no id | `Figure` | degrades | A drawing with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `fig` (degrades) |
 | `svg` | numbered by the render, with no caption | `Figure` | maps |  | `fig` (degrades) |
@@ -1230,6 +1230,8 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 |---|---|---|---|---|---|
 | `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]` | maps |  |  |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` | maps |  |  |
+| `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` | maps |  |  |
+| `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` | maps |  |  |
 | `Cite` | each of whose keys is a label | `ref` | maps |  |  |
 | `Cite` | some of whose keys are labels and some works | `ref` | maps |  |  |
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | degrades | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |

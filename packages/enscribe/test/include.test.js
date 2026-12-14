@@ -310,6 +310,11 @@ export function run() {
     // Channel 2 — the stream warning:
     assert.ok(warnings.some((w) => /master: <toc> placement marker is deferred/.test(w)),
       'S3: the CLI/console warning names the deferred placement (second channel)');
+    // Neither channel names an issue (reply 32-15): an author reading the page or the build does not know one.
+    const ISSUE = /(?:^|[\s(\[])#\d+/;
+    const placeholder = /enscribe-placement-error[^>]*>([\s\S]*?)<\//.exec(html)?.[1] ?? '';
+    assert.ok(!ISSUE.test(placeholder), `S3: the placeholder names no issue: ${placeholder}`);
+    assert.deepEqual(warnings.filter((w) => ISSUE.test(w)), [], 'S3: the warning names no issue');
     assert.match(html, /Chapter one body/, 'S3: the rest of the book still assembles');
     console.log('PASS: #413 S3 — a deferred master-scope placement marker leaves a visible placeholder + warns (both channels)');
     passed++;

@@ -29,7 +29,7 @@
 // live-inline bundled version; test/cdn-versions.test.js asserts these equal the
 // installed package versions, so a dependency bump fails loudly there. Same idiom
 // as KATEX_CDN_URL in interpreter/assets/font-loader.js.
-const _mermaidVersion = '10.9.6';
+const _mermaidVersion = '10.9.8';
 const _abcjsVersion = '6.6.3';
 
 /** jsDelivr URL for the Mermaid UMD bundle, pinned to the installed version. */

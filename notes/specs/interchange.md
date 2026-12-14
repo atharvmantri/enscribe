@@ -1547,6 +1547,17 @@ are read by it.
   `cite-markup` and `cite-mixed` said of that run). `;` and a space stand between the
   runs, as typed (`[@fig-a; @smith2020]` is "Figure 1; (Smith 2020)"). Nothing else is
   lost: Quarto itself prints the references and drops the works without a word.
+- **A picture with a figure's label and no caption** (`![](a.png){#fig-a}`) is a numbered
+  figure, as Quarto numbers it by its label (#187): one row (`figure-bare`), a picture
+  alone in its paragraph whose id starts `fig-`, taking the paragraph in as the row of
+  Pandoc's tree for a picture alone does (`image-alone`), but numbered. Pandoc makes a
+  `Figure` only of a picture with a caption, so this one reaches the table as a picture in
+  a paragraph. A picture with another id, or none, is that row's: a figure not numbered,
+  as Quarto leaves it. The two cases would tie ("Cases decided together"), and the row of
+  Pandoc's tree keeps its own case there; so the Quarto table overrides `image-alone` with a
+  row of its own of the same `from` and variant (`quarto-image-alone`, which says what
+  `image-alone` says), and one decider decides it and `figure-bare` together. A table with a
+  label and no caption (`: {#tbl-a}`) is already a numbered table: Pandoc gives it its id.
 - **A label written as words.** `{#eq-x}` after display mathematics, with only space
   between (Quarto reads only an id that starts `eq-` there), is the equation's id, taken
   in ("How rows combine on one node"). A table's label is not written as words: Pandoc's

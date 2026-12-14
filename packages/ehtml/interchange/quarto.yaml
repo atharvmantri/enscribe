@@ -847,6 +847,27 @@ import:
     to: display-math[id]
     note: Quarto reads only an id that starts `eq-` there; `{#eq-x}.` and `{#other}` stay as written, as in Quarto.
 
+  # ── A picture with a figure's label and no caption (#187, C1) ───────────────
+  # Pandoc makes a Figure only of a picture with a caption: this one reaches the table as a picture alone in its
+  # paragraph, which the row of Pandoc's tree for that (`image-alone`) makes a figure not numbered. Quarto numbers
+  # it by its label.
+  # The row of Pandoc's tree for a picture alone (`image-alone`), overridden here (the same `from` and variant), so
+  # that it and `figure-bare` are decided together; it says what that row says.
+  - id: quarto-image-alone
+    from: Image
+    variant: alone in a paragraph or a tight block
+    example: '![](probe.png){width=40%}'
+    disposition: maps
+    to: fig[numbered=false][width]
+    note: It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. One with a figure's label is `figure-bare`'s.
+  - id: figure-bare
+    from: Image[id^=fig-]
+    variant: alone in a paragraph or a tight block, with a figure's label and no caption
+    example: '![](probe.png){#fig-probe width=40%}'
+    disposition: maps
+    to: fig[width]
+    note: It takes in the paragraph it is alone in, as `quarto-image-alone` does, and is numbered, as Quarto numbers it. A picture with another id, or none, is `quarto-image-alone`'s.
+
   # ── References ─────────────────────────────────────────────────────────────
   # Quarto reads a citation whose key's prefix is a label as a cross-reference (its filter `resolveRefs`,
   # Quarto 1.8.27), and looks the key up with its first letter small (`@Fig-x` is `@fig-x`).

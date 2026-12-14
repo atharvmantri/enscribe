@@ -13,10 +13,21 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { buildStaticWebsite, resolvePageSource } from '../src/static-website.js';
+import { buildStaticWebsite as buildSite, resolvePageSource } from '../src/static-website.js';
 import { KATEX_CDN_URL, MERMAID_CDN_URL, ABCJS_CDN_URL } from '@enscribejs/enscribe';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+// Every warning of every website this file builds names no issue (reply 32-15): an author reading a build
+// does not know one. An issue is `#` and digits after a space, a bracket or the start, as check 8 of the
+// table compiler reads it (packages/ehtml/build/interchange.js).
+const ISSUE = /(?:^|[\s(\[])#\d+/;
+function buildStaticWebsite(opts) {
+  const result = buildSite(opts);
+  const naming = result.warnings.filter((w) => ISSUE.test(w));
+  assert.deepEqual(naming, [], `a warning of a website build names an issue: ${naming.join(' | ')}`);
+  return result;
+}
 const FIX = resolve(__dirname, 'fixtures/website-mini');
 
 export function run_tests() {
@@ -449,8 +460,21 @@ export function run_tests() {
   writeFileSync(join(d, 'a', 'img', 'sub.png'), 'png-bytes');
   const { warnings, assets } = buildStaticWebsite({ masterSource: readFileSync(join(d, 'index.emd'), 'utf8'), masterDir: d, defaultCss: '' });
   assert.ok(assets.some((x) => x.to === 'img/sub.png'), 'a referenced SUBDIRECTORY asset ships at its referenced dest path (the +homepage page emits at the root, so img/sub.png IS the depth-correct dest; the co-location scan alone could never ship a subdir file)');
-  assert.ok(warnings.some((w) => w.includes('missing.png') && w.includes('#408')), 'a referenced-but-absent asset is a visible build warning');
+  assert.ok(warnings.some((w) => w.includes('missing.png')), 'a referenced-but-absent asset is a visible build warning');
   console.log('PASS: #408 — referenced-vs-shipped audit (subdir ships; missing warns)');
+}
+
+// ── A website's `<meta icon>` that is not there: the build warns, names the file, and builds the top bar
+//    without it (the warning names no issue, by the wrapper above) ─────────
+{
+  const d = mkdtempSync(join(tmpdir(), 'enscribe-icon-'));
+  writeFileSync(join(d, 'index.emd'), '<meta type=website icon="gone.svg">\n<title|S>\n</meta>\n\n<nav>\n<item src="a" +homepage | Home>\n</nav>\n');
+  mkdirSync(join(d, 'a'));
+  writeFileSync(join(d, 'a', 'index.emd'), '<meta type=article>\n<title|Home>\n</meta>\n\nWords.\n');
+  const { pages, warnings } = buildStaticWebsite({ masterSource: readFileSync(join(d, 'index.emd'), 'utf8'), masterDir: d, defaultCss: '' });
+  assert.ok(pages.size >= 1, 'the site builds');
+  assert.ok(warnings.some((w) => w.includes('gone.svg')), `the missing icon is a build warning: ${warnings.join(' | ') || 'none'}`);
+  console.log('PASS: a missing <meta icon> warns, naming the file and no issue');
 }
 
 
@@ -466,7 +490,7 @@ export function run_tests() {
   assert.ok(pages.has('ghost/index.html'), 'the failed page ships a page AT ITS OWN ADDRESS');
   assert.ok(pages.get('ghost/index.html').includes('enscribe-website-pageerror'), 'the stub is the shared failed-page view');
   assert.ok(pages.get('index.html').includes('href="ghost/"'), 'the chrome still links the page — and now lands on a real, explicable landing');
-  assert.ok(warnings.some((w) => w.includes('ghost') && w.includes('#405')), 'a warning names the failed page and why');
+  assert.ok(warnings.some((w) => w.includes('ghost') && /failed-page view/.test(w)), 'a warning names the failed page and why');
   assert.ok(warnings.some((w) => w.includes('1 of 3 pages failed')), 'the loud summary counts the failures');
   console.log('PASS: #405 — a failed page ships the failed-page view at its address (chrome routes, build succeeds)');
 }

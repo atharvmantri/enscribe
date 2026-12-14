@@ -161,13 +161,13 @@ export function assembleMasterDocument({ source, readFile, resolve, parse, warn 
       continue;
     }
 
-    // A deferred placement marker (#413 S3): the assembler does not yet assemble a master-scope
+    // A deferred placement marker (#413 S3; its assembly is #190): the assembler does not yet assemble a master-scope
     // <toc>/<endnotes>/<endnote-list>. Always-renders — instead of silently dropping it, leave a
     // visible PLACEHOLDER where it stood (BOTH channels: the warn() below → the stream, and the
     // placeholder → the document), so the author sees the construct was recognized but not built here.
     if (isEnscribeTag(node) && DEFERRED_MARKERS.has(node.tagname)) {
-      warn(`master: <${node.tagname}> placement marker is deferred to a later slice (#190); not assembled`);
-      out.push(placementPlaceholderNode(`<${node.tagname}> placement in a multi-file (master) build is deferred (#190) — not assembled here`));
+      warn(`master: <${node.tagname}> placement marker is deferred to a later slice; not assembled`);
+      out.push(placementPlaceholderNode(`<${node.tagname}> placement in a multi-file (master) build is deferred — not assembled here`));
       continue;
     }
 

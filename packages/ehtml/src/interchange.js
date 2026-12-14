@@ -43419,39 +43419,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "image-alone",
-          "from": "Image",
-          "variant": "alone in a paragraph or a tight block",
-          "example": "![](probe.png){width=40%}",
-          "disposition": "maps",
-          "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Image",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "numbered",
-                  "op": "=",
-                  "value": "false",
-                },
-                {
-                  "name": "width",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "image-attributes",
           "from": "Image",
           "variant": "with a title, or attributes other than an id and `width`",
@@ -44004,6 +43971,71 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [
                 {
                   "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-image-alone",
+          "from": "Image",
+          "variant": "alone in a paragraph or a tight block",
+          "example": "![](probe.png){width=40%}",
+          "disposition": "maps",
+          "to": "fig[numbered=false][width]",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. One with a figure's label is `figure-bare`'s.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "figure-bare",
+          "from": "Image[id^=fig-]",
+          "variant": "alone in a paragraph or a tight block, with a figure's label and no caption",
+          "example": "![](probe.png){#fig-probe width=40%}",
+          "disposition": "maps",
+          "to": "fig[width]",
+          "note": "It takes in the paragraph it is alone in, as `quarto-image-alone` does, and is numbered, as Quarto numbers it. A picture with another id, or none, is `quarto-image-alone`'s.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
                   "op": "present",
                 },
               ],

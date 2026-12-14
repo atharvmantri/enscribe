@@ -923,6 +923,11 @@ function equationLabel(n, at) {
   const m = sib[i]?.t === 'Str' && /^\{#(eq-[^ }]+)\}$/.exec(sib[i].c);
   return m ? { id: m[1], list: sib, from, to: i } : null;
 }
+/** Whether a node meets the `from` of a row of the table the run reads by, as it is loaded: a decider reads it so, naming no kind. */
+function meetsRowFrom(id, n) {
+  const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === id);
+  return Boolean(row) && meetsSelector(row.selectors.from, pandocView(n));
+}
 /** An item of a citation whose key is a label of the table. */
 const isLabelItem = (it) => Object.keys(_labels ?? {}).some((p) => keyAsLookedUp(it.citationId).startsWith(p));
 /** A citation each of whose keys is a label of the table: a reference. */
@@ -1083,6 +1088,9 @@ const CASES = {
   'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   'image-alone': (n, at) => imageAlone(n, at),
+  // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
+  // figure's label), else `quarto-image-alone` (the row of Pandoc's tree for a picture alone, overridden there).
+  'quarto-image-alone figure-bare': (n, at) => (!imageAlone(n, at) ? null : meetsRowFrom('figure-bare', n) ? 'figure-bare' : 'quarto-image-alone'),
   'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width'),
   // Citations.
   'cite-markup': (n) => n.c[0].some((it) => !plainWords(it.citationPrefix) || !plainWords(it.citationSuffix))
@@ -1517,23 +1525,68 @@ const TAKEN_IN = Symbol('a paragraph taken in by the node standing alone in it')
 const IN_CELL = Object.freeze({ container: 'cell', wrappers: 0, paragraph: null });
 
 /**
- * A cell's line written as Enscribe source, or, in a column that is not parsed, as its words. The line is mapped
- * once and kept (`_cellLines`), so that the renaming of labels reaches a reference or a link in it before the
- * table is written again (`_writtenTables`; notes/specs/interchange.md, "`labels`").
+ * A cell's line, mapped once where its table stands (so what it loses is said in order) and kept (`_cellLines`), so
+ * that the renaming of labels reaches a reference or a link in it before the table is written (notes/specs/
+ * interchange.md, "`labels`"). What a cell holds beyond one paragraph is the table's (`table-cell-blocks`): the cell
+ * holds its words.
  */
+function cellLine(cell) {
+  const blocks = cell[4] ?? [];
+  if (!_cellLines.has(cell)) _cellLines.set(cell, isLine(blocks) ? mapInlines(blocks[0]?.c ?? [], IN_CELL) : [text(line(wordsOf(blocks)))]);
+  return _cellLines.get(cell);
+}
+/** A cell's line written as Enscribe source, or, in a column that is not parsed, as its words. */
 function cellText(cell, parsed) {
   const blocks = cell[4] ?? [];
-  // What a cell holds beyond one paragraph is the table's (`table-cell-blocks`): the cell holds its words.
-  if (!_cellLines.has(cell)) _cellLines.set(cell, isLine(blocks) ? mapInlines(blocks[0]?.c ?? [], IN_CELL) : [text(line(wordsOf(blocks)))]);
   if (!parsed) return line(isLine(blocks) ? wordsOf(blocks[0]?.c ?? []) : wordsOf(blocks));
-  return line(inlineToCanonicalSource(_cellLines.get(cell)));
+  return line(inlineToCanonicalSource(cellLine(cell)));
 }
 let _cellLines = new Map(); // per run: a table's cell → its line, mapped
-let _writtenTables = []; // per run: each table written from its cells, and how to write its text again
+let _writtenTables = []; // per run: each table, and how to write it once the tree is mapped (writeTable)
 /** A cell holds markup: its line holds a node that is not a word. */
 const cellHasMarkup = (cell) => { const blocks = cell[4] ?? []; return !isLine(blocks) || !plainWords(blocks[0]?.c ?? []); };
 /** Quote a CSV cell when it holds a comma, a quote or a line break (RFC 4180). */
 const csvCell = (s) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+
+/**
+ * A table, written (`table` maps its cells where it stands): from its rows, its caption and its cells ("What a
+ * table's cells take"). A table of HTML rows when it takes `table-spans`, which keeps the spans and the head rows;
+ * otherwise a CSV table whose first row is its head row. Its caption is its words.
+ */
+function writeTable(n, taken, attrs) {
+  const t = tableParts(n);
+  const caption = line(wordsOf(t.caption[1] ?? []));
+  const kwargs = caption ? { caption } : {};
+  if (taken.adding.some((r) => r.id === 'table-spans')) {
+    // Every cell of an HTML row is read as Enscribe source.
+    const rows = (list, cellTag) => list.map((row) => `<tr>${(row[1] ?? []).map((cell) => {
+      const span = (cell[2] > 1 ? ` rowspan="${cell[2]}"` : '') + (cell[3] > 1 ? ` colspan="${cell[3]}"` : '');
+      return `<${cellTag}${span}>${escapeHtml(cellText(cell, true))}</${cellTag}>`;
+    }).join('')}</tr>`).join('');
+    const head = t.headRows.length ? `<thead>${rows(t.headRows, 'th')}</thead>` : '';
+    const html = head + `<tbody>${rows([...t.bodyRows, ...t.footRows], 'td')}</tbody>`;
+    return makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs });
+  }
+  const headRow = t.headRows[0] ?? null;
+  const body = [...t.bodyRows, ...t.footRows];
+  const width = Math.max(0, ...[headRow, ...body].filter(Boolean).map((row) => (row[1] ?? []).length));
+  // A column is parsed when a body cell of it holds markup, named in parse-columns by its head. A
+  // head that cannot name it (none, an empty one, one holding a comma or a quote, one another head
+  // shares) leaves no name, so every cell is parsed.
+  const parsedCols = new Set();
+  for (let c = 0; c < width; c++) if (body.some((row) => row[1]?.[c] && cellHasMarkup(row[1][c]))) parsedCols.add(c);
+  const headWritten = headRow ? (headRow[1] ?? []).map((cell) => cellText(cell, false)) : null;
+  const names = (c) => { const name = headWritten?.[c]; return Boolean(name) && !/[,"]/.test(name) && headWritten.filter((h) => h === name).length === 1; };
+  const parseAll = parsedCols.size > 0 && ![...parsedCols].every(names);
+  const written = (row) => (row[1] ?? []).map((cell, c) => csvCell(cellText(cell, parseAll || parsedCols.has(c))));
+  // A row whose cells are all empty is still a row: written `""`, not a blank line.
+  const csv = [...(headWritten ? [headWritten.map(csvCell)] : []), ...body.map(written)].map((cells) => cells.join(',') || '""').join('\n');
+  if (parsedCols.size && !parseAll) kwargs['parse-columns'] = [...parsedCols].map((c) => headWritten[c]).join(', ');
+  const booleans = {};
+  if (!headRow) booleans.headers = false;
+  if (parseAll) booleans['parse-text'] = true;
+  return makeOpaqueTag('table', csv, { contentHandler: 'table', positional: ['csv'], id: attrs.id ?? null, kwargs, booleans });
+}
 
 /**
  * Builders by the element a deciding row names. Each is given the node, where it stands, the rows it
@@ -1692,48 +1745,14 @@ const BUILDERS = {
     const after = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), at);
     return [fig, ...after];
   },
-  // A table: built from its rows, its caption and its cells ("What a table's cells take"). A table of
-  // HTML rows when it takes `table-spans`, which keeps the spans and the head rows; otherwise a CSV
-  // table whose first row is its head row. Its caption is its words.
+  // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
+  // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.
   table(n, at, taken, attrs) {
-    const write = () => BUILDERS.tableOnce(n, at, taken, attrs);
-    const tag = write();
-    _writtenTables.push({ tag, text: () => write().content });
-    return tag;
-  },
-  tableOnce(n, at, taken, attrs) {
     const t = tableParts(n);
-    const caption = line(wordsOf(t.caption[1] ?? []));
-    const kwargs = caption ? { caption } : {};
-    if (taken.adding.some((r) => r.id === 'table-spans')) {
-      // Every cell of an HTML row is read as Enscribe source.
-      const rows = (list, cellTag) => list.map((row) => `<tr>${(row[1] ?? []).map((cell) => {
-        const span = (cell[2] > 1 ? ` rowspan="${cell[2]}"` : '') + (cell[3] > 1 ? ` colspan="${cell[3]}"` : '');
-        return `<${cellTag}${span}>${escapeHtml(cellText(cell, true))}</${cellTag}>`;
-      }).join('')}</tr>`).join('');
-      const head = t.headRows.length ? `<thead>${rows(t.headRows, 'th')}</thead>` : '';
-      const html = head + `<tbody>${rows([...t.bodyRows, ...t.footRows], 'td')}</tbody>`;
-      return makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs });
-    }
-    const headRow = t.headRows[0] ?? null;
-    const body = [...t.bodyRows, ...t.footRows];
-    const width = Math.max(0, ...[headRow, ...body].filter(Boolean).map((row) => (row[1] ?? []).length));
-    // A column is parsed when a body cell of it holds markup, named in parse-columns by its head. A
-    // head that cannot name it (none, an empty one, one holding a comma or a quote, one another head
-    // shares) leaves no name, so every cell is parsed.
-    const parsedCols = new Set();
-    for (let c = 0; c < width; c++) if (body.some((row) => row[1]?.[c] && cellHasMarkup(row[1][c]))) parsedCols.add(c);
-    const headWritten = headRow ? (headRow[1] ?? []).map((cell) => cellText(cell, false)) : null;
-    const names = (c) => { const name = headWritten?.[c]; return Boolean(name) && !/[,"]/.test(name) && headWritten.filter((h) => h === name).length === 1; };
-    const parseAll = parsedCols.size > 0 && ![...parsedCols].every(names);
-    const written = (row) => (row[1] ?? []).map((cell, c) => csvCell(cellText(cell, parseAll || parsedCols.has(c))));
-    // A row whose cells are all empty is still a row: written `""`, not a blank line.
-    const csv = [...(headWritten ? [headWritten.map(csvCell)] : []), ...body.map(written)].map((cells) => cells.join(',') || '""').join('\n');
-    if (parsedCols.size && !parseAll) kwargs['parse-columns'] = [...parsedCols].map((c) => headWritten[c]).join(', ');
-    const booleans = {};
-    if (!headRow) booleans.headers = false;
-    if (parseAll) booleans['parse-text'] = true;
-    return makeOpaqueTag('table', csv, { contentHandler: 'table', positional: ['csv'], id: attrs.id ?? null, kwargs, booleans });
+    for (const row of [...t.headRows, ...t.bodyRows, ...t.footRows]) for (const cell of row[1] ?? []) cellLine(cell);
+    const tag = makeOpaqueTag('table', '', { contentHandler: 'table', id: attrs.id ?? null });
+    _writtenTables.push({ tag, write: () => writeTable(n, taken, attrs) });
+    return tag;
   },
   // A citation: built from its items, each in Pandoc's own citation syntax, which `<cite>` reads
   // (cite.md, the citation item grammar): its prefix, its key, and its suffix with the comma that
@@ -2721,7 +2740,11 @@ export function convertPandoc(ast, opts = {}) {
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels) {
       renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels, (m) => say(`labels:${m}`, m), _otherLabels, [..._cellLines.values()]);
-      for (const { tag, text: written } of _writtenTables) tag.content = written();
+    }
+    // Each table, written once its cells' labels are renamed; its id is its own, renamed with the rest.
+    for (const { tag, write } of _writtenTables) {
+      const { id: _id, ...written } = write();
+      Object.assign(tag, written);
     }
     return root;
   } finally {
@@ -2730,6 +2753,8 @@ export function convertPandoc(ast, opts = {}) {
     _paths = null;
     _reader = null;
     _sourceName = null;
+    _cellLines = new Map();
+    _writtenTables = [];
     _rows = PANDOC_ROWS;
     _marks = false;
     _labels = null;

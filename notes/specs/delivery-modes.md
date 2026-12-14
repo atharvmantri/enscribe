@@ -133,6 +133,18 @@ at one seam (`packages/cli/src/diagnostics.js`); no pipeline plugin knows channe
    separate-pages book, every page carries the document's stream (any page is an entry point);
    a website page carries its own page-scoped stream.
 
+**A message names no issue** (ruled 2026-12-13, replies 32-13 and 32-15). An author reading a run,
+a build or the browser's console does not know one; an issue number goes in a comment beside the
+code that makes the message. This holds for every message the engine and the builders print,
+including a website's build warnings and the live site's console warning, and for a placeholder's
+words on the page. No one place refuses such a message, as check 8 of the table compiler refuses
+one in a table: the messages are made in code at many places and reach the author three ways (this
+seam, the website builder's warnings, the live site's console), so the test that provokes a message
+holds it. A pattern over the source cannot tell a message from a stylesheet's colour or a comment
+inside generated HTML. A thrown error the package makes only when its own code has drifted (a
+vocabulary or a dependency changed under it) may name the issue: it is a developer's message, and a
+working package never prints it.
+
 **Live surfaces.** A live/single-file document renders client-side, so its channel-3 equivalent
 is direct: the engine's public render façades (`render`, `renderAsync`, `renderInto`,
 `renderIntoAsync`, `renderMasterAsync`, `renderMasterIntoAsync`) route the completed run's

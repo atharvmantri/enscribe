@@ -1478,7 +1478,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
     }
     return { p, src, isBook, loaded, assembled };
   })().catch((err) => {
-    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view (#405)`);
+    // #405: a page that cannot be loaded is said; the rest of the site mounts.
+    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view`);
     return { p, error: err.message };
   })));
   // Assemble a book master to a FRESH pre-runSync tree from its cached (pre-fetched) children — re-parse

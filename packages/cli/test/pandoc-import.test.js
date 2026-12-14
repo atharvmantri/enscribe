@@ -224,6 +224,50 @@ export function run_tests() {
     console.log('PASS: pandoc-import — Quarto: labels renamed, citations of labels are references (#187 items 13, GAP-I1, I7, I9, I12)');
   }
 
+  // ── A picture with a figure's label and no caption (#187, C1; interchange.md, "The Quarto table"): Quarto numbers
+  //    it by its label, so the Quarto table reads it as a numbered figure, and a reference to it prints "Figure 1".
+  //    Pandoc gives it as a picture alone in a paragraph (a Figure only with a caption). Inputs of my own.
+  {
+    const cit = (id) => ({ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 1, citationHash: 0 });
+    const alone = (id) => ({ t: 'Para', c: [{ t: 'Image', c: [[id, [], []], [], ['a.png', '']] }] });
+    const run = (blocks, table = 'quarto') => {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(m) });
+      const html = String(renderArticleTreeFile(structuredClone(tree), {}));
+      const text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+      return { said, figs: tagged(tree, 'fig').map((f) => [f.id, f.booleans?.numbered ?? f.kwargs?.numbered ?? null]), text };
+    };
+    const bare = run([alone('fig-a'), { t: 'Para', c: [S('See'), SP, { t: 'Cite', c: [[cit('fig-a')], [S('@fig-a')]] }, S('.')] }]);
+    assert.deepStrictEqual(bare.figs, [['fig:a', null]], `a figure, numbered, its label renamed: ${JSON.stringify(bare.figs)}`);
+    assert.ok(/See Figure 1\./.test(bare.text), `the reference prints the figure's number: ${bare.text.slice(bare.text.indexOf('See'), bare.text.indexOf('See') + 30)}`);
+    assert.deepStrictEqual(bare.said, [], 'nothing is lost, so nothing is said');
+    const other = run([alone('heron')]);
+    assert.deepStrictEqual(other.figs, [['heron', false]], `a picture with another id stays a figure not numbered, as Quarto leaves it: ${JSON.stringify(other.figs)}`);
+    const plain = run([alone('fig-a')], 'pandoc');
+    assert.deepStrictEqual(plain.figs, [['fig-a', false]], `in a plain Markdown file the row of Pandoc's tree holds: not numbered: ${JSON.stringify(plain.figs)}`);
+    // After the review: the edges the decider meets, and a table with a label and no caption.
+    const linkIn = run([{ t: 'Para', c: [S('A'), SP, { t: 'Image', c: [['fig-c', [], []], [], ['a.png', '']] }, SP, S('picture.')] }]);
+    assert.deepStrictEqual(linkIn.figs, [], 'a picture with a figure\'s label in running text is no figure: it is a link, as before');
+    const noId = run([alone('')]);
+    assert.deepStrictEqual(noId.figs.map(([, n]) => n), [false], `a picture with no id stays a figure not numbered: ${JSON.stringify(noId.figs)}`);
+    const inTightList = run([{ t: 'BulletList', c: [[{ t: 'Plain', c: [{ t: 'Image', c: [['fig-d', [], []], [], ['a.png', '']] }] }]] }]);
+    assert.deepStrictEqual(inTightList.figs, [['fig:d', null]], `alone in a tight list item, numbered: ${JSON.stringify(inTightList.figs)}`);
+    const withMore = run([{ t: 'Para', c: [{ t: 'Image', c: [['fig-e', [], [['fig-align', 'center']]], [], ['a.png', '']] }] }]);
+    assert.deepStrictEqual(withMore.figs, [['fig:e', null]], 'with another attribute, numbered');
+    assert.ok(withMore.said.includes(INTERCHANGE.pandoc.import.find((r) => r.id === 'image-attributes').message), `and the attribute it loses is said: ${JSON.stringify(withMore.said)}`);
+    const table = { t: 'Table', c: [['tbl-a', [], []], [null, []], [[colspec, { t: 'ColWidthDefault' }]], [A(), [row([cell([S('x')])])]], [[A(), 0, [], [row([cell([S('1')])])]]], [A(), []]] };
+    const captionless = run([table, { t: 'Para', c: [S('See'), SP, { t: 'Cite', c: [[cit('tbl-a')], [S('@tbl-a')]] }, S('.')] }]);
+    assert.ok(/See Table 1\./.test(captionless.text), `a table with a label and no caption is numbered, as Quarto prints it (measured, 1.11.9): ${captionless.text.slice(captionless.text.indexOf('See'), captionless.text.indexOf('See') + 20)}`);
+    // The Quarto table's picture alone overrides the row of Pandoc's tree, so that the two are decided together: it
+    // says what that row says, which this holds (the review: nothing else keeps the copy in step).
+    const ours = INTERCHANGE.quarto.import.find((r) => r.id === 'quarto-image-alone');
+    const theirs = INTERCHANGE.pandoc.import.find((r) => r.id === 'image-alone');
+    for (const field of ['from', 'variant', 'example', 'disposition', 'to']) {
+      assert.deepStrictEqual(ours[field], theirs[field], `quarto-image-alone says what image-alone says: its ${field}`);
+    }
+    console.log('PASS: pandoc-import — Quarto: a picture with a figure\'s label and no caption is a numbered figure; in running text a link; a table with a label and no caption numbered (#187)');
+  }
+
   // ── Two elements with one id (#638, item 4; interchange.md, "`labels`"): the Quarto table renames by the one step
   //    `labels: target` takes, so an id its map renames onto one another element already has is said in the LaTeX
   //    table's words, and the second keeps its whole label after its element's prefix; each reference and each
