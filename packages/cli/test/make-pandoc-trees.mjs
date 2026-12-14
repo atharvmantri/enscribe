@@ -48,6 +48,7 @@
 //
 // The guard reads the trees through the helpers exported here, so what a stored tree is, and
 // how one is made, is stated once.
+import { heldPictureNames } from '../src/picture-files.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -117,6 +118,10 @@ export function makeTree(source, from) {
       console.warn(`[pandoc-import] Pandoc ${message.level.toLowerCase()}: ${pandocSaid(message)}`);
     },
   });
+  // The pictures the file holds inside (#677): the record keeps each one's path in the file and the name the import gives
+  // it, not its bytes, so that an import from the stored tree names the same files as the command and writes none.
+  const media = tree.media ?? [];
+  delete tree.media;
   return {
     'pandoc': pandocVersion(),
     'from': from,
@@ -124,6 +129,7 @@ export function makeTree(source, from) {
     ...macrosField(table),
     'source-sha256': sourceSha256(source),
     ...includedField(source, pasted),
+    ...(media.length ? { 'media': heldPictureNames(media) } : {}),
     'tree': tree,
   };
 }

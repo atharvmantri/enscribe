@@ -29,6 +29,7 @@
 //     guard goes on (that one Pandoc made every stored tree is held by the guard of the
 //     tables, interchange-rows.test.js, which reads every stored tree);
 //   - every file under the fixtures that `enscribe import` reads has a stored tree.
+import { picturesFolder } from '../src/picture-files.js';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
@@ -181,7 +182,9 @@ export function runLaw() {
       // A document of the acceptance set is imported as the command imports it.
       const asTheCommand = ACCEPTANCE.includes(docName(source))
         ? { reader: stored.from, source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
-      return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand });
+      // The pictures the file holds inside, as the command names them, written beside an .emd written beside the source (#677).
+      const media = stored.media ? { media: { names: stored.media, ...picturesFolder(source, source.replace(/\.[^./]*$/, '.emd')) } } : {};
+      return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand, ...media });
     }));
   }
   // The rows of each table that reads Pandoc's tree, each its example's tree in its frame, run beside the
