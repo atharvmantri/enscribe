@@ -245,7 +245,48 @@ paper.emd
   An appendix inside another construct, and a title, a subtitle or an author written
   for an appendix, stop the export in one line: `\appendix` stands only in the flow of
   the document, and an appendix's own metadata has no form yet. A book's appendices are
-  a book's (step 2c).
+  a book's ("A book").
+- **A book** in one file (`<meta type=book>`; part 3) is written as the page sets it: the
+  export makes the page's three regions as nodes of its own, as the render's book
+  structuring makes them (each part, chosen by its kind, `book-regions.js`, holding what
+  follows it up to the next part, list or the document's `<meta>`; what stands before the
+  first part is front matter, or, with `cover=false`, the first chapter's), and each region
+  and each part is written by its row; no kind of part is named in the exporter.
+  - **The class.** LaTeX's book class, and Quarto's `documentclass: book` for a format it
+    makes with LaTeX, written as the entry a row of the metadata names with its value
+    (`meta-book`, `Meta[key=documentclass][documentclass=book]`). LaTeX's writer is told
+    that a first-level heading is a chapter (`--top-level-division=chapter`).
+  - **A part** of any kind is a first-level heading, a chapter, and what follows it is in
+    it: a section is a heading one level down (1.1), as after an appendix. Its numbering
+    is the document's section numbering, which the part's row names as a section's does.
+  - **The regions** in LaTeX are LaTeX's own commands, written raw: `\frontmatter` before
+    the front parts (LaTeX numbers no chapter there), `\mainmatter` before the body, and
+    `\backmatter` after the last part of the back the page numbers, so that an appendix
+    before it keeps its letter. In Pandoc's tree and in Quarto a region is what it holds.
+  - **The kinds.** A part of a kind LaTeX has a form for is written in it: a part is LaTeX's
+    `\part`, numbered apart from the chapters, so the chapters after it are numbered
+    otherwise than on the page, where a part takes a number of the chapters' count; the
+    run says so in one line. A kind with no form of its own (an introduction, a
+    conclusion, a part of another kind; a preface, a foreword, a dedication, a glossary,
+    an afterword, a colophon) is a chapter with its title, unnumbered where the page does
+    not number it, and the run says which kinds, once each. Quarto, which has no part in
+    one file, writes a part as a chapter with its title, said. Quarto marks each such
+    chapter with its kind as a class (`{.unnumbered .preface}`), so an import can read
+    it back; LaTeX has no such mark.
+  - **Numbers.** Where the book numbers its sections, LaTeX's book class numbers figures,
+    tables and equations within each chapter (1.1), as the page does, and the export
+    declares each statement's counter within the chapter (`\newtheorem{theorem}{Theorem}[chapter]`);
+    Quarto does so with `crossref: chapters: true`, the choice `chapter-numbers`, written as
+    an entry of a map in the metadata (`crossref:chapters`). An appendix Quarto numbers on
+    from the chapters (3 where the page has A) is said in one line ("An appendix" in
+    Quarto: the same line for an article whose sections are numbered).
+  - **What stops the export.** A part written round its body (a glossary's long form), and
+    a title, a subtitle or a `<meta>` written for a part, stop the export in one line, as
+    for an appendix. A part's own author is written as a paragraph under its heading, and
+    the run says so. A book assembled from other files (a master document) and a website
+    stay refused.
+  - **What comes back.** Neither import reads a book yet: a book comes back as an
+    article, its parts as sections and appendices (the rows' round trips say so).
 - **A table** becomes Pandoc's table: its id, its caption, its header row and its
   rows, the cells as the render reads them (a cell the author opted into markup keeps
   it; a table written as HTML rows is read as the render reads its grid, spans and
@@ -358,7 +399,8 @@ paper.emd
     #663, reply 28-10).
 - **Section numbering** is a choice of each format's table that follows the
   document's `number-sections` (the render's: false unless the document sets it), named
-  by the row of each level of heading (`section`, `sub-section`, `sub-sub-section`), so
+  by the row of each level of heading (`section`, `sub-section`, `sub-sub-section`, and
+  a book's part), so
   that a document whose headings are all of one lower level writes it too: Quarto's
   `number-sections` and Pandoc's `numbersections` for LaTeX, in the metadata, so the
   format numbers the sections the page numbers, and a LaTeX appendix is lettered. The
@@ -384,7 +426,10 @@ paper.emd
     theorem's `a`, both `thm-a`) stop the export in one line naming them.
   - **What Quarto numbers by its label.** Quarto numbers a statement, an equation, a
     figure (a drawing is one) and a table only where it has a label of its kind, and
-    counts each kind on its own, in the order of the file. These are the kinds the table
+    counts each kind on its own, in the order of the file (in a book that numbers its
+    sections, within each chapter: 1.2, its chapter's number and its own; in a part Quarto
+    does not number, Quarto's number is not known, so a reference to it is the page's
+    words). These are the kinds the table
     gives a label where they have none (a row `<kind>-unlabelled`); a frame and a
     diagram, whose prefix is a figure's, are none, and an asset of the document's data
     is no figure. So an element of such a kind that the page numbers is written with
@@ -397,7 +442,9 @@ paper.emd
     number it either, as the page does not. A table with no caption carries no label,
     since Pandoc's Markdown writer drops the id of a table with no caption: it is
     unnumbered in Quarto, and its row says its number is not written. A figure with no
-    caption carries its label, which Quarto numbers.
+    caption carries its label, which Quarto numbers; a figure that holds no single picture
+    (a caption alone) is written by Pandoc's Markdown writer in HTML, which Quarto does
+    not number, so it carries none.
   - **An equation** the page numbers is Quarto's own, `$$ … $$ {#eq-x}`, round the TeX
     Pandoc's display math would hold (an environment as the form that prints no number
     of its own, its row says so). One with an id the page does not number is Pandoc's
@@ -1904,7 +1951,9 @@ LaTeX's own or Quarto's own (a row it inherits is run in the table it comes from
 "`extends`") is run through the file Pandoc's writer makes of that tree, with the options
 `enscribe export` gives it, and the tree Pandoc's reader reads back from the file, with
 the reader `enscribe import` picks for a `.tex` or a `.qmd` (for a `.qmd`, Enscribe's
-Quarto reader); so is the bare frame its example stands in. A form of the format's own
+Quarto reader); so is the bare frame its example stands in. A raw node is read with its
+text too, so that a row can name the exact line a form writes (`RawBlock[format=latex][text=\mainmatter]`),
+and an entry of a map in the metadata is read as the export names it (`crossref:chapters`). A form of the format's own
 written raw (Quarto's numbered equation, `$$ … $$ {#eq-x}`) is read back only so, as the
 format's file holds it. Both are
 stored beside the rows (`make-pandoc-trees.mjs --rows`, keyed by the row, with the hash
