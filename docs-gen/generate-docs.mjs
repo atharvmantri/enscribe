@@ -387,7 +387,7 @@ function importRegions(format, table) {
  * of Pandoc's log, or a comment of the source (notes/specs/interchange.md, "Selectors"). It leaves no mark
  * where it stood: its line says where.
  */
-const outsideTheFlow = (format, r) => (format === 'pandoc' || INTERCHANGE[format]?.extends === 'pandoc')
+const outsideTheFlow = (format, r) => (INTERCHANGE[format]?.chain ?? [format]).includes('pandoc')
   && !PANDOC_KINDS.includes(r.selectors.from.name) && !['Pandoc', 'Meta', 'Block', 'Inline'].includes(r.selectors.from.name);
 
 /** How the table says an import row's loss is reported: a degrade each time, a loss where it stood or
@@ -410,7 +410,7 @@ function reportedOf(r, format) {
 function readsLine(format, compiled) {
   const exts = format === 'pandoc' ? Object.keys(EXT_TO_FORMAT).filter((e) => !(e in EXT_TO_TABLE))
     : Object.keys(EXT_TO_TABLE).filter((e) => EXT_TO_TABLE[e] === format);
-  if (format !== 'pandoc' && compiled.extends !== 'pandoc') return '';
+  if (!(compiled.chain ?? [format]).includes('pandoc')) return '';
   if (!exts.length) throw new Error(`[docs-gen] What translates: the ${format} table extends Pandoc's, and the importer reads no file by it (EXT_TO_TABLE in packages/cli/src/pandoc-import.js): its rows would be rows no import reaches`);
   const list = exts.map(code);
   const named = list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0];
@@ -438,8 +438,8 @@ function glanceCell(rows, value, words, notYetOf) {
 }
 function glanceTable(format, compiled) {
   const label = formatLabel(format);
-  // A row a table inherits is registered, and marked, in the table it comes from.
-  const rowFormat = (r) => (r.inherited ? compiled.extends : format);
+  // A row a table inherits is registered, and marked, in the table it comes from, however far up its chain.
+  const rowFormat = (r) => r.inherited ?? format;
   const elementOf = (sel) => (sel?.name && VOCABULARY[sel.name] ? sel.name : null);
   const exp = compiled.export ?? [];
   const imp = compiled.import ?? [];
@@ -493,7 +493,8 @@ function buildInterchangeEmd() {
 
   // A table that extends another is listed after it ("`extends`", notes/specs/interchange.md).
   const tables = Object.entries(INTERCHANGE);
-  const inOrder = tables.filter(([, x]) => !x.extends).flatMap((e) => [e, ...tables.filter(([, x]) => x.extends === e[0])]);
+  const after = (name) => tables.filter(([, x]) => x.extends === name).flatMap((e) => [e, ...after(e[0])]);
+  const inOrder = tables.filter(([, x]) => !x.extends).flatMap((e) => [e, ...after(e[0])]);
   for (const [format, compiled] of inOrder) {
     // A table's own rows: those a table inherits are listed with the table they come from ("`extends`",
     // notes/specs/interchange.md). A table with no rows of its own lists nothing.
@@ -539,7 +540,7 @@ function buildInterchangeEmd() {
     if (t.import?.length) {
       out += `<sub-section | From ${formatLabel(format)} to Enscribe>\n\n`;
       // Before the groups: after the last group's heading it would read as part of that group.
-      out += PRINTS_FROM_TABLE.has(format) || PRINTS_FROM_TABLE.has(compiled.extends)
+      out += (compiled.chain ?? [format]).some((f) => PRINTS_FROM_TABLE.has(f))
         ? '"Reported" is how the table says a loss is reported: the importer prints each loss in its row\'s own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.\n\n'
         : '"Reported" is how the table says a loss is to be reported. The converters do not print from the table yet.\n\n';
       for (const [title, frames] of importRegions(format, t)) {

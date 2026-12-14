@@ -1251,7 +1251,7 @@ The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`,
 
 <section | Quarto>
 
-`enscribe import` reads a file by this table when its name ends in `.qmd` or `.rmd`, in capitals or not.
+`enscribe import` reads a file by this table when its name ends in `.qmd`, in capitals or not.
 
 Quarto is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list Quarto's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `quarto.lua-smart`.
 
@@ -1499,3 +1499,38 @@ The choice `chapter-numbers` (for `book-body`) follows the document's `book-numb
 | `false` (the default) | numbered on through the document (`crossref: chapters: false`) |
 | `true` | numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`) |
 | any other | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |
+
+<section | R Markdown>
+
+`enscribe import` reads a file by this table when its name ends in `.rmd`, in capitals or not.
+
+R Markdown is read through Quarto: every row of that table applies. "At a glance" counts them in; the tables after it list R Markdown's own rows, and those of Quarto are listed in its section. Pandoc reads it with the reader `quarto.lua-smart`.
+
+<sub-section | Labels>
+
+A label's prefix is renamed, on ids, on the targets of references and on links to an id: R Markdown's on the left, Enscribe's on the right.
+
+| R Markdown | Enscribe |
+|---|---|
+| `fig:` | `fig:` |
+| `tab:` | `tab:` |
+| `eq:` | `eqn:` |
+
+<sub-section | From R Markdown to Enscribe>
+
+"Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
+
+<sub-sub-section | Front matter>
+
+| R Markdown | Case | Enscribe | Disposition | What is lost | Reported |
+|---|---|---|---|---|---|
+| `Meta[key=output]` |  | `config[number-sections]` | degrades | The output format is not imported, only whether it numbers the sections. (a limit of Enscribe) | each time |
+
+<sub-sub-section | Body>
+
+| R Markdown | Case | Enscribe | Disposition | What is lost | Reported |
+|---|---|---|---|---|---|
+| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` | maps |  |  |
+| `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | degrades | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+| `RawInline[format=tex]` | holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)` | `display-math[id]` | maps |  |  |
+| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` | maps |  |  |
