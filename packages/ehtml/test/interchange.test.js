@@ -274,6 +274,16 @@ provoke('`extends` naming the file itself', 12, (f) => { f.ext.extends = 'ext'; 
   const t2 = compile(bare).tables.sub ?? {};
   check('a file that names no reader or labels inherits none along the chain', t2.reader === undefined && t2.labels === undefined, JSON.stringify([t2.reader, t2.labels]));
   // A choice key declared in two files of the chain.
+  // A file inherits a list's rows only when it has that list: `sub` has no export list, and `alpha`'s rows reach a file
+  // that extends it only through an export list of its own, empty or not.
+  check('a file with no export list inherits no export row', (sub.export ?? []).length === 0, JSON.stringify((sub.export ?? []).map((r) => r.id)));
+  const reads = valid();
+  reads.readonly = { format: 'readonly', name: 'Read only', extends: 'alpha', frames: { import: { body: '{example}' } }, import: [] };
+  reads.writes = { format: 'writes', name: 'Writes too', extends: 'alpha', frames: { import: { body: '{example}' } }, import: [], export: [] };
+  const { tables: lists, errors: listErrors } = compile(reads);
+  check('a read-only format inherits no export row; one with an export list, empty, inherits them all',
+    listErrors.length === 0 && (lists.readonly?.export ?? []).length === 0 && (lists.writes?.export ?? []).length === reads.alpha.export.length,
+    JSON.stringify({ errors: listErrors.map((e) => `${e.file} [${e.check}] ${e.message}`), readonly: (lists.readonly?.export ?? []).length, writes: (lists.writes?.export ?? []).length }));
   // Without the base's `text`, a row with a case on a word has no main row.
   const untexted = valid();
   untexted.sub = structuredClone(files.sub);

@@ -78,12 +78,16 @@ export function run_tests() {
   // ── the tables that read Pandoc's tree (notes/specs/interchange.md, "`extends`") ──
   {
     const tables = loadPandocTables(INTERCHANGE, IMPORTER_CASES);
-    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it');
+    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
     assert.throws(() => loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, 'case-of-no-row': () => true }),
       /case-of-no-row/, 'a case that names a row of no table the importer loads is refused');
     // A .qmd read by the Quarto table takes the rows it inherits (a heading is a section).
     const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Header', c: [1, A(), [S('Intro')]] }] }, { table: 'quarto' });
     assert.equal(tagged(tree, 'section').length, 1, 'the Quarto table takes the rows it inherits');
+    // An .Rmd read by the R Markdown table takes the rows it inherits from both files up its chain: Quarto's cell,
+    // and Pandoc's heading.
+    const rmd = convertPandoc({ meta: {}, blocks: [{ t: 'Header', c: [1, A(), [S('Intro')]] }, { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'setup']]], 'x <- 1'] }] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.deepEqual([tagged(rmd, 'section').length, tagged(rmd, 'code-block')[0]?.kwargs?.options], [1, 'setup'], 'the R Markdown table takes the rows of Quarto\'s and of Pandoc\'s tables');
     assert.throws(() => convertPandoc({ meta: {}, blocks: [] }, { table: 'nowhere' }), /nowhere/, 'a table no file declares is refused');
     console.log('PASS: pandoc-import — every table that reads Pandoc\'s tree is loaded, with its cases');
   }
@@ -2106,8 +2110,8 @@ export function run_tests() {
     assert.equal(figs.length, 1, `one figure, the chunk that draws one: ${figs.length}`);
     const [fig] = figs;
     assert.equal(fig?.id, 'fig:curve', `the figure is labelled fig: and the chunk's label: ${JSON.stringify(fig?.id)}`);
-    const [caption] = tagged({ children: [fig] }, 'caption');
-    assert.ok(caption && JSON.stringify(caption).includes('The temperature of one cup.'), `its caption is the chunk's fig.cap: ${JSON.stringify(caption)}`);
+    // Its caption as the parser gives one (`caption=`), which the gate makes the figure's <caption>.
+    assert.equal(fig?.kwargs?.caption, 'The temperature of one cup.', `its caption is the chunk's fig.cap: ${JSON.stringify(fig?.kwargs)}`);
     const inFig = tagged({ children: [fig] }, 'code-block');
     assert.equal(inFig.length, 1, 'the figure holds the chunk\'s listing');
     assert.equal(inFig[0]?.kwargs?.options, 'curve, echo=FALSE, fig.cap="The temperature of one cup."', 'the listing keeps the chunk\'s options as written');
@@ -2115,10 +2119,10 @@ export function run_tests() {
     assert.equal(listings.length, 2, 'the chunk that makes a table stays a listing, outside any figure');
     const [config] = tagged(tree, 'config');
     assert.equal(String(config?.kwargs?.['number-sections'] ?? config?.booleans?.['number-sections']), 'true', `bookdown's html_document2 numbers its sections: ${JSON.stringify(config?.kwargs)}`);
-    for (const id of ['output-number-sections', 'bookdown-figure-chunk', 'bookdown-ref-to-code', 'cell']) {
-      const message = (rows[id] ?? INTERCHANGE.quarto.import.find((r) => r.id === id))?.message;
-      assert.ok(message && said.some((m) => m.startsWith(message)), `the run says the row ${id}'s line: ${JSON.stringify(said)}`);
-    }
+    // The lines said, each once a node: the output format's, the reference to what code makes, and the cell's, for
+    // each chunk (the figure's chunk too: its figure row maps, and the cell's line says what is lost).
+    const line = (id) => (rows[id] ?? INTERCHANGE.quarto.import.find((r) => r.id === id))?.message;
+    assert.deepEqual(said, [line('output-number-sections'), line('bookdown-ref-to-code'), line('cell'), line('cell')], `the run's lines: ${JSON.stringify(said, null, 1)}`);
     assert.ok(!said.some((m) => /no row of its own is not imported: `output`/.test(m)), `\`output\` has a row now: ${JSON.stringify(said)}`);
     // The read-back law: the page the import shows and the page its saved file gives.
     const path = join(FIXTURES, 'rmd-refs.emd');
