@@ -1754,12 +1754,14 @@ stay as typed, as Quarto shows them.
 
 - **`reader`** is `quarto.lua-smart`, the Quarto table's, named again: a file's reader
   is its own ("`extends`").
-- **`labels`** are bookdown's: `fig:` and `tab:` as they stand, `eq:` to `eqn:`. bookdown
-  labels a chunk's figure `fig:` and the chunk's label, writes an equation's label
-  `(\#eq:…)`, and gives a section its id with no prefix. Quarto's map is not inherited:
-  in an `.Rmd`, a citation is a reference only when its keys are bookdown's labels
-  (`@fig:x`), and an id with Quarto's prefix is kept as it is (`fig-x`). bookdown's
-  theorem kinds join the map when their blocks are read.
+- **`labels`** is `target`, as LaTeX's is ("`labels`"): bookdown labels a chunk's figure
+  `fig:` and the chunk's label, writes an equation's label `(\#eq:…)`, and gives a
+  section its id with no prefix, so no map of prefixes reaches every label (a section's
+  has none, and a reference to a section reaches it only by `sec:`). Each label is
+  renamed by the element it names: `eq:cooling` on a display is `eqn:cooling`, a
+  section's `methods` is `sec:methods`, a chunk's figure keeps `fig:curve`; every
+  reference to it follows. Quarto's map is not inherited: in an `.Rmd`, a citation is a
+  citation, as in bookdown, whose references are `\@ref(…)`.
 - **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
   backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
@@ -1785,8 +1787,10 @@ stay as typed, as Quarto shows them.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
-  its label. A reference whose target, after its prefix, is the label of a chunk that
-  stays a listing shows Enscribe's missing-target mark, and the run says why.
+  its label. A reference whose target is no label the document gives (an id, a
+  display's `(\#…)`, a chunk's figure's), and whose target after its first colon is the
+  label of a chunk that stays a listing, shows Enscribe's missing-target mark, and the
+  run says why.
 - **Section numbering** (the row `output-number-sections`). `output:` names the format R
   Markdown renders with, the first where it names several; Pandoc's tree keeps the keys
   of a map in alphabetical order, not as written, so the first in that order is read.
