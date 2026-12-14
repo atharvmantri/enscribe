@@ -42,6 +42,9 @@ const CSS = readFileSync(CSS_PATH, 'utf8');
 // real divergences are triaged and filed.
 const FILED_BUGS = {
   // 'RQ-XXX-Sn': '#NN',
+  'RQ-DOC-S6': '#703',   // a wide table is drawn outside the reading column
+  'RQ-FRM-S3': '#703',
+  'RQ-INL-S2': '#703',   // code is one size fixed to the page
 };
 
 // ── CSS helpers for S checkers ───────────────────────────────────────────────
@@ -58,6 +61,16 @@ function cssRuleHas(selRe, propRe) {
   return false;
 }
 const cssHasSelector = (selRe) => (selRe instanceof RegExp ? selRe : new RegExp(selRe)).test(CSS);
+// The declarations of the first rule whose whole selector is `sel` (comments removed), or ''.
+function cssRuleBody(sel) {
+  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+  let m;
+  while ((m = ruleRe.exec(css))) if (m[1].trim() === sel) return m[2];
+  return '';
+}
+// A box that scrolls sideways and never grows a vertical scrollbar (#217).
+const scrollsSideways = (body) => /overflow-x\s*:\s*auto/.test(body) && /overflow-y\s*:\s*hidden/.test(body);
 
 // S-predicate checkers. Each returns true (pass) / false (fail). Keyed by id.
 const S_CHECKS = {
@@ -68,20 +81,32 @@ const S_CHECKS = {
   // #397: the heading-wrap reset — native headings inside title elements
   // inherit the title's typography and carry no UA margins (pixel-inert wrap).
   'RQ-DOC-S5': () => cssRuleHas(/section-title[^{]*>\s*:is\(h1|title[^{]*>\s*:is\(h1, h2/, /font\s*:\s*inherit/),
+  // #703: a block wider than the column scrolls inside its own box — an equation, a code block, a table.
+  'RQ-DOC-S6': () => scrollsSideways(cssRuleBody('display-math')) && /overflow-x\s*:\s*auto/.test(cssRuleBody('pre')) &&
+    scrollsSideways(cssRuleBody('table')),
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),
   'RQ-BLK-S1': () => cssRuleHas(/blockquote/, /border-left/),
   'RQ-BLK-S2': () => cssRuleHas(/\bp\b|paragraph/, /margin-bottom/) || cssRuleHas(/ul|ol|list/, /padding-left/),
   'RQ-INL-S1': () => cssRuleHas(/strong/, /font-weight\s*:\s*(700|bold)/) || cssRuleHas(/em\b/, /font-style\s*:\s*italic/),
+  // #703: code's size is a share of the words around it (em), not one size fixed to the page.
+  'RQ-INL-S2': () => /--enscribe-text-code\s*:\s*0\.95em\s*;/.test(CSS) && /font-size\s*:\s*var\(--enscribe-text-code\)/.test(cssRuleBody('code')),
   'RQ-FRM-S1': () => cssRuleHas(/figure-label|table-label/, /font-weight\s*:\s*700/),
   'RQ-FRM-S2': () => cssRuleHas(/figure/, /display\s*:\s*block|margin/) && cssHasSelector(/figcaption|caption/),
-  'RQ-FRM-S3': () => cssRuleHas(/table/, /border-collapse/) && cssHasSelector(/thead|th\b/),
+  // #703: a table is its own box that scrolls sideways; its captions are blocks; one step smaller on a narrow screen.
+  'RQ-FRM-S3': () => {
+    const t = cssRuleBody('table');
+    return /display\s*:\s*block/.test(t) && scrollsSideways(t) && /border-collapse/.test(t) && !/width\s*:\s*100%/.test(t) &&
+      /display\s*:\s*block/.test(cssRuleBody('caption')) && cssHasSelector(/thead|th\b/) &&
+      /@media\s*\(max-width:\s*480px\)\s*\{[\s\S]*?\btable\s*\{[^}]*font-size\s*:\s*var\(--enscribe-text-xs\)/.test(CSS);
+  },
   'RQ-FRM-S4': () => cssRuleHas(/frameable-border/, /border/),
   'RQ-FRM-S5': () => cssRuleHas(/\.title/, /font-weight\s*:\s*700/),
   'RQ-FRM-S6': () => cssHasSelector(/\.caption/),
   'RQ-FRM-S7': () => cssHasSelector(/aside\[data-aside-type/) || cssHasSelector(/--enscribe-callout/),
   'RQ-DSL-S1': () => cssHasSelector(/\.mermaid|pre/),
   'RQ-DSL-SOURCE-S1': () => cssHasSelector(/enscribe-source/),
-  'RQ-MATH-S1': () => cssRuleHas(/display-math/, /display\s*:\s*flex|margin/),
+  'RQ-MATH-S1': () => cssRuleHas(/display-math/, /display\s*:\s*flex|margin/) &&
+    scrollsSideways(cssRuleBody('display-math')) && scrollsSideways(cssRuleBody('display-math > .katex-display')),
   'RQ-MATH-S2': () => cssRuleHas(/inline-math/, /display\s*:\s*inline/),
   // #543: no environment has a rule of its own — every display is presented by display-math's
   // rules (S1). With the comments removed first (a comment may hold braces), no rule's selectors

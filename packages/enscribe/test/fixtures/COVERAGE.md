@@ -8,19 +8,19 @@
 ## Summary
 
 - **Behavior cells:** 371  ·  **fixtures:** 111  ·  **annexed (generated) elements:** 19
-- **Covered:** 64 (17%)
-- **By status:** `deferred` 18 · `gap` 287 · `needs-review` 2 · `pass` 64
+- **Covered:** 32 (9%)
+- **By status:** `deferred` 18 · `divergent:#703` 23 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 32
 - **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 322
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
 ## RQ-DOC — Document structure (article)
 
-**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`
+**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`, `RQ-DOC-S6`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
-| `article` | base | specified | `context/ctx-article-minimal.emd` | 🟢 pass |
+| `article` | base | specified | `context/ctx-article-minimal.emd` | 🟠 divergent:#703 |
 | `article` | id | specified | — | 🔴 gap |
 | `article` | class | specified | — | 🔴 gap |
 | `article` | kwarg:numbering-style | specified | — | 🔴 gap |
@@ -30,9 +30,9 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `section` | base | specified | — | 🔴 gap |
 | `section` | id | specified | — | 🔴 gap |
 | `section` | class | specified | — | 🔴 gap |
-| `section` | kwarg:sec-type | specified | `context/ctx-article-complete.emd` `context/ctx-article-complete.emd` | 🟢 pass |
+| `section` | kwarg:sec-type | specified | `context/ctx-article-complete.emd` `context/ctx-article-complete.emd` | 🟠 divergent:#703 |
 | `section` | kwarg:numbering-style | specified | — | 🔴 gap |
-| `section` | form:pipe | specified | `context/ctx-article-complete.emd` `context/ctx-article-minimal.emd` | 🟢 pass |
+| `section` | form:pipe | specified | `context/ctx-article-complete.emd` `context/ctx-article-minimal.emd` | 🟠 divergent:#703 |
 | `section` | form:slash | specified | — | 🔴 gap |
 | `section` | form:long | specified | — | 🔴 gap |
 | `section` | register:sigil | specified | — | 🔴 gap |
@@ -42,7 +42,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `sub-section` | class | specified | — | 🔴 gap |
 | `sub-section` | kwarg:sec-type | specified | — | 🔴 gap |
 | `sub-section` | kwarg:numbering-style | specified | — | 🔴 gap |
-| `sub-section` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟢 pass |
+| `sub-section` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟠 divergent:#703 |
 | `sub-section` | form:slash | specified | — | 🔴 gap |
 | `sub-section` | form:long | specified | — | 🔴 gap |
 | `sub-section` | register:sigil | specified | — | 🔴 gap |
@@ -52,7 +52,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `sub-sub-section` | class | specified | — | 🔴 gap |
 | `sub-sub-section` | kwarg:sec-type | specified | — | 🔴 gap |
 | `sub-sub-section` | kwarg:numbering-style | specified | — | 🔴 gap |
-| `sub-sub-section` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟢 pass |
+| `sub-sub-section` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟠 divergent:#703 |
 | `sub-sub-section` | form:slash | specified | — | 🔴 gap |
 | `sub-sub-section` | form:long | specified | — | 🔴 gap |
 | `sub-sub-section` | register:sigil | specified | — | 🔴 gap |
@@ -144,33 +144,33 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 ## RQ-INL — Inline prose
 
-**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-M2`
+**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-S2`, `RQ-INL-M2`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
-| `abbr` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `b` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `code` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `abbr` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `b` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `code` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
 | `em` | base | specified | — | 🔴 gap |
 | `em` | id | specified | — | 🔴 gap |
 | `em` | class | specified | — | 🔴 gap |
-| `em` | form:pipe | specified | `sweep/swp-inline.emd` | 🟢 pass |
-| `em` | form:long | specified | `sweep/swp-inline.emd` | 🟢 pass |
-| `i` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `kbd` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `output` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `q` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `s` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `samp` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `em` | form:pipe | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `em` | form:long | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `i` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `kbd` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `output` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `q` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `s` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `samp` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
 | `strong` | base | specified | — | 🔴 gap |
 | `strong` | id | specified | — | 🔴 gap |
 | `strong` | class | specified | — | 🔴 gap |
-| `strong` | form:pipe | specified | `sweep/swp-inline.emd` | 🟢 pass |
+| `strong` | form:pipe | specified | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
 | `strong` | form:long | specified | — | 🔴 gap |
-| `sub` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `sup` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `u` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
-| `var` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `sub` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `sup` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `u` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
+| `var` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟠 divergent:#703 |
 
 ## RQ-FRM — Frameables
 
@@ -203,7 +203,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `fig` | kwarg:width | specified | — | 🔴 gap |
 | `fig` | kwarg:type | specified | — | 🔴 gap |
 | `fig` | kwarg:caption | specified | — | 🔴 gap |
-| `fig` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟢 pass |
+| `fig` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟠 divergent:#703 |
 | `fig` | form:slash | specified | — | 🔴 gap |
 | `fig` | form:long | specified | — | 🔴 gap |
 | `figure` | base | specified | — | 🔴 gap |
@@ -245,7 +245,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `table` | id | specified | — | 🔴 gap |
 | `table` | class | specified | — | 🔴 gap |
 | `table` | kwarg:parse-columns | specified | — | 🔴 gap |
-| `table` | kwarg:caption | specified | `context/ctx-article-complete.emd` | 🟢 pass |
+| `table` | kwarg:caption | specified | `context/ctx-article-complete.emd` | 🟠 divergent:#703 |
 | `table` | kwarg:src | specified | — | 🔴 gap |
 | `table` | kwarg:type | specified | — | 🔴 gap |
 | `table` | form:pipe | specified | — | 🔴 gap |
@@ -324,49 +324,49 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `corollary` | id | specified | — | 🔴 gap |
 | `corollary` | class | specified | — | 🔴 gap |
 | `corollary` | kwarg:name | specified | — | 🔴 gap |
-| `corollary` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `corollary` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `corollary` | form:long | specified | — | 🔴 gap |
 | `definition` | base | specified | — | 🔴 gap |
 | `definition` | id | specified | — | 🔴 gap |
 | `definition` | class | specified | — | 🔴 gap |
 | `definition` | kwarg:name | specified | — | 🔴 gap |
-| `definition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `definition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `definition` | form:long | specified | — | 🔴 gap |
 | `example` | base | specified | — | 🔴 gap |
 | `example` | id | specified | — | 🔴 gap |
 | `example` | class | specified | — | 🔴 gap |
 | `example` | kwarg:name | specified | — | 🔴 gap |
-| `example` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `example` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `example` | form:long | specified | — | 🔴 gap |
 | `lemma` | base | specified | — | 🔴 gap |
 | `lemma` | id | specified | — | 🔴 gap |
 | `lemma` | class | specified | — | 🔴 gap |
 | `lemma` | kwarg:name | specified | — | 🔴 gap |
-| `lemma` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `lemma` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `lemma` | form:long | specified | — | 🔴 gap |
 | `proof` | base | specified | — | 🔴 gap |
 | `proof` | id | specified | — | 🔴 gap |
 | `proof` | class | specified | — | 🔴 gap |
 | `proof` | kwarg:name | specified | — | 🔴 gap |
 | `proof` | form:pipe | specified | — | 🔴 gap |
-| `proof` | form:long | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `proof` | form:long | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `proposition` | base | specified | — | 🔴 gap |
 | `proposition` | id | specified | — | 🔴 gap |
 | `proposition` | class | specified | — | 🔴 gap |
 | `proposition` | kwarg:name | specified | — | 🔴 gap |
-| `proposition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `proposition` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `proposition` | form:long | specified | — | 🔴 gap |
 | `remark` | base | specified | — | 🔴 gap |
 | `remark` | id | specified | — | 🔴 gap |
 | `remark` | class | specified | — | 🔴 gap |
 | `remark` | kwarg:name | specified | — | 🔴 gap |
-| `remark` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `remark` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `remark` | form:long | specified | — | 🔴 gap |
 | `theorem` | base | specified | — | 🔴 gap |
 | `theorem` | id | specified | — | 🔴 gap |
 | `theorem` | class | specified | — | 🔴 gap |
-| `theorem` | kwarg:name | specified | `sweep/swp-theorem.emd` | 🟢 pass |
-| `theorem` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
+| `theorem` | kwarg:name | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
+| `theorem` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟠 divergent:? |
 | `theorem` | form:long | specified | — | 🔴 gap |
 
 ## RQ-XREF — Cross-references and citations

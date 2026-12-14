@@ -15,6 +15,15 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-DOC-S5": {
+    "kind": "S",
+    "pass": true
+  },
+  "RQ-DOC-S6": {
+    "kind": "S",
+    "pass": false,
+    "bug": "#703"
+  },
   "RQ-META-S1": {
     "kind": "S",
     "pass": true
@@ -31,6 +40,11 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-INL-S2": {
+    "kind": "S",
+    "pass": false,
+    "bug": "#703"
+  },
   "RQ-FRM-S1": {
     "kind": "S",
     "pass": true
@@ -41,7 +55,8 @@
   },
   "RQ-FRM-S3": {
     "kind": "S",
-    "pass": true
+    "pass": false,
+    "bug": "#703"
   },
   "RQ-FRM-S4": {
     "kind": "S",
@@ -302,6 +317,10 @@
     "kind": "M",
     "pass": true
   },
+  "RQ-DOC-M4": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-META-M1": {
     "kind": "M",
     "pass": true
@@ -344,7 +363,8 @@
   },
   "RQ-THM-M1": {
     "kind": "M",
-    "pass": true
+    "pass": false,
+    "bug": "?"
   },
   "RQ-THM-M2": {
     "kind": "M",

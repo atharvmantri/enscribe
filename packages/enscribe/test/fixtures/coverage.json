@@ -7,8 +7,10 @@
   },
   "byStatus": {
     "gap": 287,
-    "pass": 64,
+    "divergent:#703": 23,
+    "pass": 32,
     "deferred": 18,
+    "divergent:?": 9,
     "needs-review": 2
   },
   "byDisposition": {
@@ -199,12 +201,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "abc/base",
@@ -451,12 +454,13 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [
         "context/ctx-article-minimal.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "article/id",
@@ -473,7 +477,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -493,7 +498,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -513,7 +519,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -533,7 +540,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -553,7 +561,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -573,7 +582,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -969,12 +979,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "bib-entry/base",
@@ -1877,12 +1888,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "code-block/deferred",
@@ -1991,7 +2003,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "corollary/form:long",
@@ -2284,7 +2296,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "definition/form:long",
@@ -2532,6 +2544,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -2546,6 +2559,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -2560,6 +2574,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -2574,12 +2589,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "em/form:long",
@@ -2590,12 +2606,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "email/deferred",
@@ -2779,7 +2796,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "example/form:long",
@@ -3076,7 +3093,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "fig/form:slash",
@@ -3726,12 +3743,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "img/base",
@@ -3993,12 +4011,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "keywords/deferred",
@@ -4109,7 +4128,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "lemma/form:long",
@@ -4916,12 +4935,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "p/blanket",
@@ -5030,7 +5050,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "proposition/base",
@@ -5107,7 +5127,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "proposition/form:long",
@@ -5150,12 +5170,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "quote/alias",
@@ -5385,7 +5406,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "remark/form:long",
@@ -5411,12 +5432,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "samp/blanket",
@@ -5427,12 +5449,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "section/base",
@@ -5449,7 +5472,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5469,7 +5493,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5489,7 +5514,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5509,13 +5535,14 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd",
         "context/ctx-article-complete.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "section/kwarg:numbering-style",
@@ -5532,7 +5559,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5552,13 +5580,14 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd",
         "context/ctx-article-minimal.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "section/form:slash",
@@ -5575,7 +5604,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5595,7 +5625,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5615,7 +5646,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5635,7 +5667,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5649,6 +5682,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -5663,6 +5697,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -5677,6 +5712,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -5691,12 +5727,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "strong/form:long",
@@ -5707,6 +5744,7 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [],
@@ -5721,12 +5759,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "sub-section/base",
@@ -5743,7 +5782,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5763,7 +5803,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5783,7 +5824,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5803,7 +5845,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5823,7 +5866,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5843,12 +5887,13 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "sub-section/form:slash",
@@ -5865,7 +5910,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5885,7 +5931,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5905,7 +5952,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5925,7 +5973,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5945,7 +5994,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5965,7 +6015,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5985,7 +6036,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6005,7 +6057,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6025,7 +6078,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6045,12 +6099,13 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "sub-sub-section/form:slash",
@@ -6067,7 +6122,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6087,7 +6143,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6107,7 +6164,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6127,7 +6185,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6164,7 +6223,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6184,7 +6244,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6204,7 +6265,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6224,7 +6286,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6244,7 +6307,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6275,12 +6339,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "svg/base",
@@ -6674,7 +6739,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "table/kwarg:src",
@@ -6893,7 +6958,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "theorem/form:pipe",
@@ -6910,7 +6975,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "pass"
+      "status": "divergent:?"
     },
     {
       "key": "theorem/form:long",
@@ -6942,7 +7007,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6962,7 +7028,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6982,7 +7049,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7002,7 +7070,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7022,7 +7091,8 @@
         "RQ-DOC-S2",
         "RQ-DOC-S3",
         "RQ-DOC-S4",
-        "RQ-DOC-S5"
+        "RQ-DOC-S5",
+        "RQ-DOC-S6"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7176,12 +7246,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "var/blanket",
@@ -7192,12 +7263,13 @@
       "predicates": [
         "RQ-INL-M1",
         "RQ-INL-S1",
+        "RQ-INL-S2",
         "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-inline.emd"
       ],
-      "status": "pass"
+      "status": "divergent:#703"
     },
     {
       "key": "version/deferred",
