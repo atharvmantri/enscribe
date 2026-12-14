@@ -1986,7 +1986,7 @@ export function run_tests() {
         'The picture `a-folder.png` is not there.', 'The picture `/nowhere/at/all.png` is not there.'];
       for (const target of [source, join(root, 'out')]) {
         const said = [];
-        convertPandoc(structuredClone(ast), { reader: 'markdown', source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
+        convertPandoc(structuredClone(ast), { source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
         assert.deepEqual(pictureLines(said), lines,
           `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link, a figure's later panel: ${JSON.stringify(said)}`);
       }
@@ -2013,7 +2013,7 @@ export function run_tests() {
         const bare = { t: 'Image', c: [A(), [], ['media/bare.png', '']] };
         const names = { 'media/in-link.png': 'a.png', 'media/first.png': 'b.png', 'media/second.png': 'c.png', 'media/bare.png': 'd.png' };
         const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [linked] }, panels, { t: 'Para', c: [S('See'), SP, bare, SP, S('here.')] }] },
-          { reader: 'docx', source: { name: 'p.docx', text: '' }, onDropped: () => {}, paths: { source, target: source }, media: { names, folder: join(source, 'p-media'), base: source, used } });
+          { source: { name: 'p.docx', text: '' }, onDropped: () => {}, paths: { source, target: source }, media: { names, folder: join(source, 'p-media'), base: source, used } });
         assert.deepEqual([...used].sort(), ['b.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
         const bareLink = tagged(tree, 'a').find((a) => a.kwargs?.href === 'p-media/d.png');
         assert.equal(bareLink?.content?.[0]?.value, 'p-media/d.png', `a picture with no description reads as the written name, not its path in the file: ${JSON.stringify(bareLink?.content)}`);
@@ -2039,7 +2039,7 @@ export function run_tests() {
       const run = (cite) => {
         const said = [];
         const tree = convertPandoc({ meta: { bibliography: { t: 'MetaInlines', c: [S('refs.bib')] } }, blocks: [figure, { t: 'Para', c: [S('See'), SP, cite, S('.')] }] },
-          { table: 'quarto', reader: 'markdown', source: { name: 'mixed.qmd', text: '' }, onDropped: (m) => said.push(m), paths: { source: root, target: root } });
+          { table: 'quarto', source: { name: 'mixed.qmd', text: '' }, onDropped: (m) => said.push(m), paths: { source: root, target: root } });
         const para = tree.children.find((n) => n.type === 'paragraph' && n.children.some((c) => c.tagname === 'ref' || c.tagname === 'cite'));
         const tags = para.children.map((c, i) => (c.tagname ? i : -1)).filter((i) => i >= 0);
         const parts = para.children.slice(tags[0], tags.at(-1) + 1).map((c) => (c.tagname ? `${c.tagname} ${c.atRefs.join(',')}${c.kwargs?.format ? ` format=${c.kwargs.format}` : ''}${c.kwargs?.style ? ` style=${c.kwargs.style}` : ''}` : JSON.stringify(c.value)));

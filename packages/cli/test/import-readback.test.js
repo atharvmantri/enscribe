@@ -183,7 +183,7 @@ export function runLaw() {
       const stored = JSON.parse(readFileSync(treePath, 'utf8'));
       // A document of the acceptance set is imported as the command imports it.
       const asTheCommand = ACCEPTANCE.includes(docName(source))
-        ? { reader: stored.from, source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
+        ? { source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
       // The pictures the file holds inside, as the command names them, written beside an .emd written beside the source (#677).
       const media = stored.media ? { media: { names: stored.media, ...picturesFolder(source, source.replace(/\.[^./]*$/, '.emd')) } } : {};
       return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand, ...media });

@@ -826,7 +826,7 @@ function doImport(opts, diag) {
     // The main file, as Pandoc names it in its log, and its text: where an entry stands, and its comments,
     // are read from it ("The LaTeX table").
     const main = { name: basename(opts.input), text: readFileSync(opts.input, 'utf8') };
-    const tree = convertPandoc(ast, { table, reader: detectFormat(opts.input, opts.from), source: main, onDropped: losses.onDropped, paths: { source, target }, ...(media ? { media } : {}) });
+    const tree = convertPandoc(ast, { table, source: main, onDropped: losses.onDropped, paths: { source, target }, ...(media ? { media } : {}) });
     losses.report(file);
     if (opts.emd) {
       // Nothing is rendered: a library the .emd names that cannot be read is said here, once, in the
