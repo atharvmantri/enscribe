@@ -513,6 +513,35 @@ export function run_tests() {
     }
   });
 
+  check('a write that fails after the pictures are written takes them back, with the folder the run made', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
+    const here = process.cwd();
+    try {
+      mkdirSync(join(dir, 'in'));
+      copyFileSync(join(INPUTS, 'pictures', 'two.docx'), join(dir, 'in', 'two.docx'));
+      // -o names a folder: it names no plain file, so the pictures go in the current folder, and the write of the output fails.
+      mkdirSync(join(dir, 'out', 'p.emd'), { recursive: true });
+      mkdirSync(join(dir, 'cwd'));
+      process.chdir(join(dir, 'cwd'));
+      const failed = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'out', 'p.emd')]);
+      const left = readdirSync(join(dir, 'cwd'));
+      // A folder already there is kept, and a picture already in it; only what this run wrote is taken back.
+      mkdirSync(join(dir, 'cwd', 'two-media'));
+      writeFileSync(join(dir, 'cwd', 'two-media', 'mine.txt'), 'kept');
+      const again = invoke(['import', join(dir, 'in', 'two.docx'), '--emd', '-o', join(dir, 'out', 'p.emd')]);
+      process.chdir(here);
+      assert.equal(failed.code, 1, `a folder as -o: exits 1; stderr:\n${failed.err}`);
+      assert.ok(!/^\s+at /m.test(failed.err) && failed.lines.filter((l) => l.startsWith('enscribe: ')).length === 1, `one line, no stack:\n${failed.err}`);
+      assert.deepEqual(left, [], `no picture and no folder left:\n${failed.err}`);
+      assert.ok(!failed.out.includes('Wrote the') && !failed.err.includes('Wrote the'), 'and nothing said written');
+      assert.equal(again.code, 1, `again, with a folder there: exits 1; stderr:\n${again.err}`);
+      assert.deepEqual(readdirSync(join(dir, 'cwd', 'two-media')), ['mine.txt'], 'the folder already there is kept, with what it held');
+    } finally {
+      process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   check('a reader whose file holds no pictures inside gets no filter and gives no media', true, () => {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-pictures-'));
     try {
