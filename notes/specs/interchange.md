@@ -272,7 +272,8 @@ paper.emd
   - **The kinds.** A part of a kind LaTeX has a form for is written in it: a part is LaTeX's
     `\part` (`\part*` where the page does not number it), numbered apart from the chapters, so the chapters after it are numbered
     otherwise than on the page, where a part takes a number of the chapters' count; the
-    run says so in one line. A kind with no form of its own (an introduction, a
+    run says so in one line, and a reference to a heading of such a book is its words
+    ("A reference", in LaTeX's table). A kind with no form of its own (an introduction, a
     conclusion, a part of another kind; a preface, a foreword, a dedication, a glossary,
     an afterword, a colophon) is a chapter with its title, unnumbered where the page does
     not number it, and the run says which kinds, once each. Quarto, which has no part in
@@ -380,13 +381,16 @@ paper.emd
   - **A reference** to a target whose form in LaTeX carries a number of LaTeX's own,
     the render's (a numbered display or theorem, which LaTeX's rows write; a numbered
     figure or table with a caption, whose `\caption` and `\label` Pandoc's writer
-    writes), is the words the render prints round the number, by the render's own
-    composer (`FORMAT_TEXT`, through `referenceAroundNumber`), and LaTeX's `\ref{id}`
-    for the number, so LaTeX keeps it right. A reference to any other target (one the
-    render does not number; a section, whose numbering is a setting, which is not
-    written; a figure with no caption; a table the render could not read; a box; a
-    target the export cannot find) is its words linked to the id (`\hyperref`), which its
-    row says LaTeX does not keep up to date. A reference that
+    writes; a section, a chapter or an appendix the page numbers, which LaTeX numbers
+    as the page does, since the export writes unnumbered every heading the page does
+    not number, "Section numbering"), is the words the render prints round the number,
+    by the render's own composer (`FORMAT_TEXT`, through `referenceAroundNumber`), and
+    LaTeX's `\ref{id}` for the number, so LaTeX keeps it right. A reference to any other
+    target (one the render does not number; a part, and every heading of a book with a
+    part the page numbers, which LaTeX numbers otherwise than the page, "A book", #684;
+    a figure with no caption; a table the render could not read; a box; a target the
+    export cannot find) is its words linked to the id (`\hyperref`), which its row says
+    LaTeX does not keep up to date. A reference that
     links nothing (`-link`) is `\ref*`, which prints the number and links nothing, or
     its words alone. An id is written
     as the `\label` of the form that takes one, spelled as Pandoc's LaTeX writer
@@ -416,12 +420,15 @@ paper.emd
   `number-sections` and Pandoc's `numbersections` for LaTeX, in the metadata, so the
   format numbers the sections the page numbers, and a LaTeX appendix is lettered. The
   import reads Quarto's back as the setting. How deep the page numbers
-  (`number-depth`) is not written: the run says so with Enscribe's other settings. In
-  Quarto, which numbers every heading of a document that numbers its sections, inside
-  another block too, a heading the page does not number (inside another construct, or
-  below `number-depth`) is written unnumbered (`.unnumbered`, a row
-  `<kind>-not-numbered`), so Quarto numbers the headings the page numbers. A section's
-  number is read where the render stamps it, on its title.
+  (`number-depth`) is not written: the run says so with Enscribe's other settings. Each
+  format numbers every heading of a document that numbers its sections, inside another
+  block too (LaTeX to the depth Pandoc's template sets, 5, below every level the page
+  has), so a heading the page does not number (inside another construct, below
+  `number-depth`, or inside a section the page does not number) is written unnumbered
+  (`.unnumbered`, a row `<kind>-not-numbered` of Pandoc's table, which both extend), and
+  each format numbers exactly the headings the page numbers, in the page's order, with
+  the page's numbers, but a part's ("A book"). A section's number is read where the
+  render stamps it, on its title.
 - **Quarto's own forms** (Quarto's table; the forms session 29's Quarto import reads,
   "The Quarto table").
   - **Labels.** Every id the export writes, the target of every reference and the
