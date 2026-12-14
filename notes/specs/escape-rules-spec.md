@@ -137,6 +137,16 @@ A quoted value is read on one line: a value left open stops at the end of its li
 
 Produces one citation key `@smith2024, jones2024` (a single item with a comma in the middle). With `@` stripped by the cite resolver, the effective key is `smith2024, jones2024`.
 
+**An unquoted item holds no space or line break at its edges.** `[ a , b ]` is the items `a` and `b`, and a list laid out over several lines is the same list:
+
+```
+<aside [a,
+  b
+] | …>
+```
+
+holds the items `a` and `b`, and nothing is said. Spaces inside an item are kept, as in `@smith2024, jones2024` above. A line break inside an item is a line break in a value, read as a space and said, as above. A quoted item keeps every character inside its quotes: `[" a ", b]` is the items ` a ` and `b`, and the writer quotes an item whose edges hold a space.
+
 **The `@` prefix in attribute positions** is a grammar-level sigil (F1: `@key` is an AtRef attribute). To write a literal `@` in an attribute value (e.g., a Twitter handle), use a quoted value:
 
 ```
