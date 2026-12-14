@@ -40,6 +40,10 @@ import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } fr
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
+import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
+import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
+import { VFile } from 'vfile';
+import { readFileSync } from 'node:fs';
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -501,6 +505,47 @@ function glanceTable(format, compiled) {
   return out;
 }
 
+/**
+ * The site's repository address: the website master's `<config repo>`, read as the site build reads it (the
+ * master through the document pipeline, then its config; static-website.js). The issue numbers of "What
+ * translates" link to it; a master with none makes the generator fail, since the page would print numbers it
+ * cannot link.
+ */
+function siteRepository() {
+  const source = readFileSync(join(DOCS, 'index.emd'), 'utf8');
+  const proc = buildDocumentPipeline({ assetsDir: DOCS });
+  const file = new VFile({ path: 'index.emd', value: source });
+  proc.runSync(proc.parse(source), file);
+  const repo = file.data?.[ENSCRIBE_CONFIG]?.get?.('repo');
+  if (!repo) throw new Error('[docs-gen] What translates: the website master (docs-source/index.emd) holds no <config repo=…>, so the issue numbers the page prints cannot link to their issues');
+  return String(repo).replace(/\/+$/, '');
+}
+
+/**
+ * Every issue number the page prints (`#496`) as a link to that issue at the site's repository address. A
+ * number inside a code span is left as typed (a code span shows its text as written); a code span is a run of
+ * backticks and the next run of the same length, as Markdown reads it (the same rule esc() follows). In a
+ * table row the link's own pipe is written `\|`, as a tag's pipe in a cell is. Returns the page and the count.
+ */
+function linkIssues(page, repo) {
+  let linked = 0;
+  const lines = page.split('\n').map((line) => {
+    const pipe = line.startsWith('|') ? '\\|' : '|';
+    let out = '', i = 0;
+    const text = (t) => t.replace(/#(\d+)/g, (_, n) => { linked++; return `<a href="${repo}/issues/${n}" ${pipe} #${n}>`; });
+    for (;;) {
+      const m = /`+/.exec(line.slice(i));
+      if (!m) { out += text(line.slice(i)); break; }
+      const start = i + m.index, run = m[0], close = line.indexOf(run, start + run.length);
+      if (close === -1) { out += text(line.slice(i)); break; }
+      out += text(line.slice(i, start)) + line.slice(start, close + run.length);
+      i = close + run.length;
+    }
+    return out;
+  });
+  return { page: lines.join('\n'), linked };
+}
+
 function buildInterchangeEmd() {
   // Messages, variants and option descriptions are written for the page: every tag name in them is in
   // a code span, so they pass through as written (the docs-clean guard fails a stray tag).
@@ -933,7 +978,9 @@ const surfaces = [
 
 let pageCount = 0, elementCount = 0;
 // "What translates" (#491): one generated page, its own surface.
-writeFile(join(DOCS, 'interchange'), 'index.emd', buildInterchangeEmd());
+// Its issue numbers link to their issues at the site's repository address (linkIssues).
+const interchange = linkIssues(buildInterchangeEmd(), siteRepository());
+writeFile(join(DOCS, 'interchange'), 'index.emd', interchange.page);
 for (const s of surfaces) {
   const splits = FAMILY_SPLITS[s.slug] ?? {};
   // The surface's EFFECTIVE chapter list: FAMILY_ORDER with any split family expanded into its
@@ -975,4 +1022,4 @@ for (const s of surfaces) {
   pageCount++; // index
 }
 
-console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, and the What translates page; ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);
+console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, and the What translates page (${interchange.linked} issue numbers linked); ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);
