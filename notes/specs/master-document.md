@@ -135,9 +135,9 @@ spec-ahead-of-code markers: every clause below is realized behavior.)*
    every depth: a structural form written in a file that was itself named (a section file named by
    a chapter file, a chapter file named by an included file) is assembled exactly as in the master,
    by the one loader that splices an `<include>`. `<include>` is implemented
-   (#424): the assembler splices it on every surface (CLI render + builds, the live paths — the
-   browser prefetch closes over nested includes), and a minipage's sealed body rejects it visibly
-   (no outward pulls).
+   (#424): the assembler splices it on every surface (CLI render + builds, the live paths — each
+   takes the files to read, fetch or copy from assembly itself, §The files assembly reads), and a
+   minipage's sealed body rejects it visibly (no outward pulls).
 
 ### Path resolution
 
@@ -155,6 +155,30 @@ other: to read the file, to fetch it, to copy it into a live folder, and to reco
 master's own entries are spelled the same way, so `./part.emd` written in the master and `part.emd`
 written beside it name one file. The same composition places the paths a named file writes for its
 assets and its `<data>` (§Citations; `src-rebase`).
+
+### The files assembly reads
+
+The files a master pulls in — its section and chapter files and its included files, at any depth —
+are exactly the files assembly reads for it (#633). Assembly runs with a reader that records each
+name it is asked for, in the one spelling, before the read: a file that cannot be read is listed
+too, and a file that would close a cycle is not read and not listed. Every surface takes its list
+from there; none keeps a list of its own, and nothing parses a file only to find the files it names.
+
+- **The command line** reads from the master's folder, so one assembly gives the whole list: the
+  files a live folder copies (for a website, each page's own), and the files the master names
+  itself, which a one-file page counts as not carried. Its chain is not seeded with the master's
+  own name, so a loop back to the master lists the master too and the copy is never short of what
+  a live page reads (a website page's own file is named by a rule of the live page's own).
+- **The browser**'s reader is the set of files fetched so far. A name not fetched yet is recorded as
+  missing; the missing files are fetched — the first wave with the master's own libraries and
+  tables — and assembly runs again, until nothing is missing: one pass per level of depth. Only the
+  last pass's warnings are said.
+- **The book editor**'s files are the files the master names itself, as assembly read them — its
+  structural entries first, then its includes — matched to its chapters by position (each website
+  book page's, from that page's own assembly).
+
+A library or a table's data is not a document: assembly does not read it, and no list counts it as
+one.
 
 ### Recursion and cycles
 
