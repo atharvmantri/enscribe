@@ -1504,7 +1504,7 @@ The choice `chapter-numbers` (for `book-body`) follows the document's `book-numb
 
 `enscribe import` reads a file by this table when its name ends in `.rmd`, in capitals or not.
 
-R Markdown is read through Quarto: every row of that table applies. "At a glance" counts them in; the tables after it list R Markdown's own rows, and those of Quarto are listed in its section. Pandoc reads it with the reader `quarto.lua-smart`.
+R Markdown is read through Quarto, and so through Pandoc's tree (every format Pandoc reads and writes): every row of those tables applies. The tables below list R Markdown's own rows, and those of Quarto and of Pandoc's tree are listed in their sections. Pandoc reads it with the reader `quarto.lua-smart`.
 
 <sub-section | Labels>
 

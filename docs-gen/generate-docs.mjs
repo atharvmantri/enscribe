@@ -458,7 +458,8 @@ function glanceTable(format, compiled) {
       'not measured yet'];
   });
   let out = '<sub-section | At a glance>\n\n';
-  out += `One row for each construct both sides have${compiled.extends ? `, the rows of ${formatLabel(compiled.extends)} included` : ''}. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to ${label}, and back" is what comes back when an export is imported again. "${label}, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.\n\n`;
+  const above = (compiled.chain ?? [format]).slice(1);
+  out += `One row for each construct both sides have${above.length ? `, the rows of ${above.map(formatLabel).join(' and of ')} included` : ''}. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to ${label}, and back" is what comes back when an export is imported again. "${label}, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.\n\n`;
   out += mdTable(['Construct', `${label} to Enscribe`, `Enscribe to ${label}`, `Enscribe, to ${label}, and back`, `${label}, to Enscribe, and back`], rows) + '\n';
   return out;
 }
@@ -504,12 +505,16 @@ function buildInterchangeEmd() {
     out += readsLine(format, compiled);
     // A table that extends another: how its files are read, and its labels ("`extends`", "`reader`",
     // "`labels`", notes/specs/interchange.md). Its other rows are the extended table's, listed there.
+    // Every table up its chain applies (R Markdown is read through Quarto, and so through Pandoc's tree).
+    const glance = glanceTable(format, compiled);
     if (compiled.extends) {
-      const base = INTERCHANGE[compiled.extends];
-      out += `${formatLabel(format)} is read through ${base.name}: every row of that table applies. "At a glance" counts them in; the tables after it list ${formatLabel(format)}'s own rows, and those of ${formatLabel(compiled.extends)} are listed in its section.`;
+      const above = (compiled.chain ?? [format, compiled.extends]).slice(1);
+      const through = above.map((f, i) => (i === above.length - 1 ? INTERCHANGE[f].name : formatLabel(f))).join(', and so through ');
+      const rest = `list ${formatLabel(format)}'s own rows, and those of ${above.map(formatLabel).join(' and of ')} are listed in ${above.length > 1 ? 'their sections' : 'its section'}.`;
+      out += `${formatLabel(format)} is read through ${through}: every row of ${above.length > 1 ? 'those tables' : 'that table'} applies. ${glance ? `"At a glance" counts them in; the tables after it ${rest}` : `The tables below ${rest}`}`;
       out += compiled.reader ? ` Pandoc reads it with the reader ${code(compiled.reader)}.\n\n` : '\n\n';
     }
-    out += glanceTable(format, compiled);
+    out += glance;
     if (compiled.extends && (compiled.labels === 'target' || Object.keys(compiled.labels ?? {}).length)) {
       out += `<sub-section | Labels>\n\n`;
       if (compiled.labels === 'target') {
