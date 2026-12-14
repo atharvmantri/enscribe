@@ -35,6 +35,7 @@ export const CASES = [
   { typed: `"5\\" > 4"`, value: '5" > 4' },
   { typed: `'a \\"b'`, value: 'a \\"b' },
   { typed: `"C:\\dir\\"`, value: null },
+  { typed: `" spaces at both ends "`, value: ' spaces at both ends ' },
 ];
 
 /** The value the grammar reads for `k=<typed>`, or null where it reads no tag. */

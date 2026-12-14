@@ -20,7 +20,8 @@
 // Multi-line: ContentItem and ContentChar allow \n (prose content spans lines).
 // SigilBody* rules use ("\n" / "\r" / .) to match newlines in opaque content.
 // Note: [\s\S] in Peggy compiles to /^[sS]/ (literal s/S only), not any-char.
-// EscapedListItemChar allows \n between list items. _ whitespace rule includes \n.
+// Line endings between list items are whitespace (_); an unquoted item holds none at its edges.
+// _ takes \r as well as \n, and an identifier ends at either, so a Windows line ending is read as a Unix one.
 //
 // Escape rules: ContentItem replaces $ContentChar* for named-tag content;
 // HashSigilBodyItem1/2/3 replace $SigilBody1/2/3 for hash sigil bodies.
@@ -496,20 +497,25 @@ ListItems
 // ListItem uses EscapedListItem instead of bare Identifier so that \, inside
 // a bracketed list produces a literal comma rather than acting as a separator.
 // Example: [smith2024\, jones2024] → one item "smith2024, jones2024".
-// EscapedListItem is more permissive than Identifier (allows spaces mid-value
-// after an escaped comma) but is confined to the bracketed-list context.
+// EscapedListItem is more permissive than Identifier (it takes spaces, line breaks and `< > | " '` inside an
+// item; none at its edges) but is confined to the bracketed-list context.
 
 ListItem = QuotedStringValue / EscapedListItem
 
-// EscapedListItem: any chars except unescaped , ] [ and newline.
+// EscapedListItem: any chars except unescaped , ] and [, with no whitespace at its edges (shorthand-syntax.md,
+// `list_item`; escape-rules-spec.md, "Bracketed list items"; #482): `[ a , b ]` is `a` and `b`, and a list laid out
+// over lines is the same list. Whitespace inside an item is kept: a run of it is taken only when an item character
+// follows, so the run before `,` or `]` is left to `_`. A line break inside an item is a line break in a value.
 // \, → literal comma (prevents acting as list separator).
-// All other chars (including spaces) are taken literally.
 
-EscapedListItem = chars:EscapedListItemChar+  { return chars.join('') }
+EscapedListItem
+  = head:EscapedListItemChar tail:(s:$[ \t\r\n]* c:EscapedListItemChar { return s + c })* {
+      return head + tail.join('')
+    }
 
 EscapedListItemChar
-  = "\\" c:[,]  { return c }
-  / [^,\[\]]    { return text() }
+  = "\\" c:[,]          { return c }
+  / [^,\[\] \t\r\n]    { return text() }
 
 Value = QuotedStringValue / UnquotedValue
 
@@ -557,12 +563,12 @@ Identifier = $(IdentifierStart IdentifierCont*)
 IdentifierStart
   = "\\\\"
   / "\\|"
-  / [^ \t\n<>|+\-#.="'\[\],@]
+  / [^ \t\r\n<>|+\-#.="'\[\],@]
 
 IdentifierCont
   = "\\\\"
   / "\\|"
-  / [^ \t\n<>|"'\[\],]
+  / [^ \t\r\n<>|"'\[\],]
 
 // ─── Whitespace ────────────────────────────────────────────────────────────
 
