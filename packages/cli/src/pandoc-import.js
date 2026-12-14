@@ -1024,18 +1024,18 @@ function chunkFigureLabel(rowId, n) {
 }
 /** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. */
 let _labelTexts = new WeakMap();
+/** The output format an `output` entry names, its first (in Pandoc's order), and that format's options. */
+function outputFormat(value) {
+  if (value?.t !== 'MetaMap') return { format: metaScalar(value), options: {} };
+  const [first] = Object.keys(value.c);
+  return { format: first ?? null, options: value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
+}
 /**
  * Whether R Markdown's output format numbers the sections: the first format `output` names (Pandoc's tree keeps a
  * map's keys in alphabetical order, not as written), by its `number_sections`, else by the table's `numbered-outputs`.
  */
 function outputNumbering(value) {
-  let format = null;
-  let options = {};
-  if (value?.t === 'MetaMap') {
-    const [first] = Object.keys(value.c);
-    format = first ?? null;
-    options = value.c[first]?.t === 'MetaMap' ? value.c[first].c : {};
-  } else format = metaScalar(value);
+  const { format, options } = outputFormat(value);
   if (!format) return null;
   const set = options.number_sections !== undefined ? metaScalar(options.number_sections) : null;
   const numbered = set !== null ? set === 'true' : (INTERCHANGE[_table]?.['numbered-outputs'] ?? []).includes(format);
@@ -1436,6 +1436,8 @@ function reportRow(row, n) {
 /** The rows whose line names what their node holds, by row id: those words. */
 const FIELDS_IN_LINE = {
   'latex-printbibliography-options': (n) => line(wordsOf(n.c[1] ?? [])) || null,
+  // The output format R Markdown renders with, which is not imported (the R Markdown table).
+  'output-number-sections': (n) => outputFormat(n.value).format,
 };
 /** The rows whose line names what their node is, by row id: what the name is. */
 const NAMED_IN_LINE = {

@@ -136,7 +136,10 @@ export function compileInterchange(files, vocabulary) {
     }
     // The kinds of the format's text: the base file's, inherited along the chain ("`extends`").
     const text = from ? from.text : Array.isArray(src?.text) ? [...src.text] : undefined;
-    full[file] = { base, lists, text, chain: [file, ...(from ? from.chain : [])], choices: { ...(from ? from.choices : {}), ...(isObject(src?.choices) ? src.choices : {}) } };
+    // A choice comes with a row that names it ("`extends`"): one no row of this table names is not inherited.
+    const choiceNamed = new Set(LISTS.flatMap((list) => lists[list].map((r) => r.choice).filter(Boolean)));
+    const inherited = from ? Object.fromEntries(Object.entries(from.choices).filter(([key]) => choiceNamed.has(key))) : {};
+    full[file] = { base, lists, text, chain: [file, ...(from ? from.chain : [])], choices: { ...inherited, ...(isObject(src?.choices) ? src.choices : {}) } };
     return full[file];
   };
   for (const [file, src] of Object.entries(files)) {
