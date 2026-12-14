@@ -42,8 +42,6 @@ const CSS = readFileSync(CSS_PATH, 'utf8');
 // real divergences are triaged and filed.
 const FILED_BUGS = {
   // 'RQ-XXX-Sn': '#NN',
-  'RQ-DOC-S6': '#703',   // a wide table is drawn outside the reading column
-  'RQ-FRM-S3': '#703',
   'RQ-INL-S2': '#703',   // code is one size fixed to the page
 };
 

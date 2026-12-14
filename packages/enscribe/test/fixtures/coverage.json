@@ -7,8 +7,8 @@
   },
   "byStatus": {
     "gap": 287,
-    "divergent:#703": 23,
-    "pass": 32,
+    "divergent:#703": 16,
+    "pass": 39,
     "deferred": 18,
     "divergent:?": 9,
     "needs-review": 2
@@ -460,7 +460,7 @@
       "coveredBy": [
         "context/ctx-article-minimal.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "article/id",
@@ -3093,7 +3093,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "fig/form:slash",
@@ -5542,7 +5542,7 @@
         "context/ctx-article-complete.emd",
         "context/ctx-article-complete.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "section/kwarg:numbering-style",
@@ -5587,7 +5587,7 @@
         "context/ctx-article-complete.emd",
         "context/ctx-article-minimal.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "section/form:slash",
@@ -5893,7 +5893,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "sub-section/form:slash",
@@ -6105,7 +6105,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "sub-sub-section/form:slash",
@@ -6739,7 +6739,7 @@
       "coveredBy": [
         "context/ctx-article-complete.emd"
       ],
-      "status": "divergent:#703"
+      "status": "pass"
     },
     {
       "key": "table/kwarg:src",

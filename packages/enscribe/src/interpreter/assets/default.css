@@ -814,16 +814,24 @@ aside[data-aside-type="caution"]::before { content: "\26D4"; color: var(--enscri
   margin: 0;
 }
 
-/* Tables */
+/* Tables (RQ-FRM-S3). A table keeps to the reading column, as a display equation and a code block do
+ * (RQ-DOC-S6): it is drawn as its own box. A table no wider than the column is as wide as its contents;
+ * one whose contents are wider scrolls sideways inside its box, and nothing of it is drawn outside the
+ * column (under a contents rail, past the window). Its rows still lay out, and are still exposed to
+ * assistive technology, as a table. */
 table {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;   /* as display-math (#217): an `auto` x-axis computes a `visible` y to `auto` */
   border-collapse: collapse;
-  width: 100%;
   margin: var(--enscribe-space-6) 0;
   font-size: var(--enscribe-text-sm);
 }
 
+/* A table's title and caption are blocks of the table's box, as wide as the column: they read whole
+ * above the rows, without scrolling. Their place first in the table keeps them on top. */
 caption {
-  caption-side: top;
+  display: block;
   text-align: left;
   font-size: var(--enscribe-text-sm);
   color: var(--enscribe-text-secondary);
@@ -963,11 +971,6 @@ body:has(.enscribe-layout--toc) {
   margin: 0 auto;
   padding: 0 var(--enscribe-content-padding);
   max-width: var(--enscribe-content-width);
-}
-
-/* Let wide content (tables, code, math) shrink instead of blowing out the grid. */
-.enscribe-body {
-  min-width: 0;
 }
 
 .enscribe-toc {

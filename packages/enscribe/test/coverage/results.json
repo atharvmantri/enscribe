@@ -21,8 +21,7 @@
   },
   "RQ-DOC-S6": {
     "kind": "S",
-    "pass": false,
-    "bug": "#703"
+    "pass": true
   },
   "RQ-META-S1": {
     "kind": "S",
@@ -55,8 +54,7 @@
   },
   "RQ-FRM-S3": {
     "kind": "S",
-    "pass": false,
-    "bug": "#703"
+    "pass": true
   },
   "RQ-FRM-S4": {
     "kind": "S",
