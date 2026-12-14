@@ -508,7 +508,7 @@ paper.emd
 - **What the run says.** Each `degrades` and `none` row a node takes prints its
   `message`, for each node (`report: each`) or once in the run (`summary`), through the
   same account as the import's ("Import loss accounting"): the same message said again
-  is printed once, with its count (`pandoc-export:dropped`). What Pandoc says while
+  is printed once, with its count (`pandoc-export:noted`). What Pandoc says while
   writing reaches the seam in Pandoc's words (`pandoc-export:pandoc-warning`).
 - **The metadata.** An element of `<meta>` becomes an entry of Pandoc's metadata, built
   from what it holds: an author from its `<name>` (what else it holds takes rows of its
@@ -549,7 +549,7 @@ drop is never console-only:
 
 - **Every drop reaches the diagnostics seam** (#402) on the imported document's
   vfile — a complete, per-occurrence account (`jats-import:dropped` /
-  `pandoc-import:dropped`), with the source XML line where the parser supplies
+  `pandoc-import:noted`), with the source XML line where the parser supplies
   one (pandoc's AST carries no positions; the node kind is the provenance the
   model allows). The Pandoc importer's account is in its table's words: each
   `degrades` or `none` row a node takes prints the row's `message`, for each node
@@ -572,7 +572,10 @@ drop is never console-only:
   reading table takes it from Pandoc's log: then it is said once, in the row's words
   (a LaTeX file Pandoc could not find, for one). Pandoc's tree carries no positions, so no placeholder
   stands where such content was lost; whether the document should show it is
-  open (#546).
+  open (#546). The word at the end of each line the Pandoc import or export says is `noted`
+  (`pandoc-import:noted`, `pandoc-export:noted`): the sentence says what happened, so the
+  word need only be true of every line (ruled 2026-12-14; before, `dropped`, which a line
+  that something was kept made untrue).
 - **Content genuinely lost in the reading flow leaves a loss mark** at the loss
   point: `<lost what=… | words>`, a tag of the vocabulary
   (`packages/ehtml/elements/lost.md`), rendered in the `??…??` marker family
@@ -1775,6 +1778,12 @@ stay as typed, as Quarto shows them.
   the word before it. What the same word holds before or after it (a closing
   parenthesis, a full stop) stays beside the reference. A word is Pandoc's text, which
   needs no main row: one that meets no row is the words ("The table of Pandoc's tree").
+  A reference to an equation, a label a display's `(\#…)` gives, is written in
+  parentheses (the row `bookdown-ref-equation`, decided with `bookdown-ref`), as bookdown
+  prints it: its references print the number of an equation in parentheses, `(1)`, and
+  the number of a figure, a table, a section or a theorem bare (bookdown 0.48.1's source:
+  `ref_to_number` in `R/html.R`; in LaTeX it writes `\eqref`). LaTeX's `\eqref` is read
+  the same way (`latex-eqref`).
 - **`(\#eq:x)` in a display** (the row `bookdown-math-label`). Pandoc gives a math
   environment in Markdown as raw TeX, which the rows of Pandoc's tree make a display.
   bookdown's label in it leaves the TeX and is the display's id, renamed by `labels`; the
