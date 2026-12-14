@@ -1,0 +1,59 @@
+<meta type=article title="Quarto's numbers" />
+
+<config number-sections=true />
+
+<data>
+<fig #dot png>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==</fig>
+</data>
+
+<section #sec:intro | Introduction>
+
+The model is
+
+<$$ #eqn:model | y = a + b x $$>
+
+and its error, which has no id,
+
+<$$ e = y - a - b x $$>
+
+with the fit
+
+<$$ #eqn:fit | \hat{b} = \frac{\sum x y}{\sum x^2} $$>
+
+<fig #fig:data src="@dot" | The data.>
+
+<fig src="@dot" | A figure with no id.>
+
+<sub-section #sec:sub | Detail>
+
+<theorem #thm:main | The fit is unbiased.>
+
+<lemma #lem:half | Half of it is enough.>
+
+<aside>
+<section | A heading in a box>
+
+Words in the box.
+</aside>
+
+<section #sec:tables | Tables>
+
+<table csv>
+x,y
+1,2
+</table>
+
+<table #tab:fit csv caption="The fit.">
+term,value
+a,1
+b,2
+</table>
+
+<table #tab:data csv caption="The data.">
+x,y
+3,4
+</table>
+
+<section #sec:refs | References>
+
+We fit <ref @eqn:model> and <ref @eqn:fit> (<ref format=number @eqn:fit>), shown in <ref @fig:data>, as <ref @thm:main> and <ref @lem:half> say, with <ref @tab:fit> and <ref @tab:data>; see <ref @sec:intro>, <ref @sec:sub> and <ref @sec:tables>.

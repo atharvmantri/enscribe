@@ -466,7 +466,15 @@ paper.emd
   each document of the corpus (the register guard's: every `.emd` under its roots) to
   both formats and has the format's tool make it (`quarto render`, `latexmk -xelatex`),
   one command at a time. A pair is accepted when every step exits 0 and nothing warns
-  that something is missing or unresolved (a layout warning does not count). A pair
+  that something is missing or unresolved (a layout warning does not count), and, for
+  Quarto, when each reference Quarto prints as its own prints the number it should: paired
+  by its label, read through Quarto's `labels`, with the page's references to the same
+  target, a reference to an equation, a figure, a table or a section prints the page's
+  number, and a reference to a statement prints the number Quarto prints on the statement
+  itself, since Quarto counts each kind of statement on its own and the page counts
+  theorem, lemma, corollary and proposition together. The export's count of what Quarto
+  numbers ("Quarto's own forms") is a second statement of Quarto's rules, and this is
+  what checks it against Quarto each run. A pair
   that is not is in the registry beside the run (`export-acceptance.known-failures.js`),
   judged by `judgeRegistry` as the guards' registries are: classes with owners, a list
   that only shrinks. It runs before a merge, where Quarto and LaTeX are; CI has

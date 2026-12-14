@@ -20,6 +20,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VFile } from 'vfile';
+import { buildEnscribePipeline } from '@enscribejs/enscribe';
+import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { judgeRegistry } from './round-trip-law.js';
 import { CORPUS_ROOTS, emdFilesUnder } from './register-roundtrip.test.js';
 import { CLASSES, KNOWN_FAILURES } from './export-acceptance.known-failures.js';
@@ -72,6 +75,51 @@ function acceptPair(doc, format, work) {
   }
   const warned = [...new Set(log(dir, stem, output).split('\n').filter(countsAsMissing).map((l) => l.trim()))];
   for (const line of warned.slice(0, 3)) broken.push(`warns: ${line.slice(0, 200)}`);
+  if (format === 'quarto' && made.status === 0 && existsSync(join(dir, `${stem}.html`))) {
+    for (const line of quartoNumbersHeld(doc, readFileSync(join(dir, `${stem}.html`), 'utf8')).slice(0, 3)) broken.push(line);
+  }
+  return broken;
+}
+
+/** The number a reference's words end in, or a title's after its word: `figure&nbsp;1.2` → `1.2`, `(3)` → `3`, `A.1`. */
+const numberAtEnd = (words) => /([0-9A-Z]+(?:\.[0-9]+)*)\W*$/.exec(plainWords(words))?.[1] ?? null;
+const numberAfterWord = (title) => /^\S+\s+([0-9A-Z]+(?:\.[0-9]+)*)/.exec(plainWords(title))?.[1] ?? null;
+const plainWords = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim();
+
+/**
+ * Whether the references Quarto prints as its own print the numbers they should (interchange.md,
+ * "Accepted"): each reference in Quarto's page (`class="quarto-xref"`) is paired, by its label read
+ * through Quarto's `labels`, with the page's references to the same target. A statement's (a block whose
+ * title prints its number, Quarto's `theorem-title`) shows the number Quarto prints on the block, since
+ * Quarto counts each kind of statement on its own and the page counts some together; any other's shows
+ * the page's number. Returns the references that do not, one line each.
+ */
+export function quartoNumbersHeld(doc, quartoPage) {
+  const source = join(REPO_ROOT, doc);
+  const page = String(buildEnscribePipeline({}).processSync(new VFile({ value: readFileSync(source, 'utf8'), path: source })));
+  const pageNumbers = new Map();
+  for (const m of page.matchAll(/<a href="#([^"]+)" class="ref"[^>]*>([\s\S]*?)<\/a>/g)) {
+    if (!pageNumbers.has(m[1])) pageNumbers.set(m[1], new Set());
+    pageNumbers.get(m[1]).add(numberAtEnd(m[2]));
+  }
+  const prefixes = Object.entries(INTERCHANGE.quarto.labels ?? {}).filter(([, ours]) => ours);
+  const idOf = (label) => {
+    const pair = prefixes.find(([theirs]) => label.startsWith(theirs));
+    return pair ? `${pair[1]}${label.slice(pair[0].length)}` : label;
+  };
+  const broken = [];
+  for (const m of quartoPage.matchAll(/<a href="#([^"]+)" class="quarto-xref"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const [label, printed] = [m[1], numberAtEnd(m[2])];
+    const at = quartoPage.indexOf(`id="${label}"`);
+    const title = at >= 0 ? /^[^>]*>\s*<p><span class="theorem-title"><strong>([\s\S]*?)<\/strong>/.exec(quartoPage.slice(at)) : null;
+    if (title) {
+      const own = numberAfterWord(title[1]);
+      if (printed !== own) broken.push(`numbers: Quarto prints ${printed} for a reference to ${label}, and ${own} on the statement itself`);
+      continue;
+    }
+    const expected = [...(pageNumbers.get(idOf(label)) ?? [])];
+    if (expected.length !== 1 || printed !== expected[0]) broken.push(`numbers: Quarto prints ${printed} for a reference to ${label}, the page ${expected.join(' or ') || 'none'}`);
+  }
   return broken;
 }
 
