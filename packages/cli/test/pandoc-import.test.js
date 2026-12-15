@@ -2064,6 +2064,9 @@ export function run_tests() {
     const text = [];
     const none = convertPandoc({ meta: { references: ink(S('See'), SP, S('refs.bib')) }, blocks: [] }, { onDropped: (x) => text.push(x) });
     assert.ok(tagged(none, 'library').length === 0 && text.length === 1 && /`references`|records/.test(text[0]), `\`references\` that are no records are said: ${JSON.stringify(text)}`);
+    const empty = [];
+    const nothing = convertPandoc({ meta: { references: list() }, blocks: [] }, { onDropped: (x) => empty.push(x) });
+    assert.ok(tagged(nothing, 'library').length === 0 && empty.length === 0, 'an empty list makes no library, and nothing is said');
     const m = worksOf({ id: str('a'), title: ink(S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x^2'] }) });
     assert.equal(m.works[0].title, 'On x^2', 'mathematics as its words');
     assert.deepEqual(m.said, ['In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.'], 'and said');

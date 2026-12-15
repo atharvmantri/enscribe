@@ -2155,6 +2155,8 @@ const BUILDERS = {
         .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' }));
     }
     const works = metaItems(n.value).map(cslValue);
+    // An entry with nothing in it makes no element ("The metadata").
+    if (!works.length) return [];
     // JSON reads `<\/` as `</`, so a text that holds the tag's own close does not end it.
     const json = JSON.stringify(works, null, 2).replace(/<\/(?=library)/gi, '<\\/');
     return { ...makeOpaqueTag('library', `${json}\n`, { contentHandler: 'library', positional: [attrs.format] }), form: 'long' };
