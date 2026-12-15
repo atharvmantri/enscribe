@@ -440,12 +440,16 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // #392 (the decided read-with-button split): the `<config playground=<slug>>` page's CTA opens its
   // live twin EDITING (`&edit` — the one door that engages the editor); every other page's CTA stays
   // read-mode, where the live corner's Edit toggle is the button.
-  // #716: this build makes no live copy, so it links to one only when the master names a page of it;
-  // absent config → no CTA on any page (website.md §"The link from a built page to its live copy").
-  // Lives until #719, which replaces the link and the setting.
-  const playgroundSlug = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('playground') ?? null;
+  // #716: this build makes no live copy, so it links to one only when the master names a page of the site;
+  // otherwise no page has the CTA, and a value that is no page's slug is said (website.md §"The link from
+  // a built page to its live copy"). Lives until #719, which replaces the link and the setting.
+  const playground = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('playground');
+  const playgroundSlug = navPathOf.has(playground) ? playground : null;
+  if (playground && playgroundSlug == null) {
+    warnings.push(`<config playground=${playground}> → no page has slug "${playground}" — no page links to a live copy`);
+  }
   const liveHrefFor = (outPath, slug, chapterStem = null) => {
-    if (!playgroundSlug) return null;
+    if (playgroundSlug == null) return null;
     return `${'../'.repeat((outPath.match(/\//g) || []).length)}live/?page=${slug}${chapterStem ? `&chapter=${chapterStem}` : ''}${slug === playgroundSlug ? '&edit' : ''}`;
   };
 
