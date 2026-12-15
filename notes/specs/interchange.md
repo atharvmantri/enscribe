@@ -2115,12 +2115,13 @@ with Pandoc 3.10.
   `references` ("The metadata"), so the page prints it, and the list, in Enscribe's citation
   style. The list that the reference manager typed is left out by the reader, and the heading
   over it heads Enscribe's list ("The list of references"). **A citation never prints another
-  work.** Pandoc's reader knows a work by the number its field gives it, and Mendeley's older
-  plugin numbers the works of each field afresh, so one number can stand for two works, which
-  the reader takes for one. Where one number in the file has two titles, the document is read
+  work.** Pandoc's reader knows a work by the number its field gives it. Mendeley's older
+  plugin numbers the works of each field afresh, and EndNote those of each library, so in a file
+  one number can stand for two works, which the reader takes for one. Where one number in the file has two titles, the document is read
   without `citations`, and every citation keeps its words. A citation made with Word's own
-  Insert Citation, or with Mendeley Cite, carries its works in a form Pandoc's reader does not
-  read, and stays as its words too. The run says how many there are (`word-unread-citation`,
+  Insert Citation, with Mendeley Cite, or in EndNote's longer form (its works encoded in the
+  field's data) carries its works in a form Pandoc's reader does not read, and stays as its
+  words too. The run says how many there are (`word-unread-citation`,
   keyed by `UnreadCitation`). Another tool's citation comes as its words too, and nothing in the file
   says it was one.
 - **Formatting set by hand** (`word-formatting`, keyed by Word's own element, `w:rPr`) and

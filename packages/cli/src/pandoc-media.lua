@@ -51,19 +51,23 @@ local ENTITIES = { amp = '&', lt = '<', gt = '>', quot = '"', apos = "'" }
 local function unescape(text) return (text:gsub('&(%a+);', ENTITIES)) end
 
 -- Whether a number the file's citations give a work stands for two works (two titles). Pandoc's reader knows a work by its
--- number alone, and would take one for the other; Mendeley's older plugin numbers the works of each field afresh.
+-- number alone, and would take one for the other; Mendeley's older plugin numbers the works of each field afresh, and
+-- EndNote those of each library.
 local function shares_a_number(xml, titles)
-  local text = {}
+  local text, shared = {}, false
   for piece in xml:gmatch('<w:instrText[^>]*>([^<]*)</w:instrText>') do text[#text + 1] = unescape(piece) end
-  for json in table.concat(text):gmatch('CSL_CITATION%s*(%b{})') do
-    local read, citation = pcall(pandoc.json.decode, json, false)
-    for _, item in ipairs(read and citation.citationItems or {}) do
-      local id, title = tostring(item.id), item.itemData and item.itemData.title
-      if title and titles[id] and titles[id] ~= title then return true end
-      titles[id] = titles[id] or title
-    end
+  text = table.concat(text)
+  local function work(id, title)
+    if not id or not title then return end
+    shared = shared or (titles[id] or title) ~= title
+    titles[id] = title
   end
-  return false
+  for json in text:gmatch('CSL_CITATION%s*(%b{})') do
+    local read, citation = pcall(pandoc.json.decode, json, false)
+    for _, item in ipairs(read and citation.citationItems or {}) do work(tostring(item.id), item.itemData and item.itemData.title) end
+  end
+  for record in text:gmatch('<record>(.-)</record>') do work(record:match('<rec%-number>(.-)</rec%-number>'), record:match('<title>(.-)</title>')) end
+  return shared
 end
 
 -- The addresses of a part's relationships, by id: { target, held }, held when the file holds what it names, where Pandoc's
@@ -120,9 +124,11 @@ local function word_left_out(doc)
         end
       end
       shared = shared or shares_a_number(xml, titles)
-      -- A citation in a form Pandoc's reader does not read: Word's own field, and Mendeley Cite's control.
-      for _ in xml:gmatch('<w:instrText[^>]*>%s*CITATION%s') do unread = unread + 1 end
-      for _ in xml:gmatch('w:val="MENDELEY_CITATION') do unread = unread + 1 end
+      -- A citation in a form Pandoc's reader does not read: Word's own field, Mendeley Cite's control, and EndNote's longer
+      -- form, whose works are encoded in the field's data.
+      for _, form in ipairs({ '<w:instrText[^>]*>%s*CITATION%s', 'w:val="MENDELEY_CITATION', 'ADDIN EN%.CITE%.DATA' }) do
+        for _ in xml:gmatch(form) do unread = unread + 1 end
+      end
     end
   end
   -- The second reading takes as long as the first, and as much memory again: only for a file that holds a change.

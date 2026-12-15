@@ -191,7 +191,7 @@ drawing formats (EMF, WMF), which browsers do not show, is written and named in 
 A Word file is read as if its tracked changes were accepted. A citation that Zotero or
 EndNote placed comes across as a citation, with the works it cites. The run says, once each, how many tracked changes and comments there were, which
 pictures the file only links to, and how many citations it could not read and kept as
-their words (Word's own, and most of Mendeley's).
+their words (Word's own, most of Mendeley's, and some of EndNote's).
 
 ### Help and version
 

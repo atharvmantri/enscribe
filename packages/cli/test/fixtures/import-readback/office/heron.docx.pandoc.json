@@ -2,7 +2,7 @@
  "pandoc": "3.10",
  "from": "docx+citations",
  "source-sha256": "6fa077b7b8bfe80f3778e929cd48d15c5bd6c47abdcb498ba2796fbf6a6cf12c",
- "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
+ "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
  "media": {
   "media/rId9.png": "5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png"
  },

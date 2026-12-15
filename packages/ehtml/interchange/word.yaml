@@ -55,7 +55,7 @@ import:
       <w:p><w:r><w:t xml:space="preserve">As shown </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ADDIN ZOTERO_ITEM CSL_CITATION {"citationItems":[{"id":"probe2024","prefix":"see ","locator":"4","label":"page","itemData":{"id":"probe2024","type":"article-journal","title":"A Probe Title","container-title":"Probes","author":[{"family":"Probe","given":"Ada"}],"issued":{"date-parts":[[2024]]}}}]} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(see Probe, 2024, p. 4)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>.</w:t></w:r></w:p>
     disposition: maps
     to: cite
-    note: A citation that Zotero or EndNote placed, or Mendeley's older plugin where each number it gives is one work, with its locator, prefix and suffix. Its field carries the works it cites, which become the document's library (`meta-references-works`), so the page prints the citation and the list in Enscribe's citation style. The list the reference manager typed is left out by Pandoc's reader, and the heading over it heads Enscribe's.
+    note: A citation that Zotero, EndNote or Mendeley's older plugin placed, where each number it gives is one work, with its locator, prefix and suffix. Its field carries the works it cites, which become the document's library (`meta-references-works`), so the page prints the citation and the list in Enscribe's citation style. The list the reference manager typed is left out by Pandoc's reader, and the heading over it heads Enscribe's.
 
   # ── What Pandoc's reader leaves out and does not log, as the filter's entries ─────────────────────────
   - id: word-review-markup
@@ -85,10 +85,10 @@ import:
     from: UnreadCitation
     example: <w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> CITATION Pro24 \l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:sdtContent></w:sdt></w:p>
     disposition: none
-    message: A citation whose work cannot be read from the file (Word's own, Mendeley's) is not imported as a citation; its words are kept.
+    message: A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept.
     report: summary
     limit: reader
-    note: "One line in the run, counted. Word keeps its sources in a part of the file, and Mendeley Cite in the control round the citation, which Pandoc's reader does not read. Mendeley's older plugin numbers the works of each citation afresh, and Pandoc's reader knows a work by its number alone, so two works under one number would be taken for one: where a file holds such a number, every citation of it keeps its words. Another tool's citation comes as its words too, and nothing in the file says it was one."
+    note: "One line in the run, counted. Word keeps its sources in a part of the file, and Mendeley Cite in the control round the citation, which Pandoc's reader does not read. EndNote writes a longer citation's works encoded beside the field, which it does not read either. Mendeley's older plugin numbers the works of each citation afresh, and EndNote those of each library, and Pandoc's reader knows a work by its number alone, so two works under one number would be taken for one: where a file holds such a number, every citation of it keeps its words. Another tool's citation comes as its words too, and nothing in the file says it was one."
 
   # ── Typesetting, of which Pandoc's reader hands over no trace: said on the page alone (ruled 2026-12-14) ──
   - id: word-formatting
