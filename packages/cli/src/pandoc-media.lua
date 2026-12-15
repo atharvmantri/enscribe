@@ -53,6 +53,22 @@ end
 
 local function count(xml, pattern) return select(2, xml:gsub(pattern, '')) end
 
+-- The markup with each whole element of a name replaced by what `by` gives for it. An element inside another of its name is
+-- part of it.
+local function replace(xml, name, by)
+  local out, copied, depth, start = {}, 1, 0, nil
+  for from, closes, empty, after in xml:gmatch('()<(/?)' .. name .. '%f[%s/>][^>]-(/?)>()') do
+    if depth == 0 then start = from end
+    if closes == '/' then depth = depth - 1 elseif empty == '' then depth = depth + 1 end
+    if depth == 0 then
+      out[#out + 1] = xml:sub(copied, start - 1) .. by(xml:sub(start, after - 1))
+      copied = after
+    end
+  end
+  return table.concat(out) .. xml:sub(copied)
+end
+local function nothing() return '' end
+
 -- The addresses of a part's relationships, by id: { target, held }, held when the file holds what it names, where Pandoc's
 -- reader looks for it.
 local function relationships(parts, folder, name)
@@ -62,36 +78,37 @@ local function relationships(parts, folder, name)
     if id and target then
       target = unescape(target)
       local path = target:sub(1, 1) == '/' and target:sub(2) or folder .. target
-      out[id] = { target = target, path = path, held = not tag:find('TargetMode="External"', 1, true) and parts[path] ~= nil }
+      out[id] = { target = target, held = not tag:find('TargetMode="External"', 1, true) and parts[path] ~= nil }
     end
   end
   return out
 end
 
 -- Word draws some things twice (`mc:AlternateContent`), the second time for older versions (`mc:Fallback`), and Pandoc reads
--- the second. Where that is a picture, it is what the document has; any other shows what the first does.
-local TWICE, SECOND = '<mc:AlternateContent[%s>].-</mc:AlternateContent>', '<mc:Fallback>(.-)</mc:Fallback>'
+-- the second: so is it read here, where it holds words or a picture. Where it does not, the first says what there was.
 local function drawn_once(xml)
-  return (xml:gsub(TWICE, function(drawing)
-    local second = drawing:match(SECOND)
-    return second and second:find('<a:blip%s') and second or (drawing:gsub(SECOND, ''))
-  end))
+  return replace(xml, 'mc:AlternateContent', function(drawing)
+    local second
+    local first = replace(drawing, 'mc:Fallback', function(fallback) second = fallback; return '' end)
+    local shows = second and (second:find('<w:txbxContent') or second:find('<a:blip%s') or second:find('<v:imagedata%s'))
+    return shows and second or first
+  end)
 end
 
--- The pictures the file links to, and those it holds that Pandoc did not take (`taken`: the paths it took; nil for a part it
--- does not read). A picture names itself by its relationships: held when any of them is (`r:embed`), linked when none is
--- (`r:link`).
-local function pictures(xml, rel, taken, say)
+-- The pictures the file links to; returns how many it holds. A picture names itself by its relationships: held when any of
+-- them is (`r:embed`), linked when none is (`r:link`).
+local function pictures(xml, rel, say)
+  local holds = 0
   for _, picture in ipairs({ '<a:blip%s[^>]*>', '<v:imagedata%s[^>]*>' }) do
     for tag in xml:gmatch(picture) do
-      local held, address = nil, nil
+      local held, address = false, nil
       for id in tag:gmatch('%sr:%a+="([^"]*)"') do
-        if rel[id] then held, address = held or (rel[id].held and rel[id].path), address or rel[id].target end
+        if rel[id] then held, address = held or rel[id].held, address or rel[id].target end
       end
-      if address and not held then say('LinkedPicture', { path = address }) end
-      if held and taken and not taken[held] then say('UnreadDrawing', { name = 'picture', count = 1 }) end
+      if held then holds = holds + 1 elseif address then say('LinkedPicture', { path = address }) end
     end
   end
+  return holds
 end
 
 local function charts_and_diagrams(xml, say)
@@ -100,23 +117,31 @@ local function charts_and_diagrams(xml, say)
   end
 end
 
--- The text boxes Pandoc does not read. Which those are is its own to say (it depends on the shape, the group and where the box
--- stands), so it is asked: it reads the file once more with each box's words replaced by a number, the same for both
--- drawings of one, and a number its tree does not hold is a box left out. `live`: the parts it reads, by path.
-local BOX = '<w:txbxContent>.-</w:txbxContent>'
+-- The text boxes with words that Pandoc does not read. Which those are is its own to say (it depends on the shape, the group and
+-- where the box stands), so it is asked: it reads the file once more with each box's words replaced by a number, the same for
+-- both drawings of one, and a number its tree does not hold is a box left out. `live`: the parts it reads, by path.
 local function text_boxes(parts, live, say)
   local boxes = {}
-  local function numbered(drawing, how_many)
-    boxes[#boxes + 1] = how_many
-    return (drawing:gsub(BOX, '<w:txbxContent><w:p><w:r><w:t>enscribe:box:' .. #boxes .. ':</w:t></w:r></w:p></w:txbxContent>'))
+  local function words_of(xml)
+    local n = 0
+    replace(xml, 'w:txbxContent', function(box) n = n + (box:find('<w:t[%s>]') and 1 or 0); return '' end)
+    return n
+  end
+  local function numbered(xml, words)
+    if words == 0 then return xml end
+    boxes[#boxes + 1] = words
+    local mark = '<w:txbxContent><w:p><w:r><w:t>enscribe:box:' .. #boxes .. ':</w:t></w:r></w:p></w:txbxContent>'
+    return replace(xml, 'w:txbxContent', function() return mark end)
   end
   local entries = {}
   for path, bytes in pairs(parts) do
     if live[path] then
-      bytes = live[path]:gsub(TWICE, function(drawing)
+      bytes = replace(live[path], 'mc:AlternateContent', function(drawing)
         local once = drawn_once(drawing)
-        return once:find(BOX) and numbered(drawing, count(once, BOX)) or nil
-      end):gsub(BOX, function(box) return not box:find('enscribe:box:', 1, true) and numbered(box, 1) or nil end)
+        local words = words_of(once)
+        return words == 0 and once or numbered(drawing, words)
+      end)
+      bytes = replace(bytes, 'w:txbxContent', function(box) return box:find('enscribe:box:', 1, true) and box or numbered(box, words_of(box)) end)
     end
     entries[#entries + 1] = pandoc.zip.Entry(path, bytes == true and '' or bytes)
   end
@@ -126,21 +151,26 @@ local function text_boxes(parts, live, say)
   for _, left in ipairs(boxes) do say('UnreadDrawing', { name = 'text box', count = left }) end
 end
 
--- The words of a running header or footer, each number Word fills in left out. Nothing for a page number and no more: no
--- letters beside it, or a number out of a total, with at most one word before each.
-local NUMBER = '\1'
+-- The words of a running header or footer, in the pieces that stand apart (across a tab, a line's end, a paragraph), each
+-- number Word fills in left out. A piece that is a page number says nothing: no letter or digit beside it, or a number out of a
+-- total, with at most a word before it, a word after it and two between ("Page 3 of 10"; "第3页 共10页").
+local NUMBER, APART = '\1', '\2'
 local function running_words(xml, say)
   for _, field in ipairs({ 'PAGE', 'NUMPAGES', 'SECTIONPAGES' }) do
     xml = xml:gsub('<w:instrText[^>]*>%s*' .. field .. '[%s<].-fldCharType="end"', '<w:t>' .. NUMBER .. '</w:t>')
       :gsub('<w:fldSimple%s[^>]*w:instr="%s*' .. field .. '[%s"].-</w:fldSimple>', '<w:t>' .. NUMBER .. '</w:t>')
   end
-  local text = {}
-  for piece in xml:gsub('<w:tab/>', '<w:t> </w:t>'):gsub('</w:p>', '<w:t> </w:t>'):gmatch('<w:t[^>]*>([^<]*)</w:t>') do text[#text + 1] = unescape(piece) end
-  text = table.concat(text)
-  local words = text:gsub(NUMBER, ' '):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')
-  -- Letters: any of ASCII's, or a character beyond it that is no punctuation (U+00A0 to U+00BF, U+2000 to U+206F).
-  local letters = words:gsub('\194[\160-\191]', ''):gsub('\226[\128\129].', ''):find('[%a\128-\255]')
-  if letters and not text:find('^%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*\1%s*$') then say('RunningWords', { name = words }) end
+  for _, apart in ipairs({ '<w:p?tab[%s/][^>]*>', '<w:br[%s/][^>]*>', '</w:p>' }) do xml = xml:gsub(apart, '<w:t>' .. APART .. '</w:t>') end
+  xml = xml:gsub('<w:noBreakHyphen/>', '<w:t>-</w:t>')
+  local text, said = {}, {}
+  for piece in xml:gmatch('<w:t[^>]*>([^<]*)</w:t>') do text[#text + 1] = unescape(piece) end
+  for piece in table.concat(text):gmatch('[^' .. APART .. ']+') do
+    local words = piece:gsub(NUMBER, ' '):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')
+    -- A character beyond ASCII is a letter but for its punctuation (U+00A0 to U+00BF, U+2000 to U+206F).
+    local holds_words = words:gsub('\194[\160-\191]', ''):gsub('\226[\128\129].', ''):find('[%w\128-\255]')
+    if holds_words and not piece:find('^%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*$') then said[#said + 1] = words end
+  end
+  if #said > 0 then say('RunningWords', { name = table.concat(said, ', ') }) end
 end
 
 -- The citations in a form Pandoc's reader does not read: Word's own field, Mendeley Cite's control, and EndNote's longer form,
@@ -211,24 +241,28 @@ local function word_left_out(doc)
   f:close()
   local parts, markup = read_parts(bytes)
   local entries, say = account()
-  local taken = {}
-  for path in pandoc.mediabag.items() do taken['word/' .. path] = true end
-  local changed, comments, shared, titles, live = false, 0, false, {}, {}
+  local changed, comments, held, shared, titles, live = false, 0, 0, false, {}, {}
   for _, path in ipairs(markup) do
     local folder, name = path:match('^(.-)([^/]+)$')
     local xml = parts[path]
     for _, change in ipairs({ '<w:ins%s', '<w:del%s', '<w:moveTo%s', '<w:moveFrom%s' }) do changed = changed or xml:find(change) ~= nil end
     comments = comments + count(drawn_once(xml), '<w:commentReference%s')
-    for _, gone in ipairs({ 'del', 'moveFrom' }) do xml = xml:gsub('<w:' .. gone .. '%s[^>]*[^/]>.-</w:' .. gone .. '>', '') end
+    xml = replace(replace(xml, 'w:del', nothing), 'w:moveFrom', nothing)
     -- The parts Pandoc reads: the document's body and its notes.
     if xml:find('<w:document[%s>]') or xml:find('<w:footnotes[%s>]') or xml:find('<w:endnotes[%s>]') then live[path] = xml end
     xml = drawn_once(xml)
     if xml:find('<w:hdr[%s>]') or xml:find('<w:ftr[%s>]') then running_words(xml, say) end
-    pictures(xml, relationships(parts, folder, name), live[path] and taken, say)
-    if live[path] then charts_and_diagrams(xml, say) end
+    local holds = pictures(xml, relationships(parts, folder, name), say)
+    if live[path] then
+      held = held + holds
+      charts_and_diagrams(xml, say)
+    end
     unread_citations(xml, say)
     shared = shared or shares_a_number(xml, titles)
   end
+  -- The pictures the body holds, against those in Pandoc's tree.
+  doc:walk({ Image = function() held = held - 1 end })
+  say('UnreadDrawing', { name = 'picture', count = math.max(held, 0) })
   text_boxes(parts, live, say)
   -- Reading the file again takes as long as the first time, and as much memory: only where it holds a change (or a text box).
   if changed then tracked_changes(bytes, say) end

@@ -2119,11 +2119,12 @@ with Pandoc 3.10.
   - **A text box.** Word draws one twice, the second time for older versions (`mc:Fallback`), and
     Pandoc reads the second, so most text boxes come across, their words after their paragraph.
     It leaves out one in a group, one in some shapes (an oval, a rounded box), one in a table's
-    cell or a note, and one with no second drawing (measured). Where a file holds a text box,
+    cell or a note, and one with no second drawing (measured). One with no words in it is not
+    counted. Where a file holds a text box with words,
     the filter has Pandoc read it once more with the words of each replaced by a number; a
     number the tree does not hold is a box left out.
-  - **A picture the file holds** that is not in Pandoc's media bag: of a group's pictures Pandoc
-    reads the first.
+  - **A picture the file holds:** as many as the body and the notes hold, less those in the tree.
+    Of a group's pictures Pandoc reads the first.
   - **A chart or a diagram** is always left out, but for one whose second drawing is a picture,
     which comes across.
   Bringing their words across waits for a real file.
@@ -2131,9 +2132,11 @@ with Pandoc 3.10.
   ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
   the words of each that holds any: "The words of a running header or footer are not brought
   over: `Cooling of small cups`." One that holds a page number and no more says nothing: a
-  number Word fills in (the fields `PAGE`, `NUMPAGES`, `SECTIONPAGES`) with no letters beside it,
-  or a number out of a total with at most one word before each ("Page 3 of 10"). One word beside
-  a page number alone is said: "Page 3" and an author's "Smith 3" are the same in the file, and
+  number Word fills in (the fields `PAGE`, `NUMPAGES`, `SECTIONPAGES`) with no letter or digit
+  beside it, or a number out of a total with at most a word before it, a word after it and two
+  between ("Page 3 of 10", "第3页 共10页"). The pieces of a header that stand apart, across a tab, a
+  line's end or a paragraph, are judged and said apart, so "Cooling of small cups" beside a page
+  number is said without it. One word beside a page number alone is said: "Page 3" and an author's "Smith 3" are the same in the file, and
   the second is lost words.
 - **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
@@ -2160,8 +2163,10 @@ with Pandoc 3.10.
   packs the parts into a `.docx`, and Pandoc reads that with the table's `reader`, so a row
   is run on a Word file, and its example can be read in the table.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
-  Pandoc's reader takes apart (#677's third part), and a drawn shape with no words (an arrow, a
-  line), which it leaves out.
+  Pandoc's reader takes apart (#677's third part); what it leaves out of a drawn shape with no
+  words (an arrow, a line), of a header's or footer's pictures, and of a watermark; and a
+  paragraph in a table's cell or a note that a text box is attached to, which it leaves out with
+  its own words (#733).
 
 ### The checks, when the tables are compiled
 
@@ -2557,7 +2562,7 @@ what Pandoc's reader leaves out and does not log ("The Word table"), as a list o
 the form of Pandoc's log, into a second file of the call's own, and the call puts them after
 Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
 (Pandoc's Lua does, with no package). Where the file holds a tracked change, it reads it once
-more with Pandoc's own reader, its changes kept, to count them; where it holds a text box, once
+more with Pandoc's own reader, its changes kept, to count them; where it holds a text box with words, once
 more with each box's words replaced by a number, to see which are read. The messages of a
 reading after the first are not said again. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
