@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { mountLiveBook } from '../src/interpreter/browser.js';
-import { renderLiveArticleEditView } from '../src/master-document/live-edit-view.js';
+import { buildEditFrame } from '../src/master-document/live-edit-view.js';
 
 const BOOK_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'master-book');
 const readBook = (name) => readFileSync(join(BOOK_DIR, name), 'utf8');
@@ -100,7 +100,7 @@ export async function run() {
 
     // ── the layout fix: the chapter EDIT view composes through composeBookBody, so it carries BOTH
     //    rails — the chapter rail (left) and the on-this-page rail (right) — placed exactly as read
-    //    mode, with the Write/Preview UI in the content column. (The old hand-rolled grid dropped the
+    //    mode, with the editor's frame in the content column. (The old hand-rolled grid dropped the
     //    on-this-page rail and crammed the edit-main in by hand.)
     assert.ok(root.querySelector('nav.enscribe-chapter-rail'),
       'edit view: the left chapter rail is present');
@@ -109,7 +109,7 @@ export async function run() {
     assert.ok(root.querySelector('.enscribe-layout--book-3col'),
       'edit view: the 3-col book grid (rail + content + on-this-page) — composeBookBody, both rails');
     assert.ok(root.querySelector('main.enscribe-body .enscribe-edit-main [data-edit-pane="preview"]'),
-      'edit view: the Write/Preview UI sits inside the content column (composeBookBody, no nested <main>)');
+      'edit view: the editor\'s frame sits inside the content column (composeBookBody, no nested <main>)');
     console.log('PASS: book chapter edit view — composes via composeBookBody (both rails restored, edit UI in content column)');
 
     // ── "type" a structural edit: insert a figure before fig:transect → it renumbers to 1.2
@@ -135,23 +135,6 @@ export async function run() {
     assert.ok(preview().includes('<a href="#fig:transect" class="ref">figure 1.2</a>'),
       'chapter 2\'s CROSS-chapter ref shows the new number (figure 1.2) — the global pass stayed consistent');
     console.log('PASS: edit-loop DOM — a structural edit\'s renumber shows in a referencing chapter on navigate');
-
-    // ── the Write/Preview tabs toggle the panes ──────────────────────────────────────────
-    const sourcePane = root.querySelector('[data-edit-pane="source"]');
-    const previewPane = root.querySelector('[data-edit-pane="preview"]');
-    // Display defaults to PREVIEW (#editability model): an editable page lands on the rendered document;
-    // the editor (Source) is one click away. One source of truth — live-edit-view.js DEFAULT_TAB.
-    assert.ok(sourcePane.hidden && !previewPane.hidden, 'Preview is the default landing view (source pane hidden)');
-    root.querySelector('[data-edit-tab="source"]').click();
-    assert.ok(!sourcePane.hidden && previewPane.hidden, 'clicking Source opens the editor, hides the preview');
-    root.querySelector('[data-edit-tab="preview"]').click();
-    assert.ok(sourcePane.hidden && !previewPane.hidden, 'clicking Preview flips back to the rendered document');
-    console.log('PASS: edit-loop DOM — Preview is the default landing; the Write/Preview tabs toggle the panes');
-
-    // ── the "preview — unsaved" marker is present (lost-on-reload is not silent) ──────────
-    assert.ok(root.querySelector('.enscribe-edit-status'),
-      'the edit view shows the unobtrusive "preview — unsaved" marker');
-    console.log('PASS: edit-loop DOM — the preview-unsaved marker is shown (no save this slice)');
   } finally {
     restoreDom(orig);
   }
@@ -161,7 +144,7 @@ export async function run() {
   // (read-mode framing), and there is NO `enscribe-layout--edit` wrapper (which signalled a competing
   // layout). So a config-toc article's rail / a book's rails lay out in preview exactly as in read mode.
   {
-    const view = renderLiveArticleEditView('<article class="enscribe-layout enscribe-layout--toc">body</article>');
+    const view = buildEditFrame('<article class="enscribe-layout enscribe-layout--toc">body</article>');
     assert.ok(!view.includes('enscribe-layout--edit'),
       'the edit view has NO competing enscribe-layout--edit wrapper (the page owns its layout)');
     assert.ok(view.includes('content" data-edit-pane="preview"'),

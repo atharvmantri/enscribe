@@ -1477,8 +1477,8 @@ export { publishBookPages, publishBookPageBodies, prepareBook } from '../master-
 // the DOM mount, and the popstate/hashchange/query-nav router. Shares P1's book-scaffold for content parity.
 export { buildLiveBook, renderLiveChapterContent, renderLiveChapterView, renderLiveCoverView, resolveRoute, chapterHref, coverHref, sectionHref } from '../master-document/live-book.js';
 // Edit loop, L2 follow-up (#203 payoff): the incremental rebuilder (re-parse only the edited
-// chapter via a memoized parse + clone; re-run the cheap global pass) and the GitHub-style
-// Write/Preview edit view. The pure core of the authoring loop; browser.js mountLiveBook wires
+// chapter via a memoized parse + clone; re-run the cheap global pass) and the chapter in the
+// editor's frame. The pure core of the authoring loop; browser.js mountLiveBook wires
 // the in-memory source map, the debounced re-render, and the CodeMirror editor adapter onto it.
 export { createIncrementalRebuilder, renderLiveChapterEditView, renderLiveChapterPreviewBody } from '../master-document/live-book.js';
 // Live website nav helpers (#246 S2a). The nav-model flattener + the `?page=` not-found view that
@@ -1516,10 +1516,9 @@ export { MERMAID_CDN_URL, ABCJS_CDN_URL } from './dsl/registry.js';
 // resolvePageSlug / allocatePageSlug (#300/#299 slice 1): the ONE three-tier slug resolver + the
 // always-render collision allocator, reused by the static build so both builders compute the same slug.
 export { slugifyPage, resolvePageSlug, allocatePageSlug } from './plugins/website-structuring.js';
-// The single-document (article) live render (#216): an article is the simple case — one unit, no
-// rail/cover/routing — so its edit view is just the SHARED Write/Preview pane (buildEditMain) in a
-// chrome-free layout. browser.js mountLiveArticle wires the fetch + DOM + the single-source edit loop.
-export { renderLiveArticleEditView } from '../master-document/live-edit-view.js';
+// The editor's frame and words (#216/#718): the source pane beside the page, one for article, chapter and
+// website page. browser.js fills it and wires the one control.
+export { buildEditFrame, SAVE_STATUS } from '../master-document/live-edit-view.js';
 // Live shell emitter (#215): the pure params → shell-HTML generator (the inverse of the #214
 // hand-written shell), and resolveShellAssets (flat vs explicit asset hrefs). The build helper
 // (CLI) imports these to generate a deployable live folder; the shell layer they reference ships

@@ -34,7 +34,7 @@ import { rewriteCrossPageHrefs } from './cross-page-links.js';
 import { assembleMasterDocument } from './assemble.js';
 import { collectFrontLoose } from './publish-pages.js';
 import { makeTag } from '../core/tag.js';
-import { buildEditMainInner } from './live-edit-view.js';
+import { buildEditFrame } from './live-edit-view.js';
 import { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
 import {
   collectBookParts,
@@ -433,16 +433,15 @@ export function createIncrementalRebuilder({ masterSource, sources, proc, loaded
 }
 
 /**
- * Render a chapter's EDIT VIEW (#203) — a GitHub-style Write/Preview tabbed pane, the live
+ * Render a chapter's EDIT VIEW (#203) — the editor's frame (source pane + the page's pane), the live
  * counterpart of a read chapter view. The chapter rail (+ masthead) stays left; the main
- * column holds a tab bar (Source | Preview) + an "preview — unsaved" marker, a SOURCE pane
- * (an empty mount the browser entry fills with the editor adapter), and a PREVIEW pane (the
- * live-rendered chapter — `renderLiveChapterContent` + prev/next, the SAME render path as
- * read mode, so the preview content matches what the book publishes). Source tab is active
- * by default (you arrive to type); the browser entry toggles the panes and updates the
- * preview on each debounced edit. The edit view composes through the SAME `composeBookBody` as read
+ * column holds a SOURCE pane (an empty mount the browser entry fills with the editor
+ * adapter) and a PREVIEW pane (the live-rendered chapter — `renderLiveChapterContent` +
+ * prev/next, the SAME render path as read mode, so it matches what the book publishes). The
+ * one control says which is shown; the browser entry updates the preview on each debounced
+ * edit. The edit view composes through the SAME `composeBookBody` as read
  * mode, so it carries BOTH rails — the chapter rail (left) and the on-this-page rail (right) — placed
- * identically to a read chapter, with the document replaced by the Write/Preview tabs.
+ * identically to a read chapter, with the document in the editor's frame.
  *
  * @param {object} model - the (current) buildLiveBook result
  * @param {number} idx - the chapter's index in model.parts
@@ -485,14 +484,12 @@ export function renderLiveChapterEditView(model, idx, ctx) {
   const onThisPageNav = (!bookNav.combined && bookNav.onThisPage) ? buildOnThisPage([part]) : null; // #248 (#459 part 2: absorbed when combined)
   const onThisPage = onThisPageNav ? toHtml(onThisPageNav) : '';
 
-  // Compose through the SAME composeBookBody read mode uses — NOT a hand-rolled grid. The shared
-  // Write/Preview UI (buildEditMainInner, #216) is the `content`, wrapped in `<div class="enscribe-edit-
-  // main">` (a <main> cannot nest inside composeBookBody's own `<main class="enscribe-body">`). So the
-  // editable chapter looks exactly like a read chapter — chapter rail + content column + on-this-page
-  // rail — with the document replaced by the tabs. (The preview pane already carries the chapter's
-  // prev/next bar AND the live-rail scripts via renderLiveChapterPreviewBody, so no separate prevNext
-  // and no BOOK_LIVE_RAIL_SCRIPTS is appended here: the edit loop runs executeAssets on the PREVIEW
-  // PANE only, so the rail scripts must live inside the pane — appending them out here would never run.)
-  const editMain = `<div class="enscribe-edit-main">${buildEditMainInner(previewBody)}</div>`;
-  return composeBookBody({ rail, content: editMain, onThisPage, bookNav });   // #459 — placed identically to read mode
+  // Compose through the SAME composeBookBody read mode uses — NOT a hand-rolled grid. The editor's frame
+  // (buildEditFrame, #718) is the `content`, so the editable chapter looks exactly like a read chapter —
+  // chapter rail + content column + on-this-page rail — with the source in the document's place, or beside
+  // it. (The preview pane already carries the chapter's prev/next bar AND the live-rail scripts via
+  // renderLiveChapterPreviewBody, so no separate prevNext and no BOOK_LIVE_RAIL_SCRIPTS is appended here: the
+  // edit loop runs executeAssets on the PREVIEW PANE only, so the rail scripts must live inside the pane —
+  // appending them out here would never run.)
+  return composeBookBody({ rail, content: buildEditFrame(previewBody), onThisPage, bookNav });   // #459 — placed identically to read mode
 }

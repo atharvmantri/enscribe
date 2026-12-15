@@ -334,10 +334,10 @@ export async function run() {
     try {
       const stub = makeEditorStub();
       const root = await mountLiveWebsite('#root', MASTER, { editor: stub.editor, editDebounceMs: 0 });
-      // The content region is the Write/Preview pane; the editor mounted with the FIRST page's SOURCE.
+      // The content region holds the editor's frame; the editor mounted with the FIRST page's SOURCE.
       const content = root.querySelector('[data-enscribe-content]');
-      assert.ok(content.querySelector('[data-edit-tab]') && content.querySelector('[data-edit-pane="source"]'),
-        'edit mode renders the Write/Preview pane in the content region');
+      assert.ok(content.querySelector('.enscribe-edit-main [data-edit-pane="source"]'),
+        'while editing, the content region holds the editor\'s frame');
       assert.ok(stub.last && /Welcome to the site/.test(stub.last.value),
         'the editor mounted with the current page (Home) SOURCE');
       assert.ok(content.querySelector('[data-edit-pane="preview"]').innerHTML.includes('Welcome to the site'),
@@ -406,8 +406,8 @@ export async function run() {
 
       // #443: a website variant pick rewrites the page <config> AND reflects it in the edit preview by
       // stamping the shared root (see-what-you-set). It is leak-free by construction: every page switch
-      // resets the root to the site-wide default (below), and exiting edit reloads the page (read mode then
-      // re-stamps the master default). Read mode itself still honors the MASTER variant site-wide.
+      // resets the root to the site-wide default (below), and so does loading the page again. Read mode itself
+      // still honors the MASTER variant site-wide.
       const variantSel = root.querySelector('.enscribe-settings-panel [data-doc="theme-variant"]');
       variantSel.value = 'dark';
       variantSel.dispatchEvent(new dom.window.Event('change'));
@@ -671,7 +671,7 @@ export async function run() {
   // renderPageStandalone, which renders the UNASSEMBLED master (empty chapters, no rail). The S2c edit tests
   // above exercise only ARTICLE pages, and the per-chapter book edit was tested only via mountLiveBook DIRECTLY
   // (a route the SPA never takes) — so this combination (a book PAGE inside a website, in edit mode) had ZERO
-  // coverage. Assert the fix end-to-end: the per-chapter edit view (rail + Source/Preview tabs + ASSEMBLED
+  // coverage. Assert the fix end-to-end: the per-chapter edit view (rail + the editor's frame + ASSEMBLED
   // chapter prose in the preview + the chapter's OWN source in the editor), a ?chapter= change switching the
   // editable chapter, and an edit round-tripping into the preview.
   {
@@ -684,9 +684,9 @@ export async function run() {
       // Navigate to the BOOK page in edit mode, then into chapter ONE (the ?chapter= route).
       popTo(dom, '?page=bookp');
       popTo(dom, '?page=bookp&chapter=one');
-      // (1) the per-chapter EDIT view is reached — Write/Preview tabs + the book's chapter rail (NOT the empty master).
-      assert.ok(content().querySelector('[data-edit-tab]'),
-        'a book page in edit mode shows the per-chapter Write/Preview edit view (tabs present), not the article fallback');
+      // (1) the per-chapter EDIT view is reached — the editor's frame + the book's chapter rail (NOT the empty master).
+      assert.ok(content().querySelector('main.enscribe-body .enscribe-edit-main'),
+        'a book page shows the per-chapter editor inside the book\'s own layout, not the article fallback');
       const railHrefs = [...content().querySelectorAll('a')].map((a) => a.getAttribute('href'));
       assert.ok(railHrefs.includes('?page=bookp&chapter=one') && railHrefs.includes('?page=bookp&chapter=two'),
         'the editable book carries its chapter rail (?chapter=one/two routes) — NOT the rail-less empty master');

@@ -16,7 +16,8 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { buildShellActions, SHELL_ACTIONS_CSS, WEBSITE_NAV_CSS, renderLiveArticleEditView } from '@enscribejs/enscribe';
+import { buildShellActions, WEBSITE_NAV_CSS, buildEditFrame } from '@enscribejs/enscribe';
+import { buildSingleFile } from '../src/build-live.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -25,37 +26,19 @@ const CLI = join(ROOT, 'packages/cli/bin/enscribe.js');
 const FIX = join(__dirname, 'fixtures');
 const PKG_ENSCRIBE = join(ROOT, 'packages/enscribe');
 
-// #435: a self-contained harness for the edit-layout (split) geometry. jsdom has no layout engine, so the
-// two-column layout + the responsive collapse + the (now four-affordance) corner clearance are measured in
-// a REAL browser here. It mounts the ACTUAL edit-view markup (renderLiveArticleEditView) + the ACTUAL
-// corner (buildShellActions) under the ACTUAL shipped CSS, with --split forced on, and sweeps widths. Two
-// surfaces: the STANDALONE article body (reading-column-capped → widened by :has()) and the WEBSITE body
-// (full-bleed `.enscribe-site` reset — which the standalone widen must NOT override, the review's catch).
-function buildEditLayoutHarness(surface) {
-  const defaultCss = readFileSync(join(PKG_ENSCRIBE, 'src/interpreter/assets/default.css'), 'utf8');
-  const shellCss = readFileSync(join(PKG_ENSCRIBE, 'src/shell/enscribe-shell.css'), 'utf8');
-  const website = surface === 'website';
-  const corner = buildShellActions({
-    edit: true, editOn: true, layout: true, repoUrl: 'https://github.com/enscribejs/enscribe',
-    floating: !website, settings: true, document: true, themes: ['modern', 'compact', 'tufte'],
-  });
-  // The real article edit view, with --split forced (the toggle's effect) and the source pane given a
-  // stand-in editor (real CodeMirror is absent in the harness) + the preview given tall content, so both
-  // panes have real geometry to measure. The source pane ships `hidden` (preview is the default tab), so
-  // this also exercises the split rule that REVEALS the hidden pane.
-  const editView = renderLiveArticleEditView('<h1>Preview heading</h1>' + '<p>Body paragraph.</p>'.repeat(30))
-    .replace('enscribe-edit-main enscribe-edit-main--splittable', 'enscribe-edit-main enscribe-edit-main--splittable enscribe-edit-main--split')
+// #718: the website's bar with the one control in it, and an article page Side by side below it, under the ACTUAL
+// shipped CSS. The mode is the control's to set (browser.js offers Side by side from 60rem up), so the page is
+// told it; a stand-in editor and tall content give both panes a real size. What the control does on a real page is
+// checked on a real one-file page, below.
+function buildWebsiteEditHarness(mode) {
+  const css = ['src/interpreter/assets/default.css', 'src/shell/enscribe-shell.css'].map((f) => readFileSync(join(PKG_ENSCRIBE, f), 'utf8')).join('\n');
+  const corner = buildShellActions({ modes: true, repoUrl: 'https://github.com/enscribejs/enscribe', settings: true, document: true })
+    .replace('aria-label="What to show" hidden>', 'aria-label="What to show">').replace('data-edit-status role="status">', 'data-edit-status role="status">Changed here only');
+  const frame = buildEditFrame('<h1>Preview heading</h1>' + '<p>Body paragraph.</p>'.repeat(30))
+    .replace('data-enscribe-mode="view"', `data-enscribe-mode="${mode}"`)
     .replace(/(data-edit-pane="source"[^>]*>)/, '$1<div class="cm-editor">editor stand-in</div>');
-  // The website surface reproduces mountLiveWebsite's DOM: a `.enscribe-site` body wrapper (the full-bleed
-  // `body:has(.enscribe-site)` reset lives in WEBSITE_NAV_CSS) with the corner in the sticky header and the
-  // edit view in `.content`. The standalone surface is the floating corner + the edit view directly.
-  const body = website
-    ? `<div class="enscribe-site"><header class="enscribe-site-header">${corner}</header><div class="content">${editView}</div></div>`
-    : `${corner}${editView}`;
-  const css = website ? `${defaultCss}\n${shellCss}\n${WEBSITE_NAV_CSS}` : `${defaultCss}\n${shellCss}\n${SHELL_ACTIONS_CSS}`;
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<style>${css}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+    `<style>${css}\n${WEBSITE_NAV_CSS}</style></head><body><div class="enscribe-site"><header class="enscribe-site-header">${corner}</header><div class="content">${frame}</div></div></body></html>`;
 }
 
 const WIDTHS = [984, 1000, 1040, 1100, 1160, 1200, 1240, 1288, 1300, 1360, 1440, 1560, 1700];
@@ -191,68 +174,83 @@ export async function run_tests() {
       }
     }
 
-    // ── #435: the edit-layout (split) geometry — the four-affordance corner + the OPEN side-by-side view ──
-    // Across a width sweep straddling the 60rem (960px) split breakpoint, on the REAL edit-view + corner CSS:
-    //   (1) NO horizontal overflow at any width — a split column blowout is exactly the "broken column
-    //       layout" the slice must not ship;
-    //   (2) split engages ONLY at >=960px (the edit-main is display:grid there, and NOT below — the
-    //       responsive collapse back to the stacked tab view);
-    //   (3) the layout toggle HIDES below the breakpoint (its target layout is inert there);
-    //   (4) at >=960px the two panes are genuinely side by side (source entirely left of preview); and
-    //   (5) the four-affordance corner (Edit, layout, GitHub, gear) stays fully on-screen at every width.
-    // Straddle the 60rem (960px) split breakpoint: phone/tablet widths that must collapse to stacked, the
-    // exact boundary, and desktop widths that must show the two-column split (incl. wider than the 84rem
-    // standalone-widen so the website full-bleed regression is provable).
-    const EDIT_WIDTHS = [420, 600, 768, 900, 959, 960, 1024, 1200, 1440, 1700];
-    for (const surface of ['standalone', 'website']) {
-      const harnessPath = join(dir, `edit-layout-${surface}.html`);
-      writeFileSync(harnessPath, buildEditLayoutHarness(surface), 'utf8');
-      const page2 = await browser.page(false);
-      await page2.goto(pathToFileURL(harnessPath).href);
+    // ── #718: the one control on a REAL one-file page, opened from disk, across phone to desktop ─────────
+    //   (1) the row never covers the page's title, in any state (Ariel, 2026-12-15); it stays on-screen;
+    //   (2) Side by side is offered from 60rem up, and shows the source entirely left of the page; below it there
+    //       are two buttons, and Edit shows the source alone;
+    //   (3) View after editing is laid out as it was before: the frame draws nothing of its own;
+    //   (4) nothing overflows sideways.
+    {
+      const file = join(dir, 'one-control.html');
+      const { html } = buildSingleFile({ master: join(FIX, 'delivery-doc.emd'), delivery: 'inlined', warn: () => {} });
+      writeFileSync(file, html, 'utf8');
       const failures = [];
-      for (const w of EDIT_WIDTHS) {
-        await page2.setViewport({ width: w, height: 900 });
-        const m = await page2.eval(() => {
-          const rect = (sel) => { const el = document.querySelector(sel); return el ? (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(el.getBoundingClientRect()) : null; };
-          const disp = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display : null; };
+      for (const w of [360, 390, 600, 768, 959, 960, 1024, 1200, 1440, 1700]) {
+        const p = await browser.page(true);
+        await p.setViewport({ width: w, height: 900 });
+        await p.goto(pathToFileURL(file).href);
+        await p.waitFor('article', 8000);
+        const look = () => p.eval(() => {
+          const rect = (el) => { if (!el || !el.getClientRects().length) return null; const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top: top + window.scrollY, bottom: bottom + window.scrollY }; };
           return {
-            iw: window.innerWidth,
-            scrollW: document.documentElement.scrollWidth,
-            mainDisplay: disp('.enscribe-edit-main--split'),
-            layoutBtnDisplay: disp('.enscribe-shell-action--layout'),
-            source: rect('.enscribe-edit-pane--source'),
-            preview: rect('.enscribe-edit-pane--preview'),
-            corner: rect('.enscribe-shell-actions'),
-            layoutBtn: rect('.enscribe-shell-action--layout'),
-            site: rect('.enscribe-site'),
+            title: rect(document.querySelector('article h1, article article-title, article title-block')), article: rect(document.querySelector('article')),
+            source: rect(document.querySelector('.cm-editor')), row: rect(document.querySelector('.enscribe-shell-actions')),
+            buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent),
+            wider: document.documentElement.scrollWidth - window.innerWidth,
           };
         });
+        const check = (state, m) => {
+          if (m.wider > 1) failures.push(`${w}px, ${state}: ${m.wider}px wider than the screen`);
+          if (m.row.left < -0.5 || m.row.right > w + 0.5) failures.push(`${w}px, ${state}: the row of buttons leaves the screen`);
+          const under = m.title ?? m.source;
+          if (under && m.row.bottom > under.top) failures.push(`${w}px, ${state}: the row covers the ${m.title ? 'title' : 'source'} (row ends at ${Math.round(m.row.bottom)}, it begins at ${Math.round(under.top)})`);
+        };
+        const press = async (mode) => { await p.click(`button[data-enscribe-mode="${mode}"]`); await p.waitFor('.cm-content', 8000).catch(() => {}); await p.eval(() => new Promise((r) => setTimeout(r, 120))); return look(); };
+        const before = await look();
+        check('View', before);
         const wide = w >= 960;
-        // (1) no horizontal overflow
-        if (m.scrollW > m.iw + 1) failures.push(`${surface} ${w}px: horizontal overflow (scrollWidth ${m.scrollW} > innerWidth ${m.iw})`);
-        // (2) split engages only >=960px
-        if (wide && m.mainDisplay !== 'grid') failures.push(`${surface} ${w}px: split edit-main should be display:grid (got ${m.mainDisplay})`);
-        if (!wide && m.mainDisplay === 'grid') failures.push(`${surface} ${w}px: split must collapse to stacked below 960px (edit-main is still grid)`);
-        // (3) layout toggle hidden below the breakpoint, shown above
-        if (wide && m.layoutBtnDisplay === 'none') failures.push(`${surface} ${w}px: the layout toggle must be visible at >=960px`);
-        if (!wide && m.layoutBtnDisplay !== 'none') failures.push(`${surface} ${w}px: the layout toggle must hide below 960px (got display ${m.layoutBtnDisplay})`);
-        // (4) genuine side-by-side above the breakpoint: source entirely left of preview
-        if (wide && m.source && m.preview && m.source.right > m.preview.left + 0.5) {
-          failures.push(`${surface} ${w}px: panes not side by side (source.right ${m.source.right.toFixed(0)} > preview.left ${m.preview.left.toFixed(0)})`);
+        if (before.buttons.join() !== (wide ? 'View,Edit,Side by side' : 'View,Edit')) failures.push(`${w}px: the buttons are ${before.buttons.join()}`);
+        const edit = await press('edit');
+        check('Edit', edit);
+        if (edit.article || !edit.source) failures.push(`${w}px: Edit must show the source alone`);
+        if (wide) {
+          const side = await press('side');
+          check('Side by side', side);
+          if (!side.source || !side.article || side.source.right > side.article.left + 0.5) failures.push(`${w}px: Side by side must show the source left of the page`);
         }
-        // (5) the corner (and its layout button when shown) stays on-screen
-        if (m.corner && (m.corner.left < -0.5 || m.corner.right > m.iw + 0.5)) failures.push(`${surface} ${w}px: shell corner off-screen (l ${m.corner.left.toFixed(0)} r ${m.corner.right.toFixed(0)} vw ${m.iw})`);
-        if (wide && m.layoutBtn && (m.layoutBtn.left < -0.5 || m.layoutBtn.right > m.iw + 0.5)) failures.push(`${surface} ${w}px: layout button off-screen`);
-        // (6) WEBSITE full-bleed: the standalone 84rem body-widen must NOT cap the site chrome (the review's
-        //     major catch). In split at a viewport wider than 84rem (1344px), the `.enscribe-site` must still
-        //     span ~the full viewport — a regression pins it to 84rem left-aligned.
-        if (surface === 'website' && wide && w > 1344 && m.site && m.site.right < m.iw - 24) {
-          failures.push(`${surface} ${w}px: site chrome capped (right ${m.site.right.toFixed(0)} << innerWidth ${m.iw}) — the standalone widen leaked onto the website body`);
+        const after = await press('view');
+        check('View after editing', after);
+        for (const part of ['title', 'article']) for (const edge of ['left', 'right', 'top']) {
+          if (Math.abs(after[part][edge] - before[part][edge]) > 0.5) failures.push(`${w}px: after editing, the ${part}'s ${edge} edge is at ${after[part][edge]}, and was at ${before[part][edge]}`);
         }
       }
-      assert.equal(failures.length, 0,
-        `#435 edit-layout geometry (${surface}) must hold across 420–1700px — got: ${failures.join('; ')}`);
-      console.log(`PASS: #435 edit-layout (${surface}) — no overflow; split only >=960px (collapses below); toggle hides when narrow; panes side-by-side; corner on-screen${surface === 'website' ? '; site chrome stays full-bleed (no 84rem cap)' : ''} (Tier 2)`);
+      assert.equal(failures.length, 0, `#718: the one control on a one-file page, 360–1700px — got: ${failures.join('; ')}`);
+      console.log('PASS: #718 one control — on a real one-file page, 360–1700px: the row never covers the title; Side by side from 960px; View after editing is laid out as before (Tier 2)');
+    }
+
+    // ── #718: the same on a website: nothing overflows, the bar holds the row, and the standalone page's widening
+    //    (84rem) does not cap the site's chrome ────────────────────────────────────────────────────────────
+    {
+      const failures = [];
+      const page2 = await browser.page(false);
+      for (const w of [390, 600, 768, 959, 960, 1024, 1200, 1440, 1700]) {
+        const wide = w >= 960;
+        const file = join(dir, `website-edit-${wide ? 'side' : 'edit'}.html`);
+        writeFileSync(file, buildWebsiteEditHarness(wide ? 'side' : 'edit'), 'utf8');
+        await page2.goto(pathToFileURL(file).href);
+        await page2.setViewport({ width: w, height: 900 });
+        const m = await page2.eval(() => {
+          const rect = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length ? (({ left, right }) => ({ left, right }))(el.getBoundingClientRect()) : null; };
+          return { wider: document.documentElement.scrollWidth - window.innerWidth, source: rect('.enscribe-edit-pane--source'), preview: rect('.enscribe-edit-pane--preview'), row: rect('.enscribe-shell-actions'), site: rect('.enscribe-site') };
+        });
+        if (m.wider > 1) failures.push(`${w}px: ${m.wider}px wider than the screen`);
+        if (m.row.left < -0.5 || m.row.right > w + 0.5) failures.push(`${w}px: the row of buttons leaves the screen`);
+        if (wide && m.source.right > m.preview.left + 0.5) failures.push(`${w}px: the source is not left of the page`);
+        if (!wide && m.preview) failures.push(`${w}px: Edit must show the source alone`);
+        if (w > 1344 && m.site.right < w - 24) failures.push(`${w}px: the site's chrome is capped at ${Math.round(m.site.right)}px`);
+      }
+      assert.equal(failures.length, 0, `#718: the one control on a website, 390–1700px — got: ${failures.join('; ')}`);
+      console.log('PASS: #718 one control — on a website, 390–1700px: no overflow, the row on-screen, the site full-bleed (Tier 2)');
     }
   } finally {
     if (browser) await browser.close();

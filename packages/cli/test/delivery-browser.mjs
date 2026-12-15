@@ -227,9 +227,7 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       const page = await browser.page(/* offline */ true);
       await page.goto(pathToFileURL(file).href);
       await page.waitFor('.cm-editor', 8000);        // CodeMirror mounted (from the inlined blob-imported editor)
-      // The single-file edit view defaults to the Preview tab, so the Source (CodeMirror) pane is hidden;
-      // activate the Source tab so the editor is visible + focusable before typing.
-      await page.click('[data-edit-tab="source"]');
+      // Opened editing, the page shows its source (beside the page, or alone): the editor can be typed in.
       await page.waitFor('.cm-content', 3000);
       const before = await page.eval(() => document.querySelector('.cm-content')?.textContent?.length ?? 0);
       await page.type('.cm-content', 'ZZZ');
@@ -267,13 +265,22 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       const page = await browser.page(/* offline */ true);
       await page.goto(pathToFileURL(file).href);
       await page.waitFor('.cm-editor', 8000);
-      await page.click('[data-edit-tab="source"]');
       await page.waitFor('.cm-content', 3000);
 
       // Edit: type a unique marker into the editor (the onChange updates the current source + marks dirty).
       await page.type('.cm-content', 'SAVEMARK_351 ');
       const dirty = await page.eval(() => document.querySelector('[data-edit-status]')?.textContent ?? '');
       if (dirty !== 'unsaved') throw new Error(`Tier 2 save: status did not flip to "unsaved" after an edit (got "${dirty}")`);
+      // #718: View shows the changed page, and nothing was loaded again (a reload would drop this mark, and the edit).
+      await page.eval(() => { window.__sameLoad = true; });
+      await page.click('button[data-enscribe-mode="view"]');
+      const viewed = await page.eval(async () => {
+        for (let i = 0; i < 100 && !document.querySelector('article')?.textContent.includes('SAVEMARK_351'); i++) await new Promise((r) => setTimeout(r, 20));
+        const shown = (el) => !!el && el.getClientRects().length > 0;
+        return { same: window.__sameLoad === true, words: document.querySelector('article')?.textContent.includes('SAVEMARK_351'), page: shown(document.querySelector('article')), source: shown(document.querySelector('.cm-editor')), status: document.querySelector('[data-edit-status]').textContent, address: location.search };
+      });
+      if (!(viewed.same && viewed.words && viewed.page && !viewed.source && viewed.status === 'unsaved' && viewed.address === '')) throw new Error(`Tier 2 one control (#718): View must show the changed page, alone, with nothing loaded again: ${JSON.stringify(viewed)}`);
+      console.log(`PASS: #718 Tier 2 — a page opened from disk: View shows the changed page, nothing is loaded again, and the address follows in ${driver.name}`);
 
       // Force the download fallback and capture the Blob the Save button produces (its exact bytes).
       // showSaveFilePicker lives on Window.prototype, so `delete` won't remove it — shadow it as undefined.
@@ -325,7 +332,7 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       console.log(`PASS: #351 Tier 2 — self-save (download path): edit → save → re-open renders the EDITED single-file OFFLINE in ${driver.name}`);
       console.log(
         'NOTE: #351 the File System Access path (save-in-place back to the opened file) is NOT automatable headlessly. ' +
-        'Human check, in Chromium/Edge: open an editable single-file via ?edit, edit, click Save → a save picker appears; ' +
+        'Human check, in Chromium/Edge: open an editable single-file, press Edit, edit, click Save → a save picker appears; ' +
         'choose/overwrite the file; edit again + Save → it overwrites IN PLACE with no picker (the handle persisted).',
       );
     }

@@ -374,7 +374,7 @@ export function emitSingleFileShell({ source, title, edit = false, editable = tr
 <!--
   A SINGLE enscribe document (delivery-modes.md §Single-file, INLINED delivery). The document source,
   the files it reads and shows, AND the chrome/display assets (engine, CSS, fonts, KaTeX) are in this
-  file — it opens and renders with NO network at all (the \`file://\` case). ${editable ? '`?edit` opens Write/Preview over the source.' : 'Read-only: the document is kept in several files, carried here.'}
+  file — it opens and renders with NO network at all (the \`file://\` case). ${editable ? '`?edit` opens it in the editor.' : 'Read-only: the document is kept in several files, carried here.'}
 -->
 ${inlineHeadAssets(inline)}
 </head>
@@ -438,7 +438,7 @@ ${editBootstrapInline}${masterLineInline}${CARRIED_FILES_LINE}
 <!--
   A SINGLE enscribe document (delivery-modes.md §Single-file). The document source is below (the
   <template id="enscribe-source">), with the files it reads and shows; the engine reads them from here —
-  no fetch of the document or its files. ${editable ? '`?edit` opens Write/Preview over the source.' : 'Read-only: the document is kept in several files, carried here.'}
+  no fetch of the document or its files. ${editable ? '`?edit` opens it in the editor.' : 'Read-only: the document is kept in several files, carried here.'}
   The chrome/display assets load from the WEB (jsDelivr by default); the file itself carries no engine.
 -->
 <link rel="stylesheet" href="${a.defaultCss}">

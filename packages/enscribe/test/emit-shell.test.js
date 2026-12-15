@@ -92,7 +92,7 @@ export async function run() {
   // ── references, never copies: no inline chrome CSS / editorFactory in the output ──────
   {
     const html = emitLiveShell({ master: 'book.emd', edit: true });
-    assert.ok(!html.includes('a.enscribe-book-home {') && !html.includes('.enscribe-edit-tabs {'),
+    assert.ok(!html.includes('a.enscribe-book-home {') && !html.includes('.enscribe-edit-pane--source {'),
       'no inline chrome CSS (it is linked via enscribe-shell.css)');
     assert.ok(!html.includes('esm.sh/codemirror'),
       'no inline editorFactory (it is imported from editor-codemirror.js)');
