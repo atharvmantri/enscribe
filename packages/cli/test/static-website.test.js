@@ -44,6 +44,62 @@ export function run_tests() {
     console.log('PASS: static-website — page-dir resolution (dir → index.emd; flat → .emd)');
   }
 
+  // ── #716: the link to a page's live copy (website.md, "The link from a built page to its live copy").
+  //    The build does not make the live copy, so a site whose main file names no live page has the link on
+  //    NO page; one that names a page has it on EVERY page, each to its own live copy. The nav also holds a
+  //    page written inside the main file, and one that is not there, so that the inline page and the
+  //    failed-page view are held to the same rule.
+  {
+    const liveLinks = (html) => [...html.matchAll(/<a [^>]*href="([^"]*live\/\?page=[^"]*)"/g)].map((m) => m[1]);
+    const build = (playground) => buildStaticWebsite({
+      masterSource: masterSource
+        .replace('<config ', `<config ${playground} `)
+        .replace('</nav>\n', '<item src="ghost" | Ghost>\n<item | Notes>\n\nWritten in the main file.\n\n</nav>\n'),
+      masterDir: FIX, defaultCss: '',
+    });
+    const site = (playground) => build(playground).pages;
+
+    const unnamed = site('');
+    const inlinePage = [...unnamed].find(([, html]) => html.includes('Written in the main file.'));
+    assert.ok(inlinePage, 'the page written inside the main file is built');
+    assert.ok(unnamed.has('ghost/index.html'), 'the failed-page view stands at the missing page\'s address');
+    for (const [path, html] of unnamed) {
+      assert.deepEqual(liveLinks(html), [],
+        `#716: the main file names no live page, so ${path} has no link to one: the build makes no live copy, and the link would lead nowhere`);
+      assert.ok(!html.includes('Open in playground'), `#716: ${path} does not speak of a playground the site does not have`);
+    }
+
+    const named = site('playground=about');
+    assert.deepEqual([...named.keys()], [...unnamed.keys()], 'naming a live page adds and removes no page');
+    const expected = {
+      'index.html': 'live/?page=home',
+      'about/index.html': '../live/?page=about&amp;edit',
+      'resources/deep-page/index.html': '../../live/?page=deep-page',
+      'guide/index.html': '../live/?page=guide',
+      'guide/first-chapter.html': '../live/?page=guide&amp;chapter=first-chapter',
+      'guide/second-chapter.html': '../live/?page=guide&amp;chapter=second-chapter',
+    };
+    for (const [path, href] of Object.entries(expected)) {
+      assert.deepEqual(liveLinks(named.get(path)), [href],
+        `${path} links once to its own live copy, at the live route; only the named page's link opens the editor`);
+    }
+    for (const [path, html] of named) {
+      assert.equal(liveLinks(html).length, 1, `${path}: a site that names a live page has the link on every page`);
+      // The link's ?page= is the LIVE route, so it stays, while the chrome's own ?page= links are rewritten.
+      assert.ok(!/href="\?page=/.test(html), `${path}: no ?page= chrome router links beside the live link`);
+    }
+
+    // A value that is no page's slug names none: no link, and the build says so (a misspelt name is not
+    // silent). `false` is what an author writes to turn a setting off. An empty value is not a name at all.
+    for (const value of ['nosuch', 'false']) {
+      const { pages: p, warnings: w } = build(`playground=${value}`);
+      for (const [path, html] of p) assert.deepEqual(liveLinks(html), [], `#716: playground=${value} names no page of the site, so ${path} has no link to a live copy`);
+      assert.equal(w.filter((m) => m.includes('playground') && m.includes(`"${value}"`)).length, 1, `playground=${value}: the build says once that no page has that name: ${w.join(' | ')}`);
+    }
+    for (const none of ['', 'playground=about']) assert.ok(!build(none).warnings.some((m) => m.includes('playground')), `${none || 'no setting'}: nothing to warn of`);
+    console.log('PASS: static-website — #716: a page links to its live copy only when the main file names a live page');
+  }
+
   // ── nav-path output shape: home at root; pages at <navPath>/index.html; a GROUPED page nests ──
   {
     assert.ok(pages.has('index.html'), 'the home page maps to the dist-root index.html');
@@ -111,11 +167,8 @@ export function run_tests() {
     assert.ok(!/class="enscribe-site-sidebar"/.test(home), 'an article page has NO left site sidebar element');
     assert.ok(home.includes('<div class="content">'), 'the article fragment is hosted in the shell content region');
     assert.ok(home.includes('Welcome'), 'the home article body is rendered into the content region');
-    // The CHROME nav links carry no ?page= (a static site has no router — they staticize to pretty
-    // URLs). The ONE deliberate ?page= is the per-page "open in playground" link to the live SPA
-    // (live/?page=<slug>, #static-live-link), whose ?page= is the LIVE route — it must NOT be rewritten.
+    // The CHROME nav links carry no ?page= (a static site has no router — they staticize to pretty URLs).
     assert.ok(!/href="\?page=/.test(home), 'no ?page= chrome router links (a static site has no router)');
-    assert.ok(/href="(\.\.\/)*live\/\?page=[^"]+"/.test(home), 'the page links to its live counterpart (live/?page=<slug>)');
     assert.ok(!/href="[^"]*\/index\.html"/.test(home), 'no <navPath>/index.html link targets — pretty trailing-slash URLs');
     assert.ok(!/href="\/(?!\/)/.test(home), 'no absolute-path chrome links (href="/…")');
     // From home (dist root, depth 0): a top-level page → `about/`; a GROUPED page → `resources/deep-page/`;
@@ -167,10 +220,8 @@ export function run_tests() {
       'the static page injects the dropdown dismissal script (close on outside-click + Escape)');
     assert.ok(!/class="enscribe-site-sidebar"/.test(guideHome), 'a book page has no SITE sidebar element either — its left nav is its OWN chapter rail');
     assert.ok(guideHome.includes('href="../"'), 'a depth-1 book page links home as `../`');
-    // Same rule on a BOOK page: no un-staticized ?page= chrome links, but it DOES carry the per-page
-    // live link (book chapter pages get the uniform CTA too — their live counterpart is ?page=<book-slug>).
+    // Same rule on a BOOK page: no un-staticized ?page= chrome links.
     assert.ok(!/href="\?page=/.test(guideHome), 'a book page has no un-staticized ?page= chrome links');
-    assert.ok(/href="(\.\.\/)*live\/\?page=[^"]+"/.test(guideHome), 'a book page also links to its live counterpart');
     console.log('PASS: static-website — shell frames book/article (top nav in body, #295 gone), pretty depth-relative URLs, no /index.html / absolute / ?page=');
   }
 

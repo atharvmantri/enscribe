@@ -178,7 +178,8 @@ export const CONFIG_KWARGS = new Map([
   // #392: the slug of the site's live-tour page (the playground door). THAT page's "Open in
   // playground" CTA carries `&edit` — its live twin opens with the editor engaged — while every
   // other page's CTA stays read-mode (the decided read-with-button split; the #365 lazy-editor
-  // economy: CodeMirror loads only through this one door or an explicit ?edit).
+  // economy: CodeMirror loads only through this one door or an explicit ?edit). Absent → no page
+  // has the CTA (#716: the static build makes no live copy to link to).
   ['playground',              valued()],    // static-website liveHrefFor → the try-page CTA opens the live twin editing
 
   // The remaining keys, enumerated as intended <config> surface by the

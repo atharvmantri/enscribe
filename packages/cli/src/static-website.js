@@ -439,10 +439,19 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // link, so the (tightened) `staticize` — which rewrites only `href="?page=…"` chrome links — leaves it intact.
   // #392 (the decided read-with-button split): the `<config playground=<slug>>` page's CTA opens its
   // live twin EDITING (`&edit` — the one door that engages the editor); every other page's CTA stays
-  // read-mode, where the live corner's Edit toggle is the button. Absent config → all CTAs read-mode.
-  const playgroundSlug = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('playground') ?? null;
-  const liveHrefFor = (outPath, slug, chapterStem = null) =>
-    `${'../'.repeat((outPath.match(/\//g) || []).length)}live/?page=${slug}${chapterStem ? `&chapter=${chapterStem}` : ''}${slug === playgroundSlug ? '&edit' : ''}`;
+  // read-mode, where the live corner's Edit toggle is the button.
+  // #716: this build makes no live copy, so it links to one only when the master names a page of the site;
+  // otherwise no page has the CTA, and a value that is no page's slug is said (website.md §"The link from
+  // a built page to its live copy"). Lives until #719, which replaces the link and the setting.
+  const playground = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('playground');
+  const playgroundSlug = navPathOf.has(playground) ? playground : null;
+  if (playground && playgroundSlug == null) {
+    warnings.push(`<config playground=${playground}> → no page has slug "${playground}" — no page links to a live copy`);
+  }
+  const liveHrefFor = (outPath, slug, chapterStem = null) => {
+    if (playgroundSlug == null) return null;
+    return `${'../'.repeat((outPath.match(/\//g) || []).length)}live/?page=${slug}${chapterStem ? `&chapter=${chapterStem}` : ''}${slug === playgroundSlug ? '&edit' : ''}`;
+  };
 
   // Build the authored `<a {slug}>` internal-link resolver for a page rendered at `outPath` (#318). It is
   // INJECTED on the page's file.data (ENSCRIBE_PAGE_LINK_RESOLVER) and the engine runs it over the in-memory
@@ -512,8 +521,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   })();
   // #392 chrome corner: the STATIC pages get the GitHub mark only (`<config repo=…>` on the master;
   // absent → no corner, chrome byte-identical). Edit is deliberately NOT rendered here — a static
-  // page has no editor; its live door is the per-page "Open in playground ↗" CTA, which lands on the
-  // live twin where the corner's Edit toggle takes over (the decided read-with-button split).
+  // page has no editor; its live door, on a site that names one (liveHrefFor), is the per-page "Open in
+  // playground ↗" CTA, which lands on the live twin where the corner's Edit toggle takes over (the
+  // decided read-with-button split).
   const repoUrl = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('repo') ?? null;
   // #431: the site's document-tier light/dark DEFAULT — `<config theme-variant=…>` on the website
   // MASTER, read the SAME site-wide way as repo/playground/icon above (a website's chrome config is the
@@ -734,7 +744,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     // #393/W12 — the per-page head: the `<title>` suffixed with the site name (the home page stays the
     // bare site name, not "Home — Enscribe"), a meta description from the page's first paragraph, favicon
     // links (depth-relative to site/assets/), and OpenGraph/Twitter cards for a rich link unfurl. Every
-    // framed page (article + book chapter) gets the uniform "open in playground" link to its live twin.
+    // framed page (article + book chapter) of a site that names a live page gets the uniform "open in
+    // playground" link to its live twin (liveHrefFor).
     const up = '../'.repeat((outPath.match(/\//g) || []).length);
     const pageTitle = slug === homeSlug || title === masterTitle ? masterTitle : `${title} — ${masterTitle}`;
     const headMeta = buildHeadMeta({
