@@ -25,7 +25,7 @@ export also need Pandoc 3.10 or later on the PATH.
 - `enscribe import` and `enscribe export` take `--pandoc-time` and `--pandoc-memory`, the limits Pandoc
   runs under.
 - `enscribe build --single-file --assets inlined` writes one file with the engine inside it, which opens
-  from disk with the editor.
+  from disk with the editor. The page asks before an unsaved change is lost, and says where a save went.
 - `enscribe export-jats --package -o <folder>` writes the XML and the pictures it names into one folder.
 - `enscribe render --emit-css` prints the default stylesheet, `--css <file>` links your own stylesheet
   instead, and `--title` sets the page's title.

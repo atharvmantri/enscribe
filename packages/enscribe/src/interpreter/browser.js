@@ -47,6 +47,7 @@ import {
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
+import { SAVE_STATUS } from '../master-document/live-edit-view.js';
 import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
@@ -836,37 +837,50 @@ function wireEditTabs(root) {
  * it because `saveContext` was threaded in). On click: serialize the pristine vessel with the CURRENT
  * edited source (reusing the exact structure — asset-delivery mode preserved) and write it out via the
  * File System Access API (in place, overwriting a persisted handle after the first save) or a download
- * fallback. Dirty tracking: `markDirty()` (called from the editor's onChange) flips the status to
- * `unsaved`; a successful save flips it back to `saved`. A cancelled save picker (AbortError) stays dirty.
+ * fallback.
+ *
+ * The status (#708) compares the editor's text with the text last written, after each edit (`onEdit`, called
+ * from the editor's onChange) and each save: they differ, `unsaved`; else where that text is (SAVE_STATUS).
+ * So a cancelled save picker stays unsaved, and so does an edit made while the file was being written.
+ *
+ * While it says `unsaved`, the page asks before it is left — the browser's own question, so Read, a reload,
+ * closing the tab and a link are one rule, held here and not at any of them. Only a surface with Save gets
+ * here, so only it asks: where nothing can be kept there is no better answer than leaving.
  *
  * @param {Element} root - the mounted edit view (holds `[data-edit-save]` / `[data-edit-status]`).
  * @param {{pristineHtml:string, getSource:() => string}} ctx - the vessel snapshot + current-source getter.
- * @returns {{markDirty:() => void}} the dirty-tracking hook for the edit loop's onChange.
+ * @returns {{onEdit:() => void}} the hook for the edit loop's onChange.
  */
 function wireEditSave(root, { pristineHtml, getSource }) {
   const btn = root.querySelector('[data-edit-save]');
   const status = root.querySelector('[data-edit-status]');
-  const setStatus = (dirty) => {
-    if (!status) return;
-    status.textContent = dirty ? 'unsaved' : 'saved';
-    status.title = dirty
-      ? 'Unsaved edits — click Save to write them into this self-contained HTML file.'
-      : 'Saved — the edited source is written into this self-contained HTML file.';
+  // `returnValue` is the form Chrome and Edge before 119 need; the rest read `preventDefault`.
+  const askBeforeLeaving = (e) => { e.preventDefault(); e.returnValue = true; };
+  let written = getSource();             // the text last written: at first, the page's own
+  let whereWritten = SAVE_STATUS.unchanged;
+  const setStatus = () => {
+    const unsaved = getSource() !== written;
+    const { text, title } = unsaved ? SAVE_STATUS.unsaved : whereWritten;
+    status.textContent = text;
+    status.title = title;
+    if (unsaved) window.addEventListener('beforeunload', askBeforeLeaving);
+    else window.removeEventListener('beforeunload', askBeforeLeaving);
   };
-  const markDirty = () => setStatus(true);
-  if (!btn) return { markDirty };
 
   let fileHandle = null;   // persisted after the first File System Access save → in-place overwrite next time
   const docTitle = (typeof document !== 'undefined' && document.title) || '';
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
-      const html = serializeSavedFile(pristineHtml, getSource());
+      const source = getSource();
+      const html = serializeSavedFile(pristineHtml, source);
       const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle, typeof location !== 'undefined' ? location.href : '') });
       if (res.method === 'fsa' && res.handle) fileHandle = res.handle;
-      setStatus(false);   // clean — the file now matches the edited source
+      written = source;
+      whereWritten = res.method === 'download' ? SAVE_STATUS.downloaded : SAVE_STATUS.chosen(res.handle?.name);
+      setStatus();
     } catch (err) {
-      // The user dismissing the save picker (AbortError) is not a failure — stay dirty, silently.
+      // The user dismissing the save picker (AbortError) is not a failure — stay unsaved, silently.
       if (!(err && err.name === 'AbortError')) {
         // eslint-disable-next-line no-console
         console.error('enscribe: save failed:', err);
@@ -875,7 +889,7 @@ function wireEditSave(root, { pristineHtml, getSource }) {
       btn.disabled = false;
     }
   });
-  return { markDirty };
+  return { onEdit: setStatus };
 }
 
 /**
@@ -1129,7 +1143,7 @@ function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, de
   root.innerHTML = renderLiveArticleEditView(renderArticle(currentSource), undefined, saveable);
   wireEditTabs(root);
   applyPersistedEditLayout();   // #435: a persisted split reveals both panes BEFORE the editor mounts below
-  // #351 — a single-file vessel serializes edits back into itself; wire the Save button + dirty tracking.
+  // #351 — a single-file vessel serializes edits back into itself; wire the Save button + its status.
   const save = saveable
     ? wireEditSave(root, { pristineHtml: saveContext.pristineHtml, getSource: () => currentSource })
     : null;
@@ -1162,10 +1176,10 @@ function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, de
     // The adapter reports every edit; swap the source in synchronously and debounce the re-render.
     const handle = editor.mount(mountEl, {
       value: currentSource,
-      onChange: (newSource) => { currentSource = newSource; if (save) save.markDirty(); debouncedRender(); },
+      onChange: (newSource) => { currentSource = newSource; if (save) save.onEdit(); debouncedRender(); },
     });
     // #430: wire the document tier (theme picker + variant) to rewrite the <config> and push it back into
-    // the source pane via setValue — which fires the same onChange above (currentSource + markDirty +
+    // the source pane via setValue — which fires the same onChange above (currentSource + the Save status +
     // re-render), so there is one source of truth. Guarded: setValue is an optional adapter capability, so
     // a host-supplied editor without it degrades to reader-tier-only (the source rewrite is skipped).
     if (handle && typeof handle.setValue === 'function') {
