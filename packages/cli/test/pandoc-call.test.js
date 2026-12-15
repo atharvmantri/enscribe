@@ -629,9 +629,9 @@ export function run_tests() {
     assert.ok(!/and quiet|Which count|A point/.test(r.emd), `left out:\n${r.emd}`);
     const one = importWord(paragraph(`${words('One ')}${inserted('word.')}`));
     assert.deepEqual(one.said(MARKUP), [`${MARKUP}: 1 insertion.`], `only the kinds there are, in the singular where one:\n${one.err}`);
-    // Text moved, and nothing else changed; a comment of two paragraphs, of which Pandoc's second reading says a word that is not the import's.
+    // Text moved, and nothing else changed; a comment that holds a table, of which Pandoc's second reading warns.
     const moved = importWord([paragraph(`${words('From: ')}${deleted('x').replace(/w:del\b/g, 'w:moveFrom').replace(/w:delText/g, 'w:t')}`), paragraph(`${words('To: ')}${inserted('the otter.').replace(/w:ins\b/g, 'w:moveTo')}${'<w:commentRangeStart w:id="0"/>'}${words(' So.')}<w:commentRangeEnd w:id="0"/>${commentAt(0)}`)].join(''),
-      { links: { rC: { type: 'comments', target: 'comments.xml' } }, parts: { 'comments.xml': { root: 'comments', xml: `<w:comment w:id="0" w:author="Rae Quist">${paragraph(words('One.'))}${paragraph(words('Two.'))}</w:comment>` } } });
+      { links: { rC: { type: 'comments', target: 'comments.xml' } }, parts: { 'comments.xml': { root: 'comments', xml: `<w:comment w:id="0" w:author="Rae Quist">${paragraph(words('One.'))}<w:tbl><w:tr><w:tc>${paragraph(words('Two.'))}</w:tc></w:tr></w:tbl></w:comment>` } } });
     assert.deepEqual(moved.said(MARKUP), [`${MARKUP}: 1 insertion, 1 deletion, 1 comment.`], `moved text is one of each:\n${moved.err}`);
     assert.ok(!/Docx|retain/.test(moved.err), `the second reading's messages are not said:\n${moved.err}`);
     const none = importWord(paragraph(words('Plain words.')));
