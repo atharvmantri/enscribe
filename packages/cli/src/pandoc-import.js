@@ -1432,6 +1432,7 @@ function filesUnder(dir, at = '') {
 }
 let _media = null; // per run: the pictures the file holds inside, `{ names, folder, base, used }` (heldPath)
 let _lookedFor = new Set(); // per run: the files looked for, so each is said once
+let _unshown = new Set(); // per run: the pictures the output names that browsers do not show, as it names them
 
 /**
  * A picture the page names, looked for (#639; notes/specs/interchange.md, "Paths an import writes"): from the
@@ -1462,6 +1463,14 @@ function heldPath(src) {
   if (!name) return null;
   _media.used?.add(name);
   return relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.';
+}
+
+/** Windows' drawing formats, which no browser shows (#707; "Paths an import writes", "A picture browsers do not show"). */
+const UNSHOWN = /\.(?:emf|wmf)$/i;
+/** A picture's path as the output names it, noted where browsers do not show its format: the run says those in one line. */
+function namedPicture(path) {
+  if (UNSHOWN.test(path)) _unshown.add(path);
+  return path;
 }
 
 // ─── The mapping: each node by the rows it takes ────────────────────────────
@@ -1974,7 +1983,7 @@ const BUILDERS = {
       const words = mapInlines(n.c[1], { ...at, wrappers: at.wrappers + 1 });
       // A picture the file holds inside is the file the import writes beside the output (#677), and with no description
       // its words are that name, not its path in the file.
-      const href = heldPath(n.c[2][0]) ?? n.c[2][0];
+      const href = namedPicture(heldPath(n.c[2][0]) ?? n.c[2][0]);
       return makeTag('a', words.length ? words : [text(href)], placed('a', { ...attrs, href }));
     }
     const takesImages = taken.adding.some((r) => r.id === 'link-image');
@@ -2000,14 +2009,14 @@ const BUILDERS = {
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const alt = line(wordsOf(n.c[1]));
-      const opts = placed('fig', { ...attrs, src: heldPath(n.c[2][0]) ?? pathFor(n.c[2][0]), ...(alt ? { alt } : {}) });
+      const opts = placed('fig', { ...attrs, src: namedPicture(heldPath(n.c[2][0]) ?? pathFor(n.c[2][0])), ...(alt ? { alt } : {}) });
       return Object.assign({ ...makeTag('fig', [], opts), selfClosing: true }, { [STANDS_ALONE]: true });
     }
     const image = figureImages(n)[0];
     if (image) lookForPicture(image.c[2][0]);
     const caption = mapBlocks(n.c[1][1] ?? [], { ...FLOW, container: 'figure' });
     const alt = image ? line(wordsOf(image.c[1])) : '';
-    const opts = placed('fig', { ...attrs, ...(image ? { src: heldPath(image.c[2][0]) ?? pathFor(image.c[2][0]) } : {}), ...(alt ? { alt } : {}) });
+    const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
     const fig = caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
@@ -2914,6 +2923,11 @@ function whereOf(entries, main) {
   }
   return `${parts.join('; ')}${more ? ` and ${more} more` : ''}`;
 }
+/** Names in a line, at most LISTED, then how many more, and how many there are in all. */
+function listed(names, count) {
+  const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
+  return `${names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
+}
 /**
  * The line of a group of what a reader leaves out (notes/specs/interchange.md, "Import loss accounting"):
  * a summary row's names, at most LISTED, and how many in all; any other row's one name, how many times and
@@ -2926,11 +2940,7 @@ function outsideLine({ row, names, entries }, main) {
   const where = whereOf(entries, main);
   const paren = [times, where].filter(Boolean).join(', ');
   if (names.length === 0) return `${message}${paren ? ` (${paren})` : ''}.`;
-  if (row.report === 'summary') {
-    const shown = names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ');
-    const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
-    return `${message}: ${shown}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}.`;
-  }
+  if (row.report === 'summary') return `${message}: ${listed(names, count)}.`;
   return `${message}: \`${names[0]}\`${paren ? ` (${paren})` : ''}.`;
 }
 
@@ -2988,6 +2998,7 @@ export function convertPandoc(ast, opts = {}) {
   // set the names the output gives are noted in (#677).
   _media = opts.media ?? null;
   _lookedFor = new Set();
+  _unshown = new Set();
   // `table`: the name of the table that reads the tree; `tables`: the tables loaded by loadPandocTables,
   // where they are not the committed ones (a test runs a table changed in memory).
   _rows = (opts.tables ?? PANDOC_TABLES)[opts.table ?? 'pandoc'];
@@ -3026,6 +3037,7 @@ export function convertPandoc(ast, opts = {}) {
     // What the reader left out: Pandoc's log beside the tree, and the source's comments (`source`: the
     // main file's name, as Pandoc names it in its log, and its text). Its rows may give a setting.
     const outside = mapOutside(ast.log, opts.source);
+    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF and WMF formats: ${listed([..._unshown], _unshown.size)}.`);
     // The last heading heads the list where Pandoc puts the list under it: the document cites a work and
     // names a bibliography, and has no `refs` block and no `reference-section-title` ("The list of references").
     const lastBlock = (ast.blocks ?? []).at(-1);
