@@ -280,14 +280,14 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
         throw new Error(`Tier 2 save: the download path produced no file (no Blob captured)${err ? ` — page error: ${err}` : ''}`);
       }
 
-      // (a) carries the edited .emd; (b) is a self-contained vessel; status flips back to "saved".
+      // (a) carries the edited .emd; (b) is a self-contained vessel; the status says where the edit went (#708).
       if (!savedHtml.includes('SAVEMARK_351')) throw new Error('Tier 2 save: the saved file does not carry the edited source');
       if (!savedHtml.includes('<template id="enscribe-source">')) throw new Error('Tier 2 save: the saved file is not a single-file vessel');
       // #626: the download is named after the page the reader opened, so it replaces that file.
       const savedName = await page.eval(() => window.__savedName);
       if (savedName !== 'save-edit.html') throw new Error(`Tier 2 save: the download is named "${savedName}", not the page's own name "save-edit.html"`);
       const clean = await page.eval(() => document.querySelector('[data-edit-status]')?.textContent ?? '');
-      if (clean !== 'saved') throw new Error(`Tier 2 save: status did not flip to "saved" after saving (got "${clean}")`);
+      if (clean !== 'saved in the downloaded file') throw new Error(`Tier 2 save: after a download the status does not say the edit is in the downloaded file (got "${clean}")`);
 
       // Re-open the SAVED artifact OFFLINE — it must still self-render (math + figure) AND show the edit.
       const savedFile = join(dir, 'save-reopened.html');
