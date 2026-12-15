@@ -289,7 +289,8 @@ defines the single-file mode below.
   network dependency). Display assets (fonts, KaTeX) are already CDN by default; the engine/CSS are too
   under **`--assets cdn`** (#363), which points the emitter's `assets` at the pinned jsDelivr package.
 - *Inlined* — engine + CSS (and fonts + KaTeX + the editor) embedded in the shell, built under
-  **`--assets inlined`** (#364/#365): a served folder with no network dependency for its chrome. Note
+  **`--assets inlined`** (#364/#365): a served folder with no network dependency for its chrome. The
+  hover previews' library is inside too (§"Asset delivery"). Note
   that inlining *assets* does not by itself make the document single-file, because the **content** is
   still fetched (a live folder still serves its `.emd` content over HTTP); embedded-*content* is what
   crosses into single-file.
@@ -383,10 +384,25 @@ instead of fetch) and forecloses the server.
   Save is offered ONLY for the single-file vessel — a served/live document stays preview-only (there is
   no file to write back into) — and only when the page is editable. Save suggests the page's own file
   name (the last part of its address), so the reader replaces the file they opened; the document's title
-  is the fallback when the page has no file name. The edit-view status
-  dirty-tracks `saved` ↔ `unsaved`. The write path (`writeSavedFile`) lives beside `serializeSavedFile`
-  in `master-document/save-single-file.js`; the vessel structure is unchanged (no `emitSingleFileShell`
-  edit — the pristine HTML is snapshotted at runtime).
+  is the fallback when the page has no file name. The write path (`writeSavedFile`) lives beside
+  `serializeSavedFile` in `master-document/save-single-file.js`; the vessel structure is unchanged (no
+  `emitSingleFileShell` edit — the pristine HTML is snapshotted at runtime).
+- **The status beside Save says what happened (#708).** It compares the editor's text with the text last
+  written: they differ, `unsaved`; they are the same, where that text is. After a save through the
+  browser's file picker, `saved`, and its hover text names the file the reader chose. After a download,
+  `saved in the downloaded file`, and its hover text says that this page still holds the old text: the
+  change is safe, but Read, which loads the page from its own file, will not show it. The words never say
+  that the change is in this page's own file, because the page cannot know it: the reader may have chosen
+  another file. An edit made while a save is being written is not in what was written, so it stays
+  `unsaved`. The words are one table (`SAVE_STATUS`, `master-document/live-edit-view.js`).
+- **An unsaved change is not lost without a question (#708).** While the status says `unsaved`, the page
+  asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's,
+  and it asks only after the reader has typed or clicked in the page). One rule covers every way out —
+  Read, a reload, closing the tab, following a link — because it is held where the status is set
+  (`wireEditSave`, `interpreter/browser.js`) and not at any of them. A cancelled save leaves the text
+  unsaved, so the page still asks. **Only a surface with Save asks:** the playground, the book editor and
+  the website editor keep nothing (`preview — unsaved`), and a question on every exit there would have no
+  better answer to offer.
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
   engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
@@ -474,7 +490,11 @@ the carried files. A file named by a URL is read the same way, on every surface 
 
 Independent of mode: where the **engine bundle and CSS** (the chrome plumbing) come from. Display
 assets (fonts, KaTeX) are a separate, already-CDN concern routed through a single head-asset source;
-this axis is the *chrome* assets.
+this axis is the *chrome* assets. **Inlined takes in the display assets too**, because it means
+everything is inside: fonts and KaTeX go into the shell's head, and the library of the hover previews
+(Popper, Tippy) comes out of the render, as it does in the pages `enscribe render` and `enscribe import`
+write (`hoverPreviewMode: 'inline'`, `interpreter.md` §10.2). The one exception is a diagram's library
+(Mermaid, abcjs), which still loads from the web.
 
 | Value | Who admits it | Shape |
 |---|---|---|
@@ -551,8 +571,8 @@ document** — and the split lands on the very view-vs-edit boundary above:
   display assets load from the web (the **pinned npm package**, the engine's own version, on
   jsDelivr — *not* `raw.githubusercontent.com`, which serves `text/plain`+`nosniff` and won't execute)
   under the **`--assets cdn`** default; **`--assets inlined`** (#364/#365) instead embeds the engine +
-  CSS + fonts + KaTeX + the bundled editor so the file opens from `file://` with **no network at all**
-  (external-DSL diagram libs still load from the CDN). **Still unbuilt:** a website in one file.
+  CSS + fonts + KaTeX + the hover previews' library + the bundled editor so the file opens from `file://`
+  with **no network at all** (external-DSL diagram libs still load from the CDN). **Still unbuilt:** a website in one file.
 
 This document is the single home for the *delivery-mode model*; whether each mode is built is a
 STATUS/ROADMAP question, tracked there. The spec relocates and unifies a model previously implicit
