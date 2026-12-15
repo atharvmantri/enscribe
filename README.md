@@ -47,7 +47,7 @@ Every other document system ships a compiler you run at a command line or inside
 
 **The Enscribe shorthand — the authoring syntax.** A compact syntax that translates losslessly into eHTML. It comes in two registers:
 
-- *Markdown-like shorthand* for casual prose. Standard markdown syntax works for the things markdown does well — headings, emphasis, lists, links, fenced code.
+- *Markdown-like shorthand* for casual prose. Markdown's headings, emphasis, lists and fenced code work as you type them. A link is written `<a https://example.org | the words>`, and an address typed in the text is a link; Markdown's own `[words](address)` is not read, and prints as typed.
 
 - *Tag shorthand* for anything that needs attributes, identifiers, or academic semantics. The form is `<tag #id .class attr=value | content>` — attributes first, then a pipe, then content — read as "tag with these attributes containing this content." Tags don't require explicit closing — like LaTeX's `\section{}`, a new peer-level tag implicitly ends the previous one.
 
