@@ -321,10 +321,11 @@ and never halt rendering. The one boundary is structural rather than content: a 
   same `mountEditLoop` machinery the standalone book mount uses, embedded so the website's own
   `?page=`/`?chapter=`/`#hash` router drives it: `?page=book&chapter=<stem>&edit` assembles the book's chapter
   children and renders the per-chapter edit view, the `?chapter=` route switching the editable chapter (order-
-  independent with `&edit`), mirroring how **read** mode renders it as a book. (This closed
-  the one earlier live lag, where a book-page edit preview rendered the master standalone — empty chapters.) As
-  with the article edit preview, a cross-page `<ref>` to ANOTHER page stays unresolved while editing (the
-  standalone-render approximation); the authoritative link is the read render / on reload.
+  independent with `&edit`), mirroring how View renders it as a book. (This closed
+  the one earlier live lag, where a book-page edit preview rendered the master standalone — empty chapters.) An
+  ARTICLE page is rendered while editing as it is for reading: with the site's references, its links and its
+  included files (#718). A book chapter's `<ref>` to ANOTHER page stays unresolved while editing: the editor's
+  book numbers itself alone; the authoritative link is the read render / on reload.
 
 ## Cross-references
 
