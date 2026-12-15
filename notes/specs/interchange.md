@@ -1350,9 +1350,12 @@ are kept.
   in the importer's code, named by the row's `id`, or is named by one decider ("Cases
   decided together"), and each case and each decider names such rows of a table the
   importer loads (the table of Pandoc's tree, and each table that extends it); the
-  importer refuses to load otherwise. A table is loaded with the cases of its own
-  rows and of those it inherits. A main row's example meets no variant row of its
-  kind, so every case has an example on which it does not hold.
+  importer refuses to load otherwise. (It tells the loader that it is complete. The
+  command published as 0.5.0 does not, and can be given a later 0.5 table: it gets only
+  the rows it has cases for, until 0.6.0; `CONTRIBUTING.md`, "Versions".) A table is
+  loaded with the cases of its own rows and of those it inherits. A main row's example
+  meets no variant row of its kind, so every case has an example on which it does not
+  hold.
 - **What a table's cells take.** A cell takes no row: it is part of its table, which is
   built from its rows by `table` and its variants. What a cell holds does take rows. A
   cell that holds one paragraph, or nothing, is a line: that paragraph's inlines take rows
