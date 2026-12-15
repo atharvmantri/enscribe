@@ -271,10 +271,23 @@ export async function run_tests() {
     // the page is still loading (Mermaid draws on the page's load event) with the diagram already there.
     const drawn = (html, dsl, standIn) => new JSDOM(html.replace(RUNTIME[dsl], `<script>${standIn}</script>`), { runScripts: 'dangerously' }).window;
     const m = drawn(chapter, 'mermaid', 'window.mermaid = { initialize: (o) => { window.seen = [o.startOnLoad, document.readyState, document.querySelectorAll("pre.mermaid").length]; } };');
+    assert.ok(m.seen, 'mermaid\'s start-up script stands after its library and starts it');
     assert.deepEqual([...m.seen], [true, 'loading', 1], 'mermaid is started while the page loads, with the page\'s one diagram in place');
     const a = drawn(about, 'abc', 'window.ABCJS = { renderAbc: (el, source) => { window.seen = (window.seen || []).concat(source.includes("K:C")); } };');
     await new Promise((done) => (a.document.readyState === 'loading' ? a.addEventListener('load', done) : done()));
     assert.deepEqual([...(a.seen ?? [])], [true], 'abc is asked to draw the page\'s one tune, from its source');
+
+    // A page with both kinds loads both, each once. A page that only SHOWS a diagram's markup — in a listing,
+    // in code within a sentence — holds no diagram, so it loads nothing.
+    const d = mkdtempSync(join(tmpdir(), 'enscribe-717-'));
+    writeFileSync(join(d, 'index.emd'), '<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="both" +homepage | Both>\n<item src="shown" | Shown>\n</nav>\n');
+    writeFileSync(join(d, 'both.emd'), '<meta type=article>\n<title|Both>\n</meta>\n\n<diagram mermaid |\ngraph TD; A-->B;\n>\n\n<diagram abc |\nX:1\nK:C\nCDEF|\n>\n');
+    writeFileSync(join(d, 'shown.emd'), '<meta type=article>\n<title|Shown>\n</meta>\n\nThe marker is `data-enscribe-dsl="abc"`.\n\n```html\n<pre class="mermaid" data-enscribe-dsl="mermaid">graph TD</pre>\n```\n\n```\n<pre data-enscribe-dsl="mermaid">graph TD</pre>\n```\n');
+    const p717 = buildStaticWebsite({ masterSource: readFileSync(join(d, 'index.emd'), 'utf8'), masterDir: d, defaultCss: '' }).pages;
+    for (const [dsl, tag] of Object.entries(RUNTIME)) {
+      assert.equal(countOf(p717.get('index.html'), tag), 1, `a page with both kinds of diagram loads the ${dsl} library once`);
+      assert.equal(countOf(p717.get('shown/index.html'), tag), 0, `#717: a page that only shows a diagram's markup as text does not fetch the ${dsl} library`);
+    }
 
     // NOT inlined: the page LINKS the library (src=…) and carries no inline copy. The largest inline
     // <script> is a small init/chrome script (KBs); a bundled mermaid/abcjs blob would be ~MBs.

@@ -121,6 +121,7 @@ import { run as runStrictMode } from './strict-mode.test.js';
 import { run as runCaretFootnoteSigil } from './caret-footnote-sigil.test.js';
 import { run as runRoutingInvariant } from './routing-invariant.test.js';
 import { run as runBrowserLiveSwap } from './browser-live-swap.test.js';
+import { run as runHoverPreview } from './hover-preview.test.js';
 import { run as runValidityHtml } from './validity-html.test.js';
 import { run as runSectionNumberPlacement } from './section-number-placement.test.js';
 import { run as runUntitledBookPart } from './untitled-book-part.test.js';
@@ -247,6 +248,7 @@ const suites = [
   ['registries-guard',             runRegistriesGuard],
   ['walk-budget',                  runWalkBudget],
   ['browser-live-swap',            runBrowserLiveSwap],
+  ['hover-preview',                runHoverPreview],
   ['validity-html',                runValidityHtml],
   ['section-number-placement',     runSectionNumberPlacement],
 ];

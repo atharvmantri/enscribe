@@ -2150,6 +2150,10 @@ replace) to avoid harmless 404 console warnings.
 The CDN URLs are exported as constants: `POPPER_CDN_JS_URL`, `TIPPY_CDN_JS_URL`,
 `TIPPY_CDN_CSS_URL`, `TIPPY_CDN_LIGHT_BORDER_URL`.
 
+A preview shows its target as the target stands **when the preview is shown**: the script reads the note,
+the figure, the equation or the bibliography entry then, not when the page starts. So a diagram in a
+referenced figure or in a note appears drawn, whenever its library came (#717).
+
 ### 10.3 Lazy loading
 
 All asset content is lazy-loaded: module-level cache variables (`_katexCss`,
