@@ -2108,7 +2108,7 @@ with Pandoc 3.10.
   held and linked too is held), and one address is one picture.
 - **Citations.** A citation placed by Zotero, by Mendeley's older plugin or by EndNote is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
-  citation, with its locator, prefix and suffix, and gives the works as the document's
+  citation (the row `word-citation`), with its locator, prefix and suffix, and gives the works as the document's
   `references` ("The metadata"), so the page prints it, and the list, in Enscribe's citation
   style. The list that the reference manager typed is left out by the reader, and the heading
   over it heads Enscribe's list ("The list of references"). A citation made with Word's own
@@ -2521,8 +2521,9 @@ tree is the one Pandoc gives without the filter. For a Word file, the same filte
 what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
 the form of Pandoc's log, into a second file of the call's own, and the call puts them after
 Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
-(Pandoc's Lua does, with no package), and reads it a second time with Pandoc's own reader, its
-changes kept, to count them; that second reading's messages are not said again. The call does not use Pandoc's
+(Pandoc's Lua does, with no package), and, where the file holds a tracked change, reads it a
+second time with Pandoc's own reader, its changes kept, to count them; that second reading's
+messages are not said again. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops

@@ -665,8 +665,9 @@ export function run_tests() {
     ].join(''));
     assert.ok(/<library csl-json>/.test(r.emd) && !r.emd.includes('The list as typed'), `the works are the document's library, and the typed list is left out:\n${r.emd}`);
     assert.ok(!r.err.includes('pandoc-import'), `nothing is lost, and nothing said:\n${r.err}`);
-    const text = r.page.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?i>)[^>]*>/g, '');
-    for (const printed of ['One work (Quist, 2020).', '(see Quist, 2020, p. 12; Otter, 2021)', 'Works cited', 'Cooling of <i>', 'Rivers &amp; banks', 'Journal of Herons']) assert.ok(text.replace(/\s+/g, ' ').includes(printed), `the page prints ${printed}:\n${text.trim().slice(-1200)}`);
+    const text = r.page.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?i>)[^>]*>/g, '').replace(/&(?:#38|amp);/g, '&');
+    // Enscribe's citation style sorts the works of one citation by author, as its list.
+    for (const printed of ['One work (Quist, 2020).', 'Two (Otter, 2021; see Quist, 2020, p. 12).', 'Works cited', 'Cooling of <i>small</i> cups', 'Rivers & banks', 'Journal of Herons']) assert.ok(text.replace(/\s+/g, ' ').includes(printed), `the page prints ${printed}:\n${text.trim().slice(-1200)}`);
     assert.ok(!/n\.d\.|\?\?/.test(text), `every work has its year, and no citation is missing:\n${text.trim().slice(-1200)}`);
   });
 

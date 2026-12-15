@@ -683,7 +683,7 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 
 <section | Pandoc's tree (every format Pandoc reads and writes)>
 
-`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.docx`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file whose format is given with `--from`.
+`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file whose format is given with `--from`.
 
 `enscribe export` with `--to quarto` (a `.qmd`) and `--to latex` (a `.tex`) writes by the rows of this table too, through the format's own table, which extends it.
 
@@ -1942,3 +1942,31 @@ Each label is renamed by the element it names: that element's prefix (a display'
 | R Markdown | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+
+<section | Word>
+
+`enscribe import` reads a file by this table when its name ends in `.docx`, in capitals or not.
+
+Word is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. The tables below list Word's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `docx+citations`.
+
+<sub-section | From Word to Enscribe>
+
+"Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
+
+<sub-sub-section | Body>
+
+**Comes across whole (maps)**
+
+| Word | Enscribe |
+|---|---|
+| `Cite` | `cite` |
+
+**Not brought over (does not translate)**
+
+| Word | Enscribe | What is lost | Reported |
+|---|---|---|---|
+| `ReviewMarkup` | — | Tracked changes are read as accepted, and comments are left out. (a limit of Enscribe) | once per run, in one line |
+| `LinkedPicture` | — | A picture the Word file links to, and does not hold, is not brought over. (a limit of the outside reader) | once per run, in one line |
+| `UnreadCitation` | — | A citation made with Word's own Insert Citation, or with Mendeley Cite, is not read as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
+| `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
+| `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |

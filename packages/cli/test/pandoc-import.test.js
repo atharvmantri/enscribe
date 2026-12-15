@@ -68,7 +68,9 @@ export function run_tests() {
     assert.equal(tableFor('paper.tex'), 'latex');
     assert.equal(tableFor('slides.qmd', 'markdown'), 'pandoc', 'a reader given by hand is read by the table of Pandoc\'s tree');
     assert.equal(detectFormat('slides.qmd', 'markdown'), 'markdown', '--from overrides the table\'s reader');
-    assert.equal(detectFormat('report.docx'), 'docx');
+    assert.equal(detectFormat('report.docx'), 'docx+citations', 'a Word file is read by the Word table, with its reader (#677)');
+    assert.equal(tableFor('report.docx'), 'word');
+    assert.equal(tableFor('report.docx', 'docx'), 'pandoc');
     assert.equal(detectFormat('notes.rst'), 'rst');
     assert.equal(detectFormat('whatever.xyz', 'latex'), 'latex', '--from overrides extension');
     assert.throws(() => detectFormat('mystery.zzz'), /detect the input format/, 'unknown extension throws');
@@ -78,7 +80,7 @@ export function run_tests() {
   // ── the tables that read Pandoc's tree (notes/specs/interchange.md, "`extends`") ──
   {
     const tables = loadPandocTables(INTERCHANGE, IMPORTER_CASES);
-    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
+    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown', 'word'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
     assert.throws(() => loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, 'case-of-no-row': () => true }),
       /case-of-no-row/, 'a case that names a row of no table the importer loads is refused');
     // A .qmd read by the Quarto table takes the rows it inherits (a heading is a section).

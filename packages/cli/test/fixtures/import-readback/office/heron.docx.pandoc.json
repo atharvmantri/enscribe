@@ -1,8 +1,8 @@
 {
  "pandoc": "3.10",
- "from": "docx",
+ "from": "docx+citations",
  "source-sha256": "6fa077b7b8bfe80f3778e929cd48d15c5bd6c47abdcb498ba2796fbf6a6cf12c",
- "media-filter-sha256": "7467083ea97651ab80473b1ffa42e47553448aa5e27bcb02ba4477f14c4e89b5",
+ "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
  "media": {
   "media/rId9.png": "5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png"
  },

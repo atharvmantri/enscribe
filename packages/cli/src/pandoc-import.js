@@ -307,10 +307,10 @@ export class PandocMissingError extends Error {
 /**
  * The formats with a disposition table of their own, by extension: a file of one is read by that table,
  * with the reader the table names (notes/specs/interchange.md, "Which table reads a file"). Quarto and R
- * Markdown (#187). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
+ * Markdown (#187), LaTeX (#188), Word (#677). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
  * code block: slice 7's pre-pass is its.
  */
-export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex' };
+export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex', '.docx': 'word' };
 
 /**
  * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by
@@ -429,9 +429,11 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
+    // A Word file: the same filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
+    const leftOut = readerName(fromFormat) === 'docx' ? join(own, 'left-out.json') : null;
     const filter = media ? [`--lua-filter=${MEDIA_FILTER}`] : [];
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filter, '--', ...files],
-      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media } } : {}) });
+      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media, ENSCRIBE_LEFT_OUT: leftOut ?? '' } } : {}) });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -442,7 +444,7 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     for (const message of messages) if (!saidByRows.has(message.text)) onMessage(message);
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
     const tree = JSON.parse(run.stdout);
-    tree.log = log;
+    tree.log = leftOut ? [...log, ...readLog(leftOut)] : log;
     // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
     if (media) tree.media = filesUnder(media).map((path) => ({ path, bytes: readFileSync(join(media, path)) }));
     return tree;
@@ -1424,7 +1426,8 @@ function pathFor(p) {
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
 /** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
 export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
-/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`), and what Pandoc's reader of
+ *  Word files leaves out ("The Word table"); its hash is in each stored record it made. */
 export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
@@ -1508,8 +1511,10 @@ export function sayingOf(report) {
   // how many more, then where or how many in all.
   const m = /^([\s\S]*): `[^`]+`(?:, `[^`]+`)*(?: and \d[\d,]* more)?(?: \((?:[^()]|\([^()]*\))*\))?\.$/.exec(report);
   if (m) return `${m[1]}.`;
-  // A line of what a reader leaves out with no name (a comment): where it stood.
-  const w = /^([\s\S]*?) \((?:\d[\d,]* times, )?(?:(?:[^()]|\([^()]*\))*, )?lines? \d[^()]*\)\.$/.exec(report);
+  // A line of what a reader leaves out with no name: where it stood (a comment), or how many times; or each
+  // kind there is with its count (tracked changes).
+  const w = /^([\s\S]*?) \((?:\d[\d,]* times, )?(?:(?:[^()]|\([^()]*\))*, )?lines? \d[^()]*\)\.$/.exec(report)
+    ?? /^([\s\S]*?) \(\d[\d,]* times\)\.$/.exec(report) ?? /^([\s\S]*): \d[\d,]* [a-z]+(?:, \d[\d,]* [a-z]+)*\.$/.exec(report);
   return w ? `${w[1]}.` : report;
 }
 /** The main row of the metadata, which takes every entry with no row of its own. */
@@ -2893,7 +2898,9 @@ function standsIn(entry, facts, main) {
 
 /** What a line names an entry by: a command (an environment by its `\begin{…}`), a file or a name; null for a comment. */
 function subjectOf(entry) {
-  const subject = entry.contents ?? entry.path ?? entry.name ?? null;
+  // A path or an address is its own name: one that begins with a backslash (`\\server\a.png`) is no command.
+  if (typeof entry.path === 'string') return entry.path.trim();
+  const subject = entry.contents ?? entry.name ?? null;
   if (typeof subject !== 'string') return null;
   const command = /^\\(?:begin\{[^{}]*\}|[A-Za-z@]+\*?|.)/.exec(subject);
   return command ? command[0] : subject.trim();
@@ -2930,12 +2937,15 @@ function listed(names, count) {
 }
 /**
  * The line of a group of what a reader leaves out (notes/specs/interchange.md, "Import loss accounting"):
- * a summary row's names, at most LISTED, and how many in all; any other row's one name, how many times and
- * where; with no name, how many times and where.
+ * a summary row's names, at most LISTED, and how many in all, or, where each entry is a kind and its count
+ * (Word's tracked changes), each kind with its count; any other row's one name, how many times and where;
+ * with no name, how many times and where.
  */
 function outsideLine({ row, names, entries }, main) {
   const message = row.message.replace(/\.$/, '');
-  const count = entries.length;
+  const counted = (n, kind) => `${n.toLocaleString('en-US')} ${kind}${n === 1 ? '' : 's'}`;
+  if (row.report === 'summary' && entries.every((e) => e.count !== undefined && e.name)) return `${message}: ${entries.map((e) => counted(e.count, e.name)).join(', ')}.`;
+  const count = entries.reduce((n, e) => n + (e.count ?? 1), 0);
   const times = count > 1 ? `${count.toLocaleString('en-US')} times` : '';
   const where = whereOf(entries, main);
   const paren = [times, where].filter(Boolean).join(', ');
@@ -2959,7 +2969,8 @@ function mapOutside(log, source) {
     if (!entry || typeof entry.type !== 'string' || !_rows.rowsOf(entry.type)) continue;
     // The `\end{…}` of an environment whose content Pandoc keeps is part of its `\begin{…}`'s line.
     if (entry.type === 'SkippedContent' && /^\\end\{[^{}]*\}\s*$/.test(entry.contents ?? '')) continue;
-    nodes.push({ t: entry.type, entry, stands: standsIn(entry, factsOf(), main) });
+    // An entry with no line (what a Word file leaves out) stands nowhere a source's text could say.
+    nodes.push({ t: entry.type, entry, stands: entry.line === undefined ? 'body' : standsIn(entry, factsOf(), main) });
   }
   if (_rows.rowsOf('Comment') && factsOf()) for (const line of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, line }, stands: 'body' });
   const groups = new Map();
