@@ -169,6 +169,37 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       console.log(`PASS: #369 Tier 2 — inlined single-file renders OFFLINE in ${driver.name} (KaTeX math + embedded figure — network blocked)`);
     }
 
+    // (A2) HOVER PREVIEWS OFFLINE (#690): "It needs no network" holds for the previews too. With the network
+    //      blocked, the page links nothing from the web, and pointing at a reference shows its preview.
+    {
+      const master = join(dir, 'hover.emd');
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <ref @eqn:c>.\n\n<$$ #eqn:c |\nT = 21\n$$>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
+      const { html } = buildSingleFile({ master, delivery: 'inlined', warn: () => {} });
+      const file = join(dir, 'hover.html');
+      writeFileSync(file, html, 'utf8');
+      const page = await browser.page(/* offline */ true);
+      await page.goto(pathToFileURL(file).href);
+      await page.waitFor('a.ref', 5000);
+      const seen = await page.eval(async () => {
+        const linked = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((e) => e.src || e.href).filter((u) => /^https?:/.test(u));
+        const previews = [];
+        for (const sel of ['a.ref', 'cite.cite']) {
+          document.querySelector(sel).dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+          let box = null;
+          for (let i = 0; i < 100 && !(box = [...document.querySelectorAll('.tippy-box')].at(-1)); i++) await new Promise((r) => setTimeout(r, 20));
+          previews.push(box ? box.textContent : null);
+          document.querySelector(sel).dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+          for (let i = 0; i < 100 && document.querySelector('.tippy-box'); i++) await new Promise((r) => setTimeout(r, 20));
+        }
+        return { linked, previews };
+      });
+      const A = (c, m) => { if (!c) throw new Error(`Tier 2 hover previews offline (#690): ${m}`); };
+      A(seen.linked.length === 0, `the inlined page links ${seen.linked.join(', ')} from the web`);
+      A(seen.previews[0]?.includes('21'), `pointing at a reference shows no preview of the equation (got ${JSON.stringify(seen.previews[0])})`);
+      A(seen.previews[1]?.includes('Doe'), `pointing at a citation shows no preview of the work (got ${JSON.stringify(seen.previews[1])})`);
+      console.log(`PASS: #690 Tier 2 — an inlined page shows its hover previews OFFLINE in ${driver.name} and links nothing from the web`);
+    }
+
     // (B) EDITOR MOUNT — an inlined editable file must mount the (inlined) editor and accept input,
     //     with the network still blocked (the blob-imported CodeMirror is offline too).
     {

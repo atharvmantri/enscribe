@@ -168,6 +168,11 @@ export async function run() {
     assert.ok(!live.includes('<script src='), 'inlined live: the engine is an inline <script>, not a src reference');
     assert.ok(live.includes('window.enscribe={render(){}}') && live.includes('<\\/script>'),
       'inlined live: engine bytes inlined with </script> neutralized');
+    for (const [what, page] of [['live folder', live], ['single file', emitSingleFileShell({ source: 'x', title: 'T', editable: true, inline })], ['read-only single file', emitSingleFileShell({ source: 'x', title: 'T', editable: false, inline })]]) {
+      assert.ok(page.includes("hoverPreviewMode: 'inline'"), `#690: an inlined ${what} has the hover previews' library inside, as \`enscribe render\` does`);
+    }
+    assert.ok(!emitSingleFileShell({ source: 'x', title: 'T', editable: true }).includes('hoverPreviewMode'),
+      '#690: a page that loads Enscribe from the web keeps the browser default (the library linked)');
     assert.ok(live.includes("documentFontsCss: 'skip', katexCss: 'skip'"),
       'inlined live: the render SKIPS re-linking display assets (the head already inlines them → offline)');
     assert.ok(live.includes("import('./editor-codemirror.js')"),

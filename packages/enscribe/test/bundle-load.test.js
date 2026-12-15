@@ -21,6 +21,7 @@ import { buildEngineFromTree, ENGINE_BUNDLE } from './engine-bundle.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
+import { buildEnscribePipeline } from '../src/interpreter/index.js';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bundlePath = ENGINE_BUNDLE;
@@ -83,6 +84,17 @@ export async function run() {
     'bundle-load(theme): render(<config theme=tufte>) did not inject the theme CSS — C4 regression ' +
       `(getThemeCss fs-read reached the bundle again?); got: ${themedHtml.slice(0, 200)}`,
   );
+
+  // #690: the hover previews' library can be inside a page in a browser too. 'inline' read the library
+  // from node_modules, so it threw in the bundle, and a page built to work offline linked it from the web.
+  // One path, one result: the bundle gives, byte for byte, what Node gives for `enscribe render`.
+  const withRef = '<section #sec:a | A>\n\nSee <ref @sec:a>.';
+  const inlineHover = { embedResources: false, hoverPreviewMode: 'inline', dslMode: 'live-link' };
+  const inBrowser = enscribe.render(withRef, inlineHover);
+  assert.equal(inBrowser, String(buildEnscribePipeline(inlineHover).processSync(withRef)),
+    "bundle-load(hover): hoverPreviewMode 'inline' differs between the browser bundle and Node (#690)");
+  assert.ok(inBrowser.includes('tippy') && !inBrowser.includes('unpkg.com'),
+    'bundle-load(hover): the library is inside the page and nothing of it is linked from the web (#690)');
 
   console.log('PASS: bundle-load (IIFE loads in a browser-like context; render/renderInto/executeAssets present; render works; #430 themed render injects build-inlined theme CSS, no fs-read crash)');
 

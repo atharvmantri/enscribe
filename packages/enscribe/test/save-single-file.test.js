@@ -7,12 +7,18 @@
 // mode (inlined vs CDN), the chrome, and the bootstrap are all preserved untouched. (The in-browser
 // snapshot + write path — File System Access / download + reopen self-render — is Tier-2 in
 // packages/cli/test/delivery-browser.mjs, exercised in a real headless browser.)
+//
+// The status beside Save, and the question before an unsaved change is lost (#708), are tested on a
+// mounted page in jsdom, with a stand-in editor and stand-ins for the browser's file picker: whether the
+// page holds the browser's leave event is the whole rule. That a real browser then asks is the browser's.
 
 import assert from 'node:assert';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { emitSingleFileShell } from '../src/interpreter/index.js';
 import { escapeHtml } from '../src/core/escape-html.js';
 import { serializeSavedFile, suggestedFileName } from '../src/master-document/save-single-file.js';
 import { renderLiveArticleEditView } from '../src/master-document/live-edit-view.js';
+import { mountLiveDocument } from '../src/interpreter/browser.js';
 
 const SRC_A = '<meta type=article title="A" />\n\n<section | Intro>\nHello, with math $E=mc^2$.\n';
 const SRC_B = '<meta type=article title="A" />\n\n<section | Intro>\nEdited body with a figure and $x^2$.\n';
@@ -33,7 +39,116 @@ const INLINE = {
   editor: 'export const codeMirrorEditorFactory = () => ({});',
 };
 
+const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A page in its edit view, as a reader has it: `oneFile` carries its source (so it has Save), else it does
+ * not. `type(text)` edits; `save(picker)` presses Save with that stand-in for the browser's file picker
+ * (undefined: a browser with none, which downloads); `held()` says whether the page asks before it is left.
+ */
+async function openEditView({ oneFile }) {
+  const virtualConsole = new VirtualConsole();   // jsdom does not follow a download link, and says so
+  const carried = oneFile ? `<template id="enscribe-source">${escapeHtml(SRC_A)}</template>` : '';
+  const dom = new JSDOM(`<!DOCTYPE html><html><body><div id="root"></div>${carried}</body></html>`,
+    { url: 'https://example.com/cups.html?edit', virtualConsole });
+  const { window } = dom;
+  const before = { window: global.window, document: global.document, location: Object.getOwnPropertyDescriptor(global, 'location') };
+  global.window = window;
+  global.document = window.document;
+  Object.defineProperty(global, 'location', { value: window.location, configurable: true });
+  let editor = null;
+  const root = await mountLiveDocument('#root', SRC_A, {
+    edit: true, editDebounceMs: 0, editorFactory: () => ({ mount(el, given) { editor = given; return {}; } }),
+  });
+  const bar = () => root.querySelector('.enscribe-edit-status');
+  return {
+    type: (text) => editor.onChange(text),
+    save: async (picker) => {
+      window.showSaveFilePicker = picker;
+      root.querySelector('[data-edit-save]').click();
+      await wait();
+    },
+    status: () => bar().textContent,
+    hover: () => bar().title,
+    held: () => {
+      const leaving = new window.Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(leaving);
+      return leaving.defaultPrevented;
+    },
+    close: async () => {
+      await wait();   // let the preview's last render finish on this page
+      global.window = before.window;
+      global.document = before.document;
+      if (before.location) Object.defineProperty(global, 'location', before.location); else delete global.location;
+    },
+  };
+}
+/** The browser's file picker, where the reader picks `name`; `during` runs while the file is written. */
+const pickerChoosing = (name, during = () => {}) => async () => ({
+  name, createWritable: async () => ({ write: async () => { during(); }, close: async () => {} }),
+});
+const pickerCancelled = async () => { throw Object.assign(new Error('The user aborted a request.'), { name: 'AbortError' }); };
+
 export async function run() {
+  // ── #708 — the page asks before an unsaved change is lost, and only then ─────────────────────
+  {
+    const page = await openEditView({ oneFile: true });
+    try {
+      assert.strictEqual(page.held(), false, '#708: nothing is unsaved yet, so leaving the page is not questioned');
+      page.type(SRC_B);
+      assert.strictEqual(page.status(), 'unsaved', '#708: an edit is unsaved');
+      assert.strictEqual(page.held(), true, '#708: an unsaved change must not be lost without a question: the page no longer asks before it is left (Read, reload, close, a link)');
+      page.type(SRC_A);
+      assert.deepStrictEqual([page.status(), page.held()], ['saved', false], '#708: the edit taken back leaves nothing to lose');
+      page.type(SRC_B);
+      await page.save(pickerCancelled);
+      assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: a cancelled save saved nothing, so the page still asks');
+      await page.save(pickerChoosing('tea.html'));
+      assert.deepStrictEqual([page.status(), page.held()], ['saved', false], '#708: a saved change is not asked about');
+      assert.ok(page.hover().includes('tea.html'), `#708: the hover text names the file the reader chose; got: ${page.hover()}`);
+      page.type(SRC_A);
+      assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: the next edit is unsaved again, even back to the text the page opened with');
+      console.log('PASS: #708 — an unsaved change is asked about before the page is left; a saved, undone or absent one is not');
+    } finally { await page.close(); }
+  }
+
+  // ── #708 — an edit made while the file is being written is not in it ─────────────────────────
+  {
+    const page = await openEditView({ oneFile: true });
+    try {
+      page.type(SRC_B);
+      await page.save(pickerChoosing('cups.html', () => page.type(`${SRC_B}One more sentence.\n`)));
+      assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true],
+        '#708: what was typed while the file was written is not in the file, so it is unsaved and asked about');
+      console.log('PASS: #708 — an edit made during a save stays unsaved');
+    } finally { await page.close(); }
+  }
+
+  // ── #708 — a save that downloads says where the change went, and that this page is still old ──
+  {
+    const page = await openEditView({ oneFile: true });
+    try {
+      page.type(SRC_B);
+      await page.save(undefined);   // Firefox and Safari have no file picker
+      assert.strictEqual(page.status(), 'saved in the downloaded file', '#708: the status says where a downloaded change is');
+      assert.ok(/this page still holds the old text/i.test(page.hover()), `#708: the hover text says this page still holds the old text; got: ${page.hover()}`);
+      assert.strictEqual(page.held(), false, '#708: the change is in the downloaded file, so nothing is about to be lost');
+      page.type(SRC_A);
+      assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: an edit after the download is unsaved');
+      console.log('PASS: #708 — a download says the change is in the downloaded file and this page holds the old text');
+    } finally { await page.close(); }
+  }
+
+  // ── #708 — a page with no Save never asks: there is nothing better to answer ─────────────────
+  {
+    const page = await openEditView({ oneFile: false });
+    try {
+      page.type(SRC_B);
+      assert.strictEqual(page.held(), false, '#708: a page that cannot save (the playground, a served document) does not ask');
+      console.log('PASS: #708 — a page with no Save leaves without a question');
+    } finally { await page.close(); }
+  }
+
   // ── serializeSavedFile is a byte-exact swap for the CDN vessel (editable) ────────────────────
   {
     const vesselA = emitSingleFileShell({ source: SRC_A, title: 'Doc', editable: true });
@@ -102,6 +217,8 @@ export async function run() {
       'saveable → the Save button is rendered');
     assert.ok(withSave.includes('data-edit-status') && withSave.includes('>saved</span>'),
       'saveable → the status starts "saved" (matches the embedded source) and is dirty-trackable');
+    assert.ok(!/written into this self-contained HTML file/.test(withSave),
+      '#708: no words say a change is in this page\'s own file, which the page cannot know');
 
     const noSave = renderLiveArticleEditView('<article>x</article>', undefined, false);
     assert.ok(!noSave.includes('data-edit-save'), 'not saveable (served/live) → no Save button');
