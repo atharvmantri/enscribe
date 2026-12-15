@@ -206,6 +206,10 @@ export async function run() {
     assert.deepEqual([offered(), frame()], [[], null], 'a page written inside the main file has no source of its own, so no control');
     await go('two');
     assert.equal(inForce(), 'side', 'the state waits for the next page that has one');
+    await go('one');
+    await press('view');
+    history.back(); await settle();
+    assert.deepEqual([new URLSearchParams(location.search).get('page'), pressed(), editing()], ['two', VIEW, false], 'going back to a page that was open for editing keeps the state the reader chose last, and the address says it');
   });
   console.log('PASS: page-modes — on a live website, a changed page keeps its references, links and included files');
 

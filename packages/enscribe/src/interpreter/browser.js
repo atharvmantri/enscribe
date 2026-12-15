@@ -170,6 +170,7 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
       page = next;
       place = 0;
       standing = next.can !== 'none' && !next.begin;
+      sayInAddress();   // an address from before (Back) may say another state than the page is in
       draw();
       await begin();
     },
