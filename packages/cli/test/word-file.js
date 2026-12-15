@@ -1,0 +1,120 @@
+// Word files for the tests, made from text (#677; notes/specs/interchange.md, "The Word table", "An example").
+//
+// Word saves a document in one readable file too, "Word XML Document": a `<pkg:package>` holding every part
+// of the document as a `<pkg:part>` (Flat OPC). The Word table's examples are written in it, and so is every
+// Word input a test makes, so that a reader of the test sees what the file holds. A `.docx` is the same parts,
+// zipped: `wordFile` packs them. Pandoc reads the `.docx`, not the single file.
+
+const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+const DOC_RELS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+/** The prefixes Word's markup is written with, as each part's root declares them. */
+const PREFIXES = [
+  ['w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'],
+  ['r', DOC_RELS],
+  ['wp', 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'],
+  ['a', 'http://schemas.openxmlformats.org/drawingml/2006/main'],
+  ['pic', 'http://schemas.openxmlformats.org/drawingml/2006/picture'],
+  ['v', 'urn:schemas-microsoft-com:vml'],
+].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
+
+const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+const CRC = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+const crc32 = (bytes) => {
+  let c = 0xffffffff;
+  for (const b of bytes) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+/** A zip of `[name, bytes]` entries, each stored as it is, with no time of its own: the same parts give the same bytes. */
+function zip(entries) {
+  const files = [];
+  const directory = [];
+  let at = 0;
+  for (const [name, bytes] of entries) {
+    const path = Buffer.from(name, 'utf8');
+    const head = Buffer.alloc(26);
+    head.writeUInt16LE(20, 0); // the version needed; no flags, stored, 1980-01-01 00:00
+    head.writeUInt16LE(0x21, 8);
+    head.writeUInt32LE(crc32(bytes), 10);
+    head.writeUInt32LE(bytes.length, 14);
+    head.writeUInt32LE(bytes.length, 18);
+    head.writeUInt16LE(path.length, 22);
+    files.push(Buffer.from('PK\x03\x04', 'latin1'), head, path, bytes);
+    const tail = Buffer.alloc(14);
+    tail.writeUInt32LE(at, 10);
+    directory.push(Buffer.from('PK\x01\x02\x14\x00', 'latin1'), head, tail, path);
+    at += 30 + path.length + bytes.length;
+  }
+  const list = Buffer.concat(directory);
+  const end = Buffer.alloc(18);
+  end.writeUInt16LE(entries.length, 4);
+  end.writeUInt16LE(entries.length, 6);
+  end.writeUInt32LE(list.length, 8);
+  end.writeUInt32LE(at, 12);
+  return Buffer.concat([...files, list, Buffer.from('PK\x05\x06', 'latin1'), end]);
+}
+
+/** The `.docx` of a "Word XML Document": each of its parts an entry of the zip, with the list of their types. */
+export function wordFile(text) {
+  const parts = [...text.matchAll(/<pkg:part\s([^>]*)>\s*<pkg:(xmlData|binaryData)>([\s\S]*?)<\/pkg:\2>\s*<\/pkg:part>/g)].map(([, attrs, kind, data]) => ({
+    name: /pkg:name="\/([^"]+)"/.exec(attrs)[1],
+    type: /pkg:contentType="([^"]+)"/.exec(attrs)[1],
+    bytes: kind === 'binaryData' ? Buffer.from(data, 'base64') : Buffer.from(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${data.trim()}`, 'utf8'),
+  }));
+  if (!parts.some((p) => p.name === '_rels/.rels')) throw new Error('word-file: a "Word XML Document" with no /_rels/.rels part');
+  const types = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>${
+    parts.filter((p) => !p.name.endsWith('.rels')).map((p) => `<Override PartName="/${p.name}" ContentType="${p.type}"/>`).join('')}</Types>`;
+  return zip([['[Content_Types].xml', Buffer.from(types, 'utf8')], ...parts.map((p) => [p.name, p.bytes])]);
+}
+
+const part = (name, type, xml) => `<pkg:part pkg:name="/${name}" pkg:contentType="${type}"><pkg:xmlData>${xml}</pkg:xmlData></pkg:part>`;
+const relationships = (links) => `<Relationships xmlns="${RELS}">${Object.entries(links).map(([id, { type, target, external }]) => (
+  `<Relationship Id="${id}" Type="${DOC_RELS}/${type}" Target="${attribute(target)}"${external ? ' TargetMode="External"' : ''}/>`)).join('')}</Relationships>`;
+
+/**
+ * A "Word XML Document" from its body's markup. `links`: the body's relationships, `{ id: { type, target,
+ * external } }`. `parts`: other parts under `word/`, `{ 'header1.xml': { root: 'hdr', xml, links } }`. `media`:
+ * the files it holds, `{ 'word/media/image1.png': bytes }`.
+ */
+export function wordDocument(body, { links = {}, parts = {}, media = {} } = {}) {
+  const rels = 'application/vnd.openxmlformats-package.relationships+xml';
+  const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+  const one = (name, root, xml, its, type) => part(`word/${name}`, `${word}.${type}+xml`, `<w:${root} ${PREFIXES}>${xml}</w:${root}>`)
+    + (Object.keys(its ?? {}).length ? part(`word/_rels/${name}.rels`, rels, relationships(its)) : '');
+  return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">${
+    part('_rels/.rels', rels, relationships({ rId1: { type: 'officeDocument', target: 'word/document.xml' } }))
+  }${one('document.xml', 'document', `<w:body>${body}</w:body>`, { rStyles: { type: 'styles', target: 'styles.xml' }, ...links }, 'document.main')
+  }${one('styles.xml', 'styles', '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style>', {}, 'styles')
+  }${Object.entries(parts).map(([name, p]) => one(name, p.root, p.xml, p.links, name.replace(/\d*\.xml$/, ''))).join('')
+  }${Object.entries(media).map(([name, bytes]) => `<pkg:part pkg:name="/${name}" pkg:contentType="application/octet-stream"><pkg:binaryData>${bytes.toString('base64')}</pkg:binaryData></pkg:part>`).join('')
+  }</pkg:package>`;
+}
+
+// ─── Word's markup for the shapes the tests hold ──────────────────────────────
+
+const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/** A run of words. */
+export const words = (s) => `<w:r><w:t xml:space="preserve">${escape(s)}</w:t></w:r>`;
+/** A paragraph, in a style (`Title`, `Heading1`) where one is given. */
+export const paragraph = (runs, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}${runs}</w:p>`;
+const BY = 'w:id="1" w:author="Rae Quist" w:date="2026-12-14T10:00:00Z"';
+/** A tracked insertion, and a tracked deletion. */
+export const inserted = (s) => `<w:ins ${BY}>${words(s)}</w:ins>`;
+export const deleted = (s) => `<w:del ${BY}><w:r><w:delText xml:space="preserve">${escape(s)}</w:delText></w:r></w:del>`;
+/** A paragraph whose mark (its end) was inserted or deleted (`ins`, `del`) with changes tracked. */
+export const markChanged = (kind, runs) => `<w:p><w:pPr><w:rPr><w:${kind} ${BY}/></w:rPr></w:pPr>${runs}</w:p>`;
+/** Where comment `id` stands. */
+export const commentAt = (id) => `<w:r><w:commentReference w:id="${id}"/></w:r>`;
+/** A picture: `refs` names it by the body's relationships (`r:embed="rId1"` held, `r:link="rId2"` linked). */
+export const picture = (refs, alt) => `<w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="1" name="Picture" descr="${attribute(alt)}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip ${refs}/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+/** A picture in the markup older Words write. */
+export const oldPicture = (refs) => `<w:r><w:pict><v:shape style="width:72pt;height:36pt"><v:imagedata ${refs}/></v:shape></w:pict></w:r>`;
+/** A field: its instruction, and the words Word shows for it. */
+export const field = (instruction, shown) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${escape(instruction)} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${words(shown)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+/** A citation as Zotero, or (`by: ''`) Mendeley's older plugin, writes it: the works it cites, in CSL-JSON, in its field. */
+export const managerCitation = (items, shown, by = 'ZOTERO_ITEM ') => field(`ADDIN ${by}CSL_CITATION ${JSON.stringify({ properties: { plainCitation: shown }, citationItems: items })}`, shown);

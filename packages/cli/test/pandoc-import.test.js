@@ -2024,6 +2024,41 @@ export function run_tests() {
     console.log('PASS: pandoc-import — a picture that is not there is said, one line each; one the file holds inside is written out, named from the output\'s folder, and not looked for (#639, #677)');
   }
 
+  // The works a document holds in itself (`references`; #677; interchange.md, "The metadata"): one library of CSL-JSON,
+  // field for field. A date written as text is CSL's `raw`; parts, and Pandoc's older year, month and day, are its parts.
+  // Markup CSL-JSON has a form for is kept; any other is words, and said. Inputs of my own.
+  {
+    const str = (c) => ({ t: 'MetaString', c });
+    const map = (c) => ({ t: 'MetaMap', c });
+    const list = (...c) => ({ t: 'MetaList', c });
+    const ink = (...c) => ({ t: 'MetaInlines', c });
+    const worksOf = (...works) => {
+      const said = [];
+      const tree = convertPandoc({ meta: { references: list(...works.map(map)) }, blocks: [] }, { onDropped: (m) => said.push(m) });
+      const library = tagged(tree, 'library');
+      assert.equal(library.length, 1, `one library: ${JSON.stringify(tree)}`);
+      assert.deepEqual(library[0].positional, ['csl-json'], 'in CSL-JSON');
+      return { works: JSON.parse(library[0].content), said };
+    };
+    const r = worksOf(
+      { id: str('7'), type: str('book'), title: ink(S('Cooling'), SP, S('of'), SP, { t: 'Emph', c: [S('small')] }, SP, S('cups'), { t: 'Subscript', c: [S('2')] }), author: list(map({ family: str('Quist'), given: str('Ada') })), issued: str('2020-05') },
+      { id: str('8'), issued: map({ 'date-parts': list(list(str('2020'), str('5'))) }) },
+      { id: str('9'), issued: list(map({ year: str('2019'), month: str('3') })), accessed: map({ year: str('2024') }) },
+    );
+    assert.deepEqual(r.works, [
+      { id: '7', type: 'book', title: 'Cooling of <i>small</i> cups<sub>2</sub>', author: [{ family: 'Quist', given: 'Ada' }], issued: { raw: '2020-05' } },
+      { id: '8', issued: { 'date-parts': [['2020', '5']] } },
+      { id: '9', issued: { 'date-parts': [['2019', '3']] }, accessed: { 'date-parts': [['2024']] } },
+    ], 'each work, field for field');
+    assert.deepEqual(r.said, [], 'nothing lost, nothing said');
+    const m = worksOf({ id: str('a'), title: ink(S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x^2'] }) });
+    assert.equal(m.works[0].title, 'On x^2', 'mathematics as its words');
+    assert.deepEqual(m.said, ['In the record of a cited work, mathematics, code, a link or a note is imported as its words.'], 'and said');
+    const closing = worksOf({ id: str('b'), title: ink(S('</library>')) });
+    assert.equal(closing.works[0].title, '</library>', 'a title holding the tag\'s own close reads back whole');
+    console.log('PASS: pandoc-import — the works a document holds in itself are one library of CSL-JSON: dates, markup, and what is kept as words said (#677)');
+  }
+
   // A citation that mixes labels and works (#638, item 2; interchange.md, "The Quarto table", References): both, in
   // the order written, the label a <ref>, each run of works one <cite>, `; ` between the parts as typed; nothing
   // lost, nothing said. Quarto prints the references and drops the works. Inputs of my own.
