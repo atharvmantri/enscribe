@@ -18281,6 +18281,77 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "meta-references",
+          "from": "Meta[key=references]",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
+          "disposition": "maps",
+          "to": "library[format=csl-json]",
+          "note": "The works a document holds in itself: those a Markdown author writes in the front matter, and those a Word file's citations carry (`docx+citations`). One library of them all, beside the files `bibliography` names. Pandoc's records are CSL's, field for field; a date written as text is CSL's `raw` date.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-markup",
+          "from": "Meta[key=references]",
+          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
+          "disposition": "degrades",
+          "to": "library[format=csl-json]",
+          "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
+          "limit": "language",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "meta-csl",
           "from": "Meta[key=csl]",
           "frame": "meta",
@@ -30126,6 +30197,75 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "meta-references",
+          "from": "Meta[key=references]",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
+          "disposition": "maps",
+          "to": "library[format=csl-json]",
+          "note": "The works a document holds in itself: those a Markdown author writes in the front matter, and those a Word file's citations carry (`docx+citations`). One library of them all, beside the files `bibliography` names. Pandoc's records are CSL's, field for field; a date written as text is CSL's `raw` date.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "meta-references-markup",
+          "from": "Meta[key=references]",
+          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
+          "disposition": "degrades",
+          "to": "library[format=csl-json]",
+          "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
+          "limit": "language",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "meta-csl",
           "from": "Meta[key=csl]",
           "frame": "meta",
@@ -41474,6 +41614,77 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "meta-references",
+          "from": "Meta[key=references]",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
+          "disposition": "maps",
+          "to": "library[format=csl-json]",
+          "note": "The works a document holds in itself: those a Markdown author writes in the front matter, and those a Word file's citations carry (`docx+citations`). One library of them all, beside the files `bibliography` names. Pandoc's records are CSL's, field for field; a date written as text is CSL's `raw` date.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-markup",
+          "from": "Meta[key=references]",
+          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
+          "disposition": "degrades",
+          "to": "library[format=csl-json]",
+          "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
+          "limit": "language",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "meta-csl",
           "from": "Meta[key=csl]",
           "frame": "meta",
@@ -46177,6 +46388,77 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "src",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references",
+          "from": "Meta[key=references]",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
+          "disposition": "maps",
+          "to": "library[format=csl-json]",
+          "note": "The works a document holds in itself: those a Markdown author writes in the front matter, and those a Word file's citations carry (`docx+citations`). One library of them all, beside the files `bibliography` names. Pandoc's records are CSL's, field for field; a date written as text is CSL's `raw` date.",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-markup",
+          "from": "Meta[key=references]",
+          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "frame": "meta",
+          "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
+          "disposition": "degrades",
+          "to": "library[format=csl-json]",
+          "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
+          "limit": "language",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+            "to": {
+              "name": "library",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "format",
+                  "op": "=",
+                  "value": "csl-json",
                 },
               ],
             },

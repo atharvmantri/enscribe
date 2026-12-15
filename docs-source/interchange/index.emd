@@ -714,7 +714,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-display-math> | maps; of its 11 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
 | <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
 | <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-config> | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
@@ -1134,6 +1134,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `Meta[key=lang]` | `lang` |
 | `Meta[key=reference-section-title]` | `config[bibliography-heading]` |
 | `Meta[key=bibliography]` | `library[src]` |
+| `Meta[key=references]` | `library[format=csl-json]` |
 
 **Comes across changed (degrades)**
 
@@ -1147,6 +1148,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `Meta[key=keywords]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `keywords` | A keyword given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=lang]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `lang` | A language given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=reference-section-title]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `config[bibliography-heading]` | A heading for the list of references given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
+| `Meta[key=references]` | holding markup that CSL-JSON has no form for, or a text of several paragraphs | `library[format=csl-json]` | In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words. (a limit of Enscribe) | each time |
 
 **Not brought over (does not translate)**
 
@@ -1328,7 +1330,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-display-math> | maps; of its 17 cases, 4 degrade | maps | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
 | <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
 | <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-config> | maps; of its 6 cases, 1 degrades | does not translate | does not come back | not measured yet |
@@ -1650,7 +1652,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-display-math> | maps; of its 12 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
 | <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
 | <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-config> | maps; of its 5 cases, 1 degrades | does not translate | does not come back | not measured yet |

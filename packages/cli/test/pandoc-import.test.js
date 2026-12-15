@@ -2053,7 +2053,7 @@ export function run_tests() {
     assert.deepEqual(r.said, [], 'nothing lost, nothing said');
     const m = worksOf({ id: str('a'), title: ink(S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x^2'] }) });
     assert.equal(m.works[0].title, 'On x^2', 'mathematics as its words');
-    assert.deepEqual(m.said, ['In the record of a cited work, mathematics, code, a link or a note is imported as its words.'], 'and said');
+    assert.deepEqual(m.said, ['In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.'], 'and said');
     const closing = worksOf({ id: str('b'), title: ink(S('</library>')) });
     assert.equal(closing.works[0].title, '</library>', 'a title holding the tag\'s own close reads back whole');
     console.log('PASS: pandoc-import — the works a document holds in itself are one library of CSL-JSON: dates, markup, and what is kept as words said (#677)');

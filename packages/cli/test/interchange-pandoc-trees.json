@@ -8703,6 +8703,276 @@
    "log": []
   }
  },
+ "row meta-references": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "cfca4f31427452b6013906ba4ae64b1a9f7cc70658174bc53b5aefb504c271fe",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaMap",
+       "c": {
+        "author": {
+         "t": "MetaList",
+         "c": [
+          {
+           "t": "MetaMap",
+           "c": {
+            "family": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Probe"
+              }
+             ]
+            },
+            "given": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Ada"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "container-title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Probes"
+          }
+         ]
+        },
+        "id": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "probe2024"
+          }
+         ]
+        },
+        "issued": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "2024-05"
+          }
+         ]
+        },
+        "title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Probe"
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Title"
+          }
+         ]
+        },
+        "type": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "article-journal"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row meta-references-markup": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "c7b3497a9df8f406242dc8414cafb6b03f066e3fb8d1b45d8b19b36426bb5c6b",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaMap",
+       "c": {
+        "author": {
+         "t": "MetaList",
+         "c": [
+          {
+           "t": "MetaMap",
+           "c": {
+            "family": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Probe"
+              }
+             ]
+            },
+            "given": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Ada"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "id": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "probe2024"
+          }
+         ]
+        },
+        "issued": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "2024"
+          }
+         ]
+        },
+        "title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Probe"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "of"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "InlineMath"
+            },
+            "x^2"
+           ]
+          }
+         ]
+        },
+        "type": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "article-journal"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row meta-csl": {
   "pandoc": "3.10",
   "from": "markdown",

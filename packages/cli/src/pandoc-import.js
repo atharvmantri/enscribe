@@ -880,6 +880,28 @@ const metaItems = (value) => (value?.t === 'MetaList' ? value.c : value ? [value
 /** An entry of the metadata given as blocks (several paragraphs, or a block that is not one), or, where `maps` says, as a map of fields. */
 const givenAsBlocks = (maps) => (n) => metaItems(n.value).some((v) => (v.t === 'MetaBlocks' && (v.c.length > 1 || !isLine(v.c))) || (maps && v.t === 'MetaMap'));
 
+// ─── the works a document holds in itself, as CSL-JSON ("The metadata", notes/specs/interchange.md) ──
+//
+// Pandoc's `references` are CSL's records, field for field, as values of the metadata.
+
+/** The inlines CSL-JSON writes as markup in a text, and the markup. */
+const CSL_MARKUP = { Emph: ['<i>', '</i>'], Strong: ['<b>', '</b>'], Superscript: ['<sup>', '</sup>'], Subscript: ['<sub>', '</sub>'], SmallCaps: ['<span style="font-variant: small-caps;">', '</span>'] };
+/** Whether a text is words and CSL-JSON's own markup, so that nothing of it is lost. */
+const isCslText = (inlines) => inlines.every((x) => plainWords([x]) || (CSL_MARKUP[x.t] && isCslText(x.c)) || (x.t === 'Quoted' && plainWords(x.c[1])));
+const cslText = (inlines) => inlines.map((x) => (CSL_MARKUP[x.t] ? `${CSL_MARKUP[x.t][0]}${cslText(x.c)}${CSL_MARKUP[x.t][1]}` : wordsOf([x]))).join('');
+/** CSL's dates: one written as text is its `raw` form; one given as a year, month and day is its parts, two for a range. */
+const CSL_DATES = new Set(['issued', 'accessed', 'submitted', 'event-date', 'original-date', 'available-date']);
+function cslDate(v) {
+  const ends = metaItems(v).filter((x) => x.t === 'MetaMap' && x.c.year);
+  if (ends.length) return { 'date-parts': ends.map(({ c }) => [c.year, c.month, c.day].filter(Boolean).map(cslValue)) };
+  return v.t === 'MetaMap' ? cslValue(v) : { raw: cslValue(v) };
+}
+function cslValue(v) {
+  if (v.t === 'MetaMap') return Object.fromEntries(Object.entries(v.c).map(([k, x]) => [k, CSL_DATES.has(k) ? cslDate(x) : cslValue(x)]));
+  if (v.t === 'MetaList') return v.c.map(cslValue);
+  return v.t === 'MetaBool' ? v.c : line(cslText(metaLine(v)));
+}
+
 // ─── labels: a format's id prefixes renamed to Enscribe's ("`labels`", notes/specs/interchange.md) ──
 //
 // The table's `labels` are the one statement of the renaming; the code knows no prefix. Only the prefix
@@ -1291,6 +1313,7 @@ const CASES = {
   'cite-mixed': (n) => new Set(n.c[0].map((it) => it.citationMode?.t)).size > 1,
   // The metadata. An entry given as blocks, where its element holds a line ("The metadata").
   'meta-author-map': (n) => metaItems(n.value).some((v) => v.t === 'MetaMap'),
+  'meta-references-markup': (n) => metaContent(n.value).some(([family, nodes]) => family === BLOCKS || !isCslText(nodes)),
   // An author given as a map is meta-author-map's; any other such field's map is its own row's.
   ...Object.fromEntries(['title', 'subtitle', 'author', 'date', 'keywords', 'lang', 'reference-section-title'].map((key) => [`meta-${key}-blocks`, givenAsBlocks(key !== 'author')])),
 };
@@ -2085,9 +2108,19 @@ const BUILDERS = {
     return { ...makeTag('abstract', blocks), form: 'long' };
   },
   // A library: built from a path the document names, one for each file, as named and as a path the
-  // import writes, whether the file is there or not (reply 21-6).
-  library: (n) => bibliographyPaths({ bibliography: n.value })
-    .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' })),
+  // import writes, whether the file is there or not (reply 21-6); or from the works the document holds in
+  // itself, one library of them all, in the format its row names.
+  library(n, at, taken, attrs) {
+    if (attrs.format === undefined) {
+      return bibliographyPaths({ bibliography: n.value })
+        .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' }));
+    }
+    const works = metaItems(n.value).filter((v) => v.t === 'MetaMap').map(cslValue);
+    if (!works.length) return [];
+    // JSON reads `<\/` as `</`, so a text that holds the tag's own close does not end it.
+    const json = JSON.stringify(works, null, 2).replace(/<\/(?=library)/gi, '<\\/');
+    return { ...makeOpaqueTag('library', `${json}\n`, { contentHandler: 'library', positional: [attrs.format] }), form: 'long' };
+  },
 };
 
 /**
