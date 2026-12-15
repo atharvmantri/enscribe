@@ -29,6 +29,7 @@
 //     guard goes on (that one Pandoc made every stored tree is held by the guard of the
 //     tables, interchange-rows.test.js, which reads every stored tree);
 //   - every file under the fixtures that `enscribe import` reads has a stored tree.
+import { picturesFolder } from '../src/picture-files.js';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
@@ -41,7 +42,7 @@ import { VFile } from 'vfile';
 import { writeImported } from '../src/cli.js';
 import { THREW, brokenLaws, judgeRegistry, render } from './round-trip-law.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
-import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, macrosSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
+import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, mediaFilterSha256, macrosSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
 import { CLASSES as REGISTER_CLASSES } from './register-roundtrip.known-failures.js';
 import { CLASSES as READBACK_CLASSES, KNOWN_FAILURES } from './import-readback.known-failures.js';
 
@@ -117,6 +118,8 @@ function checkStoredTrees(trees) {
     else if (changedIncludes(source, stored).length > 0) problems.push(`${docName(source)}: a file it includes changed after its tree was made (${changedIncludes(source, stored).join(', ')})`);
     else if (isPandocSource(source) && detectFormat(source) !== stored.from) problems.push(`${docName(source)}: its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`);
     else if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) problems.push(`${docName(source)}: its tree was made by another version of the reader ${stored.from}`);
+    // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
+    else if ((stored['media-filter-sha256'] ?? null) !== mediaFilterSha256(stored.from)) problems.push(`${docName(source)}: its pictures were written out by another version of the filter, or before it`);
     else if (!Array.isArray(stored.tree?.log)) problems.push(`${docName(source)}: its tree was made before Pandoc's log was kept beside it`);
     else if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) problems.push(`${docName(source)}: its tree was read with another macro file than its table's`);
     else if (stored.pandoc !== here) notCompared[stored.pandoc] = (notCompared[stored.pandoc] ?? 0) + 1;
@@ -180,8 +183,10 @@ export function runLaw() {
       const stored = JSON.parse(readFileSync(treePath, 'utf8'));
       // A document of the acceptance set is imported as the command imports it.
       const asTheCommand = ACCEPTANCE.includes(docName(source))
-        ? { reader: stored.from, source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
-      return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand });
+        ? { source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
+      // The pictures the file holds inside, as the command names them, written beside an .emd written beside the source (#677).
+      const media = stored.media ? { media: { names: stored.media, ...picturesFolder(source, source.replace(/\.[^./]*$/, '.emd')) } } : {};
+      return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand, ...media });
     }));
   }
   // The rows of each table that reads Pandoc's tree, each its example's tree in its frame, run beside the

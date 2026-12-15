@@ -74,7 +74,7 @@ function importStored(name) {
   const file = new VFile({ path: name });
   const losses = lossAccount();
   const tree = convertPandoc(structuredClone(stored.tree), {
-    table: tableFor(source), reader: stored.from, source: { name, text: readFileSync(source, 'utf8') },
+    table: tableFor(source), source: { name, text: readFileSync(source, 'utf8') },
     onDropped: losses.onDropped, paths: { source: DIR, target: DIR },
   });
   losses.report(file);

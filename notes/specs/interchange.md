@@ -1496,11 +1496,13 @@ are kept.
   import writes, since the `.emd` reads it from there: as the document wrote it when the
   `.emd` is written beside the source; rebased when `-o` names another folder; and,
   when the `.emd` goes to standard output, relative to the current folder, where a
-  redirect puts it. An absolute path, and an address with a scheme, are written as
+  redirect puts it. `-o` that names no plain file, a link or a device such as
+  `/dev/stdout`, is standard output, as for the render. An absolute path, and an address with a scheme, are written as
   they stand. The HTML path renders with the source's folder as the base, so the same
   paths resolve there, and the document's citations with them. A link's address (an
   `<a>`, and an image in running text, which becomes a link) is the reader's to follow,
-  not a file Enscribe reads, and is written as the document wrote it. A bibliography
+  not a file Enscribe reads, and is written as the document wrote it, but for a picture
+  the file holds inside, which names the file the import writes (below). A bibliography
   file the document names is written as named, whether it is there or not: the saved
   file keeps which bibliography the document named. When it cannot be read, what happens
   is what happens for any document whose library cannot be read: on the HTML path the
@@ -1514,18 +1516,37 @@ are kept.
   each, and once for a file however its path is written (`a.png`, `./a.png`). A picture the
   import does not write (one inside a link, a figure's panels after its first) is not
   looked for. A path is read as written, with its %-escapes read, and without a `?` or a
-  `#` and what follows. Some files hold their pictures inside, and the import does not
-  write them out. By the reader that read the file: a Word, OpenDocument, EPUB or RTF
-  file holds each picture it names by a relative path, and a Jupyter notebook holds each
-  picture a cell printed, which Pandoc names by a hash of its bytes (a picture attached to
-  a notebook's cell comes under its own name, and is said as not there). For a picture held
-  inside, the line is "The picture `media/rId9.png` is inside `paper.docx` and was not
-  brought over; the page names a file that is not there." For any other, "The picture
-  `kingfisher.png` is not there." Not looked for: a picture given as an address (a
+  `#` and what follows. The line is "The picture `kingfisher.png` is not there." Not
+  looked for: a picture the import writes out (below), one given as an address (a
   scheme, as `https:` or `data:`, or `//` and a host), and one with no path. The look
   needs the source's folder, so it is made where the import is given one (`enscribe
-  import`), and not on a tree alone, as the guards run a row's example. Writing the
-  pictures out is an issue of its own (#677).
+  import`), and not on a tree alone, as the guards run a row's example. **A picture the
+  file holds inside** (the call's `media`, "The call to Pandoc"), and that the output
+  names, is written out beside the output, as the export writes the pictures a document
+  holds: into a folder named after the output (`paper-media/` beside `paper.emd`,
+  `page-media/` beside `page.html`; for standard output, after the source, in the
+  current folder), under a name made from its
+  bytes (the hash of its bytes, then its own extension), and the output names it from
+  the output's folder, where a reader of the `.emd` or of the page finds it; a picture
+  in running text with no description of its own takes that name as its words. One the
+  output does not name (inside a link, a figure's panels after its first) is not
+  written. A file of that name holds those bytes, and is left; one that holds other
+  bytes, anything there that is not a plain file (a folder, a link), or a file where
+  the folder goes, stops the import with one line. The check comes before anything is
+  written, and the pictures are written before the output; when a later write fails
+  (the output's path is a folder, a disk is full), what the run made is taken back, its
+  pictures, a picture cut short, its folder and an output it made: a run that stops
+  leaves no picture, no folder it made and no output it made. An output already there
+  that a full disk cuts short is not restored, as for every command: the CLI writes its
+  output in place. The run says what it
+  wrote, in one line, as the render says what it copied beside a page ("Copied the 2
+  files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
+  holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
+  it, in heron-media/."). It goes where the render's goes, on standard output, when the
+  output is a file, and on standard error when the import itself goes to standard
+  output. It is no loss, so it is no line of the account. A picture the file names that
+  its media do not hold (a picture it links from outside) is any other picture: kept as
+  named, and looked for.
 
 ### The Quarto table
 
@@ -2402,9 +2423,23 @@ carries) goes behind the same call, with the same shape.
 | | |
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
-| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file") |
-| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them) |
+| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out (below) |
+| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
+
+**The pictures a file holds inside it.** A Word, OpenDocument, EPUB or RTF file holds
+the pictures it names inside it, and a notebook the pictures its cells printed and those
+attached to its cells: one list of those readers, beside the call. For a file read by one of them, the call gives Pandoc a
+filter of Enscribe's (`packages/cli/src/pandoc-media.lua`) that writes each picture of
+Pandoc's media bag into a folder of the call's own, under its path in the file; the
+reader fills the bag from the file alone, and the filter writes only an entry that holds
+bytes (an OpenDocument file's entry for a picture it links from outside holds none). The
+tree is the one Pandoc gives without the filter. The call does not use Pandoc's
+`--extract-media`, which fetches a picture named by an address and copies one named by a
+path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
+fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops
+what it cannot fetch): the call reads the file and nothing else, and a picture named by
+an address or a path stays as the document names it.
 
 `writePandoc` is the same call turned round:
 
@@ -2498,8 +2533,12 @@ holds on every machine, and a stored tree records that name, with the hash of th
 reader's file. The guards fail on a stored tree whose reader's file has changed since,
 whether or not the machine has Pandoc, so a changed reader is not met by trees it no
 longer makes. In the same way, a stored tree holds Pandoc's log as its `log`, and, where
-the reading table has macro lines, their hash (`macros-sha256`). A stored tree with no
-log, or one made with other lines, is stale.
+the reading table has macro lines, their hash (`macros-sha256`), and, for a file that
+holds pictures inside, its `media`: each picture's path in the file and the name the
+import gives it, so that an import from the stored tree (the guards) names the same files
+as the command and writes none, with the hash of the filter that wrote them out
+(`media-filter-sha256`); one made by another version of the filter is stale. A stored tree with no log, or one made with other lines,
+is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the
 diagnostics seam on the run's file, in Pandoc's words (`pandoc-import:pandoc-warning`,

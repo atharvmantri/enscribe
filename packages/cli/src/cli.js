@@ -15,7 +15,7 @@
 // JATS code into `enscribe` would bloat the library and couple it to the
 // filesystem-bound CLI surface.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
@@ -32,7 +32,8 @@ import { buildStaticWebsite, pageFileNames } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
-import { detectFormat, tableFor, runPandoc, convertPandoc, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
+import { picturesFolder, heldPictureNames } from './picture-files.js';
+import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
 import { exportPandocTree, exportTableFor, writerOptions, ExportRefusal, LIBRARY_MARK } from './pandoc-export.js';
 
 const require = createRequire(import.meta.url);
@@ -134,6 +135,14 @@ cell becomes a listing of its code, with its options kept; nothing runs, and the
 run says so once. Inline expressions and shortcodes are kept as typed. A line
 holding only {{< include file >}} is replaced by that file's text, as Quarto
 does; the run names the files, and the split into files is not kept.
+
+A file that holds its pictures inside it (.docx, .odt, .epub, .rtf, .ipynb) has
+the ones the output shows written beside the output, in a folder named after it
+(paper-media/ beside paper.emd; for standard output, after the input, in the
+current folder), each under a name made from its bytes; the run says so in one
+line. A file already there with other bytes stops the import before anything
+is written. A picture the file names by an address, or by a path outside it,
+is not fetched or copied.
 
 Usage:
   enscribe import <input> [options]
@@ -802,14 +811,22 @@ function doImport(opts, diag) {
   }
   // Paths an import writes (notes/specs/interchange.md): relative to the folder of the `.emd`, which
   // is -o's, or the current folder for standard output; the HTML path reads them from the source's.
+  // `-o` that names no plain file (a link, a device such as /dev/stdout) is standard output, as for the render.
+  const toFile = namesPlainFile(opts.output);
   const source = dirname(resolve(opts.input));
-  const target = opts.emd ? (opts.output ? dirname(resolve(opts.output)) : process.cwd()) : source;
-  return withQuiet(opts.quiet, () => {
+  const target = opts.emd ? (toFile ? dirname(resolve(opts.output)) : process.cwd()) : source;
+  // The pictures the file holds inside, which the tree names (#677; "Paths an import writes"): written beside the output,
+  // into a folder named after it, each under its bytes' name; the output names them from its own folder.
+  const named = new Set([...pandocNodes(ast)].filter(({ node }) => node.t === 'Image').map(({ node }) => node.c[2][0]));
+  const held = (ast.media ?? []).filter((m) => named.has(m.path));
+  const where = picturesFolder(opts.input, toFile ? opts.output : undefined);
+  const media = held.length ? { names: heldPictureNames(held), ...where, used: new Set() } : null;
+  const text = withQuiet(opts.quiet, () => {
     const losses = lossAccount();
     // The main file, as Pandoc names it in its log, and its text: where an entry stands, and its comments,
     // are read from it ("The LaTeX table").
     const main = { name: basename(opts.input), text: readFileSync(opts.input, 'utf8') };
-    const tree = convertPandoc(ast, { table, reader: detectFormat(opts.input, opts.from), source: main, onDropped: losses.onDropped, paths: { source, target } });
+    const tree = convertPandoc(ast, { table, source: main, onDropped: losses.onDropped, paths: { source, target }, ...(media ? { media } : {}) });
     losses.report(file);
     if (opts.emd) {
       // Nothing is rendered: a library the .emd names that cannot be read is said here, once, in the
@@ -835,6 +852,75 @@ function doImport(opts, diag) {
     diag?.report(file);
     return wrapStandalone(html, opts, () => derivedTitle, file.messages, configThemeVariant(file));
   });
+  // Only the pictures the output names are written (one inside a link, a figure's later panels, are not), each once.
+  const files = new Map((held).map((m) => [media?.names[m.path], m.bytes]).filter(([name]) => media?.used.has(name)));
+  const pictures = files.size ? {
+    folder: where.folder,
+    files: [...files].map(([name, bytes]) => ({ name, bytes })),
+    from: basename(opts.input),
+  } : null;
+  return { text, pictures, toFile, outputThere: toFile && entryAt(resolve(opts.output)) !== null };
+}
+
+/** What is at a path, not through a link (a link is itself), or null. */
+function entryAt(at) {
+  try { return lstatSync(at); } catch { return null; }
+}
+
+/** Whether `-o` names a plain file: one that is there, not through a link, or one the run will make. */
+function namesPlainFile(output) {
+  if (!output) return false;
+  try { return lstatSync(resolve(output)).isFile(); } catch (e) { return e.code === 'ENOENT'; }
+}
+
+/**
+ * The pictures an import writes beside its output (#677; "Paths an import writes"), checked before anything is written:
+ * a file of a picture's name holds its bytes, and is left; one that holds other bytes, a folder of that name, or a file
+ * where the folder goes, stops the import with one line.
+ */
+function checkPictures(pictures) {
+  if (!pictures) return;
+  // The folder may be a link to a folder; a picture's name holds a plain file or nothing, so nothing is written through a link.
+  const folder = (() => { try { return statSync(pictures.folder); } catch { return null; } })();
+  if (folder && !folder.isDirectory()) {
+    throw new CliError(`import: ${pictures.folder} is there, and is not a folder: the pictures are not written in it, and nothing is written`);
+  }
+  for (const { name, bytes } of pictures.files) {
+    const at = join(pictures.folder, name);
+    const file = entryAt(at);
+    if (file && !file.isFile()) throw new CliError(`import: ${at} is there, and is not a picture: it is not replaced, and nothing is written`);
+    if (file && !readFileSync(at).equals(bytes)) throw new CliError(`import: ${at} is there, and holds another picture: it is not replaced, and nothing is written`);
+  }
+}
+
+/**
+ * Write the pictures, before the output; what this run makes (the folder, the pictures not already there) is noted in
+ * `made` as it is made, so it can be taken back when a later write fails. The folder is made in the output's folder,
+ * which is not made.
+ */
+function writePictures(pictures, made) {
+  if (!pictures) return;
+  if (!existsSync(pictures.folder)) { mkdirGuarded(pictures.folder, {}); made.push(pictures.folder); }
+  for (const { name, bytes } of pictures.files) {
+    const at = join(pictures.folder, name);
+    // Noted before it is written, so a picture a full disk cuts short is taken back too.
+    if (entryAt(at) === null) { made.push(at); writeFileGuarded(at, bytes); }
+  }
+}
+
+/** Take back what a run made, the last first (an output it made, its pictures, then its folder), when a later write fails. */
+function takeBack(made) {
+  for (const at of made.reverse()) {
+    // A file is unlinked; the folder, made by this run, is removed only when empty.
+    try { unlinkSync(at); } catch { try { rmdirSync(at); } catch { /* left: the run's own line names the failure */ } }
+  }
+}
+
+/** Say what was written, in one line, as the render says what it copied beside a page. */
+function sayPictures(pictures, opts, stream) {
+  if (!pictures || opts.quiet) return;
+  const n = pictures.files.length;
+  stream.write(`Wrote the ${n === 1 ? 'picture' : `${n} pictures`} ${pictures.from} holds beside it, in ${basename(pictures.folder)}/.\n`);
 }
 
 let _defaultCss = null;
@@ -1320,7 +1406,22 @@ export function run(argv, io = {}) {
         if (opts.help) { out.write(IMPORT_HELP); return 0; }
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
-        emit(doImport(opts, diag), opts, out);
+        // The pictures are checked first, then written, then the output (#677): a run that stops leaves no picture,
+        // no folder it made and no output it made.
+        const made = doImport(opts, diag);
+        checkPictures(made.pictures);
+        const written = [];
+        try {
+          writePictures(made.pictures, written);
+          if (made.toFile && !made.outputThere) written.push(resolve(opts.output));
+          emit(made.text, opts, out);
+        } catch (e) {
+          takeBack(written);
+          throw e;
+        }
+        // The line goes where the render's goes, on standard output beside a file; on standard error when the
+        // output itself is on standard output.
+        sayPictures(made.pictures, opts, made.toFile ? out : err);
         diag.summary();
         return 0;
       }
