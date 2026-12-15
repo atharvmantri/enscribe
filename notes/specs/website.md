@@ -170,9 +170,11 @@ naming a page of the site, `<config playground=<slug>>`.
 
 - **A main file that names a page:** every page has the link "Open in playground ↗" to its own live copy,
   at the live surface's route (`live/?page=<slug>`, for a book's chapter with `&chapter=<stem>`). The
-  named page's link carries `&edit`, so it opens in the editor.
+  named page's link carries `&edit`, so it opens in the editor. (A page that only forwards to another has
+  no link.)
 - **A main file that names none:** no page has the link. A build puts no link on a page to something it
-  does not make and was not told of (#716).
+  does not make and was not told of (#716). A value that is not the slug of a page of the site, such as a
+  misspelt one or `false`, names none; the build warns, so a misspelt name is not silent.
 
 Both the link and the setting last until #719, which replaces them: a page then opens its editor where it
 stands.

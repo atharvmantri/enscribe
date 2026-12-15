@@ -46,18 +46,22 @@ export function run_tests() {
 
   // ── #716: the link to a page's live copy (website.md, "The link from a built page to its live copy").
   //    The build does not make the live copy, so a site whose main file names no live page has the link on
-  //    NO page; one that names a page has it on EVERY page, each to its own live copy. The nav also names a
-  //    page that is not there, so the failed-page view at its address is held to the same rule.
+  //    NO page; one that names a page has it on EVERY page, each to its own live copy. The nav also holds a
+  //    page written inside the main file, and one that is not there, so that the inline page and the
+  //    failed-page view are held to the same rule.
   {
     const liveLinks = (html) => [...html.matchAll(/<a [^>]*href="([^"]*live\/\?page=[^"]*)"/g)].map((m) => m[1]);
-    const site = (playground) => buildStaticWebsite({
+    const build = (playground) => buildStaticWebsite({
       masterSource: masterSource
         .replace('<config ', `<config ${playground} `)
-        .replace('</nav>\n', '<item src="ghost" | Ghost>\n</nav>\n'),
+        .replace('</nav>\n', '<item src="ghost" | Ghost>\n<item | Notes>\n\nWritten in the main file.\n\n</nav>\n'),
       masterDir: FIX, defaultCss: '',
-    }).pages;
+    });
+    const site = (playground) => build(playground).pages;
 
     const unnamed = site('');
+    const inlinePage = [...unnamed].find(([, html]) => html.includes('Written in the main file.'));
+    assert.ok(inlinePage, 'the page written inside the main file is built');
     assert.ok(unnamed.has('ghost/index.html'), 'the failed-page view stands at the missing page\'s address');
     for (const [path, html] of unnamed) {
       assert.deepEqual(liveLinks(html), [],
@@ -84,6 +88,15 @@ export function run_tests() {
       // The link's ?page= is the LIVE route, so it stays, while the chrome's own ?page= links are rewritten.
       assert.ok(!/href="\?page=/.test(html), `${path}: no ?page= chrome router links beside the live link`);
     }
+
+    // A value that is no page's slug names none: no link, and the build says so (a misspelt name is not
+    // silent). `false` is what an author writes to turn a setting off. An empty value is not a name at all.
+    for (const value of ['nosuch', 'false']) {
+      const { pages: p, warnings: w } = build(`playground=${value}`);
+      for (const [path, html] of p) assert.deepEqual(liveLinks(html), [], `#716: playground=${value} names no page of the site, so ${path} has no link to a live copy`);
+      assert.equal(w.filter((m) => m.includes('playground') && m.includes(`"${value}"`)).length, 1, `playground=${value}: the build says once that no page has that name: ${w.join(' | ')}`);
+    }
+    for (const none of ['', 'playground=about']) assert.ok(!build(none).warnings.some((m) => m.includes('playground')), `${none || 'no setting'}: nothing to warn of`);
     console.log('PASS: static-website — #716: a page links to its live copy only when the main file names a live page');
   }
 
