@@ -17,11 +17,18 @@ three packages — `@enscribejs/core`, `@enscribejs/remark`, and
   registries, walkers, attribute mapping), available as per-module subpaths
   (e.g. `@enscribejs/enscribe/core/tag`, `@enscribejs/enscribe/core/map-attributes`).
 - `@enscribejs/enscribe/browser` — the browser façade bundle (`render` / `renderInto` /
-  `executeAssets`), built by `npm run build:lib`.
+  `executeAssets`), already built.
 - `@enscribejs/enscribe/default.css` — the eHTML display stylesheet (for browser viewing;
   it is not emitted by the interpreter).
 
 ## Usage (Node)
+
+```sh
+npm install @enscribejs/enscribe unified remark-parse
+```
+
+The first two examples load `unified` and `remark-parse` as well as the library, so they are
+installed with it. The one-call helper below needs only the library.
 
 ```js
 import { unified } from 'unified';
@@ -65,9 +72,9 @@ Options: `katexCss`, `hoverPreviewMode`, `assetsDir`, `embedResources`,
 ## Layout
 
 - `src/core/` — the shared foundation (was `@enscribejs/core`).
-- `src/parser/` — the shorthand parser; the Peggy grammar lives in
-  `grammar/enscribe.peggy`, compiled to `src/parser/generated/parser.js` by
-  `build/compile-grammar.js` (was `@enscribejs/remark`).
+- `src/parser/` — the shorthand parser (was `@enscribejs/remark`), with the parser its
+  Peggy grammar compiles to in `src/parser/generated/`. The grammar is in the
+  [repository](https://github.com/enscribejs/enscribe/tree/main/packages/enscribe/grammar).
 - `src/interpreter/` — the mdast → HTML interpreter and its bundled assets
   (was `@enscribejs/interpreter`).
 

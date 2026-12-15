@@ -46,6 +46,25 @@ sidebar — for a book it is the left chapter rail of the reading interface;
 `--toc`; default off — the book renders as one scrolling document with
 chapter-navigation chrome), `--quiet`.
 
+### `enscribe build`
+
+Build a document that is split across files: the first file names its parts
+(`<chapter src>`, `<section src>`, or a website's pages), and `build` renders
+them together, with numbers and cross-references across them. It also builds one
+document as a page you can edit in the browser.
+
+```bash
+enscribe build book.emd -o book/                # a book: one page per chapter
+enscribe build book.emd --single-page -o book.html   # the whole book on one page
+enscribe build paper.emd --single-file --assets inlined -o paper.html   # a page to open from disk and edit
+enscribe build paper.emd --live -o paper-live/  # a folder to serve; add ?edit to the address to edit
+```
+
+`--single-file` writes one `.html` that holds the document and the files it names, and
+opens from disk. When the document is one file, the page has an editor, and Save writes
+the changes into the page. With `--assets inlined` Enscribe is inside the file too; without it, the page loads
+Enscribe from the web when it is opened. `enscribe build --help` lists the options.
+
 ### `enscribe export-jats`
 
 Export an `.emd` file to JATS 1.3 Archiving and Interchange XML (BITS 2.0 for
@@ -139,7 +158,7 @@ apparatus (keywords, acknowledgments, funding, appendices, glossary) is preserve
 as readable content; pure publishing metadata (journal-meta, article-ids,
 permissions, page positioning) is dropped silently; anything unfamiliar warns
 once. See the `jats-import` module
-([`@enscribejs/cli/jats-import`](./src/jats-import/index.js)) for the current
+([`@enscribejs/cli/jats-import`](https://github.com/enscribejs/enscribe/blob/main/packages/cli/src/jats-import/index.js)) for the current
 mapping.
 
 ### `enscribe import`
