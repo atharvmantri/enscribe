@@ -1509,7 +1509,7 @@ export { buildWebsiteTopBar, buildWebsiteSidebar, WEBSITE_NAV_CSS, buildShellAct
 // by construction. composeWebsiteShellPage is the full-document builder the static build calls.
 export { composeWebsiteShellPage, WEBSITE_SHELL_CSS, collectDslNames, buildWebsiteDslHead } from '../master-document/website-shell.js';
 // The pinned external-DSL CDN URLs — re-exported (symmetry with KATEX_CDN_URL above) so the static-website
-// universal head's runtime-script assertions can reference the same versioned URLs the head emits (#298).
+// page shell's runtime-script assertions can reference the same versioned URLs the shell emits (#298).
 export { MERMAID_CDN_URL, ABCJS_CDN_URL } from './dsl/registry.js';
 // slugifyPage (#278 slice 1): the title → slug helper website-structuring uses for page slugs, reused
 // by the static build to slugify nav-GROUP titles into output-path segments (one slugifier, no drift).

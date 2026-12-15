@@ -163,8 +163,9 @@ const SHELL_BODY_SCRIPTS =
 // The external-DSL contract marker the diagram handler emits on every diagram's `<pre>` container,
 // regardless of render mode (the value is the DSL's registry name). collectDslNames reads it back
 // from a rendered page to learn which DSLs it uses; the value space is the lowercase [a-z0-9-] of a
-// registry name.
-const DSL_MARKER_RE = /data-enscribe-dsl="([a-z0-9-]+)"/gi;
+// registry name. It counts only as an attribute of a tag: a page that shows the marker in a listing holds
+// no diagram, and there the tag's `<` is written `&lt;` or `&#x3C;`.
+const DSL_MARKER_RE = /<[a-z][^<>]*\sdata-enscribe-dsl="([a-z0-9-]+)"/gi;
 
 /**
  * Collect the `data-enscribe-dsl` marker names present in a rendered content fragment (#298). The marker
