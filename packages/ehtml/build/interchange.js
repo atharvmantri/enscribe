@@ -272,7 +272,7 @@ export function macroLineOf(line) {
 const REQUIRED = ['id', 'from', 'example', 'disposition'];
 const VALUES = {
   disposition: ['maps', 'choice', 'degrades', 'none'],
-  report: ['each', 'summary'],
+  report: ['each', 'summary', 'page'],
   limit: ['format', 'reader', 'language'],
   'round-trip': ['maps', 'degrades', 'none'],
 };
@@ -522,6 +522,8 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       // A message is read by an author, who does not know an issue: the issue goes in the row's note.
       if (namesIssue(r.message)) err(8, `the "message" names an issue (${namesIssue(r.message)}): an author reading the run does not know one; put it in the "note"`, id);
       if (r.report !== undefined && r.disposition !== 'none') err(8, '"report" is only on a "none" row', id);
+      // Said on the page alone: what an outside reader hands over no trace of ("The four dispositions").
+      if (r.report === 'page' && (list === 'export' || !hasOutsideReader)) err(8, '"report: page" is only on an import row of a format with an outside reader', id);
       if (r.limit !== undefined && r.disposition !== 'degrades' && r.disposition !== 'none') err(8, '"limit" is only on a "degrades" or "none" row', id);
       if (r.limit === 'reader' && !hasOutsideReader) err(8, '"limit: reader", and this format has no outside reader', id);
 

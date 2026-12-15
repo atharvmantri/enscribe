@@ -203,6 +203,7 @@ provoke('a `maps` row with no `to`', 8, (f) => { delete row(f, 'export', 'b').to
 provoke('`to: text` on a `maps` row', 8, (f) => { Object.assign(row(f, 'export', 'b'), { to: 'text' }); }, { row: 'b' });
 provoke('a `degrades` row with no `message`', 8, (f) => { delete row(f, 'export', 'b-keyword').message; }, { row: 'b-keyword' });
 provoke('`report` on a row that is not `none`', 8, (f) => { row(f, 'import', 'xref').report = 'summary'; }, { row: 'xref' });
+provoke('`report: page` in a file with no outside reader', 8, (f) => { Object.assign(row(f, 'import', 'xref'), { disposition: 'none', message: 'x.', report: 'page' }); delete row(f, 'import', 'xref').to; }, { row: 'xref' });
 provoke('`limit` on a `maps` row', 8, (f) => { row(f, 'export', 'b').limit = 'format'; }, { row: 'b' });
 provoke('`limit: reader` in a file with no outside reader', 8, (f) => { row(f, 'export', 'table').limit = 'reader'; }, { row: 'table' });
 

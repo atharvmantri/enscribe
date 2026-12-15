@@ -50,6 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
+import { commentAt, deleted, field, inserted, managerCitation, markChanged, oldPicture, paragraph, picture, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -368,7 +369,7 @@ export function run_tests() {
   // notebook and RTF file hold the PNG of the office fixtures; two.docx holds two PNGs of mine (Pandoc 3.10 wrote it from
   // three lines of Markdown).
   const sha1 = (bytes) => createHash('sha1').update(bytes).digest('hex');
-  const wrote = (n, from, folder) => (n === 1 ? `Wrote the picture ${from} holds beside it, in ${folder}/.` : `Wrote the ${n} pictures ${from} holds beside it, in ${folder}/.`);
+  const wrote = (n, from, folder) => (n === 1 ? `Wrote the picture from ${from} into ${folder}/.` : `Wrote the ${n} pictures from ${from} into ${folder}/.`);
   /** The files of a folder, each with its name and whether that name is its bytes' (`<sha1>.<ext>`). */
   const pictures = (folder) => (existsSync(folder) ? readdirSync(folder).sort().map((f) => ({ f, named: f.startsWith(`${sha1(readFileSync(join(folder, f)))}.`) })) : []);
   check('the pictures a file holds inside are written beside the output, under their bytes\' names, by every reader that holds them', true, () => {
@@ -585,6 +586,155 @@ export function run_tests() {
       assert.ok(written.includes('../in/figs/a.png') && !written.includes('../../in/figs/a.png'), `named from the current folder:\n${written}`);
     } finally {
       process.chdir(here);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // What a Word file holds and Pandoc's reader of it leaves out without a word (#677, #706; interchange.md, "The Word
+  // table"): said once each, by the Word table's rows. Every Word file here is written in this test, in Word's markup.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const MARKUP = 'Tracked changes are read as accepted, and comments are left out';
+  const LINKED = 'A picture the Word file links to, and does not hold, is not brought over';
+  const UNREAD = "A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept";
+  const UNSHOWN = 'Browsers do not show pictures in the EMF and WMF formats';
+  /** Import a Word file made of a body (and its parts): the .emd, and each line of the account that begins with `start`. */
+  const importWord = (body, parts, flags = []) => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-word-'));
+    try {
+      writeFileSync(join(dir, 'paper.docx'), wordFile(wordDocument(body, parts)));
+      const r = invoke(['import', join(dir, 'paper.docx'), '--emd', '-o', join(dir, 'paper.emd'), ...flags]);
+      assert.equal(r.code, 0, `exits 0; stderr:\n${r.err}`);
+      const said = (start) => r.lines.map((l) => l.replace(/^\s*(?:\d+:\d+\S*\s+)?warning\s+pandoc-import:\s*/, '').replace(/\s+noted\s+pandoc-import\s*$/, '').trim()).filter((l) => l.startsWith(start));
+      const page = invoke(['render', join(dir, 'paper.emd'), '--fragment']);
+      return { emd: readFileSync(join(dir, 'paper.emd'), 'utf8'), said, err: r.err, page: page.out };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  check('a Word file: tracked changes are read as accepted and comments left out, said in one line with the count of each kind', true, () => {
+    const r = importWord([
+      paragraph(`${words('A heron waits ')}${inserted('very ')}${words('still ')}${deleted('and quiet ')}${words('here.')}`),
+      // A paragraph whose mark was deleted joins the next; an inserted paragraph, its words and its mark, is one insertion.
+      markChanged('del', words('First half')), paragraph(words(' and second half.')), markChanged('ins', inserted('A new paragraph.')),
+      // Moved text: left out where it was, kept where it went.
+      paragraph(`${words('From: ')}${deleted('x').replace(/w:del\b/g, 'w:moveFrom').replace(/w:delText/g, 'w:t')}`), paragraph(`${words('To: ')}${inserted('the otter.').replace(/w:ins\b/g, 'w:moveTo')}`),
+      // Two insertions that touch are one. A comment on a range, and one that stands at a point.
+      paragraph(`${words('Two ')}${inserted('touching ')}${inserted('insertions')}${words('.')}`),
+      paragraph(`<w:commentRangeStart w:id="0"/>${words('Count these.')}<w:commentRangeEnd w:id="0"/>${commentAt(0)}${commentAt(1)}`),
+    ].join(''), { links: { rC: { type: 'comments', target: 'comments.xml' } },
+      parts: { 'comments.xml': { root: 'comments', xml: `<w:comment w:id="0" w:author="Rae Quist">${paragraph(words('Which count?'))}</w:comment><w:comment w:id="1" w:author="Rae Quist">${paragraph(words('A point.'))}</w:comment>` } } });
+    assert.deepEqual(r.said(MARKUP), [`${MARKUP}: 4 insertions, 3 deletions, 2 comments.`], `one line, each kind counted:\n${r.err}`);
+    for (const kept of ['A heron waits very still here.', 'First half and second half.', 'A new paragraph.', 'To: the otter.', 'Two touching insertions.', 'Count these.']) assert.ok(r.emd.includes(kept), `kept: ${kept}\n${r.emd}`);
+    assert.ok(!/and quiet|Which count|A point/.test(r.emd), `left out:\n${r.emd}`);
+    const one = importWord(paragraph(`${words('One ')}${inserted('word.')}`));
+    assert.deepEqual(one.said(MARKUP), [`${MARKUP}: 1 insertion.`], `only the kinds there are, in the singular where one:\n${one.err}`);
+    // Text moved, and nothing else changed; a comment that holds a table, of which Pandoc's second reading warns.
+    const moved = importWord([paragraph(`${words('From: ')}${deleted('x').replace(/w:del\b/g, 'w:moveFrom').replace(/w:delText/g, 'w:t')}`), paragraph(`${words('To: ')}${inserted('the otter.').replace(/w:ins\b/g, 'w:moveTo')}${'<w:commentRangeStart w:id="0"/>'}${words(' So.')}<w:commentRangeEnd w:id="0"/>${commentAt(0)}`)].join(''),
+      { links: { rC: { type: 'comments', target: 'comments.xml' } }, parts: { 'comments.xml': { root: 'comments', xml: `<w:comment w:id="0" w:author="Rae Quist">${paragraph(words('One.'))}<w:tbl><w:tr><w:tc>${paragraph(words('Two.'))}</w:tc></w:tr></w:tbl></w:comment>` } } });
+    assert.deepEqual(moved.said(MARKUP), [`${MARKUP}: 1 insertion, 1 deletion, 1 comment.`], `moved text is one of each:\n${moved.err}`);
+    assert.ok(!/Docx|retain/.test(moved.err), `the second reading's messages are not said:\n${moved.err}`);
+    const none = importWord(paragraph(words('Plain words.')));
+    assert.ok(!/pandoc-import/.test(none.err), `a file with none of these says nothing:\n${none.err}`);
+  });
+
+  check('a Word file: the pictures it links to and does not hold are said in one line, with their addresses, wherever they stand', true, () => {
+    const image = (target, external = true) => ({ type: 'image', target, external });
+    const r = importWord([
+      paragraph(picture('r:embed="rId1"', 'Held.')), paragraph(picture('r:link="rId2"', 'By address.')), paragraph(picture('r:link="rId3"', 'By path.')),
+      // Held and linked too (Word's Insert and Link): it is held. The same address again: one picture.
+      paragraph(picture('r:embed="rId1" r:link="rId4"', 'Both.')), paragraph(picture('r:link="rId2"', 'Again.')),
+      paragraph(oldPicture('r:id="rId5"')), paragraph(picture('r:embed="rId6"', 'Its path leads out of the file.')),
+      paragraph(`${words('A note.')}<w:r><w:footnoteReference w:id="2"/></w:r>`), '<w:sectPr><w:headerReference w:type="default" r:id="rH"/></w:sectPr>',
+    ].join(''), {
+      links: { rId1: image('media/image1.png', false), rId2: image('https://example.org/a.png?w=1&h=2'), rId3: image('file:///C:\\Users\\Rae\\b.png'), rId4: image('https://example.org/held-too.png'),
+        rId5: image('https://example.org/old.png'), rId6: image('../../up.png', false), rH: { type: 'header', target: 'header1.xml' }, rF: { type: 'footnotes', target: 'footnotes.xml' } },
+      parts: { 'header1.xml': { root: 'hdr', xml: paragraph(picture('r:link="rId1"', 'Logo.')), links: { rId1: image('https://example.org/logo.png') } },
+        'footnotes.xml': { root: 'footnotes', xml: `<w:footnote w:id="2">${paragraph(`${words('See ')}${picture('r:link="rId1"', 'Note.')}`)}</w:footnote>`, links: { rId1: image('https://example.org/note.png') } } },
+      media: { 'word/media/image1.png': png } });
+    const said = r.said(LINKED);
+    assert.equal(said.length, 1, `one line:\n${r.err}`);
+    for (const address of ['https://example.org/a.png?w=1&h=2', 'file:///C:\\Users\\Rae\\b.png', 'https://example.org/old.png', '../../up.png', 'https://example.org/logo.png', 'https://example.org/note.png']) assert.ok(said[0].includes(`\`${address}\``), `names ${address} as the file gives it: ${said[0]}`);
+    assert.ok(said[0].endsWith('(6 in all).') && !said[0].includes('held-too') && !said[0].includes('image1'), `six, and no picture the file holds: ${said[0]}`);
+    assert.equal((r.emd.match(/<fig /g) ?? []).length, 2, `the line adds no picture: the two held ones stand:\n${r.emd}`);
+    // An address is said as it reads, its escapes read; one that begins with a backslash is no command. A picture the file
+    // names from its root is held. One in deleted text, or where moved text was, is not in the document as it is read.
+    const more = importWord([
+      paragraph(picture('r:link="rId1"', 'On a share.')), paragraph(picture('r:link="rId2"', 'An apostrophe.')), paragraph(picture('r:embed="rId3"', 'From the root.')),
+      paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, picture('r:link="rId4"', 'Deleted.'))}`),
+    ].join(''), { links: { rId1: image('\\\\server\\share\\a.png'), rId2: { ...image("https://example.org/O'Brien.png") }, rId3: image('/word/media/image1.png', false), rId4: image('https://example.org/deleted.png') }, media: { 'word/media/image1.png': png } });
+    assert.deepEqual(more.said(LINKED), [`${LINKED}: \`\\\\server\\share\\a.png\`, \`https://example.org/O'Brien.png\` (2 in all).`], `as they read, and no other:\n${more.err}`);
+  });
+
+  check('a Word file: the citations a reference manager wrote print from the works they carry; the list it typed gives way to Enscribe\'s', true, () => {
+    const work = (id, family, title, more) => ({ id, itemData: { id, type: 'article-journal', title, 'container-title': 'Journal of Herons', volume: '4', page: '1-9', author: [{ family, given: 'Ada' }], ...more } });
+    const quist = work(7, 'Quist', 'Cooling of <i>small</i> cups', { issued: { 'date-parts': [['2020', 5]] } });
+    const otter = work('yZ3cLd0B/AbCdE', 'Otter', 'Rivers & banks', { issued: { 'date-parts': [[2021]] } });
+    const r = importWord([
+      paragraph(`${words('One work ')}${managerCitation([quist], '(Quist, 2020)')}${words('.')}`),
+      paragraph(`${words('Two ')}${managerCitation([{ ...quist, prefix: 'see ', locator: '12', label: 'page' }, otter], '(see Quist, 2020, p. 12; Otter, 2021)', '')}${words('.')}`),
+      paragraph(words('Works cited'), 'Heading1'), paragraph(field('ADDIN ZOTERO_BIBL {"uncited":[]} CSL_BIBLIOGRAPHY', 'Quist, A. (2020). The list as typed.')),
+    ].join(''));
+    assert.ok(/<library csl-json>/.test(r.emd) && !r.emd.includes('The list as typed'), `the works are the document's library, and the typed list is left out:\n${r.emd}`);
+    assert.ok(!r.err.includes('pandoc-import'), `nothing is lost, and nothing said:\n${r.err}`);
+    const text = r.page.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<(?!\/?i>)[^>]*>/g, '').replace(/&(?:#38|amp);/g, '&');
+    // Enscribe's citation style sorts the works of one citation by author, as its list.
+    for (const printed of ['One work (Quist, 2020).', 'Two (Otter, 2021; see Quist, 2020, p. 12).', 'Works cited', 'Cooling of <i>small</i> cups', 'Rivers & banks', 'Journal of Herons']) assert.ok(text.replace(/\s+/g, ' ').includes(printed), `the page prints ${printed}:\n${text.trim().slice(-1200)}`);
+    assert.ok(!/n\.d\.|\?\?/.test(text), `every work has its year, and no citation is missing:\n${text.trim().slice(-1200)}`);
+  });
+
+  check('a Word file: two works under one number are never taken for one: the citations keep their words, and the run says how many', true, () => {
+    // Mendeley's older plugin numbers the works of each field afresh: ITEM-1 is another work in each.
+    const work = (id, family, title) => ({ id, itemData: { id, type: 'book', title, author: [{ family, given: 'Ada' }], issued: { 'date-parts': [['2020']] } } });
+    const body = (a, b) => [paragraph(`${words('First ')}${managerCitation([a], '(Quist, 2020)', '')}${words('.')}`), paragraph(`${words('Second ')}${managerCitation([b], '(Otter, 2020)', '')}${words('.')}`)].join('');
+    const r = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-1', 'Otter', 'Rivers')));
+    assert.ok(r.emd.includes('First (Quist, 2020).') && r.emd.includes('Second (Otter, 2020).') && !/<cite|<library/.test(r.emd), `each keeps its own words:\n${r.emd}`);
+    assert.deepEqual(r.said(UNREAD), [`${UNREAD} (2 times).`], `and the run says so:\n${r.err}`);
+    // EndNote numbers the works of each library: a file two authors wrote can hold one number twice.
+    const record = (n, name, title) => `<EndNote><Cite><RecNum>${n}</RecNum><record><rec-number>${n}</rec-number><ref-type name="Book">6</ref-type><contributors><authors><author>${name}, A</author></authors></contributors><titles><title>${title}</title></titles><dates><year>2020</year></dates></record></Cite></EndNote>`;
+    const endnote = importWord([paragraph(`${words('First ')}${field(`ADDIN EN.CITE ${record(7, 'Quist', 'Cups')}`, '(Quist, 2020)')}`), paragraph(`${words('Second ')}${field(`ADDIN EN.CITE ${record(7, 'Otter', 'Rivers')}`, '(Otter, 2020)')}`)].join(''));
+    assert.ok(endnote.emd.includes('First (Quist, 2020)') && endnote.emd.includes('Second (Otter, 2020)') && !/<cite|<library/.test(endnote.emd), `EndNote's too:\n${endnote.emd}`);
+    assert.deepEqual(endnote.said(UNREAD), [`${UNREAD} (2 times).`], `and said:\n${endnote.err}`);
+    const apart = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-2', 'Otter', 'Rivers')));
+    assert.ok((apart.emd.match(/<cite /g) ?? []).length === 2 && !apart.err.includes('pandoc-import'), `works under their own numbers are citations:\n${apart.emd}${apart.err}`);
+  });
+
+  check('a Word file: an EndNote citation is a citation, with its work', true, () => {
+    const note = '<EndNote><Cite><Author>Quist</Author><Year>2020</Year><RecNum>7</RecNum><record><rec-number>7</rec-number><ref-type name="Journal Article">17</ref-type><contributors><authors><author>Quist, Ada</author></authors></contributors><titles><title>Cooling of cups</title><secondary-title>Journal of Tea</secondary-title></titles><volume>4</volume><dates><year>2020</year></dates></record></Cite></EndNote>';
+    const r = importWord([paragraph(`${words('One ')}${field(`ADDIN EN.CITE ${note}`, '(Quist, 2020)')}${words('.')}`), paragraph(words('References'), 'Heading1'), paragraph(field('ADDIN EN.REFLIST', 'Quist, A. As typed.'))].join(''));
+    const text = r.page.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]*>/g, '');
+    assert.ok(text.includes('(Quist, 2020)') && /Quist, A\. \(2020\)\. Cooling of cups\. Journal of Tea/.test(text) && !text.includes('As typed'), `the page prints it and its work:\n${text.trim().slice(-500)}`);
+  });
+
+  check('a Word file: a citation in a form Pandoc does not read keeps its words, and the run says how many', true, () => {
+    const control = (properties, content) => `<w:sdt><w:sdtPr>${properties}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`;
+    const r = importWord([
+      paragraph(`${words('Word: ')}${control('<w:citation/>', field('CITATION Qui20 \\l 1033', '(Quist, 2020)'))}${words('.')}`),
+      paragraph(`${words('Mendeley Cite: ')}${control('<w:tag w:val="MENDELEY_CITATION_v3_eyJ9"/>', words('(Otter, 2021)'))}${words('.')}`),
+      // EndNote's longer form: the works are in the field's data, encoded, and the field only points to them.
+      paragraph(`${words('EndNote: ')}${field('ADDIN EN.CITE', '').replace('<w:r><w:fldChar w:fldCharType="separate"/></w:r>', `${field('ADDIN EN.CITE.DATA', '').replace(/<w:r><w:fldChar w:fldCharType="separate"\/><\/w:r><w:r>.*?<\/w:r>/, '')}$&${words('(Reed, 2020)')}`)}${words('.')}`),
+      // Word writes what newer Words draw twice, for older ones (`mc:Fallback`): the second is the first again.
+      paragraph(`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps"/><mc:Fallback>${field('CITATION Qui20', 'x')}</mc:Fallback></mc:AlternateContent>${words('Last.')}`),
+    ].join(''));
+    assert.deepEqual(r.said(UNREAD), [`${UNREAD} (3 times).`], `one line, counted:\n${r.err}`);
+    assert.ok(r.emd.includes('EndNote: (Reed, 2020).') && r.emd.includes('Word: (Quist, 2020).') && r.emd.includes('Mendeley Cite: (Otter, 2021).'), `their words are kept:\n${r.emd}`);
+  });
+
+  check('a picture browsers do not show (EMF, WMF) is written, and named in one line, from a Word file and from any other', true, () => {
+    const held = (target) => ({ type: 'image', target });
+    const r = importWord([paragraph(picture('r:embed="rId1"', 'A chart.')), paragraph(picture('r:embed="rId2"', 'A photograph.')), paragraph(oldPicture('r:id="rId3"'))].join(''),
+      { links: { rId1: held('media/image1.emf'), rId2: held('media/image2.png'), rId3: held('media/image3.WMF') }, media: { 'word/media/image1.emf': Buffer.from('an EMF'), 'word/media/image2.png': png, 'word/media/image3.WMF': Buffer.from('a WMF') } });
+    const name = (bytes, ext) => `paper-media/${sha1(Buffer.from(bytes))}.${ext}`;
+    assert.deepEqual(r.said(UNSHOWN), [`${UNSHOWN}: \`${name('an EMF', 'emf')}\`, \`${name('a WMF', 'wmf')}\` (2 in all).`], `one line, naming each as the output does:\n${r.err}`);
+    assert.ok(r.emd.includes(name('an EMF', 'emf')), `the output names it, as any picture:\n${r.emd}`);
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-emf-'));
+    try {
+      writeFileSync(join(dir, 'chart.emf'), 'an EMF');
+      writeFileSync(join(dir, 'sum.wmf'), 'a WMF');
+      writeFileSync(join(dir, 'notes.md'), '# Notes\n\n![A chart.](chart.emf)\n\n![The same.](chart.emf)\n\nThe sum ![s](sum.wmf) is small.\n');
+      const md = invoke(['import', join(dir, 'notes.md'), '--emd', '-o', join(dir, 'notes.emd')]);
+      assert.ok(md.err.includes(`${UNSHOWN}: \`chart.emf\`, \`sum.wmf\` (2 in all).`), `those a Markdown file names, once each, one inside a sentence too:\n${md.err}`);
+    } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });

@@ -68,7 +68,9 @@ export function run_tests() {
     assert.equal(tableFor('paper.tex'), 'latex');
     assert.equal(tableFor('slides.qmd', 'markdown'), 'pandoc', 'a reader given by hand is read by the table of Pandoc\'s tree');
     assert.equal(detectFormat('slides.qmd', 'markdown'), 'markdown', '--from overrides the table\'s reader');
-    assert.equal(detectFormat('report.docx'), 'docx');
+    assert.equal(detectFormat('report.docx'), 'docx+citations', 'a Word file is read by the Word table, with its reader (#677)');
+    assert.equal(tableFor('report.docx'), 'word');
+    assert.equal(tableFor('report.docx', 'docx'), 'pandoc');
     assert.equal(detectFormat('notes.rst'), 'rst');
     assert.equal(detectFormat('whatever.xyz', 'latex'), 'latex', '--from overrides extension');
     assert.throws(() => detectFormat('mystery.zzz'), /detect the input format/, 'unknown extension throws');
@@ -78,7 +80,7 @@ export function run_tests() {
   // ── the tables that read Pandoc's tree (notes/specs/interchange.md, "`extends`") ──
   {
     const tables = loadPandocTables(INTERCHANGE, IMPORTER_CASES);
-    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
+    assert.deepEqual(Object.keys(tables).sort(), ['latex', 'pandoc', 'quarto', 'rmarkdown', 'word'], 'every table that reads Pandoc\'s tree is loaded: Pandoc\'s, and each that extends it, directly or through another (R Markdown through Quarto)');
     assert.throws(() => loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, 'case-of-no-row': () => true }),
       /case-of-no-row/, 'a case that names a row of no table the importer loads is refused');
     // A .qmd read by the Quarto table takes the rows it inherits (a heading is a section).
@@ -2022,6 +2024,55 @@ export function run_tests() {
       rmSync(root, { recursive: true, force: true });
     }
     console.log('PASS: pandoc-import — a picture that is not there is said, one line each; one the file holds inside is written out, named from the output\'s folder, and not looked for (#639, #677)');
+  }
+
+  // The works a document holds in itself (`references`; #677; interchange.md, "The metadata"): one library of CSL-JSON,
+  // field for field. A date written as text is CSL's `raw`; parts, and Pandoc's older year, month and day, are its parts.
+  // Markup CSL-JSON has a form for is kept; any other is words, and said. Inputs of my own.
+  {
+    const str = (c) => ({ t: 'MetaString', c });
+    const map = (c) => ({ t: 'MetaMap', c });
+    const list = (...c) => ({ t: 'MetaList', c });
+    const ink = (...c) => ({ t: 'MetaInlines', c });
+    const worksOf = (...works) => {
+      const said = [];
+      const tree = convertPandoc({ meta: { references: list(...works.map(map)) }, blocks: [] }, { onDropped: (m) => said.push(m) });
+      const library = tagged(tree, 'library');
+      assert.equal(library.length, 1, `one library: ${JSON.stringify(tree)}`);
+      assert.deepEqual(library[0].positional, ['csl-json'], 'in CSL-JSON');
+      return { works: JSON.parse(library[0].content), said };
+    };
+    const r = worksOf(
+      { id: str('7'), type: str('book'), title: ink(S('Cooling'), SP, S('of'), SP, { t: 'Emph', c: [S('small')] }, SP, S('cups'), { t: 'Subscript', c: [S('2')] }), author: list(map({ family: str('Quist'), given: str('Ada') })), issued: str('2020-05') },
+      { id: str('8'), issued: map({ 'date-parts': list(list(str('2020'), str('5'))) }) },
+      { id: str('9'), issued: list(map({ year: str('2019'), month: str('3') })), accessed: map({ year: str('2024') }) },
+    );
+    assert.deepEqual(r.works, [
+      { id: '7', type: 'book', title: 'Cooling of <i>small</i> cups<sub>2</sub>', author: [{ family: 'Quist', given: 'Ada' }], issued: { raw: '2020-05' } },
+      { id: '8', issued: { 'date-parts': [['2020', '5']] } },
+      { id: '9', issued: { 'date-parts': [['2019', '3']] }, accessed: { 'date-parts': [['2024']] } },
+    ], 'each work, field for field');
+    assert.deepEqual(r.said, [], 'nothing lost, nothing said');
+    // A quotation is its marks; case kept as typed, and CSL's own tags typed in Markdown, are CSL's; a name alone is one name;
+    // what a date says beside its parts is kept.
+    const raw = (c) => ({ t: 'RawInline', c: ['html', c] });
+    const q = worksOf({ id: str('q'), title: ink({ t: 'Quoted', c: [{ t: 'DoubleQuote' }, [{ t: 'Strong', c: [S('Probe')] }]] }, SP, { t: 'Span', c: [['', ['nocase'], []], [S('DNA')]] }, SP, raw('<i>'), S('in'), raw('</i>'), SP, { t: 'SmallCaps', c: [S('situ')] }, { t: 'Superscript', c: [S('2')] }),
+      author: str('ACME Corp'), editor: map({ family: str('Quist') }), issued: map({ year: str('2019'), season: str('2') }) });
+    assert.deepEqual(q.works, [{ id: 'q', title: '“<b>Probe</b>” <span class="nocase">DNA</span> <i>in</i> <span style="font-variant: small-caps;">situ</span><sup>2</sup>',
+      author: [{ literal: 'ACME Corp' }], editor: [{ family: 'Quist' }], issued: { 'date-parts': [['2019']], season: '2' } }], 'marks, case, names and seasons kept');
+    assert.deepEqual(q.said, [], 'nothing lost, nothing said');
+    const text = [];
+    const none = convertPandoc({ meta: { references: ink(S('See'), SP, S('refs.bib')) }, blocks: [] }, { onDropped: (x) => text.push(x) });
+    assert.ok(tagged(none, 'library').length === 0 && text.length === 1 && /`references`|records/.test(text[0]), `\`references\` that are no records are said: ${JSON.stringify(text)}`);
+    const empty = [];
+    const nothing = convertPandoc({ meta: { references: list() }, blocks: [] }, { onDropped: (x) => empty.push(x) });
+    assert.ok(tagged(nothing, 'library').length === 0 && empty.length === 0, 'an empty list makes no library, and nothing is said');
+    const m = worksOf({ id: str('a'), title: ink(S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x^2'] }) });
+    assert.equal(m.works[0].title, 'On x^2', 'mathematics as its words');
+    assert.deepEqual(m.said, ['In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.'], 'and said');
+    const closing = worksOf({ id: str('b'), title: ink(S('</library>')) });
+    assert.equal(closing.works[0].title, '</library>', 'a title holding the tag\'s own close reads back whole');
+    console.log('PASS: pandoc-import — the works a document holds in itself are one library of CSL-JSON: dates, markup, and what is kept as words said (#677)');
   }
 
   // A citation that mixes labels and works (#638, item 2; interchange.md, "The Quarto table", References): both, in

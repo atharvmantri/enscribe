@@ -1,0 +1,108 @@
+# The disposition table of Word (#677): what a .docx holds that Pandoc's tree does not.
+#
+# The design of record is notes/specs/interchange.md, "The Word table" and "`extends`". A `.docx` is read by this
+# table, which extends the table of Pandoc's tree (`pandoc.yaml`): every row of Pandoc's tree applies as it stands,
+# and these rows say what Pandoc's reader of Word files leaves out. Word mixes what a thing is with how it is set;
+# Enscribe carries the first.
+#
+# The kinds `ReviewMarkup`, `LinkedPicture` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
+# call to Pandoc writes (packages/cli/src/pandoc-media.lua), since Pandoc's reader leaves these out and logs nothing.
+# `w:rPr` and `w:sectPr` are elements of Word's own markup, of which the reader hands over no trace.
+#
+# Compiled by packages/ehtml/build/generate-data-module.js with the other tables, and held to the importer by
+# packages/cli/test/interchange-rows.test.js, which runs each row from the tree Pandoc made of its example. An
+# example is written in Word's markup, in a "Word XML Document" (one file that holds every part of the document);
+# packages/cli/test/make-pandoc-trees.mjs packs its parts into the .docx that Pandoc reads with `reader`.
+
+format: word
+name: Word
+
+extends: pandoc
+
+# With `citations`, a citation that a reference manager wrote is a citation (the row `word-citation`).
+reader: docx+citations
+
+frames:
+  import:
+    body: |
+      <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+      <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rIdProbe" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="https://example.org/probe.png" TargetMode="External"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+      <w:body>
+      <w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>
+      {example}
+      <w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>
+      </w:body>
+      </w:document>
+      </pkg:xmlData></pkg:part>
+      </pkg:package>
+
+import:
+  # ── A reference manager's citation: the row of Pandoc's table, run here on what Word holds ──────────────
+  - id: word-citation
+    from: Cite
+    example: |-
+      <w:p><w:r><w:t xml:space="preserve">As shown </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ADDIN ZOTERO_ITEM CSL_CITATION {"citationItems":[{"id":"probe2024","prefix":"see ","locator":"4","label":"page","itemData":{"id":"probe2024","type":"article-journal","title":"A Probe Title","container-title":"Probes","author":[{"family":"Probe","given":"Ada"}],"issued":{"date-parts":[[2024]]}}}]} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(see Probe, 2024, p. 4)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t>.</w:t></w:r></w:p>
+    disposition: maps
+    to: cite
+    note: A citation that Zotero, EndNote or Mendeley's older plugin placed, where each number it gives is one work, with its locator, prefix and suffix. Its field carries the works it cites, which become the document's library (`meta-references-works`), so the page prints the citation and the list in Enscribe's citation style. The list the reference manager typed is left out by Pandoc's reader, and the heading over it heads Enscribe's.
+
+  # ── What Pandoc's reader leaves out and does not log, as the filter's entries ─────────────────────────
+  - id: word-review-markup
+    from: ReviewMarkup
+    example: |-
+      <w:p>
+      <w:r><w:t xml:space="preserve">A probe </w:t></w:r>
+      <w:ins w:id="1" w:author="Ada Probe"><w:r><w:t xml:space="preserve">kept </w:t></w:r></w:ins>
+      <w:del w:id="2" w:author="Ada Probe"><w:r><w:delText xml:space="preserve">dropped </w:delText></w:r></w:del>
+      <w:r><w:t>word.</w:t></w:r>
+      <w:r><w:commentReference w:id="0"/></w:r>
+      </w:p>
+    disposition: none
+    message: Tracked changes are read as accepted, and comments are left out.
+    report: summary
+    limit: language
+    note: "One line in the run, with the count of each kind there is: insertions, deletions, comments. The insertions and deletions are counted in Pandoc's own reading of the file with its changes kept, where changes that touch are one, and moved text is one of each; the comments in the file, since Pandoc's reading leaves out one that stands at a point. A change of formatting is not counted."
+  - id: word-linked-picture
+    from: LinkedPicture
+    example: <w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="1" name="Picture"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip r:link="rIdProbe"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
+    disposition: none
+    message: A picture the Word file links to, and does not hold, is not brought over.
+    report: summary
+    limit: reader
+    note: "One line in the run, with how many and their addresses as the file gives them (#706). Word shows such a picture by a web address or by a path on the author's computer (Insert and Link), and Pandoc's reader leaves it out of its tree with no word. A picture held and linked too is held. The line adds no picture to the document."
+  - id: word-unread-citation
+    from: UnreadCitation
+    example: <w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> CITATION Pro24 \l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:sdtContent></w:sdt></w:p>
+    disposition: none
+    message: A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept.
+    report: summary
+    limit: reader
+    note: "One line in the run, counted. Word keeps its sources in a part of the file, and Mendeley Cite in the control round the citation, which Pandoc's reader does not read. EndNote writes a longer citation's works encoded beside the field, which it does not read either. Mendeley's older plugin numbers the works of each citation afresh, and EndNote those of each library, and Pandoc's reader knows a work by its number alone, so two works under one number would be taken for one: where a file holds such a number, every citation of it keeps its words. Another tool's citation comes as its words too, and nothing in the file says it was one."
+
+  # ── Typesetting, of which Pandoc's reader hands over no trace: said on the page alone (ruled 2026-12-14) ──
+  - id: word-formatting
+    from: w:rPr
+    example: <w:p><w:r><w:rPr><w:rFonts w:ascii="Papyrus" w:hAnsi="Papyrus"/><w:color w:val="C0392B"/><w:sz w:val="46"/></w:rPr><w:t>Set by hand.</w:t></w:r></w:p>
+    disposition: none
+    message: A font, a size or a colour set by hand is typesetting, and is not brought over.
+    report: page
+    limit: language
+    note: Bold, italics, underline, small capitals, superscripts and subscripts are not among them; Pandoc's tree has a kind for each, with a row of its own.
+  - id: word-layout
+    from: w:sectPr
+    example: <w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:cols w:num="2" w:space="708"/></w:sectPr></w:pPr></w:p>
+    disposition: none
+    message: How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over.
+    report: page
+    limit: language
