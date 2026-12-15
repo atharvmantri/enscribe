@@ -497,13 +497,17 @@ everything is inside: fonts and KaTeX go into the shell's head, and the library 
 (Popper, Tippy) comes out of the render, as it does in the pages `enscribe render` and `enscribe import`
 write (`hoverPreviewMode: 'inline'`, `interpreter.md` §10.2). The one exception is a diagram's library
 (Mermaid, abcjs), which still loads from the web; with no network it costs that diagram, with a mark that
-says so, and nothing else on the page.
+says so, and nothing else on the page. **The build's line says the exception where it applies (#715):** a
+document with a diagram "needs no network, except to draw its diagrams"; one without "needs no network".
+The build knows it from the one render that lists the files a document names (§"What travels with a
+document"), by the marker every diagram carries in the page (`collectDslNames`), not from the source. It
+renders none of a website's pages, so for a website it says "except to draw a diagram if a page has one".
 
 | Value | Who admits it | Shape |
 |---|---|---|
 | **Siblings** | Static, Live | assets copied flat next to the HTML; href = a relative asset base |
 | **CDN** | Live, Single-file | href = a CDN URL; smallest artifact; network dependency |
-| **Inlined** | Live, Single-file | engine + CSS embedded in the HTML; largest artifact; offline-complete |
+| **Inlined** | Live, Single-file | engine + CSS embedded in the HTML; largest artifact; offline-complete, but for a diagram's library |
 
 The axis is selected through **one seam** — the shell's asset-href resolution (`resolveShellAssets`
 in `emit-shell.js`) — so a new asset profile is a different value at that seam, never a different

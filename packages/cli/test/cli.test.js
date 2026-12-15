@@ -869,6 +869,29 @@ export function run_tests() {
       const inlRefs = [...inlHtml.matchAll(/(?:href|src)="(https?:[^"]+)"|import\('(https?:[^']+)'/g)].map((m) => m[1] || m[2]);
       assert.deepStrictEqual(inlRefs, [], '--assets inlined: the file has ZERO network references (offline)');
 
+      // #715: a diagram is drawn by a library that loads from the web, so the line says that exception for a
+      // document with a diagram, and only for one. The fact comes from the page the build rendered, so a
+      // diagram in a file the document includes counts, and a listing that shows a diagram's source does not.
+      const DIAGRAM = '<mermaid #fig:m |\ngraph TD\n  A --> B\n>\n';
+      const said = (name, files, ...flags) => {
+        const folder = join(dir, name);
+        for (const [file, text] of Object.entries(files)) { mkdirSync(dirname(join(folder, file)), { recursive: true }); writeFileSync(join(folder, file), text); }
+        const r = invoke(['build', join(folder, 'd.emd'), ...flags, '--assets', 'inlined', '-o', join(dir, `${name}-out${flags[0] === '--live' ? '' : '.html'}`)]);
+        assert.equal(r.code, 0, `#715: ${name} builds: ${r.err}`);
+        return r.out;
+      };
+      const EXCEPT = /needs no network, except to draw its diagrams/;
+      const one = { 'd.emd': `<section | A>\n\n${DIAGRAM}` };
+      const included = { 'd.emd': '<meta type=article>\n<title | T>\n</meta>\n\n<section src=part.emd />\n', 'part.emd': `<section | A>\n\n${DIAGRAM}` };
+      const listing = { 'd.emd': `<section | A>\n\n<code-block>\n${DIAGRAM}</code-block>\n` };
+      const site = { 'd.emd': '<meta type=website>\n<title | S>\n</meta>\n\n<nav>\n<item src=home.emd | Home>\n</nav>\n', 'home.emd': `<section | A>\n\n${DIAGRAM}` };
+      assert.match(said('diagram', one, '--single-file'), EXCEPT, '#715: a one-file page with a diagram must not say it needs no network');
+      assert.match(said('diagram-live', one, '--live'), EXCEPT, '#715: nor must a live folder');
+      assert.match(said('diagram-included', included, '--single-file'), EXCEPT, '#715: a diagram in a file the document names counts');
+      assert.match(said('diagram-listing', listing, '--single-file'), /It needs no network\./, '#715: a listing that shows a diagram\'s source draws nothing, so nothing is excepted');
+      assert.match(said('diagram-site', site, '--live'), /needs no network, except to draw a diagram if a page has one/, '#715: a website\'s pages are not rendered by the build, which says what it knows');
+      console.log('PASS: #715 — an inlined page says it needs no network, except to draw its diagrams where it has one');
+
       // --single-file --assets cdn (the default) → references the pinned jsDelivr package.
       const cdn = invoke(['build', FIXTURE, '--single-file', '--assets', 'cdn', '-o', join(dir, 'cdn.html')]);
       assert.equal(cdn.code, 0, '--single-file --assets cdn exits 0');
