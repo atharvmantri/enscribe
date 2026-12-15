@@ -4,7 +4,7 @@ What each published version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@e
 for someone who installs it: one entry per version, written when the version is published. The commit
 log is the record of every change.
 
-## 0.5.0 — draft, not published
+## 0.5.0 — 2026-12-15
 
 Install the command with `npm install -g @enscribejs/cli`. It needs Node.js 22 or later; import and
 export also need Pandoc 3.10 or later on the PATH.
@@ -24,6 +24,8 @@ export also need Pandoc 3.10 or later on the PATH.
   summary at the end.
 - `enscribe import` and `enscribe export` take `--pandoc-time` and `--pandoc-memory`, the limits Pandoc
   runs under.
+- `enscribe import` writes the pictures a Word, OpenDocument, EPUB or RTF file holds into a folder
+  beside its output.
 - `enscribe build --single-file --assets inlined` writes one file with the engine inside it, which opens
   from disk with the editor. The page asks before an unsaved change is lost, and says where a save went.
 - `enscribe export-jats --package -o <folder>` writes the XML and the pictures it names into one folder.
