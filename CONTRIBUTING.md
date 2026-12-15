@@ -226,6 +226,16 @@ The coherence check gates a slice; the release audit gates a `.x.0` milestone �
 
 **The audit itself** — the five reconciliations and how to run each — is specified in `notes/audits/release-audits.md`.
 
+
+## Versions
+
+**Version 0.5.0 is published, and it is not exact.** Its command and its engine accept any later 0.5
+version of what they need. So within 0.5 the engine and the vocabulary keep every name that 0.5.0 takes from
+them, and what each name and each of its options means. `packages/cli/test/published-command.test.js` holds the names and runs the
+published command against the engine of the tree. A name or an option that should go is listed on
+[#730](https://github.com/enscribejs/enscribe/issues/730), for 0.6.0; that version deletes this paragraph and
+the test.
+
 ## Maintenance
 
 - A prior observation is a lead, not a fact. When a documentation pass
