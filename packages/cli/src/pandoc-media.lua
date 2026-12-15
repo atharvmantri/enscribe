@@ -91,7 +91,7 @@ local function drawn_once(xml)
     local second
     local first = replace(drawing, 'mc:Fallback', function(fallback) second = fallback; return '' end)
     local shows = second and (second:find('<w:txbxContent') or second:find('<a:blip%s') or second:find('<v:imagedata%s'))
-    return shows and second or first
+    return shows and drawn_once(second) or first
   end)
 end
 

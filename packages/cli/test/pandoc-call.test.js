@@ -681,6 +681,8 @@ export function run_tests() {
       // again, by its path from the root; a group of one picture, whose second drawing names a copy; a box with no words.
       paragraph(placedTextBox(`${box('On the cover.')}${paragraph(commentAt(0))}`)), paragraph(svgPicture('rId1', 'rId4')), paragraph(picture('r:embed="rId5"', 'Again.')),
       paragraph(pictureGroup('rId1').replace('v:imagedata r:id="rId1"', 'v:imagedata r:id="rId3"')), paragraph(textBox('<w:p/>', 'oval')),
+      // A drawing Word draws twice, in a text box it draws twice: a group of one picture, and a chart with its picture.
+      paragraph(textBox(`${paragraph(pictureGroup('rId1'))}${paragraph(picturedChart('rId2'))}`)),
       // Deleted, with a deletion inside it.
       paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, textBox(paragraph(`${words('Deleted.')}${deleted('Before.')}`)))}`)].join(''), { links, media });
     for (const kept of ['Before.', 'In the box.', 'Between.', 'In another.', 'In the old box.', 'An otter.', 'On the cover.', 'Kept.']) assert.ok(read.emd.includes(kept), `${kept} comes across:\n${read.emd}`);
