@@ -307,10 +307,10 @@ export class PandocMissingError extends Error {
 /**
  * The formats with a disposition table of their own, by extension: a file of one is read by that table,
  * with the reader the table names (notes/specs/interchange.md, "Which table reads a file"). Quarto and R
- * Markdown (#187). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
+ * Markdown (#187), LaTeX (#188), Word (#677). Pandoc reads an R Markdown chunk whose header is braced (```{r}) as inline code, not a
  * code block: slice 7's pre-pass is its.
  */
-export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex' };
+export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex', '.docx': 'word' };
 
 /**
  * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by
@@ -429,9 +429,11 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
+    // A Word file: the same filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
+    const leftOut = readerName(fromFormat) === 'docx' ? join(own, 'left-out.json') : null;
     const filter = media ? [`--lua-filter=${MEDIA_FILTER}`] : [];
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filter, '--', ...files],
-      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media } } : {}) });
+      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media, ENSCRIBE_LEFT_OUT: leftOut ?? '' } } : {}) });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -442,7 +444,7 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     for (const message of messages) if (!saidByRows.has(message.text)) onMessage(message);
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
     const tree = JSON.parse(run.stdout);
-    tree.log = log;
+    tree.log = leftOut ? [...log, ...readLog(leftOut)] : log;
     // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
     if (media) tree.media = filesUnder(media).map((path) => ({ path, bytes: readFileSync(join(media, path)) }));
     return tree;
@@ -880,6 +882,48 @@ const metaItems = (value) => (value?.t === 'MetaList' ? value.c : value ? [value
 /** An entry of the metadata given as blocks (several paragraphs, or a block that is not one), or, where `maps` says, as a map of fields. */
 const givenAsBlocks = (maps) => (n) => metaItems(n.value).some((v) => (v.t === 'MetaBlocks' && (v.c.length > 1 || !isLine(v.c))) || (maps && v.t === 'MetaMap'));
 
+// ─── the works a document holds in itself, as CSL-JSON ("The metadata", notes/specs/interchange.md) ──
+//
+// Pandoc's `references` are CSL's records, field for field, as values of the metadata.
+
+/** The inlines CSL-JSON writes as markup in a text, and the markup. */
+const CSL_MARKUP = { Emph: ['<i>', '</i>'], Strong: ['<b>', '</b>'], Superscript: ['<sup>', '</sup>'], Subscript: ['<sub>', '</sub>'], SmallCaps: ['<span style="font-variant: small-caps;">', '</span>'] };
+/** An inline as CSL-JSON writes it, `{ open, close, holds }`, or null for one it has no form for: its markup, a quotation's
+ *  marks, words whose case stands (Pandoc's `nocase`), and one of CSL's own tags, typed in Markdown. */
+function cslForm(x) {
+  if (CSL_MARKUP[x.t]) return { open: CSL_MARKUP[x.t][0], close: CSL_MARKUP[x.t][1], holds: x.c };
+  if (x.t === 'Quoted') return x.c[0].t === 'SingleQuote' ? { open: '‘', close: '’', holds: x.c[1] } : { open: '“', close: '”', holds: x.c[1] };
+  if (x.t === 'Span' && classesOf(x).includes('nocase')) return { open: '<span class="nocase">', close: '</span>', holds: x.c[1] };
+  if (x.t === 'RawInline' && x.c[0] === 'html' && /^<\/?(?:i|b|sup|sub)>$/.test(x.c[1])) return { open: x.c[1], close: '', holds: [] };
+  return null;
+}
+/** Whether a text is words and what CSL-JSON has a form for, so that nothing of it is lost. */
+const isCslText = (inlines) => inlines.every((x) => plainWords([x]) || (cslForm(x) !== null && isCslText(cslForm(x).holds)));
+const cslText = (inlines) => inlines.map((x) => {
+  const form = cslForm(x);
+  return form ? `${form.open}${cslText(form.holds)}${form.close}` : wordsOf([x]);
+}).join('');
+/** CSL's names: a list of them, though Pandoc takes one alone; one given as text is its `literal` form. */
+const CSL_NAMES = new Set(['author', 'chair', 'collection-editor', 'compiler', 'composer', 'container-author', 'contributor', 'curator', 'director', 'editor', 'editorial-director',
+  'executive-producer', 'guest', 'host', 'illustrator', 'interviewer', 'narrator', 'organizer', 'original-author', 'performer', 'producer', 'recipient', 'reviewed-author',
+  'script-writer', 'series-creator', 'translator']);
+const cslNames = (v) => metaItems(v).map((x) => (x.t === 'MetaMap' ? cslValue(x) : { literal: cslValue(x) }));
+/** CSL's dates: one written as text is its `raw` form; one given as a year, month and day is its parts, two for a range. */
+const CSL_DATES = new Set(['issued', 'accessed', 'submitted', 'event-date', 'original-date', 'available-date']);
+function cslDate(v) {
+  const ends = metaItems(v).filter((x) => x.t === 'MetaMap' && x.c.year);
+  if (ends.length) {
+    const { year, month, day, ...rest } = ends[0].c;
+    return { 'date-parts': ends.map(({ c }) => [c.year, c.month, c.day].filter(Boolean).map(cslValue)), ...cslValue({ t: 'MetaMap', c: rest }) };
+  }
+  return v.t === 'MetaMap' ? cslValue(v) : { raw: cslValue(v) };
+}
+function cslValue(v) {
+  if (v.t === 'MetaMap') return Object.fromEntries(Object.entries(v.c).map(([k, x]) => [k, CSL_DATES.has(k) ? cslDate(x) : CSL_NAMES.has(k) ? cslNames(x) : cslValue(x)]));
+  if (v.t === 'MetaList') return v.c.map(cslValue);
+  return v.t === 'MetaBool' ? v.c : line(cslText(metaLine(v)));
+}
+
 // ─── labels: a format's id prefixes renamed to Enscribe's ("`labels`", notes/specs/interchange.md) ──
 //
 // The table's `labels` are the one statement of the renaming; the code knows no prefix. Only the prefix
@@ -1291,6 +1335,12 @@ const CASES = {
   'cite-mixed': (n) => new Set(n.c[0].map((it) => it.citationMode?.t)).size > 1,
   // The metadata. An entry given as blocks, where its element holds a line ("The metadata").
   'meta-author-map': (n) => metaItems(n.value).some((v) => v.t === 'MetaMap'),
+  // Works are maps of their fields; anything else under `references` is no record of a work (the main row).
+  'meta-references-works meta-references-markup'(n) {
+    const works = metaItems(n.value);
+    if (!works.every((v) => v.t === 'MetaMap')) return null;
+    return metaContent(n.value).every(([family, nodes]) => family === INLINES && isCslText(nodes)) ? 'meta-references-works' : 'meta-references-markup';
+  },
   // An author given as a map is meta-author-map's; any other such field's map is its own row's.
   ...Object.fromEntries(['title', 'subtitle', 'author', 'date', 'keywords', 'lang', 'reference-section-title'].map((key) => [`meta-${key}-blocks`, givenAsBlocks(key !== 'author')])),
 };
@@ -1401,7 +1451,8 @@ function pathFor(p) {
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
 /** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
 export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
-/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`), and what Pandoc's reader of
+ *  Word files leaves out ("The Word table"); its hash is in each stored record it made. */
 export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
@@ -1409,6 +1460,7 @@ function filesUnder(dir, at = '') {
 }
 let _media = null; // per run: the pictures the file holds inside, `{ names, folder, base, used }` (heldPath)
 let _lookedFor = new Set(); // per run: the files looked for, so each is said once
+let _unshown = new Set(); // per run: the pictures the output names that browsers do not show, as it names them
 
 /**
  * A picture the page names, looked for (#639; notes/specs/interchange.md, "Paths an import writes"): from the
@@ -1439,6 +1491,14 @@ function heldPath(src) {
   if (!name) return null;
   _media.used?.add(name);
   return relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.';
+}
+
+/** Windows' drawing formats, which no browser shows (#707; "Paths an import writes", "A picture browsers do not show"). */
+const UNSHOWN = /\.(?:emf|wmf)$/i;
+/** A picture's path as the output names it, noted where browsers do not show its format: the run says those in one line. */
+function namedPicture(path) {
+  if (UNSHOWN.test(path)) _unshown.add(path);
+  return path;
 }
 
 // ─── The mapping: each node by the rows it takes ────────────────────────────
@@ -1476,8 +1536,10 @@ export function sayingOf(report) {
   // how many more, then where or how many in all.
   const m = /^([\s\S]*): `[^`]+`(?:, `[^`]+`)*(?: and \d[\d,]* more)?(?: \((?:[^()]|\([^()]*\))*\))?\.$/.exec(report);
   if (m) return `${m[1]}.`;
-  // A line of what a reader leaves out with no name (a comment): where it stood.
-  const w = /^([\s\S]*?) \((?:\d[\d,]* times, )?(?:(?:[^()]|\([^()]*\))*, )?lines? \d[^()]*\)\.$/.exec(report);
+  // A line of what a reader leaves out with no name: where it stood (a comment), or how many times; or each
+  // kind there is with its count (tracked changes).
+  const w = /^([\s\S]*?) \((?:\d[\d,]* times, )?(?:(?:[^()]|\([^()]*\))*, )?lines? \d[^()]*\)\.$/.exec(report)
+    ?? /^([\s\S]*?) \(\d[\d,]* times\)\.$/.exec(report) ?? /^([\s\S]*): \d[\d,]* [a-z]+(?:, \d[\d,]* [a-z]+)*\.$/.exec(report);
   return w ? `${w[1]}.` : report;
 }
 /** The main row of the metadata, which takes every entry with no row of its own. */
@@ -1951,7 +2013,7 @@ const BUILDERS = {
       const words = mapInlines(n.c[1], { ...at, wrappers: at.wrappers + 1 });
       // A picture the file holds inside is the file the import writes beside the output (#677), and with no description
       // its words are that name, not its path in the file.
-      const href = heldPath(n.c[2][0]) ?? n.c[2][0];
+      const href = namedPicture(heldPath(n.c[2][0]) ?? n.c[2][0]);
       return makeTag('a', words.length ? words : [text(href)], placed('a', { ...attrs, href }));
     }
     const takesImages = taken.adding.some((r) => r.id === 'link-image');
@@ -1977,14 +2039,14 @@ const BUILDERS = {
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const alt = line(wordsOf(n.c[1]));
-      const opts = placed('fig', { ...attrs, src: heldPath(n.c[2][0]) ?? pathFor(n.c[2][0]), ...(alt ? { alt } : {}) });
+      const opts = placed('fig', { ...attrs, src: namedPicture(heldPath(n.c[2][0]) ?? pathFor(n.c[2][0])), ...(alt ? { alt } : {}) });
       return Object.assign({ ...makeTag('fig', [], opts), selfClosing: true }, { [STANDS_ALONE]: true });
     }
     const image = figureImages(n)[0];
     if (image) lookForPicture(image.c[2][0]);
     const caption = mapBlocks(n.c[1][1] ?? [], { ...FLOW, container: 'figure' });
     const alt = image ? line(wordsOf(image.c[1])) : '';
-    const opts = placed('fig', { ...attrs, ...(image ? { src: heldPath(image.c[2][0]) ?? pathFor(image.c[2][0]) } : {}), ...(alt ? { alt } : {}) });
+    const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
     const fig = caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
@@ -2085,9 +2147,20 @@ const BUILDERS = {
     return { ...makeTag('abstract', blocks), form: 'long' };
   },
   // A library: built from a path the document names, one for each file, as named and as a path the
-  // import writes, whether the file is there or not (reply 21-6).
-  library: (n) => bibliographyPaths({ bibliography: n.value })
-    .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' })),
+  // import writes, whether the file is there or not (reply 21-6); or from the works the document holds in
+  // itself, one library of them all, in the format its row names.
+  library(n, at, taken, attrs) {
+    if (attrs.format === undefined) {
+      return bibliographyPaths({ bibliography: n.value })
+        .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' }));
+    }
+    const works = metaItems(n.value).map(cslValue);
+    // An entry with nothing in it makes no element ("The metadata").
+    if (!works.length) return [];
+    // JSON reads `<\/` as `</`, so a text that holds the tag's own close does not end it.
+    const json = JSON.stringify(works, null, 2).replace(/<\/(?=library)/gi, '<\\/');
+    return { ...makeOpaqueTag('library', `${json}\n`, { contentHandler: 'library', positional: [attrs.format] }), form: 'long' };
+  },
 };
 
 /**
@@ -2851,7 +2924,9 @@ function standsIn(entry, facts, main) {
 
 /** What a line names an entry by: a command (an environment by its `\begin{…}`), a file or a name; null for a comment. */
 function subjectOf(entry) {
-  const subject = entry.contents ?? entry.path ?? entry.name ?? null;
+  // A path or an address is its own name: one that begins with a backslash (`\\server\a.png`) is no command.
+  if (typeof entry.path === 'string') return entry.path.trim();
+  const subject = entry.contents ?? entry.name ?? null;
   if (typeof subject !== 'string') return null;
   const command = /^\\(?:begin\{[^{}]*\}|[A-Za-z@]+\*?|.)/.exec(subject);
   return command ? command[0] : subject.trim();
@@ -2881,23 +2956,27 @@ function whereOf(entries, main) {
   }
   return `${parts.join('; ')}${more ? ` and ${more} more` : ''}`;
 }
+/** Names in a line, at most LISTED, then how many more, and how many there are in all. */
+function listed(names, count) {
+  const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
+  return `${names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
+}
 /**
  * The line of a group of what a reader leaves out (notes/specs/interchange.md, "Import loss accounting"):
- * a summary row's names, at most LISTED, and how many in all; any other row's one name, how many times and
- * where; with no name, how many times and where.
+ * a summary row's names, at most LISTED, and how many in all, or, where each entry is a kind and its count
+ * (Word's tracked changes), each kind with its count; any other row's one name, how many times and where;
+ * with no name, how many times and where.
  */
 function outsideLine({ row, names, entries }, main) {
   const message = row.message.replace(/\.$/, '');
-  const count = entries.length;
+  const counted = (n, kind) => `${n.toLocaleString('en-US')} ${kind}${n === 1 ? '' : 's'}`;
+  if (row.report === 'summary' && entries.every((e) => e.count !== undefined && e.name)) return `${message}: ${entries.map((e) => counted(e.count, e.name)).join(', ')}.`;
+  const count = entries.reduce((n, e) => n + (e.count ?? 1), 0);
   const times = count > 1 ? `${count.toLocaleString('en-US')} times` : '';
   const where = whereOf(entries, main);
   const paren = [times, where].filter(Boolean).join(', ');
   if (names.length === 0) return `${message}${paren ? ` (${paren})` : ''}.`;
-  if (row.report === 'summary') {
-    const shown = names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ');
-    const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
-    return `${message}: ${shown}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}.`;
-  }
+  if (row.report === 'summary') return `${message}: ${listed(names, count)}.`;
   return `${message}: \`${names[0]}\`${paren ? ` (${paren})` : ''}.`;
 }
 
@@ -2916,7 +2995,8 @@ function mapOutside(log, source) {
     if (!entry || typeof entry.type !== 'string' || !_rows.rowsOf(entry.type)) continue;
     // The `\end{…}` of an environment whose content Pandoc keeps is part of its `\begin{…}`'s line.
     if (entry.type === 'SkippedContent' && /^\\end\{[^{}]*\}\s*$/.test(entry.contents ?? '')) continue;
-    nodes.push({ t: entry.type, entry, stands: standsIn(entry, factsOf(), main) });
+    // An entry with no line (what a Word file leaves out) stands nowhere a source's text could say.
+    nodes.push({ t: entry.type, entry, stands: entry.line === undefined ? 'body' : standsIn(entry, factsOf(), main) });
   }
   if (_rows.rowsOf('Comment') && factsOf()) for (const line of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, line }, stands: 'body' });
   const groups = new Map();
@@ -2955,6 +3035,7 @@ export function convertPandoc(ast, opts = {}) {
   // set the names the output gives are noted in (#677).
   _media = opts.media ?? null;
   _lookedFor = new Set();
+  _unshown = new Set();
   // `table`: the name of the table that reads the tree; `tables`: the tables loaded by loadPandocTables,
   // where they are not the committed ones (a test runs a table changed in memory).
   _rows = (opts.tables ?? PANDOC_TABLES)[opts.table ?? 'pandoc'];
@@ -2993,6 +3074,7 @@ export function convertPandoc(ast, opts = {}) {
     // What the reader left out: Pandoc's log beside the tree, and the source's comments (`source`: the
     // main file's name, as Pandoc names it in its log, and its text). Its rows may give a setting.
     const outside = mapOutside(ast.log, opts.source);
+    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF and WMF formats: ${listed([..._unshown], _unshown.size)}.`);
     // The last heading heads the list where Pandoc puts the list under it: the document cites a work and
     // names a bibliography, and has no `refs` block and no `reference-section-title` ("The list of references").
     const lastBlock = (ast.blocks ?? []).at(-1);

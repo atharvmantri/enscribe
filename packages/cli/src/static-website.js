@@ -598,11 +598,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   };
 
   // PHASE 2 — render each page NATIVELY (book/article scope intact) with the read-through pre-seeded, then
-  // rewrite OUTBOUND cross-page ref hrefs to the owning page's file. Collect the site-wide DSL set as we go.
-  // (Per-page render options stay at the library default dslMode 'skip'; the universal head delivers the
-  // diagram runtime once — #298 — so it can't be composed until the whole site's DSL set is known.)
+  // rewrite OUTBOUND cross-page ref hrefs to the owning page's file. (Per-page render options stay at the
+  // library default dslMode 'skip'; the page shell delivers the diagram runtime — #298.)
   const rendered = [];                 // [{ outPath, slug, title, content } | { outPath, slug, page }]
-  const siteDslNames = new Set();
   for (const { page, resolved, source, tree, slug, isBook, bookTrailing, assembledStrictMode } of pageData) {
     const destPrefix = destPrefixOf(slug);
     const colocatedAssets = pageDirAssets(resolved.pageDir, masterDir, destPrefix);
@@ -644,7 +642,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             const body = rewriteCrossPageHrefs(entry.body, bookFnameOwner.get(outPath), {
               ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
             });
-            collectDslNames(body, siteDslNames);
             // A book chapter's static file is `<stem>.html` (its cover is `index.html`); carry the stem so
             // the framing pass links this chapter page to its exact live twin `?page=<slug>&chapter=<stem>`.
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
@@ -686,7 +683,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         const content = rewriteCrossPageHrefs(raw, slug, {
           ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
         });
-        collectDslNames(content, siteDslNames);
         rendered.push({ outPath, slug, title: page.title, content });
         assets.push(...auditReferencedAssets(content, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
       }
@@ -729,15 +725,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     warnings.push(`${failedPages.length} of ${pageData.length + failedPages.length} pages failed — each ships the failed-page view at its address`);
   }
 
-  // The live-diagram runtime block for the universal head — the pinned-CDN <script src> + init for each
-  // external DSL the site uses (empty for a diagram-free site, so its head is unchanged). Built ONCE and
-  // passed to every page, so the universal head stays byte-identical across pages (each page renders its
-  // own diagrams; a DSL's init is a no-op where its markers are absent). #298.
-  const dslHead = buildWebsiteDslHead(siteDslNames);
-
-  // FRAMING PASS — frame each rendered fragment in the universal shell (now carrying the site's diagram
-  // runtime in its head), then staticize its `?page=` chrome links for the page's depth. (The authored
-  // `<a {slug}>` content links were already resolved per fragment in PHASE 2.)
+  // FRAMING PASS — frame each rendered fragment in the universal shell, with the runtime of the diagrams
+  // the page itself holds (#298, #717), then staticize its `?page=` chrome links for the page's depth. (The
+  // authored `<a {slug}>` content links were already resolved per fragment in PHASE 2.)
   for (const { outPath, slug, title, content, page, chapterStem } of rendered) {
     // A redirect stub (cover-OFF book root) is hosted as-is — no shell, no head, no CTA.
     if (page != null) { pageMap.set(outPath, staticize(page, outPath)); continue; }
@@ -752,7 +742,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       up, description: firstParagraphText(content), ogTitle: pageTitle, siteName: masterTitle, siteBaseUrl,
     });
     const html = composeWebsiteShellPage({
-      defaultCss, title: pageTitle, topBar: topBarFor(up), content, dslHead, headMeta,
+      defaultCss, title: pageTitle, topBar: topBarFor(up), content, headMeta,
+      dslHead: buildWebsiteDslHead(collectDslNames(content)),
       playgroundHref: liveHrefFor(outPath, slug, chapterStem), themeVariant, sidebar: siteSidebar,
       themeCss: siteThemeCss,
     });

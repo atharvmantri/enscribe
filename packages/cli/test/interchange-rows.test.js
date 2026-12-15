@@ -65,7 +65,7 @@ import { VFile } from 'vfile';
 import { run, writeImported } from '../src/cli.js';
 import { convertPandoc, pandocView, pandocNodes, pandocVersion, PANDOC_KINDS, loadPandocRows, loadPandocTables, PANDOC_CASES, IMPORTER_CASES, casesFor, PANDOC_SIDE, fieldsLine, sayingOf, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tableFor } from '../src/pandoc-import.js';
 import { enscribeView, GATE_GAPS, exportPandocTree, EXPORT_ROWS, EXPORT_CASES, EXPORT_TABLES, loadExportTables } from '../src/pandoc-export.js';
-import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, macrosSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip } from './make-pandoc-trees.mjs';
+import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, mediaFilterSha256, macrosSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip } from './make-pandoc-trees.mjs';
 import { THREW, judgeRegistry } from './round-trip-law.js';
 import { validateFile } from './xmllint.js';
 import { HANDLED_META, HANDLED_BACK, DROPPED_METADATA } from '../src/jats-import/index.js';
@@ -443,6 +443,11 @@ const FALSE_ROWS = [
   // `header-attributes` (a heading with classes), which only a stored tree can give (treeOf).
   { label: 'P4', format: 'pandoc', direction: 'import', id: 'header', check: 'from', what: 'a main row whose example holds its kind\'s case',
     change: withRow({ treeOf: 'header-attributes' }) },
+  // The rows said on the page alone: a construct the example does not hold, and one the reader hands over.
+  { label: 'W1', format: 'word', direction: 'import', id: 'word-layout', check: 'from', what: 'a page row whose example does not hold its construct',
+    change: withRow({ from: 'w:rPr' }, { from: sel('w:rPr') }) },
+  { label: 'W2', format: 'word', direction: 'import', id: 'word-formatting', check: 'report', what: 'a page row about words, which the reader hands over',
+    change: withRow({ from: 'w:t' }, { from: sel('w:t') }) },
   // The export rows of Pandoc's tree (#536): each check the exporter's rows are held to, shown a false row.
   { label: 'X1', format: 'pandoc', direction: 'export', id: 'b', check: 'to', what: '`to` names a kind the tree does not hold',
     change: withRow({ to: 'Emph' }, { to: sel('Emph') }) },
@@ -963,9 +968,28 @@ function pandocRun(table, row, example, dir) {
   return { ast, src: source(out), reports };
 }
 
+/**
+ * A row said on the page alone (`report: page`; notes/specs/interchange.md, "The four dispositions"): its example, in
+ * the source's own markup, holds the construct; the reader hands over nothing of it (no value its markup holds is in
+ * the example's tree: one that is, the run could say); and the run says nothing for it.
+ */
+function checkPageRow(table, row, dir, frame, broken) {
+  const ast = pandocTreeOf(table, row, row.example);
+  const held = xmlElements(parseXml(framedPandocExample(table, row.frame, row.example)), row.selectors.from);
+  if (!held.length) { broken.from.push(`the example holds no ${row.from}`); return broken; }
+  const tree = JSON.stringify([ast.meta, ast.blocks]);
+  const values = held.flatMap((el) => [...walkXml(el)]).flatMap((el) => [...el.attrs.values(), ...el.wordList]).filter((v) => v.length > 1);
+  const handed = values.filter((v) => tree.includes(v));
+  if (handed.length) broken.report.push(`said on the page alone, and the reader hands it over (${JSON.stringify(handed.slice(0, 3))} in the example's tree): the run can say it`);
+  const said = pandocRun(table, row, row.example, dir).reports.filter((r) => !frame.reports.includes(r));
+  if (said.length) broken.report.push(`said on the page alone, and the run reports ${JSON.stringify(said.slice(0, 2)).slice(0, 140)}`);
+  return broken;
+}
+
 function checkPandocRow(table, row, dir, bare) {
   const broken = Object.fromEntries(CHECKS.map((c) => [c, []]));
   const frame = bare(row);
+  if (row.report === 'page') return checkPageRow(table, row, dir, frame, broken);
 
   // from: the nodes that take the row. The importer says which rows each node takes, its cases decided
   // (convertPandoc's onTaken), and the row's `from`, as given, must also see the node: by its view, or,
@@ -1297,6 +1321,7 @@ function checkPandocTrees(tables) {
     if (rec['source-sha256'] !== textSha256(job.text)) { problems.push(`${job.key}: its framed example changed after its tree was made`); continue; }
     if (rec.from !== job.reader) { problems.push(`${job.key}: its tree was read with -f ${rec.from}, and its frame is read with -f ${job.reader}`); continue; }
     if ((rec['reader-sha256'] ?? null) !== readerSha256(job.reader)) { problems.push(`${job.key}: its tree was made by another version of the reader ${job.reader}`); continue; }
+    if ((rec['media-filter-sha256'] ?? null) !== mediaFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that says what a Word file leaves out`); continue; }
     if (!Array.isArray(rec.tree?.log)) { problems.push(`${job.key}: its tree was made before Pandoc's log was kept beside it`); continue; }
     if ((rec['macros-sha256'] ?? null) !== macrosSha256(job.table)) { problems.push(`${job.key}: its tree was read with another macro file than its table's`); continue; }
     if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
@@ -1532,7 +1557,7 @@ function checkImporterLoad() {
   assert.deepEqual(together.problems, [], `interchange rows: the order check holds the rows decided together, both ways: ${together.problems.join('; ')}`);
   // header-nested with each of the five rows of the headings under an appendix (which exclude each other by
   // level), and each raw TeX format's two rows.
-  assert.ok(/, 7 decided together/.test(together.counts[0]), `interchange rows: the order check counts the seven pairs decided together: ${together.counts[0]}`);
+  assert.ok(/, 8 decided together/.test(together.counts[0]), `interchange rows: the order check counts the eight pairs decided together: ${together.counts[0]}`);
   const blind = orderProblems([['probe import', forward, { ...backward, decidedWith: () => null }, rows]]);
   assert.ok(blind.problems.some((m) => m.includes('header-nested') && m.includes('header-appendix') && m.includes('decided together')),
     `interchange rows: the order check names a pair decided together in one order and not the other: ${blind.problems.join('; ')}`);

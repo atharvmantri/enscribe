@@ -35,7 +35,8 @@
 // reads (`row <id>`), and one for each such frame with nothing in it (`frame <name>`), which the
 // guard compares a row's output with. The record's hash is the hash of the framed example.
 // A table that extends Pandoc's (the Quarto table) has its own rows' trees there too, read with its
-// `reader` and keyed with its name first (`quarto row <id>`, `quarto frame <name>`); the rows it
+// `reader` and keyed with its name first (`quarto row <id>`, `quarto frame <name>`). The Word table's
+// examples are in Word's markup, and are packed into the .docx Pandoc reads (word-file.js); the rows it
 // inherits are the table of Pandoc's tree's (notes/specs/interchange.md, "`extends`").
 //
 // THE EXPORT ROWS OF LATEX'S TABLE (#536, step 2b; notes/specs/interchange.md, "The guard"). Each
@@ -49,6 +50,7 @@
 // The guard reads the trees through the helpers exported here, so what a stored tree is, and
 // how one is made, is stated once.
 import { heldPictureNames } from '../src/picture-files.js';
+import { wordFile } from './word-file.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -237,16 +239,20 @@ export function rowTreeJobs(table = INTERCHANGE.pandoc) {
   return jobs;
 }
 
+/** Whether a reader reads Word files, so that its table's examples are in Word's markup ("The Word table"). */
+const readsWord = (reader) => readerName(reader) === 'docx';
 /** The name of the file a framed example is written to, which Pandoc's log names it by. */
-export const probeName = (reader) => (reader === 'html' ? 'probe.html' : 'probe.md');
+export const probeName = (reader) => (reader === 'html' ? 'probe.html' : readsWord(reader) ? 'probe.docx' : 'probe.md');
 
 /** The stored-tree record of a framed example, made now, through the one call to Pandoc, for the table that reads it. Needs Pandoc. */
 export function makeTextTree(text, reader, table = 'pandoc') {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-pandoc-row-'));
   try {
     const file = join(dir, probeName(reader));
-    writeFileSync(file, text);
-    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), 'source-sha256': textSha256(text), 'tree': runPandoc(file, reader, { table }) };
+    writeFileSync(file, readsWord(reader) ? wordFile(text) : text);
+    const tree = runPandoc(file, reader, { table });
+    delete tree.media;
+    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), 'source-sha256': textSha256(text), ...mediaFilterField(reader), 'tree': tree };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

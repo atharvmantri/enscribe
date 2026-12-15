@@ -8703,6 +8703,340 @@
    "log": []
   }
  },
+ "row meta-references": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "ad420b9b5408bc6f67aa818e9a1bc121634ce83ea33ec82749a06838994f354a",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "See"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "the"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "probe"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "library."
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row meta-references-works": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "cfca4f31427452b6013906ba4ae64b1a9f7cc70658174bc53b5aefb504c271fe",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaMap",
+       "c": {
+        "author": {
+         "t": "MetaList",
+         "c": [
+          {
+           "t": "MetaMap",
+           "c": {
+            "family": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Probe"
+              }
+             ]
+            },
+            "given": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Ada"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "container-title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Probes"
+          }
+         ]
+        },
+        "id": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "probe2024"
+          }
+         ]
+        },
+        "issued": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "2024-05"
+          }
+         ]
+        },
+        "title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Emph",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Probe"
+            }
+           ]
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Title"
+          }
+         ]
+        },
+        "type": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "article-journal"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row meta-references-markup": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "c7b3497a9df8f406242dc8414cafb6b03f066e3fb8d1b45d8b19b36426bb5c6b",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaMap",
+       "c": {
+        "author": {
+         "t": "MetaList",
+         "c": [
+          {
+           "t": "MetaMap",
+           "c": {
+            "family": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Probe"
+              }
+             ]
+            },
+            "given": {
+             "t": "MetaInlines",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Ada"
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "id": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "probe2024"
+          }
+         ]
+        },
+        "issued": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "2024"
+          }
+         ]
+        },
+        "title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Probe"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "of"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Math",
+           "c": [
+            {
+             "t": "InlineMath"
+            },
+            "x^2"
+           ]
+          }
+         ]
+        },
+        "type": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "article-journal"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row meta-csl": {
   "pandoc": "3.10",
   "from": "markdown",
@@ -24641,6 +24975,628 @@
       {
        "t": "Str",
        "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "word frame body": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "22ea19499f6b7d12d35686fcd5d11f78e687aee617599eb0c7c61343df6fc860",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "word row word-citation": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "2204d32a9d553a852c185027c5a5ab80fa18b81b9d20a0e325f5deb2cf8daf89",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaMap",
+       "c": {
+        "author": {
+         "t": "MetaList",
+         "c": [
+          {
+           "t": "MetaMap",
+           "c": {
+            "family": {
+             "t": "MetaString",
+             "c": "Probe"
+            },
+            "given": {
+             "t": "MetaString",
+             "c": "Ada"
+            }
+           }
+          }
+         ]
+        },
+        "container-title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Probes"
+          }
+         ]
+        },
+        "id": {
+         "t": "MetaString",
+         "c": "probe2024"
+        },
+        "issued": {
+         "t": "MetaString",
+         "c": "2024"
+        },
+        "title": {
+         "t": "MetaInlines",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Probe"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "Title"
+          }
+         ]
+        },
+        "type": {
+         "t": "MetaString",
+         "c": "article-journal"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "As"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "shown"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Cite",
+       "c": [
+        [
+         {
+          "citationId": "probe2024",
+          "citationPrefix": [
+           {
+            "t": "Str",
+            "c": "see"
+           },
+           {
+            "t": "Space"
+           }
+          ],
+          "citationSuffix": [
+           {
+            "t": "Str",
+            "c": ","
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "page"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "4"
+           },
+           {
+            "t": "Space"
+           }
+          ],
+          "citationMode": {
+           "t": "NormalCitation"
+          },
+          "citationNoteNum": 0,
+          "citationHash": 0
+         }
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "(see"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Probe,"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "2024,"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "p."
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "4)"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Str",
+       "c": "."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "word row word-review-markup": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "7f5561e29bdf25b987da93f1a3c6898e8e3d1f27acd1c24375f14a7f3484d354",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "A"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "probe"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "kept"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "word."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "count": 1,
+     "name": "insertion",
+     "type": "ReviewMarkup"
+    },
+    {
+     "count": 1,
+     "name": "deletion",
+     "type": "ReviewMarkup"
+    },
+    {
+     "count": 1,
+     "name": "comment",
+     "type": "ReviewMarkup"
+    }
+   ]
+  }
+ },
+ "word row word-linked-picture": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "c1d0244b0739494dfad5e7cea930015d3730b7fa575227e1d0611dbf54cc9e7b",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "path": "https://example.org/probe.png",
+     "type": "LinkedPicture"
+    }
+   ]
+  }
+ },
+ "word row word-unread-citation": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "d6e5ccd8beada54e8a4dda8da62a656b4d5afc5c31feb992c1366e24181a795f",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "(Probe,"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "2024)"
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "count": 1,
+     "type": "UnreadCitation"
+    }
+   ]
+  }
+ },
+ "word row word-formatting": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "3758bb10d11bf79dc7f1c3c89f6545d932882684233c13dc5b19eabff750994d",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Set"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "by"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "hand."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "word row word-layout": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "34d72b6f8d06365092b48747ccceb3bb6910e94e393c1627a2c05c30791a2b66",
+  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
       }
      ]
     }

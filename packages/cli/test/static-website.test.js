@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { JSDOM } from 'jsdom';
 import { buildStaticWebsite as buildSite, resolvePageSource } from '../src/static-website.js';
 import { KATEX_CDN_URL, MERMAID_CDN_URL, ABCJS_CDN_URL } from '@enscribejs/enscribe';
 
@@ -30,7 +31,7 @@ function buildStaticWebsite(opts) {
 }
 const FIX = resolve(__dirname, 'fixtures/website-mini');
 
-export function run_tests() {
+export async function run_tests() {
   const masterSource = readFileSync(join(FIX, 'index.emd'), 'utf8');
   const { pages, warnings } = buildStaticWebsite({ masterSource, masterDir: FIX, defaultCss: '/* default.css */' });
 
@@ -225,12 +226,11 @@ export function run_tests() {
     console.log('PASS: static-website — shell frames book/article (top nav in body, #295 gone), pretty depth-relative URLs, no /index.html / absolute / ?page=');
   }
 
-  // ── #298: a site that uses external-DSL diagrams loads each used DSL's LIVE runtime from its pinned CDN
-  //    in the UNIVERSAL head (once per page), keeps the diagram SOURCE verbatim, and NEVER inlines the
+  // ── #298: a page that holds external-DSL diagrams loads each used DSL's LIVE runtime from its pinned CDN
+  //    (once per page, added by the shell), keeps the diagram SOURCE verbatim, and NEVER inlines the
   //    library. The mermaid diagram lives in a BOOK chapter (whose body-injected runtime extractBookPart
-  //    slices off) and the abc tune in an ARTICLE — so the shared-head delivery is what makes either
-  //    render; a per-fragment script could not. A diagram-FREE page (home) carries the same runtime,
-  //    because the head is driven off the WHOLE site's DSL set, not one page's.
+  //    slices off) and the abc tune in an ARTICLE — so the shell's delivery is what makes either render; a
+  //    per-fragment script could not. #717: a diagram-FREE page (home) loads none.
   {
     const headOf = (html) => html.slice(0, html.indexOf('</head>'));
     const bodyOf = (html) => html.slice(html.indexOf('</head>'));
@@ -251,15 +251,42 @@ export function run_tests() {
     assert.ok(/<pre[^>]*data-enscribe-dsl="abc"[^>]*>[\s\S]*K:C[\s\S]*<\/pre>/.test(bodyOf(about)),
       'the abc tune source is preserved verbatim in the article body (data-enscribe-dsl="abc")');
 
-    // Each USED DSL's runtime is loaded from its pinned CDN, in the universal HEAD, on EVERY page
-    // (including the diagram-free home) — once per page, never repeated and never also in the body.
-    const RUNTIME_M = `<script src="${MERMAID_CDN_URL}"></script>`;
-    const RUNTIME_A = `<script src="${ABCJS_CDN_URL}"></script>`;
-    for (const [name, html] of [['chapter', chapter], ['about', about], ['home', home]]) {
-      assert.ok(headOf(html).includes(RUNTIME_M), `${name}: universal head loads the mermaid runtime from its pinned CDN`);
-      assert.ok(headOf(html).includes(RUNTIME_A), `${name}: universal head loads the abc runtime from its pinned CDN`);
-      assert.equal(countOf(html, RUNTIME_M), 1, `${name}: the mermaid runtime appears exactly once on the page (not duplicated)`);
-      assert.equal(countOf(html, RUNTIME_A), 1, `${name}: the abc runtime appears exactly once on the page (not duplicated)`);
+    // #717: a page's words never wait for a diagram library. A page loads the runtime of the DSLs whose
+    // diagrams it holds, once, from the pinned CDN, at the END of its body: after its content, and after
+    // the shell's own scripts, so that the top bar answers while a library is on its way. A page with no
+    // diagram names no library at all.
+    const RUNTIME = { mermaid: `<script src="${MERMAID_CDN_URL}"></script>`, abc: `<script src="${ABCJS_CDN_URL}"></script>` };
+    for (const [name, html, used] of [['chapter', chapter, ['mermaid']], ['about', about, ['abc']], ['home', home, []]]) {
+      for (const [dsl, tag] of Object.entries(RUNTIME)) {
+        assert.ok(!headOf(html).includes(tag), `#717: ${name}: the head holds no ${dsl} library, which would keep the page blank until it has come`);
+        assert.equal(countOf(html, tag), used.includes(dsl) ? 1 : 0,
+          `#717: ${name}: the page ${used.includes(dsl) ? `holds a ${dsl} diagram and loads its library once` : `holds no ${dsl} diagram, so it does not fetch its library`}`);
+        if (used.includes(dsl)) {
+          assert.ok(html.indexOf(tag) > html.lastIndexOf('__enscribeSettingsBound'),
+            `${name}: the ${dsl} library comes after the shell's own scripts, the last of which is the settings panel's`);
+        }
+      }
+    }
+    // And it draws: each page run with a stand-in in the library's place. The library's start-up runs while
+    // the page is still loading (Mermaid draws on the page's load event) with the diagram already there.
+    const drawn = (html, dsl, standIn) => new JSDOM(html.replace(RUNTIME[dsl], `<script>${standIn}</script>`), { runScripts: 'dangerously' }).window;
+    const m = drawn(chapter, 'mermaid', 'window.mermaid = { initialize: (o) => { window.seen = [o.startOnLoad, document.readyState, document.querySelectorAll("pre.mermaid").length]; } };');
+    assert.ok(m.seen, 'mermaid\'s start-up script stands after its library and starts it');
+    assert.deepEqual([...m.seen], [true, 'loading', 1], 'mermaid is started while the page loads, with the page\'s one diagram in place');
+    const a = drawn(about, 'abc', 'window.ABCJS = { renderAbc: (el, source) => { window.seen = (window.seen || []).concat(source.includes("K:C")); } };');
+    await new Promise((done) => (a.document.readyState === 'loading' ? a.addEventListener('load', done) : done()));
+    assert.deepEqual([...(a.seen ?? [])], [true], 'abc is asked to draw the page\'s one tune, from its source');
+
+    // A page with both kinds loads both, each once. A page that only SHOWS a diagram's markup — in a listing,
+    // in code within a sentence — holds no diagram, so it loads nothing.
+    const d = mkdtempSync(join(tmpdir(), 'enscribe-717-'));
+    writeFileSync(join(d, 'index.emd'), '<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="both" +homepage | Both>\n<item src="shown" | Shown>\n</nav>\n');
+    writeFileSync(join(d, 'both.emd'), '<meta type=article>\n<title|Both>\n</meta>\n\n<diagram mermaid |\ngraph TD; A-->B;\n>\n\n<diagram abc |\nX:1\nK:C\nCDEF|\n>\n');
+    writeFileSync(join(d, 'shown.emd'), '<meta type=article>\n<title|Shown>\n</meta>\n\nThe marker is `data-enscribe-dsl="abc"`.\n\n```html\n<pre class="mermaid" data-enscribe-dsl="mermaid">graph TD</pre>\n```\n\n```\n<pre data-enscribe-dsl="mermaid">graph TD</pre>\n```\n');
+    const p717 = buildStaticWebsite({ masterSource: readFileSync(join(d, 'index.emd'), 'utf8'), masterDir: d, defaultCss: '' }).pages;
+    for (const [dsl, tag] of Object.entries(RUNTIME)) {
+      assert.equal(countOf(p717.get('index.html'), tag), 1, `a page with both kinds of diagram loads the ${dsl} library once`);
+      assert.equal(countOf(p717.get('shown/index.html'), tag), 0, `#717: a page that only shows a diagram's markup as text does not fetch the ${dsl} library`);
     }
 
     // NOT inlined: the page LINKS the library (src=…) and carries no inline copy. The largest inline
@@ -269,7 +296,7 @@ export function run_tests() {
     assert.ok(biggestInline < 50000,
       `the DSL library is NOT inlined (largest inline <script> is ${biggestInline} chars, far below a bundled library)`);
 
-    console.log('PASS: static-website (#298) — used DSLs load their live runtime from the pinned CDN in the universal head, once per page; diagram source kept verbatim; library not inlined');
+    console.log('PASS: static-website (#298, #717) — a page loads the runtime of the diagrams it holds, once, from the pinned CDN, after its words; a page with none loads none; diagram source kept verbatim; library not inlined');
   }
 
   // ── <a {slug}> internal links (#289): resolve to the target's depth-relative path + auto-label ──
