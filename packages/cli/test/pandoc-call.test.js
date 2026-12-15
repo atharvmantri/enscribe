@@ -595,7 +595,7 @@ export function run_tests() {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
   const MARKUP = 'Tracked changes are read as accepted, and comments are left out';
   const LINKED = 'A picture the Word file links to, and does not hold, is not brought over';
-  const UNREAD = "A citation whose work cannot be read from the file (Word's own, Mendeley's) is not imported as a citation; its words are kept";
+  const UNREAD = "A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept";
   const UNSHOWN = 'Browsers do not show pictures in the EMF and WMF formats';
   /** Import a Word file made of a body (and its parts): the .emd, and each line of the account that begins with `start`. */
   const importWord = (body, parts, flags = []) => {
@@ -690,6 +690,11 @@ export function run_tests() {
     const r = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-1', 'Otter', 'Rivers')));
     assert.ok(r.emd.includes('First (Quist, 2020).') && r.emd.includes('Second (Otter, 2020).') && !/<cite|<library/.test(r.emd), `each keeps its own words:\n${r.emd}`);
     assert.deepEqual(r.said(UNREAD), [`${UNREAD} (2 times).`], `and the run says so:\n${r.err}`);
+    // EndNote numbers the works of each library: a file two authors wrote can hold one number twice.
+    const record = (n, name, title) => `<EndNote><Cite><RecNum>${n}</RecNum><record><rec-number>${n}</rec-number><ref-type name="Book">6</ref-type><contributors><authors><author>${name}, A</author></authors></contributors><titles><title>${title}</title></titles><dates><year>2020</year></dates></record></Cite></EndNote>`;
+    const endnote = importWord([paragraph(`${words('First ')}${field(`ADDIN EN.CITE ${record(7, 'Quist', 'Cups')}`, '(Quist, 2020)')}`), paragraph(`${words('Second ')}${field(`ADDIN EN.CITE ${record(7, 'Otter', 'Rivers')}`, '(Otter, 2020)')}`)].join(''));
+    assert.ok(endnote.emd.includes('First (Quist, 2020)') && endnote.emd.includes('Second (Otter, 2020)') && !/<cite|<library/.test(endnote.emd), `EndNote's too:\n${endnote.emd}`);
+    assert.deepEqual(endnote.said(UNREAD), [`${UNREAD} (2 times).`], `and said:\n${endnote.err}`);
     const apart = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-2', 'Otter', 'Rivers')));
     assert.ok((apart.emd.match(/<cite /g) ?? []).length === 2 && !apart.err.includes('pandoc-import'), `works under their own numbers are citations:\n${apart.emd}${apart.err}`);
   });
@@ -706,11 +711,13 @@ export function run_tests() {
     const r = importWord([
       paragraph(`${words('Word: ')}${control('<w:citation/>', field('CITATION Qui20 \\l 1033', '(Quist, 2020)'))}${words('.')}`),
       paragraph(`${words('Mendeley Cite: ')}${control('<w:tag w:val="MENDELEY_CITATION_v3_eyJ9"/>', words('(Otter, 2021)'))}${words('.')}`),
+      // EndNote's longer form: the works are in the field's data, encoded, and the field only points to them.
+      paragraph(`${words('EndNote: ')}${field('ADDIN EN.CITE', '').replace('<w:r><w:fldChar w:fldCharType="separate"/></w:r>', `${field('ADDIN EN.CITE.DATA', '').replace(/<w:r><w:fldChar w:fldCharType="separate"\/><\/w:r><w:r>.*?<\/w:r>/, '')}$&${words('(Reed, 2020)')}`)}${words('.')}`),
       // Word writes what newer Words draw twice, for older ones (`mc:Fallback`): the second is the first again.
       paragraph(`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps"/><mc:Fallback>${field('CITATION Qui20', 'x')}</mc:Fallback></mc:AlternateContent>${words('Last.')}`),
     ].join(''));
-    assert.deepEqual(r.said(UNREAD), [`${UNREAD} (2 times).`], `one line, counted:\n${r.err}`);
-    assert.ok(r.emd.includes('Word: (Quist, 2020).') && r.emd.includes('Mendeley Cite: (Otter, 2021).'), `their words are kept:\n${r.emd}`);
+    assert.deepEqual(r.said(UNREAD), [`${UNREAD} (3 times).`], `one line, counted:\n${r.err}`);
+    assert.ok(r.emd.includes('EndNote: (Reed, 2020).') && r.emd.includes('Word: (Quist, 2020).') && r.emd.includes('Mendeley Cite: (Otter, 2021).'), `their words are kept:\n${r.emd}`);
   });
 
   check('a picture browsers do not show (EMF, WMF) is written, and named in one line, from a Word file and from any other', true, () => {
