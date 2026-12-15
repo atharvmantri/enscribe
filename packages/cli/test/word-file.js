@@ -15,6 +15,8 @@ const PREFIXES = [
   ['a', 'http://schemas.openxmlformats.org/drawingml/2006/main'],
   ['pic', 'http://schemas.openxmlformats.org/drawingml/2006/picture'],
   ['v', 'urn:schemas-microsoft-com:vml'],
+  ['mc', 'http://schemas.openxmlformats.org/markup-compatibility/2006'],
+  ['wps', 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'],
 ].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
 
 const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -85,7 +87,7 @@ export function wordDocument(body, { links = {}, parts = {}, media = {} } = {}) 
   const rels = 'application/vnd.openxmlformats-package.relationships+xml';
   const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
   const one = (name, root, xml, its, type) => part(`word/${name}`, `${word}.${type}+xml`, `<w:${root} ${PREFIXES}>${xml}</w:${root}>`)
-    + (Object.keys(its ?? {}).length ? part(`word/_rels/${name}.rels`, rels, relationships(its)) : '');
+    + (Object.keys(its ?? {}).length ? part(`word/${name.replace(/[^/]+$/, '_rels/$&.rels')}`, rels, relationships(its)) : '');
   return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">${
     part('_rels/.rels', rels, relationships({ rId1: { type: 'officeDocument', target: 'word/document.xml' } }))
   }${one('document.xml', 'document', `<w:body>${body}</w:body>`, { rStyles: { type: 'styles', target: 'styles.xml' }, ...links }, 'document.main')
@@ -114,6 +116,17 @@ export const commentAt = (id) => `<w:r><w:commentReference w:id="${id}"/></w:r>`
 export const picture = (refs, alt) => `<w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="1" name="Picture" descr="${attribute(alt)}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip ${refs}/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 /** A picture in the markup older Words write. */
 export const oldPicture = (refs) => `<w:r><w:pict><v:shape style="width:72pt;height:36pt"><v:imagedata ${refs}/></v:shape></w:pict></w:r>`;
+const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
+const drawn = (uri, xml) => `<w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="2" name="Drawing"/><a:graphic><a:graphicData uri="${uri}">${xml}</a:graphicData></a:graphic></wp:inline></w:drawing>`;
+/** A chart, and a SmartArt diagram, each as Word names it in the text. */
+export const chart = () => `<w:r>${drawn(`${DRAWING}/chart`, `<c:chart xmlns:c="${DRAWING}/chart" r:id="rIdChart"/>`)}</w:r>`;
+export const diagram = () => `<w:r>${drawn(`${DRAWING}/diagram`, `<dgm:relIds xmlns:dgm="${DRAWING}/diagram" r:dm="rIdData"/>`)}</w:r>`;
+const older = (paragraphs) => `<w:pict><v:shape style="width:72pt"><v:textbox><w:txbxContent>${paragraphs}</w:txbxContent></v:textbox></v:shape></w:pict>`;
+/** A text box of some paragraphs: as Word has drawn it since 2010, with the drawing it adds for older versions; and as older versions draw it. */
+export const textBox = (paragraphs) => `<w:r><mc:AlternateContent><mc:Choice Requires="wps">${
+  drawn('http://schemas.microsoft.com/office/word/2010/wordprocessingShape', `<wps:wsp><wps:txbx><w:txbxContent>${paragraphs}</w:txbxContent></wps:txbx></wps:wsp>`)
+}</mc:Choice><mc:Fallback>${older(paragraphs)}</mc:Fallback></mc:AlternateContent></w:r>`;
+export const oldTextBox = (paragraphs) => `<w:r>${older(paragraphs)}</w:r>`;
 /** A field: its instruction, and the words Word shows for it. */
 export const field = (instruction, shown) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${escape(instruction)} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${words(shown)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 /** A citation as Zotero, or (`by: ''`) Mendeley's older plugin, writes it: the works it cites, in CSL-JSON, in its field. */

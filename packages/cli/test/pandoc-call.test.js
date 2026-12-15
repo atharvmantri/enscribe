@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { commentAt, deleted, field, inserted, managerCitation, markChanged, oldPicture, paragraph, picture, wordDocument, wordFile, words } from './word-file.js';
+import { chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, oldPicture, oldTextBox, paragraph, picture, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -664,6 +664,47 @@ export function run_tests() {
       paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, picture('r:link="rId4"', 'Deleted.'))}`),
     ].join(''), { links: { rId1: image('\\\\server\\share\\a.png'), rId2: { ...image("https://example.org/O'Brien.png") }, rId3: image('/word/media/image1.png', false), rId4: image('https://example.org/deleted.png') }, media: { 'word/media/image1.png': png } });
     assert.deepEqual(more.said(LINKED), [`${LINKED}: \`\\\\server\\share\\a.png\`, \`https://example.org/O'Brien.png\` (2 in all).`], `as they read, and no other:\n${more.err}`);
+  });
+
+  const DRAWN = 'Text boxes, charts and diagrams are left out, with all they hold';
+  check('a Word file: the text boxes, charts and diagrams Pandoc leaves out are said in one line; a text box it reads is not', true, () => {
+    const control = `<w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent>${field('CITATION Qui20', '(Quist, 2020)')}</w:sdtContent></w:sdt>`;
+    const r = importWord([
+      paragraph(`${words('Before. ')}${textBox(paragraph(words('In the box.')))}${words('After.')}`),
+      // What a text box holds goes with it: a picture the file links to, a citation Pandoc does not read.
+      paragraph(textBox(`${paragraph(picture('r:link="rId1"', 'Linked.'))}${paragraph(control)}`)),
+      paragraph(chart()), paragraph(diagram()), paragraph(`${words('Old: ')}${oldTextBox(paragraph(words('In the old box.')))}`),
+    ].join(''), { links: { rId1: { type: 'image', target: 'https://example.org/a.png', external: true } } });
+    assert.deepEqual(r.said(DRAWN), [`${DRAWN}: 2 text boxes, 1 chart, 1 diagram.`], `one line, each kind counted once:\n${r.err}`);
+    assert.ok(!r.said(LINKED).length && !r.said(UNREAD).length, `what a box holds has no line of its own:\n${r.err}`);
+    assert.ok(r.emd.includes('In the old box.') && !/In the box/.test(r.emd), `the older text box comes across, and is not said to be left out:\n${r.emd}`);
+    const old = importWord(paragraph(oldTextBox(paragraph(words('In the old box.')))));
+    assert.ok(!old.err.includes('pandoc-import'), `alone, it says nothing:\n${old.err}`);
+  });
+
+  const RUNNING = 'The words of a running header or footer are not brought over';
+  check('a Word file: the words of a running header or footer are said; a page number alone is not', true, () => {
+    const number = (name) => field(`${name} \\* MERGEFORMAT`, '3');
+    const running = (...each) => {
+      const parts = Object.fromEntries(each.map((xml, i) => [`${i % 2 ? 'footer' : 'header'}${i + 1}.xml`, { root: i % 2 ? 'ftr' : 'hdr', xml }]));
+      const links = Object.fromEntries(Object.keys(parts).map((name, i) => [`rIdRun${i}`, { type: i % 2 ? 'footer' : 'header', target: name }]));
+      return importWord(`${paragraph(words('Body.'))}<w:sectPr>${Object.keys(links).map((id, i) => `<w:${i % 2 ? 'footer' : 'header'}Reference w:type="default" r:id="${id}"/>`).join('')}</w:sectPr>`, { parts, links });
+    };
+    const tab = '<w:r><w:tab/></w:r>';
+    const r = running(paragraph(`${words('Cooling of small')}${words(' cups')}${tab}${number('PAGE')}`), paragraph(words('Draft – do not cite')), paragraph(`${words('Cooling of small cups')}${tab}${number('PAGE')}`),
+      paragraph(textBox(paragraph(words('In a box.')))), paragraph(`${words('Smith ')}${number('PAGE')}`));
+    assert.deepEqual(r.said(RUNNING), [`${RUNNING}: \`Cooling of small cups\`, \`Draft – do not cite\`, \`In a box.\`, \`Smith\` (4 in all).`], `the words of each, once:\n${r.err}`);
+    assert.ok(!r.said(DRAWN).length, `a text box of a header is its words, said once:\n${r.err}`);
+    const simple = `<w:fldSimple w:instr=" PAGE ">${words('iv')}</w:fldSimple>`;
+    const quiet = running(paragraph(number('PAGE')), paragraph(`${words('– ')}${simple}${words(' –')}`), paragraph(`${words('Page ')}${number('PAGE')}${words(' of ')}${number('NUMPAGES')}`), paragraph(''));
+    assert.ok(!quiet.err.includes('pandoc-import'), `a page number, a number out of a total, and an empty footer say nothing:\n${quiet.err}`);
+  });
+
+  check('a Word file: Word\'s store of building blocks is no part of the document', true, () => {
+    const r = importWord(paragraph(words('Body.')), { links: { rG: { type: 'glossaryDocument', target: 'glossary/document.xml' } },
+      parts: { 'glossary/document.xml': { root: 'glossaryDocument', xml: `<w:docParts>${paragraph(`${textBox(paragraph(words('A cover page.')))}${picture('r:link="rId1"', 'x')}`)}</w:docParts>`, links: { rId1: { type: 'image', target: 'https://example.org/a.png', external: true } } },
+        'glossary/footer1.xml': { root: 'ftr', xml: paragraph(words('Type here')) } } });
+    assert.ok(!r.err.includes('pandoc-import'), `nothing is said of it:\n${r.err}`);
   });
 
   check('a Word file: the citations a reference manager wrote print from the works they carry; the list it typed gives way to Enscribe\'s', true, () => {
