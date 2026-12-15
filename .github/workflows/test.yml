@@ -1,6 +1,6 @@
 # CI — run the full test suite on every push and pull request (#49).
 #
-# One job on a current Node LTS (22; the packages declare engines ">=18"). Node 22 ships a global
+# One job on a current Node LTS (22; the packages declare engines ">=22"). Node 22 ships a global
 # `navigator`, so the Node-20 abcjs `navigator` shim (#371) is a harmless no-op here. (Was Node 20,
 # which GitHub is retiring on runners — #382.)
 # It installs from the committed root lockfile, runs every workspace's `test`

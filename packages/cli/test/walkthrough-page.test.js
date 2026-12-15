@@ -14,6 +14,9 @@
 // command itself also runs, in process, and must print and write the same: the path here cannot drift
 // from the command's in a run of the gate.
 //
+// The page also says which Node.js the command needs, and so does the README; both are held to the
+// minimum the three packages state (`engines`), so the three places cannot say different things.
+//
 // A listing is held whole, or, marked `excerpt`, line by line: each of its lines is a line of the
 // output, in order. Printed lines are compared line by line with their spacing collapsed (the reporter
 // pads its columns) and with no colour codes; blank lines are not compared.
@@ -146,7 +149,29 @@ function difference(listing, output, { excerpt, said }) {
   return null;
 }
 
+/** Where a newcomer reads which Node.js the command needs; each must name the packages' stated minimum. */
+const NODE_STATED_IN = ['docs-source/bring-your-document/index.emd', 'README.md'];
+
+/** The Node.js the page and the README ask for is the minimum the three packages state (`engines`). */
+function checkNodeMinimum() {
+  const packages = ['ehtml', 'enscribe', 'cli'].map((name) => {
+    const { name: pkg, engines } = JSON.parse(readFileSync(join(ROOT, 'packages', name, 'package.json'), 'utf8'));
+    return [pkg, engines?.node];
+  });
+  const [[, minimum]] = packages;
+  assert.match(String(minimum), /^>=\d+(?:\.\d+)*$/, `node minimum: "engines": { "node": … } of ${packages[0][0]} is not of the form ">=N" (got ${minimum})`);
+  for (const [pkg, node] of packages) assert.equal(node, minimum, `node minimum: ${pkg} states ${node}, ${packages[0][0]} ${minimum}; the three packages state one minimum`);
+  const wanted = minimum.slice('>='.length);
+  for (const file of NODE_STATED_IN) {
+    const said = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/Node\.js (\d+(?:\.\d+)*) or later/g)].map((m) => m[1]);
+    assert.ok(said.length > 0, `node minimum: ${file} no longer says which Node.js the command needs ("Node.js ${wanted} or later")`);
+    for (const n of said) assert.equal(n, wanted, `node minimum: ${file} says "Node.js ${n} or later"; the packages state ${minimum}`);
+  }
+  console.log(`PASS: walk-through: the page and the README ask for Node.js ${wanted} or later, the minimum the packages state`);
+}
+
 export function run_tests() {
+  checkNodeMinimum();
   const docs = [...new Set(Object.values(LISTINGS).flatMap((l) => Object.values(l).map((x) => x.doc)))];
   const imported = Object.fromEntries(docs.map((d) => [d, importStored(d)]));
 

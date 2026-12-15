@@ -95,7 +95,7 @@ enscribe ships as three npm packages: **`@enscribejs/enscribe`** (the library â€
 # The library, for use in a Node or browser project:
 npm install @enscribejs/enscribe
 
-# The command-line tool (Node.js 18 or later), to render and convert .emd documents:
+# The command-line tool (Node.js 22 or later), to render and convert .emd documents:
 npm install -g @enscribejs/cli
 enscribe render document.emd > document.html
 ```
