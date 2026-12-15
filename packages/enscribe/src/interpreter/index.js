@@ -164,7 +164,9 @@ export { DOCUMENT_FONTS_CDN_URL } from './assets/font-loader.js';
 // module: package.json's "browser" field substitutes the .browser.js variant
 // (build-inlined strings) for browser bundles, while this Node import reads the
 // sibling files from disk. See src/assets/hover-preview-assets.js for the why.
-import { getHoverPreviewCss, getHoverPreviewJs } from './assets/hover-preview-assets.js';
+import {
+  getHoverPreviewCss, getHoverPreviewJs, getTippyCss, getTippyLightBorderCss, getPopperJs, getTippyJs,
+} from './assets/hover-preview-assets.js';
 // KNOWN_THEMES + getThemeCss live in a swappable module pair (Node fs-read / browser build-inlined via
 // tsup `define`) so a live `<config theme=…>` render never fs-reads in the bundle (the C4 crash, #430).
 import { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
@@ -309,31 +311,9 @@ export const TIPPY_CDN_JS_URL = `https://unpkg.com/tippy.js@6.3.7/dist/tippy.umd
 export const TIPPY_CDN_CSS_URL = `https://unpkg.com/tippy.js@6.3.7/dist/tippy.css`;
 export const TIPPY_CDN_LIGHT_BORDER_URL = `https://unpkg.com/tippy.js@6.3.7/themes/light-border.css`;
 
-// Lazy-loaded inline assets (third-party Tippy/Popper, used by inline hover mode).
-// enscribe's own hover CSS/JS moved to ./assets/hover-preview-assets.js so the
-// browser bundle can swap in build-inlined strings; see the import near the top.
-const getTippyCss = createLazyAsset(() => {
-  const tippyDir = dirname(fileURLToPath(import.meta.resolve('tippy.js')));
-  return readFileSync(join(tippyDir, 'tippy.css'), 'utf8');
-});
-
-const getTippyLightBorderCss = createLazyAsset(() => {
-  const tippyDir = dirname(fileURLToPath(import.meta.resolve('tippy.js')));
-  return readFileSync(join(tippyDir, '..', 'themes', 'light-border.css'), 'utf8');
-});
-
-const getPopperJs = createLazyAsset(() => {
-  const popperDir = dirname(fileURLToPath(import.meta.resolve('@popperjs/core')));
-  return readFileSync(join(popperDir, '..', 'umd', 'popper.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=.*$/m, '');
-});
-
-const getTippyJs = createLazyAsset(() => {
-  const tippyDir = dirname(fileURLToPath(import.meta.resolve('tippy.js')));
-  return readFileSync(join(tippyDir, 'tippy.umd.min.js'), 'utf8').replace(/\/\/# sourceMappingURL=.*$/m, '');
-});
-
-// getHoverPreviewCss / getHoverPreviewJs are imported from
-// ./assets/hover-preview-assets.js (swappable Node/browser variants).
+// The bytes of inline mode (Tippy, Popper, and enscribe's own hover CSS/JS) come from
+// ./assets/hover-preview-assets.js, imported near the top: a Node variant that reads the files and a
+// browser variant that holds them, so 'inline' gives the same page in both (#690).
 
 // ─── CSS injection helpers ────────────────────────────────────────────────────
 

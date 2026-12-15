@@ -2135,6 +2135,11 @@ Detection:
 | `'link'` | two `<link>` CDN elements + local `hover-preview.css` inline `<style>` + two `<script src>` CDN elements + local `hover-preview.js` inline `<script>` |
 | `'skip'` | nothing |
 
+All three modes work in Node and in the browser bundle. The bytes of `'inline'` come from one module,
+`assets/hover-preview-assets.js`, which the browser bundle swaps for a variant that holds them
+(`core.md`). The browser's default is `'link'`; a page built with `--assets inlined` asks for `'inline'`
+(`delivery-modes.md` §"Asset delivery").
+
 Popper is included explicitly because Tippy's UMD bundle does not self-contain
 Popper — it reads `window.Popper`. Popper must precede Tippy in the script
 order.

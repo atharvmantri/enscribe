@@ -41,26 +41,26 @@ const FLAT_FILENAMES = {
 
 // Single-file mode (delivery-modes.md §Single-file): the chrome assets load FROM THE WEB (the file
 // carries only the document content, not the ~3 MB engine). The default is jsDelivr fronting the
-// PINNED, PUBLISHED npm package — `@enscribejs/enscribe@0.5.0` — an immutable version, not the moving
-// `@main` git ref the stopgap used. jsDelivr serves npm files with the correct MIME
+// engine's OWN version on npm, pinned in the address below — an immutable version, not the moving
+// `@main` git ref the stopgap used. It answers once that version is published: a page built with a
+// version not on npm yet opens blank. jsDelivr serves npm files with the correct MIME
 // (`application/javascript` for the engine + editor, `text/css` for the stylesheets), so they execute
 // as a `<script>` / import as a module / apply as a stylesheet.
 //
 // The npm tarball is NOT flat (unlike the deployed `site/live/`): the four assets sit at DIFFERENT
 // subpaths under the package root (engine in `dist/`, the others scattered under `src/`). So the
 // single-file default is a PER-ASSET map at those real paths — NOT a flat `base + filename` (which
-// would 404). Bumping the pinned version is one edit to SINGLE_FILE_CDN_ROOT. Override the whole set
-// with emitSingleFileShell's `assetBase` (a flat self-host) or `assets` (per-asset).
+// would 404). The version moves with the engine's: test/cdn-versions.test.js fails until it names the
+// version in this package's package.json. Override the whole set with emitSingleFileShell's `assetBase`
+// (a flat self-host) or `assets` (per-asset).
 export const SINGLE_FILE_CDN_ROOT = 'https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.0/';
 
-// The four chrome assets at their REAL paths in the pinned tarball (verified non-404, correct MIME).
-// These mirror the package `exports`: `./browser-global` → `dist/…`, `./default.css` →
-// `src/interpreter/assets/…`, `enscribe-shell.css` via `./shell/*` → `src/shell/…`. The editor is the
-// exception: `./shell/editor-codemirror.js` now resolves to the BUNDLED `dist/editor-codemirror.js`
-// (CodeMirror inlined), so it points at `dist/…` here too — the raw `src/shell/editor-codemirror.js`
-// carries a bare `import('codemirror')` that a browser cannot resolve without an import map. (This
-// path is correct for the version that first publishes the bundled editor; bumping the pinned version
-// on release is the one edit to SINGLE_FILE_CDN_ROOT, as noted above.)
+// The four chrome assets at their REAL paths in the engine's npm package. These mirror the package
+// `exports`: `./browser-global` → `dist/…`, `./default.css` → `src/interpreter/assets/…`,
+// `enscribe-shell.css` via `./shell/*` → `src/shell/…`. The editor is the exception:
+// `./shell/editor-codemirror.js` now resolves to the BUNDLED `dist/editor-codemirror.js` (CodeMirror
+// inlined), so it points at `dist/…` here too — the raw `src/shell/editor-codemirror.js` carries a bare
+// `import('codemirror')` that a browser cannot resolve without an import map, and it is not shipped.
 export const SINGLE_FILE_ASSETS = Object.freeze({
   engine: SINGLE_FILE_CDN_ROOT + 'dist/enscribe.browser.global.js',
   defaultCss: SINGLE_FILE_CDN_ROOT + 'src/interpreter/assets/default.css',
@@ -214,9 +214,10 @@ ${inlineScriptTag(inline.engine)}
   // The default editor adapter (CodeMirror bundled in) is loaded LAZILY — read mode never loads it.
   // documentFontsCss/katexCss 'skip': the display assets are ALREADY inlined in this head (above), so
   // the per-render must NOT re-link them from the CDN — that is what makes the served folder offline.
+  // hoverPreviewMode 'inline': the hover previews' library comes from the engine, not from the web.
   // (External-DSL diagram libs — mermaid/abc — are not bundled, so a diagram still loads its lib from
   // the CDN; text + math + fonts are fully offline. See delivery-modes.md.)
-  const opts = { editorFactory: ${editorFactoryExpr}, documentFontsCss: 'skip', katexCss: 'skip' };
+  const opts = { editorFactory: ${editorFactoryExpr}, documentFontsCss: 'skip', katexCss: 'skip', hoverPreviewMode: 'inline' };
   if (new URLSearchParams(location.search).has('edit')) opts.edit = true;
 
   window.enscribe
@@ -352,14 +353,16 @@ export function emitSingleFileShell({ source, title, edit = false, editable = tr
       ? editorDelivery(a.editor, inline.editor)
       : { editorTemplate: '', editorFactoryExpr: null };
     // documentFontsCss/katexCss 'skip': the display assets are inlined in the head above, so the render
-    // must NOT re-link them from the CDN — that is what makes this file open offline. (External-DSL
+    // must NOT re-link them from the CDN — that is what makes this file open offline. hoverPreviewMode
+    // 'inline': the hover previews' library comes from the engine, as in `enscribe render`'s page (#690);
+    // a browser's default links it from the web. (External-DSL
     // diagram libs are not bundled, so a diagram still needs the network; text + math + fonts are offline.)
     const editBootstrapInline = editable
       ? `  // Editable (the document is one file): the default editor adapter is loaded LAZILY (only when editing is on).\n` +
-        `  const opts = { editorFactory: ${editorFactoryExpr}, documentFontsCss: 'skip', katexCss: 'skip' };\n` +
+        `  const opts = { editorFactory: ${editorFactoryExpr}, documentFontsCss: 'skip', katexCss: 'skip', hoverPreviewMode: 'inline' };\n` +
         `  if (new URLSearchParams(location.search).has('edit')) opts.edit = true;`
       : `  // Read-only: the document is kept in several files, carried in this page; the editor edits one file.\n` +
-        `  const opts = { documentFontsCss: 'skip', katexCss: 'skip' };`;
+        `  const opts = { documentFontsCss: 'skip', katexCss: 'skip', hoverPreviewMode: 'inline' };`;
     const masterLineInline = masterNameLine(master);
     return `<!DOCTYPE html>
 <html lang="en">
