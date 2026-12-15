@@ -13,10 +13,11 @@
 //
 // Usage:
 //   npm version <x.y.z>                        # set a version everywhere
+//   npm run version                            # make every place follow the version as it is
 //   node scripts/follow-version.mjs --check    # fail, naming each place that does not follow (check:versions)
 
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,7 +39,7 @@ function follow(path, pattern, what) {
   if (!CHECK) writeFileSync(join(ROOT, path), text.replace(pattern, (_, before, __, after) => `${before}${version}${after}`));
 }
 
-const packages = readdirSync(join(ROOT, 'packages')).map((name) => `packages/${name}/package.json`);
+const packages = readdirSync(join(ROOT, 'packages')).map((name) => `packages/${name}/package.json`).filter((path) => existsSync(join(ROOT, path)));
 for (const path of packages) {
   const manifest = JSON.parse(read(path));
   follow(path, /^(  "version": ")([^"]*)(")/gm, 'its version');
@@ -63,7 +64,7 @@ for (const [path, entry] of [['', lock['']], ...packages.map((p) => [p, lock[dir
 if (CHECK && behind.length > 0) {
   console.error(`\n[versions] the version is ${version} (package.json), and these do not follow it:\n`);
   for (const b of behind) console.error(`  ${b}`);
-  console.error('\n  Set a version with `npm version <x.y.z>` at the repository root, not by hand.\n');
+  console.error('\n  `npm run version` makes them follow. To set a new version: `npm version <x.y.z>` at the repository root.\n');
   process.exit(1);
 }
 if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, CITATION.cff and the lock file follow.`);
