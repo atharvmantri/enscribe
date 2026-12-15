@@ -88,7 +88,7 @@ import { run_tests as runMarginBookParity } from './margin-book-parity.test.js';
 import { run_tests as runMarginBookConsumption } from './margin-book-consumption.test.js';
 import { run as runSeparatePagesParity } from './separate-pages-parity.test.js';
 import { run as runCoverOffFront } from './cover-off-front.test.js';
-import { run as runEditLayout } from './edit-layout.test.js';
+import { run as runPageModes } from './page-modes.test.js';
 import { run as runThemeVariantMultipage } from './theme-variant-multipage.test.js';
 import { run as runThemeConsumption } from './theme-consumption.test.js';
 import { run as runLiveBookParity } from './live-book-parity.test.js';
@@ -220,7 +220,7 @@ const suites = [
   ['margin-book-consumption',      runMarginBookConsumption],
   ['separate-pages-parity',        runSeparatePagesParity],
   ['cover-off-front',              runCoverOffFront],
-  ['edit-layout',                  runEditLayout],
+  ['page-modes',                   runPageModes],
   ['theme-variant-multipage',      runThemeVariantMultipage],
   ['theme-consumption',            runThemeConsumption],
   ['live-book-parity',             runLiveBookParity],
