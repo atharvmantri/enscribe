@@ -2110,15 +2110,23 @@ with Pandoc 3.10.
   headers, the comments), as its changes leave it, without what was deleted: a picture is linked
   when nothing it names is in the file (a picture held and linked too is held), and one address
   is one picture.
-- **Text boxes, charts and diagrams** (`word-unread-drawing`, keyed by `UnreadDrawing`; #724,
-  ruled 2026-12-15). Pandoc's reader leaves out a text box as Word has drawn it since 2010
-  (`wps:txbx`), a chart, and a SmartArt diagram, with all they hold. One line in the run says
-  so, with the count of each kind there is: "Text boxes, charts and diagrams are left out, with
-  all they hold: 2 text boxes, 1 chart." Word writes such a drawing a second time for older
-  versions, and it is counted once; what a text box holds (a picture the file links to, a
-  citation) goes with it, and has no line of its own. A text box in the older drawing (VML) is
-  read by Pandoc, its words standing after its paragraph, so it is not among them. Bringing a
-  text box's words across waits for a real file.
+- **Drawings Pandoc's reader leaves out** (`word-unread-drawing`, keyed by `UnreadDrawing`; #724,
+  ruled 2026-12-15): a chart, a SmartArt diagram, some text boxes, and some pictures, with all
+  they hold. One line in the run says so, with the count of each kind there is: "Drawings that
+  cannot be read from the Word file are left out, with all they hold: 1 text box, 2 charts." Which
+  it leaves out is Pandoc's to say, and the filter asks it, so the line holds for what this
+  Pandoc did with this file:
+  - **A text box.** Word draws one twice, the second time for older versions (`mc:Fallback`), and
+    Pandoc reads the second, so most text boxes come across, their words after their paragraph.
+    It leaves out one in a group, one in some shapes (an oval, a rounded box), one in a table's
+    cell or a note, and one with no second drawing (measured). Where a file holds a text box,
+    the filter has Pandoc read it once more with the words of each replaced by a number; a
+    number the tree does not hold is a box left out.
+  - **A picture the file holds** that is not in Pandoc's media bag: of a group's pictures Pandoc
+    reads the first.
+  - **A chart or a diagram** is always left out, but for one whose second drawing is a picture,
+    which comes across.
+  Bringing their words across waits for a real file.
 - **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
   ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
   the words of each that holds any: "The words of a running header or footer are not brought
@@ -2548,9 +2556,10 @@ reader cannot tell apart ("The Word table", "Citations"), which is read again wi
 what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
 the form of Pandoc's log, into a second file of the call's own, and the call puts them after
 Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
-(Pandoc's Lua does, with no package), and, where the file holds a tracked change, reads it a
-second time with Pandoc's own reader, its changes kept, to count them; that second reading's
-messages are not said again. The call does not use Pandoc's
+(Pandoc's Lua does, with no package). Where the file holds a tracked change, it reads it once
+more with Pandoc's own reader, its changes kept, to count them; where it holds a text box, once
+more with each box's words replaced by a number, to see which are read. The messages of a
+reading after the first are not said again. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops
