@@ -59,6 +59,11 @@ jobs:
       - name: Language/engine boundary check (repo-split Stage 0)
         run: npm run check:boundary
 
+      # #710: every package a shipped file loads is one its own package.json lists, so a package
+      # installs with any installer, not only where npm happens to put it within reach.
+      - name: Shipped-imports check (#710)
+        run: npm run check:shipped-imports
+
       # #390: guard the committed live-example pages (examples/*/index.html are emitter-generated
       # and committed) against emitter drift — regenerate-to-temp and byte-compare, the examples/
       # analogue of the docs-source guard above. Needs the built browser bundle (npm ci's prepare).
