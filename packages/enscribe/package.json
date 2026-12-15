@@ -83,7 +83,7 @@
     "demo": "node test/demo.js"
   },
   "dependencies": {
-    "@enscribejs/ehtml": "^0.5.0",
+    "@enscribejs/ehtml": "0.5.0",
     "@popperjs/core": "^2.11.8",
     "abcjs": "^6.6.3",
     "citation-js": "^0.7.22",
