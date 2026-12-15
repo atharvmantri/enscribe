@@ -2053,6 +2053,17 @@ export function run_tests() {
       { id: '9', issued: { 'date-parts': [['2019', '3']] }, accessed: { 'date-parts': [['2024']] } },
     ], 'each work, field for field');
     assert.deepEqual(r.said, [], 'nothing lost, nothing said');
+    // A quotation is its marks; case kept as typed, and CSL's own tags typed in Markdown, are CSL's; a name alone is one name;
+    // what a date says beside its parts is kept.
+    const raw = (c) => ({ t: 'RawInline', c: ['html', c] });
+    const q = worksOf({ id: str('q'), title: ink({ t: 'Quoted', c: [{ t: 'DoubleQuote' }, [{ t: 'Strong', c: [S('Probe')] }]] }, SP, { t: 'Span', c: [['', ['nocase'], []], [S('DNA')]] }, SP, raw('<i>'), S('in'), raw('</i>'), SP, { t: 'SmallCaps', c: [S('situ')] }, { t: 'Superscript', c: [S('2')] }),
+      author: str('ACME Corp'), editor: map({ family: str('Quist') }), issued: map({ year: str('2019'), season: str('2') }) });
+    assert.deepEqual(q.works, [{ id: 'q', title: '“<b>Probe</b>” <span class="nocase">DNA</span> <i>in</i> <span style="font-variant: small-caps;">situ</span><sup>2</sup>',
+      author: [{ literal: 'ACME Corp' }], editor: [{ family: 'Quist' }], issued: { 'date-parts': [['2019']], season: '2' } }], 'marks, case, names and seasons kept');
+    assert.deepEqual(q.said, [], 'nothing lost, nothing said');
+    const text = [];
+    const none = convertPandoc({ meta: { references: ink(S('See'), SP, S('refs.bib')) }, blocks: [] }, { onDropped: (x) => text.push(x) });
+    assert.ok(tagged(none, 'library').length === 0 && text.length === 1 && /`references`|records/.test(text[0]), `\`references\` that are no records are said: ${JSON.stringify(text)}`);
     const m = worksOf({ id: str('a'), title: ink(S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x^2'] }) });
     assert.equal(m.works[0].title, 'On x^2', 'mathematics as its words');
     assert.deepEqual(m.said, ['In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.'], 'and said');

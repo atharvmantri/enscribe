@@ -17,7 +17,7 @@ const PREFIXES = [
   ['v', 'urn:schemas-microsoft-com:vml'],
 ].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
 
-const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 const CRC = Array.from({ length: 256 }, (_, n) => {
   let c = n;
