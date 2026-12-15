@@ -79,7 +79,11 @@ export function run_tests() {
       assert.deepEqual(liveLinks(named.get(path)), [href],
         `${path} links once to its own live copy, at the live route; only the named page's link opens the editor`);
     }
-    for (const [path, html] of named) assert.equal(liveLinks(html).length, 1, `${path}: a site that names a live page has the link on every page`);
+    for (const [path, html] of named) {
+      assert.equal(liveLinks(html).length, 1, `${path}: a site that names a live page has the link on every page`);
+      // The link's ?page= is the LIVE route, so it stays, while the chrome's own ?page= links are rewritten.
+      assert.ok(!/href="\?page=/.test(html), `${path}: no ?page= chrome router links beside the live link`);
+    }
     console.log('PASS: static-website — #716: a page links to its live copy only when the main file names a live page');
   }
 
@@ -203,10 +207,8 @@ export function run_tests() {
       'the static page injects the dropdown dismissal script (close on outside-click + Escape)');
     assert.ok(!/class="enscribe-site-sidebar"/.test(guideHome), 'a book page has no SITE sidebar element either — its left nav is its OWN chapter rail');
     assert.ok(guideHome.includes('href="../"'), 'a depth-1 book page links home as `../`');
-    // Same rule on a BOOK page: no un-staticized ?page= chrome links, but it DOES carry the per-page
-    // live link (book chapter pages get the uniform CTA too — their live counterpart is ?page=<book-slug>).
+    // Same rule on a BOOK page: no un-staticized ?page= chrome links.
     assert.ok(!/href="\?page=/.test(guideHome), 'a book page has no un-staticized ?page= chrome links');
-    assert.ok(/href="(\.\.\/)*live\/\?page=[^"]+"/.test(guideHome), 'a book page also links to its live counterpart');
     console.log('PASS: static-website — shell frames book/article (top nav in body, #295 gone), pretty depth-relative URLs, no /index.html / absolute / ?page=');
   }
 

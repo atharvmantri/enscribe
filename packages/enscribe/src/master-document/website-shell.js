@@ -56,10 +56,11 @@ export const WEBSITE_SHELL_CSS = `
   margin: 0 auto;
   padding: 0 var(--enscribe-content-padding);
 }
-/* The per-page "open in playground" CTA (#static-live-link): every static page (view-only by design —
-   no engine) carries a link to its LIVE counterpart (live/?page=<slug>), where the document renders
-   live and a self-contained page (e.g. try-it) edits via ?edit. It rides at the top of the content
-   region, right-aligned, below the sticky nav — uniform across every page. */
+/* The per-page "open in playground" CTA (#static-live-link): on a site whose master names a live page
+   (#716), every static page (view-only by design — no engine) carries a link to its LIVE counterpart
+   (live/?page=<slug>), where the document renders live and a self-contained page (e.g. try-it) edits
+   via ?edit. It rides at the top of the content region, right-aligned, below the sticky nav — uniform
+   across every page. */
 .enscribe-site .content .enscribe-playground-cta {
   max-width: var(--enscribe-content-width);
   margin: 0 auto var(--enscribe-space-4);

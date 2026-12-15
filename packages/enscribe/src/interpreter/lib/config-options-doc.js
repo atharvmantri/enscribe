@@ -165,7 +165,7 @@ export const CONFIG_OPTIONS_DOC = [
   { key: 'repo', family: 'Website navigation', type: 'valued', values: null, default: null, scope: 'website-only',
     description: 'The project-repository URL. The shell chrome’s top-bar corner renders the GitHub mark linking here, on both the static and live surfaces; absent, no mark renders and the chrome is unchanged (#392).' },
   { key: 'playground', family: 'Website navigation', type: 'valued', values: null, default: null, scope: 'website-only',
-    description: 'The slug of the site’s live-tour page. That page’s “Open in playground” CTA opens its live twin with the editor engaged; every other page’s CTA stays read-mode — the one door that loads the editor (#392).' },
+    description: 'The slug of one page of the site’s live copy: a second copy, built with `enscribe build --live` into `live/` beside the pages, where a reader can edit a page in the browser. When it is set, every page has an “Open in playground” link to its own live copy, and the named page’s link opens the editor (#392). When it is not set, no page has the link.' },
 
   // ── Display / DSL / strict ───────────────────────────────────────────────────
   { key: 'theme', family: 'Display / DSL / strict', type: 'valued', values: 'default | modern | compact | tufte', default: 'default', scope: 'all',
