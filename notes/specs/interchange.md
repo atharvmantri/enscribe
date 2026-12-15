@@ -852,7 +852,7 @@ template's). A `MacroAlreadyDefined` has `command` too, the command it names. A 
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
 named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
-`UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
+`UnreadDrawing`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
 this view of a node (`pandocView`), and the guard imports it, so it is stated once. A value is written bare, or in double quotes when it holds a space or
 `]`. No value holds a double quote: a quoted value ends at the next one, and no row
@@ -2089,7 +2089,8 @@ with Pandoc 3.10.
   taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
   table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
   filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
-  to the document.
+  to the document. The filter reads each part of the file but Word's store of building blocks
+  (`word/glossary/`), which is no part of the document.
 - **Tracked changes** (the row `word-review-markup`, keyed by `ReviewMarkup`). The document is
   read as if every change were accepted, which is how Pandoc reads it: an insertion is kept,
   a deletion is left out, a paragraph whose mark was deleted joins the next one, and moved
@@ -2109,6 +2110,23 @@ with Pandoc 3.10.
   headers, the comments), as its changes leave it, without what was deleted: a picture is linked
   when nothing it names is in the file (a picture held and linked too is held), and one address
   is one picture.
+- **Text boxes, charts and diagrams** (`word-unread-drawing`, keyed by `UnreadDrawing`; #724,
+  ruled 2026-12-15). Pandoc's reader leaves out a text box as Word has drawn it since 2010
+  (`wps:txbx`), a chart, and a SmartArt diagram, with all they hold. One line in the run says
+  so, with the count of each kind there is: "Text boxes, charts and diagrams are left out, with
+  all they hold: 2 text boxes, 1 chart." Word writes such a drawing a second time for older
+  versions, and it is counted once; what a text box holds (a picture the file links to, a
+  citation) goes with it, and has no line of its own. A text box in the older drawing (VML) is
+  read by Pandoc, its words standing after its paragraph, so it is not among them. Bringing a
+  text box's words across waits for a real file.
+- **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
+  ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
+  the words of each that holds any: "The words of a running header or footer are not brought
+  over: `Cooling of small cups`." One that holds a page number and no more says nothing: a
+  number Word fills in (the fields `PAGE`, `NUMPAGES`, `SECTIONPAGES`) with no letters beside it,
+  or a number out of a total with at most one word before each ("Page 3 of 10"). One word beside
+  a page number alone is said: "Page 3" and an author's "Smith 3" are the same in the file, and
+  the second is lost words.
 - **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
   citation (the row `word-citation`), with its locator, prefix and suffix, and gives the works as the document's
@@ -2126,7 +2144,7 @@ with Pandoc 3.10.
   says it was one.
 - **Formatting set by hand** (`word-formatting`, keyed by Word's own element, `w:rPr`) and
   **the page's layout** (`word-layout`, `w:sectPr`: the paper, the margins, the columns, the
-  running header and footer) are typesetting. Pandoc's reader hands over no trace of them, so
+  page numbers) are typesetting. Pandoc's reader hands over no trace of them, so
   the rows are on "What translates" alone (`report: page`). Bold, italic, underline and the
   like are not among them: Pandoc's tree has nodes for them, with rows of their own.
 - **An example** is written in Word's markup (the XML a `.docx` holds), in the form Word saves as
@@ -2134,8 +2152,8 @@ with Pandoc 3.10.
   packs the parts into a `.docx`, and Pandoc reads that with the table's `reader`, so a row
   is run on a Word file, and its example can be read in the table.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
-  Pandoc's reader takes apart (#677's third part), and text boxes, charts and diagrams
-  (SmartArt), which it leaves out.
+  Pandoc's reader takes apart (#677's third part), and a drawn shape with no words (an arrow, a
+  line), which it leaves out.
 
 ### The checks, when the tables are compiled
 
