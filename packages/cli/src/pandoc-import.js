@@ -16,7 +16,7 @@
 // cross-references; LaTeX's \label and \ref, its numbering by environment, its theorems and proofs.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,7 +93,7 @@ const EXIT_HEAP_EXHAUSTED = 251;
  * stdin is closed, so Pandoc never waits on a terminal. stdout and stderr are captured: nothing
  * Pandoc says reaches the terminal except through the caller.
  */
-function startPandoc(args, { cwd, limits, input }) {
+function startPandoc(args, { cwd, limits, input, env }) {
   // A limit that is not one of its forms could leave Pandoc unbounded (Node reads a timeout of 0 as
   // none), so it is refused here, before Pandoc starts.
   if (!LIMIT_FORMS.seconds.test(String(limits?.seconds)) || !LIMIT_FORMS.memory.test(String(limits?.memory))) {
@@ -105,6 +105,7 @@ function startPandoc(args, { cwd, limits, input }) {
     // A read closes stdin; a write gives Pandoc its tree there, then the end of it (#536).
     stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     input,
+    ...(env ? { env: { ...process.env, ...env } } : {}),
     timeout: limits.seconds * 1000,
     killSignal: 'SIGKILL',
     maxBuffer: MAX_OUTPUT,
@@ -425,7 +426,12 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
       writeFileSync(macroFile, macros);
       files.unshift(macroFile);
     }
-    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, '--', ...files], { cwd: folder, limits });
+    // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
+    const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
+    if (media) mkdirSync(media);
+    const filter = media ? [`--lua-filter=${MEDIA_FILTER}`] : [];
+    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filter, '--', ...files],
+      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media } } : {}) });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -437,6 +443,8 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
     const tree = JSON.parse(run.stdout);
     tree.log = log;
+    // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
+    if (media) tree.media = filesUnder(media).map((path) => ({ path, bytes: readFileSync(join(media, path)) }));
     return tree;
   } finally {
     rmSync(own, { recursive: true, force: true });
@@ -1386,16 +1394,20 @@ function pathFor(p) {
 }
 
 /**
- * The readers whose file holds pictures inside it, which the import does not write out (#639), and which of
- * its pictures: Word, OpenDocument, EPUB and RTF each one they name by a relative path; a notebook what its
- * cells printed, which Pandoc names by a hash of the bytes (a cell's attachment comes under its own name).
+ * The readers whose file holds its pictures inside it: Word, OpenDocument, EPUB and RTF the pictures they name, a notebook
+ * those its cells printed and those attached to them. The one list (#677; "The call to Pandoc"): for a file one of them
+ * reads, the call writes the pictures out, and the import writes them beside its output.
  */
-const HOLDS_INSIDE = {
-  docx: (src) => !isAbsolute(src), odt: (src) => !isAbsolute(src), epub: (src) => !isAbsolute(src), rtf: (src) => !isAbsolute(src),
-  ipynb: (src) => /^[0-9a-f]{40}\.[A-Za-z0-9]+$/.test(src),
-};
-let _reader = null; // per run: the reader Pandoc read the source with, by its name alone (`docx`)
-let _sourceName = null; // per run: the source's file name, as the run names it
+export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
+/** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
+export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
+export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
+/** The files under a folder, by their paths from it, with `/` between their parts. */
+function filesUnder(dir, at = '') {
+  return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();
+}
+let _media = null; // per run: the pictures the file holds inside, `{ names, folder, base, used }` (heldPath)
 let _lookedFor = new Set(); // per run: the files looked for, so each is said once
 
 /**
@@ -1406,7 +1418,7 @@ let _lookedFor = new Set(); // per run: the files looked for, so each is said on
  * row's example). Called where the import writes a picture, so a picture it does not write is not looked for.
  */
 function lookForPicture(src) {
-  if (!_paths?.source || !src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) return;
+  if (!_paths?.source || !src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//') || _media?.names?.[src]) return;
   let read = src;
   try { read = decodeURIComponent(src); } catch { /* not escaped: as written */ }
   const file = resolve(_paths.source, read.replace(/[?#].*$/, ''));
@@ -1414,10 +1426,19 @@ function lookForPicture(src) {
   _lookedFor.add(file);
   const ways = [...new Set([src, read].flatMap((p) => [p, p.replace(/[?#].*$/, '')]))].filter((p) => p !== '');
   if (ways.some((p) => { try { return statSync(resolve(_paths.source, p)).isFile(); } catch { return false; } })) return;
-  const held = _sourceName && HOLDS_INSIDE[_reader]?.(src);
-  say(`picture ${file}`, held
-    ? `The picture \`${src}\` is inside \`${_sourceName}\` and was not brought over; the page names a file that is not there.`
-    : `The picture \`${src}\` is not there.`);
+  say(`picture ${file}`, `The picture \`${src}\` is not there.`);
+}
+
+/**
+ * Where the output names a picture the file holds inside (#677; "Paths an import writes"): the file the import writes
+ * beside it, from the output's folder; null for any other picture. Each name given is noted in the run's `used`, so the
+ * import writes only the pictures the output names (not one inside a link, not a figure's later panels).
+ */
+function heldPath(src) {
+  const name = _media?.names?.[src];
+  if (!name) return null;
+  _media.used?.add(name);
+  return relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.';
 }
 
 // ─── The mapping: each node by the rows it takes ────────────────────────────
@@ -1928,7 +1949,10 @@ const BUILDERS = {
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const words = mapInlines(n.c[1], { ...at, wrappers: at.wrappers + 1 });
-      return makeTag('a', words.length ? words : [text(n.c[2][0])], placed('a', { ...attrs, href: n.c[2][0] }));
+      // A picture the file holds inside is the file the import writes beside the output (#677), and with no description
+      // its words are that name, not its path in the file.
+      const href = heldPath(n.c[2][0]) ?? n.c[2][0];
+      return makeTag('a', words.length ? words : [text(href)], placed('a', { ...attrs, href }));
     }
     const takesImages = taken.adding.some((r) => r.id === 'link-image');
     const inlines = takesImages ? withoutImages(n.c[1]) : n.c[1];
@@ -1953,14 +1977,14 @@ const BUILDERS = {
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
       const alt = line(wordsOf(n.c[1]));
-      const opts = placed('fig', { ...attrs, src: pathFor(n.c[2][0]), ...(alt ? { alt } : {}) });
+      const opts = placed('fig', { ...attrs, src: heldPath(n.c[2][0]) ?? pathFor(n.c[2][0]), ...(alt ? { alt } : {}) });
       return Object.assign({ ...makeTag('fig', [], opts), selfClosing: true }, { [STANDS_ALONE]: true });
     }
     const image = figureImages(n)[0];
     if (image) lookForPicture(image.c[2][0]);
     const caption = mapBlocks(n.c[1][1] ?? [], { ...FLOW, container: 'figure' });
     const alt = image ? line(wordsOf(image.c[1])) : '';
-    const opts = placed('fig', { ...attrs, ...(image ? { src: pathFor(image.c[2][0]) } : {}), ...(alt ? { alt } : {}) });
+    const opts = placed('fig', { ...attrs, ...(image ? { src: heldPath(image.c[2][0]) ?? pathFor(image.c[2][0]) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
     const fig = caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
@@ -2927,9 +2951,9 @@ export function convertPandoc(ast, opts = {}) {
   _onDropped = opts.onDropped ?? null; // #412: complete drop account via the CLI's file.message
   _onTaken = opts.onTaken ?? null;
   _paths = opts.paths ?? null;
-  // The reader, by its name alone (`docx+styles` and a path to `docx` are `docx`), and the source's file name.
-  _reader = opts.reader ? basename(String(opts.reader)).replace(/[+-].*$/, '') : null;
-  _sourceName = opts.source?.name ?? null;
+  // The pictures the file holds inside: each one's name, the folder they are written to, the output's folder, and the
+  // set the names the output gives are noted in (#677).
+  _media = opts.media ?? null;
   _lookedFor = new Set();
   // `table`: the name of the table that reads the tree; `tables`: the tables loaded by loadPandocTables,
   // where they are not the committed ones (a test runs a table changed in memory).
@@ -3001,8 +3025,7 @@ export function convertPandoc(ast, opts = {}) {
     _onDropped = null;
     _onTaken = null;
     _paths = null;
-    _reader = null;
-    _sourceName = null;
+    _media = null;
     _cellLines = new Map();
     _writtenTables = [];
     _rows = PANDOC_ROWS;

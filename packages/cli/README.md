@@ -182,9 +182,10 @@ what a run prints, and [What translates](https://enscribejs.github.io/enscribe/i
 
 A picture the document names that is not there is said, one line for each. A Word,
 OpenDocument, EPUB or RTF file holds its pictures inside it, and so does a notebook
-what its cells printed; the import does not write them out
-([#677](https://github.com/enscribejs/enscribe/issues/677)), so the run says that each
-was not brought over.
+what its cells printed and what is attached to them: the import writes them beside its
+output, into a folder named after it (`paper-media/` beside `paper.emd`), each under a
+name made from its bytes, and says so in one line. It writes over no file that holds
+other bytes: that stops the import before anything is written.
 
 ### Help and version
 

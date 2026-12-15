@@ -3,7 +3,7 @@
 // disposition tables, and Pandoc's own writer writes the file.
 
 import { existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
@@ -1794,7 +1794,7 @@ export function writerOptions(format, tree) {
 
 /** A picture's file name, from its bytes and its kind: the same picture is one file. */
 const PICTURE_EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
-const pictureName = (mime, bytes) => `${createHash('sha1').update(bytes).digest('hex')}.${PICTURE_EXTENSIONS[mime.toLowerCase()] ?? 'bin'}`;
+const pictureName = (mime, bytes) => pictureFileName(bytes, PICTURE_EXTENSIONS[mime.toLowerCase()] ?? 'bin');
 
 /** Whether a tree cites, names a library, or holds a list of references. */
 function cites(tree) {

@@ -40,6 +40,7 @@ import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } fr
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
+import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { VFile } from 'vfile';
@@ -332,7 +333,8 @@ function shorthandSection(name) {
 
 // ── the disposition tables (#491) ─────────────────────────────────────────────
 
-const DISPOSITION_WORDS = { maps: 'maps', choice: 'maps with a choice', degrades: 'degrades', none: 'does not translate' };
+// The tables' word for each disposition, from the one statement of them (disposition-labels.mjs).
+const DISPOSITION_WORDS = Object.fromEntries(DISPOSITIONS.map((d) => [d.key, d.word]));
 // How the page names a format in its headings and columns: a format's own word, else its table's name
 // (`name:`), else its format in capitals.
 const FORMAT_LABEL = { jats: 'JATS', pandoc: "Pandoc's tree", quarto: 'Quarto' };
@@ -547,6 +549,31 @@ function linkIssues(page, repo) {
   return { page: lines.join('\n'), linked };
 }
 
+/**
+ * A part's rows (a family of the vocabulary, or a part of the document), as the page shows them
+ * (notes/specs/documentation.md, the page table): a table for each disposition, in the legend's order,
+ * under its label, a bold line; each table only with the columns that hold something in at least one of
+ * its rows. A row: { disposition, cells }, its cells in the order of `headers`. Reads only the rows' own
+ * fields, the same for every format and both directions. A row of a disposition the legend does not name
+ * would be left off the page: the generator fails on one.
+ */
+function partTables(headers, rows) {
+  const unknown = rows.filter((r) => !DISPOSITIONS.some((d) => d.key === r.disposition));
+  if (unknown.length) throw new Error(`[docs-gen] What translates: a row whose disposition the legend does not name (${unknown.map((r) => r.disposition).join(', ')}) would be left off the page`);
+  let out = '';
+  for (const d of DISPOSITIONS) {
+    const rs = rows.filter((r) => r.disposition === d.key);
+    if (!rs.length) continue;
+    const keep = headers.map((_, i) => rs.some((r) => String(r.cells[i] ?? '').trim() !== ''));
+    out += `**${labelOf(d.key)}**\n\n`;
+    out += mdTable(headers.filter((_, i) => keep[i]), rs.map((r) => r.cells.filter((_, i) => keep[i]))) + '\n';
+  }
+  return out;
+}
+
+/** The issues that will make a row work, where the registry marks it (notYet), else nothing. */
+const issuesOf = (mark) => (mark ? (mark.match(/#\d+/g) ?? []).join(', ') : '');
+
 function buildInterchangeEmd() {
   // Messages, variants and option descriptions are written for the page: every tag name in them is in
   // a code span, so they pass through as written (the docs-clean guard fails a stray tag).
@@ -564,13 +591,9 @@ function buildInterchangeEmd() {
   out += '<author | Generated from the disposition tables (docs-gen/generate-docs.mjs)>\n</meta>\n\n';
   out += '<config toc toc-location=right number-tables=false />\n\n';
   out += 'Import and export do not aim at complete fidelity. They aim at a practical level of function, and an honest list of what does not translate. This page is that list. It is generated from the disposition tables, one per format, and a test runs every row of them through its converter.\n\n';
-  out += 'A row says what the two formats allow. Where Enscribe does not do that yet, the row is marked **not working yet**, with the issue that will make it work: on an export, the mark beside the disposition is about the export, and the mark beside "After a round trip" is about what comes back.\n\n';
-  out += mdTable(['Disposition', 'What it means'], [
-    ['maps', 'One construct here, one there.'],
-    ['maps with a choice', 'Several targets are reasonable. The row names the one Enscribe writes today.'],
-    ['degrades', 'It comes through in a weaker form. "What is lost" says how.'],
-    ['does not translate', 'It is left out.'],
-  ]) + '\n';
+  out += 'A row says what the two formats allow. Where Enscribe does not do that yet, the row names the issue that will make it work, in the column "Not working yet"; on an export, the mark **not working yet** beside "After a round trip" is about what comes back.\n\n';
+  out += 'In each part, the rows stand in a table for each disposition, in this order, each under its label:\n\n';
+  out += mdTable(['Label', 'What it means'], DISPOSITIONS.map((d) => [labelOf(d.key), d.means])) + '\n';
   out += 'A format that Pandoc reads (Markdown, Quarto, R Markdown, LaTeX, Word and the rest) is imported through Pandoc\'s tree: by the rows of the table of Pandoc\'s tree, and by those of a table of its own, where it has one.\n\n';
   out += 'How a document is exported, and how to read what a run prints, is on the page <a import-export | How import and export work>.\n\n';
   out += 'A construct is named the way the tables name it: an element, then a test of its attributes or classes in brackets. `note[position=margin]` is a `<note>` whose `position` is `margin`; `Div.callout-note` is a node with the class `callout-note`. "After a round trip" is what comes back when the export is imported again: it **maps** only when the same construct comes back and the two documents render the same.\n\n';
@@ -622,8 +645,8 @@ function buildInterchangeEmd() {
       for (const [title, rows] of groups) {
         if (!rows.length) continue;
         out += `<sub-sub-section | ${title}>\n\n`;
-        out += mdTable(['Enscribe', 'Case', formatLabel(format), 'Disposition', 'What is lost', 'After a round trip'],
-          rows.map((r) => [sel(r.from), cell(caseOf(r)), r.to ? sel(r.to) : '—', marked(DISPOSITION_WORDS[r.disposition], notYet(format, 'export', r, OUT_CHECKS)), cell(lost(t, r)), backOf(format, r)])) + '\n';
+        out += partTables(['Enscribe', 'Case', formatLabel(format), 'Not working yet', 'What is lost', 'After a round trip'],
+          rows.map((r) => ({ disposition: r.disposition, cells: [sel(r.from), cell(caseOf(r)), r.to ? sel(r.to) : '—', issuesOf(notYet(format, 'export', r, OUT_CHECKS)), cell(lost(t, r)), backOf(format, r)] })));
       }
     }
     if (t.import?.length) {
@@ -636,9 +659,8 @@ function buildInterchangeEmd() {
         const rows = t.import.filter((r) => frames.includes(r.frame));
         if (!rows.length) continue;
         out += `<sub-sub-section | ${title}>\n\n`;
-        out += mdTable([formatLabel(format), 'Case', 'Enscribe', 'Disposition', 'What is lost', 'Reported'],
-          rows.map((r) => [sel(r.from), cell(r.variant), r.to ? sel(r.to) : '—', marked(DISPOSITION_WORDS[r.disposition], notYet(format, 'import', r, [...OUT_CHECKS, ...BACK_CHECKS])), cell(lost(t, r)),
-            reportedOf(r, format)])) + '\n';
+        out += partTables([formatLabel(format), 'Case', 'Enscribe', 'Not working yet', 'What is lost', 'Reported'],
+          rows.map((r) => ({ disposition: r.disposition, cells: [sel(r.from), cell(r.variant), r.to ? sel(r.to) : '—', issuesOf(notYet(format, 'import', r, [...OUT_CHECKS, ...BACK_CHECKS])), cell(lost(t, r)), reportedOf(r, format)] })));
       }
     }
     // A choice of the exporter's (a flag or a pin picks it, once they are built), and a choice that follows
