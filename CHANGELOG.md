@@ -6,8 +6,8 @@ log is the record of every change.
 
 ## 0.5.0 — draft, not published
 
-Install the command with `npm install -g @enscribejs/cli`. Import and export also need Pandoc 3.10 or
-later on the PATH.
+Install the command with `npm install -g @enscribejs/cli`. It needs Node.js 22 or later; import and
+export also need Pandoc 3.10 or later on the PATH.
 
 ### New
 
@@ -39,3 +39,6 @@ later on the PATH.
   wrote by default.
 - `enscribe import` and `enscribe export` need Pandoc 3.10 or later. With an older Pandoc they stop with
   one line saying which Pandoc was found.
+- The command and the library need Node.js 22 or later; 0.4.1 said 18.
+- The command and the library list every package they load. `vfile` was missing, and an installer that
+  gives each package only what it lists could leave it out.
