@@ -169,11 +169,10 @@ name made from its bytes, and says so in one line. It writes over no file that h
 other bytes: that stops the import before anything is written. A picture in Windows'
 drawing formats (EMF, WMF), which browsers do not show, is written and named in one line.
 
-A Word file is read as if its tracked changes were accepted. A citation that Zotero,
-Mendeley's older plugin or EndNote placed comes across as a citation, with the works it
-cites. The run says, once each, how many tracked changes and comments there were, which
-pictures the file only links to, and how many citations it could not read (Word's own,
-and Mendeley Cite's).
+A Word file is read as if its tracked changes were accepted. A citation that Zotero or
+EndNote placed comes across as a citation, with the works it cites. The run says, once each, how many tracked changes and comments there were, which
+pictures the file only links to, and how many citations it could not read and kept as
+their words (Word's own, and most of Mendeley's).
 
 ### Help and version
 

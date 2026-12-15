@@ -888,18 +888,38 @@ const givenAsBlocks = (maps) => (n) => metaItems(n.value).some((v) => (v.t === '
 
 /** The inlines CSL-JSON writes as markup in a text, and the markup. */
 const CSL_MARKUP = { Emph: ['<i>', '</i>'], Strong: ['<b>', '</b>'], Superscript: ['<sup>', '</sup>'], Subscript: ['<sub>', '</sub>'], SmallCaps: ['<span style="font-variant: small-caps;">', '</span>'] };
-/** Whether a text is words and CSL-JSON's own markup, so that nothing of it is lost. */
-const isCslText = (inlines) => inlines.every((x) => plainWords([x]) || (CSL_MARKUP[x.t] && isCslText(x.c)) || (x.t === 'Quoted' && plainWords(x.c[1])));
-const cslText = (inlines) => inlines.map((x) => (CSL_MARKUP[x.t] ? `${CSL_MARKUP[x.t][0]}${cslText(x.c)}${CSL_MARKUP[x.t][1]}` : wordsOf([x]))).join('');
+/** An inline as CSL-JSON writes it, `{ open, close, holds }`, or null for one it has no form for: its markup, a quotation's
+ *  marks, words whose case stands (Pandoc's `nocase`), and one of CSL's own tags, typed in Markdown. */
+function cslForm(x) {
+  if (CSL_MARKUP[x.t]) return { open: CSL_MARKUP[x.t][0], close: CSL_MARKUP[x.t][1], holds: x.c };
+  if (x.t === 'Quoted') return x.c[0].t === 'SingleQuote' ? { open: '‘', close: '’', holds: x.c[1] } : { open: '“', close: '”', holds: x.c[1] };
+  if (x.t === 'Span' && classesOf(x).includes('nocase')) return { open: '<span class="nocase">', close: '</span>', holds: x.c[1] };
+  if (x.t === 'RawInline' && x.c[0] === 'html' && /^<\/?(?:i|b|sup|sub)>$/.test(x.c[1])) return { open: x.c[1], close: '', holds: [] };
+  return null;
+}
+/** Whether a text is words and what CSL-JSON has a form for, so that nothing of it is lost. */
+const isCslText = (inlines) => inlines.every((x) => plainWords([x]) || (cslForm(x) !== null && isCslText(cslForm(x).holds)));
+const cslText = (inlines) => inlines.map((x) => {
+  const form = cslForm(x);
+  return form ? `${form.open}${cslText(form.holds)}${form.close}` : wordsOf([x]);
+}).join('');
+/** CSL's names: a list of them, though Pandoc takes one alone; one given as text is its `literal` form. */
+const CSL_NAMES = new Set(['author', 'chair', 'collection-editor', 'compiler', 'composer', 'container-author', 'contributor', 'curator', 'director', 'editor', 'editorial-director',
+  'executive-producer', 'guest', 'host', 'illustrator', 'interviewer', 'narrator', 'organizer', 'original-author', 'performer', 'producer', 'recipient', 'reviewed-author',
+  'script-writer', 'series-creator', 'translator']);
+const cslNames = (v) => metaItems(v).map((x) => (x.t === 'MetaMap' ? cslValue(x) : { literal: cslValue(x) }));
 /** CSL's dates: one written as text is its `raw` form; one given as a year, month and day is its parts, two for a range. */
 const CSL_DATES = new Set(['issued', 'accessed', 'submitted', 'event-date', 'original-date', 'available-date']);
 function cslDate(v) {
   const ends = metaItems(v).filter((x) => x.t === 'MetaMap' && x.c.year);
-  if (ends.length) return { 'date-parts': ends.map(({ c }) => [c.year, c.month, c.day].filter(Boolean).map(cslValue)) };
+  if (ends.length) {
+    const { year, month, day, ...rest } = ends[0].c;
+    return { 'date-parts': ends.map(({ c }) => [c.year, c.month, c.day].filter(Boolean).map(cslValue)), ...cslValue({ t: 'MetaMap', c: rest }) };
+  }
   return v.t === 'MetaMap' ? cslValue(v) : { raw: cslValue(v) };
 }
 function cslValue(v) {
-  if (v.t === 'MetaMap') return Object.fromEntries(Object.entries(v.c).map(([k, x]) => [k, CSL_DATES.has(k) ? cslDate(x) : cslValue(x)]));
+  if (v.t === 'MetaMap') return Object.fromEntries(Object.entries(v.c).map(([k, x]) => [k, CSL_DATES.has(k) ? cslDate(x) : CSL_NAMES.has(k) ? cslNames(x) : cslValue(x)]));
   if (v.t === 'MetaList') return v.c.map(cslValue);
   return v.t === 'MetaBool' ? v.c : line(cslText(metaLine(v)));
 }
@@ -1315,7 +1335,12 @@ const CASES = {
   'cite-mixed': (n) => new Set(n.c[0].map((it) => it.citationMode?.t)).size > 1,
   // The metadata. An entry given as blocks, where its element holds a line ("The metadata").
   'meta-author-map': (n) => metaItems(n.value).some((v) => v.t === 'MetaMap'),
-  'meta-references-markup': (n) => metaContent(n.value).some(([family, nodes]) => family === BLOCKS || !isCslText(nodes)),
+  // Works are maps of their fields; anything else under `references` is no record of a work (the main row).
+  'meta-references-works meta-references-markup'(n) {
+    const works = metaItems(n.value);
+    if (!works.every((v) => v.t === 'MetaMap')) return null;
+    return metaContent(n.value).every(([family, nodes]) => family === INLINES && isCslText(nodes)) ? 'meta-references-works' : 'meta-references-markup';
+  },
   // An author given as a map is meta-author-map's; any other such field's map is its own row's.
   ...Object.fromEntries(['title', 'subtitle', 'author', 'date', 'keywords', 'lang', 'reference-section-title'].map((key) => [`meta-${key}-blocks`, givenAsBlocks(key !== 'author')])),
 };
@@ -2129,8 +2154,7 @@ const BUILDERS = {
       return bibliographyPaths({ bibliography: n.value })
         .map((p) => ({ ...makeTag('library', [], { kwargs: { src: pathFor(p) } }), selfClosing: true, contentHandler: 'library' }));
     }
-    const works = metaItems(n.value).filter((v) => v.t === 'MetaMap').map(cslValue);
-    if (!works.length) return [];
+    const works = metaItems(n.value).map(cslValue);
     // JSON reads `<\/` as `</`, so a text that holds the tag's own close does not end it.
     const json = JSON.stringify(works, null, 2).replace(/<\/(?=library)/gi, '<\\/');
     return { ...makeOpaqueTag('library', `${json}\n`, { contentHandler: 'library', positional: [attrs.format] }), form: 'long' };

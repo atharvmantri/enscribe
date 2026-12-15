@@ -8706,6 +8706,70 @@
  "row meta-references": {
   "pandoc": "3.10",
   "from": "markdown",
+  "source-sha256": "ad420b9b5408bc6f67aa818e9a1bc121634ce83ea33ec82749a06838994f354a",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "references": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "See"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "the"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "probe"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "library."
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row meta-references-works": {
+  "pandoc": "3.10",
+  "from": "markdown",
   "source-sha256": "cfca4f31427452b6013906ba4ae64b1a9f7cc70658174bc53b5aefb504c271fe",
   "tree": {
    "pandoc-api-version": [
@@ -24922,7 +24986,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "22ea19499f6b7d12d35686fcd5d11f78e687aee617599eb0c7c61343df6fc860",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -24972,7 +25036,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "2204d32a9d553a852c185027c5a5ab80fa18b81b9d20a0e325f5deb2cf8daf89",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25199,7 +25263,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "7f5561e29bdf25b987da93f1a3c6898e8e3d1f27acd1c24375f14a7f3484d354",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25295,7 +25359,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "c1d0244b0739494dfad5e7cea930015d3730b7fa575227e1d0611dbf54cc9e7b",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25350,7 +25414,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "d6e5ccd8beada54e8a4dda8da62a656b4d5afc5c31feb992c1366e24181a795f",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25421,7 +25485,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "3758bb10d11bf79dc7f1c3c89f6545d932882684233c13dc5b19eabff750994d",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25494,7 +25558,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "34d72b6f8d06365092b48747ccceb3bb6910e94e393c1627a2c05c30791a2b66",
-  "media-filter-sha256": "91ea8ab4490fadcdfc0a1c9a06c0a975316e9edea631b56f7cb508c7c556e6b4",
+  "media-filter-sha256": "c96d3c74f06f41456ce7a8ebb7c28077d40dbde9dbaa118c19d0162e512efa76",
   "tree": {
    "pandoc-api-version": [
     1,

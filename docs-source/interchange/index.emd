@@ -1123,18 +1123,18 @@ One row for each construct both sides have. A cell says what the plain case does
 
 **Comes across whole (maps)**
 
-| Pandoc's tree | Enscribe |
-|---|---|
-| `Meta[key=title]` | `title` |
-| `Meta[key=subtitle]` | `subtitle` |
-| `Meta[key=author]` | `author` |
-| `Meta[key=date]` | `date` |
-| `Meta[key=abstract]` | `abstract` |
-| `Meta[key=keywords]` | `keywords` |
-| `Meta[key=lang]` | `lang` |
-| `Meta[key=reference-section-title]` | `config[bibliography-heading]` |
-| `Meta[key=bibliography]` | `library[src]` |
-| `Meta[key=references]` | `library[format=csl-json]` |
+| Pandoc's tree | Case | Enscribe |
+|---|---|---|
+| `Meta[key=title]` |  | `title` |
+| `Meta[key=subtitle]` |  | `subtitle` |
+| `Meta[key=author]` |  | `author` |
+| `Meta[key=date]` |  | `date` |
+| `Meta[key=abstract]` |  | `abstract` |
+| `Meta[key=keywords]` |  | `keywords` |
+| `Meta[key=lang]` |  | `lang` |
+| `Meta[key=reference-section-title]` |  | `config[bibliography-heading]` |
+| `Meta[key=bibliography]` |  | `library[src]` |
+| `Meta[key=references]` | records of works, each with its fields | `library[format=csl-json]` |
 
 **Comes across changed (degrades)**
 
@@ -1148,13 +1148,14 @@ One row for each construct both sides have. A cell says what the plain case does
 | `Meta[key=keywords]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `keywords` | A keyword given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=lang]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `lang` | A language given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=reference-section-title]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `config[bibliography-heading]` | A heading for the list of references given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
-| `Meta[key=references]` | holding markup that CSL-JSON has no form for, or a text of several paragraphs | `library[format=csl-json]` | In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words. (a limit of Enscribe) | each time |
+| `Meta[key=references]` | records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs | `library[format=csl-json]` | In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words. (a limit of Enscribe) | each time |
 
 **Not brought over (does not translate)**
 
 | Pandoc's tree | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `Meta` | — | A metadata field with no row of its own is not imported. (a limit of Enscribe) | once per run, in one line that names the fields |
+| `Meta[key=references]` | — | `references` that are not records of works, each with its fields, are not imported. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=csl]` | — | A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=nocite]` | — | `nocite` is not imported: Enscribe has no way to list a work that is not cited. (a limit of Enscribe) | once per run, in one line |
 
@@ -1967,6 +1968,6 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 |---|---|---|---|
 | `ReviewMarkup` | — | Tracked changes are read as accepted, and comments are left out. (a limit of Enscribe) | once per run, in one line |
 | `LinkedPicture` | — | A picture the Word file links to, and does not hold, is not brought over. (a limit of the outside reader) | once per run, in one line |
-| `UnreadCitation` | — | A citation made with Word's own Insert Citation, or with Mendeley Cite, is not read as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
+| `UnreadCitation` | — | A citation whose work cannot be read from the file (Word's own, Mendeley's) is not imported as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
 | `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
 | `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |

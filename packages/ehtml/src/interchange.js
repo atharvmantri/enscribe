@@ -18284,6 +18284,31 @@ export const INTERCHANGE = deepFreeze({
           "id": "meta-references",
           "from": "Meta[key=references]",
           "frame": "meta",
+          "example": "references: See the probe library.",
+          "disposition": "none",
+          "message": "`references` that are not records of works, each with its fields, are not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-works",
+          "from": "Meta[key=references]",
+          "variant": "records of works, each with its fields",
+          "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
           "disposition": "maps",
           "to": "library[format=csl-json]",
@@ -18317,14 +18342,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "meta-references-markup",
           "from": "Meta[key=references]",
-          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "variant": "records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs",
           "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
           "disposition": "degrades",
           "to": "library[format=csl-json]",
           "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
           "limit": "language",
-          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).",
           "selectors": {
             "from": {
               "name": "Meta",
@@ -30200,6 +30225,30 @@ export const INTERCHANGE = deepFreeze({
           "id": "meta-references",
           "from": "Meta[key=references]",
           "frame": "meta",
+          "example": "references: See the probe library.",
+          "disposition": "none",
+          "message": "`references` that are not records of works, each with its fields, are not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "meta-references-works",
+          "from": "Meta[key=references]",
+          "variant": "records of works, each with its fields",
+          "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
           "disposition": "maps",
           "to": "library[format=csl-json]",
@@ -30232,14 +30281,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "meta-references-markup",
           "from": "Meta[key=references]",
-          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "variant": "records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs",
           "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
           "disposition": "degrades",
           "to": "library[format=csl-json]",
           "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
           "limit": "language",
-          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).",
           "selectors": {
             "from": {
               "name": "Meta",
@@ -41617,6 +41666,31 @@ export const INTERCHANGE = deepFreeze({
           "id": "meta-references",
           "from": "Meta[key=references]",
           "frame": "meta",
+          "example": "references: See the probe library.",
+          "disposition": "none",
+          "message": "`references` that are not records of works, each with its fields, are not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-works",
+          "from": "Meta[key=references]",
+          "variant": "records of works, each with its fields",
+          "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
           "disposition": "maps",
           "to": "library[format=csl-json]",
@@ -41650,14 +41724,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "meta-references-markup",
           "from": "Meta[key=references]",
-          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "variant": "records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs",
           "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
           "disposition": "degrades",
           "to": "library[format=csl-json]",
           "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
           "limit": "language",
-          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).",
           "selectors": {
             "from": {
               "name": "Meta",
@@ -46398,6 +46472,31 @@ export const INTERCHANGE = deepFreeze({
           "id": "meta-references",
           "from": "Meta[key=references]",
           "frame": "meta",
+          "example": "references: See the probe library.",
+          "disposition": "none",
+          "message": "`references` that are not records of works, each with its fields, are not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-works",
+          "from": "Meta[key=references]",
+          "variant": "records of works, each with its fields",
+          "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
           "disposition": "maps",
           "to": "library[format=csl-json]",
@@ -46431,14 +46530,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "meta-references-markup",
           "from": "Meta[key=references]",
-          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "variant": "records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs",
           "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
           "disposition": "degrades",
           "to": "library[format=csl-json]",
           "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
           "limit": "language",
-          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).",
           "selectors": {
             "from": {
               "name": "Meta",
@@ -51383,6 +51482,31 @@ export const INTERCHANGE = deepFreeze({
           "id": "meta-references",
           "from": "Meta[key=references]",
           "frame": "meta",
+          "example": "references: See the probe library.",
+          "disposition": "none",
+          "message": "`references` that are not records of works, each with its fields, are not imported.",
+          "report": "summary",
+          "limit": "language",
+          "selectors": {
+            "from": {
+              "name": "Meta",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "key",
+                  "op": "=",
+                  "value": "references",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "meta-references-works",
+          "from": "Meta[key=references]",
+          "variant": "records of works, each with its fields",
+          "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A *Probe* Title\n    container-title: Probes\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024-05",
           "disposition": "maps",
           "to": "library[format=csl-json]",
@@ -51416,14 +51540,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "meta-references-markup",
           "from": "Meta[key=references]",
-          "variant": "holding markup that CSL-JSON has no form for, or a text of several paragraphs",
+          "variant": "records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs",
           "frame": "meta",
           "example": "references:\n  - id: probe2024\n    type: article-journal\n    title: A Probe of $x^2$\n    author:\n      - family: Probe\n        given: Ada\n    issued: 2024",
           "disposition": "degrades",
           "to": "library[format=csl-json]",
           "message": "In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.",
           "limit": "language",
-          "note": "CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).",
+          "note": "CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).",
           "selectors": {
             "from": {
               "name": "Meta",
@@ -54082,7 +54206,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "<w:p><w:r><w:t xml:space=\"preserve\">As shown </w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> ADDIN ZOTERO_ITEM CSL_CITATION {\"citationItems\":[{\"id\":\"probe2024\",\"prefix\":\"see \",\"locator\":\"4\",\"label\":\"page\",\"itemData\":{\"id\":\"probe2024\",\"type\":\"article-journal\",\"title\":\"A Probe Title\",\"container-title\":\"Probes\",\"author\":[{\"family\":\"Probe\",\"given\":\"Ada\"}],\"issued\":{\"date-parts\":[[2024]]}}}]} </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>(see Probe, 2024, p. 4)</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>.</w:t></w:r></w:p>",
           "disposition": "maps",
           "to": "cite",
-          "note": "A citation that Zotero, Mendeley's older plugin or EndNote placed, with its locator, prefix and suffix. Its field carries the works it cites, which become the document's library (`meta-references`), so the page prints the citation and the list in Enscribe's citation style. The list the reference manager typed is left out by Pandoc's reader, and the heading over it heads Enscribe's.",
+          "note": "A citation that Zotero or EndNote placed, or Mendeley's older plugin where each number it gives is one work, with its locator, prefix and suffix. Its field carries the works it cites, which become the document's library (`meta-references-works`), so the page prints the citation and the list in Enscribe's citation style. The list the reference manager typed is left out by Pandoc's reader, and the heading over it heads Enscribe's.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54138,10 +54262,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "UnreadCitation",
           "example": "<w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> CITATION Pro24 \\l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:sdtContent></w:sdt></w:p>",
           "disposition": "none",
-          "message": "A citation made with Word's own Insert Citation, or with Mendeley Cite, is not read as a citation; its words are kept.",
+          "message": "A citation whose work cannot be read from the file (Word's own, Mendeley's) is not imported as a citation; its words are kept.",
           "report": "summary",
           "limit": "reader",
-          "note": "One line in the run, counted. Word keeps its sources in a part of the file, and Mendeley Cite in the control round the citation, which it does not read. Another tool's citation comes as its words too, and nothing in the file says it was one.",
+          "note": "One line in the run, counted. Word keeps its sources in a part of the file, and Mendeley Cite in the control round the citation, which Pandoc's reader does not read. Mendeley's older plugin numbers the works of each citation afresh, and Pandoc's reader knows a work by its number alone, so two works under one number would be taken for one: where a file holds such a number, every citation of it keeps its words. Another tool's citation comes as its words too, and nothing in the file says it was one.",
           "frame": "body",
           "selectors": {
             "from": {

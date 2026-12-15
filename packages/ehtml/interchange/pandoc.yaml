@@ -276,6 +276,15 @@ import:
   - id: meta-references
     from: Meta[key=references]
     frame: meta
+    example: 'references: See the probe library.'
+    disposition: none
+    message: "`references` that are not records of works, each with its fields, are not imported."
+    report: summary
+    limit: language
+  - id: meta-references-works
+    from: Meta[key=references]
+    variant: records of works, each with its fields
+    frame: meta
     example: |-
       references:
         - id: probe2024
@@ -291,7 +300,7 @@ import:
     note: "The works a document holds in itself: those a Markdown author writes in the front matter, and those a Word file's citations carry (`docx+citations`). One library of them all, beside the files `bibliography` names. Pandoc's records are CSL's, field for field; a date written as text is CSL's `raw` date."
   - id: meta-references-markup
     from: Meta[key=references]
-    variant: holding markup that CSL-JSON has no form for, or a text of several paragraphs
+    variant: records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs
     frame: meta
     example: |-
       references:
@@ -306,7 +315,7 @@ import:
     to: library[format=csl-json]
     message: In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words.
     limit: language
-    note: CSL-JSON writes italics, bold, superscripts, subscripts and small capitals in a text; they are kept (`meta-references`).
+    note: CSL-JSON writes italics, bold, superscripts, subscripts, small capitals and words whose case stands in a text; they are kept (`meta-references-works`).
   - id: meta-csl
     from: Meta[key=csl]
     frame: meta

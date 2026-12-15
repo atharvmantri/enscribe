@@ -633,8 +633,8 @@ section above). A setting or a piece of publishing metadata that is left out is
 listed once per run, in one line that names it, not once per occurrence. Nothing is left out with
 no report, so no row can say "never report". One kind of loss is said on the page "What
 translates" and not in the run (ruled 2026-12-14): typesetting that the outside reader hands
-over no trace of (a font, a size or a colour set by hand in Word), so the run cannot know
-whether a document held any. Its row says so (`report: page`), and the guard holds that the
+over no trace of (a font, a size or a colour set by hand in Word), which the run would
+otherwise say of nearly every file. Its row says so (`report: page`), and the guard holds that the
 reader hands nothing over ("The guard").
 
 A round trip is the composition of the two conversions: what running the export and
@@ -1001,7 +1001,8 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   row is met), and a loss mark at its place and a line in the run name the decider,
   its answer and its rows; a node that also meets a tie at run time is marked for both.
   It never takes one of them quietly. The table of Pandoc's
-  tree has three deciders, for `\appendix` ("The table of Pandoc's tree"):
+  tree has one decider for the works a document holds (`meta-references-works` with
+  `meta-references-markup`), and three for `\appendix` ("The table of Pandoc's tree"):
   `raw-block-math-tex` with `raw-block-appendix-tex`, `raw-block-math-latex` with
   `raw-block-appendix-latex`, and `header-nested` with `header-appendix` and the rows of
   the headings under an appendix (`header-appendix-2`, `-3`, `-4`, `-deep`).
@@ -1493,8 +1494,9 @@ are kept.
   Markdown author writes in the front matter) are one `<library csl-json>` with the works in it,
   as CSL-JSON, beside the libraries a `bibliography` names. Pandoc's records are CSL's, field for
   field: a text is its words, with the markup CSL-JSON has a form for (`<i>`, `<b>`, `<sup>`,
-  `<sub>`, small capitals) and any other as its words, which the run says
-  (`meta-references-markup`); a date written as text (`2020-05`) is CSL's `raw` date. No
+  `<sub>`, small capitals, words whose case stands) and any other as its words, which the run says
+  (`meta-references-markup`); a date written as text (`2020-05`) is CSL's `raw` date, and a name
+  alone is a list of one, as Pandoc reads it. No
   `<bibliography />` is written only where the document places the list ("The list of
   references"); a document that places none gets the list the pipeline places at the end.
   `<meta>` is written only when it holds something, as `<meta type=article>`. An entry
@@ -2104,17 +2106,22 @@ with Pandoc 3.10.
   the author's computer. Pandoc's reader leaves out such a picture, and one whose path leads
   out of the file. One line in the run says how many, with their addresses as the file gives
   them. The filter reads each part of the file that names pictures (the body, the notes, the
-  headers, the comments): a picture is linked when nothing it names is in the file (a picture
-  held and linked too is held), and one address is one picture.
-- **Citations.** A citation placed by Zotero, by Mendeley's older plugin or by EndNote is a
+  headers, the comments), as its changes leave it, without what was deleted: a picture is linked
+  when nothing it names is in the file (a picture held and linked too is held), and one address
+  is one picture.
+- **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
   citation (the row `word-citation`), with its locator, prefix and suffix, and gives the works as the document's
   `references` ("The metadata"), so the page prints it, and the list, in Enscribe's citation
   style. The list that the reference manager typed is left out by the reader, and the heading
-  over it heads Enscribe's list ("The list of references"). A citation made with Word's own
+  over it heads Enscribe's list ("The list of references"). **A citation never prints another
+  work.** Pandoc's reader knows a work by the number its field gives it, and Mendeley's older
+  plugin numbers the works of each field afresh, so one number can stand for two works, which
+  the reader takes for one. Where one number in the file has two titles, the document is read
+  without `citations`, and every citation keeps its words. A citation made with Word's own
   Insert Citation, or with Mendeley Cite, carries its works in a form Pandoc's reader does not
-  read: it stays as its words, and the run says how many (`word-unread-citation`, keyed by
-  `UnreadCitation`). Another tool's citation comes as its words too, and nothing in the file
+  read, and stays as its words too. The run says how many there are (`word-unread-citation`,
+  keyed by `UnreadCitation`). Another tool's citation comes as its words too, and nothing in the file
   says it was one.
 - **Formatting set by hand** (`word-formatting`, keyed by Word's own element, `w:rPr`) and
   **the page's layout** (`word-layout`, `w:sectPr`: the paper, the margins, the columns, the
@@ -2517,7 +2524,8 @@ filter of Enscribe's (`packages/cli/src/pandoc-media.lua`) that writes each pict
 Pandoc's media bag into a folder of the call's own, under its path in the file; the
 reader fills the bag from the file alone, and the filter writes only an entry that holds
 bytes (an OpenDocument file's entry for a picture it links from outside holds none). The
-tree is the one Pandoc gives without the filter. For a Word file, the same filter also writes
+tree is the one Pandoc gives without the filter, but for a Word file whose citations the
+reader cannot tell apart ("The Word table", "Citations"), which is read again without them. For a Word file, the same filter also writes
 what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
 the form of Pandoc's log, into a second file of the call's own, and the call puts them after
 Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
