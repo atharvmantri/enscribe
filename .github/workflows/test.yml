@@ -39,7 +39,7 @@ jobs:
 
       # Pandoc's own package, from its release, checked against the checksum the release states. To
       # move to another version: both lines here, and the stored trees (CLAUDE.md, the table).
-      - name: Install Pandoc (import and export tests, #729)
+      - name: Install Pandoc for the import and export tests (#729)
         env:
           PANDOC_VERSION: '3.10'
           PANDOC_SHA256: d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf
