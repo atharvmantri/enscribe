@@ -67,6 +67,7 @@
   },
   "files": [
     "src",
+    "!src/shell/editor-codemirror.js",
     "dist",
     "README.md",
     "LICENSE"
@@ -106,7 +107,8 @@
     "remark-stringify": "^11.0.0",
     "tippy.js": "^6.3.7",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.0.0"
+    "unist-util-visit": "^5.0.0",
+    "vfile": "^6.0.3"
   },
   "devDependencies": {
     "peggy": "^4.2.0",
