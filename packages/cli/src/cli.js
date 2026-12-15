@@ -273,12 +273,13 @@ Options:
   --single-file        Build ONE .html holding the document, exactly as written,
                        and the files it reads and shows (not a file it only links
                        to); it opens from disk. Editable when the document is one
-                       file; Save writes the changes into the page
+                       file; Save writes the page again, with the changes
   --assets <mode>      Chrome/display asset delivery for --live / --single-file:
                        siblings (default for --live: copy assets flat),
                        cdn (default for --single-file: pinned jsDelivr),
-                       inlined (embed engine + CSS + fonts + KaTeX + editor →
-                       no network; --single-file opens from file://). External-DSL
+                       inlined (embed engine + CSS + fonts + KaTeX + hover
+                       previews + editor → no network; --single-file opens
+                       from file://). External-DSL
                        diagram libs (mermaid/abc) still load from the CDN.
   --embed              Math and font styles inlined into the page (default)
   --no-embed           Link assets externally (fonts / KaTeX CSS from CDNs)

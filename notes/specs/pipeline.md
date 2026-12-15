@@ -1340,7 +1340,7 @@ then `executeAssets(target)` walks the inserted subtree and re-creates each
 script so the browser executes it — in document order, awaiting each external
 load (the scripts carry load-order dependencies: a DSL library before its init,
 Popper before Tippy before the hover init), deduplicating externals already
-loaded into `<head>`, and finishing with a `mermaid.run()` kick for diagrams
+loaded into `<head>`, carrying on past a script that did not load, and finishing with a `mermaid.run()` kick for diagrams
 injected after initial load. The library deliberately does **not** auto-execute
 injected scripts: running markup-derived JS is the consumer's explicit call, not
 a side effect of rendering. The in-browser editor demo (`demo/`) is the worked

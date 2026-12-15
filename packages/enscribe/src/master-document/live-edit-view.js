@@ -17,13 +17,28 @@
 export const DEFAULT_TAB = 'preview';
 const TAB_LABELS = { source: 'Source', preview: 'Preview' };
 
+// The words of the status beside Save (#708): one table, read here for the first render and by browser.js
+// `wireEditSave` after each edit and each save. Each says what happened and no more. None says that a change
+// is in this page's own file: the page cannot know it, since the reader may have saved to another file. None
+// names a downloaded file: the browser may have given it another name than the one the page asked for.
+export const SAVE_STATUS = {
+  unchanged: { text: 'saved', title: 'Nothing is unsaved.' },
+  unsaved: { text: 'unsaved', title: 'Unsaved edits: click Save to keep them.' },
+  /** Saved through the browser's file picker. @param {string} [name] - the file the reader chose. */
+  chosen: (name) => ({ text: 'saved', title: name ? `Saved in ${name}, the file you chose.` : 'Saved in the file you chose.' }),
+  downloaded: {
+    text: 'saved in the downloaded file',
+    title: 'Your edits are in the file just downloaded. This page still holds the old text.',
+  },
+};
+
 // The Write/Preview tab bar, derived from `defaultTab`: that tab is `--active` / `aria-selected="true"`,
 // the other inactive. Identical for book + article. (With `defaultTab='source'` this emits exactly the
 // pre-#editability markup.)
 //
-// `saveable` (#351) — the single-file vessel case: edits serialize back into the self-contained file, so
-// the bar carries a Save button + a dirty-tracked status (`saved` ↔ `unsaved`, driven imperatively by
-// browser.js `wireEditSave`, initial `saved` = matches the embedded source). Otherwise (a served/live
+// `saveable` (#351) — the single-file vessel case: Save writes the self-contained file again with the edits
+// in it, so the bar carries a Save button + a status (SAVE_STATUS, set by browser.js `wireEditSave`; at first
+// nothing is unsaved: the editor holds the embedded source). Otherwise (a served/live
 // document) editing stays preview-only — saving writes a self-contained file, which only the single-file
 // vessel is — and the status keeps the preview-only marker.
 function editTabs(defaultTab, saveable = false) {
@@ -36,8 +51,7 @@ function editTabs(defaultTab, saveable = false) {
   if (saveable) {
     return '<div class="enscribe-edit-tabs" role="tablist">' + tabs +
         '<button type="button" class="enscribe-edit-save" data-edit-save>Save</button>' +
-        '<span class="enscribe-edit-status" data-edit-status ' +
-          'title="Saved — the edited source is written into this self-contained HTML file.">saved</span>' +
+        `<span class="enscribe-edit-status" data-edit-status title="${SAVE_STATUS.unchanged.title}">${SAVE_STATUS.unchanged.text}</span>` +
       '</div>';
   }
   return '<div class="enscribe-edit-tabs" role="tablist">' + tabs +

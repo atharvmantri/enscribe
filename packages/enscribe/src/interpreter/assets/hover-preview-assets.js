@@ -1,15 +1,17 @@
-// Hover-preview assets — Node (server/build) variant.
+// Hover-preview assets — Node (server/build) variant: every byte the hover previews need.
 //
 // enscribe's own hover-preview CSS/JS are LOCAL assets (no CDN counterpart),
 // unlike Tippy/Popper (third-party, CDN-served). So even hoverPreviewMode:'link'
 // must inline these two files: 'link' only moves the third-party libraries to a
 // CDN; there is nowhere to link enscribe's own hover styles/script from.
+// hoverPreviewMode:'inline' puts Tippy and Popper in the page as well.
 //
-// That makes these two getters the ONE remaining fs read on the browser façade's
-// default code path (every other inline/embed getter is uncalled under browser
-// defaults). To keep the bundle browser-safe, package.json's "browser" field
+// Both modes must work in a browser too: 'link' is the browser façade's default, and
+// a page built to need no network (`enscribe build --assets inlined`) asks for
+// 'inline' (#690). To keep the bundle browser-safe, package.json's "browser" field
 // swaps this module for ./hover-preview-assets.browser.js, whose getters return
-// strings inlined at build time by the tsup text loader (see tsup.config.js).
+// strings put in at build time (tsup `define`; see tsup.config.js, which reads them
+// through THIS module, so the two variants cannot hold different bytes).
 // Same getter API on both sides, so index.js imports one name and stays agnostic.
 //
 // This is core.md's sanctioned "bundled-asset alternative" for a
@@ -34,3 +36,17 @@ const assetsDir = createLazyAsset(() => dirname(fileURLToPath(import.meta.url)))
 export const getHoverPreviewCss = createLazyAsset(() => readFileSync(join(assetsDir(), 'hover-preview.css'), 'utf8'));
 
 export const getHoverPreviewJs = createLazyAsset(() => readFileSync(join(assetsDir(), 'hover-preview.js'), 'utf8'));
+
+// Third-party, from their installed packages. Source-map comments are taken out: a page that carries the
+// script has no map beside it, and the browser would report a missing file.
+const tippyDist = createLazyAsset(() => dirname(fileURLToPath(import.meta.resolve('tippy.js'))));
+const popperDist = createLazyAsset(() => join(dirname(fileURLToPath(import.meta.resolve('@popperjs/core'))), '..', 'umd'));
+const withoutSourceMap = (js) => js.replace(/\/\/# sourceMappingURL=.*$/m, '');
+
+export const getTippyCss = createLazyAsset(() => readFileSync(join(tippyDist(), 'tippy.css'), 'utf8'));
+
+export const getTippyLightBorderCss = createLazyAsset(() => readFileSync(join(tippyDist(), '..', 'themes', 'light-border.css'), 'utf8'));
+
+export const getPopperJs = createLazyAsset(() => withoutSourceMap(readFileSync(join(popperDist(), 'popper.min.js'), 'utf8')));
+
+export const getTippyJs = createLazyAsset(() => withoutSourceMap(readFileSync(join(tippyDist(), 'tippy.umd.min.js'), 'utf8')));

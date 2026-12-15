@@ -11,7 +11,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { emitLiveShell, emitSingleFileShell, resolveShellAssets, getInlineDisplayHead } from '../src/interpreter/index.js';
+import { emitLiveShell, emitSingleFileShell, resolveShellAssets, getInlineDisplayHead, SINGLE_FILE_CDN_ROOT } from '../src/interpreter/index.js';
 import { HEAD_ASSET_LINKS } from '../src/interpreter/assets/font-loader.js';
 import { MASTER_BOOK_SHELL_PARAMS } from './fixtures/master-book/shell-params.mjs';
 
@@ -168,6 +168,11 @@ export async function run() {
     assert.ok(!live.includes('<script src='), 'inlined live: the engine is an inline <script>, not a src reference');
     assert.ok(live.includes('window.enscribe={render(){}}') && live.includes('<\\/script>'),
       'inlined live: engine bytes inlined with </script> neutralized');
+    for (const [what, page] of [['live folder', live], ['single file', emitSingleFileShell({ source: 'x', title: 'T', editable: true, inline })], ['read-only single file', emitSingleFileShell({ source: 'x', title: 'T', editable: false, inline })]]) {
+      assert.ok(page.includes("hoverPreviewMode: 'inline'"), `#690: an inlined ${what} has the hover previews' library inside, as \`enscribe render\` does`);
+    }
+    assert.ok(!emitSingleFileShell({ source: 'x', title: 'T', editable: true }).includes('hoverPreviewMode'),
+      '#690: a page that loads Enscribe from the web keeps the browser default (the library linked)');
     assert.ok(live.includes("documentFontsCss: 'skip', katexCss: 'skip'"),
       'inlined live: the render SKIPS re-linking display assets (the head already inlines them → offline)');
     assert.ok(live.includes("import('./editor-codemirror.js')"),
@@ -181,7 +186,7 @@ export async function run() {
       'inlined single-file: engine + CSS embedded, no references');
     assert.ok(sf.includes("documentFontsCss: 'skip', katexCss: 'skip'"),
       'inlined single-file: the render skips re-linking display assets');
-    assert.deepStrictEqual(realRefs(sf), ['https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.0/dist/editor-codemirror.js'],
+    assert.deepStrictEqual(realRefs(sf), [`${SINGLE_FILE_CDN_ROOT}dist/editor-codemirror.js`],
       'inlined chrome, no inline.editor: the editor rides its href delivery (here the CDN)');
     console.log('PASS: #364 — inlined delivery embeds engine + CSS + display assets (editor rides its href delivery when not inlined)');
   }
