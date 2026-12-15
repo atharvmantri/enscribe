@@ -856,7 +856,8 @@ function wireEditSave(root, { pristineHtml, getSource }) {
   const status = root.querySelector('[data-edit-status]');
   // `returnValue` is the form Chrome and Edge before 119 need; the rest read `preventDefault`.
   const askBeforeLeaving = (e) => { e.preventDefault(); e.returnValue = true; };
-  let written = getSource();             // the text last written: at first, the page's own
+  const ownText = getSource();           // what this page's own file holds, unless a save replaced it
+  let written = ownText;                 // the text last written: at first, the page's own
   let whereWritten = SAVE_STATUS.unchanged;
   const setStatus = () => {
     const unsaved = getSource() !== written;
@@ -877,7 +878,8 @@ function wireEditSave(root, { pristineHtml, getSource }) {
       const res = await writeSavedFile(html, { fileHandle, suggestedName: suggestedFileName(docTitle, typeof location !== 'undefined' ? location.href : '') });
       if (res.method === 'fsa' && res.handle) fileHandle = res.handle;
       written = source;
-      whereWritten = res.method === 'download' ? SAVE_STATUS.downloaded : SAVE_STATUS.chosen(res.handle?.name);
+      if (res.method !== 'download') whereWritten = SAVE_STATUS.chosen(res.handle?.name);
+      else whereWritten = source === ownText ? SAVE_STATUS.unchanged : SAVE_STATUS.downloaded;
       setStatus();
     } catch (err) {
       // The user dismissing the save picker (AbortError) is not a failure — stay unsaved, silently.
@@ -1143,7 +1145,7 @@ function mountArticleEditLoop({ root, proc, masterSource, loadedFile, editor, de
   root.innerHTML = renderLiveArticleEditView(renderArticle(currentSource), undefined, saveable);
   wireEditTabs(root);
   applyPersistedEditLayout();   // #435: a persisted split reveals both panes BEFORE the editor mounts below
-  // #351 — a single-file vessel serializes edits back into itself; wire the Save button + its status.
+  // #351 — Save writes the single-file vessel again with the edits in it; wire the button + its status.
   const save = saveable
     ? wireEditSave(root, { pristineHtml: saveContext.pristineHtml, getSource: () => currentSource })
     : null;
@@ -2099,6 +2101,9 @@ export function renderInto(target, source, options = {}) {
  *      external script's load before moving on — exactly the blocking, in-order
  *      semantics the browser gives parsed (non-async) scripts. A parallel
  *      Promise.all would run `mermaid.initialize` before `mermaid` exists.
+ *      A script that does not load costs what needs it and nothing after it, as
+ *      on a parsed page: with no network, a diagram stays undrawn and the hover
+ *      previews still work (#690).
  *
  *   2. Dedup. In a live editor this runs on every edit. Re-fetching and
  *      re-evaluating the multi-megabyte mermaid/Tippy/Popper bundles each
@@ -2106,7 +2111,8 @@ export function renderInto(target, source, options = {}) {
  *      already loaded into <head> is skipped (its global is already there). The
  *      check is <head>-scoped, not whole-document, so the inert original still in
  *      the target subtree is not mistaken for a completed load (see
- *      externalAlreadyLoaded).
+ *      externalAlreadyLoaded). A library inside the page (hoverPreviewMode
+ *      'inline') is an inline script and does run again: 1.4 ms an edit.
  *
  *   3. DSL re-render kick. mermaid's init is `mermaid.initialize({ startOnLoad:
  *      true })`, which only renders on the initial DOMContentLoaded — correct for
@@ -2163,15 +2169,19 @@ function externalAlreadyLoaded(src) {
   );
 }
 
-/** Re-create an external <script src>, append to <head>, resolve on load. */
+/**
+ * Re-create an external <script src>, append to <head>, resolve when it has loaded or failed. Listeners,
+ * not `onload`/`onerror`: a diagram's script carries an `onerror` of its own, which says in the page that the
+ * library did not load. One that failed is taken out again, so it does not read as loaded at the next render.
+ */
 function loadExternalScript(original) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const s = document.createElement('script');
     for (const { name, value } of [...original.attributes]) {
       s.setAttribute(name, value);
     }
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error(`executeAssets: failed to load ${original.getAttribute('src')}`));
+    s.addEventListener('load', () => resolve());
+    s.addEventListener('error', () => { s.remove(); resolve(); });
     document.head.appendChild(s);
   });
 }

@@ -197,6 +197,24 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       A(seen.linked.length === 0, `the inlined page links ${seen.linked.join(', ')} from the web`);
       A(seen.previews[0]?.includes('21'), `pointing at a reference shows no preview of the equation (got ${JSON.stringify(seen.previews[0])})`);
       A(seen.previews[1]?.includes('Doe'), `pointing at a citation shows no preview of the work (got ${JSON.stringify(seen.previews[1])})`);
+      // A diagram's library is the one thing an inlined page still asks the web for. With no network it fails,
+      // and that costs the diagram and nothing after it: the previews still show, and the page says which
+      // library did not load, as a page of `enscribe render` does.
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nSee <ref @sec:cups>.\n\n<mermaid #fig:m |\ngraph TD\n  A --> B\n>\n');
+      const second = join(dir, 'hover-diagram.html');
+      writeFileSync(second, buildSingleFile({ master, delivery: 'inlined', warn: () => {} }).html, 'utf8');
+      const page2 = await browser.page(/* offline */ true);
+      await page2.goto(pathToFileURL(second).href);
+      await page2.waitFor('a.ref', 5000);
+      const withDiagram = await page2.eval(async () => {
+        const until = async (f) => { for (let i = 0; i < 150; i++) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } return null; };
+        const said = await until(() => document.querySelector('.enscribe-dsl-error'));
+        await until(() => window.tippy);
+        document.querySelector('a.ref').dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+        return { said: said && said.textContent, preview: !!(await until(() => document.querySelector('.tippy-box'))) };
+      });
+      A(withDiagram.preview, 'beside a diagram whose library did not load, pointing at a reference shows no preview: a script that fails to load must not stop the scripts after it');
+      A(/failed to load/.test(withDiagram.said ?? ''), 'the page does not say that the diagram\'s library did not load');
       console.log(`PASS: #690 Tier 2 — an inlined page shows its hover previews OFFLINE in ${driver.name} and links nothing from the web`);
     }
 

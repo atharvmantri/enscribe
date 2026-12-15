@@ -36,8 +36,8 @@ export const SAVE_STATUS = {
 // the other inactive. Identical for book + article. (With `defaultTab='source'` this emits exactly the
 // pre-#editability markup.)
 //
-// `saveable` (#351) — the single-file vessel case: edits serialize back into the self-contained file, so
-// the bar carries a Save button + a status (SAVE_STATUS, set by browser.js `wireEditSave`; at first
+// `saveable` (#351) — the single-file vessel case: Save writes the self-contained file again with the edits
+// in it, so the bar carries a Save button + a status (SAVE_STATUS, set by browser.js `wireEditSave`; at first
 // nothing is unsaved: the editor holds the embedded source). Otherwise (a served/live
 // document) editing stays preview-only — saving writes a self-contained file, which only the single-file
 // vessel is — and the status keeps the preview-only marker.

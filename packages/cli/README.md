@@ -62,8 +62,8 @@ enscribe build paper.emd --live -o paper-live/  # a folder to serve; add ?edit t
 
 `--single-file` writes one `.html` that holds the document and the files it names, and
 opens from disk. When the document is one file, the page has an editor, and Save writes
-the changes into the page. With `--assets inlined` Enscribe is inside the file too; without it, the page loads
-Enscribe from the web when it is opened. `enscribe build --help` lists the options.
+the page again, with the changes in it. With `--assets inlined` Enscribe is inside the file
+too; without it, the page loads Enscribe from the web when it is opened. `enscribe build --help` lists the options.
 
 ### `enscribe export-jats`
 

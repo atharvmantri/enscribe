@@ -374,35 +374,37 @@ instead of fetch) and forecloses the server.
   whole, **read-only**, and the run says so; a website's pages are not carried (below).
 - **Save — the self-saving document (#351).** A single-file document's edits are no longer preview-only.
   **Save** serializes the edited source back into the vessel by REUSING its exact structure: the pristine
-  file HTML (snapshotted at mount, before the render / editor mutate the DOM) with ONLY the
-  `<template id="enscribe-source">` content swapped for the edited source (`serializeSavedFile`). So the
-  saved file is the original vessel with a new embedded source — its asset-delivery mode is preserved by
-  construction (inlined stays inlined, CDN stays CDN) and it self-renders when reopened; no re-build, no
-  re-render. It writes via the **File System Access API** (Chromium/Edge — overwrite the opened file IN
-  PLACE, the handle persisted for the session so later saves need no prompt) with a **download fallback**
-  everywhere else (Firefox/Safari — a fresh copy of the page); feature-detected, never hard-failing.
-  Save is offered ONLY for the single-file vessel — a served/live document stays preview-only (there is
-  no file to write back into) — and only when the page is editable. Save suggests the page's own file
-  name (the last part of its address), so the reader replaces the file they opened; the document's title
-  is the fallback when the page has no file name. The write path (`writeSavedFile`) lives beside
+  file HTML (snapshotted at mount, before the render / editor mutate the DOM) with ONLY the `<template
+  id="enscribe-source">` content swapped for the edited source (`serializeSavedFile`). So the saved file is
+  the original vessel with a new embedded source — its asset-delivery mode is preserved by construction
+  (inlined stays inlined, CDN stays CDN) and it self-renders when reopened; no re-build, no re-render. It
+  writes via the **File System Access API** (Chromium/Edge — the reader picks the file, the one they opened
+  or another; its handle is kept for the session, so later saves go to it without asking) with a **download
+  fallback** everywhere else (Firefox/Safari — a fresh copy of the page); feature-detected, never
+  hard-failing. Save is offered ONLY for the single-file vessel — a served/live document stays preview-only
+  (there is no file to write back into) — and only when the page is editable. Save suggests the page's own
+  file name (the last part of its address), so the reader replaces the file they opened; the document's
+  title is the fallback when the page has no file name. The write path (`writeSavedFile`) lives beside
   `serializeSavedFile` in `master-document/save-single-file.js`; the vessel structure is unchanged (no
   `emitSingleFileShell` edit — the pristine HTML is snapshotted at runtime).
 - **The status beside Save says what happened (#708).** It compares the editor's text with the text last
   written: they differ, `unsaved`; they are the same, where that text is. After a save through the
   browser's file picker, `saved`, and its hover text names the file the reader chose. After a download,
-  `saved in the downloaded file`, and its hover text says that this page still holds the old text: the
-  change is safe, but Read, which loads the page from its own file, will not show it. The words never say
+  `saved in the downloaded file`, and its hover text says that this page still holds the old text: Read,
+  which loads the page from its own file, will not show the change. (The page hands the file to the browser
+  and is not told whether the reader then stopped the download, so it says the same in that case.) A
+  download of a page with no edits holds the page's own text, so nothing is called old. The words never say
   that the change is in this page's own file, because the page cannot know it: the reader may have chosen
   another file. An edit made while a save is being written is not in what was written, so it stays
   `unsaved`. The words are one table (`SAVE_STATUS`, `master-document/live-edit-view.js`).
 - **An unsaved change is not lost without a question (#708).** While the status says `unsaved`, the page
-  asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's,
-  and it asks only after the reader has typed or clicked in the page). One rule covers every way out —
-  Read, a reload, closing the tab, following a link — because it is held where the status is set
-  (`wireEditSave`, `interpreter/browser.js`) and not at any of them. A cancelled save leaves the text
-  unsaved, so the page still asks. **Only a surface with Save asks:** the playground, the book editor and
-  the website editor keep nothing (`preview — unsaved`), and a question on every exit there would have no
-  better answer to offer.
+  asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's, it
+  asks only after the reader has typed or clicked in the page, and a phone's browser may not ask at all).
+  One rule covers every way out — Read, a reload, closing the tab, following a link — because it is held
+  where the status is set (`wireEditSave`, `interpreter/browser.js`) and not at any of them. A cancelled
+  save leaves the text unsaved, so the page still asks. **Only a surface with Save asks:** the playground,
+  the book editor and the website editor keep nothing (`preview — unsaved`), and a question on every exit
+  there would have no better answer to offer.
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
   engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
@@ -494,7 +496,8 @@ this axis is the *chrome* assets. **Inlined takes in the display assets too**, b
 everything is inside: fonts and KaTeX go into the shell's head, and the library of the hover previews
 (Popper, Tippy) comes out of the render, as it does in the pages `enscribe render` and `enscribe import`
 write (`hoverPreviewMode: 'inline'`, `interpreter.md` §10.2). The one exception is a diagram's library
-(Mermaid, abcjs), which still loads from the web.
+(Mermaid, abcjs), which still loads from the web; with no network it costs that diagram, with a mark that
+says so, and nothing else on the page.
 
 | Value | Who admits it | Shape |
 |---|---|---|

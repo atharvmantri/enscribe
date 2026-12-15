@@ -139,6 +139,28 @@ export async function run() {
     } finally { await page.close(); }
   }
 
+  // ── #708 — a download of a page with no edits holds the same text: nothing is old ────────────
+  {
+    const page = await openEditView({ oneFile: true });
+    try {
+      await page.save(undefined);
+      assert.deepStrictEqual([page.status(), page.hover()], ['saved', 'Nothing is unsaved.'],
+        '#708: with nothing edited, the downloaded file and this page hold the same text, so the words do not call this page old');
+    } finally { await page.close(); }
+  }
+
+  // ── #708 — a save that fails saved nothing ───────────────────────────────────────────────────
+  {
+    const page = await openEditView({ oneFile: true });
+    const { error } = console;
+    console.error = () => {};   // the failure is reported there
+    try {
+      page.type(SRC_B);
+      await page.save(pickerChoosing('cups.html', () => { throw new Error('the disk is full'); }));
+      assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: a save that failed saved nothing, so the page still asks');
+    } finally { console.error = error; await page.close(); }
+  }
+
   // ── #708 — a page with no Save never asks: there is nothing better to answer ─────────────────
   {
     const page = await openEditView({ oneFile: false });

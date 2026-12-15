@@ -452,7 +452,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
  */
 export function singleFileWords(output, res) {
   const lines = [`Wrote ${output}. It holds ${res.master}${res.carried.length ? ` and ${listFiles(res.carried)}` : ''}.`];
-  if (res.editable) lines.push('It can be edited in a browser, and Save writes the changes into the page.');
+  if (res.editable) lines.push('It can be edited in a browser, and Save writes the page again, with the changes in it.');
   lines.push(res.delivery === 'inlined' ? 'It needs no network.' : 'It loads Enscribe from the web when it is opened.');
   return lines;
 }

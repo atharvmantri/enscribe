@@ -273,7 +273,7 @@ Options:
   --single-file        Build ONE .html holding the document, exactly as written,
                        and the files it reads and shows (not a file it only links
                        to); it opens from disk. Editable when the document is one
-                       file; Save writes the changes into the page
+                       file; Save writes the page again, with the changes
   --assets <mode>      Chrome/display asset delivery for --live / --single-file:
                        siblings (default for --live: copy assets flat),
                        cdn (default for --single-file: pinned jsDelivr),
