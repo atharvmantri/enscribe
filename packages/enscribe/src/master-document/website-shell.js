@@ -162,19 +162,19 @@ const SHELL_BODY_SCRIPTS =
 
 // The external-DSL contract marker the diagram handler emits on every diagram's `<pre>` container,
 // regardless of render mode (the value is the DSL's registry name). collectDslNames reads it back
-// from rendered fragments to learn which DSLs a site uses; the value space is the lowercase
-// [a-z0-9-] of a registry name.
+// from a rendered page to learn which DSLs it uses; the value space is the lowercase [a-z0-9-] of a
+// registry name.
 const DSL_MARKER_RE = /data-enscribe-dsl="([a-z0-9-]+)"/gi;
 
 /**
- * Collect the `data-enscribe-dsl` marker names present in a rendered content fragment into `into`,
- * the accumulator the static-website build grows across every page to learn the site-wide DSL set
- * (#298). The marker is mode-independent contract markup — it is present whether or not the live
- * runtime is loaded — so scanning the rendered body is the canonical "does this page use mermaid/abc"
- * signal, independent of which delivery the runtime takes.
+ * Collect the `data-enscribe-dsl` marker names present in a rendered content fragment (#298). The marker
+ * is mode-independent contract markup — it is present whether or not the live runtime is loaded — so
+ * scanning the rendered body is the canonical "does this page use mermaid/abc" signal, independent of
+ * which delivery the runtime takes.
  *
  * @param {string} contentHtml - a page's rendered content fragment.
- * @param {Set<string>} into   - the site-wide accumulator (returned for convenience).
+ * @param {Set<string>} into   - a set to add to (returned). The command published as 0.5.0 gathers a whole
+ *   site's names this way, and it accepts any later 0.5 engine.
  * @returns {Set<string>}
  */
 export function collectDslNames(contentHtml, into = new Set()) {
@@ -183,25 +183,24 @@ export function collectDslNames(contentHtml, into = new Set()) {
 }
 
 /**
- * Build the universal head's live-diagram runtime block (#298): for each REGISTERED external DSL the
- * site uses, the DSL's pinned-CDN `<script src>` (the library — browser-cached across pages, NEVER
- * inlined) followed by its init `<script>`, in registry order. Returns '' when the site uses no DSL,
- * so a diagram-free site's head is byte-unchanged.
+ * A page's live-diagram runtime (#298): for each REGISTERED external DSL named in `dslNames`, the DSL's
+ * pinned-CDN `<script src>` (the library — browser-cached across pages, NEVER inlined)
+ * followed by its init `<script>`, in registry order. '' for a page with no diagram.
  *
  * This is the live-link delivery (CDN `<script src>`), relocated from the per-document body — where
- * `injectDslAssets` prepends it — to the ONE universal head: a book chapter's body-injected runtime is
- * sliced off by extractBookPart, and an article fragment's would duplicate within the page, so for a
- * website the runtime belongs in the shared head (the same single-source location as the KaTeX/fonts
- * links). The CDN URL + init script are REUSED from each DSL's `liveAssets` (the same pinned versions
- * the standalone live-link render emits — cdn-versions.test.js guards them), never hardcoded here. The
- * inits are head-safe: mermaid uses `startOnLoad` (its own DOMContentLoaded scan) and abc's init guards
- * on `document.readyState`, so both defer to after the body parses even though they run in the head.
+ * `injectDslAssets` prepends it — to the page shell: a book chapter's body-injected runtime is sliced
+ * off by extractBookPart, and an article fragment's would duplicate within the page. The CDN URL + init
+ * script are REUSED from each DSL's `liveAssets` (the same pinned versions the standalone live-link
+ * render emits — cdn-versions.test.js guards them), never hardcoded here.
  *
- * Passed UNCHANGED to every page so the universal head stays byte-identical across pages: each page
- * runs its own diagrams, and a DSL's init is a no-op on a page whose body has none of its markers.
+ * #717: the shell puts it at the END of the body, so a page's words never wait for a library (a
+ * `<script src>` holds back everything after it). The page is still loading there, so both inits work as
+ * written: mermaid's `startOnLoad` and abc's `document.readyState` guard each wait for the page's own event.
+ * (Its name, and the shell's `dslHead`, are from when it stood in the head. They stay: the command published
+ * as 0.5.0 calls both, and it accepts any later 0.5 engine.)
  *
- * @param {Iterable<string>} dslNames - the site-wide `data-enscribe-dsl` names (collectDslNames output).
- * @returns {string} the head's diagram-runtime HTML, or '' if the site uses no registered DSL.
+ * @param {Iterable<string>} dslNames - the page's `data-enscribe-dsl` names (collectDslNames output).
+ * @returns {string} the page's diagram-runtime HTML, or '' if it holds no registered DSL's diagram.
  */
 export function buildWebsiteDslHead(dslNames) {
   const present = new Set(dslNames);
@@ -225,8 +224,8 @@ export function buildWebsiteDslHead(dslNames) {
  * @param {string} o.title      - the page `<title>`.
  * @param {string} o.topBar     - the website top bar (buildWebsiteTopBar output).
  * @param {string} o.content    - the page's content fragment (article or book body).
- * @param {string} [o.dslHead]  - the live-diagram runtime block for the universal head
- *        (buildWebsiteDslHead output); '' (the default) leaves the head byte-unchanged. #298.
+ * @param {string} [o.dslHead] - the runtime of the page's own diagrams (buildWebsiteDslHead output),
+ *        put last in the body, after the shell's scripts; '' (the default) for a page with none. #298, #717.
  * @param {string} [o.playgroundHref] - the page's LIVE counterpart URL (e.g. `live/?page=<slug>`,
  *        depth-relative). When set, a uniform "open in playground" link is emitted at the top of the
  *        content region — the static site's (view-only) path to its live, editable twin. Omitted ⇒ no
@@ -271,14 +270,14 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
 ${headMeta ? headMeta + '\n' : ''}${HEAD_ASSET_LINKS}
 <style>
 ${universalHeadStyle(defaultCss)}
-</style>${themeStyle}${dslHead ? `\n${dslHead}` : ''}
+</style>${themeStyle}
 </head>
 <body>
 <div class="enscribe-site">
 ${topBar}
 ${body}
 </div>
-${SHELL_BODY_SCRIPTS}
+${SHELL_BODY_SCRIPTS}${dslHead ? `\n${dslHead}` : ''}
 </body>
 </html>
 `;
