@@ -389,11 +389,13 @@ instead of fetch) and forecloses the server.
   edit — the pristine HTML is snapshotted at runtime).
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
-  **pinned, published npm package** on jsDelivr — `cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.0/`,
-  an **immutable version** (not the moving `@main` git ref the initial stopgap used). The npm tarball
-  is not flat, so the four chrome assets are referenced at their real per-package paths (engine + the
-  bundled editor in `dist/`, the stylesheets under `src/`), each verified to resolve with the correct MIME
-  (`application/javascript` / `text/css`). Bumping the pin is one edit; a self-host or alternate tag is
+  engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
+  version** (not the moving `@main` git ref the initial stopgap used). A test holds the pin to the
+  version in the engine's `package.json`, so the version a page is built with and the engine it loads
+  are one. The address answers once that version is published; a page built with a version not yet
+  published opens blank. The npm tarball is not flat, so the four chrome assets are referenced at their
+  real per-package paths (engine + the bundled editor in `dist/`, the stylesheets under `src/`). A
+  self-host or alternate tag is
   the emitter's `assetBase` / `assets` override. (NB: `raw.githubusercontent.com` serves `text/plain`
   + `nosniff`, which browsers refuse to execute — hence jsDelivr.)
 
@@ -546,7 +548,7 @@ document** — and the split lands on the very view-vs-edit boundary above:
   `<template>` and the files it reads and shows beside it (§What travels with a document), and mounts
   it via `mountLiveDocument` with the carried files as its reader; editable iff the document is one
   file (no `<… src>` entry, `hasMasterSrcEntries`), else read-only, and the run says so; chrome +
-  display assets load from the web (the **pinned npm package** `@enscribejs/enscribe@0.5.0` on
+  display assets load from the web (the **pinned npm package**, the engine's own version, on
   jsDelivr — *not* `raw.githubusercontent.com`, which serves `text/plain`+`nosniff` and won't execute)
   under the **`--assets cdn`** default; **`--assets inlined`** (#364/#365) instead embeds the engine +
   CSS + fonts + KaTeX + the bundled editor so the file opens from `file://` with **no network at all**

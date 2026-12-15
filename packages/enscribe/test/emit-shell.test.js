@@ -11,7 +11,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { emitLiveShell, emitSingleFileShell, resolveShellAssets, getInlineDisplayHead } from '../src/interpreter/index.js';
+import { emitLiveShell, emitSingleFileShell, resolveShellAssets, getInlineDisplayHead, SINGLE_FILE_CDN_ROOT } from '../src/interpreter/index.js';
 import { HEAD_ASSET_LINKS } from '../src/interpreter/assets/font-loader.js';
 import { MASTER_BOOK_SHELL_PARAMS } from './fixtures/master-book/shell-params.mjs';
 
@@ -181,7 +181,7 @@ export async function run() {
       'inlined single-file: engine + CSS embedded, no references');
     assert.ok(sf.includes("documentFontsCss: 'skip', katexCss: 'skip'"),
       'inlined single-file: the render skips re-linking display assets');
-    assert.deepStrictEqual(realRefs(sf), ['https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.0/dist/editor-codemirror.js'],
+    assert.deepStrictEqual(realRefs(sf), [`${SINGLE_FILE_CDN_ROOT}dist/editor-codemirror.js`],
       'inlined chrome, no inline.editor: the editor rides its href delivery (here the CDN)');
     console.log('PASS: #364 — inlined delivery embeds engine + CSS + display assets (editor rides its href delivery when not inlined)');
   }
