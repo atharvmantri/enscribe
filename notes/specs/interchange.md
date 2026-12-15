@@ -47,7 +47,7 @@ dispositions"); its text is Pandoc's normal form of the author's file. So:
 |---|---|---|---|---|
 | Quarto | yes | yes | **yes (the target)** | pandoc, with the Quarto table |
 | LaTeX | yes (lossy) | yes (lossy) | no | pandoc |
-| DOCX | yes (content) | yes (content) | no | pandoc |
+| DOCX | yes (content) | yes (content) | no | pandoc; read with the Word table |
 
 ## Pandoc's tree (every format Pandoc reads)
 
@@ -57,12 +57,12 @@ table of Pandoc's tree, `packages/ehtml/interchange/pandoc.yaml` ("The table of
 Pandoc's tree", below): a row for each kind, and for each case of a kind that the
 selector cannot say. The table holds what is true of Pandoc's tree for every format
 Pandoc reads. A format that lays conventions of its own on the tree (Quarto's callouts
-and cross-reference prefixes, LaTeX's theorem environments, R Markdown's labels)
-states them in a table of its own, which names this one with `extends: pandoc`.
+and cross-reference prefixes, LaTeX's theorem environments, R Markdown's labels), or
+whose reader leaves things out that Pandoc does not say (Word's tracked changes), states them in a table of its own, which names this one with `extends: pandoc`.
 
 **Which table reads a file.** A file of a format with a table of its own is read by
 that table, with the reader the table names (`reader`, "A file"): a `.qmd` by the
-Quarto table, an `.Rmd` by the R Markdown table, a `.tex` and a `.latex` by the LaTeX table (`EXT_TO_TABLE`, the
+Quarto table, an `.Rmd` by the R Markdown table, a `.tex` and a `.latex` by the LaTeX table, a `.docx` by the Word table (`EXT_TO_TABLE`, the
 importer's one map of them, which the page "What translates" reads). Any other file is read by the table of Pandoc's tree, with
 the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc). A reader
 given by hand (`--from`) is read by the table of Pandoc's tree: the author has chosen
@@ -571,7 +571,8 @@ drop is never console-only:
   table") say lines of the same form, with where each thing stood: one line for each
   command or file, with its count and its lines (``… is left out, with all it holds:
   `\vspace` (3 times, lines 14, 20).``), or one line for the row, counted (``A comment
-  is not kept (3 times, lines 6, 7, 12).``). A `bibliography:` file the document names that
+  is not kept (3 times, lines 6, 7, 12).``). What a Word file holds and Pandoc's reader leaves
+  out is said the same way ("The Word table"), with no line, since a Word file has none. A `bibliography:` file the document names that
   cannot be read is reported as any library that cannot be read is, once, in the
   engine's words ("Paths an import writes").
   What Pandoc itself warns about reaches the seam too, in Pandoc's words
@@ -630,7 +631,11 @@ A degrade or a loss is reported to the user, on the stream and, where content is
 lost in the reading flow, by a marker in the document (the "Import loss accounting"
 section above). A setting or a piece of publishing metadata that is left out is
 listed once per run, in one line that names it, not once per occurrence. Nothing is left out with
-no report, so no row can say "never report".
+no report, so no row can say "never report". One kind of loss is said on the page "What
+translates" and not in the run (ruled 2026-12-14): typesetting that the outside reader hands
+over no trace of (a font, a size or a colour set by hand in Word), so the run cannot know
+whether a document held any. Its row says so (`report: page`), and the guard holds that the
+reader hands nothing over ("The guard").
 
 A round trip is the composition of the two conversions: what running the export and
 then the import gives. It is not decided separately, and it cannot be read off the two
@@ -776,7 +781,7 @@ keyed.
 | `to` | both | a selector on the other side, or `text` (only its words are kept) | unless `none` |
 | `choice` | both | a key of `choices` | exactly when `disposition` is `choice` |
 | `message` | both | one sentence: what is lost, in the words a user will read, naming no issue (an issue the loss belongs to goes in the `note`) | when `degrades` or `none` |
-| `report` | both | `each` or `summary` (once per run, in one line) | no; `each`; only with `none` |
+| `report` | both | `each`, `summary` (once per run, in one line) or `page` (on "What translates" alone: "The four dispositions") | no; `each`; only with `none`; `page` only on an import row of a format with an outside reader |
 | `macro` | import | one line Pandoc reads before the document, which marks a construct Pandoc's reader skips ("The macro file") | no; only in a file with a `reader` |
 | `limit` | both | whose limit the loss is: `format` (the other format has no form for it), `reader` (the outside reader or writer, Pandoc, does not hand it over; `note` names the upstream issue when one is known), `language` (Enscribe has no form for it) | no; only with `degrades` or `none` |
 | `back` | export | a selector on the Enscribe side, or `text` | when the format has an import list and something comes back |
@@ -845,7 +850,9 @@ with it. A `SkippedContent` also has `contents`, the whole of what it holds, tri
 keyed by it matches one exact line (`\setcounter{secnumdepth}{-\maxdimen}`, Pandoc's
 template's). A `MacroAlreadyDefined` has `command` too, the command it names. A comment of a
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
-named `Comment` ("The LaTeX table"). Like an entry of the metadata, each stands outside
+named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
+log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
+`UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
 this view of a node (`pandocView`), and the guard imports it, so it is stated once. A value is written bare, or in double quotes when it holds a space or
 `]`. No value holds a double quote: a quoted value ends at the next one, and no row
@@ -1323,12 +1330,14 @@ are kept.
   `reader` of the file the row is in, where it names one (`quarto.lua-smart`
   for the Quarto table's rows). `cited` is the body
   of a document that names its bibliography (`probe.bib`, which the guard writes beside
-  the example), for the citations' rows: a citation prints from its library. A `tree` frame is valid JSON with its
+  the example), for the citations' rows: a citation prints from its library. A table whose
+  reader reads Word files has its examples in Word's markup ("The Word table"). A `tree` frame is valid JSON with its
   example empty, so a `tree` example is a whole list of blocks.
 - **Pandoc makes each example's tree once,** through the one call to Pandoc, and the
   tree is stored beside the guard (`packages/cli/test/interchange-pandoc-trees.json`)
   with the Pandoc that made it, the reader, the hash of the framed example and, for a
-  reader the importer ships, the hash of the reader's file ("The call to Pandoc"): the
+  reader the importer ships, the hash of the reader's file ("The call to Pandoc"), or, for a
+  reader whose file holds its pictures, the filter's: the
   read-back guard's stored trees, keyed by the table and the row (a row of an extending
   file is keyed by that file, so that its tree, read with that file's reader, is not a
   tree of the file it extends). `make-pandoc-trees.mjs` makes and
@@ -1479,7 +1488,13 @@ are kept.
   it, at the end of the document, one `<library>` for each file named. Every setting the
   rows give (the document's row, `Pandoc`, and an entry whose row decides `<config>`)
   is written in one `<config>`, right after `<meta>` (first, when there is no `<meta>`),
-  holding them all; an entry's setting wins over the document's for the same key. No
+  holding them all; an entry's setting wins over the document's for the same key. The works
+  a document holds in itself (`references`: the works a Word file's citations carry, or those a
+  Markdown author writes in the front matter) are one `<library csl-json>` with the works in it,
+  as CSL-JSON, beside the libraries a `bibliography` names. Pandoc's records are CSL's, field for
+  field: a text is its words, with the markup CSL-JSON has a form for (`<i>`, `<b>`, `<sup>`,
+  `<sub>`, small capitals) and any other as its words, which the run says
+  (`meta-references-markup`); a date written as text (`2020-05`) is CSL's `raw` date. No
   `<bibliography />` is written only where the document places the list ("The list of
   references"); a document that places none gets the list the pipeline places at the end.
   `<meta>` is written only when it holds something, as `<meta type=article>`. An entry
@@ -1540,13 +1555,19 @@ are kept.
   that a full disk cuts short is not restored, as for every command: the CLI writes its
   output in place. The run says what it
   wrote, in one line, as the render says what it copied beside a page ("Copied the 2
-  files the page shows beside it: …"), in its voice: "Wrote the 2 pictures heron.docx
-  holds beside it, in heron-media/." (one: "Wrote the picture heron.docx holds beside
-  it, in heron-media/."). It goes where the render's goes, on standard output, when the
+  files the page shows beside it: …"), in plain words (ruled 2026-12-14): "Wrote the 2 pictures from
+  heron.docx into heron-media/." (one: "Wrote the picture from heron.docx into
+  heron-media/."). It goes where the render's goes, on standard output, when the
   output is a file, and on standard error when the import itself goes to standard
   output. It is no loss, so it is no line of the account. A picture the file names that
   its media do not hold (a picture it links from outside) is any other picture: kept as
-  named, and looked for.
+  named, and looked for. **A picture browsers do not show** (ruled 2026-12-14): one in Windows'
+  drawing formats (`.emf`, `.wmf`), which Word and RTF files hold for drawings, equations and
+  charts pasted from older programs. It is written, and the output names it, as any picture;
+  it is not converted. The run says so in one line of the account, which names each as the
+  output does: "Browsers do not show pictures in the EMF and WMF formats: `heron-media/….emf`."
+  The line holds for every picture an import writes into its output, one the file holds or one
+  the document names, whatever the format it is read from.
 
 ### The Quarto table
 
@@ -2051,6 +2072,63 @@ entry of Pandoc's log (below).
   after a Markdown file's `\appendix`. An author's own `\renewcommand{\appendix}` is
   read as the author defined it, and the headings after it stay sections.
 
+### The Word table
+
+`word.yaml` extends the table of Pandoc's tree. A `.docx` is read by it, with Pandoc's
+reader `docx+citations`. Word mixes what a thing is with how it is set, as LaTeX does, and
+Enscribe carries the first: every row of Pandoc's tree applies, and the table's own rows
+say what Pandoc's reader of Word files leaves out (#677, #706; ruled 2026-12-14). Measured
+with Pandoc 3.10.
+
+- **What the reader leaves out, and does not log.** Pandoc's reader leaves these out of its
+  tree and says nothing of them, in its log or to the terminal. The filter that the call gives
+  Pandoc for a file that holds pictures ("The call to Pandoc") reads them from the file, beside
+  the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
+  taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
+  table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
+  filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
+  to the document.
+- **Tracked changes** (the row `word-review-markup`, keyed by `ReviewMarkup`). The document is
+  read as if every change were accepted, which is how Pandoc reads it: an insertion is kept,
+  a deletion is left out, a paragraph whose mark was deleted joins the next one, and moved
+  text stands where it was moved to. **Comments** are left out. One line in the run says both,
+  with the count of each kind there is: "Tracked changes are read as accepted, and comments are
+  left out: 5 insertions, 3 deletions, 2 comments." Insertions and deletions are counted in
+  Pandoc's own reading of the file with its changes kept (`track_changes`), where changes that
+  touch are one: an inserted paragraph's words and its mark are one insertion, as Word counts
+  them, and moved text is one deletion and one insertion. Comments are counted in the file's
+  comments, since Pandoc's reading leaves out a comment that stands at a point; a reply is a
+  comment. A change of formatting is no change of the words, and is not counted.
+- **A picture the file links to** (`word-linked-picture`, keyed by `LinkedPicture`). Word can
+  show a picture it does not hold (Insert and Link; a field), by a web address or a path on
+  the author's computer. Pandoc's reader leaves out such a picture, and one whose path leads
+  out of the file. One line in the run says how many, with their addresses as the file gives
+  them. The filter reads each part of the file that names pictures (the body, the notes, the
+  headers, the comments): a picture is linked when nothing it names is in the file (a picture
+  held and linked too is held), and one address is one picture.
+- **Citations.** A citation placed by Zotero, by Mendeley's older plugin or by EndNote is a
+  field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
+  citation, with its locator, prefix and suffix, and gives the works as the document's
+  `references` ("The metadata"), so the page prints it, and the list, in Enscribe's citation
+  style. The list that the reference manager typed is left out by the reader, and the heading
+  over it heads Enscribe's list ("The list of references"). A citation made with Word's own
+  Insert Citation, or with Mendeley Cite, carries its works in a form Pandoc's reader does not
+  read: it stays as its words, and the run says how many (`word-unread-citation`, keyed by
+  `UnreadCitation`). Another tool's citation comes as its words too, and nothing in the file
+  says it was one.
+- **Formatting set by hand** (`word-formatting`, keyed by Word's own element, `w:rPr`) and
+  **the page's layout** (`word-layout`, `w:sectPr`: the paper, the margins, the columns, the
+  running header and footer) are typesetting. Pandoc's reader hands over no trace of them, so
+  the rows are on "What translates" alone (`report: page`). Bold, italic, underline and the
+  like are not among them: Pandoc's tree has nodes for them, with rows of their own.
+- **An example** is written in Word's markup (the XML a `.docx` holds), in the form Word saves as
+  "Word XML Document": one file that holds every part of the document. The guard's maker
+  packs the parts into a `.docx`, and Pandoc reads that with the table's `reader`, so a row
+  is run on a Word file, and its example can be read in the table.
+- **What no row says yet:** Word's numbered captions and the cross-references to them, which
+  Pandoc's reader takes apart (#677's third part), and text boxes, charts and diagrams
+  (SmartArt), which it leaves out.
+
 ### The checks, when the tables are compiled
 
 The generator refuses to write the module, naming the file and the row, when:
@@ -2083,7 +2161,8 @@ The generator refuses to write the module, naming the file and the row, when:
    `degrades` or `none` row has no `message`; a row's or a choice's `message` names an
    issue (`#521` after a space, a bracket or the start; an author reading the run does
    not know one; a `#` after anything else, `{#1}` or `&#38;`, names none); `report`
-   is on a row that is not `none`; `limit` is on a row that is not `degrades` or
+   is on a row that is not `none`; `report: page` is on an export row, or in a file with no
+   outside reader; `limit` is on a row that is not `degrades` or
    `none`; or `limit: reader` is in a file with no outside reader;
 9. on an export row: `round-trip` is missing where the format has an import list, or
    present where it has none; a `none` export does not round-trip `none`; something
@@ -2194,7 +2273,11 @@ would be rows nothing runs. It fails, naming the row, when:
   say the same words), or once in the run (`summary`). What the
   run puts on the imported document's file as it writes it (the serializer's account)
   counts as reported. The bare frame's own reports are set aside first. This is the
-  `report` check.
+  `report` check;
+- on a `report: page` row: its example, in the source's own markup, does not hold the
+  construct `from` names; or the reader hands it over after all (a value the construct's
+  markup holds is in the example's tree), and then the row must say it in the run; or the run
+  reports anything for it.
 
 Three checks of the Pandoc importer stand apart from the rows. The importer must refuse
 a table with a tie, a row with a case it has no case for, or a case that names no row
@@ -2390,8 +2473,8 @@ states the subset; the loss is inherent, not a defect. Its terms are the LaTeX t
 
 ### DOCX — content in, styling lost (pandoc)
 
-DOCX content (paragraphs, headings, lists, tables, images, footnotes) maps
-reasonably; Word's presentational styling (fonts, colors, exact layout) does not —
+DOCX content (paragraphs, headings, lists, tables, images, footnotes, the citations of a
+reference manager) maps reasonably, and what does not is said ("The Word table"); Word's presentational styling (fonts, colors, exact layout) does not —
 **and should not.** enscribe re-semanticizes; Word styling is presentational noise
 the author re-expresses through enscribe themes. DOCX is primarily an *ingestion*
 on-ramp (get a Word manuscript's content into enscribe), not a fidelity target.
@@ -2424,7 +2507,7 @@ carries) goes behind the same call, with the same shape.
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
 | Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out (below) |
-| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
+| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
 
 **The pictures a file holds inside it.** A Word, OpenDocument, EPUB or RTF file holds
@@ -2434,7 +2517,12 @@ filter of Enscribe's (`packages/cli/src/pandoc-media.lua`) that writes each pict
 Pandoc's media bag into a folder of the call's own, under its path in the file; the
 reader fills the bag from the file alone, and the filter writes only an entry that holds
 bytes (an OpenDocument file's entry for a picture it links from outside holds none). The
-tree is the one Pandoc gives without the filter. The call does not use Pandoc's
+tree is the one Pandoc gives without the filter. For a Word file, the same filter also writes
+what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
+the form of Pandoc's log, into a second file of the call's own, and the call puts them after
+Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
+(Pandoc's Lua does, with no package), and reads it a second time with Pandoc's own reader, its
+changes kept, to count them; that second reading's messages are not said again. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops
