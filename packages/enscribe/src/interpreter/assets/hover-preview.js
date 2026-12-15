@@ -6,6 +6,9 @@
  *   - <a class="ref" href="#..."> cross-reference links (showing the target element)
  *   - <cite class="cite" data-keys="..."> citation markers (showing bib entries)
  *
+ * Each preview reads its target when it is shown, not when the page starts: a diagram is drawn later
+ * than that (#717).
+ *
  * Requires: tippy.js (bundled by enscribe or loaded from CDN).
  * The tippy-bundle includes @popperjs/core so no separate Popper script needed.
  */
@@ -96,6 +99,7 @@
     if (!noteEl) return;
     tippy(marker, {
       content: getNoteContent(noteEl),
+      onShow: function (tip) { tip.setContent(getNoteContent(noteEl)); },
       allowHTML: true,
       interactive: true,
       placement: 'top',
@@ -131,6 +135,7 @@
     })();
     tippy(linkEl, {
       content: content,
+      onShow: function (tip) { tip.setContent(getRefTargetContent(targetEl)); },
       allowHTML: true,
       interactive: false,
       placement: 'top',
@@ -177,6 +182,7 @@
     if (!content) return;
     tippy(citeEl, {
       content: content,
+      onShow: function (tip) { tip.setContent(getCiteContent(citeEl)); },
       allowHTML: true,
       interactive: true,
       placement: 'top',
