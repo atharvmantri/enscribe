@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, basename, join, resolve, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, collectDslNames, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { CliError } from './lib/cli-error.js';
@@ -167,17 +167,19 @@ export function discoverWebsitePages(masterSource) {
 // the reading itself. The document is rendered once, as `render` renders it; the run's record holds every
 // file it read — the files assembly read and the libraries and tables' data the engine read — and the
 // rendered page names the files it shows (its relative `src`s) and links to (its relative `href`s). A URL
-// names no file here. Each name is in the one spelling, relative to the master's folder.
+// names no file here. Each name is in the one spelling, relative to the master's folder. The same page says
+// whether it holds a diagram (`diagrams`), whose library no delivery puts inside (#715).
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 function documentFiles(masterPath) {
   const file = renderArticleFile({ value: readFileSync(masterPath, 'utf8'), path: masterPath }, { assetsDir: dirname(masterPath) });
   const record = file.data[ENSCRIBE_FILES_READ] instanceof Map ? [...file.data[ENSCRIBE_FILES_READ]] : [];
   const documents = record.filter(([, r]) => r.document).map(([name]) => name);
   const read = [...documents, ...record.filter(([name, r]) => !r.document && !URL_SCHEME.test(name)).map(([name]) => name)];
-  const page = pageFileNames(String(file));
+  const html = String(file);
+  const page = pageFileNames(html);
   const shown = page.shown.filter((name) => !read.includes(name));
   const linked = page.linked.filter((name) => !read.includes(name) && !shown.includes(name));
-  return { documents, read, shown, linked };
+  return { documents, read, shown, linked, diagrams: collectDslNames(html).size > 0 };
 }
 
 const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
@@ -248,6 +250,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   let children;
   const files = [];     // #626: every file of a book or an article the folder holds, by its one name
   const missing = [];   // and every one it names that is not there
+  let diagrams = null;  // whether it draws a diagram; null for a website, whose pages are not rendered here
   if (isWebsite) {
     const file = { data: {} };
     proc.runSync(tree, file);
@@ -257,6 +260,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // one name; one it names that is not there is said, once — the page shows it missing.
     const doc = documentFiles(masterPath);
     children = doc.documents;
+    diagrams = doc.diagrams;
     for (const name of [...doc.read, ...doc.shown, ...doc.linked]) {
       const from = resolve(masterDir, name);
       const linkedOnly = doc.linked.includes(name);
@@ -350,7 +354,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     'utf8',
   );
 
-  return { outDir: out, master: masterName, website: isWebsite, children, files, missing, assets: copiedAssets, delivery };
+  return { outDir: out, master: masterName, website: isWebsite, children, files, missing, diagrams, assets: copiedAssets, delivery };
 }
 
 // #626: the MIME type a carried file is labelled with, by its extension (a picture is shown from its bytes,
@@ -383,12 +387,12 @@ const FILE_MIME = {
  * @param {string} [opts.assetBase] - override the web asset base (default: jsDelivr; see emit-shell.js).
  * @param {'cdn'|'inlined'} [opts.delivery='cdn'] - the chrome asset-delivery mode (#363/#364). `cdn`
  *   (default) references the pinned jsDelivr package; `inlined` embeds engine + CSS + display assets in
- *   the file so it opens from `file://` with NO network at all. `siblings` is invalid for a single file
+ *   the file so it opens from `file://` with no network (a diagram's library still loads from the web). `siblings` is invalid for a single file
  *   (there are no siblings) and throws.
  * @param {(msg:string)=>void} [opts.warn=console.warn] - warning sink (the CLI silences it under --quiet).
- * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], delivery: string }}
+ * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], diagrams: boolean|null, delivery: string }}
  *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the
- *   files it names that are not there.
+ *   files it names that are not there; `diagrams`: whether it draws a diagram (null for a website).
  */
 export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', warn = (m) => console.warn(m) }) {
   if (delivery === 'siblings') {
@@ -436,11 +440,22 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   }
 
   const fileTitle = title ?? (extractDocumentTitle(masterSource) || masterName);
-  // INLINED delivery (#364): embed the chrome + display bytes so the file needs no network at all.
+  // INLINED delivery (#364): embed the chrome + display bytes so the file needs no network (but to draw a
+  // diagram, #715).
   const inline = delivery === 'inlined' ? readInlineChrome() : undefined;
   const html = emitSingleFileShell({ source: masterSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName, files });   // #630: its name heads the include chain
-  return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, delivery };
+  return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, diagrams: doc ? doc.diagrams : null, delivery };
 }
+
+/**
+ * What a page with everything inside still needs the network for: the library that draws a diagram, and
+ * nothing else (#715; delivery-modes.md §"Asset delivery"). `diagrams` is null for a website, whose pages
+ * the build does not render.
+ * @param {{diagrams: boolean|null}} res
+ */
+const networkNeeded = ({ diagrams }) => (diagrams === null ? 'no network, except to draw a diagram if a page has one'
+  : diagrams ? 'no network, except to draw its diagrams' : 'no network');
+
 
 /**
  * What a `--single-file` build wrote, in plain words, for the command line to print (#626): the page, the
@@ -453,7 +468,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
 export function singleFileWords(output, res) {
   const lines = [`Wrote ${output}. It holds ${res.master}${res.carried.length ? ` and ${listFiles(res.carried)}` : ''}.`];
   if (res.editable) lines.push('It can be edited in a browser, and Save writes the page again, with the changes in it.');
-  lines.push(res.delivery === 'inlined' ? 'It needs no network.' : 'It loads Enscribe from the web when it is opened.');
+  lines.push(res.delivery === 'inlined' ? `It needs ${networkNeeded(res)}.` : 'It loads Enscribe from the web when it is opened.');
   return lines;
 }
 
@@ -469,7 +484,7 @@ export function liveFolderWords(output, res) {
   const what = res.website
     ? `${res.master} and its ${res.children.length} page${res.children.length === 1 ? '' : 's'}`
     : `${res.master}${n ? ` and ${n === 1 ? 'the file it names' : `the ${n} files it names`} (${res.files.join(', ')})` : ''}`;
-  const engine = res.delivery === 'inlined' ? 'and index.html, which holds Enscribe (it needs no network)'
+  const engine = res.delivery === 'inlined' ? `and index.html, which holds Enscribe (it needs ${networkNeeded(res)})`
     : res.delivery === 'cdn' ? 'and index.html, which loads Enscribe from the web'
     : `index.html, and the ${res.assets.length} files of Enscribe`;
   return `Wrote a live folder to ${output.replace(/\/+$/, '')}/. It holds ${what}, ${engine}.`;

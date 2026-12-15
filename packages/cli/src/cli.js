@@ -278,9 +278,9 @@ Options:
                        siblings (default for --live: copy assets flat),
                        cdn (default for --single-file: pinned jsDelivr),
                        inlined (embed engine + CSS + fonts + KaTeX + hover
-                       previews + editor → no network; --single-file opens
-                       from file://). External-DSL
-                       diagram libs (mermaid/abc) still load from the CDN.
+                       previews + editor → no network, except to draw
+                       diagrams: Mermaid and abcjs load from the web;
+                       --single-file opens from file://)
   --embed              Math and font styles inlined into the page (default)
   --no-embed           Link assets externally (fonts / KaTeX CSS from CDNs)
   --dsl-mode <mode>    DSL rendering mode: skip, live-link, live-inline, static

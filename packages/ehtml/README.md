@@ -14,8 +14,6 @@ the only one.
 
 ## What this package contains
 
-- [`SPEC.md`](https://github.com/enscribejs/enscribe/blob/main/packages/ehtml/SPEC.md) — high-level vocabulary specification (element
-  list by category, governing rules, design decisions).
 - [`elements/*.md`](https://github.com/enscribejs/enscribe/tree/main/packages/ehtml/elements) — per-element entries with attribute lists,
   content shapes, JATS mappings, and render-mode lowering specified. The
   interpreter (`enscribe/interpreter`) consumes these entries at load
