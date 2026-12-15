@@ -5,7 +5,7 @@
 # and these rows say what Pandoc's reader of Word files leaves out. Word mixes what a thing is with how it is set;
 # Enscribe carries the first.
 #
-# The kinds `ReviewMarkup`, `LinkedPicture` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
+# The kinds `ReviewMarkup`, `LinkedPicture`, `UnreadDrawing`, `RunningWords` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
 # call to Pandoc writes (packages/cli/src/pandoc-media.lua), since Pandoc's reader leaves these out and logs nothing.
 # `w:rPr` and `w:sectPr` are elements of Word's own markup, of which the reader hands over no trace.
 #
@@ -46,6 +46,33 @@ frames:
       </w:document>
       </pkg:xmlData></pkg:part>
       </pkg:package>
+    header: |
+      <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+      <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+      <w:body>
+      <w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>
+      <w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>
+      <w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/></w:sectPr>
+      </w:body>
+      </w:document>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/header1.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"><pkg:xmlData>
+      <w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      {example}
+      </w:hdr>
+      </pkg:xmlData></pkg:part>
+      </pkg:package>
 
 import:
   # ── A reference manager's citation: the row of Pandoc's table, run here on what Word holds ──────────────
@@ -81,6 +108,23 @@ import:
     report: summary
     limit: reader
     note: "One line in the run, with how many and their addresses as the file gives them (#706). Word shows such a picture by a web address or by a path on the author's computer (Insert and Link), and Pandoc's reader leaves it out of its tree with no word. A picture held and linked too is held. The line adds no picture to the document."
+  - id: word-unread-drawing
+    from: UnreadDrawing
+    example: <w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="1" name="Chart"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rIdChart"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
+    disposition: none
+    message: Drawings that cannot be read from the Word file are left out, with all they hold.
+    report: summary
+    limit: reader
+    note: "One line in the run, with the count of each kind there is: text boxes, charts, diagrams (SmartArt), pictures (#724). Which are left out is Pandoc's to say, and the import asks it. Most text boxes come across, their words after their paragraph, by the drawing Word adds for older versions; one in a group, an oval or a rounded box, or in a table's cell or a note, does not. Every chart and diagram is left out, but for a chart that Word keeps a picture of; and of a group's pictures, all but the first."
+  - id: word-running-words
+    from: RunningWords
+    frame: header
+    example: <w:p><w:r><w:t>Running quebec</w:t></w:r></w:p>
+    disposition: none
+    message: The words of a running header or footer are not brought over.
+    report: summary
+    limit: language
+    note: "One line in the run, naming the words of each header or footer that holds any, once. Pandoc's reader reads no header and no footer. One that holds a page number and no more says nothing: a number Word fills in, alone or out of a total (`Page 3 of 10`). One word beside a page number alone is said, since `Page 3` and an author's `Smith 3` are the same in the file."
   - id: word-unread-citation
     from: UnreadCitation
     example: <w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> CITATION Pro24 \l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:sdtContent></w:sdt></w:p>
@@ -103,6 +147,6 @@ import:
     from: w:sectPr
     example: <w:p><w:pPr><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:cols w:num="2" w:space="708"/></w:sectPr></w:pPr></w:p>
     disposition: none
-    message: How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over.
+    message: How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over.
     report: page
     limit: language

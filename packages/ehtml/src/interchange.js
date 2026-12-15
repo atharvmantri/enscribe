@@ -50954,6 +50954,7 @@ export const INTERCHANGE = deepFreeze({
       "frames": {
         "import": {
           "body": "<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">\n<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/_rels/document.xml.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rIdProbe\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"https://example.org/probe.png\" TargetMode=\"External\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">\n<w:body>\n<w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>\n{example}\n<w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>\n</w:body>\n</w:document>\n</pkg:xmlData></pkg:part>\n</pkg:package>\n",
+          "header": "<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">\n<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/_rels/document.xml.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rIdHeader\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/header\" Target=\"header1.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">\n<w:body>\n<w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>\n<w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>\n<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdHeader\"/></w:sectPr>\n</w:body>\n</w:document>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/header1.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"><pkg:xmlData>\n<w:hdr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n{example}\n</w:hdr>\n</pkg:xmlData></pkg:part>\n</pkg:package>\n",
         },
       },
       "choices": {},
@@ -54258,6 +54259,42 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "word-unread-drawing",
+          "from": "UnreadDrawing",
+          "example": "<w:p><w:r><w:drawing><wp:inline><wp:extent cx=\"914400\" cy=\"457200\"/><wp:docPr id=\"1\" name=\"Chart\"/><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" r:id=\"rIdChart\"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>",
+          "disposition": "none",
+          "message": "Drawings that cannot be read from the Word file are left out, with all they hold.",
+          "report": "summary",
+          "limit": "reader",
+          "note": "One line in the run, with the count of each kind there is: text boxes, charts, diagrams (SmartArt), pictures (#724). Which are left out is Pandoc's to say, and the import asks it. Most text boxes come across, their words after their paragraph, by the drawing Word adds for older versions; one in a group, an oval or a rounded box, or in a table's cell or a note, does not. Every chart and diagram is left out, but for a chart that Word keeps a picture of; and of a group's pictures, all but the first.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "UnreadDrawing",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "word-running-words",
+          "from": "RunningWords",
+          "frame": "header",
+          "example": "<w:p><w:r><w:t>Running quebec</w:t></w:r></w:p>",
+          "disposition": "none",
+          "message": "The words of a running header or footer are not brought over.",
+          "report": "summary",
+          "limit": "language",
+          "note": "One line in the run, naming the words of each header or footer that holds any, once. Pandoc's reader reads no header and no footer. One that holds a page number and no more says nothing: a number Word fills in, alone or out of a total (`Page 3 of 10`). One word beside a page number alone is said, since `Page 3` and an author's `Smith 3` are the same in the file.",
+          "selectors": {
+            "from": {
+              "name": "RunningWords",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "word-unread-citation",
           "from": "UnreadCitation",
           "example": "<w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> CITATION Pro24 \\l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:sdtContent></w:sdt></w:p>",
@@ -54298,7 +54335,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "w:sectPr",
           "example": "<w:p><w:pPr><w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:cols w:num=\"2\" w:space=\"708\"/></w:sectPr></w:pPr></w:p>",
           "disposition": "none",
-          "message": "How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over.",
+          "message": "How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over.",
           "report": "page",
           "limit": "language",
           "frame": "body",

@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, oldPicture, oldTextBox, paragraph, picture, textBox, wordDocument, wordFile, words } from './word-file.js';
+import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, oldPicture, oldTextBox, paragraph, picture, picturedChart, pictureGroup, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -666,20 +666,25 @@ export function run_tests() {
     assert.deepEqual(more.said(LINKED), [`${LINKED}: \`\\\\server\\share\\a.png\`, \`https://example.org/O'Brien.png\` (2 in all).`], `as they read, and no other:\n${more.err}`);
   });
 
-  const DRAWN = 'Text boxes, charts and diagrams are left out, with all they hold';
-  check('a Word file: the text boxes, charts and diagrams Pandoc leaves out are said in one line; a text box it reads is not', true, () => {
-    const control = `<w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent>${field('CITATION Qui20', '(Quist, 2020)')}</w:sdtContent></w:sdt>`;
-    const r = importWord([
-      paragraph(`${words('Before. ')}${textBox(paragraph(words('In the box.')))}${words('After.')}`),
-      // What a text box holds goes with it: a picture the file links to, a citation Pandoc does not read.
-      paragraph(textBox(`${paragraph(picture('r:link="rId1"', 'Linked.'))}${paragraph(control)}`)),
-      paragraph(chart()), paragraph(diagram()), paragraph(`${words('Old: ')}${oldTextBox(paragraph(words('In the old box.')))}`),
-    ].join(''), { links: { rId1: { type: 'image', target: 'https://example.org/a.png', external: true } } });
-    assert.deepEqual(r.said(DRAWN), [`${DRAWN}: 2 text boxes, 1 chart, 1 diagram.`], `one line, each kind counted once:\n${r.err}`);
-    assert.ok(!r.said(LINKED).length && !r.said(UNREAD).length, `what a box holds has no line of its own:\n${r.err}`);
-    assert.ok(r.emd.includes('In the old box.') && !/In the box/.test(r.emd), `the older text box comes across, and is not said to be left out:\n${r.emd}`);
-    const old = importWord(paragraph(oldTextBox(paragraph(words('In the old box.')))));
-    assert.ok(!old.err.includes('pandoc-import'), `alone, it says nothing:\n${old.err}`);
+  const DRAWN = 'Drawings that cannot be read from the Word file are left out, with all they hold';
+  check('a Word file: the drawings Pandoc leaves out are said in one line, each kind counted; one that comes across is not', true, () => {
+    const box = (s) => paragraph(words(s));
+    const held = (name) => ({ type: 'image', target: `media/${name}` });
+    const links = { rId1: held('image1.png'), rId2: held('image2.png'), rId3: held('image3.png') };
+    const media = Object.fromEntries([1, 2, 3].map((n) => [`word/media/image${n}.png`, Buffer.concat([png, Buffer.from([n])])]));
+    // What Pandoc reads: the usual text box, by the drawing Word adds for older versions; one in the older drawing; two in one paragraph;
+    // a caption in one, whose number Pandoc takes out; a picture; a chart Word keeps a picture of. A text box the author deleted is not in the document.
+    const read = importWord([paragraph(`${words('Before. ')}${textBox(box('In the box.'))}${words(' Between. ')}${textBox(box('In another.'))}`), paragraph(oldTextBox(box('In the old box.'))),
+      paragraph(textBox(`<w:p><w:bookmarkStart w:id="9" w:name="_Ref1"/>${words('Figure ')}${field('SEQ Figure', '1')}<w:bookmarkEnd w:id="9"/>${words(': An otter.')}</w:p>`)),
+      paragraph(picture('r:embed="rId1"', 'Held.')), paragraph(picturedChart('rId2')),
+      paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, textBox(box('Deleted.')))}`)].join(''), { links, media });
+    for (const kept of ['Before.', 'In the box.', 'Between.', 'In another.', 'In the old box.', 'An otter.']) assert.ok(read.emd.includes(kept), `${kept} comes across:\n${read.emd}`);
+    assert.ok(!read.said(DRAWN).length, `and nothing is said to be left out:\n${read.err}`);
+    // What it does not: a box in a group, an oval or a table's cell; a chart and a diagram; of a group's pictures, all but the first.
+    const lost = importWord([paragraph(`${words('Before. ')}${boxGroup(box('One.'), box('Two.'))}`), paragraph(textBox(box('In an oval.'), 'oval')), paragraph(textBox(box('In the box.'))),
+      `<w:tbl><w:tr><w:tc>${paragraph(textBox(box('In a cell.')))}</w:tc></w:tr></w:tbl>`, paragraph(chart()), paragraph(diagram()), paragraph(pictureGroup('rId1', 'rId2', 'rId3'))].join(''), { links, media });
+    assert.deepEqual(lost.said(DRAWN), [`${DRAWN}: 2 pictures, 1 chart, 1 diagram, 4 text boxes.`], `one line, each kind counted once:\n${lost.err}`);
+    assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
   });
 
   const RUNNING = 'The words of a running header or footer are not brought over';

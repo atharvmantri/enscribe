@@ -2113,7 +2113,7 @@ with Pandoc 3.10.
 - **Drawings Pandoc's reader leaves out** (`word-unread-drawing`, keyed by `UnreadDrawing`; #724,
   ruled 2026-12-15): a chart, a SmartArt diagram, some text boxes, and some pictures, with all
   they hold. One line in the run says so, with the count of each kind there is: "Drawings that
-  cannot be read from the Word file are left out, with all they hold: 1 text box, 2 charts." Which
+  cannot be read from the Word file are left out, with all they hold: 2 charts, 1 text box." Which
   it leaves out is Pandoc's to say, and the filter asks it, so the line holds for what this
   Pandoc did with this file:
   - **A text box.** Word draws one twice, the second time for older versions (`mc:Fallback`), and

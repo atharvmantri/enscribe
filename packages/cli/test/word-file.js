@@ -17,6 +17,7 @@ const PREFIXES = [
   ['v', 'urn:schemas-microsoft-com:vml'],
   ['mc', 'http://schemas.openxmlformats.org/markup-compatibility/2006'],
   ['wps', 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'],
+  ['wpg', 'http://schemas.microsoft.com/office/word/2010/wordprocessingGroup'],
 ].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
 
 const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -121,12 +122,22 @@ const drawn = (uri, xml) => `<w:drawing><wp:inline><wp:extent cx="914400" cy="45
 /** A chart, and a SmartArt diagram, each as Word names it in the text. */
 export const chart = () => `<w:r>${drawn(`${DRAWING}/chart`, `<c:chart xmlns:c="${DRAWING}/chart" r:id="rIdChart"/>`)}</w:r>`;
 export const diagram = () => `<w:r>${drawn(`${DRAWING}/diagram`, `<dgm:relIds xmlns:dgm="${DRAWING}/diagram" r:dm="rIdData"/>`)}</w:r>`;
-const older = (paragraphs) => `<w:pict><v:shape style="width:72pt"><v:textbox><w:txbxContent>${paragraphs}</w:txbxContent></v:textbox></v:shape></w:pict>`;
-/** A text box of some paragraphs: as Word has drawn it since 2010, with the drawing it adds for older versions; and as older versions draw it. */
-export const textBox = (paragraphs) => `<w:r><mc:AlternateContent><mc:Choice Requires="wps">${
-  drawn('http://schemas.microsoft.com/office/word/2010/wordprocessingShape', `<wps:wsp><wps:txbx><w:txbxContent>${paragraphs}</w:txbxContent></wps:txbx></wps:wsp>`)
-}</mc:Choice><mc:Fallback>${older(paragraphs)}</mc:Fallback></mc:AlternateContent></w:r>`;
-export const oldTextBox = (paragraphs) => `<w:r>${older(paragraphs)}</w:r>`;
+/** What Word draws twice: for itself, and for versions before 2010. Word declares the prefixes on the document's root (PREFIXES); declared
+ *  on the drawing instead, Pandoc does not read the second one. */
+export const drawnTwice = (first, second) => `<w:r><mc:AlternateContent><mc:Choice Requires="wps">${first}</mc:Choice><mc:Fallback>${second}</mc:Fallback></mc:AlternateContent></w:r>`;
+const MS = 'http://schemas.microsoft.com/office/word/2010/wordprocessing';
+const older = (paragraphs, shape) => `<v:${shape} style="width:72pt"><v:textbox><w:txbxContent>${paragraphs}</w:txbxContent></v:textbox></v:${shape}>`;
+const newer = (paragraphs) => `<wps:wsp><wps:txbx><w:txbxContent>${paragraphs}</w:txbxContent></wps:txbx></wps:wsp>`;
+/** A text box of some paragraphs, in a shape of the older drawing (`shape`, the usual one; `oval`); and one as older versions draw it. */
+export const textBox = (paragraphs, shape = 'shape') => drawnTwice(drawn(`${MS}Shape`, newer(paragraphs)), `<w:pict>${older(paragraphs, shape)}</w:pict>`);
+export const oldTextBox = (paragraphs) => `<w:r><w:pict>${older(paragraphs, 'shape')}</w:pict></w:r>`;
+/** A group of text boxes, and a group of pictures the file holds, by their relationships. */
+export const boxGroup = (...boxes) => drawnTwice(drawn(`${MS}Group`, `<wpg:wgp>${boxes.map(newer).join('')}</wpg:wgp>`), `<w:pict><v:group>${boxes.map((b) => older(b, 'shape')).join('')}</v:group></w:pict>`);
+export const pictureGroup = (...ids) => drawnTwice(drawn(`${MS}Group`, `<wpg:wgp>${ids.map((id) => `<pic:pic><pic:blipFill><a:blip r:embed="${id}"/></pic:blipFill></pic:pic>`).join('')}</wpg:wgp>`),
+  `<w:pict><v:group>${ids.map((id) => `<v:shape style="width:72pt"><v:imagedata r:id="${id}"/></v:shape>`).join('')}</v:group></w:pict>`);
+/** A chart of the newer kinds, with the picture of it Word keeps for older versions. */
+export const picturedChart = (id) => drawnTwice(drawn('http://schemas.microsoft.com/office/drawing/2014/chartex', '<cx:chart xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" r:id="rIdChart"/>'),
+  drawn(`${DRAWING}/picture`, `<pic:pic><pic:blipFill><a:blip r:embed="${id}"/></pic:blipFill></pic:pic>`));
 /** A field: its instruction, and the words Word shows for it. */
 export const field = (instruction, shown) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${escape(instruction)} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${words(shown)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 /** A citation as Zotero, or (`by: ''`) Mendeley's older plugin, writes it: the works it cites, in CSL-JSON, in its field. */
