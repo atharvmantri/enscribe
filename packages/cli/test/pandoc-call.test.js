@@ -40,7 +40,7 @@
 // fixtures/ for a stored Pandoc tree, and a looping input cannot have one.
 //
 // Every case runs, and the failures are reported together, so a red run shows each case's state.
-// With no Pandoc on PATH the cases that need it are skipped, and one line says how many.
+// With no Pandoc on PATH the cases that need it are skipped, and each is named.
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { delimiter, dirname, isAbsolute, join, relative, sep } from 'node:path';
@@ -132,9 +132,9 @@ export function run_tests() {
   const version = pandocImport.pandocVersion?.() ?? (pandocImport.hasPandoc() ? 'unknown version' : null);
   const failures = [];
   const passed = [];
-  let skipped = 0;
+  const skipped = [];
   const check = (name, needsPandoc, body) => {
-    if (needsPandoc && !version) { skipped++; return; }
+    if (needsPandoc && !version) { skipped.push(name); return; }
     try {
       const note = body();
       passed.push(note ? `${name} (${note})` : name);
@@ -843,6 +843,6 @@ export function run_tests() {
   });
 
   for (const name of passed) console.log(`PASS: pandoc-call — ${name}`);
-  if (skipped) console.log(`SKIP: pandoc-call — ${skipped} cases skipped (no Pandoc on PATH)`);
+  for (const name of skipped) console.log(`SKIP: pandoc-call — ${name} (no Pandoc on PATH)`);
   assert.equal(failures.length, 0, `pandoc-call: ${failures.length} case(s) failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
 }

@@ -11,9 +11,12 @@
 //               construct the run reported (needs no Pandoc);
 //   command     `enscribe export <file> --to quarto|latex` writes the file with Pandoc's writer, to
 //               `-o` or standard output, and prints the losses in the rows' words (needs Pandoc);
-//   refusals    a document the export does not read yet (a minipage, a book, a master document) stops it
-//               with one line and writes nothing; `--to` that names no format, and a bad limit, are one
-//               line too (needs no Pandoc).
+//   refusals    a document the export does not read yet (a minipage, a website, a master document) stops
+//               it with one line and writes nothing (needs Pandoc: the command looks for it before it
+//               reads the document); `--to` that names no format, and a bad limit, are one line too
+//               (needs no Pandoc).
+//
+// With no Pandoc on PATH the cases that need it are skipped, and each is named (#729).
 //
 // Every input is written here, or is an example of this repository.
 
@@ -35,6 +38,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..', '..', '..');
 const REGRESSION = join(REPO_ROOT, 'examples', 'regression-live', 'article.emd');
 const message = (id) => INTERCHANGE.pandoc.export.find((r) => r.id === id)?.message ?? `(no row ${id})`;
+
+/** Is there a Pandoc for this case? With none, the case is named at the end as skipped, and not run. */
+const skipped = [];
+function pandocFor(what) {
+  if (hasPandoc()) return true;
+  skipped.push(what);
+  return false;
+}
 
 function invoke(argv) {
   let out = '', err = '';
@@ -149,7 +160,7 @@ function nothingVanishesInSilence() {
 }
 
 function theCommand() {
-  if (!hasPandoc()) { console.log('pandoc-export: the command\'s cases need Pandoc, and there is none on PATH: not run'); return; }
+  if (!pandocFor('export --to quarto and --to latex write what Pandoc\'s writer writes for the tree, and print the losses in the rows\' words')) return;
   // What Enscribe decides is held on the tree (treeOfTheRegressionExample). Here: the command writes
   // what Pandoc's writer writes for that tree, whatever Pandoc's spelling, to -o or standard output,
   // and prints the losses in the rows' words. How Pandoc spells a construct is Pandoc's (#602): a
@@ -194,7 +205,8 @@ function refusals() {
       [write('site.emd', '<meta type=website>\n<title | A Site>\n</meta>\n\nText.\n'), /^enscribe: export: a website .* is not exported yet/],
       [write('master.emd', `<meta type=article>\n<title | M>\n</meta>\n\n<section src="${write('child.emd', 'Child text.\n')}" | One>\n`), /^enscribe: export: a document assembled from other files .* is not exported yet/],
     ];
-    for (const [input, line] of cases) {
+    const read = pandocFor('a minipage, a website and a master document are refused in one line with nothing written');
+    for (const [input, line] of read ? cases : []) {
       const r = invoke(['export', input, '--to', 'quarto', '-o', out]);
       assert.equal(r.code, 1, `${input}: exits 1`);
       assert.equal(r.lines.length, 1, `${input}: one line:\n${r.err}`);
@@ -208,7 +220,8 @@ function refusals() {
     assert.deepEqual(other.lines, ['enscribe: export cannot write docx yet: --to takes quarto or latex'], 'a format the export does not offer: one line');
     const limit = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '2x']);
     assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)'], 'a bad limit: one line, as for import');
-    console.log('PASS: pandoc-export — a minipage, a website and a master document are refused in one line with nothing written; --to and a bad limit are one line');
+    if (read) console.log('PASS: pandoc-export — a minipage, a website and a master document are refused in one line with nothing written');
+    console.log('PASS: pandoc-export — --to that names no format, and a bad limit, are one line');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -426,7 +439,7 @@ function stepTwoA() {
     assert.ok(reports.includes(message('svg-uncaptioned')), JSON.stringify(reports));
   });
   check('the command writes a picture the document holds as a file beside the output, which the output names', () => {
-    if (!hasPandoc()) return;
+    if (!pandocFor('the command writes a picture the document holds as a file beside the output, which the output names')) return;
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-media-'));
     try {
@@ -499,7 +512,7 @@ function stepTwoA() {
     assert.deepEqual(latex.reports, [], 'the page puts the list at the end too: nothing is lost');
   });
   check('the command writes the library beside the output, replaces its own, and stops at a file it did not write', () => {
-    if (!hasPandoc()) return;
+    if (!pandocFor('the command writes the library beside the output, replaces its own, and stops at a file it did not write')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-bib-'));
     try {
       const input = join(dir, 'paper.emd');
@@ -692,7 +705,7 @@ function theSecondReviewsCases() {
       assert.ok(all(tree, 'Str').some((x) => x.c === '“an–address”'), `${table}: prose is set as the page sets it`);
     }
     // Through Pandoc's writers: each file shows the address of a link with no words, as typed.
-    if (!hasPandoc()) return;
+    if (!pandocFor('11, in the files Pandoc\'s writers make: a link with no words shows its address as typed')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-address-'));
     try {
       const input = join(dir, 'paper.emd');
@@ -722,7 +735,7 @@ function theSecondReviewsCases() {
     assert.equal(words(imageOf(made).c[1]), words(made.c[1][1][0].c), 'made from the caption: the same words as the caption');
     assert.equal(words(made.c[1][1][0].c), 'The river’s bank – “wide”.', 'the caption, set as the page sets it');
     assert.equal(words(imageOf(given).c[1]), 'A grey -- river', 'alt= as the author gave it, as today');
-    if (!hasPandoc()) return;
+    if (!pandocFor('13, in the files Pandoc\'s writers make: the alt text made from a caption')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-caption-'));
     try {
       writeFileSync(join(dir, 'river.png'), 'x');
@@ -746,7 +759,7 @@ function theSecondReviewsCases() {
     const latex = inDir(body, { 'plot.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>' }, 'latex').reports;
     assert.equal(latex.filter((r) => r === inkscape).length, 3, `each picture says it (the account prints it once, with its count): ${JSON.stringify(latex)}`);
     assert.ok(!inDir(body, { 'plot.svg': '<svg/>' }, 'pandoc').reports.some((r) => /Inkscape/.test(r)), 'Pandoc\'s table, and so Quarto, says nothing of it');
-    if (!hasPandoc()) return;
+    if (!pandocFor('14, in the account of a run: an SVG picture in LaTeX')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-svg-'));
     try {
       writeFileSync(join(dir, 'paper.emd'), body);
@@ -920,7 +933,7 @@ function stepTwoB() {
     assert.equal(style('', 'latex', 'No citation.').value, undefined, 'a document that cites nothing names no style');
     assert.equal(style('<config citation-style=apa />\n\n', 'quarto').value, undefined, 'Pandoc\'s table, and so Quarto, names none');
     assert.ok(!writerOptions('latex', style('<config citation-style=apa />\n\n').tree).some((o) => /biblio-style/.test(o)), 'the writer is given no style of its own, which would replace the document\'s');
-    if (!hasPandoc()) return;
+    if (!pandocFor('the citation style in LaTeX, in the file Pandoc\'s writer makes')) return;
     const written = writePandoc(style('<config citation-style=apa />\n\n').tree, 'latex', { options: writerOptions('latex', style('<config citation-style=apa />\n\n').tree), onMessage: () => {} });
     assert.ok(/\\usepackage\[[^\]]*style=apa/.test(written), 'Pandoc\'s template hands biblatex the style');
   });
@@ -931,7 +944,7 @@ function stepTwoB() {
     const written = latexIn(exportOf(ARTICLE(body), 'probe.emd', 'latex').tree).map((t) => /\\label\{([^}]*)\}/.exec(t)?.[1]);
     const expected = ['eq:one', 'a_b', 'aux2fb', 'aux5cux25b', 'aux5cux23b', 'uxe9', 'aux5cux257Bbux5cux257D', 'aux7eb', 'aux26b', 'aux5cux255Eb', 'aux3fb=c', 'a-b.c+d;e=f', 'ux3a91', 'aux5cux2560b', 'aux40b', 'aux28bux29'];
     assert.deepEqual(written, expected, 'as Pandoc 3.10 spelled them, measured');
-    if (!hasPandoc()) return;
+    if (!pandocFor('an id spelled in LaTeX, against Pandoc\'s own writer')) return;
     const tree = { 'pandoc-api-version': [1, 23, 1], meta: {}, blocks: ids.map((id) => ({ t: 'Header', c: [1, [id, [], []], [{ t: 'Str', c: 'H' }]] })) };
     const pandoc = [...writePandoc(tree, 'latex', { onMessage: () => {} }).matchAll(/\\label\{([^}]*)\}/g)].map((m) => m[1]);
     assert.deepEqual(written, pandoc, 'as the project\'s Pandoc spells them');
@@ -982,7 +995,7 @@ function theReviewOfStepTwoB() {
     assert.ok(/links nothing/.test(INTERCHANGE.latex.export.find((r) => r.id === 'ref-words').message));
   });
   check('7 (reply 28-9). a display whose environment Enscribe does not hold is said in one line of the export\'s run', () => {
-    if (!hasPandoc()) return;
+    if (!pandocFor('7 (reply 28-9). a display whose environment Enscribe does not hold is said in one line of the export\'s run')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-word-'));
     try {
       writeFileSync(join(dir, 'paper.emd'), ARTICLE('<$$ matrix* #eq:m | a & b $$>'));
@@ -1534,5 +1547,6 @@ export function run_tests() {
   for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, sectionReferences, theCommand, refusals]) {
     try { block(); } catch (e) { failures.push(`${block.name}: ${e?.message ?? e}`); }
   }
+  for (const what of skipped) console.log(`SKIP: pandoc-export — ${what} (no Pandoc on PATH)`);
   assert.equal(failures.length, 0, `pandoc-export: ${failures.length} case(s) failed:\n  - ${failures.join('\n  - ')}`);
 }
