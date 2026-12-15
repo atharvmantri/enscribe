@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, oldPicture, oldTextBox, paragraph, picture, picturedChart, pictureGroup, textBox, wordDocument, wordFile, words } from './word-file.js';
+import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -670,20 +670,28 @@ export function run_tests() {
   check('a Word file: the drawings Pandoc leaves out are said in one line, each kind counted; one that comes across is not', true, () => {
     const box = (s) => paragraph(words(s));
     const held = (name) => ({ type: 'image', target: `media/${name}` });
-    const links = { rId1: held('image1.png'), rId2: held('image2.png'), rId3: held('image3.png') };
-    const media = Object.fromEntries([1, 2, 3].map((n) => [`word/media/image${n}.png`, Buffer.concat([png, Buffer.from([n])])]));
+    const links = { rId1: held('image1.png'), rId2: held('image2.png'), rId3: held('image3.png'), rId4: held('image4.svg'), rId5: { type: 'image', target: '/word/media/image1.png' } };
+    const media = { ...Object.fromEntries([1, 2, 3].map((n) => [`word/media/image${n}.png`, Buffer.concat([png, Buffer.from([n])])])), 'word/media/image4.svg': Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>') };
     // What Pandoc reads: the usual text box, by the drawing Word adds for older versions; one in the older drawing; two in one paragraph;
     // a caption in one, whose number Pandoc takes out; a picture; a chart Word keeps a picture of. A text box the author deleted is not in the document.
     const read = importWord([paragraph(`${words('Before. ')}${textBox(box('In the box.'))}${words(' Between. ')}${textBox(box('In another.'))}`), paragraph(oldTextBox(box('In the old box.'))),
       paragraph(textBox(`<w:p><w:bookmarkStart w:id="9" w:name="_Ref1"/>${words('Figure ')}${field('SEQ Figure', '1')}<w:bookmarkEnd w:id="9"/>${words(': An otter.')}</w:p>`)),
-      paragraph(picture('r:embed="rId1"', 'Held.')), paragraph(picturedChart('rId2')),
-      paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, textBox(box('Deleted.')))}`)].join(''), { links, media });
-    for (const kept of ['Before.', 'In the box.', 'Between.', 'In another.', 'In the old box.', 'An otter.']) assert.ok(read.emd.includes(kept), `${kept} comes across:\n${read.emd}`);
+      paragraph(picture('r:embed="rId1"', 'Held.')), paragraph(picturedChart('rId2')), paragraph(picturedTextBox(box('In its picture.'), 'rId2')),
+      // A box placed as Word's cover pages place it, one drawing inside another; an SVG, which Pandoc reads and not its PNG; the same picture
+      // again, by its path from the root; a group of one picture, whose second drawing names a copy; a box with no words.
+      paragraph(placedTextBox(`${box('On the cover.')}${paragraph(commentAt(0))}`)), paragraph(svgPicture('rId1', 'rId4')), paragraph(picture('r:embed="rId5"', 'Again.')),
+      paragraph(pictureGroup('rId1').replace('v:imagedata r:id="rId1"', 'v:imagedata r:id="rId3"')), paragraph(textBox('<w:p/>', 'oval')),
+      // Deleted, with a deletion inside it.
+      paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, textBox(paragraph(`${words('Deleted.')}${deleted('Before.')}`)))}`)].join(''), { links, media });
+    for (const kept of ['Before.', 'In the box.', 'Between.', 'In another.', 'In the old box.', 'An otter.', 'On the cover.', 'Kept.']) assert.ok(read.emd.includes(kept), `${kept} comes across:\n${read.emd}`);
     assert.ok(!read.said(DRAWN).length, `and nothing is said to be left out:\n${read.err}`);
-    // What it does not: a box in a group, an oval or a table's cell; a chart and a diagram; of a group's pictures, all but the first.
+    assert.deepEqual(read.said(MARKUP), [`${MARKUP}: 1 deletion, 1 comment.`], `what Word draws twice is read once:\n${read.err}`);
+    // What it does not: a box in a group, an oval, a table's cell or a note; a chart of each kind and a diagram; of a group's pictures, all but the first.
     const lost = importWord([paragraph(`${words('Before. ')}${boxGroup(box('One.'), box('Two.'))}`), paragraph(textBox(box('In an oval.'), 'oval')), paragraph(textBox(box('In the box.'))),
-      `<w:tbl><w:tr><w:tc>${paragraph(textBox(box('In a cell.')))}</w:tc></w:tr></w:tbl>`, paragraph(chart()), paragraph(diagram()), paragraph(pictureGroup('rId1', 'rId2', 'rId3'))].join(''), { links, media });
-    assert.deepEqual(lost.said(DRAWN), [`${DRAWN}: 2 pictures, 1 chart, 1 diagram, 4 text boxes.`], `one line, each kind counted once:\n${lost.err}`);
+      `<w:tbl><w:tr><w:tc>${paragraph(textBox(box('In a cell.')))}</w:tc></w:tr></w:tbl>`, paragraph(chart()), paragraph(newerChart()), paragraph(diagram()), paragraph(pictureGroup('rId1', 'rId2', 'rId3')), paragraph(picture('r:embed="rId2"', 'Shown elsewhere too.')),
+      paragraph(`${words('A note.')}<w:r><w:footnoteReference w:id="2"/></w:r><w:r><w:endnoteReference w:id="2"/></w:r>`)].join(''), { links: { ...links, rF: { type: 'footnotes', target: 'footnotes.xml' }, rE: { type: 'endnotes', target: 'endnotes.xml' } }, media,
+      parts: { 'footnotes.xml': { root: 'footnotes', xml: `<w:footnote w:id="2">${paragraph(textBox(box('In a note.')))}</w:footnote>` }, 'endnotes.xml': { root: 'endnotes', xml: `<w:endnote w:id="2">${paragraph(chart())}</w:endnote>` } } });
+    assert.deepEqual(lost.said(DRAWN), [`${DRAWN}: 3 charts, 1 diagram, 2 pictures, 5 text boxes.`], `one line, each kind counted once:\n${lost.err}`);
     assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
   });
 
@@ -696,12 +704,17 @@ export function run_tests() {
       return importWord(`${paragraph(words('Body.'))}<w:sectPr>${Object.keys(links).map((id, i) => `<w:${i % 2 ? 'footer' : 'header'}Reference w:type="default" r:id="${id}"/>`).join('')}</w:sectPr>`, { parts, links });
     };
     const tab = '<w:r><w:tab/></w:r>';
+    const ofTotal = `${number('PAGE')}${words(' / ')}${number('NUMPAGES')}`;
     const r = running(paragraph(`${words('Cooling of small')}${words(' cups')}${tab}${number('PAGE')}`), paragraph(words('Draft – do not cite')), paragraph(`${words('Cooling of small cups')}${tab}${number('PAGE')}`),
-      paragraph(textBox(paragraph(words('In a box.')))), paragraph(`${words('Smith ')}${number('PAGE')}`));
-    assert.deepEqual(r.said(RUNNING), [`${RUNNING}: \`Cooling of small cups\`, \`Draft – do not cite\`, \`In a box.\`, \`Smith\` (4 in all).`], `the words of each, once:\n${r.err}`);
+      paragraph(placedTextBox(paragraph(words('In a box.')))), paragraph(`${words('Smith ')}${number('PAGE')}`),
+      // Parts of one header stand apart: across a tab, a place on the line, a line's end, a paragraph. Words beside a total are said without it.
+      `${paragraph(`${words('Quist & Otter')}<w:r><w:ptab w:relativeTo="margin" w:alignment="right"/></w:r>${words('Smith')}<w:r><w:noBreakHyphen/></w:r>${words('Jones')}`)}${paragraph(`${words('Confidential')}${tab}${ofTotal}`)}`,
+      paragraph(words('小さな茶碗')), paragraph(words('2026-12-15')));
+    assert.deepEqual(r.said(RUNNING), [`${RUNNING}: \`Cooling of small cups\`, \`Draft – do not cite\`, \`In a box.\`, \`Smith\`, \`Quist & Otter, Smith-Jones, Confidential\`, \`小さな茶碗\`, \`2026-12-15\` (7 in all).`], `the words of each, once:\n${r.err}`);
     assert.ok(!r.said(DRAWN).length, `a text box of a header is its words, said once:\n${r.err}`);
     const simple = `<w:fldSimple w:instr=" PAGE ">${words('iv')}</w:fldSimple>`;
-    const quiet = running(paragraph(number('PAGE')), paragraph(`${words('– ')}${simple}${words(' –')}`), paragraph(`${words('Page ')}${number('PAGE')}${words(' of ')}${number('NUMPAGES')}`), paragraph(''));
+    const quiet = running(paragraph(number('PAGE')), paragraph(`${words('– ')}${simple}${words('\u00a0–')}`), paragraph(`${words('Page ')}${number('PAGE')}${words(' of ')}${number('NUMPAGES')}`), paragraph(''),
+      paragraph(ofTotal), paragraph(`${words('第')}${number('PAGE')}${words('页 共')}${number('SECTIONPAGES')}${words('页')}`));
     assert.ok(!quiet.err.includes('pandoc-import'), `a page number, a number out of a total, and an empty footer say nothing:\n${quiet.err}`);
   });
 
