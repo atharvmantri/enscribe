@@ -85,6 +85,8 @@ Standard markdown headings carry the prose structure; tag shorthand is reached f
 
 The implementation is built on the <a href="https://unifiedjs.com/" | unified> ecosystem (remark/rehype), replacing earlier regex-based prototypes. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for the capability checklist (what works today), <a design | the Design article> for the design rationale, and <a href="https://github.com/enscribejs/enscribe/tree/main/notes/specs" | `notes/specs/`> for the architecture.
 
+If you tried Enscribe on a document of your own, you can say what happened in <a https://github.com/enscribejs/enscribe/discussions | the project's Discussions>.
+
 # Reading order
 
 The project has accumulated enough documentation that knowing where to start matters. See the <a href="https://github.com/enscribejs/enscribe/blob/main/CONTRIBUTING.md#reading-order-for-newcomers" | Reading order section in `CONTRIBUTING.md`> for a guided path through the spec and implementation docs.
