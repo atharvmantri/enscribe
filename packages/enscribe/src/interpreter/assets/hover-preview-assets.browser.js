@@ -5,9 +5,9 @@
 // the Node variant. This file is ONLY ever processed by the bundler; Node never
 // loads it — which is what makes the bare identifiers below safe (see next).
 //
-// The two identifiers __ENSCRIBE_HOVER_PREVIEW_CSS__ / __ENSCRIBE_HOVER_PREVIEW_JS__
-// are NOT real variables — they are esbuild `define` substitution points.
-// tsup.config.js reads hover-preview.css/.js at build time and passes them as
+// The __ENSCRIBE_…__ identifiers are NOT real variables — they are esbuild `define`
+// substitution points. tsup.config.js takes each asset's text from the Node variant's
+// getter at build time and passes it as
 // define:{ __ENSCRIBE_HOVER_PREVIEW_CSS__: <json string>, ... }, so esbuild
 // replaces each identifier with the asset's bytes as a string literal at parse
 // time. The getters then just return the inlined constant — same API as the Node
@@ -25,6 +25,7 @@
 // realized for the browser side (Phase 14 Slice 1).
 
 /* global __ENSCRIBE_HOVER_PREVIEW_CSS__, __ENSCRIBE_HOVER_PREVIEW_JS__ */
+/* global __ENSCRIBE_TIPPY_CSS__, __ENSCRIBE_TIPPY_LIGHT_BORDER_CSS__, __ENSCRIBE_POPPER_JS__, __ENSCRIBE_TIPPY_JS__ */
 
 export function getHoverPreviewCss() {
   return __ENSCRIBE_HOVER_PREVIEW_CSS__;
@@ -32,4 +33,20 @@ export function getHoverPreviewCss() {
 
 export function getHoverPreviewJs() {
   return __ENSCRIBE_HOVER_PREVIEW_JS__;
+}
+
+export function getTippyCss() {
+  return __ENSCRIBE_TIPPY_CSS__;
+}
+
+export function getTippyLightBorderCss() {
+  return __ENSCRIBE_TIPPY_LIGHT_BORDER_CSS__;
+}
+
+export function getPopperJs() {
+  return __ENSCRIBE_POPPER_JS__;
+}
+
+export function getTippyJs() {
+  return __ENSCRIBE_TIPPY_JS__;
 }

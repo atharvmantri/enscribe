@@ -29,7 +29,7 @@ enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install i
 
 # Install Enscribe
 
-Enscribe's command, `enscribe`, needs Node.js 18 or later. Install Enscribe, then check that the command answers with its version:
+Enscribe's command, `enscribe`, needs Node.js 22 or later. Install Enscribe, then check that the command answers with its version:
 
 ```
 npm install -g @enscribejs/cli
@@ -244,7 +244,7 @@ Each line is one kind of thing the import left out or changed, in a sentence, wi
 
 # Open it in your browser, and try editing
 
-This is a taste of editing in the browser, not a finished editor. For real work, edit `cups.emd` in your own editor: a change made in the browser is saved into the page, `cups.html`, not into `cups.emd`.
+This is a taste of editing in the browser, not a finished editor. For real work, edit `cups.emd` in your own editor: a change made in the browser is saved in the page, an `.html` file, not in `cups.emd`.
 
 Build one file that holds the document and the files it names:
 
@@ -256,15 +256,15 @@ It prints:
 
 <code-block #code:byod-live-said>
 Wrote cups.html. It holds cups.emd and the 2 files it names: refs.bib, cooling.png.
-It can be edited in a browser, and Save writes the changes into the page.
+It can be edited in a browser, and Save writes the page again, with the changes in it.
 It needs no network.
 </code-block>
 
 Open `cups.html` in your browser: double-click it, no server is needed. It shows the document with its citations, its picture and its list of references.
 
 - **Edit**, at the top right, opens the editor. The page then has two tabs: change a sentence in **Source**, and **Preview** shows it.
-- **Save** writes the change into `cups.html`. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`: move it over the old one.
-- **Read** goes back to the page. The gear beside **Edit** holds the reading settings: light or dark, text size, line spacing and width.
+- **Save** writes the page again, with the change in it. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`, and the page says the change is in the downloaded file: move that file over the old one.
+- **Read** goes back to the page. If you have not saved a change, your browser asks before it is lost. The gear beside **Edit** holds the reading settings: light or dark, text size, line spacing and width.
 
 # Going back
 

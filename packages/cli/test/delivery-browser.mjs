@@ -169,6 +169,55 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       console.log(`PASS: #369 Tier 2 — inlined single-file renders OFFLINE in ${driver.name} (KaTeX math + embedded figure — network blocked)`);
     }
 
+    // (A2) HOVER PREVIEWS OFFLINE (#690): "It needs no network" holds for the previews too. With the network
+    //      blocked, the page links nothing from the web, and pointing at a reference shows its preview.
+    {
+      const master = join(dir, 'hover.emd');
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <ref @eqn:c>.\n\n<$$ #eqn:c |\nT = 21\n$$>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
+      const { html } = buildSingleFile({ master, delivery: 'inlined', warn: () => {} });
+      const file = join(dir, 'hover.html');
+      writeFileSync(file, html, 'utf8');
+      const page = await browser.page(/* offline */ true);
+      await page.goto(pathToFileURL(file).href);
+      await page.waitFor('a.ref', 5000);
+      const seen = await page.eval(async () => {
+        const linked = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((e) => e.src || e.href).filter((u) => /^https?:/.test(u));
+        const previews = [];
+        for (const sel of ['a.ref', 'cite.cite']) {
+          document.querySelector(sel).dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+          let box = null;
+          for (let i = 0; i < 100 && !(box = [...document.querySelectorAll('.tippy-box')].at(-1)); i++) await new Promise((r) => setTimeout(r, 20));
+          previews.push(box ? box.textContent : null);
+          document.querySelector(sel).dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+          for (let i = 0; i < 100 && document.querySelector('.tippy-box'); i++) await new Promise((r) => setTimeout(r, 20));
+        }
+        return { linked, previews };
+      });
+      const A = (c, m) => { if (!c) throw new Error(`Tier 2 hover previews offline (#690): ${m}`); };
+      A(seen.linked.length === 0, `the inlined page links ${seen.linked.join(', ')} from the web`);
+      A(seen.previews[0]?.includes('21'), `pointing at a reference shows no preview of the equation (got ${JSON.stringify(seen.previews[0])})`);
+      A(seen.previews[1]?.includes('Doe'), `pointing at a citation shows no preview of the work (got ${JSON.stringify(seen.previews[1])})`);
+      // A diagram's library is the one thing an inlined page still asks the web for. With no network it fails,
+      // and that costs the diagram and nothing after it: the previews still show, and the page says which
+      // library did not load, as a page of `enscribe render` does.
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nSee <ref @sec:cups>.\n\n<mermaid #fig:m |\ngraph TD\n  A --> B\n>\n');
+      const second = join(dir, 'hover-diagram.html');
+      writeFileSync(second, buildSingleFile({ master, delivery: 'inlined', warn: () => {} }).html, 'utf8');
+      const page2 = await browser.page(/* offline */ true);
+      await page2.goto(pathToFileURL(second).href);
+      await page2.waitFor('a.ref', 5000);
+      const withDiagram = await page2.eval(async () => {
+        const until = async (f) => { for (let i = 0; i < 150; i++) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } return null; };
+        const said = await until(() => document.querySelector('.enscribe-dsl-error'));
+        await until(() => window.tippy);
+        document.querySelector('a.ref').dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+        return { said: said && said.textContent, preview: !!(await until(() => document.querySelector('.tippy-box'))) };
+      });
+      A(withDiagram.preview, 'beside a diagram whose library did not load, pointing at a reference shows no preview: a script that fails to load must not stop the scripts after it');
+      A(/failed to load/.test(withDiagram.said ?? ''), 'the page does not say that the diagram\'s library did not load');
+      console.log(`PASS: #690 Tier 2 — an inlined page shows its hover previews OFFLINE in ${driver.name} and links nothing from the web`);
+    }
+
     // (B) EDITOR MOUNT — an inlined editable file must mount the (inlined) editor and accept input,
     //     with the network still blocked (the blob-imported CodeMirror is offline too).
     {
@@ -249,14 +298,14 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
         throw new Error(`Tier 2 save: the download path produced no file (no Blob captured)${err ? ` — page error: ${err}` : ''}`);
       }
 
-      // (a) carries the edited .emd; (b) is a self-contained vessel; status flips back to "saved".
+      // (a) carries the edited .emd; (b) is a self-contained vessel; the status says where the edit went (#708).
       if (!savedHtml.includes('SAVEMARK_351')) throw new Error('Tier 2 save: the saved file does not carry the edited source');
       if (!savedHtml.includes('<template id="enscribe-source">')) throw new Error('Tier 2 save: the saved file is not a single-file vessel');
       // #626: the download is named after the page the reader opened, so it replaces that file.
       const savedName = await page.eval(() => window.__savedName);
       if (savedName !== 'save-edit.html') throw new Error(`Tier 2 save: the download is named "${savedName}", not the page's own name "save-edit.html"`);
       const clean = await page.eval(() => document.querySelector('[data-edit-status]')?.textContent ?? '');
-      if (clean !== 'saved') throw new Error(`Tier 2 save: status did not flip to "saved" after saving (got "${clean}")`);
+      if (clean !== 'saved in the downloaded file') throw new Error(`Tier 2 save: after a download the status does not say the edit is in the downloaded file (got "${clean}")`);
 
       // Re-open the SAVED artifact OFFLINE — it must still self-render (math + figure) AND show the edit.
       const savedFile = join(dir, 'save-reopened.html');

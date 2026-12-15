@@ -40,10 +40,11 @@
 //      hover-preview.css/.js have no CDN, so even hoverPreviewMode:'link' must
 //      inline them. The browser variant of the asset module
 //      (src/assets/hover-preview-assets.browser.js, swapped in via package.json's
-//      "browser" field) references two bare identifiers,
-//      __ENSCRIBE_HOVER_PREVIEW_CSS__ / __ENSCRIBE_HOVER_PREVIEW_JS__; the
-//      `define` map below substitutes each with the file's bytes as a string
-//      literal at parse time.
+//      "browser" field) references bare identifiers
+//      (__ENSCRIBE_HOVER_PREVIEW_CSS__, …); the `define` map below substitutes
+//      each with the file's bytes as a string literal at parse time. Tippy and
+//      Popper ride the same way (#690): they have a CDN, which 'link' uses, but a
+//      page built to need no network asks for 'inline'.
 //
 //      Why `define` rather than a text-loader plugin (the obvious approach, and
 //      the spec's preferred "bundle as strings"): tsup ships a built-in CSS
@@ -70,13 +71,14 @@ import { defineConfig } from 'tsup';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+// The text `define` puts in the bundle for the hover previews (see header): enscribe's own CSS/JS, and
+// Tippy and Popper for hoverPreviewMode 'inline' (#690). Taken from the Node variant's getters, so the
+// bundle and Node cannot hold different bytes.
+import {
+  getHoverPreviewCss, getHoverPreviewJs, getTippyCss, getTippyLightBorderCss, getPopperJs, getTippyJs,
+} from './src/interpreter/assets/hover-preview-assets.js';
 
-// Read the hover-preview asset bytes at config-eval time so `define` can inline
-// them (see header). The assets live beside their getter module in
-// src/interpreter/assets/, resolved relative to this config file's own directory.
 const assetsDir = join(dirname(fileURLToPath(import.meta.url)), 'src', 'interpreter', 'assets');
-const hoverPreviewCss = readFileSync(join(assetsDir, 'hover-preview.css'), 'utf8');
-const hoverPreviewJs = readFileSync(join(assetsDir, 'hover-preview.js'), 'utf8');
 
 // Read the bundled theme stylesheets (modern/compact/tufte) at config-eval time so `define` can inline
 // the whole `{ name: bytes }` map (see header item 2 — same reason as hover-preview: getThemeCss must
@@ -111,8 +113,12 @@ export default defineConfig([{
   removeNodeProtocol: false,
   // dts deferred until the bundle itself is verified (added in a follow-up build).
   define: {
-    __ENSCRIBE_HOVER_PREVIEW_CSS__: JSON.stringify(hoverPreviewCss),
-    __ENSCRIBE_HOVER_PREVIEW_JS__: JSON.stringify(hoverPreviewJs),
+    __ENSCRIBE_HOVER_PREVIEW_CSS__: JSON.stringify(getHoverPreviewCss()),
+    __ENSCRIBE_HOVER_PREVIEW_JS__: JSON.stringify(getHoverPreviewJs()),
+    __ENSCRIBE_TIPPY_CSS__: JSON.stringify(getTippyCss()),
+    __ENSCRIBE_TIPPY_LIGHT_BORDER_CSS__: JSON.stringify(getTippyLightBorderCss()),
+    __ENSCRIBE_POPPER_JS__: JSON.stringify(getPopperJs()),
+    __ENSCRIBE_TIPPY_JS__: JSON.stringify(getTippyJs()),
     // The { name: bytes } theme map for the browser variant of theme-css.js (see header + the const
     // above). JSON.stringify of an object is a valid JS object-literal expression for `define`.
     __ENSCRIBE_THEME_CSS__: JSON.stringify(themeCss),

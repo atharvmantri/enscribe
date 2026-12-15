@@ -258,11 +258,14 @@ calls two ways: (1) the build stubs `fs`/`path`/`url`/`module` so the imports
 resolve, while the browser façade's external-by-default options
 (`embedResources:false`, `hoverPreviewMode:'link'`, `dslMode:'live-link'`)
 leave the `fs`-reading bodies as unreached dead code; and (2) where an asset
-has no CDN to link to — enscribe's own `hover-preview.css/.js` — it is replaced
+has no CDN to link to — enscribe's own `hover-preview.css/.js` — or a page must
+work with no network — the third-party library those previews use (Popper,
+Tippy; #690) — it is replaced
 with a **bundled-asset alternative**, the bytes build-inlined as string
 constants in `src/interpreter/assets/hover-preview-assets.browser.js` (swapped
 in via the package's `browser` field) so hover-preview works fully
-client-side. The standing rule still holds: *no new runtime code should add to
+client-side, and `hoverPreviewMode:'inline'` gives in a browser what it gives
+in Node. The standing rule still holds: *no new runtime code should add to
 this list* without the same stub-and-dead-code-or-bundle treatment.
 
 The full client-side build — loading an `.emd` file in-browser with no build

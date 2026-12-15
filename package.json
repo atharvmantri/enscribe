@@ -26,12 +26,13 @@
     "esbuild": "^0.28.1"
   },
   "scripts": {
-    "test": "npm run check:boundary && npm run docs:check && npm run examples:check && npm run check:routing && npm run check:theme-tokens && npm run check:dark && npm run check:case-transform && npm run check:docs-clean && npm run check:roster && npm test --workspaces --if-present",
+    "test": "npm run check:boundary && npm run check:shipped-imports && npm run docs:check && npm run examples:check && npm run check:routing && npm run check:theme-tokens && npm run check:dark && npm run check:case-transform && npm run check:docs-clean && npm run check:roster && npm test --workspaces --if-present",
     "demo": "npm run demo --workspaces --if-present",
     "docs:gen": "npm run build -w @enscribejs/ehtml && node docs-gen/generate-docs.mjs",
     "docs:check": "node docs-gen/check-docs-fresh.mjs && node docs-gen/check-interchange-page.mjs",
     "examples:check": "node scripts/check-examples-fresh.mjs",
     "check:boundary": "node scripts/check-boundary.mjs",
+    "check:shipped-imports": "node scripts/check-shipped-imports.mjs",
     "check:routing": "node scripts/check-routing-invariant.mjs",
     "theme-tokens:gen": "node scripts/gen-theme-tokens.mjs",
     "check:theme-tokens": "node scripts/gen-theme-tokens.mjs --check",
