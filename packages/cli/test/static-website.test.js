@@ -44,6 +44,45 @@ export function run_tests() {
     console.log('PASS: static-website — page-dir resolution (dir → index.emd; flat → .emd)');
   }
 
+  // ── #716: the link to a page's live copy (website.md, "The link from a built page to its live copy").
+  //    The build does not make the live copy, so a site whose main file names no live page has the link on
+  //    NO page; one that names a page has it on EVERY page, each to its own live copy. The nav also names a
+  //    page that is not there, so the failed-page view at its address is held to the same rule.
+  {
+    const liveLinks = (html) => [...html.matchAll(/<a [^>]*href="([^"]*live\/\?page=[^"]*)"/g)].map((m) => m[1]);
+    const site = (playground) => buildStaticWebsite({
+      masterSource: masterSource
+        .replace('<config ', `<config ${playground} `)
+        .replace('</nav>\n', '<item src="ghost" | Ghost>\n</nav>\n'),
+      masterDir: FIX, defaultCss: '',
+    }).pages;
+
+    const unnamed = site('');
+    assert.ok(unnamed.has('ghost/index.html'), 'the failed-page view stands at the missing page\'s address');
+    for (const [path, html] of unnamed) {
+      assert.deepEqual(liveLinks(html), [],
+        `#716: the main file names no live page, so ${path} has no link to one: the build makes no live copy, and the link would lead nowhere`);
+      assert.ok(!html.includes('Open in playground'), `#716: ${path} does not speak of a playground the site does not have`);
+    }
+
+    const named = site('playground=about');
+    assert.deepEqual([...named.keys()], [...unnamed.keys()], 'naming a live page adds and removes no page');
+    const expected = {
+      'index.html': 'live/?page=home',
+      'about/index.html': '../live/?page=about&amp;edit',
+      'resources/deep-page/index.html': '../../live/?page=deep-page',
+      'guide/index.html': '../live/?page=guide',
+      'guide/first-chapter.html': '../live/?page=guide&amp;chapter=first-chapter',
+      'guide/second-chapter.html': '../live/?page=guide&amp;chapter=second-chapter',
+    };
+    for (const [path, href] of Object.entries(expected)) {
+      assert.deepEqual(liveLinks(named.get(path)), [href],
+        `${path} links once to its own live copy, at the live route; only the named page's link opens the editor`);
+    }
+    for (const [path, html] of named) assert.equal(liveLinks(html).length, 1, `${path}: a site that names a live page has the link on every page`);
+    console.log('PASS: static-website — #716: a page links to its live copy only when the main file names a live page');
+  }
+
   // ── nav-path output shape: home at root; pages at <navPath>/index.html; a GROUPED page nests ──
   {
     assert.ok(pages.has('index.html'), 'the home page maps to the dist-root index.html');
@@ -111,11 +150,8 @@ export function run_tests() {
     assert.ok(!/class="enscribe-site-sidebar"/.test(home), 'an article page has NO left site sidebar element');
     assert.ok(home.includes('<div class="content">'), 'the article fragment is hosted in the shell content region');
     assert.ok(home.includes('Welcome'), 'the home article body is rendered into the content region');
-    // The CHROME nav links carry no ?page= (a static site has no router — they staticize to pretty
-    // URLs). The ONE deliberate ?page= is the per-page "open in playground" link to the live SPA
-    // (live/?page=<slug>, #static-live-link), whose ?page= is the LIVE route — it must NOT be rewritten.
+    // The CHROME nav links carry no ?page= (a static site has no router — they staticize to pretty URLs).
     assert.ok(!/href="\?page=/.test(home), 'no ?page= chrome router links (a static site has no router)');
-    assert.ok(/href="(\.\.\/)*live\/\?page=[^"]+"/.test(home), 'the page links to its live counterpart (live/?page=<slug>)');
     assert.ok(!/href="[^"]*\/index\.html"/.test(home), 'no <navPath>/index.html link targets — pretty trailing-slash URLs');
     assert.ok(!/href="\/(?!\/)/.test(home), 'no absolute-path chrome links (href="/…")');
     // From home (dist root, depth 0): a top-level page → `about/`; a GROUPED page → `resources/deep-page/`;
