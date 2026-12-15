@@ -920,7 +920,7 @@ function takeBack(made) {
 function sayPictures(pictures, opts, stream) {
   if (!pictures || opts.quiet) return;
   const n = pictures.files.length;
-  stream.write(`Wrote the ${n === 1 ? 'picture' : `${n} pictures`} ${pictures.from} holds beside it, in ${basename(pictures.folder)}/.\n`);
+  stream.write(`Wrote the ${n === 1 ? 'picture' : `${n} pictures`} from ${pictures.from} into ${basename(pictures.folder)}/.\n`);
 }
 
 let _defaultCss = null;
