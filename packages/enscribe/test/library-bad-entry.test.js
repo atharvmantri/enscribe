@@ -133,7 +133,7 @@ export async function run() {
     resolves(html, 'knuth1984', '(Knuth, 1984)');
     resolves(html, 'child2001', '(Child, 2001)');
     assert.ok(html.includes('Addison-Wesley'), 'the @string macro still expands');
-    assert.ok(html.includes('In <i>The Proceedings</i>'), 'the crossref child still inherits from its parent');
+    assert.ok(html.includes('(2001). A Paper. <i>The Proceedings</i>.'), 'the crossref child still inherits from its parent (which nothing cites, so it has no entry of its own in the list)');
     assert.ok(stream.some((m) => m.startsWith('library-load: "refs.bib" line 10: ')), 'the bad entry is named at line 10');
     console.log('PASS: #539 — @string and crossref still work beside a withheld entry');
   });
