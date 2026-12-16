@@ -550,20 +550,31 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 | Side by side | the source, and the page beside it |
 
 - **Going from one to another loads nothing again.** A page opens in View as it opens for a reader, with no
-  editor fetched. The first press of Edit or Side by side fetches the editor and puts the page's own content,
-  as it stands, beside an empty source pane (a book's chapter is rendered again, from the book the editor
-  keeps). From then on a press only changes what is shown. So no press can lose a change, and View returns to
-  the place the reader left. If the editor cannot be fetched, the page stays in View and says so.
-- **View after a change is the reading render of the changed source**, with the same numbers, references to
-  other pages and included files. (One exception: a book chapter's reference to another page of a website;
-  `website.md`.)
+  editor fetched. The first press of Edit or Side by side fetches the editor, once, and puts the page's own
+  content, as it stands, beside the source. In a book the chapter's text moves; the lists at its sides stay
+  where they are. From then on a press only changes what is shown. So no press can lose a change. If the
+  editor cannot be fetched, the page stays in View and says so. (One thing is loaded again, at that first
+  press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
+- **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
+  the window stays there. Edit shows no page; after it, the page comes back where it was.
+- **View after a change is the reading render of the changed source**: the same numbers, references, links,
+  arrows and lists at the sides, and the same included files. While the source stands alone nothing is
+  rendered; the page is when it comes into sight. (One exception: on a website, a page that sets its own
+  `theme-variant` is shown in it from the first press on, so its author sees what they set. Reading shows the
+  site's.)
+- **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
+  names in the lists. It is kept until the reader leaves the book. A chapter keeps answering to the address it
+  was opened by, also when its title is changed.
 - **What a page can do decides its buttons.** An article has all three. A book's chapter has View and Edit
-  (#722). A page with no source of its own in hand (a book's cover, a page written inside the website's main
-  file, a page that is not there) has no control.
+  (#722). A page with no source of its own in hand (a book's cover, a chapter whose file is missing, a page
+  written inside the website's main file, a page that is not there) has no control.
 - **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
   it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
+- **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
+  stands above or below the text, not at its side, and margin notes stand in the list at the end.
+- **Printing prints the page**, in every state, without the control.
 - **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
-  editor. Where a browser refuses to change the address, the control works without it.
+  editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
   until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
   and it is never written into the document.
@@ -579,7 +590,7 @@ document** — and the split lands on the very view-vs-edit boundary above:
 
 - **Reader tier** (text size, line spacing, text width, light/dark) — the **viewer's**, local to the
   browser (`localStorage`, per-origin), applied as CSS-var overrides on the document root, **never
-  written to the document**. Present on **every** surface the gear appears on: static, live, single-file,
+  written to the document**. The reader's own choice wins over the document's, also while editing. Present on **every** surface the gear appears on: static, live, single-file,
   read or edit.
 - **Document tier** (theme, default variant — later, other `<config>` settings) — the **document's**.
   It is not a separate store: it **rewrites the editable document's `<config>` block in the source

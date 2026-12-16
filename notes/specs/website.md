@@ -317,15 +317,10 @@ and never halt rendering. The one boundary is structural rather than content: a 
   scheme-hook seam as the cross-page `<ref>` rewriter. This removed the HTML re-parser the old string-pass
   needed (parse5 was a browser-bundle hazard, #25) from the slug-link path entirely; cross-page `<ref>`s — a
   *different*, string-only resolver (`rewriteCrossPageHrefs`) — already resolve live, in every direction.
-- **The live edit surface is uniform across page types.** A book PAGE in edit mode edits PER-CHAPTER — the
-  same `mountEditLoop` machinery the standalone book mount uses, embedded so the website's own
-  `?page=`/`?chapter=`/`#hash` router drives it: `?page=book&chapter=<stem>&edit` assembles the book's chapter
-  children and renders the per-chapter edit view, the `?chapter=` route switching the editable chapter (order-
-  independent with `&edit`), mirroring how View renders it as a book. (This closed
-  the one earlier live lag, where a book-page edit preview rendered the master standalone — empty chapters.) An
-  ARTICLE page is rendered while editing as it is for reading: with the site's references, its links and its
-  included files (#718). A book chapter's `<ref>` to ANOTHER page stays unresolved while editing: the editor's
-  book numbers itself alone; the authoritative link is the read render / on reload.
+- **The live edit surface is uniform across page types.** A page is rendered while editing as it is for reading:
+  with the site's numbers, references and links, and its included files (#718). An article page is edited as one
+  source, a book page per chapter. A book is one thing on both its surfaces (`liveBook`, `browser.js`): one router
+  and one model, for reading and for editing, whether it stands alone or is a page of a site.
 
 ## Cross-references
 
