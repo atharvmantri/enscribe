@@ -1339,7 +1339,7 @@ are kept.
 - **A brace group is opened.** A `Span` with no id, class or attribute (LaTeX's
   `{\small words}`) keeps nothing of its own, so what it holds stands in its place,
   everywhere, before any row is read, and nothing is said. A picture in braces is its
-  figure's picture, and so is one that stands in LaTeX's `center` in the figure.
+  figure's picture, and so is one that stands alone in LaTeX's `center` in the figure.
 - **A node a `none` row takes leaves a marker** where it stood, in the reading flow
   ("Import loss accounting"), and nothing of what it holds. One kind holds nothing to
   mark: a line break (`LineBreak`, the row `line-break`) leaves the space between its two
@@ -2824,9 +2824,9 @@ other. A form joins by a ruling, not by a patch.
   and a web address (`\url`, `\href`, `\path`, `\nolinkurl`), where a `%` begins no comment.
 - **An import is never the worse for it.** A form is left as it stands, and said as it was
   before the rule, where Pandoc would misread what it is restated as: a box that holds an
-  environment other than a table, a list, a `minipage` or mathematics, or a file that holds
-  one or is no `.tex` file (a drawing, whose commands and numbers would come in as words); a
-  float with two captions, of which Pandoc keeps one; a `table*` or its kind that holds no
+  environment other than a table, a list, a `minipage` or mathematics, a drawing by a
+  command (`\tikz`), or a file that holds one or is no `.tex` file (a drawing's commands and
+  numbers would come in as words); a float with two captions, of which Pandoc keeps one; a `table*` or its kind that holds no
   table Pandoc reads, whose caption Pandoc would lose without a word.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
   `verbatim`, a listing, `\verb`; not what another package sets as typed, `alltt` or

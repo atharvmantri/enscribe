@@ -1091,11 +1091,14 @@ export function run_tests() {
       { t: 'Figure', c: [['fig:r', [], []], [null, [{ t: 'Plain', c: [S('A'), SP, S('river.')] }]], [{ t: 'Plain', c: [bare(image)] }]] },
       // The same of a picture in `center`, as many LaTeX figures are written.
       { t: 'Figure', c: [['fig:s', [], []], [null, [{ t: 'Plain', c: [S('Centred.')] }]], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Para', c: [image] }]] }]] },
+      // Two pictures centred: the figure keeps the first, and nothing of them leaves the document.
+      { t: 'Figure', c: [['fig:t', [], []], [null, [{ t: 'Plain', c: [S('Two.')] }]], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Para', c: [image, SP, { t: 'Image', c: [['', [], []], [], ['second.png', '']] }] }]] }]] },
     ] }, { table: 'latex', onDropped: (m) => said.push(m) });
     const emd = writeImported(tree, new VFile({ path: 'x.emd' }), null);
     assert.match(emd, /Some small words\./, emd);
-    assert.equal(emd.match(/<fig\b/g).length, 2, `each picture stands once, in its figure:\n${emd}`);
-    assert.deepEqual(said.filter((m) => /span|other than its image/.test(m)), [], `and nothing is said of the group: ${JSON.stringify(said)}`);
+    assert.match(emd, /second\.png/, emd);
+    assert.equal(emd.slice(0, emd.indexOf('fig:t')).match(/<fig\b/g).length - 1, 2, `each picture stands once, in its figure:\n${emd}`);
+    assert.deepEqual(said.filter((m) => /span/.test(m)), [], `and nothing is said of the group: ${JSON.stringify(said)}`);
     console.log('PASS: pandoc-import — a brace group is opened: its words, a heading\'s, a title\'s and a figure\'s picture in their place, with nothing said');
   }
 

@@ -138,7 +138,7 @@ export function run_tests() {
       '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',
       // What Pandoc would misread restated: a drawing, whose commands would come in as words; a float with two captions,
       // of which it keeps one; a table's caption with no table it reads; a file that is not known.
-      '\\scalebox{0.7}{\\begin{picture}(100,50)\\put(10,20){\\line(1,0){30}}\\end{picture}}', '\\resizebox{1cm}{!}{\\input{fig.pdf_tex}}',
+      '\\scalebox{0.7}{\\begin{picture}(100,50)\\put(10,20){\\line(1,0){30}}\\end{picture}}', '\\resizebox{1cm}{!}{\\input{fig.pdf_tex}}', '\\scalebox{0.6}{\\tikz \\draw (0,0) -- (1,1);}',
       '\\begin{table*}\\caption{A}\\begin{tabular}{l}a\\end{tabular}\\caption{B}\\begin{tabular}{l}b\\end{tabular}\\end{table*}',
       '\\begin{table*}\\caption{A}\\includegraphics{a.png}\\end{table*}',
       // Pandoc reads these long tables right: one heading.
@@ -146,6 +146,10 @@ export function run_tests() {
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
+    // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
+    const reads = '\\begin{table*}\\caption{A}\\input{t}\\end{table*}';
+    assert.equal(restateLatex(reads, [{ name: 't.tex', text: '\\begin{tblr}{l} a \\end{tblr}' }]).text, reads);
+    assert.notEqual(restateLatex(reads, [{ name: 't.tex', text: '\\begin{tabular}{l} a \\end{tabular}' }]).text, reads);
     // The preamble holds settings and the author's own commands.
     const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
     assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');

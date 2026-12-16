@@ -146,7 +146,7 @@ export function restateLatex(text, files = []) {
     } else if (node.type === 'environment' && has(RESTATED.floats, node.env)) {
       const [plain, signature] = RESTATED.floats[node.env];
       const its = argumentsAfter(node.content, -1, signature);
-      if (!its || !isReadPlain(text, node, plain)) continue;
+      if (!its || !isReadPlain(text, node, plain, files)) continue;
       const opening = its.at < 0 ? start(node) + `\\begin{${node.env}}`.length : stop(node.content[its.at]);
       pieces.push([start(node), opening, `\\begin{${plain}}`], [stop(node) - `\\end{${node.env}}`.length, stop(node), `\\end{${plain}}`]);
       say(`\\begin{${node.env}}`, node);
@@ -157,23 +157,26 @@ export function restateLatex(text, files = []) {
   return { text: pieces.length ? changed(text, pieces) : text, entries: entries.sort((a, b) => a.line - b.line) };
 }
 
-/** Whether Pandoc reads what a box holds: no environment but those of READ_IN_A_BOX and mathematics, and no file read in but one of which that holds. */
-function isReadInABox(text, list, files, within = []) {
-  return [...walk(list)].every(({ node, math }) => node.type !== 'environment' || math || isMathematics(node) || READ_IN_A_BOX.has(node.env))
-    && [...inputsOf(text, list).keys()].every((name) => {
-      const file = within.includes(name) ? undefined : files.find((f) => f.name === name);
-      return file !== undefined && isReadInABox(file.text, nodesOf(file.text), files, [...within, name]);
-    });
+/** Every node under `list`, and under the files read in there; a file that is not known, or that reads itself in, is a node of the type 'unread'. */
+function* walkThrough(text, list, files, within = []) {
+  yield* walk(list);
+  for (const name of inputsOf(text, list).keys()) {
+    const file = within.includes(name) ? undefined : files.find((f) => f.name === name);
+    if (file) yield* walkThrough(file.text, nodesOf(file.text), files, [...within, name]); else yield { node: { type: 'unread' } };
+  }
 }
+
+/** Whether Pandoc reads what a box holds: no environment but those of READ_IN_A_BOX and mathematics, and no drawing by a command. */
+const isReadInABox = (text, list, files) => [...walkThrough(text, list, files)].every(({ node, math }) => node.type !== 'unread'
+  && !isMacro(node, { tikz: '', put: '' }) && (node.type !== 'environment' || math || isMathematics(node) || READ_IN_A_BOX.has(node.env)));
 
 /**
  * Whether Pandoc reads a float right as its plain kind: it gives every table and picture in it the last of its
  * captions (a `subfigure`'s is its own), and a `table`'s caption to a table alone.
  */
-function isReadPlain(text, node, plain) {
+function isReadPlain(text, node, plain, files) {
   const captions = (list) => list.reduce((n, x) => n + (isMacro(x, { caption: '' }) ? 1 : 0) + (Array.isArray(x.content) && x.env !== 'subfigure' ? captions(x.content) : 0), 0);
-  return captions(node.content) <= 1
-    && (plain !== 'table' || inputsOf(text, node.content).size > 0 || [...walk(node.content)].some((x) => TABLES.has(x.node.env)));
+  return captions(node.content) <= 1 && (plain !== 'table' || [...walkThrough(text, node.content, files)].some((x) => TABLES.has(x.node.env)));
 }
 
 const ROW_ENDS = { '\\': '', tabularnewline: '' };

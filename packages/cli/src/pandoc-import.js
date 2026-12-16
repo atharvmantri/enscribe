@@ -907,8 +907,11 @@ function openGroups(tree) {
   for (const { node, family } of pandocNodes(tree)) if (family !== 'Meta') open(PANDOC_CONTENT[node.t]?.(node.c) ?? []);
   return tree;
 }
-/** A block of a figure's body that holds only its images, with the space between them, or centres such blocks (LaTeX's `center`). */
-const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].length > 0 && b.c[1].every(onlyImages)
+/**
+ * A block of a figure's body that holds only its images, with the space between them, or that centres one picture
+ * (LaTeX's `center`; what centres several is imported as it stands, after the figure, until a figure may hold them, #743).
+ */
+const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].every(onlyImages) && figureImages({ c: [null, null, b.c[1]] }).length === 1
   : (b.t === 'Plain' || b.t === 'Para') && b.c.some((x) => x.t === 'Image') && b.c.every((x) => x.t === 'Image' || x.t === 'Space' || x.t === 'SoftBreak'));
 
 /** An entry of the metadata's value, as a list of values (a list gives its items). */
