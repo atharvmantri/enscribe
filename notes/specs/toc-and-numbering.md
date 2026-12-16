@@ -1,8 +1,8 @@
-# Table of contents and section numbering
+# Table of contents, section numbering and heading addresses
 
-How the table of contents is generated and how section numbering is controlled. This is one job — the
-generated contents listing and the numbering of headings. Book navigation (chapter rail, prev/next,
-cover) is a sibling concern with its own spec.
+What Enscribe computes for a heading from its place and its words: whether it is listed, its number, and its
+address on the page. This is one job. Book navigation (chapter rail, prev/next, cover) is a sibling concern
+with its own spec.
 
 All settings are `<config>` kwargs.
 
@@ -115,9 +115,61 @@ Two consequences for the eHTML reference:
   that resolves refs). With auto-top placement there is no contents node in eHTML at all; the renderer
   inserts the listing.
 
+## A heading's address
+
+Every heading has an address on the page, so that a link can end at it (#643). The address is the `id` of the
+heading's section or book part.
+
+- **The id the author wrote is the address.** It never changes, whatever the heading's words.
+- **Otherwise the address is made from the words of the title:** `sec:`, then the words in lower case, with one
+  `-` for each run of anything that is no letter and no digit. Letters and digits of every script are kept:
+  "Résumé des données" is `sec:résumé-des-données`, "方法" is `sec:方法`. The words are the title's own: not its
+  number, not the words of a footnote in it; mathematics counts by its source (`$k_0$` is `k-0`).
+- **Two headings never share one.** Addresses are given in the order of the document. A second heading with the same
+  words gets `-2`, a third `-3`. An id the author wrote anywhere in the document is never given to a heading. In a
+  book the whole book counts, so a heading has the same address on the page of its chapter as in the book on one page.
+- **A heading with no letter or digit in its title, or with no title,** is named by what it is (`sec:section`,
+  `sec:chapter`, `sec:glossary`), after all the others, so it never takes the address of a heading that has words.
+- **A heading in a box has none** (a figure, a frame, an aside, a minipage): what stands there is an example or a
+  document of its own, and the contents list leaves it out for the same reason.
+
+**One step makes it.** The step that computes each heading's level computes its address, and records it beside the
+tree's own `id`, never as it (`computedAddress`; `pipeline-contract.md`, step 4.5). Every contents list, rail and page of a
+book only reads it. So an address does not depend on whether there is a contents list, how deep it goes, whether
+headings are numbered, or the switch below.
+
+**It belongs to the page, like the number.** It is not in the source: `lift`, `lower` and an import never write it. It
+is in no export. It is no label either: a `<ref>` reaches a heading by the id its author wrote. A heading whose words
+change has another address; an author who wants a lasting one writes an id.
+
+(The *file* name of a chapter's page is another rule: `render-quality.md`, `RQ-BOOK-M8`.)
+
+### The sign that shows it
+
+Beside each heading that has an address stands a link to it, drawn as `#`. Pressing it puts the address into the
+browser's address bar, to be copied or shared.
+
+- **With a mouse** it shows when the pointer is on the heading.
+- **With a keyboard** it can be reached, and shows when it is. A screen reader says "Link to this heading: " and the
+  heading's words.
+- **On a screen without a pointer, such as a phone,** nothing hovers, so it always shows, in the pale colour of
+  secondary text.
+- **On paper** it does not show.
+
+It is the page's, not the heading's: it stands beside the native heading, not in it, and holds no text. So the words
+of a heading are the same wherever they are read again: a contents list, "On this page", a reference, the page's
+title, an export. A preview of a section leaves it out.
+
+| kwarg | type | default | meaning |
+|---|---|---|---|
+| `heading-links` | boolean | on | Show the sign, and give every heading its address on the page. |
+
+With `<config heading-links=false />` there is no sign, and a heading has an `id` on the page only where the author
+wrote one or a list on the page links to it. That id is the one the heading has with the switch on.
+
 ## Scope and links
 
-- ToC entries link to their headings.
+- ToC entries link to their headings, by the address above.
 - For a book, the contents reflect the assembled whole-book structure; for a single page, that page's
   headings. Settings declared in a book master apply book-wide. A numbered entry lists its number and
   title in separate spans — "1 Counting Elephants",
