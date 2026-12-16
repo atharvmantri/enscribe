@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
+import { boxGroup, chart, commentAt, deleted, diagram, emoji, equation, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -738,8 +738,11 @@ export function run_tests() {
           assert.deepEqual(run('cups.txt', '--from', name), plain, `a .txt --from ${name}: the same`);
         }
       }
+      // In capitals or not, as a file's ending is.
+      for (const [file, name] of [['cups.docx', 'DOCX'], ['cups.tex', 'LaTeX'], ['cups.qmd', 'Quarto']]) assert.deepEqual(run(file, '--from', name), run(file), `${file} --from ${name}: what the file's ending gives`);
       // Read exactly as typed: no citation without `citations`; by the Word table still, which says the change and the chart.
       const styled = run('cups.docx', '--from', 'docx+styles');
+      assert.deepEqual(run('cups.docx', '--from', 'DOCX+styles'), styled, 'in capitals too');
       assert.ok(styled.emd.includes('(Quist, 2020)') && !styled.emd.includes('<cite'), `docx+styles is read as typed:\n${styled.emd}`);
       assert.ok(styled.said.some((l) => l.includes(MARKUP)) && styled.said.some((l) => l.includes(DRAWN)), `and by the Word table:\n${styled.said.join('\n')}`);
       // A .qmd as plain Markdown, on purpose: a reference stays a citation, and the general table reads it.
@@ -764,6 +767,14 @@ export function run_tests() {
     assert.deepEqual(r.said(BESIDE), [`${BESIDE}: \`Cell & words here. And after.\`, \`Beside an empty box.\`, \`Noted.\` (3 in all).`], `one line, naming the words of each:\n${r.err}`);
     for (const kept of ['A second paragraph.', 'Above its box.', 'First.']) assert.ok(r.emd.includes(kept), `${kept} stays:\n${r.emd}`);
     assert.ok(!/Cell & words|Noted\.|Beside an empty|enscribe/.test(r.emd), `the line adds nothing to the document:\n${r.emd}`);
+    // A file whose one text box has no words in it: nothing is left out of the box, and the words beside it are.
+    const empty = importWord(cells(paragraph(`${words('Alone.')}${textBox('<w:p/>')}`)));
+    assert.deepEqual([empty.said(BESIDE), empty.said(DRAWN)], [[`${BESIDE}: \`Alone.\`.`], []], `an empty text box alone:\n${empty.err}`);
+    // Whatever the words are: an equation's, an emoji, a line's end, a word that begins as a LaTeX command does; two paragraphs with the same words
+    // are two; a box that holds a picture takes the words with it too. Marks with no words are none.
+    const more = importWord(cells(paragraph(`${words('Rate')}<w:r><w:br/></w:r>${equation('k = 2')}${emoji('😀')}${box}`), paragraph(`${words('\\alpha is the rate.')}${box}`), paragraph(`${words('Yes.')}${box}`), paragraph(`${words('Yes.')}${box}`),
+      paragraph(`${words('Beside a picture.')}${textBox(paragraph(picture('r:embed="rId1"', 'x')))}`), paragraph(`${words(' – ')}${box}`)), { links: { rId1: { type: 'image', target: 'media/image1.png' } }, media: { 'word/media/image1.png': png } });
+    assert.deepEqual(more.said(BESIDE), [`${BESIDE}: \`Rate k = 2😀\`, \`\\alpha is the rate.\`, \`Yes.\`, \`Beside a picture.\` (5 in all).`], `the words as they stand, each paragraph counted:\n${more.err}`);
     // In the body, and beside an oval or a chart in a cell, the words come across: no line.
     const stays = importWord([paragraph(`${words('In the body.')}${box}${words('After it.')}`), cells(paragraph(`${words('Beside an oval.')}${textBox(paragraph(words('Boxed.')), 'oval')}`), paragraph(`${words('Beside a chart.')}${chart()}`))].join(''));
     for (const kept of ['In the body.', 'After it.', 'Beside an oval.', 'Beside a chart.']) assert.ok(stays.emd.includes(kept), `${kept} comes across:\n${stays.emd}`);
@@ -829,6 +840,18 @@ export function run_tests() {
     const endnote = importWord([paragraph(`${words('First ')}${field(`ADDIN EN.CITE ${record(7, 'Quist', 'Cups')}`, '(Quist, 2020)')}`), paragraph(`${words('Second ')}${field(`ADDIN EN.CITE ${record(7, 'Otter', 'Rivers')}`, '(Otter, 2020)')}`)].join(''));
     assert.ok(endnote.emd.includes('First (Quist, 2020)') && endnote.emd.includes('Second (Otter, 2020)') && !/<cite|<library/.test(endnote.emd), `EndNote's too:\n${endnote.emd}`);
     assert.deepEqual(endnote.said(UNREAD), [`${UNREAD} (2 times).`], `and said:\n${endnote.err}`);
+    // Read again without its citations, the file keeps the other extensions asked for; and a file read without them is not read again.
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-word-'));
+    try {
+      writeFileSync(join(dir, 'two.docx'), wordFile(wordDocument(`${body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-1', 'Otter', 'Rivers'))}<w:p/>${paragraph(words('Last.'))}`)));
+      for (const reader of ['docx+citations+empty_paragraphs', 'docx+empty_paragraphs']) {
+        const tree = pandocImport.runPandoc(join(dir, 'two.docx'), reader, { onMessage: () => {} });
+        assert.ok(tree.blocks.some((b) => b.c?.length === 0) && !JSON.stringify(tree.blocks).includes('"Cite"'), `${reader}: the empty paragraph is there, and no citation`);
+        assert.equal(tree.log.filter((e) => e.type === 'UnreadCitation').length, reader.includes('citations') ? 1 : 0, `${reader}: citations are said to be unread where they were asked for`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
     const apart = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-2', 'Otter', 'Rivers')));
     assert.ok((apart.emd.match(/<cite /g) ?? []).length === 2 && !apart.err.includes('pandoc-import'), `works under their own numbers are citations:\n${apart.emd}${apart.err}`);
   });
@@ -868,6 +891,18 @@ export function run_tests() {
       writeFileSync(join(dir, 'notes.md'), '# Notes\n\n![A chart.](chart.emf)\n\n![The same.](chart.emf)\n\nThe sum ![s](sum.wmf) is small.\n');
       const md = invoke(['import', join(dir, 'notes.md'), '--emd', '-o', join(dir, 'notes.emd')]);
       assert.ok(md.err.includes(`${UNSHOWN}: \`chart.emf\`, \`sum.wmf\` (2 in all).`), `those a Markdown file names, once each, one inside a sentence too:\n${md.err}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('a Word file read again to ask about its text boxes keeps its pictures whole', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-word-'));
+    try {
+      writeFileSync(join(dir, 'paper.docx'), wordFile(wordDocument(`${paragraph(picture('r:embed="rId1"', 'Held.'))}${paragraph(`${words('Words.')}${textBox(paragraph(words('Boxed.')))}`)}`,
+        { links: { rId1: { type: 'image', target: 'media/image1.png' } }, media: { 'word/media/image1.png': png } })));
+      const tree = pandocImport.runPandoc(join(dir, 'paper.docx'), 'docx', { onMessage: () => {} });
+      assert.deepEqual(tree.media.map((m) => [m.path, m.bytes.equals(png)]), [['media/image1.png', true]], 'the picture, with its own bytes');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

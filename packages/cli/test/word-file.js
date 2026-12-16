@@ -16,6 +16,7 @@ const PREFIXES = [
   ['pic', 'http://schemas.openxmlformats.org/drawingml/2006/picture'],
   ['v', 'urn:schemas-microsoft-com:vml'],
   ['mc', 'http://schemas.openxmlformats.org/markup-compatibility/2006'],
+  ['m', 'http://schemas.openxmlformats.org/officeDocument/2006/math'],
   ['wps', 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'],
   ['wpg', 'http://schemas.microsoft.com/office/word/2010/wordprocessingGroup'],
 ].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
@@ -146,6 +147,9 @@ const pictured = (id) => drawn(`${DRAWING}/picture`, `<pic:pic><pic:blipFill><a:
 export const picturedChart = (id) => drawnTwice(newerChart().slice('<w:r>'.length, -'</w:r>'.length), pictured(id));
 /** A text box with a picture of it for older versions, as Google Docs writes one. */
 export const picturedTextBox = (paragraphs, id) => drawnTwice(drawn(`${MS}Shape`, newer(paragraphs)), pictured(id));
+/** An equation in a line; and an emoji as Word writes one, a picture font's symbol with the character for older versions. */
+export const equation = (s) => `<m:oMath><m:r><m:t>${escape(s)}</m:t></m:r></m:oMath>`;
+export const emoji = (s) => drawnTwice('', `<w:t>${s}</w:t>`);
 /** A field: its instruction, and the words Word shows for it. */
 export const field = (instruction, shown) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${escape(instruction)} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${words(shown)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 /** A citation as Zotero, or (`by: ''`) Mendeley's older plugin, writes it: the works it cites, in CSL-JSON, in its field. */

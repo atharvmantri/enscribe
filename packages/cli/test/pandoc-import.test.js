@@ -75,6 +75,7 @@ export function run_tests() {
       // A format with a table of its own, by the table's name or Pandoc's.
       ['docx', 'word', INTERCHANGE.word.reader], ['word', 'word', INTERCHANGE.word.reader], ['latex', 'latex', INTERCHANGE.latex.reader],
       ['quarto', 'quarto', INTERCHANGE.quarto.reader], ['rmarkdown', 'rmarkdown', INTERCHANGE.rmarkdown.reader],
+      ['DOCX', 'word', INTERCHANGE.word.reader], ['Quarto', 'quarto', INTERCHANGE.quarto.reader], ['Markdown', 'pandoc', 'Markdown'],
       // With extensions: that table, read exactly as typed; a name Pandoc does not know stands for the table's reader.
       ['docx+styles', 'word', 'docx+styles'], ['latex+smart-raw_tex', 'latex', 'latex+smart-raw_tex'], ['quarto+hard_line_breaks', 'quarto', `${INTERCHANGE.quarto.reader}+hard_line_breaks`],
       // Pandoc's other formats, and a reader of one's own, one named as a table's reader is too: as typed, by Pandoc's table.
