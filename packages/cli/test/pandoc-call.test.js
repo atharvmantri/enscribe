@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
+import { boxGroup, chart, commentAt, deleted, diagram, emoji, equation, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -344,11 +344,19 @@ export function run_tests() {
     }
   });
 
-  // Read by Pandoc's own table (`--from latex`): the LaTeX table reads Pandoc's log, and says a missing
-  // file in its own words (the case after the next).
+  /** Import a reStructuredText file that reads in some files that are not there: a format read by Pandoc's own table, which reads no log. */
+  const importRst = (...missing) => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-rst-'));
+    try {
+      writeFileSync(join(dir, 'main.rst'), `Before the part.\n\n${missing.map((name) => `.. include:: ${name}\n\n`).join('')}After the part.\n`);
+      return invoke(['import', join(dir, 'main.rst'), '--emd']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  // Read by Pandoc's own table: the LaTeX table reads Pandoc's log, and says a missing file in its own words (the case after the next).
   check('Pandoc\'s warning is in the run\'s report and its summary', true, () => {
-    const input = join(INPUTS, 'warning', 'main.tex');
-    const r = invoke(['import', input, '--emd', '--from', 'latex']);
+    const r = importRst('missing-part.tex');
     assert.equal(r.code, 0, `exits 0; stderr:\n${r.err}`);
     assert.ok(r.out.includes('Before the part.') && r.out.includes('After the part.'), 'the rest of the document is written');
     assert.ok(!r.err.includes('[WARNING]'), `Pandoc's raw stderr does not reach the terminal:\n${r.err}`);
@@ -704,6 +712,75 @@ export function run_tests() {
     assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
   });
 
+  // A format named by hand is read as the file's ending would have it read (interchange.md, "Which table reads a file"; ruled 2026-12-15).
+  check('--from names the format: a file gives what its ending gives, whatever its name; with extensions it keeps its table', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-from-'));
+    try {
+      const work = { id: 7, itemData: { id: 7, type: 'book', title: 'Cups', author: [{ family: 'Quist', given: 'Ada' }], issued: { 'date-parts': [[2020]] } } };
+      const inputs = {
+        'cups.docx': wordFile(wordDocument([paragraph(`${words('Small cups cool ')}${managerCitation([work], '(Quist, 2020)')}${inserted(' fast')}${words('.')}`), paragraph(chart())].join(''))),
+        'cups.tex': '\\documentclass{article}\n\\newtheorem{lemma}{Lemma}\n\\begin{document}\n\\section{Cooling}\\label{cooling}\nCups \\vspace{1em} cool. % a comment\n\\begin{lemma}\\label{small} A small cup cools first. \\end{lemma}\nSee Lemma~\\ref{small} in Section~\\ref{cooling}.\n\\end{document}\n',
+        'cups.qmd': '---\ntitle: Cups\n---\n\n## Cooling {#sec-cooling}\n\nSee @sec-cooling.\n\n```{r}\n#| label: fit\nlm(t ~ m)\n```\n',
+        'cups.Rmd': '---\ntitle: Cups\n---\n\n## Cooling {#cooling}\n\nSee \\@ref(cooling).\n\n```{r fit}\nlm(t ~ m)\n```\n',
+      };
+      const run = (file, ...flags) => {
+        const r = invoke(['import', join(dir, file), '--emd', ...flags]);
+        assert.equal(r.code, 0, `${file} ${flags.join(' ')}: exits 0; stderr:\n${r.err}`);
+        return { emd: r.out, said: r.lines.filter((l) => /pandoc-import/.test(l) && !/ × /.test(l)).map((l) => l.trim().replace(/ +/g, ' ')) };
+      };
+      for (const [file, names] of [['cups.docx', ['docx', 'word']], ['cups.tex', ['latex']], ['cups.qmd', ['quarto']], ['cups.Rmd', ['rmarkdown']]]) {
+        writeFileSync(join(dir, file), inputs[file]);
+        writeFileSync(join(dir, 'cups.txt'), inputs[file]);
+        const plain = run(file);
+        assert.ok(plain.said.length > 0, `${file}: its own table says something`);
+        for (const name of names) {
+          assert.deepEqual(run(file, '--from', name), plain, `${file} --from ${name}: what the file's ending gives`);
+          assert.deepEqual(run('cups.txt', '--from', name), plain, `a .txt --from ${name}: the same`);
+        }
+      }
+      // In capitals or not, as a file's ending is.
+      for (const [file, name] of [['cups.docx', 'DOCX'], ['cups.tex', 'LaTeX'], ['cups.qmd', 'Quarto']]) assert.deepEqual(run(file, '--from', name), run(file), `${file} --from ${name}: what the file's ending gives`);
+      // Read exactly as typed: no citation without `citations`; by the Word table still, which says the change and the chart.
+      const styled = run('cups.docx', '--from', 'docx+styles');
+      assert.deepEqual(run('cups.docx', '--from', 'DOCX+styles'), styled, 'in capitals too');
+      assert.ok(styled.emd.includes('(Quist, 2020)') && !styled.emd.includes('<cite'), `docx+styles is read as typed:\n${styled.emd}`);
+      assert.ok(styled.said.some((l) => l.includes(MARKUP)) && styled.said.some((l) => l.includes(DRAWN)), `and by the Word table:\n${styled.said.join('\n')}`);
+      // A .qmd as plain Markdown, on purpose: a reference stays a citation, and the general table reads it.
+      const plainly = run('cups.qmd', '--from', 'markdown');
+      assert.ok(plainly.emd.includes('@sec-cooling>') && !plainly.emd.includes('<ref'), `--from markdown reads a .qmd as plain Markdown:\n${plainly.emd}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const BESIDE = "The words of a paragraph in a table's cell or a note are left out with the text box attached to it";
+  check('a Word file: the words Pandoc leaves out with a text box, in a table\'s cell or a note, are named; words that stay are not', true, () => {
+    const box = textBox(paragraph(words('Boxed.')));
+    const cells = (...each) => `<w:tbl><w:tr>${each.map((x) => `<w:tc>${x}</w:tc>`).join('')}</w:tr></w:tbl>`;
+    const note = (xml) => ({ links: { rF: { type: 'footnotes', target: 'footnotes.xml' } }, parts: { 'footnotes.xml': { root: 'footnotes', xml: `<w:footnote w:id="2">${xml}</w:footnote>` } } });
+    const r = importWord([cells(
+      // Its own words, before and after the box, as they stand: across a tab and a line's end, without what was deleted. A cell's other paragraph stays.
+      `${paragraph(`${words('Cell & words')}<w:r><w:tab/></w:r>${words('here.')}${box}${deleted('Gone.')}${words(' And after.')}`)}${paragraph(words('A second paragraph.'))}`,
+      // A text box with no words takes the paragraph's with it too; one in a paragraph of its own takes none.
+      paragraph(`${words('Beside an empty box.')}${textBox('<w:p/>')}`), `${paragraph(words('Above its box.'))}${paragraph(box)}`),
+      paragraph(`${words('A note.')}<w:r><w:footnoteReference w:id="2"/></w:r>`)].join(''), note(`${paragraph(words('First.'))}${paragraph(`${words('Noted.')}${oldTextBox(paragraph(words('Boxed.')))}`)}`));
+    assert.deepEqual(r.said(BESIDE), [`${BESIDE}: \`Cell & words here. And after.\`, \`Beside an empty box.\`, \`Noted.\` (3 in all).`], `one line, naming the words of each:\n${r.err}`);
+    for (const kept of ['A second paragraph.', 'Above its box.', 'First.']) assert.ok(r.emd.includes(kept), `${kept} stays:\n${r.emd}`);
+    assert.ok(!/Cell & words|Noted\.|Beside an empty|enscribe/.test(r.emd), `the line adds nothing to the document:\n${r.emd}`);
+    // A file whose one text box has no words in it: nothing is left out of the box, and the words beside it are.
+    const empty = importWord(cells(paragraph(`${words('Alone.')}${textBox('<w:p/>')}`)));
+    assert.deepEqual([empty.said(BESIDE), empty.said(DRAWN)], [[`${BESIDE}: \`Alone.\`.`], []], `an empty text box alone:\n${empty.err}`);
+    // Whatever the words are: an equation's, an emoji, a line's end, a word that begins as a LaTeX command does; two paragraphs with the same words
+    // are two; a box that holds a picture takes the words with it too. Marks with no words are none.
+    const more = importWord(cells(paragraph(`${words('Rate')}<w:r><w:br/></w:r>${equation('k = 2')}${emoji('😀')}${box}`), paragraph(`${words('\\alpha is the rate.')}${box}`), paragraph(`${words('Yes.')}${box}`), paragraph(`${words('Yes.')}${box}`),
+      paragraph(`${words('Beside a picture.')}${textBox(paragraph(picture('r:embed="rId1"', 'x')))}`), paragraph(`${words(' – ')}${box}`)), { links: { rId1: { type: 'image', target: 'media/image1.png' } }, media: { 'word/media/image1.png': png } });
+    assert.deepEqual(more.said(BESIDE), [`${BESIDE}: \`Rate k = 2😀\`, \`\\alpha is the rate.\`, \`Yes.\`, \`Beside a picture.\` (5 in all).`], `the words as they stand, each paragraph counted:\n${more.err}`);
+    // In the body, and beside an oval or a chart in a cell, the words come across: no line.
+    const stays = importWord([paragraph(`${words('In the body.')}${box}${words('After it.')}`), cells(paragraph(`${words('Beside an oval.')}${textBox(paragraph(words('Boxed.')), 'oval')}`), paragraph(`${words('Beside a chart.')}${chart()}`))].join(''));
+    for (const kept of ['In the body.', 'After it.', 'Beside an oval.', 'Beside a chart.']) assert.ok(stays.emd.includes(kept), `${kept} comes across:\n${stays.emd}`);
+    assert.ok(!stays.said(BESIDE).length, `and no words are said to be lost:\n${stays.err}`);
+  });
+
   const RUNNING = 'The words of a running header or footer are not brought over';
   check('a Word file: the words of a running header or footer are said; a page number alone is not', true, () => {
     const number = (name) => field(`${name} \\* MERGEFORMAT`, '3');
@@ -763,6 +840,18 @@ export function run_tests() {
     const endnote = importWord([paragraph(`${words('First ')}${field(`ADDIN EN.CITE ${record(7, 'Quist', 'Cups')}`, '(Quist, 2020)')}`), paragraph(`${words('Second ')}${field(`ADDIN EN.CITE ${record(7, 'Otter', 'Rivers')}`, '(Otter, 2020)')}`)].join(''));
     assert.ok(endnote.emd.includes('First (Quist, 2020)') && endnote.emd.includes('Second (Otter, 2020)') && !/<cite|<library/.test(endnote.emd), `EndNote's too:\n${endnote.emd}`);
     assert.deepEqual(endnote.said(UNREAD), [`${UNREAD} (2 times).`], `and said:\n${endnote.err}`);
+    // Read again without its citations, the file keeps the other extensions asked for; and a file read without them is not read again.
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-word-'));
+    try {
+      writeFileSync(join(dir, 'two.docx'), wordFile(wordDocument(`${body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-1', 'Otter', 'Rivers'))}<w:p/>${paragraph(words('Last.'))}`)));
+      for (const reader of ['docx+citations+empty_paragraphs', 'docx+empty_paragraphs']) {
+        const tree = pandocImport.runPandoc(join(dir, 'two.docx'), reader, { onMessage: () => {} });
+        assert.ok(tree.blocks.some((b) => b.c?.length === 0) && !JSON.stringify(tree.blocks).includes('"Cite"'), `${reader}: the empty paragraph is there, and no citation`);
+        assert.equal(tree.log.filter((e) => e.type === 'UnreadCitation').length, reader.includes('citations') ? 1 : 0, `${reader}: citations are said to be unread where they were asked for`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
     const apart = importWord(body(work('ITEM-1', 'Quist', 'Cups'), work('ITEM-2', 'Otter', 'Rivers')));
     assert.ok((apart.emd.match(/<cite /g) ?? []).length === 2 && !apart.err.includes('pandoc-import'), `works under their own numbers are citations:\n${apart.emd}${apart.err}`);
   });
@@ -802,6 +891,18 @@ export function run_tests() {
       writeFileSync(join(dir, 'notes.md'), '# Notes\n\n![A chart.](chart.emf)\n\n![The same.](chart.emf)\n\nThe sum ![s](sum.wmf) is small.\n');
       const md = invoke(['import', join(dir, 'notes.md'), '--emd', '-o', join(dir, 'notes.emd')]);
       assert.ok(md.err.includes(`${UNSHOWN}: \`chart.emf\`, \`sum.wmf\` (2 in all).`), `those a Markdown file names, once each, one inside a sentence too:\n${md.err}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  check('a Word file read again to ask about its text boxes keeps its pictures whole', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-word-'));
+    try {
+      writeFileSync(join(dir, 'paper.docx'), wordFile(wordDocument(`${paragraph(picture('r:embed="rId1"', 'Held.'))}${paragraph(`${words('Words.')}${textBox(paragraph(words('Boxed.')))}`)}`,
+        { links: { rId1: { type: 'image', target: 'media/image1.png' } }, media: { 'word/media/image1.png': png } })));
+      const tree = pandocImport.runPandoc(join(dir, 'paper.docx'), 'docx', { onMessage: () => {} });
+      assert.deepEqual(tree.media.map((m) => [m.path, m.bytes.equals(png)]), [['media/image1.png', true]], 'the picture, with its own bytes');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -866,8 +967,7 @@ export function run_tests() {
   });
 
   check('a run that finished lists every different warning', true, () => {
-    const input = join(INPUTS, 'many-missing.tex');
-    const r = invoke(['import', input, '--emd', '--from', 'latex']);
+    const r = importRst(...Array.from({ length: 25 }, (_, i) => `missing-part-${String(i + 1).padStart(2, '0')}.tex`));
     assert.equal(r.code, 0, `exits 0; stderr:\n${r.err}`);
     assert.equal(r.lines.filter((l) => /Could not load include file missing-part-\d\d\.tex/.test(l)).length, 25, `all 25 listed:\n${r.err}`);
     assert.ok(!/more different warning/.test(r.err), `none left out:\n${r.err}`);

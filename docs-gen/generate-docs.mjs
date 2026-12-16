@@ -38,7 +38,7 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC, booleanValuesOf, configValueSpellings } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
-import { PANDOC_KINDS, EXT_TO_TABLE, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
+import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
@@ -414,8 +414,8 @@ function reportedOf(r, format) {
 
 /**
  * Which files `enscribe import` reads by a table, from the importer's own map of them (EXT_TO_TABLE, and
- * EXT_TO_FORMAT for the table of Pandoc's tree, which reads every other file Pandoc reads, and a file read
- * with `--from`; notes/specs/interchange.md, "Which table reads a file"). A table that extends Pandoc's and
+ * EXT_TO_FORMAT for the table of Pandoc's tree, which reads every other file Pandoc reads), and the names
+ * `--from` takes for it (notes/specs/interchange.md, "Which table reads a file"). A table that extends Pandoc's and
  * reads no file would be rows no import reaches: the generator fails on one, naming it. The JATS table is
  * read by `import-jats`, not by a file's name: no line.
  */
@@ -426,7 +426,10 @@ function readsLine(format, compiled) {
   if (!exts.length) throw new Error(`[docs-gen] What translates: the ${format} table extends Pandoc's, and the importer reads no file by it (EXT_TO_TABLE in packages/cli/src/pandoc-import.js): its rows would be rows no import reaches`);
   const list = exts.map(code);
   const named = list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0];
-  return `\`enscribe import\` reads a file by this table when its name ends in ${named}, in capitals or not${format === 'pandoc' ? ', and any file whose format is given with \`--from\`' : ''}.\n\n`;
+  // By the table's name and by Pandoc's for what it reads, whichever the importer reads by this table.
+  const names = [format, String(compiled.reader ?? '').replace(/[+-].*$/, '')].filter((n, i, all) => /^\w+$/.test(n) && all.indexOf(n) === i && tableFor('', n) === format).map((n) => code(`--from ${n}`));
+  const by = format === 'pandoc' ? ', and any file given a format with `--from` that has no table of its own here' : `, and any file given with ${names.join(' or ')}`;
+  return `\`enscribe import\` reads a file by this table when its name ends in ${named}, in capitals or not${by}.\n\n`;
 }
 
 /**

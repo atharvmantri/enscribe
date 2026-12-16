@@ -66,13 +66,26 @@ export function run_tests() {
     assert.equal(detectFormat('cups.Rmd'), INTERCHANGE.rmarkdown?.reader ?? 'no R Markdown table', 'the reader is the R Markdown table\'s own');
     assert.equal(detectFormat('cups.Rmd'), 'quarto.lua-smart', 'which is the Quarto reader');
     assert.equal(tableFor('paper.tex'), 'latex');
-    assert.equal(tableFor('slides.qmd', 'markdown'), 'pandoc', 'a reader given by hand is read by the table of Pandoc\'s tree');
-    assert.equal(detectFormat('slides.qmd', 'markdown'), 'markdown', '--from overrides the table\'s reader');
     assert.equal(detectFormat('report.docx'), 'docx+citations', 'a Word file is read by the Word table, with its reader (#677)');
     assert.equal(tableFor('report.docx'), 'word');
-    assert.equal(tableFor('report.docx', 'docx'), 'pandoc');
     assert.equal(detectFormat('notes.rst'), 'rst');
-    assert.equal(detectFormat('whatever.xyz', 'latex'), 'latex', '--from overrides extension');
+    // A format named by hand decides how the file is read, as its ending does ("Which table reads a file"; ruled 2026-12-15):
+    // [typed, the table, the reader], whatever the file's name ends in.
+    for (const [typed, table, reader] of [
+      // A format with a table of its own, by the table's name or Pandoc's.
+      ['docx', 'word', INTERCHANGE.word.reader], ['word', 'word', INTERCHANGE.word.reader], ['latex', 'latex', INTERCHANGE.latex.reader],
+      ['quarto', 'quarto', INTERCHANGE.quarto.reader], ['rmarkdown', 'rmarkdown', INTERCHANGE.rmarkdown.reader],
+      ['DOCX', 'word', INTERCHANGE.word.reader], ['Quarto', 'quarto', INTERCHANGE.quarto.reader], ['Markdown', 'pandoc', 'Markdown'],
+      // With extensions: that table, read exactly as typed; a name Pandoc does not know stands for the table's reader.
+      ['docx+styles', 'word', 'docx+styles'], ['latex+smart-raw_tex', 'latex', 'latex+smart-raw_tex'], ['quarto+hard_line_breaks', 'quarto', `${INTERCHANGE.quarto.reader}+hard_line_breaks`],
+      // Pandoc's other formats, and a reader of one's own, one named as a table's reader is too: as typed, by Pandoc's table.
+      ['markdown', 'pandoc', 'markdown'], ['markdown-smart', 'pandoc', 'markdown-smart'], ['rst', 'pandoc', 'rst'], ['odt', 'pandoc', 'odt'], ['jats', 'pandoc', 'jats'],
+      ['./mine.lua', 'pandoc', './mine.lua'], ['./docx.lua', 'pandoc', './docx.lua'], ['./quarto.lua-smart', 'pandoc', './quarto.lua-smart'],
+    ]) {
+      for (const file of ['whatever.xyz', 'slides.qmd', 'paper.tex', 'report.docx']) {
+        assert.deepEqual([tableFor(file, typed), detectFormat(file, typed)], [table, reader], `--from ${typed}, on ${file}: the ${table} table, read with ${reader}`);
+      }
+    }
     assert.throws(() => detectFormat('mystery.zzz'), /detect the input format/, 'unknown extension throws');
     console.log('PASS: pandoc format detection');
   }

@@ -313,17 +313,29 @@ export class PandocMissingError extends Error {
 export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex', '.docx': 'word' };
 
 /**
- * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by
- * hand (`--from`) is read by the table of Pandoc's tree: the author has chosen how the file is read.
+ * What a format named by hand (`--from`) is read by, `{ table, reader }` ("Which table reads a file"): a format
+ * with a table of its own, named by Pandoc's name for what the table reads (`docx`) or by the table's own
+ * (`quarto`), is that table's; any other name is a reader, read by the table of Pandoc's tree. Extensions are
+ * read exactly as typed; a table's own name that Pandoc does not know stands for its reader. In capitals or not,
+ * as Pandoc reads a name, and as a file's ending is read.
  */
-export function tableFor(inputPath, override) {
-  if (override) return 'pandoc';
-  return EXT_TO_TABLE[extname(inputPath).toLowerCase()] ?? 'pandoc';
+function formatNamed(typed) {
+  const [, name, extensions] = /^(\w+)((?:[+-]\w+)*)$/.exec(typed) ?? [];
+  const own = Object.values(INTERCHANGE).filter((t) => t.reader);
+  const read = own.find((t) => readerName(t.reader) === name?.toLowerCase());
+  const table = read ?? own.find((t) => t.format === name?.toLowerCase());
+  if (!table) return { table: 'pandoc', reader: typed };
+  return { table: table.format, reader: !extensions ? table.reader : read ? typed : table.reader + extensions };
 }
 
-/** Resolve the pandoc `--from` format for an input path (or honor an override). */
-export function detectFormat(inputPath, override) {
-  if (override) return override;
+/** The table that reads an input: that of the format named by hand (`--from`), else its ending's, else the table of Pandoc's tree. */
+export function tableFor(inputPath, from) {
+  return from ? formatNamed(from).table : EXT_TO_TABLE[extname(inputPath).toLowerCase()] ?? 'pandoc';
+}
+
+/** The reader Pandoc reads an input with: that of the format named by hand (`--from`), else its table's, else its ending's. */
+export function detectFormat(inputPath, from) {
+  if (from) return formatNamed(from).reader;
   const ext = extname(inputPath).toLowerCase();
   const fmt = INTERCHANGE[EXT_TO_TABLE[ext]]?.reader ?? EXT_TO_FORMAT[ext];
   if (!fmt) {
@@ -429,11 +441,11 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
-    // A Word file: the same filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
-    const leftOut = readerName(fromFormat) === 'docx' ? join(own, 'left-out.json') : null;
-    const filter = media ? [`--lua-filter=${MEDIA_FILTER}`] : [];
-    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filter, '--', ...files],
-      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media, ENSCRIBE_LEFT_OUT: leftOut ?? '' } } : {}) });
+    // A Word file: a second filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
+    const leftOut = readsWord(fromFormat) ? join(own, 'left-out.json') : null;
+    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(leftOut ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
+    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
+      { cwd: folder, limits, env: { ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -1449,11 +1461,14 @@ function pathFor(p) {
  * reads, the call writes the pictures out, and the import writes them beside its output.
  */
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
-/** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
-export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
-/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`), and what Pandoc's reader of
- *  Word files leaves out ("The Word table"); its hash is in each stored record it made. */
+/** A reader by its name alone, in lower case as Pandoc reads it: `docx+styles`, `DOCX` and a path to `docx` are `docx`. */
+export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '').toLowerCase();
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
 export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
+/** Whether a reader reads Word files. */
+export const readsWord = (reader) => readerName(reader) === 'docx';
+/** The filter of Enscribe's that says what Pandoc's reader of Word files leaves out ("The Word table"); its hash is in each stored record it made. */
+export const LEFT_OUT_FILTER = fileURLToPath(new URL('./word-left-out.lua', import.meta.url));
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
   return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();
@@ -2924,8 +2939,8 @@ function standsIn(entry, facts, main) {
 
 /** What a line names an entry by: a command (an environment by its `\begin{…}`), a file or a name; null for a comment. */
 function subjectOf(entry) {
-  // A path or an address is its own name: one that begins with a backslash (`\\server\a.png`) is no command.
-  if (typeof entry.path === 'string') return entry.path.trim();
+  // A path, an address or the words of the document are their own name: one that begins with a backslash (`\\server\a.png`) is no command.
+  if (typeof (entry.path ?? entry.words) === 'string') return (entry.path ?? entry.words).trim();
   const subject = entry.contents ?? entry.name ?? null;
   if (typeof subject !== 'string') return null;
   const command = /^\\(?:begin\{[^{}]*\}|[A-Za-z@]+\*?|.)/.exec(subject);

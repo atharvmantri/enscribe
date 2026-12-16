@@ -64,9 +64,21 @@ whose reader leaves things out that Pandoc does not say (Word's tracked changes)
 that table, with the reader the table names (`reader`, "A file"): a `.qmd` by the
 Quarto table, an `.Rmd` by the R Markdown table, a `.tex` and a `.latex` by the LaTeX table, a `.docx` by the Word table (`EXT_TO_TABLE`, the
 importer's one map of them, which the page "What translates" reads). Any other file is read by the table of Pandoc's tree, with
-the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc). A reader
-given by hand (`--from`) is read by the table of Pandoc's tree: the author has chosen
-how the file is read.
+the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc).
+
+**A format named by hand** (`--from`; ruled 2026-12-15) decides how the file is read, as the
+file's ending does: a flag never costs a file what its format's table reads or says. One
+rule, looked up in the tables, so a new table needs no new code:
+
+- **A format with a table of its own**, in capitals or not, by the table's name (`quarto`, `rmarkdown`, `latex`,
+  `word`) or by Pandoc's name for what it reads (`docx`, `latex`), is read by that table, with
+  its reader, whatever the file's name ends in.
+- **With extensions** (`docx+styles`, `latex+smart`), it is still that table's, and Pandoc reads
+  it exactly as typed. A table's own name that is not Pandoc's (`quarto`) stands for the table's
+  reader, and the extensions are added to it.
+- **Any other name** is a reader of Pandoc's (`markdown`, `rst`), or one of the author's own
+  (`./mine.lua`), read by the table of Pandoc's tree. So a `.qmd` is read as plain Markdown with
+  `--from markdown`.
 
 The importer reads its rules from the table: its code states no mapping. Where a case
 depends on what a node holds or where it sits, the code decides it and names the row
@@ -852,7 +864,7 @@ template's). A `MacroAlreadyDefined` has `command` too, the command it names. A 
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
 named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
-`UnreadDrawing`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
+`UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
 this view of a node (`pandocView`), and the guard imports it, so it is stated once. A value is written bare, or in double quotes when it holds a space or
 `]`. No value holds a double quote: a quoted value ends at the next one, and no row
@@ -2086,12 +2098,11 @@ say what Pandoc's reader of Word files leaves out (#677, #706; ruled 2026-12-14)
 with Pandoc 3.10.
 
 - **What the reader leaves out, and does not log.** Pandoc's reader leaves these out of its
-  tree and says nothing of them, in its log or to the terminal. The filter that the call gives
-  Pandoc for a file that holds pictures ("The call to Pandoc") reads them from the file, beside
-  the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
+  tree and says nothing of them, in its log or to the terminal. A filter that the call gives
+  Pandoc for a Word file ("The call to Pandoc") reads them from the file, beside the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
   taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
-  table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
-  filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
+  table. An entry holds its `type`; a `path`, a `name` or its `words`, what its line names; and, where
+  the filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
   to the document. The filter reads each part of the file but Word's store of building blocks
   (`word/glossary/`), which is no part of the document.
 - **Tracked changes** (the row `word-review-markup`, keyed by `ReviewMarkup`). The document is
@@ -2131,6 +2142,15 @@ with Pandoc 3.10.
   - **A chart or a diagram** is always left out, but for one whose second drawing is a picture,
     which comes across.
   Bringing their words across waits for a real file.
+- **The words beside a text box** (`word-lost-paragraph`, keyed by `LostParagraph`; #733, ruled
+  2026-12-15). A text box is attached to a paragraph. In a table's cell or a note, Pandoc's
+  reader leaves out that whole paragraph, its own words with it, where the box is one it would
+  read in the body, an empty one too (measured; in the body, and beside a chart or an oval, the
+  words stay). One line in the run names the words of each: "The words of a paragraph in a
+  table's cell or a note are left out with the text box attached to it: `Cell words.`" The same
+  reading that finds the text boxes left out finds these: each paragraph with a text box and
+  words of its own is given a number too, and a number the tree does not hold is a paragraph
+  left out. Two paragraphs with the same words are named once and counted twice.
 - **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
   ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
   the words of each that holds any: "The words of a running header or footer are not brought
@@ -2150,7 +2170,7 @@ with Pandoc 3.10.
   work.** Pandoc's reader knows a work by the number its field gives it. Mendeley's older
   plugin numbers the works of each field afresh, and EndNote those of each library, so in a file
   one number can stand for two works, which the reader takes for one. Where one number in the file has two titles, the document is read
-  without `citations`, and every citation keeps its words. A citation made with Word's own
+  without `citations`, its other extensions kept, and every citation keeps its words. A citation made with Word's own
   Insert Citation, with Mendeley Cite, or in EndNote's longer form (its works encoded in the
   field's data) carries its works in a form Pandoc's reader does not read, and stays as its
   words too. The run says how many there are (`word-unread-citation`,
@@ -2167,9 +2187,9 @@ with Pandoc 3.10.
   is run on a Word file, and its example can be read in the table.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
   Pandoc's reader takes apart (#677's third part); what it leaves out of a drawn shape with no
-  words (an arrow, a line), of a header's or footer's pictures, and of a watermark; and a
-  paragraph in a table's cell or a note that a text box is attached to, which it leaves out with
-  its own words (#733).
+  words (an arrow, a line), of a text box that holds only an equation, of a header's or footer's
+  pictures, of a watermark, and of a note cited from a paragraph that is left out with its text
+  box.
 
 ### The checks, when the tables are compiled
 
@@ -2548,8 +2568,8 @@ carries) goes behind the same call, with the same shape.
 | | |
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
-| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out (below) |
-| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
+| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
+| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the second filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
 
 **The pictures a file holds inside it.** A Word, OpenDocument, EPUB or RTF file holds
@@ -2559,20 +2579,25 @@ filter of Enscribe's (`packages/cli/src/pandoc-media.lua`) that writes each pict
 Pandoc's media bag into a folder of the call's own, under its path in the file; the
 reader fills the bag from the file alone, and the filter writes only an entry that holds
 bytes (an OpenDocument file's entry for a picture it links from outside holds none). The
-tree is the one Pandoc gives without the filter, but for a Word file whose citations the
-reader cannot tell apart ("The Word table", "Citations"), which is read again without them. For a Word file, the same filter also writes
-what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
-the form of Pandoc's log, into a second file of the call's own, and the call puts them after
-Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
-(Pandoc's Lua does, with no package). Where the file holds a tracked change, it reads it once
-more with Pandoc's own reader, its changes kept, to count them; where it holds a text box with words, once
-more with each box's words replaced by a number, to see which are read. The messages of a
-reading after the first are not said again. The call does not use Pandoc's
+tree is the one Pandoc gives without the filter. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops
 what it cannot fetch): the call reads the file and nothing else, and a picture named by
 an address or a path stays as the document names it.
+
+**What Pandoc's reader of Word files leaves out.** For a Word file, the call gives Pandoc a
+second filter, after the first (`packages/cli/src/word-left-out.lua`). It writes what the
+reader leaves out and does not log ("The Word table"), as a list of entries in the form of
+Pandoc's log, into a file of the call's own, and the call puts them after Pandoc's own
+entries in the tree's `log`. The tree is the one Pandoc gives without the filter, but for a
+file whose citations the reader cannot tell apart ("The Word table", "Citations"), which is
+read again without them. The filter opens the file as the zip it is (Pandoc's Lua does, with
+no package). Where the file holds a tracked change, it reads it once more with Pandoc's own
+reader, its changes kept, to count them; where it holds a text box, once more with each
+box's words replaced by a number, and a number beside the words of the paragraph it is attached
+to, to see which are read. The messages of a reading after
+the first are not said again.
 
 `writePandoc` is the same call turned round:
 
@@ -2670,7 +2695,8 @@ the reading table has macro lines, their hash (`macros-sha256`), and, for a file
 holds pictures inside, its `media`: each picture's path in the file and the name the
 import gives it, so that an import from the stored tree (the guards) names the same files
 as the command and writes none, with the hash of the filter that wrote them out
-(`media-filter-sha256`); one made by another version of the filter is stale. A stored tree with no log, or one made with other lines,
+(`media-filter-sha256`), and, for a Word file, the hash of the filter that says what is left
+out (`left-out-filter-sha256`); one made by another version of either is stale. A stored tree with no log, or one made with other lines,
 is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the

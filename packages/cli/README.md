@@ -173,8 +173,11 @@ enscribe import paper.tex -o paper.html     # LaTeX → HTML
 enscribe import paper.tex --emd -o paper.emd
 enscribe import slides.qmd -o slides.html   # Quarto
 enscribe import report.docx -o report.html  # DOCX
-enscribe import notes.rst --from rst        # override format detection
+enscribe import thesis.txt --from latex     # a LaTeX file by another name
 ```
+
+`--from` names the format, and the format decides how the file is read, as the file's
+ending does.
 
 `enscribe import --help` lists its options and the conventions each format is read with.
 [Bring your own document](https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/) takes a file from import to a live
@@ -193,9 +196,9 @@ A Word file is read as if its tracked changes were accepted. A citation that Zot
 EndNote placed comes across as a citation, with the works it cites. The run says, once
 each, what does not come across: how many tracked changes and comments there were, which
 pictures the file only links to, how many drawings were left out (charts, diagrams, some
-text boxes and pictures), which words its running header and footer hold, and how many
-citations it could not read and kept as their words (Word's own, most of Mendeley's, and
-some of EndNote's).
+text boxes and pictures), which words were left out with a text box in a table's cell or a
+note, which words its running header and footer hold, and how many citations it could not
+read and kept as their words (Word's own, most of Mendeley's, and some of EndNote's).
 
 ### Help and version
 
