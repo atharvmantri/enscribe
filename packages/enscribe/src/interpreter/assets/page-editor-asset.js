@@ -15,7 +15,7 @@ function bindPageEditor(page) {
   if (!group || !status) return;
   var side = group.querySelector('[data-enscribe-mode="side"]');
   var wide = window.matchMedia(page.wide);
-  function fit() { side.hidden = !wide.matches || page.chapter != null; }
+  function fit() { side.hidden = !wide.matches; }
   function say(words) { status.textContent = words.text; status.title = words.title; }
   function mark(mode) {
     group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-enscribe-mode') === mode)); });
