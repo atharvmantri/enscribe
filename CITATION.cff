@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: enscribe
-version: 0.5.0
+version: 0.5.1
 date-released: '2026-07-14'
 authors:
   - family-names: Balter
