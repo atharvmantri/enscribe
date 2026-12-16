@@ -316,13 +316,14 @@ export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'la
  * What a format named by hand (`--from`) is read by, `{ table, reader }` ("Which table reads a file"): a format
  * with a table of its own, named by Pandoc's name for what the table reads (`docx`) or by the table's own
  * (`quarto`), is that table's; any other name is a reader, read by the table of Pandoc's tree. Extensions are
- * read exactly as typed; a table's own name that Pandoc does not know stands for its reader.
+ * read exactly as typed; a table's own name that Pandoc does not know stands for its reader. In capitals or not,
+ * as Pandoc reads a name, and as a file's ending is read.
  */
 function formatNamed(typed) {
   const [, name, extensions] = /^(\w+)((?:[+-]\w+)*)$/.exec(typed) ?? [];
   const own = Object.values(INTERCHANGE).filter((t) => t.reader);
-  const read = own.find((t) => readerName(t.reader) === name);
-  const table = read ?? own.find((t) => t.format === name);
+  const read = own.find((t) => readerName(t.reader) === name?.toLowerCase());
+  const table = read ?? own.find((t) => t.format === name?.toLowerCase());
   if (!table) return { table: 'pandoc', reader: typed };
   return { table: table.format, reader: !extensions ? table.reader : read ? typed : table.reader + extensions };
 }
@@ -1460,8 +1461,8 @@ function pathFor(p) {
  * reads, the call writes the pictures out, and the import writes them beside its output.
  */
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
-/** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
-export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
+/** A reader by its name alone, in lower case as Pandoc reads it: `docx+styles`, `DOCX` and a path to `docx` are `docx`. */
+export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '').toLowerCase();
 /** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
 export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
 /** Whether a reader reads Word files. */
@@ -2938,8 +2939,8 @@ function standsIn(entry, facts, main) {
 
 /** What a line names an entry by: a command (an environment by its `\begin{…}`), a file or a name; null for a comment. */
 function subjectOf(entry) {
-  // A path or an address is its own name: one that begins with a backslash (`\\server\a.png`) is no command.
-  if (typeof entry.path === 'string') return entry.path.trim();
+  // A path, an address or the words of the document are their own name: one that begins with a backslash (`\\server\a.png`) is no command.
+  if (typeof (entry.path ?? entry.words) === 'string') return (entry.path ?? entry.words).trim();
   const subject = entry.contents ?? entry.name ?? null;
   if (typeof subject !== 'string') return null;
   const command = /^\\(?:begin\{[^{}]*\}|[A-Za-z@]+\*?|.)/.exec(subject);

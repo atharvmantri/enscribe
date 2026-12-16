@@ -70,7 +70,7 @@ the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc).
 file's ending does: a flag never costs a file what its format's table reads or says. One
 rule, looked up in the tables, so a new table needs no new code:
 
-- **A format with a table of its own**, by the table's name (`quarto`, `rmarkdown`, `latex`,
+- **A format with a table of its own**, in capitals or not, by the table's name (`quarto`, `rmarkdown`, `latex`,
   `word`) or by Pandoc's name for what it reads (`docx`, `latex`), is read by that table, with
   its reader, whatever the file's name ends in.
 - **With extensions** (`docx+styles`, `latex+smart`), it is still that table's, and Pandoc reads
@@ -2101,8 +2101,8 @@ with Pandoc 3.10.
   tree and says nothing of them, in its log or to the terminal. A filter that the call gives
   Pandoc for a Word file ("The call to Pandoc") reads them from the file, beside the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
   taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
-  table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
-  filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
+  table. An entry holds its `type`; a `path`, a `name` or its `words`, what its line names; and, where
+  the filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
   to the document. The filter reads each part of the file but Word's store of building blocks
   (`word/glossary/`), which is no part of the document.
 - **Tracked changes** (the row `word-review-markup`, keyed by `ReviewMarkup`). The document is
@@ -2150,7 +2150,7 @@ with Pandoc 3.10.
   table's cell or a note are left out with the text box attached to it: `Cell words.`" The same
   reading that finds the text boxes left out finds these: each paragraph with a text box and
   words of its own is given a number too, and a number the tree does not hold is a paragraph
-  left out.
+  left out. Two paragraphs with the same words are named once and counted twice.
 - **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
   ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
   the words of each that holds any: "The words of a running header or footer are not brought
@@ -2170,7 +2170,7 @@ with Pandoc 3.10.
   work.** Pandoc's reader knows a work by the number its field gives it. Mendeley's older
   plugin numbers the works of each field afresh, and EndNote those of each library, so in a file
   one number can stand for two works, which the reader takes for one. Where one number in the file has two titles, the document is read
-  without `citations`, and every citation keeps its words. A citation made with Word's own
+  without `citations`, its other extensions kept, and every citation keeps its words. A citation made with Word's own
   Insert Citation, with Mendeley Cite, or in EndNote's longer form (its works encoded in the
   field's data) carries its works in a form Pandoc's reader does not read, and stays as its
   words too. The run says how many there are (`word-unread-citation`,
@@ -2188,7 +2188,8 @@ with Pandoc 3.10.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
   Pandoc's reader takes apart (#677's third part); what it leaves out of a drawn shape with no
   words (an arrow, a line), of a text box that holds only an equation, of a header's or footer's
-  pictures, and of a watermark.
+  pictures, of a watermark, and of a note cited from a paragraph that is left out with its text
+  box.
 
 ### The checks, when the tables are compiled
 

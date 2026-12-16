@@ -1,6 +1,6 @@
 -- What Pandoc's reader of Word files leaves out and does not log (#677; notes/specs/interchange.md, "The Word table"), as
 -- entries in the form of Pandoc's log, into the file ENSCRIBE_LEFT_OUT names. The one call to Pandoc gives this filter for a
--- Word file alone, after pandoc-media.lua. The tree is left as it is, but for a file whose citations Pandoc's reader cannot
+-- Word file alone, after pandoc-media.lua, since reading the file again fills the media bag again. The tree is left as it is, but for a file whose citations Pandoc's reader cannot
 -- tell apart, which is read again without them.
 --
 -- Each kind is found by one function, which reads a part of the file's markup and tells `say` what it finds. A part is read
@@ -10,12 +10,13 @@ local left_out = os.getenv('ENSCRIBE_LEFT_OUT')
 local ENTITIES = { amp = '&', lt = '<', gt = '>', quot = '"', apos = "'" }
 local function unescape(text) return (text:gsub('&(%a+);', ENTITIES)) end
 
--- The entries, and `say`, which adds one: a thing named is said once, and a thing counted adds to its count.
+-- The entries, and `say`, which adds one: a thing named is said once, and a thing counted adds to its count. A thing is named by
+-- its kind (`name`), its address (`path`) or its `words`.
 local function account()
   local entries, known = {}, {}
   return entries, function(type, found)
     if found.count == 0 then return end
-    local key = type .. '\n' .. (found.path or found.name or '')
+    local key = type .. '\n' .. (found.path or found.name or found.words or '')
     if not known[key] then
       found.type = type
       known[key] = found
@@ -94,10 +95,10 @@ end
 
 -- The text of some markup as Word shows it, with `apart` where its pieces stand apart: across a tab, a line's end, a paragraph.
 local function text_of(xml, apart)
-  for _, gap in ipairs({ '<w:p?tab[%s/][^>]*>', '<w:br[%s/][^>]*>', '</w:p>' }) do xml = xml:gsub(gap, '<w:t>' .. apart .. '</w:t>') end
+  for _, gap in ipairs({ '<w:p?tab[%s/][^>]*>', '<w:[bc]r[%s/][^>]*>', '</w:p>' }) do xml = xml:gsub(gap, '<w:t>' .. apart .. '</w:t>') end
   xml = xml:gsub('<w:noBreakHyphen/>', '<w:t>-</w:t>')
   local text = {}
-  for piece in xml:gmatch('<w:t[^>]*>([^<]*)</w:t>') do text[#text + 1] = unescape(piece) end
+  for piece in xml:gmatch('<[wm]:t[^>]*>([^<]*)</[wm]:t>') do text[#text + 1] = unescape(piece) end
   return table.concat(text)
 end
 local function one_line(text) return (text:gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')) end
@@ -123,7 +124,7 @@ local function text_boxes(parts, live, say)
     return replace(xml, 'w:txbxContent', function() return mark end)
   end
   local function numbered_paragraph(paragraph)
-    local words = one_line(text_of(replace(drawn_once(paragraph), 'w:txbxContent', nothing), ' '))
+    local words = one_line(text_of(replace(paragraph, 'w:txbxContent', nothing), ' '))
     if not paragraph:find('<w:txbxContent[%s>]') or not has_words(words) then return paragraph end
     beside[#beside + 1] = words
     return (paragraph:gsub('</w:p>$', '<w:r><w:t>enscribe:beside:' .. #beside .. ':</w:t></w:r></w:p>'))
@@ -131,9 +132,9 @@ local function text_boxes(parts, live, say)
   local asked = {}
   for _, path in ipairs(live) do
     local xml = replace(live[path], 'mc:AlternateContent', function(drawing)
+      if not drawing:find('<w:txbxContent') then return drawing end
       local once = drawn_once(drawing)
-      local words = words_of(once)
-      return words == 0 and once:find('<a:blip%s') and once or numbered(drawing, words)
+      return once:find('<w:txbxContent') and numbered(drawing, words_of(once)) or once
     end)
     xml = replace(xml, 'w:txbxContent', function(box) return box:find('enscribe:box:', 1, true) and box or numbered(box, words_of(box)) end)
     asked[path] = replace(xml, 'w:p', numbered_paragraph)
@@ -150,7 +151,7 @@ local function text_boxes(parts, live, say)
     end,
   })
   for _, left in ipairs(boxes) do say('UnreadDrawing', { name = 'text box', count = left }) end
-  for n, words in ipairs(beside) do if not there[n] then say('LostParagraph', { name = words }) end end
+  for n, words in ipairs(beside) do if not there[n] then say('LostParagraph', { words = words, count = 1 }) end end
 end
 
 -- The words of a running header or footer, in the pieces that stand apart, each number Word fills in left out. A piece that is
@@ -167,7 +168,7 @@ local function running_words(xml, say)
     local words = one_line(piece:gsub(NUMBER, ' '))
     if has_words(words) and not piece:find('^%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*$') then said[#said + 1] = words end
   end
-  if #said > 0 then say('RunningWords', { name = table.concat(said, ', ') }) end
+  if #said > 0 then say('RunningWords', { words = table.concat(said, ', ') }) end
 end
 
 -- The citations in a form Pandoc's reader does not read: Word's own field, Mendeley Cite's control, and EndNote's longer form,
@@ -268,7 +269,9 @@ local function word_left_out(doc)
   say('ReviewMarkup', { name = 'comment', count = comments })
   if not shared then return entries, nil end
   doc:walk({ Cite = function() say('UnreadCitation', { count = 1 }) end })
-  return entries, select(2, pandoc.log.silence(pandoc.read, bytes, 'docx'))
+  -- Read as it was, but for the citations.
+  local extensions = pandoc.List(PANDOC_READER_OPTIONS.extensions):filter(function(name) return name ~= 'citations' end)
+  return entries, select(2, pandoc.log.silence(pandoc.read, bytes, { format = 'docx', extensions = extensions }))
 end
 
 function Pandoc(doc)
