@@ -216,14 +216,15 @@ export async function run_tests() {
         assert.equal(r.status, 0, r.stderr);
         return { to, said: r.stdout + r.stderr };
       };
-      const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads.';
+      const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads. Everyone can read them, comments included.';
       const REPLACED = '`playground=` is not used any more. Write `<config editable />` and every page has its own editor.';
       const count = (text, part) => text.split(part).length - 1;
 
       const yes = run('editable');
       assert.deepEqual(readdirSync(yes.to).filter((n) => ENGINE.includes(n) || n === 'default.css'), ENGINE, 'the engine, the editor and its styles stand once, at the root, and nothing the pages do not use');
       assert.ok(existsSync(join(yes.to, REFERENCES)) && existsSync(join(yes.to, 'group/guide', SOURCE)));
-      assert.equal(count(yes.said, PUBLISHED), 1, `the build says once that the source is published: ${yes.said}`);
+      assert.equal(count(yes.said, PUBLISHED), 1, `the build says once that the source is published, comments included: ${yes.said}`);
+      assert.ok(readFileSync(join(yes.to, SOURCE), 'utf8').includes('a private remark') && !readFileSync(join(yes.to, 'index.html'), 'utf8').includes('a private remark'), 'a comment is in the published source, and the page does not show it');
 
       for (const config of ['', 'editable=false']) {
         const no = run(config);

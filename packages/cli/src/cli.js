@@ -1341,7 +1341,7 @@ export function run(argv, io = {}) {
           if (existsSync(authorAssets)) cpGuarded(authorAssets, join(opts.output, 'assets'), { recursive: true });
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
-            if (result.editable) out.write('The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads.\n');
+            if (result.editable) out.write('The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads. Everyone can read them, comments included.\n');
           }
           diag.summary();
           return 0;
