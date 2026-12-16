@@ -148,7 +148,8 @@ Usage:
   enscribe import <input> [options]
 
 Options:
-  --from <format>      Override format detection (latex, markdown, docx, rst, …)
+  --from <format>      Read the file as this format, whatever its name ends in:
+                       docx, latex, quarto, rmarkdown, markdown, rst, …
   --emd                Output canonical .emd source instead of HTML
   --fragment           Emit the bare eHTML fragment (no doctype/head/stylesheet)
   --css <path-or-url>  Link the given stylesheet from <head> INSTEAD of inlining
@@ -411,7 +412,7 @@ function parseCommandArgs(args) {
     }
     else if (a === '--from' || a === '-f') {
       opts.from = args[++i];
-      if (opts.from == null) throw new CliError('--from needs a format (e.g. latex, markdown, docx)');
+      if (opts.from == null) throw new CliError('--from needs a format (e.g. docx, latex, quarto, markdown)');
     } else if (a.startsWith('--from=')) {
       opts.from = a.slice('--from='.length);
     } else if (a === '--pandoc-time' || a.startsWith('--pandoc-time=')) {

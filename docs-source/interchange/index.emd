@@ -683,7 +683,7 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 
 <section | Pandoc's tree (every format Pandoc reads and writes)>
 
-`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file whose format is given with `--from`.
+`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file given a format with `--from` that has no table of its own here.
 
 `enscribe export` with `--to quarto` (a `.qmd`) and `--to latex` (a `.tex`) writes by the rows of this table too, through the format's own table, which extends it.
 
@@ -1289,7 +1289,7 @@ One row for each construct both sides have. A cell says what the plain case does
 
 <section | LaTeX>
 
-`enscribe import` reads a file by this table when its name ends in `.tex` or `.latex`, in capitals or not.
+`enscribe import` reads a file by this table when its name ends in `.tex` or `.latex`, in capitals or not, and any file given with `--from latex`.
 
 `enscribe export` writes by this table with `--to latex` (a `.tex`).
 
@@ -1611,7 +1611,7 @@ The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`,
 
 <section | Quarto>
 
-`enscribe import` reads a file by this table when its name ends in `.qmd`, in capitals or not.
+`enscribe import` reads a file by this table when its name ends in `.qmd`, in capitals or not, and any file given with `--from quarto`.
 
 `enscribe export` writes by this table with `--to quarto` (a `.qmd`).
 
@@ -1907,7 +1907,7 @@ The choice `chapter-numbers` (for `book-body`) follows the document's `book-numb
 
 <section | R Markdown>
 
-`enscribe import` reads a file by this table when its name ends in `.rmd`, in capitals or not.
+`enscribe import` reads a file by this table when its name ends in `.rmd`, in capitals or not, and any file given with `--from rmarkdown`.
 
 R Markdown is read through Quarto, and so through Pandoc's tree (every format Pandoc reads and writes): every row of those tables applies. The tables below list R Markdown's own rows, and those of Quarto and of Pandoc's tree are listed in their sections. Pandoc reads it with the reader `quarto.lua-smart`.
 
@@ -1946,7 +1946,7 @@ Each label is renamed by the element it names: that element's prefix (a display'
 
 <section | Word>
 
-`enscribe import` reads a file by this table when its name ends in `.docx`, in capitals or not.
+`enscribe import` reads a file by this table when its name ends in `.docx`, in capitals or not, and any file given with `--from word` or `--from docx`.
 
 Word is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. The tables below list Word's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `docx+citations`.
 

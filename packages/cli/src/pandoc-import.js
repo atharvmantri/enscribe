@@ -313,17 +313,28 @@ export class PandocMissingError extends Error {
 export const EXT_TO_TABLE = { '.qmd': 'quarto', '.rmd': 'rmarkdown', '.tex': 'latex', '.latex': 'latex', '.docx': 'word' };
 
 /**
- * The table that reads an input: its format's own, or the table of Pandoc's tree. A reader given by
- * hand (`--from`) is read by the table of Pandoc's tree: the author has chosen how the file is read.
+ * What a format named by hand (`--from`) is read by, `{ table, reader }` ("Which table reads a file"): a format
+ * with a table of its own, named by Pandoc's name for what the table reads (`docx`) or by the table's own
+ * (`quarto`), is that table's; any other name is a reader, read by the table of Pandoc's tree. Extensions are
+ * read exactly as typed; a table's own name that Pandoc does not know stands for its reader.
  */
-export function tableFor(inputPath, override) {
-  if (override) return 'pandoc';
-  return EXT_TO_TABLE[extname(inputPath).toLowerCase()] ?? 'pandoc';
+function formatNamed(typed) {
+  const [, name, extensions] = /^(\w+)((?:[+-]\w+)*)$/.exec(typed) ?? [];
+  const own = Object.values(INTERCHANGE).filter((t) => t.reader);
+  const read = own.find((t) => readerName(t.reader) === name);
+  const table = read ?? own.find((t) => t.format === name);
+  if (!table) return { table: 'pandoc', reader: typed };
+  return { table: table.format, reader: !extensions ? table.reader : read ? typed : table.reader + extensions };
 }
 
-/** Resolve the pandoc `--from` format for an input path (or honor an override). */
-export function detectFormat(inputPath, override) {
-  if (override) return override;
+/** The table that reads an input: that of the format named by hand (`--from`), else its ending's, else the table of Pandoc's tree. */
+export function tableFor(inputPath, from) {
+  return from ? formatNamed(from).table : EXT_TO_TABLE[extname(inputPath).toLowerCase()] ?? 'pandoc';
+}
+
+/** The reader Pandoc reads an input with: that of the format named by hand (`--from`), else its table's, else its ending's. */
+export function detectFormat(inputPath, from) {
+  if (from) return formatNamed(from).reader;
   const ext = extname(inputPath).toLowerCase();
   const fmt = INTERCHANGE[EXT_TO_TABLE[ext]]?.reader ?? EXT_TO_FORMAT[ext];
   if (!fmt) {

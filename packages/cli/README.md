@@ -173,8 +173,11 @@ enscribe import paper.tex -o paper.html     # LaTeX → HTML
 enscribe import paper.tex --emd -o paper.emd
 enscribe import slides.qmd -o slides.html   # Quarto
 enscribe import report.docx -o report.html  # DOCX
-enscribe import notes.rst --from rst        # override format detection
+enscribe import thesis.txt --from latex     # a LaTeX file by another name
 ```
+
+`--from` names the format, and the format decides how the file is read, as the file's
+ending does.
 
 `enscribe import --help` lists its options and the conventions each format is read with.
 [Bring your own document](https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/) takes a file from import to a live

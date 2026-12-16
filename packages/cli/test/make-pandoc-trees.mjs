@@ -118,7 +118,7 @@ const macrosField = (table) => {
   return hash ? { 'macros-sha256': hash } : {};
 };
 
-/** The table `enscribe import` reads `source` by, when Pandoc reads it with `from`: a reader given by hand is read by Pandoc's table. */
+/** The table `enscribe import` reads `source` by, when Pandoc reads it with `from`: its ending's, where that is its reader, else that of the format `from` names. */
 export function treeTable(source, from) {
   return from === detectFormat(source) ? tableFor(source) : tableFor(source, from);
 }
@@ -370,7 +370,7 @@ function main(args) {
   const from = at >= 0 ? args[at + 1] : undefined;
   const sources = at >= 0 ? [...args.slice(0, at), ...args.slice(at + 2)] : args;
   const jobs = sources.length > 0
-    ? sources.map((source) => ({ source, from: from ?? detectFormat(source) }))
+    ? sources.map((source) => ({ source, from: detectFormat(source, from) }))
     : storedTrees().map((tree) => ({
       source: tree.slice(0, -TREE_SUFFIX.length),
       from: JSON.parse(readFileSync(tree, 'utf8')).from,
