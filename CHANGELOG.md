@@ -12,7 +12,8 @@ or later, and Pandoc 3.10 or later to import and export.
 ### New
 
 - A Word file's citations placed by Zotero or EndNote come across as citations, with the works they cite.
-  Those placed by Mendeley or by Word itself mostly keep their words, and the run says so.
+  Those placed by Mendeley or by Word itself, and EndNote's longer ones, mostly keep their words, and the
+  run says so.
 - Importing a Word file says what does not come across: pictures it only links to, charts, diagrams and
   some text boxes, tracked changes and comments, and the words of a running header or footer.
 - An import says when a picture is in a format that browsers do not show (EMF and WMF).
