@@ -1,6 +1,6 @@
 {
   "name": "@enscribejs/enscribe",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Academic publishing on HTML+CSS+JS, with a shorthand authoring syntax. The headline library: the eHTML core foundation, the shorthand parser (remark plugin), and the interpreter that compiles enscribeTag nodes to eHTML.",
   "keywords": [
     "enscribe",
@@ -83,7 +83,7 @@
     "demo": "node test/demo.js"
   },
   "dependencies": {
-    "@enscribejs/ehtml": "0.5.0",
+    "@enscribejs/ehtml": "0.5.1",
     "@popperjs/core": "^2.11.8",
     "abcjs": "^6.6.3",
     "citation-js": "^0.7.22",

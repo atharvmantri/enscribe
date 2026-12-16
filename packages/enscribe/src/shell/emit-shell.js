@@ -53,7 +53,7 @@ const FLAT_FILENAMES = {
 // would 404). The version moves with the engine's: test/cdn-versions.test.js fails until it names the
 // version in this package's package.json. Override the whole set with emitSingleFileShell's `assetBase`
 // (a flat self-host) or `assets` (per-asset).
-export const SINGLE_FILE_CDN_ROOT = 'https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.0/';
+export const SINGLE_FILE_CDN_ROOT = 'https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.5.1/';
 
 // The four chrome assets at their REAL paths in the engine's npm package. These mirror the package
 // `exports`: `./browser-global` → `dist/…`, `./default.css` → `src/interpreter/assets/…`,
