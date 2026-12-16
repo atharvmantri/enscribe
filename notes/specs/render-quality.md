@@ -939,15 +939,15 @@ and its definition hoists to the note list, like any other.
 
 **Margin render (#33).** `note-position=margin` (the `notePosition` option or
 `<config note-position=margin>`) is a display-only mode: each numbered note's
-rendered body is copied into a `<sidenote>` after its
-in-text marker and floated into a margin column (the document element is marked
+rendered body is copied into a `<sidenote>` after its in-text marker and floated
+into a margin column (the document element is marked
 `.enscribe-layout--margin`); the note tree, markers, numbering, and JATS are
 unchanged, and the bottom `<note-list>` is retained as the below-breakpoint
-fallback. Above the breakpoint an entry is hidden when its own copy stands in the
-margin, and only then (`sidenotes.md`, "No note is hidden"). A per-note `<note position=margin>` places a single note in the margin
-the same way, independent of the document `note-position` default (#333). The
-margin CSS is injected only when the margin is used, so default output is
-byte-identical.
+fallback. Above the breakpoint an entry is hidden when its own copy stands in
+the margin, and only then (`sidenotes.md`, "No note is hidden"). A per-note
+`<note position=margin>` places a single note in the margin the same way,
+independent of the document `note-position` default (#333). The margin CSS is
+injected only when the margin is used, so default output is byte-identical.
 
 **Out of spec.** True per-section placement of `foot` notes at the bottom of
 each section (current behaviour aggregates into one back-matter list).

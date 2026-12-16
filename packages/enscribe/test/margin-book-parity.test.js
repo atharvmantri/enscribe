@@ -79,4 +79,20 @@ export function run_tests() {
   assert.ok(/<sidenote\b/.test(perChapter[2]), 'chapter 2 projects its OWN residual-routed margin sidenote (filtered per chapter)');
   assert.ok(!perChapter[1].includes("chapter two"), 'chapter 1 does NOT carry chapter 2’s note (the residual list is filtered per chapter)');
   console.log('PASS: #467 — residual-routed margin sidenotes reach the right per-chapter fragment; note-less chapters stay clean');
+
+  // ── #773: what the book collects outside the chapter is listed at the end of the chapter's own page ──
+  // The book's fragment stays as it is; the page has it, and after it the entries of the notes it marks.
+  for (const scope of ['document', 'section']) {
+    const source = `<meta type=book>\n<title | B>\n</meta>\n\n<config note-scope=${scope} />\n\n<chapter | One>\n\nA <note position=margin | In the margin.> b <note | At the end.>.\n\n<chapter | Two>\n\nC <note | Of the second.>.\n`;
+    const own = new VFile({ path: 'b.emd' });
+    const tree = proc.runSync(proc.parse(source), own);
+    const whole = String(proc.stringify(tree, own)).match(/<book-part\b[\s\S]*?<\/book-part>/g);
+    const alone = collectBookParts(tree).map((part) => renderChapter(part, harvestCrossRefRegistry(tree, own), { proc, file: own, numbered: tree }));
+    for (const [i, ids] of [[0, ['note-1', 'note-2']], [1, ['note-3']]]) {
+      assert.deepStrictEqual([...alone[i].matchAll(/<li id="([^"]+)"/g)].map((m) => m[1]), ids, `${scope}: chapter ${i + 1} lists the notes it marks, and no other`);
+      assert.strictEqual(alone[i].replace(/\s*<note-list[\s\S]*<\/note-list>/, ''), whole[i], `${scope}: without that list it is the book's own fragment`);
+    }
+    assert.ok(!/<li id=/.test(whole.join('')), `${scope}: in the book the notes stand where the author asked, outside the chapters`);
+  }
+  console.log('PASS: #773 — a chapter that is a page of its own lists every note it marks, also what the book collects elsewhere');
 }
