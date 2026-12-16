@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:build-time-notation"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:build-time-notation",
+                        "ariaLabel": "Link to this heading: Build-time notation"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -326,7 +340,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

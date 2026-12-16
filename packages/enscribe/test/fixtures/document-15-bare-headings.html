@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1353,27 +1401,27 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:top-level-bare-heading">
       <section-title>
-        <h2>Top-level bare heading</h2>
+        <h2>Top-level bare heading</h2><a class="enscribe-heading-link" href="#sec:top-level-bare-heading" aria-label="Link to this heading: Top-level bare heading"></a>
       </section-title>
       <p>
         This top-level section is authored as a bare markdown <code>#</code> heading. It must
         lift to a canonical <code>&#x3C;section></code> element with a proper <code>&#x3C;section-title></code>, not
         flow through as <code>&#x3C;h1></code>.
       </p>
-      <sub-section>
+      <sub-section id="sec:bare-sub-heading-with-emphasis-in-the-title">
         <sub-section-title>
-          <h3>Bare sub-heading with <i>emphasis</i> in the title</h3>
+          <h3>Bare sub-heading with <i>emphasis</i> in the title</h3><a class="enscribe-heading-link" href="#sec:bare-sub-heading-with-emphasis-in-the-title" aria-label="Link to this heading: Bare sub-heading with emphasis in the title"></a>
         </sub-section-title>
         <p>
           The bare <code>##</code> heading lifts to <code>&#x3C;sub-section></code>. The emphasis in the title
           text must be lifted recursively — emphasis becomes <code>&#x3C;i></code> per the decided
           stylistic mapping.
         </p>
-        <sub-sub-section>
+        <sub-sub-section id="sec:bare-sub-sub-heading-with-inline-code">
           <sub-sub-section-title>
-            <h4>Bare sub-sub-heading with <code>inline code</code></h4>
+            <h4>Bare sub-sub-heading with <code>inline code</code></h4><a class="enscribe-heading-link" href="#sec:bare-sub-sub-heading-with-inline-code" aria-label="Link to this heading: Bare sub-sub-heading with inline code"></a>
           </sub-sub-section-title>
           <p>
             Triple-hash bare heading lifts to <code>&#x3C;sub-sub-section></code>. Inline code in the
@@ -1382,9 +1430,9 @@ toc-num {
         </sub-sub-section>
       </sub-section>
     </section>
-    <section>
+    <section id="sec:top-level-with-strong-text-and-strikethrough">
       <section-title>
-        <h2>Top-level with <b>strong</b> text and <s>strikethrough</s></h2>
+        <h2>Top-level with <b>strong</b> text and <s>strikethrough</s></h2><a class="enscribe-heading-link" href="#sec:top-level-with-strong-text-and-strikethrough" aria-label="Link to this heading: Top-level with strong text and strikethrough"></a>
       </section-title>
       <p>
         Strong (bold) lifts to <code>&#x3C;b></code>; strikethrough lifts to <code>&#x3C;s></code> — both per the
@@ -1401,9 +1449,9 @@ toc-num {
       <h6>Depth-6 heading passes through as <code>&#x3C;h6></code></h6>
       <p>Same treatment.</p>
     </section>
-    <section>
+    <section id="sec:bare-heading-inside-named-tag-content">
       <section-title>
-        <h2>Bare heading inside named-tag content</h2>
+        <h2>Bare heading inside named-tag content</h2><a class="enscribe-heading-link" href="#sec:bare-heading-inside-named-tag-content" aria-label="Link to this heading: Bare heading inside named-tag content"></a>
       </section-title>
       <aside class="frameable-border">
         <p>An aside containing a recursive heading.</p>

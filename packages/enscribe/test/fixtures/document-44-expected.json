@@ -100,7 +100,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "preface"
+                "book-part-type": "preface",
+                "id": "sec:about-this-monograph"
               },
               "children": [
                 {
@@ -135,6 +136,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:about-this-monograph",
+                            "ariaLabel": "Link to this heading: About this Monograph"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -296,7 +309,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },
@@ -309,7 +325,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "chapter"
+                "book-part-type": "chapter",
+                "id": "sec:foundations"
               },
               "children": [
                 {
@@ -355,6 +372,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:foundations",
+                            "ariaLabel": "Link to this heading: Foundations"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -2205,13 +2234,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "chapter"
+                "book-part-type": "chapter",
+                "id": "sec:consonance-and-ratios"
               },
               "children": [
                 {
@@ -2257,6 +2290,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:consonance-and-ratios",
+                            "ariaLabel": "Link to this heading: Consonance and Ratios"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -3904,13 +3949,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "chapter"
+                "book-part-type": "chapter",
+                "id": "sec:visual-and-aural-structure"
               },
               "children": [
                 {
@@ -3956,6 +4005,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:visual-and-aural-structure",
+                            "ariaLabel": "Link to this heading: Visual and Aural Structure"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -4347,7 +4408,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },
@@ -4360,7 +4424,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "appendix"
+                "book-part-type": "appendix",
+                "id": "sec:notation-and-sources"
               },
               "children": [
                 {
@@ -4406,6 +4471,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:notation-and-sources",
+                            "ariaLabel": "Link to this heading: Notation and Sources"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -4599,7 +4676,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",

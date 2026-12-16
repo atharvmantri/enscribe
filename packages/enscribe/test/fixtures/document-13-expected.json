@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:code-blocks-with-cross-references"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:code-blocks-with-cross-references",
+                        "ariaLabel": "Link to this heading: Code blocks with cross-references"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -230,12 +244,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:references-to-code-blocks"
+              },
               "children": [
                 {
                   "type": "element",
@@ -264,6 +283,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:references-to-code-blocks",
+                        "ariaLabel": "Link to this heading: References to code blocks"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -401,7 +432,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

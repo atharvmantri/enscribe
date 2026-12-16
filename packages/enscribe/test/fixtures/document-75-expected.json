@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:equations"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:equations",
+                        "ariaLabel": "Link to this heading: Equations"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1215,12 +1229,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:figures"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1249,6 +1268,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:figures",
+                        "ariaLabel": "Link to this heading: Figures"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1507,12 +1538,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:tables"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1541,6 +1577,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:tables",
+                        "ariaLabel": "Link to this heading: Tables"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1741,12 +1789,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:theorems"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1775,6 +1828,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:theorems",
+                        "ariaLabel": "Link to this heading: Theorems"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1879,12 +1944,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:boxes"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1913,6 +1983,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:boxes",
+                        "ariaLabel": "Link to this heading: Boxes"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2127,12 +2209,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:references"
+              },
               "children": [
                 {
                   "type": "element",
@@ -2161,6 +2248,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:references",
+                        "ariaLabel": "Link to this heading: References"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2391,7 +2490,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -114,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:real-a",
+                        "ariaLabel": "Link to this heading: First real section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -664,6 +676,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sub:real",
+                            "ariaLabel": "Link to this heading: A real subsection"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -740,6 +764,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:real-b",
+                        "ariaLabel": "Link to this heading: Second real section"
+                      },
+                      "children": []
                     }
                   ]
                 },

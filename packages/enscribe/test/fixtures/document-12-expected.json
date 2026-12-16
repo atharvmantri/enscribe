@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:top-level-bare-pipe-table"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:top-level-bare-pipe-table",
+                        "ariaLabel": "Link to this heading: Top-level bare pipe table"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -309,12 +323,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:aligned-columns"
+              },
               "children": [
                 {
                   "type": "element",
@@ -343,6 +362,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:aligned-columns",
+                        "ariaLabel": "Link to this heading: Aligned columns"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -577,7 +608,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
@@ -613,6 +647,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:markup-cells",
+                        "ariaLabel": "Link to this heading: Inline markup in cells"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1354,7 +1400,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:table-inside-named-tag-content"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1383,6 +1431,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:table-inside-named-tag-content",
+                        "ariaLabel": "Link to this heading: Table inside named-tag content"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1723,7 +1783,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1672,9 +1723,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:inline-and-display-math">
       <section-title>
-        <h2>Inline and display math</h2>
+        <h2>Inline and display math</h2><a class="enscribe-heading-link" href="#sec:inline-and-display-math" aria-label="Link to this heading: Inline and display math"></a>
       </section-title>
       <p>Inline math such as</p>
       <p>
@@ -1697,9 +1748,9 @@ M834 80h400000v40h-400000z"></path>
                             </svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1908em;"><span></span></span></span></span></span></span></span></span></span><equation-number>(1)</equation-number></display-math>
       <p>is cross-referenced as <a href="#eq:gauss" class="ref">1</a>.</p>
     </section>
-    <section>
+    <section id="sec:environments">
       <section-title>
-        <h2>Environments</h2>
+        <h2>Environments</h2><a class="enscribe-heading-link" href="#sec:environments" aria-label="Link to this heading: Environments"></a>
       </section-title>
       <p>The long-form environments each render their own wrapper around the KaTeX block.</p>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.9291em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span></span><equation-number>(2)</equation-number></display-math>

@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1422,7 +1470,7 @@ toc-num {
     </nav>
     <section id="sec:intro">
       <section-title>
-        <h2><section-number>1</section-number>Introduction</h2>
+        <h2><section-number>1</section-number>Introduction</h2><a class="enscribe-heading-link" href="#sec:intro" aria-label="Link to this heading: Introduction"></a>
       </section-title>
       <p>
         Numbering is config-driven (<code>&#x3C;config number-sections=true></code>), stamped in the shared
@@ -1432,12 +1480,12 @@ toc-num {
       </p>
       <sub-section id="sec:background">
         <sub-section-title>
-          <h3><section-number>1.1</section-number>Background</h3>
+          <h3><section-number>1.1</section-number>Background</h3><a class="enscribe-heading-link" href="#sec:background" aria-label="Link to this heading: Background"></a>
         </sub-section-title>
         <p>A level-2 heading, numbered 1.1.</p>
         <sub-sub-section id="sec:prior-work">
           <sub-sub-section-title>
-            <h4><section-number>1.1.1</section-number>Prior work</h4>
+            <h4><section-number>1.1.1</section-number>Prior work</h4><a class="enscribe-heading-link" href="#sec:prior-work" aria-label="Link to this heading: Prior work"></a>
           </sub-sub-section-title>
           <p>A level-3 heading, numbered 1.1.1.</p>
         </sub-sub-section>
@@ -1445,7 +1493,7 @@ toc-num {
     </section>
     <section numbered="false" id="sec:a-note-on-notation">
       <section-title>
-        <h2>A Note on Notation</h2>
+        <h2>A Note on Notation</h2><a class="enscribe-heading-link" href="#sec:a-note-on-notation" aria-label="Link to this heading: A Note on Notation"></a>
       </section-title>
       <p>
         A <code>-numbered</code> heading — outside the numbered sequence: it gets no number, and the
@@ -1455,7 +1503,7 @@ toc-num {
     </section>
     <section id="sec:methods">
       <section-title>
-        <h2><section-number>2</section-number>Methods</h2>
+        <h2><section-number>2</section-number>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
       </section-title>
       <p>Numbered 2 — the unnumbered section above did not advance the counter.</p>
     </section>

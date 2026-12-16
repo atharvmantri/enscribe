@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1673,9 +1724,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:equations-with-various-numbering-states">
       <section-title>
-        <h2>Equations with various numbering states</h2>
+        <h2>Equations with various numbering states</h2><a class="enscribe-heading-link" href="#sec:equations-with-various-numbering-states" aria-label="Link to this heading: Equations with various numbering states"></a>
       </section-title>
       <p>A numbered labeled equation:</p>
       <display-math id="eqn:newton"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ma</span></span></span></span></span><equation-number>(1)</equation-number></display-math>
@@ -1688,18 +1739,18 @@ note-list li {
       <p>An unnumbered unlabeled equation:</p>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span></display-math>
     </section>
-    <section>
+    <section id="sec:references-to-equations">
       <section-title>
-        <h2>References to equations</h2>
+        <h2>References to equations</h2><a class="enscribe-heading-link" href="#sec:references-to-equations" aria-label="Link to this heading: References to equations"></a>
       </section-title>
       <p>Reference to numbered labeled with config prefix override (renders “Eq. 1”): see <a href="#eqn:newton" class="ref">Eq. 1</a>.</p>
       <p>Reference to numbered labeled without override would use default prefix. The second equation has no label and cannot be referenced. The third is unnumbered labeled (renders label-tail “energy”): see <a href="#eqn:energy" class="ref">energy</a>.</p>
       <p>Reference to a second unnumbered labeled (renders “alt-form”): see <a href="#eqn:alt-form" class="ref">alt-form</a>.</p>
       <p>Reference to missing label (produces error): <a href="#eqn:nonexistent" class="ref-error">??ref: eqn:nonexistent??</a>.</p>
     </section>
-    <section>
+    <section id="sec:figures">
       <section-title>
-        <h2>Figures</h2>
+        <h2>Figures</h2><a class="enscribe-heading-link" href="#sec:figures" aria-label="Link to this heading: Figures"></a>
       </section-title>
       <p>A figure with a colon-id and caption:</p>
       <figure id="fig:elephant">
@@ -1724,9 +1775,9 @@ note-list li {
       </figure>
       <p>Reference to numbered figure (renders “figure 1”): see <a href="#fig:elephant" class="ref">figure 1</a>.</p>
     </section>
-    <section>
+    <section id="sec:notes">
       <section-title>
-        <h2>Notes</h2>
+        <h2>Notes</h2><a class="enscribe-heading-link" href="#sec:notes" aria-label="Link to this heading: Notes"></a>
       </section-title>
       <p>A labeled endnote<sup id="noteref-1" data-note-id="note:galton"><a href="#note:galton">1</a></sup> demonstrating a colon-id note.</p>
       <p>An unlabeled note<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup> demonstrating auto-id behavior.</p>
@@ -1739,9 +1790,9 @@ note-list li {
         </ol>
       </note-list>
     </section>
-    <section>
+    <section id="sec:edge-cases">
       <section-title>
-        <h2>Edge cases</h2>
+        <h2>Edge cases</h2><a class="enscribe-heading-link" href="#sec:edge-cases" aria-label="Link to this heading: Edge cases"></a>
       </section-title>
       <p>A numbered equation with an unregistered prefix (id prefix “custom” is not in the prefix dictionary):</p>
       <display-math id="custom:thing"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span></span><equation-number>(3)</equation-number></display-math>

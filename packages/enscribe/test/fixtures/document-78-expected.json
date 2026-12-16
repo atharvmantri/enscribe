@@ -60,7 +60,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-forgotten-closer"
+              },
               "children": [
                 {
                   "type": "element",
@@ -100,6 +102,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-forgotten-closer",
+                        "ariaLabel": "Link to this heading: A forgotten closer"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -597,12 +611,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:headings-where-no-section-may-stand"
+              },
               "children": [
                 {
                   "type": "element",
@@ -642,6 +661,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:headings-where-no-section-may-stand",
+                        "ariaLabel": "Link to this heading: Headings where no section may stand"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -828,7 +859,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:the-next-section-keeps-its-number"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -868,6 +901,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:the-next-section-keeps-its-number",
+                            "ariaLabel": "Link to this heading: The next section keeps its number"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -945,14 +990,22 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:headings-where-a-section-may-stand"
+              },
               "children": [
                 {
                   "type": "element",
@@ -992,6 +1045,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:headings-where-a-section-may-stand",
+                        "ariaLabel": "Link to this heading: Headings where a section may stand"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1113,7 +1178,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

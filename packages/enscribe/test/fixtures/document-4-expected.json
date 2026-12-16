@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:inline-math"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:inline-math",
+                        "ariaLabel": "Link to this heading: Inline math"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -702,12 +716,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:display-math"
+              },
               "children": [
                 {
                   "type": "element",
@@ -736,6 +755,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:display-math",
+                        "ariaLabel": "Link to this heading: Display math"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1623,12 +1654,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:error-handling"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1657,6 +1693,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:error-handling",
+                        "ariaLabel": "Link to this heading: Error handling"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1735,7 +1783,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1353,9 +1401,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:self-closing-dsl-registry-tag">
       <section-title>
-        <h2>Self-closing DSL-registry tag</h2>
+        <h2>Self-closing DSL-registry tag</h2><a class="enscribe-heading-link" href="#sec:self-closing-dsl-registry-tag" aria-label="Link to this heading: Self-closing DSL-registry tag"></a>
       </section-title>
       <p>
         A self-closing <code>&#x3C;table /></code> should parse as a self-closing tag, not as a
@@ -1367,9 +1415,9 @@ toc-num {
 </table>
       <p>Surrounding prose continues to render normally after the self-closing tag.</p>
     </section>
-    <section>
+    <section id="sec:visible-parse-error-rendering">
       <section-title>
-        <h2>Visible parse-error rendering</h2>
+        <h2>Visible parse-error rendering</h2><a class="enscribe-heading-link" href="#sec:visible-parse-error-rendering" aria-label="Link to this heading: Visible parse-error rendering"></a>
       </section-title>
       <p>
         A deliberate parse error: an unknown escape sequence in named-tag content

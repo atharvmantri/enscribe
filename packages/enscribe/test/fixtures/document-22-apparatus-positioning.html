@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1352,9 +1400,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:a-correctly-placed-body-section">
       <section-title>
-        <h2>A correctly-placed body section</h2>
+        <h2>A correctly-placed body section</h2><a class="enscribe-heading-link" href="#sec:a-correctly-placed-body-section" aria-label="Link to this heading: A correctly-placed body section"></a>
       </section-title>
       <p>
         The apparatus-tag positioning rule warns when <code>&#x3C;meta></code>/<code>&#x3C;config></code>/<code>&#x3C;data></code>/
@@ -1371,9 +1419,9 @@ toc-num {
         </p>
       </aside>
     </section>
-    <section>
+    <section id="sec:surrounding-content-continues">
       <section-title>
-        <h2>Surrounding content continues</h2>
+        <h2>Surrounding content continues</h2><a class="enscribe-heading-link" href="#sec:surrounding-content-continues" aria-label="Link to this heading: Surrounding content continues"></a>
       </section-title>
       <p>Content after the misplaced apparatus tag renders normally.</p>
     </section>

@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1368,9 +1416,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:mermaid-diagrams">
       <section-title>
-        <h2>Mermaid diagrams</h2>
+        <h2>Mermaid diagrams</h2><a class="enscribe-heading-link" href="#sec:mermaid-diagrams" aria-label="Link to this heading: Mermaid diagrams"></a>
       </section-title>
       <p>
         In the default (skip) render mode each external-DSL block emits only its contract
@@ -1386,9 +1434,9 @@ A[Start] --> B[End]</pre>
       <figcaption><figure-label>Figure 2.</figure-label></figcaption>
       <p>Y></p>
     </section>
-    <section>
+    <section id="sec:abc-music-notation">
       <section-title>
-        <h2>ABC music notation</h2>
+        <h2>ABC music notation</h2><a class="enscribe-heading-link" href="#sec:abc-music-notation" aria-label="Link to this heading: ABC music notation"></a>
       </section-title>
       
         <pre class="abc" data-enscribe-dsl="abc" id="fig:tune">X:1
@@ -1398,9 +1446,9 @@ C D E F | G A B c |</pre>
         <figcaption><figure-label>Figure 3.</figure-label> A four-bar C-major scale.</figcaption>
       
     </section>
-    <section>
+    <section id="sec:diagram-host">
       <section-title>
-        <h2>Diagram host</h2>
+        <h2>Diagram host</h2><a class="enscribe-heading-link" href="#sec:diagram-host" aria-label="Link to this heading: Diagram host"></a>
       </section-title>
       <p>
         The <code>&#x3C;diagram></code> host element selects its engine by positional; it renders the

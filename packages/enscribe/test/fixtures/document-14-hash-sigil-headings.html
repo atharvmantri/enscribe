@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1353,9 +1401,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:plain-hash-sigil-section">
       <section-title>
-        <h2>Plain hash-sigil section</h2>
+        <h2>Plain hash-sigil section</h2><a class="enscribe-heading-link" href="#sec:plain-hash-sigil-section" aria-label="Link to this heading: Plain hash-sigil section"></a>
       </section-title>
       <p>
         This top-level section is authored with the <code>&#x3C;#></code> sigil form rather than the
@@ -1365,24 +1413,24 @@ toc-num {
     </section>
     <section id="sec:intro">
       <section-title>
-        <h2>Hash-sigil section with id</h2>
+        <h2>Hash-sigil section with id</h2><a class="enscribe-heading-link" href="#sec:intro" aria-label="Link to this heading: Hash-sigil section with id"></a>
       </section-title>
       <p>
         The id attribute on the sigil-form section must thread through to the section
         node so that <code>&#x3C;ref @sec:intro></code> can resolve to it.
       </p>
-      <sub-section>
+      <sub-section id="sec:sub-section-with-emphasis-in-the-title">
         <sub-section-title>
-          <h3>Sub-section with <i>emphasis</i> in the title</h3>
+          <h3>Sub-section with <i>emphasis</i> in the title</h3><a class="enscribe-heading-link" href="#sec:sub-section-with-emphasis-in-the-title" aria-label="Link to this heading: Sub-section with emphasis in the title"></a>
         </sub-section-title>
         <p>
           The double-hash sigil produces a <code>&#x3C;sub-section></code>. The emphasis in the title
           text must be recursively parsed — proving <code>isOpaqueContent: false</code> for hash
           sigils.
         </p>
-        <sub-sub-section>
+        <sub-sub-section id="sec:sub-sub-section-with-inline-code">
           <sub-sub-section-title>
-            <h4>Sub-sub-section with <code>inline code</code></h4>
+            <h4>Sub-sub-section with <code>inline code</code></h4><a class="enscribe-heading-link" href="#sec:sub-sub-section-with-inline-code" aria-label="Link to this heading: Sub-sub-section with inline code"></a>
           </sub-sub-section-title>
           <p>
             The triple-hash sigil produces a <code>&#x3C;sub-sub-section></code>. The inline code in the

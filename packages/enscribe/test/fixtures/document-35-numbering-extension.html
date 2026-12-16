@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1672,9 +1723,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:theorem-family-shared-and-own-counters">
       <section-title>
-        <h2>Theorem family — shared and own counters</h2>
+        <h2>Theorem family — shared and own counters</h2><a class="enscribe-heading-link" href="#sec:theorem-family-shared-and-own-counters" aria-label="Link to this heading: Theorem family — shared and own counters"></a>
       </section-title>
       <p>
         The theorem family has three counter assignments per the amsthm
@@ -1712,9 +1763,9 @@ note-list li {
         <p>By similar triangles. ∎</p>
       </proof>
     </section>
-    <section>
+    <section id="sec:cross-references">
       <section-title>
-        <h2>Cross-references</h2>
+        <h2>Cross-references</h2><a class="enscribe-heading-link" href="#sec:cross-references" aria-label="Link to this heading: Cross-references"></a>
       </section-title>
       <p>
         Cross-referencing the shared theorem counter: <a href="#thm:pyth" class="ref">theorem 1</a> is the
@@ -1728,9 +1779,9 @@ note-list li {
         (Definition 1, Example 1 — independent of the theorem counter).
       </p>
     </section>
-    <section>
+    <section id="sec:math-environments-equation-counter">
       <section-title>
-        <h2>Math environments — equation counter</h2>
+        <h2>Math environments — equation counter</h2><a class="enscribe-heading-link" href="#sec:math-environments-equation-counter" aria-label="Link to this heading: Math environments — equation counter"></a>
       </section-title>
       <p>
         The five math-environment tags (<code>&#x3C;matrix></code>, <code>&#x3C;cases></code>, <code>&#x3C;align></code>,

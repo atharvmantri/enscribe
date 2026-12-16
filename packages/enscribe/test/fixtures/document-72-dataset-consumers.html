@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1354,9 +1402,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:one-store-three-readers">
       <section-title>
-        <h2>One store, three readers</h2>
+        <h2>One store, three readers</h2><a class="enscribe-heading-link" href="#sec:one-store-three-readers" aria-label="Link to this heading: One store, three readers"></a>
       </section-title>
       <p>
         The <code>&#x3C;data></code> block at the back of this document declares three <code>&#x3C;dataset></code>
@@ -1365,9 +1413,9 @@ toc-num {
         element through the same neutral <code>@id</code> hand-off: storage is opaque, and
         interpretation belongs to the consuming element (<code>notes/specs/data-store.md</code>).
       </p>
-      <sub-section>
+      <sub-section id="sec:a-table-from-a-csv-dataset">
         <sub-section-title>
-          <h3>A table from a CSV dataset</h3>
+          <h3>A table from a CSV dataset</h3><a class="enscribe-heading-link" href="#sec:a-table-from-a-csv-dataset" aria-label="Link to this heading: A table from a CSV dataset"></a>
         </sub-section-title>
         <p>
           <code>&#x3C;table src="@sales"></code> pulls the stored <code>&#x3C;dataset #sales csv>…&#x3C;/dataset></code>
@@ -1398,9 +1446,9 @@ toc-num {
           </tbody>
         </table>
       </sub-section>
-      <sub-section>
+      <sub-section id="sec:a-diagram-from-a-mermaid-dataset">
         <sub-section-title>
-          <h3>A diagram from a Mermaid dataset</h3>
+          <h3>A diagram from a Mermaid dataset</h3><a class="enscribe-heading-link" href="#sec:a-diagram-from-a-mermaid-dataset" aria-label="Link to this heading: A diagram from a Mermaid dataset"></a>
         </sub-section-title>
         <p>
           <code>&#x3C;diagram mermaid src="@flow"></code> feeds the stored Mermaid source verbatim
@@ -1415,9 +1463,9 @@ toc-num {
           <figcaption><figure-label>Figure 1.</figure-label></figcaption>
         
       </sub-section>
-      <sub-section>
+      <sub-section id="sec:a-code-listing-from-a-dataset">
         <sub-section-title>
-          <h3>A code listing from a dataset</h3>
+          <h3>A code listing from a dataset</h3><a class="enscribe-heading-link" href="#sec:a-code-listing-from-a-dataset" aria-label="Link to this heading: A code listing from a dataset"></a>
         </sub-section-title>
         <p>
           <code>&#x3C;code src="@snippet"></code> renders the stored bytes as a verbatim code body.

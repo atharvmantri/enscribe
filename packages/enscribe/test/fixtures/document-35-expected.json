@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:theorem-family-shared-and-own-counters"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:theorem-family-shared-and-own-counters",
+                        "ariaLabel": "Link to this heading: Theorem family — shared and own counters"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -3205,12 +3219,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:cross-references"
+              },
               "children": [
                 {
                   "type": "element",
@@ -3239,6 +3258,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:cross-references",
+                        "ariaLabel": "Link to this heading: Cross-references"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -3488,12 +3519,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:math-environments-equation-counter"
+              },
               "children": [
                 {
                   "type": "element",
@@ -3522,6 +3558,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:math-environments-equation-counter",
+                        "ariaLabel": "Link to this heading: Math environments — equation counter"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -6063,7 +6111,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

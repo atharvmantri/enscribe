@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1504,7 +1552,7 @@ toc-num {
       <article-body>
         <section id="sec:real-a">
           <section-title>
-            <h2>First real section</h2>
+            <h2>First real section</h2><a class="enscribe-heading-link" href="#sec:real-a" aria-label="Link to this heading: First real section"></a>
           </section-title>
           <p>
             A real section. The two boxes below hold live-demo <code>&#x3C;section></code>s — a <code>&#x3C;frame></code>
@@ -1537,7 +1585,7 @@ toc-num {
           <blockquote></blockquote>
           <sub-section id="sub:real">
             <sub-section-title>
-              <h3>A real subsection</h3>
+              <h3>A real subsection</h3><a class="enscribe-heading-link" href="#sub:real" aria-label="Link to this heading: A real subsection"></a>
             </sub-section-title>
             <p>
               A genuine nested subsection sitting OUTSIDE any box — ordinary section nesting, so
@@ -1547,7 +1595,7 @@ toc-num {
         </section>
         <section id="sec:real-b">
           <section-title>
-            <h2>Second real section</h2>
+            <h2>Second real section</h2><a class="enscribe-heading-link" href="#sec:real-b" aria-label="Link to this heading: Second real section"></a>
           </section-title>
           <p>A second first-level section, outside any box — it still appears.</p>
         </section>

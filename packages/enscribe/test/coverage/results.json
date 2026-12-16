@@ -23,6 +23,10 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-DOC-S7": {
+    "kind": "S",
+    "pass": true
+  },
   "RQ-META-S1": {
     "kind": "S",
     "pass": true
@@ -315,6 +319,10 @@
     "pass": true
   },
   "RQ-DOC-M4": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-DOC-M5": {
     "kind": "M",
     "pass": true
   },

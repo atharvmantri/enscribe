@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1682,11 +1733,7 @@ note-list li {
   </article-body>
   <article-back>
     <bibliography><h2>References</h2><div class="csl-bib-body">
-  <div id="ref-CaldwellHarris2023" data-csl-entry-id="CaldwellHarris2023" class="csl-entry">Caldwell-Harris, C. L. (2023). Understanding the Autistic Experience. <i>Current Opinion in Psychology</i>, <i>52</i>, 101624. https://doi.org/10.1016/j.copsyc.2023.101624</div>
-  <div id="ref-GillespieLynch2017" data-csl-entry-id="GillespieLynch2017" class="csl-entry">Gillespie-Lynch, K., Brooks, P. J., Someki, F., Obeid, R., Shane-Simpson, C., Kapp, S. K., Daou, N., &#38; Smith, D. S. (2017). Changing College Students’ Conceptions of Autism: An Online Training to Increase Knowledge and Decrease Stigma. In <i>Autism in Adulthood</i> (Vol. 1, pp. 56–66). Mary Ann Liebert.</div>
   <div id="ref-Loomes2017" data-csl-entry-id="Loomes2017" class="csl-entry">Loomes, R., Hull, L., &#38; Mandy, W. P. L. (2017). What is the Male-to-Female Ratio in Autism Spectrum Disorder? A Systematic Review and Meta-Analysis. <i>Journal of the American Academy of Child &#38; Adolescent Psychiatry</i>, <i>56</i>(6), 466–474. https://doi.org/10.1016/j.jaac.2017.03.013</div>
-  <div id="ref-Mantzalas2022" data-csl-entry-id="Mantzalas2022" class="csl-entry">Mantzalas, J., Richdale, A. L., &#38; Dissanayake, C. (2022). A Conceptual Model of Risk and Protective Factors for Autistic Burnout. <i>Autism in Adulthood</i>, <i>4</i>(1), 1–12. https://doi.org/10.1089/aut.2021.0053</div>
-  <div id="ref-Pellicano2014" data-csl-entry-id="Pellicano2014" class="csl-entry">Pellicano, E., Dinsmore, A., &#38; Charman, T. (2014). What Should Autism Research Focus Upon? Community Views and Priorities from the United Kingdom. <i>Autism</i>, <i>18</i>(7), 756–770. https://doi.org/10.1177/1362361314529627</div>
 </div></bibliography>
   </article-back>
 </article>

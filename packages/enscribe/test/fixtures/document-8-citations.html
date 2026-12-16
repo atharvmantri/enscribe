@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1665,30 +1716,30 @@ note-list li {
 </script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,700&#x26;family=Source+Code+Pro:wght@400&#x26;display=swap">
 <article>
   <article-body>
-    <sub-section>
+    <sub-section id="sec:introduction">
       <sub-section-title>
-        <h2>Introduction</h2>
+        <h2>Introduction</h2><a class="enscribe-heading-link" href="#sec:introduction" aria-label="Link to this heading: Introduction"></a>
       </sub-section-title>
       <p>The landscape of autism research has shifted considerably over the past decade, driven in part by advocacy from autistic people themselves. <cite class="cite" data-keys="Pellicano2014">(Pellicano et al., 2014)</cite> documented a striking divergence between researcher priorities and the lived concerns of autistic adults and their families — a finding that prompted a broader conversation about whose questions research should answer.</p>
       <p>Prevalence estimates have also been revised upward and the male-to-female ratio has been scrutinized more carefully. The review by <cite class="cite" data-keys="Loomes2017">(Loomes et al., 2017)</cite> found that earlier estimates of a 4:1 ratio significantly overstated the male skew, with implications for how diagnostic criteria are applied to women and girls.</p>
     </sub-section>
-    <sub-section>
+    <sub-section id="sec:burnout-and-well-being">
       <sub-section-title>
-        <h2>Burnout and Well-Being</h2>
+        <h2>Burnout and Well-Being</h2><a class="enscribe-heading-link" href="#sec:burnout-and-well-being" aria-label="Link to this heading: Burnout and Well-Being"></a>
       </sub-section-title>
       <p>Autistic burnout — a state of chronic exhaustion and reduced functioning resulting from sustained masking and sensory overload — has received growing attention in the research literature. <cite class="cite" data-keys="Mantzalas2022">(Mantzalas et al., 2022)</cite> proposed a conceptual model of the risk and protective factors that contribute to burnout, drawing on both empirical work and community testimony.</p>
       <p>Understanding the autistic experience requires moving beyond deficit-focused frameworks. <cite class="cite" data-keys="CaldwellHarris2023">(Caldwell-Harris, 2023)</cite> argues for an approach grounded in insider accounts, noting that autistic self-report reveals cognitive and social patterns that purely behavioral observation misses.</p>
     </sub-section>
-    <sub-section>
+    <sub-section id="sec:education-and-stigma-reduction">
       <sub-section-title>
-        <h2>Education and Stigma Reduction</h2>
+        <h2>Education and Stigma Reduction</h2><a class="enscribe-heading-link" href="#sec:education-and-stigma-reduction" aria-label="Link to this heading: Education and Stigma Reduction"></a>
       </sub-section-title>
       <p>Reducing stigma in higher education settings has been identified as a key priority. <cite class="cite" data-keys="GillespieLynch2017">(Gillespie-Lynch et al., 2017)</cite> evaluated an online training program for college students and found meaningful improvements in both knowledge and attitudes toward autistic peers.</p>
       <p>Multi-pronged approaches combining awareness training with structural accommodation have shown the most promise. <cite class="cite" data-keys="Mantzalas2022,Pellicano2014">(Mantzalas et al., 2022; Pellicano et al., 2014)</cite> both point to the importance of community involvement in designing interventions rather than imposing them from outside.</p>
     </sub-section>
-    <sub-section>
+    <sub-section id="sec:a-missing-reference">
       <sub-section-title>
-        <h2>A Missing Reference</h2>
+        <h2>A Missing Reference</h2><a class="enscribe-heading-link" href="#sec:a-missing-reference" aria-label="Link to this heading: A Missing Reference"></a>
       </sub-section-title>
       <p>For contrast, this citation should produce a visible error: <cite class="cite-error" data-keys="NOTAKEY">??cite: NOTAKEY??</cite>.</p>
     </sub-section>

@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:standalone-csv"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:standalone-csv",
+                        "ariaLabel": "Link to this heading: Standalone CSV"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -544,12 +558,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:standalone-tsv"
+              },
               "children": [
                 {
                   "type": "element",
@@ -578,6 +597,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:standalone-tsv",
+                        "ariaLabel": "Link to this heading: Standalone TSV"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -806,12 +837,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-code-long-form-bug-fix"
+              },
               "children": [
                 {
                   "type": "element",
@@ -867,6 +903,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-code-long-form-bug-fix",
+                        "ariaLabel": "Link to this heading: The <code> long-form bug fix"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1437,7 +1485,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:ordinals-in-prose"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:ordinals-in-prose",
+                        "ariaLabel": "Link to this heading: Ordinals in prose"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -267,12 +281,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:chemistry-in-prose"
+              },
               "children": [
                 {
                   "type": "element",
@@ -301,6 +320,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:chemistry-in-prose",
+                        "ariaLabel": "Link to this heading: Chemistry in prose"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -495,12 +526,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:nested-shortcuts-in-prose"
+              },
               "children": [
                 {
                   "type": "element",
@@ -529,6 +565,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:nested-shortcuts-in-prose",
+                        "ariaLabel": "Link to this heading: Nested shortcuts in prose"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -629,12 +677,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:shortcuts-inside-named-tags"
+              },
               "children": [
                 {
                   "type": "element",
@@ -663,6 +716,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:shortcuts-inside-named-tags",
+                        "ariaLabel": "Link to this heading: Shortcuts inside named tags"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -778,12 +843,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:mixed-prose-and-tag-usage"
+              },
               "children": [
                 {
                   "type": "element",
@@ -812,6 +882,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:mixed-prose-and-tag-usage",
+                        "ariaLabel": "Link to this heading: Mixed prose and tag usage"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -978,12 +1060,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:sigil-at-a-paragraph-boundary-in-a-tag-body"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1012,6 +1099,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:sigil-at-a-paragraph-boundary-in-a-tag-body",
+                        "ariaLabel": "Link to this heading: Sigil at a paragraph boundary in a tag body"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1118,7 +1217,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

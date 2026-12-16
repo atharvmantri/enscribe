@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link,
+.enscribe-heading-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1673,9 +1724,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:inline-csv">
       <section-title>
-        <h2>Inline CSV</h2>
+        <h2>Inline CSV</h2><a class="enscribe-heading-link" href="#sec:inline-csv" aria-label="Link to this heading: Inline CSV"></a>
       </section-title>
       <p>A numbered table with caption from inline CSV:</p>
       <table id="tab:csv">
@@ -1706,9 +1757,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:tsv">
       <section-title>
-        <h2>TSV</h2>
+        <h2>TSV</h2><a class="enscribe-heading-link" href="#sec:tsv" aria-label="Link to this heading: TSV"></a>
       </section-title>
       <p>A TSV table without headers:</p>
       <table id="tab:tsv">
@@ -1732,9 +1783,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:json">
       <section-title>
-        <h2>JSON</h2>
+        <h2>JSON</h2><a class="enscribe-heading-link" href="#sec:json" aria-label="Link to this heading: JSON"></a>
       </section-title>
       <p>A JSON table from an array of objects:</p>
       <table id="tab:json">
@@ -1757,9 +1808,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:yaml">
       <section-title>
-        <h2>YAML</h2>
+        <h2>YAML</h2><a class="enscribe-heading-link" href="#sec:yaml" aria-label="Link to this heading: YAML"></a>
       </section-title>
       <p>A YAML table from a sequence of mappings:</p>
       <table id="tab:yaml">
@@ -1782,9 +1833,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:markdown-pipe-table">
       <section-title>
-        <h2>Markdown pipe table</h2>
+        <h2>Markdown pipe table</h2><a class="enscribe-heading-link" href="#sec:markdown-pipe-table" aria-label="Link to this heading: Markdown pipe table"></a>
       </section-title>
       <table id="tab:md">
         <caption><table-label>Table 5.</table-label> Pipe table</caption>
@@ -1810,9 +1861,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:cross-references">
       <section-title>
-        <h2>Cross-references</h2>
+        <h2>Cross-references</h2><a class="enscribe-heading-link" href="#sec:cross-references" aria-label="Link to this heading: Cross-references"></a>
       </section-title>
       <p>
         See <a href="#tab:csv" class="ref">table 1</a> for the CSV table,
@@ -1820,9 +1871,9 @@ note-list li {
         and <a href="#tab:md" class="ref">table 5</a> for the markdown pipe table.
       </p>
     </section>
-    <section>
+    <section id="sec:file-source">
       <section-title>
-        <h2>File source</h2>
+        <h2>File source</h2><a class="enscribe-heading-link" href="#sec:file-source" aria-label="Link to this heading: File source"></a>
       </section-title>
       <p>A table loaded from an external CSV file:</p>
       <table id="tab:src">
@@ -1853,9 +1904,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:unnumbered-table">
       <section-title>
-        <h2>Unnumbered table</h2>
+        <h2>Unnumbered table</h2><a class="enscribe-heading-link" href="#sec:unnumbered-table" aria-label="Link to this heading: Unnumbered table"></a>
       </section-title>
       <table id="tab:unnumbered">
         <caption>Unnumbered</caption>
