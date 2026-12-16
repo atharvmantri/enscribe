@@ -9145,7 +9145,7 @@
  "row meta-nocite-all": {
   "pandoc": "3.10",
   "from": "markdown",
-  "source-sha256": "75d270496ffcd8ba1e2c19e35a1e5cd1424c45bdee4607aac46a4d10f939bf3c",
+  "source-sha256": "8a02b0f6b896a34a871bc3c60986f3ac5bdeb4221b7d1291549e244f55a41fef",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -9154,6 +9154,15 @@
     2
    ],
    "meta": {
+    "bibliography": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "probe.bib"
+      }
+     ]
+    },
     "nocite": {
      "t": "MetaInlines",
      "c": [

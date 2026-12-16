@@ -336,7 +336,9 @@ import:
     from: Meta[key=nocite]
     variant: 'asking for every work (`@*`)'
     frame: meta
-    example: 'nocite: "@*"'
+    example: |-
+      nocite: "@*"
+      bibliography: probe.bib
     disposition: maps
     to: bibliography[type=full]
     note: "Every list the document places carries the setting; where it places none, a list is written at the end, where the page would add one (\"The list of references\"). A request that holds works by name as well asks for every work."
