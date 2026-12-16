@@ -2826,8 +2826,9 @@ other. A form joins by a ruling, not by a patch.
   before the rule, where Pandoc would misread what it is restated as: a box that holds an
   environment other than a table, a list, a `minipage` or mathematics, a drawing by a
   command (`\tikz`), or a file that holds one or is no `.tex` file (a drawing's commands and
-  numbers would come in as words); a float with two captions, of which Pandoc keeps one; a `table*` or its kind that holds no
-  table Pandoc reads, whose caption Pandoc would lose without a word.
+  numbers would come in as words); a float with two captions, of which Pandoc keeps one; a
+  `table*` or its kind that holds no table Pandoc reads, whose caption Pandoc would lose
+  without a word.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
   `verbatim`, a listing, `\verb`; not what another package sets as typed, `alltt` or
   `\Verb`, which the parser takes for text); the preamble, which holds settings and the
@@ -2837,21 +2838,21 @@ other. A form joins by a ruling, not by a patch.
   call as before the rule.
 - **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
   line keeps its number and the run's lines point into the author's file. A box keeps its
-  braces, so that nothing in it reaches the words round it. The author's file
-  is not touched: Pandoc is given a copy, from a folder of the call's own, and where Pandoc
-  names that copy the call puts the author's file name back. One thing moves: the row of a
-  long table's last foot, which stands before the rows in the source, is set after the last
-  of them.
+  braces, so that nothing in it reaches the words round it. The author's file is not
+  touched: Pandoc is given a copy, from a folder of the call's own, and where Pandoc names
+  that copy the call puts the author's file name back. One thing moves: the row of a long
+  table's last foot, which stands before the rows in the source, is set after the last of
+  them.
 - **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
   that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
   the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
   Pandoc meets them first and names them as the author does. A file read in by a path from the
   root of the disk is found by no folder, and is read as it stands.
 - **What the run says.** Each form that was restated, but a short rule and a foot that holds
-  rules alone, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
-  (`latex-restated`) says one line for all of them: how LaTeX sets the table or the picture on
-  the paper is not kept. A short rule is a rule, and Pandoc's tree holds no rule of a table, so
-  nothing more is lost with it than with `\hline`.
+  rules alone, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the
+  Word filter's. Its row (`latex-restated`) says one line for all of them: how LaTeX sets the
+  table or the picture on the paper is not kept. A short rule is a rule, and Pandoc's tree
+  holds no rule of a table, so nothing more is lost with it than with `\hline`.
 - **What is not seen.** LaTeX lets an author name a form anew
   (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
   not followed: Pandoc reads it as it did. The page "What translates" says so.
