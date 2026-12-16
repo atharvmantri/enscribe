@@ -45,61 +45,13 @@ export async function run_tests() {
     console.log('PASS: static-website — page-dir resolution (dir → index.emd; flat → .emd)');
   }
 
-  // ── #716: the link to a page's live copy (website.md, "The link from a built page to its live copy").
-  //    The build does not make the live copy, so a site whose main file names no live page has the link on
-  //    NO page; one that names a page has it on EVERY page, each to its own live copy. The nav also holds a
-  //    page written inside the main file, and one that is not there, so that the inline page and the
-  //    failed-page view are held to the same rule.
-  {
-    const liveLinks = (html) => [...html.matchAll(/<a [^>]*href="([^"]*live\/\?page=[^"]*)"/g)].map((m) => m[1]);
-    const build = (playground) => buildStaticWebsite({
-      masterSource: masterSource
-        .replace('<config ', `<config ${playground} `)
-        .replace('</nav>\n', '<item src="ghost" | Ghost>\n<item | Notes>\n\nWritten in the main file.\n\n</nav>\n'),
-      masterDir: FIX, defaultCss: '',
-    });
-    const site = (playground) => build(playground).pages;
-
-    const unnamed = site('');
-    const inlinePage = [...unnamed].find(([, html]) => html.includes('Written in the main file.'));
-    assert.ok(inlinePage, 'the page written inside the main file is built');
-    assert.ok(unnamed.has('ghost/index.html'), 'the failed-page view stands at the missing page\'s address');
-    for (const [path, html] of unnamed) {
-      assert.deepEqual(liveLinks(html), [],
-        `#716: the main file names no live page, so ${path} has no link to one: the build makes no live copy, and the link would lead nowhere`);
-      assert.ok(!html.includes('Open in playground'), `#716: ${path} does not speak of a playground the site does not have`);
-    }
-
-    const named = site('playground=about');
-    assert.deepEqual([...named.keys()], [...unnamed.keys()], 'naming a live page adds and removes no page');
-    const expected = {
-      'index.html': 'live/?page=home',
-      'about/index.html': '../live/?page=about&amp;edit',
-      'resources/deep-page/index.html': '../../live/?page=deep-page',
-      'guide/index.html': '../live/?page=guide',
-      'guide/first-chapter.html': '../live/?page=guide&amp;chapter=first-chapter',
-      'guide/second-chapter.html': '../live/?page=guide&amp;chapter=second-chapter',
-    };
-    for (const [path, href] of Object.entries(expected)) {
-      assert.deepEqual(liveLinks(named.get(path)), [href],
-        `${path} links once to its own live copy, at the live route; only the named page's link opens the editor`);
-    }
-    for (const [path, html] of named) {
-      assert.equal(liveLinks(html).length, 1, `${path}: a site that names a live page has the link on every page`);
-      // The link's ?page= is the LIVE route, so it stays, while the chrome's own ?page= links are rewritten.
-      assert.ok(!/href="\?page=/.test(html), `${path}: no ?page= chrome router links beside the live link`);
-    }
-
-    // A value that is no page's slug names none: no link, and the build says so (a misspelt name is not
-    // silent). `false` is what an author writes to turn a setting off. An empty value is not a name at all.
-    for (const value of ['nosuch', 'false']) {
-      const { pages: p, warnings: w } = build(`playground=${value}`);
-      for (const [path, html] of p) assert.deepEqual(liveLinks(html), [], `#716: playground=${value} names no page of the site, so ${path} has no link to a live copy`);
-      assert.equal(w.filter((m) => m.includes('playground') && m.includes(`"${value}"`)).length, 1, `playground=${value}: the build says once that no page has that name: ${w.join(' | ')}`);
-    }
-    for (const none of ['', 'playground=about']) assert.ok(!build(none).warnings.some((m) => m.includes('playground')), `${none || 'no setting'}: nothing to warn of`);
-    console.log('PASS: static-website — #716: a page links to its live copy only when the main file names a live page');
+  // ── #716, #719: no page links to a live copy of the site: the build makes none. (An editor on the page itself is
+  //    `<config editable />`, editable-website.test.js, where the old word's message is held too.)
+  for (const config of ['', 'playground=about']) {
+    const built = buildStaticWebsite({ masterSource: masterSource.replace('<config ', `<config ${config} `), masterDir: FIX, defaultCss: '' });
+    for (const [path, html] of built.pages) assert.ok(!/live\/\?page=|Open in playground/.test(html), `"${config}": ${path} has no link to a live copy`);
   }
+  console.log('PASS: static-website — no page links to a live copy the build does not make');
 
   // ── nav-path output shape: home at root; pages at <navPath>/index.html; a GROUPED page nests ──
   {

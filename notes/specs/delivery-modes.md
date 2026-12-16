@@ -21,7 +21,7 @@ once here and referenced by each mode that admits them.
 
 | Mode | Content at read time | Engine at read time | Server required | Capability | Built? |
 |---|---|---|---|---|---|
-| **Static** | already HTML (pre-rendered) | no | no | view only | yes |
+| **Static** | already HTML (pre-rendered) | no; on a website that can be edited, from the first press of Edit | no; to edit, yes (HTTP) | view; view+edit on a website whose author asks for it | yes |
 | **Live** | `.emd`, **fetched** from siblings | yes (in browser) | yes (HTTP) | view, or view+edit | yes |
 | **Single-file** | `.emd` + the files it names, **carried** in the HTML | yes (in browser) | no (only the chrome needs network) | view+edit | **yes** (a document + the files it reads and shows; chrome from web) |
 
@@ -36,9 +36,9 @@ once here and referenced by each mode that admits them.
   mode boundary. There is one Live mode; asset delivery is a knob on it.
 - **Capability** — *view* or *view + edit*. Edit is the in-browser editor, one for article and book so the
   two cannot drift (#211/#216); what a reader sees of it is §"One control: View, Edit, Side by side". It
-  requires an engine at read time, so Static cannot offer it; that empty cell is principled, not incidental (see §Static).
-  Live and single-file both admit edit; the live shell flips it with `?edit` or a `data-enscribe-edit`
-  mount attribute.
+  needs the page's source and an engine. Live and single-file have both; the live shell flips it with `?edit` or
+  a `data-enscribe-edit` mount attribute. A static page has neither, unless it is a page of a website whose author
+  asks for the editor (§"An editor on a built page").
 
 The discriminators that *do* define a mode are therefore: **(1) is the content pre-rendered or
 rendered at read time, (2) is the content fetched or embedded, (3) is a server required.** Those
@@ -49,7 +49,8 @@ three are the mode boundaries; asset delivery and capability are options within 
 ## Mode: Static
 
 **Axis choices:** content = pre-rendered HTML; engine at read time = none; assets = sibling files
-(+ CDN for display assets); capability = view only; server = none (any static host).
+(+ CDN for display assets); capability = view (and edit, on a website whose author asks for it: §"An editor on a
+built page"); server = none (any static host).
 
 The document is rendered to HTML at **build time** and delivered as finished pages. No engine runs
 in the reader's browser; the page is plain HTML referencing a stylesheet (and, for interactive
@@ -57,11 +58,38 @@ display affordances, build-inlined JS — but no composition engine). A multi-pa
 website composition (`website.md`) emitted as a dir-per-page tree; a single static document is one
 HTML file (plus its asset siblings).
 
-**Why view-only is a boundary, not a limitation.** A static page contains no engine and no `.emd`
-source — there is nothing to edit *against* and nothing to re-render *from*. Editing is an
-author-time act over source; static is the read-time projection of a past author-time render. The
-absence of an edit capability is the definition of the mode, not a missing feature. (This is the
-same read-time/author-time boundary the live/static parity contract rests on; `render-parity.md`.)
+**A static page is finished.** It contains no engine and no `.emd` source, so by itself it can only be read: there
+is nothing to edit and nothing to render again from. Static is the read-time projection of a past author-time
+render. (This is the same read-time/author-time boundary the live/static parity contract rests on;
+`render-parity.md`.)
+
+### An editor on a built page
+
+A page of a built website can be edited when its source is published beside it (#719). That is the one fact, and
+the author decides it, for the whole site: `<config editable />` in the website's main file. Without it no source
+is published, no page has a button, and a visitor is sent nothing for an editor.
+
+With it:
+
+- **The source is published beside the page**, with every file the page reads (its included files, its libraries,
+  its tables' data), in one file, `enscribe-source.json`; a book has one for all its chapters. A book written wholly
+  in its main file has no chapter to edit, so its source is not published. The site has one
+  more, `enscribe-references.json`: the numbers, titles and addresses of everything its pages can refer to. The
+  source is then public, what the page does not show included, such as comments; the build says so. The engine, the
+  editor and the editor's styles stand once, at the site's root.
+- **A page without a source of its own has no control**, by the rule in §"One control: View, Edit, Side by side":
+  a book's cover, a chapter written in the book's main file, a page written inside the website's main file, a page
+  that could not be built.
+- **The page comes first.** It is shown as any static page is. When it has loaded, it fetches those files in the
+  background and runs none of them; a browser that is asked to save data fetches nothing. The first press of Edit
+  or Side by side runs them. Files that cannot be had leave the page as it is, in View, and the status says so; the
+  next press tries again. A page opened from a folder on the disk cannot fetch them, and the status says that.
+- **It is the one control and the one editor.** The page's own content moves beside the source, as it stands. A
+  changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
+  So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
+  differ: what is published never names a folder of the author's computer, #574.)
+- **A change is gone when the reader goes to another page**, a book's next chapter included: each is a page of its
+  own, loaded anew (#469).
 
 **The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
 libraries, its tables' data, its included files — but shows a picture by its name, so the picture must
@@ -560,9 +588,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   link was followed meanwhile.
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
-  rendered; the page is when it comes into sight. (One exception: on a website, a page that sets its own
-  `theme-variant` is shown in it from the first press on, so its author sees what they set. Reading shows the
-  site's.)
+  rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
+  default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
+  they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
@@ -581,6 +609,7 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
   until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
   and it is never written into the document.
+- **While the editor is on its way** the status says `Opening…`.
 - **Save and the status stand beside the buttons** from the first time the editor opens, in every state. Only a
   one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
   then says `Changed here only`: the change is in this browser tab, and loading the page again brings the
@@ -599,8 +628,8 @@ document** — and the split lands on the very view-vs-edit boundary above:
   It is not a separate store: it **rewrites the editable document's `<config>` block in the source
   buffer** (visible in the source pane), and the render follows from the changed source. It is therefore
   present **only where an editable single-document source with a `<config>` is in the editor** — a live
-  or single-file **article**, and an **article page in the website/playground editor**. It is absent
-  from every **view-only** surface (static bakes the theme at build; a read-only live document has no
+  or single-file **article**, and an **article page of a website**, live or built. It is absent
+  from every page whose editor is not open (static bakes the theme at build; a read-only live document has no
   source to act on) and from a **book** in edit mode: a book's live loop edits its `<chapter src>` files,
   while the theme lives in the **master** `<config>`, which is in no editor buffer — so a book stays
   reader-tier-only (editing a book's theme is a master-`<config>` affordance, not the per-chapter surface;

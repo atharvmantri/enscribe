@@ -4,10 +4,10 @@
 </meta>
 
 You are reading an Enscribe document — not a description of one, but the actual
-source rendered to HTML in your browser. In the playground this page opens with
-the editor engaged: on a wide screen this page's actual source stands beside the
-page it makes. Change anything there, and the page re-renders. (Reading the static copy? The *Open in playground ↗* link on
-this page lands you in that editor.) Everything below is at once an explanation
+source rendered to HTML in your browser. Press **Side by side**, at the top right,
+and this page's actual source stands beside the page it makes. Change anything
+there, and the page re-renders. (On a narrow screen, **Edit** shows the source and
+**View** the page.) Everything below is at once an explanation
 of a feature and a use of it. **The page teaches by being what it describes.** You already know HTML and
 Markdown, so this guide skips what a heading is and spends its time on what
 Enscribe adds: a compact, uniform way to write the *structure* — citations,
@@ -48,7 +48,7 @@ an eHTML `<section>` wrapping a `<section-title>`:
 # Methods               — Markdown form: familiar, and it works
 ```
 
-If you are in the playground, try it: change one of this guide's `<# ... #>`
+Try it: change one of this guide's `<# ... #>`
 headings to `# ...` and back. The rendered heading does not move — because all
 three forms reduce to the same node before anything else in the pipeline sees
 them.
@@ -106,7 +106,7 @@ identity a methods section states once and then leans on:
 
 Display math is centered and set larger than inline math, and like a figure or a
 table it can take an id (`<$$ #eqn:gauss | ... $$>`) so the prose can refer back
-to it. In the playground, try changing the exponent — the equation re-typesets on
+to it. In the editor, try changing the exponent — the equation re-typesets on
 every keystroke.
 
 <# A nested list #>
@@ -156,7 +156,7 @@ Markdown,few,no,no — lossy
 >
 
 That table is the three-layer model made concrete: the same structure, three
-notations, one meaning. Try adding a row in the playground; the table grows to
+notations, one meaning. Try adding a row in the editor; the table grows to
 fit it.
 
 <# A figure #>

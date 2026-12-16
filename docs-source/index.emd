@@ -2,7 +2,7 @@
 	<title>Enscribe</title>
 </meta>
 
-<config repo="https://github.com/enscribejs/enscribe" playground=try-it />
+<config repo="https://github.com/enscribejs/enscribe" editable />
 
 <nav>
 	<item src="home" +homepage | Home>

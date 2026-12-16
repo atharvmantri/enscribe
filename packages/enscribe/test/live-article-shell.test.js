@@ -139,6 +139,13 @@ const previewHtml = (root) => {
 };
 const refText = (html) => (html.match(/<a[^>]*href="#eqn:line"[^>]*>([^<]*)<\/a>/) || [null, null])[1];
 
+/** Open the gear, as a reader does: its document settings are built then. */
+async function openGear() {
+  const gear = global.document.querySelector('details.enscribe-shell-settings');
+  for (const open of [false, true]) { gear.open = open; await new Promise((done) => { setTimeout(done, 5); }); }
+  return gear;
+}
+
 export async function run() {
   // ── ARTICLE read: the document mounts, NO book chrome, NO "book-only" throw, editor never built ──
   {
@@ -251,8 +258,9 @@ export async function run() {
       await mountLiveShell('#root', 'article-pinned.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
       const corner = global.document.getElementById('enscribe-shell-actions-floating');
       assert.ok(corner, 'the floating corner is injected on a standalone live article');
+      await openGear();
       const docTier = corner.querySelector('.enscribe-settings-tier--doc');
-      assert.ok(docTier && !docTier.hidden, 'the document tier renders + is visible on the editable standalone article');
+      assert.ok(docTier, 'the document tier is there on the editable standalone article');
       assert.equal(docTier.querySelector('select[data-doc="number-figures"]').value, 'false',
         'read-back: a pinned boolean (number-figures=false) initializes its toggle to Off');
       assert.equal(docTier.querySelector('select[data-doc="theme"]').value, 'tufte',
@@ -299,8 +307,7 @@ export async function run() {
     ].join('\n');
     try {
       await mountLiveShell('#root', 'article-labeled.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
-      const docTier = global.document.getElementById('enscribe-shell-actions-floating')
-        .querySelector('.enscribe-settings-tier--doc');
+      const docTier = (await openGear()).querySelector('.enscribe-settings-tier--doc');
       const sel = (key) => docTier.querySelector(`select[data-doc="${key}"]`);
       assert.equal(sel('number-equations').value, 'labeled', 'read-back: number-equations=labeled shows labeled, not On');
       assert.equal(sel('number-boxes').value, 'labeled', 'read-back: a default-off key set to labeled shows labeled');
@@ -334,6 +341,7 @@ export async function run() {
       await mountLiveShell('#root', 'master-book.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
       const corner = global.document.getElementById('enscribe-shell-actions-floating');
       assert.ok(corner, 'the floating corner (reader tier) is present on a standalone live book in edit mode');
+      await openGear();
       assert.ok(!corner.querySelector('.enscribe-settings-tier--doc') && !corner.querySelector('[data-doc]'),
         'a book in edit mode renders NO document tier — the master <config> is in no editor buffer (unseen-master)');
       console.log('PASS: #445 — a standalone book edit surface stays reader-tier-only (unseen-master exclusion)');

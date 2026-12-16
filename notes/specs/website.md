@@ -161,23 +161,16 @@ chapter of the book being served is realized to that chapter's route too (static
 This is the seam `render-parity.md` references for the website path; the substantive parity section
 there is the follow-on (#319).
 
-### The link from a built page to its live copy
+### An editor on every page of a built site
 
-A static page has no editor (`delivery-modes.md`, "Mode: Static"). A site may have a live copy of itself
-beside its pages, in `live/`, built apart (`enscribe build --live`). The static build neither makes that
-copy nor can see whether the author publishes one, so it does not guess: the site's main file says it, by
-naming a page of the site, `<config playground=<slug>>`.
+`<config editable />` in the site's main file gives every page that has a source of its own the control View, Edit,
+Side by side. What is published for it, and how such a page behaves, is `delivery-modes.md`, "An editor on a built
+page".
 
-- **A main file that names a page:** every page has the link "Open in playground ↗" to its own live copy,
-  at the live surface's route (`live/?page=<slug>`, for a book's chapter with `&chapter=<stem>`). The
-  named page's link carries `&edit`, so it opens in the editor. (A page that only forwards to another has
-  no link.)
-- **A main file that names none:** no page has the link. A build puts no link on a page to something it
-  does not make and was not told of (#716). A value that is not the slug of a page of the site, such as a
-  misspelt one or `false`, names none; the build warns, so a misspelt name is not silent.
-
-Both the link and the setting last until #719, which replaces them: a page then opens its editor where it
-stands.
+**It takes the place of `playground=`**, which does nothing any more: the build says once what to write instead. That
+setting named one page of a live copy of the site beside the pages, and gave every page the link "Open in
+playground ↗". The engine still accepts the word, and `composeWebsiteShellPage` the link (`playgroundHref`), because the
+command published as 0.5.0 uses both (`CONTRIBUTING.md`, "Versions"). 0.6.0 drops them.
 
 ## Page head metadata (static surface)
 

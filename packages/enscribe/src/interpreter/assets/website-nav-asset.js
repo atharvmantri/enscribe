@@ -57,7 +57,7 @@ function buildModeControl() {
  * `settings` the gear. None → '' (the chrome is byte-identical for a site with no repo config on a static
  * page). Placement is the caller's: inline in the top bar, or `--floating`.
  */
-export function buildShellActions({ modes = false, repoUrl = null, floating = false, settings = false, document: docTier = false } = {}) {
+export function buildShellActions({ modes = false, repoUrl = null, floating = false, settings = false } = {}) {
   const parts = [];
   if (modes) parts.push(buildModeControl());
   if (repoUrl) {
@@ -70,7 +70,7 @@ export function buildShellActions({ modes = false, repoUrl = null, floating = fa
   // UNCONDITIONAL on the surfaces that opt in (its reader tier is always available), so a corner carrying
   // only the gear is still a corner — the `parts.length === 0` empty-return no longer fires when `settings`
   // is set.
-  if (settings) parts.push(buildSettingsPanel({ document: docTier }));
+  if (settings) parts.push(buildSettingsPanel());
   if (parts.length === 0) return '';
   return `<div class="enscribe-shell-actions${floating ? ' enscribe-shell-actions--floating' : ''}">${parts.join('')}</div>`;
 }
@@ -99,6 +99,7 @@ export const SHELL_ACTIONS_CSS = `
 .enscribe-mode[hidden] { display: none; }
 .enscribe-mode:hover { color: var(--enscribe-text-primary, #1f2328); background: var(--enscribe-bg-subtle, #f6f8fa); }
 .enscribe-mode[aria-pressed="true"] { color: var(--enscribe-bg, #fff); background: var(--enscribe-link, #0969da); }
+@media print { .enscribe-modes.enscribe-modes, .enscribe-edit-status { display: none; } }
 .enscribe-edit-save { appearance: none; min-height: 2rem; padding: 0.25rem 0.75rem; border: 0; border-radius: 6px; background: var(--enscribe-link, #0969da); color: var(--enscribe-bg, #fff); cursor: pointer; font-family: var(--enscribe-font-sans); font-size: 0.85rem; font-weight: 600; }
 .enscribe-edit-save[hidden] { display: none; }
 .enscribe-edit-save:hover { filter: brightness(0.94); }

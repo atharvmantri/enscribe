@@ -113,6 +113,30 @@ export function detectStrictMode(tree, option) {
 }
 
 /**
+ * #460: strict-mode is DOCUMENT-WIDE. Resolve the master's `<config strict-mode>` (option ?? config ??
+ * 'off') from its parsed tree, and — when sigil/canonical — return the registers-off PARSE the assembler
+ * uses for every child (and the master itself), so the master's setting reaches the children exactly as
+ * if the whole document were one file. Stamps `ENSCRIBE_STRICT_ASSEMBLED` on the file so resolveStrictMode
+ * records the mode WITHOUT reparsing file.value (which is the master only) — the register is applied HERE,
+ * at assembly. 'off' → the default parse (byte-identical). A child that declares its OWN strict-mode is
+ * flagged by the assembler (never a silent override) — the master governs.
+ *
+ * `dataBag` (a VFile's `.data`, or a website page's data seed) is stamped with the resolved mode when
+ * strict, so resolveStrictMode records it without reparsing. Omit it (the website's manual-assembly
+ * caller) to just get `{ mode, parse }` and seed the render's data bag yourself. Every multi-file document is put
+ * together through it, by the command and in the browser.
+ *
+ * @returns {{ mode: string, parse: (source: string) => import('mdast').Root }}
+ */
+export function resolveAssemblyStrict(proc, masterTree, option, dataBag) {
+  const mode = detectStrictMode(masterTree, option);
+  if (mode === 'off') return { mode, parse: (s) => proc.parse(s) };
+  const off = buildStrictOffProcessor(mode);
+  if (dataBag) dataBag[ENSCRIBE_STRICT_ASSEMBLED] = mode;
+  return { mode, parse: (s) => off.parse(s) };
+}
+
+/**
  * The shared strict-mode reparse core (audit F9): detect the mode and, when it is
  * sigil/canonical, re-parse `source` with the matching registers-off processor. Pure —
  * no file.data stamping, no tree mutation. Each caller applies the result its own way:
@@ -146,7 +170,7 @@ export function resolveStrictMode({ sigilProcessor, canonicalProcessor, option }
   return (tree, file) => {
     // #460: an ASSEMBLED multi-file document (book / website / multi-file article) applies the strict
     // register at ASSEMBLY — each child is parsed with the matching registers-off processor
-    // (render-document.js resolveAssemblyStrict), driven by the MASTER's document-wide strict-mode. When that
+    // (resolveAssemblyStrict), driven by the MASTER's document-wide strict-mode. When that
     // happened the assembled tree is already strict-parsed; just record the master's mode so the lint
     // flag and the recursive-content sub-parses stay consistent. No reparse of file.value (which is the
     // MASTER only, not the assembled children), and no diagnostic — the register genuinely applied. The

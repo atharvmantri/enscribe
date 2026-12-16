@@ -62,7 +62,7 @@ export const CONFIG_FAMILIES = [
 
 /** One entry per <config> key. `type` mirrors CONFIG_KWARGS (the guard asserts equality);
  *  `values` is null for booleans; `scope` is 'all' or 'book-only'; `reserved` flags the
- *  no-consumer-yet keys. */
+ *  no-consumer-yet keys; `replacedBy` a key the command no longer uses, and what to write instead. */
 export const CONFIG_OPTIONS_DOC = [
   // ── Numbering ────────────────────────────────────────────────────────────────
   { key: 'number-equations', family: 'Numbering', type: 'boolean', values: null, default: 'on', scope: 'all',
@@ -164,8 +164,10 @@ export const CONFIG_OPTIONS_DOC = [
     description: 'The left navigation sidebar (the full nav tree). The sticky top bar is a website’s primary nav; the sidebar is an opt-in second surface — off by default, and the layout reflows to give the content the freed column.' },
   { key: 'repo', family: 'Website navigation', type: 'valued', values: null, default: null, scope: 'website-only',
     description: 'The project-repository URL. The shell chrome’s top-bar corner renders the GitHub mark linking here, on both the static and live surfaces; absent, no mark renders and the chrome is unchanged (#392).' },
-  { key: 'playground', family: 'Website navigation', type: 'valued', values: null, default: null, scope: 'website-only',
-    description: 'The slug of one page of the site’s live copy: a second copy, built with `enscribe build --live` into `live/` beside the pages, where a reader can edit a page in the browser. When it is set, every page has an “Open in playground” link to its own live copy, and the named page’s link opens the editor (#392). When it is not set, no page has the link.' },
+  { key: 'editable', family: 'Website navigation', type: 'boolean', values: null, default: 'off', scope: 'website-only',
+    description: 'A reader can edit each page in the browser, to try it: the page has the buttons View, Edit and Side by side. A change stays in the reader’s browser, until the reader goes to another page. The source of each page is published beside it, with the files it reads, so everyone can read it, comments included. A book’s cover and a page written in the website’s main file have no buttons. The buttons work when the site comes from a web server, not from a folder on your computer.' },
+  { key: 'playground', family: 'Website navigation', type: 'valued', values: null, default: null, scope: 'website-only', replacedBy: 'editable',
+    description: 'One page of a live copy of the site, for a link to it from every page.' },
 
   // ── Display / DSL / strict ───────────────────────────────────────────────────
   { key: 'theme', family: 'Display / DSL / strict', type: 'valued', values: 'default | modern | compact | tufte', default: 'default', scope: 'all',
