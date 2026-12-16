@@ -892,6 +892,26 @@ graph TD
     console.log('PASS: jats-import (#651) — a <uri> goes where its xlink:href says, its text its words');
   }
 
+  // ── #155: a list that holds a work no citation names asks for every work ──
+  {
+    const ref = (id, name) => `<ref id="${id}"><element-citation publication-type="book"><person-group person-group-type="author"><name><surname>${name}</surname><given-names>A</given-names></name></person-group><source>The ${name}</source><year>2001</year></element-citation></ref>`;
+    const article = (body) => importJats(`<?xml version="1.0"?><article><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front><body>${body}</body><back><ref-list>${ref('r1', 'Ash')}${ref('r2', 'Birch')}</ref-list></back></article>`);
+    const listed = (tree) => [...String(buildEnscribePipeline({ embedResources: false }).processSync(serializeCanonical(tree))).matchAll(/data-csl-entry-id="([^"]+)"/g)].length;
+    const cite = (rid) => `<xref ref-type="bibr" rid="${rid}">x</xref>`;
+
+    const some = article(`<p>See ${cite('r1')}.</p>`);
+    assert.equal(tagged(some, 'bibliography')[0].kwargs.type, 'full', 'one of the two works is cited by name: the list asks for every work');
+    assert.equal(listed(some), 2, 'and the page lists both, as the article does');
+    for (const body of [`<p>See ${cite('r1')} and ${cite('r2')}.</p>`, `<p>See ${cite('r1 r2')}.</p>`, `<p>See <italic>${cite('r1')}</italic>.<fn><p>And ${cite('r2')}.</p></fn></p>`,
+      // Cited in a table's cell, of a simple table and of one with a span.
+      ...['<td>', '<td colspan="2">'].map((td) => `<p>See ${cite('r1')}.</p><table-wrap><table><thead><tr><th>H</th>${td === '<td>' ? '' : '<th>I</th>'}</tr></thead><tbody><tr>${td}And ${cite('r2')}</td></tr></tbody></table></table-wrap>`)]) {
+      const all = article(body);
+      assert.equal(tagged(all, 'bibliography')[0].kwargs.type, undefined, `every work cited: the list is as it was: ${body}`);
+      assert.equal(listed(all), 2);
+    }
+    console.log('PASS: jats-import (#155) — a list holding a work no citation names keeps it on the page');
+  }
+
   // ── #634: a column read as source writes every body cell as source; a head row with markup takes the grid ──
   {
     const article = (body) => `<?xml version="1.0" encoding="UTF-8"?>

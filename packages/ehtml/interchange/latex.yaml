@@ -491,6 +491,29 @@ export:
     back: bibliography
     round-trip: maps
     note: "biblatex prints the list at the end of the document (`\\printbibliography`), under the heading the page gives it. It comes back as the list where `\\printbibliography` stands (the macro file's mark, \"The LaTeX table\"); its `title=` option, the heading the page gave it, is named in the run as not read, and the list has Enscribe's heading."
+  - id: bibliography-full
+    from: bibliography[type=full]
+    example: |-
+      Read on.
+
+      <bibliography type=full />
+
+      <data>
+      <library format=bibtex>
+      @article{goodall2024,
+        author = {Goodall, Jane},
+        title = {Chimpanzees},
+        journal = {Primates},
+        year = {2024}
+      }
+      </library>
+      </data>
+    disposition: choice
+    choice: citation-style
+    to: Meta[key=biblio-title]
+    back: bibliography[type=full]
+    round-trip: maps
+    note: "A list that asks for every work: `\\nocite{*}` before `\\printbibliography`, which Pandoc's writer writes from the metadata's entry `nocite`."
   - id: bibliography-before-appendix
     from: bibliography
     variant: "standing before an appendix, as the page sets it"

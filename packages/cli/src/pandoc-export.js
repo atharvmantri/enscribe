@@ -1903,9 +1903,13 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   })(canonical, false);
   // The lists of references the page shows, in order, each with its heading (the render's run).
   const headings = [];
+  let everyWork = false; // whether one asks for every work of the libraries (`type=full`)
   (function walk(x) {
     if (!x || typeof x !== 'object') return;
-    if (x.type === 'enscribeTag' && x.tagname === '__bibliography') headings.push(textOfHtml(String(x.kwargs?.headingHtml ?? '')));
+    if (x.type === 'enscribeTag' && x.tagname === '__bibliography') {
+      headings.push(textOfHtml(String(x.kwargs?.headingHtml ?? '')));
+      everyWork ||= x.kwargs?.type === 'full';
+    }
     for (const k of ['children', 'content']) if (Array.isArray(x[k])) x[k].forEach(walk);
   })(rendered);
   // The lists the document places, in order.
@@ -2040,6 +2044,10 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   if (renamed) renameLabels(tree, renamed);
   // The document as the rule's root: its metadata's values and its blocks, each a block of its own.
   educateTree({ t: 'Pandoc', meta: tree.meta, blocks: tree.blocks }, pandocTypography(doc.literal));
+  // A list of the page that asks for every work (the row `bibliography-full`): the format's own request for that.
+  if (everyWork) {
+    tree.meta.nocite = { t: 'MetaInlines', c: [{ t: 'Cite', c: [[{ citationId: '*', citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 0, citationHash: 0 }], [{ t: 'Str', c: '@*' }]] }] };
+  }
   // What the choices that rows named write (LaTeX's citation style).
   writeChoices(tree, INTERCHANGE[table], doc);
   // What the forms of the table's format used, declared in the file's preamble (LaTeX's theorems).

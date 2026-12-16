@@ -329,9 +329,19 @@ import:
     frame: meta
     example: 'nocite: "@probe2024"'
     disposition: none
-    message: '`nocite` is not imported: Enscribe has no way to list a work that is not cited.'
+    message: '`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).'
     report: summary
     limit: language
+  - id: meta-nocite-all
+    from: Meta[key=nocite]
+    variant: 'asking for every work (`@*`)'
+    frame: meta
+    example: |-
+      nocite: "@*"
+      bibliography: probe.bib
+    disposition: maps
+    to: bibliography[type=full]
+    note: "Every list the document places carries the setting; where it places none, a list is written at the end, where the page would add one (\"The list of references\"). A request that holds works by name as well asks for every work."
 
   # ── Blocks ────────────────────────────────────────────────────────────────
   - id: para
@@ -3190,6 +3200,28 @@ export:
     back: section
     round-trip: degrades
     note: "Pandoc places the list of references in the block whose id is `refs`; the block holds the heading the page gives the list. The importer keeps no `refs` block: the heading comes back as an unnumbered section, and the page adds the list at the end."
+  - id: bibliography-full
+    from: bibliography[type=full]
+    example: |-
+      Read on.
+
+      <bibliography type=full />
+
+      <data>
+      <library format=bibtex>
+      @article{goodall2024,
+        author = {Goodall, Jane},
+        title = {Chimpanzees},
+        journal = {Primates},
+        year = {2024}
+      }
+      </library>
+      </data>
+    disposition: maps
+    to: Div[id=refs]
+    back: bibliography[type=full]
+    round-trip: degrades
+    note: "A list that asks for every work: the list's block, and the metadata's entry `nocite: \"@*\"`, the format's own request. It comes back as the same setting; the heading, as the row `bibliography` says."
   - id: bibliography-auto
     from: bibliography
     variant: "added by the page at the end of a document that cites and places no list"

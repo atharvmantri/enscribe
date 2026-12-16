@@ -113,7 +113,7 @@ function renderBibChild() {
 }
 
 // Per-chapter split_bib (#190): a multi-file BOOK where each chapter ends with a
-// <bibliography> (its own cited refs) and a book-level <bibliography> lists everything.
+// <bibliography> (its own cited refs) and a book-level <bibliography> lists those of both.
 const BIB_BOOK_DIR = join(__dirname, 'fixtures', 'master-bib-book');
 function renderBibBook() {
   const proc = buildEnscribePipeline({ assetsDir: BIB_BOOK_DIR });
@@ -393,7 +393,7 @@ export function run_tests() {
   // ── #190: per-chapter bibliography (split_bib) ──────────────────────────────
   // A <bibliography> at a chapter's end lists ONLY that chapter's cited references
   // (drawn from the one merged registry, so a reference cited in two chapters appears in
-  // each); a book-level <bibliography> lists everything. Default + JATS stay document-wide
+  // each); a book-level <bibliography> lists the references the book cites (#155). Default + JATS stay document-wide
   // (asserted by the byte-identical existing goldens). master-document.md §Citations.
   {
     const { html: book, warnings } = renderBibBook();
@@ -415,15 +415,32 @@ export function run_tests() {
     assert.ok(keysOf(ch1[0]).includes('Pellicano2014') && keysOf(ch2[0]).includes('Pellicano2014'),
       'a reference cited in two chapters appears in BOTH chapters bibs');
 
-    // The book-level bib lists everything (the one bib carrying both chapters distinct keys).
+    // The book-level bib lists what the book cites (the one bib carrying both chapters distinct keys), and not the
+    // two works of the library that it cites nowhere (#155).
     assert.equal(bibs.filter((b) => /ref-Loomes2017/.test(b) && /ref-Mantzalas2022/.test(b)).length, 1,
-      'the book-level bibliography lists everything');
+      'the book-level bibliography lists the references of both chapters');
+    assert.deepEqual(keysOf(bibs.at(-1)).sort(), ['Loomes2017', 'Mantzalas2022', 'Pellicano2014'], 'and no work the book does not cite');
 
     // Cross-file citation resolution (the prior slice) still holds — the cites render styled.
     assert.ok(book.includes('<cite class="cite" data-keys="Loomes2017">(Loomes et al., 2017)</cite>'),
       'cross-file citations still resolve to styled author-year');
     assert.equal(warnings.length, 0, `the split_bib book assembles with no warnings (got: ${warnings.join('; ')})`);
-    console.log('PASS: #190 — per-chapter split_bib (chapter bibs = own refs; shared ref in both; book-level = all)');
+    console.log('PASS: #190 — per-chapter split_bib (chapter bibs = own refs; shared ref in both; book-level = all it cites)');
+  }
+
+  // ── #155: a chapter's list holds what its chapter cites, in a table's cell and a box too; asked for, every work ──
+  {
+    const work = (key) => `@book{${key}, author = {${key}, A}, title = {The ${key}}, year = {2001}}`;
+    const files = {
+      'master.emd': `<meta type=book>\n<title | B>\n</meta>\n\n<chapter src="one.emd" />\n\n<chapter src="two.emd" />\n\n<data>\n<library bibtex |\n${['ash', 'birch', 'cedar', 'yew'].map(work).join('\n')}\n>\n</data>\n`,
+      'one.emd': '<meta title="One" />\n\nText.<note | A note <cite @birch>.>\n\n<table md +parse-text caption="T" |\n| A |\n|---|\n| <cite @ash> |\n>\n\n<minipage | A box <cite @cedar>.>\n\n<bibliography />\n',
+      'two.emd': '<meta title="Two" />\n\nText <cite @ash>.\n\n<bibliography type=full />\n',
+    };
+    const proc = buildEnscribePipeline({ embedResources: false });
+    const html = proc.stringify(proc.runSync(assembleMasterDocument({ source: files['master.emd'], readFile: (p) => files[p], resolve: (rel) => rel, parse: (s) => proc.parse(s), warn: () => {} })));
+    const lists = [...html.matchAll(/<bibliography[^>]*>[\s\S]*?<\/bibliography>/g)].map((m) => [...m[0].matchAll(/data-csl-entry-id="([^"]+)"/g)].map((k) => k[1]).sort());
+    assert.deepEqual(lists, [['ash', 'birch', 'cedar'], ['ash', 'birch', 'cedar', 'yew']], `a chapter's list: ${JSON.stringify(lists)}`);
+    console.log("PASS: #155 — a chapter's list holds the works its chapter cites, in a cell, a note and a box too; `type=full`, every work");
   }
 
   // ── #190: the <endnotes> placement marker ───────────────────────────────────

@@ -883,15 +883,13 @@ export function enscribeInterpreter(options = {}) {
             //   - `order` is MUTATED by the child's cite-resolution, so a boxed
             //     cite joins the document's first-cited order. This is the
             //     "boxed cites feed the bibliography" contract (#411): the
-            //     document-wide References renders the whole registry today,
-            //     but its empty-case gate (bibliography.js) and any future
-            //     cited-only rendering read `citations.order` — replacing this
-            //     with a copy would silently orphan a document whose only
-            //     cites are boxed. Do NOT copy. (Known nuance: the deferred
-            //     phase runs before parent cite-resolution, so boxed cites
-            //     claim earlier order slots than textually-earlier document
-            //     cites — invisible in author-date styles; a numeric-style
-            //     ordering refinement would need position-aware ordering.)
+            //     document's list holds the works of `citations.order`
+            //     (bibliography.js, #155) — replacing this with a copy would
+            //     leave a work cited only in a box out of the list. Do NOT
+            //     copy. (Known nuance: the deferred phase runs before parent
+            //     cite-resolution, so boxed cites claim earlier order slots than
+            //     textually-earlier document cites: in a numbered style the
+            //     list holds them first; an author-date style sorts by name.)
             // The seal elsewhere is unchanged: notes stay box-local (LaTeX
             // seals footnotes), refs stay one-way read-through, and a boxed
             // <library> is prohibited (minipage-guard, the #410 flag family).
