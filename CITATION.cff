@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 type: software
 title: enscribe
 version: 0.5.1
-date-released: '2026-07-14'
+date-released: '2026-12-15'
 authors:
   - family-names: Balter
     given-names: Ariel

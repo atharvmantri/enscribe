@@ -4,7 +4,7 @@ What each published version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@e
 for someone who installs it: one entry per version, written when the version is published. The commit
 log is the record of every change.
 
-## 0.5.1 — draft, not published
+## 0.5.1 — 2026-12-15
 
 Install it, or update to it, with `npm install -g @enscribejs/cli`. It needs what 0.5.0 needs: Node.js 22
 or later, and Pandoc 3.10 or later to import and export.
@@ -12,6 +12,8 @@ or later, and Pandoc 3.10 or later to import and export.
 ### New
 
 - A Word file's citations placed by Zotero or EndNote come across as citations, with the works they cite.
+  This has been tried on files written in those programs' formats by our tests, not yet on a file saved by
+  Zotero or EndNote itself.
   Those placed by Mendeley or by Word itself, and EndNote's longer ones, mostly keep their words, and the
   run says so.
 - Importing a Word file says what does not come across: pictures it only links to, charts, diagrams and
