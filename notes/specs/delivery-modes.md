@@ -82,7 +82,8 @@ With it:
   that could not be built.
 - **The page comes first.** It is shown as any static page is. When it has loaded, it fetches those files in the
   background and runs none of them; a browser that is asked to save data fetches nothing. The first press of Edit
-  or Side by side runs them. Files that cannot be had leave the page as it is, in View, and the status says so; the
+  or Side by side runs them. For a reader who is editing already (§"One control: View, Edit, Side by side") they are
+  fetched and run at once, after the page is shown; it then goes into the reader's state in one step. Files that cannot be had leave the page as it is, in View, and the status says so; the
   next press tries again. A page opened from a folder on the disk cannot fetch them, and the status says that.
 - **It is the one control and the one editor.** The page's own content moves beside the source, as it stands. A
   changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
@@ -610,12 +611,20 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   The links to the previous and to the next chapter stay, at the chapter's end, on every screen.
 - **Printing prints the page**, with every change in it, without the control, and the same from every state: two
   columns are for a screen.
-- **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
-  editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
+- **The state is the reader's, one for the whole site (#765).** A reader who is editing and follows a link is still
+  editing on the next page; one in View reads on. Following a link, loading the page again, going back and going
+  forward change the page, not the state. A page with no editor is shown as it is, and the state waits for the next
+  page; so it does when a page's editor cannot be had. The browser tab keeps the state, under the site's address
+  (the folder the site stands in), so two sites at one host do not share it, and closing the tab forgets it. Where a
+  browser keeps nothing, a live page holds the state while it is open, and a built page opens in View.
+- **The address** has `edit` in it while the page is not in View, so a link to it opens the editor for whoever
+  follows it. That puts them in the state, whatever it was. Where a browser refuses to change the address, the control
+  works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
   until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
-  and it is never written into the document.
-- **While the editor is on its way** the status says `Opening…`.
+  and it is never written into the document. The last two are the author's word: they hold for a reader who has no
+  state on this site yet.
+- **While the editor is on its way** the status says `Opening…`, and the button of the state to come is filled in.
 - **Save and the status stand beside the buttons** from the first time the editor opens, in every state. Only a
   one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
   then says `Changed here only`: the change is in this browser tab, and loading the page again brings the
