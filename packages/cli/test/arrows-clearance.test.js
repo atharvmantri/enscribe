@@ -34,7 +34,8 @@ function buildWebsiteEditHarness(mode) {
   const css = ['src/interpreter/assets/default.css', 'src/shell/enscribe-shell.css'].map((f) => readFileSync(join(PKG_ENSCRIBE, f), 'utf8')).join('\n');
   const corner = buildShellActions({ modes: true, repoUrl: 'https://github.com/enscribejs/enscribe', settings: true, document: true })
     .replace('aria-label="What to show" hidden>', 'aria-label="What to show">').replace('data-edit-status role="status">', 'data-edit-status role="status">Changed here only');
-  const frame = buildEditFrame('<h1>Preview heading</h1>' + '<p>Body paragraph.</p>'.repeat(30))
+  const frame = buildEditFrame()
+    .replace('data-edit-pane="preview">', `$&<h1>Preview heading</h1>${'<p>Body paragraph.</p>'.repeat(30)}`)
     .replace('data-enscribe-mode="view"', `data-enscribe-mode="${mode}"`)
     .replace(/(data-edit-pane="source"[^>]*>)/, '$1<div class="cm-editor">editor stand-in</div>');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +

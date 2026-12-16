@@ -253,10 +253,16 @@ function loadFileBody(src, chain, ctx) {
     // file-relative — the universal including-file rule. `src` is already
     // master-relative here (composed up the chain), so the stamp is too. A node
     // spliced from a DEEPER include already carries its own (deeper) stamp — keep it.
-    body.push(srcDir && node._srcDir === undefined ? { ...node, _srcDir: srcDir } : node);
+    if (srcDir && node._srcDir === undefined) node = { ...node, _srcDir: srcDir };
+    if (isBookPartEntry(node)) node = { ...node, _srcFile: src };
+    body.push(node);
   }
   return { body, metaTitle };
 }
+
+// A chapter, or another part of a book, says which file it is written in (`_srcFile`, the file's one name): an
+// editor shows a chapter that file (#718). One written in the master has none.
+const isBookPartEntry = (node) => isEnscribeTag(node) && (BOOK_PART_SHORTHANDS.has(node.tagname) || node.tagname === 'book-part');
 
 // A source entry: an `<include>` is a splice of its file; a structural entry is its element's marker
 // followed by the same splice (`<section src=f | T>` is `<section | T>` + `<include src=f>`). Both
@@ -301,7 +307,8 @@ function spliceSource(node, baseSrc, chain, ctx) {
   const pipeTitle = typeof node.content === 'string' ? node.content.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '') : '';
   // Title precedence (spec): inline pipe override > the file's own title > "Title Missing".
   const title = pipeTitle || metaTitle || 'Title Missing';
-  return [{ ...node, kwargs: stripSrc(node.kwargs), content: title }, ...body];
+  const marker = { ...node, kwargs: stripSrc(node.kwargs), content: title };
+  return [isBookPartEntry(node) ? { ...marker, _srcFile: composed } : marker, ...body];
 }
 
 // A `src` value spelled as an author writes it in a tag: bare when it can be (`src=ch/one.emd`), quoted

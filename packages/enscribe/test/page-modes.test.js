@@ -26,6 +26,10 @@ const SERVED = {
   'bk/index.emd': '<meta type=book slug=bk>\n<title | The Book>\n</meta>\n\n<config back-to-top />\n\n<chapter src=c1.emd />\n\n<chapter src=c2.emd />\n',
   'bk/c1.emd': '<meta title="First" />\n\nSee <ref @sec:second>, <ref @sec:far> and <a one | page one>.\n\n<section #sec:first | Alpha>\n\nChange me.\n',
   'bk/c2.emd': '<meta title="Second" />\n\n<section #sec:second | Beta>\n\nText.\n',
+  // A book with no lists beside the text but the one of a chapter's sections, which its first chapter lacks.
+  'bare.emd': '<meta type=book>\n<title | Bare>\n</meta>\n\n<config chapter-nav=false />\n\n<chapter src=b1.emd />\n\n<chapter src=b2.emd />\n',
+  'b1.emd': '<meta title="Plain" />\n\nWords.\n',
+  'b2.emd': '<meta title="Other" />\n\nMore words.\n\n<section #sec:o | Part>\n\nText.\n',
   'gap.emd': '<meta type=book>\n<title | Gap>\n</meta>\n\n<chapter src=bk/c2.emd />\n\n<chapter src=gone.emd | Gone>\n',
 };
 
@@ -85,6 +89,8 @@ const seen = (region) => {
   const copy = region.cloneNode(true);
   const held = copy.querySelector('.enscribe-edit-main');
   held?.replaceWith(...held.querySelector('[data-edit-pane="preview"]').childNodes);
+  const around = copy.querySelector('main')?.parentNode;   // the editor's own place around a text with no list beside it
+  if (around && around !== copy && !around.className) around.replaceWith(...around.childNodes);
   return copy.innerHTML;
 };
 
@@ -266,16 +272,54 @@ export async function run() {
       await go('second'); await go('first'); await press('view');
       assert.ok(region.textContent.includes('It is changed.'), `${where}: a chapter left at once after typing comes back with the change`);
 
-      // A chapter answers to its old address after its title changed.
+      // A chapter keeps its address while the book is edited: after its title changed, also to another's title.
       await press('edit');
-      s.type(s.text.replace('"First"', '"Renamed"')); await press('view');
-      await go('first');
-      assert.ok(region.textContent.includes('It is changed.') && region.textContent.includes('Renamed'), `${where}: a chapter whose title changed is still at the address it was opened by`);
+      s.type(s.text.replace('"First"', '"Second"')); await press('view');
+      assert.ok(region.querySelector('nav a[href$="chapter=first"]').textContent.includes('Second'), `${where}: the list has the new title, and the address it had`);
       await go('second');
-      assert.ok(region.querySelector('nav').textContent.includes('Renamed'), `${where}: and the next chapter's list has the new title`);
+      assert.ok(region.textContent.includes('Beta'), `${where}: the chapter that had that title is still at its address`);
+      await go('first');
+      assert.ok(region.textContent.includes('It is changed.'), `${where}: and so is the renamed one`);
+
+      // A chapter written inside another's file shows that file; the next chapter keeps its own.
+      await press('edit');
+      const both = `${s.text}\n<chapter | Extra>\n\nWords of its own.\n`;
+      s.type(both);
+      await go('extra');
+      assert.deepEqual([inForce(), s.text], ['edit', both], `${where}: a chapter written inside another's file shows that file`);
+      await go('second');
+      assert.equal(s.text, SERVED['bk/c2.emd'], `${where}: and the next chapter its own`);
+
+      // A section link followed while the source stands alone is where View opens.
+      const went = []; globalThis.window.Element.prototype.scrollIntoView = function () { went.push(this.id); };
+      document.querySelector('nav a[href$="#sec:second"]').click(); history.replaceState(null, '', '#sec:second'); window.dispatchEvent(new window.Event('hashchange')); await settle();
+      went.length = 0;
+      await press('view');
+      assert.deepEqual(went, ['sec:second'], `${where}: View opens at the section whose link was followed`);
     });
   }
   console.log('PASS: page-modes — View of a book\'s chapter is the reading render, alone and as a page of a site');
+
+  // ── A chapter's first section brings a list beside the text, its last one takes it away ─────────────
+  await page({ search: '?chapter=plain' }, async () => {
+    const s = standIn();
+    const root = await mountLiveShell('#root', 'bare.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+    const layout = () => root.querySelector('main').parentNode.className;
+    const read = seen(root);
+    await press('edit'); s.type(`${s.text}\n<section #sec:n | New>\n\nText.\n`); await press('view');
+    assert.ok(layout().includes('enscribe-layout--book-noleft') && root.querySelector('main + nav.enscribe-onthispage'), `the first section brings the list, and the layout that has room for it: ${layout()}`);
+    await press('edit'); s.type(SERVED['b1.emd']); await press('view');
+    assert.equal(seen(root), read, 'the section gone, the chapter is laid out as it was');
+  });
+
+  // ── Printing prints the change that was just typed ──────────────────────────────────────────────────
+  await page({}, async ({ window }) => {
+    const s = standIn();
+    await mountLiveShell('#root', 'article.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+    await press('edit'); s.type(ARTICLE.replace('first', 'CHANGED'));
+    window.dispatchEvent(new window.Event('beforeprint'));
+    assert.ok(pane().textContent.includes('CHANGED'), 'printed from Edit, the page has the change');
+  });
 
   // ── A chapter whose file is missing cannot be edited; the others can (#692) ─────────────────────────
   await page({ search: '?chapter=second' }, async () => {

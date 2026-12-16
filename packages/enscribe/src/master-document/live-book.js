@@ -113,9 +113,10 @@ export const sectionHref = (p, s, pageSlug = null) => `${chapterHref(p, pageSlug
  * @param {object} opts.file - the VFile (or {data}) carrying file.data.enscribeRegistry
  * @param {object} opts.proc - a configured pipeline (unused here directly; the chapter
  *   render takes it via ctx — kept in the signature for symmetry with publishBookPages)
+ * @param {Map} [opts.addresses] - the chapters' addresses, kept from build to build (assignSlugStems)
  * @returns {{ parts: object[], bookTitle: string, registry: Map, stemToIndex: Map<string,number>, idToStem: Map<string,string> }}
  */
-export function buildLiveBook({ numbered, file, pageSlug = null }) {
+export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   const bookEl = findBook(numbered);
   if (!bookEl) throw new Error('buildLiveBook: no <book> element — the live app-shell render is a book-only path');
 
@@ -123,7 +124,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null }) {
   const parts = collectBookParts(bookEl);
   if (parts.length === 0) throw new Error('buildLiveBook: the book has no chapters');
 
-  assignSlugStems(parts);
+  assignSlugStems(parts, addresses);
   assignIds(parts, bookEl);                  // before harvest (owner ids) + renderChapter (emitted ids)
   const registry = harvestCrossRefRegistry(numbered, file);
 
@@ -380,12 +381,12 @@ export function resolveRoute(chapter, hash, model) {
  *
  * @param {object} opts
  * @param {string} opts.masterSource - the master document's .emd source (unchanged across edits)
- * @param {Map<string,string>} opts.sources - childSrc → current source text; the caller MUTATES
- *   this map in place on edit (set the edited child's new text) before calling rebuild()
+ * @param {Map<string,string>} opts.sources - a file → its current text; the caller MUTATES this map in place
+ *   on edit (set the edited file's new text) before calling rebuild(). It need hold only the edited ones
  * @param {object} opts.proc - the configured pipeline (its parse + runSync + buildLiveBook)
  * @param {object} [opts.loadedSources] - the preloaded `<library src>` / `<table src>` map
- *   (rides each rebuild's VFile for the table/library handlers; the structure children are
- *   read from `sources`, not from here)
+ *   (rides each rebuild's VFile for the table/library handlers; the files the book is put together from
+ *   come from `sources` and `readFallback`)
  * @param {string|null} [opts.pageSlug] - the website page slug when this book edits as a website
  *   sub-view (so the rebuilt model's rail/route hrefs are `?page=<slug>&chapter=…`); null standalone.
  * @param {string} [opts.masterName] - the master's own file name, heading the include chain as in
@@ -396,9 +397,10 @@ export function resolveRoute(chapter, hash, model) {
  * @param {() => object} [opts.fileData] - what each run file carries besides the loaded sources: on a website, the
  *   site's numbers and links, as its reading render has them (#718).
  * @param {object[]} [opts.trailing] - content a website's main file adds to the last chapter (#433).
+ * @param {Map} [opts.addresses] - see buildLiveBook.
  * @returns {{ rebuild: () => { numbered: object, file: object, model: object } }}
  */
-export function createIncrementalRebuilder({ masterSource, sources, proc, loadedSources = {}, pageSlug = null, masterName = '', readFallback = null, fileData = () => ({}), trailing }) {
+export function createIncrementalRebuilder({ masterSource, sources, proc, loadedSources = {}, pageSlug = null, masterName = '', readFallback = null, fileData = () => ({}), trailing, addresses }) {
   // Memoize parse by source string; return a CLONE so the cached tree stays pristine while
   // runSync mutates the assembled clones. Cache-miss == a source seen for the first time
   // (the edited chapter on each edit), so exactly one re-parse per edit.
@@ -428,7 +430,7 @@ export function createIncrementalRebuilder({ masterSource, sources, proc, loaded
     });
     tree.children = spliceBookInterstitial(tree.children, trailing);
     const numbered = proc.runSync(tree, file);
-    const model = buildLiveBook({ numbered, file, pageSlug });
+    const model = buildLiveBook({ numbered, file, pageSlug, addresses });
     return { numbered, file, model };
   }
 

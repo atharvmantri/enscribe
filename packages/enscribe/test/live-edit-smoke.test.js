@@ -144,13 +144,11 @@ export async function run() {
   // (read-mode framing), and there is NO `enscribe-layout--edit` wrapper (which signalled a competing
   // layout). So a config-toc article's rail / a book's rails lay out in preview exactly as in read mode.
   {
-    const view = buildEditFrame('<article class="enscribe-layout enscribe-layout--toc">body</article>');
+    const view = buildEditFrame();
     assert.ok(!view.includes('enscribe-layout--edit'),
       'the edit view has NO competing enscribe-layout--edit wrapper (the page owns its layout)');
     assert.ok(view.includes('content" data-edit-pane="preview"'),
       'the preview pane carries the `content` class — framing the page exactly as read mode does');
-    assert.ok(view.includes('enscribe-layout--toc'),
-      'the page\'s OWN layout survives intact inside the preview pane');
     console.log('PASS: page-owns — the edit preview holds the page layout (content-framed; no competing --edit wrapper)');
   }
 

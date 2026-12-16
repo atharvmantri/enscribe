@@ -556,23 +556,26 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   editor cannot be fetched, the page stays in View and says so. (One thing is loaded again, at that first
   press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
 - **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
-  the window stays there. Edit shows no page; after it, the page comes back where it was.
+  the window stays there. Edit shows no page; after it, the page comes back where it was, or at the section whose
+  link was followed meanwhile.
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
   rendered; the page is when it comes into sight. (One exception: on a website, a page that sets its own
   `theme-variant` is shown in it from the first press on, so its author sees what they set. Reading shows the
   site's.)
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
-  names in the lists. It is kept until the reader leaves the book. A chapter keeps answering to the address it
-  was opened by, also when its title is changed.
+  names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
+  edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
+  chapter's file shows that file.
 - **What a page can do decides its buttons.** An article has all three. A book's chapter has View and Edit
-  (#722). A page with no source of its own in hand (a book's cover, a chapter whose file is missing, a page
-  written inside the website's main file, a page that is not there) has no control.
+  (#722). A page with no source of its own in hand (a book's cover, a chapter whose file is missing or
+  that is written in the book's main file, a page written inside the website's main file, a page that is not there)
+  has no control.
 - **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
   it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
 - **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
   stands above or below the text, not at its side, and margin notes stand in the list at the end.
-- **Printing prints the page**, in every state, without the control.
+- **Printing prints the page**, with every change in it, in every state, without the control.
 - **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
   editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,

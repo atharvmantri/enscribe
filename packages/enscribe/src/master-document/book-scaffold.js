@@ -91,6 +91,7 @@ export function bookTitleOf(bookEl) {
 
 /** Collect book-parts in reading order (front → body → back) with their region,
  *  roster number, title, and sub-sections. Read off the numbered mdast — no recompile.
+ *  `src` is the file the part is written in, null for the master's own (assemble.js `_srcFile`).
  *  `stem` / `id` start null: assignSlugStems and assignIds fill them. */
 export function collectBookParts(bookEl) {
   const parts = [];
@@ -104,6 +105,7 @@ export function collectBookParts(bookEl) {
         region: regionKey,
         number: numberOf(child),
         clean: titleTextOf(child),
+        src: child._srcFile ?? null,
         id: null,
         stem: null,
         sections: collectSections(child),
@@ -126,9 +128,18 @@ export const COVER_PAGE_STEM = 'index';
  *  **decoupled from chapter numbering** (#246/core): a chapter's URL must be stable whether or not
  *  section numbering is on, so the roster number is NOT part of the slug (it is a display concern — the
  *  rail/label render it). The NEUTRAL stem: P1 appends `.html` for a page URL, the live path prepends
- *  `#` for a hash route. */
-export function assignSlugStems(parts) {
-  const used = new Set();
+ *  `#` for a hash route.
+ *
+ *  `kept` holds the stems given before. A book that is being edited passes the same map to each build, so a
+ *  chapter keeps its address while its title changes (#718). A chapter is known there by its file, and by which
+ *  of that file's chapters it is. */
+export function assignSlugStems(parts, kept = new Map()) {
+  const used = new Set(kept.values());
+  const inFile = new Map();
+  const keyOf = new Map(parts.map((p) => {
+    inFile.set(p.src, (inFile.get(p.src) ?? 0) + 1);
+    return [p, `${inFile.get(p.src)} ${p.src ?? ''}`];
+  }));
   // The author's id only: an id assignIds generated (`computedId`) is not a name the author gave, so a
   // second build on the same tree names every chapter the same (the live-book parity test does that).
   const authoredId = (p) => (p.node.computedId ? null : p.node.id);
@@ -141,11 +152,12 @@ export function assignSlugStems(parts) {
     ...parts.filter((q) => !q.clean && authoredId(q)),
     ...parts.filter((q) => !q.clean && !authoredId(q)),
   ];
-  for (const p of order) p.stem = uniqueId(slugify(nameOf(p)).replace(/^sec:/, ''), used);
+  for (const p of order) p.stem = kept.get(keyOf.get(p)) ?? uniqueId(slugify(nameOf(p)).replace(/^sec:/, ''), used);
   // `index` is the cover's page (COVER_PAGE_STEM). A chapter whose name came out as `index` — from its
   // title, its id or its type — would be overwritten by the cover and lost (#506), so it alone moves,
   // last, to the next free name; every other chapter keeps the name it was given above.
   for (const p of order) if (p.stem === COVER_PAGE_STEM) p.stem = uniqueId(COVER_PAGE_STEM, used);
+  for (const p of parts) kept.set(keyOf.get(p), p.stem);
 }
 
 /** Collect every colon-id already present in a tree, so generated slugs never

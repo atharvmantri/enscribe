@@ -47,6 +47,7 @@ import {
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
+import { COVER_STEM } from '../master-document/live-book.js';
 import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
@@ -168,9 +169,13 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
   wide?.addEventListener?.('change', () => draw());
   // Back and forward bring an address from before, which may say another state than the page is in.
   if (typeof window !== 'undefined') window.addEventListener?.('popstate', sayInAddress);
+  // Paper shows the page in every state (enscribe-shell.css), so it must be drawn by then.
+  if (typeof window !== 'undefined') window.addEventListener?.('beforeprint', () => open?.settle());
 
   return {
     corner,
+    /** Bring the element with this id into sight: now, or when the page comes into sight. */
+    goTo(id) { if (shown() === 'edit') place = { id }; else goToId(id); },
     /**
      * The page shown from now on, in the place of the last one: what that one put into the chrome is taken back.
      * `can`: 'none' (nothing to edit: no buttons), 'edit', or 'side' (Side by side too). `region`: the element
@@ -186,6 +191,11 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
       return begin();
     },
   };
+}
+
+function goToId(id) {
+  const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
+  if (typeof el?.scrollIntoView === 'function') el.scrollIntoView();
 }
 
 /**
@@ -204,6 +214,7 @@ function placeIn(region) {
 }
 
 function returnTo(place) {
+  if (place?.id) { goToId(place.id); return; }
   const scroller = typeof document !== 'undefined' ? document.scrollingElement : null;
   if (!scroller || !place) return;
   if (place.height > 0 && place.block?.isConnected) scroller.scrollTop += place.block.getBoundingClientRect().top - place.top;
@@ -335,18 +346,12 @@ function freshDocumentTierControls() {
 // fragment cannot set). SAFELY RE-CALLABLE: a multi-page website re-wires per active page, so each call first
 // drops any prior page's listeners (freshDocumentTierControls) before reflecting + binding — never stacking —
 // and reveals the tier. resetDocumentTier() is its counterpart for a page with no live-editable <config>.
-// `stampRoot` — whether a variant change re-stamps documentElement's data-theme-variant. TRUE on a
-// single-document surface (standalone article/single-file): its root IS the document, so reflecting the new
-// default immediately is correct. FALSE on a website: the root is shared chrome, and read mode deliberately
-// never stamps a config variant there (the reader switch owns the root variant) — so stamping per page would
-// leak one page's variant onto the next. Either way the variant is written into the page's <config> (the
-// document-tier's actual job); only the immediate visual reflection is surface-specific. (#434)
 // `readModeDefault` (#443) — the site-wide default variant a WEBSITE edit session falls back to: when the
 // edited page carries no `<config theme-variant>` pin, and when the picker is set to 'auto', the preview
 // reflects THIS default rather than clearing to the OS. Passing it also turns on ON-WIRE reflection (so
 // opening an already-pinned page shows its pin — see-what-you-set). Absent (a standalone single document)
 // keeps the prior behavior: stamp on change only, clear to OS on 'auto', no on-wire stamp.
-function wireDocumentTier({ proc, getSource, setSource, stampRoot = true, readModeDefault }) {
+function wireDocumentTier({ proc, getSource, setSource, readModeDefault }) {
   const els = freshDocumentTierControls();
   if (!els) return;                       // reader-only surface — nothing to wire
   const { docTierEl, selects } = els;
@@ -380,17 +385,15 @@ function wireDocumentTier({ proc, getSource, setSource, stampRoot = true, readMo
       // #443: on a website, reflect THIS page's variant pin (else the site default) in the preview at once,
       // so opening an already-pinned page shows its pin. A standalone document already stamped its own
       // variant at mount, so it needs no on-wire stamp (readModeDefault is undefined there).
-      if (stampRoot && readModeDefault !== undefined) {
+      if (readModeDefault !== undefined) {
         showVariant(pin === 'light' || pin === 'dark' ? pin : readModeDefault);
       }
       sel.addEventListener('change', () => {
         const v = sel.value;
         setSource(editConfigKwarg(proc, getSource(), 'theme-variant', v));
-        if (stampRoot) {
-          // Reflect the new document default immediately (the reader switch still overrides). On a website,
-          // 'auto' falls back to the site-wide default rather than the OS, so the preview stays leak-free.
-          showVariant(v === 'light' || v === 'dark' ? v : (readModeDefault ?? null));
-        }
+        // Reflect the new document default immediately (the reader switch still overrides). On a website,
+        // 'auto' falls back to the site-wide default rather than the OS, so the preview stays leak-free.
+        showVariant(v === 'light' || v === 'dark' ? v : (readModeDefault ?? null));
       });
     } else {
       sel.addEventListener('change', () => {
@@ -591,11 +594,10 @@ function readPreloadedChild(loaded, src) {
  *   relative to `document.baseURI`) — the source-provider seam (single-file / #288).
  * @param {string} [selfSrc] - the master's own name (heads the include chain, #630).
  * @param {object} [masterTree] - the master already parsed by the caller (its gate); used once.
- * @returns {Promise<{ numbered: object, file: { data: object }, named: string[], loaded: object, assemble: () => object }>}
+ * @returns {Promise<{ numbered: object, file: { data: object }, loaded: object, assemble: () => object }>}
  *   the assembled tree after the global pass and the run file it ran on (its file.data carries every file
- *   read, for the compile); the files the master names itself (the book editor's files); the map of
- *   every file read; and `assemble()`, a fresh, not-yet-run tree over those files, for a caller that runs
- *   its own pass.
+ *   read, for the compile); the map of every file read; and `assemble()`, a fresh, not-yet-run tree over
+ *   those files, for a caller that runs its own pass.
  */
 async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', masterTree = null) {
   const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
@@ -610,11 +612,10 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
     return structuredClone(parses.get(s));
   };
   let tree;
-  let named;
   for (;;) {
     const missing = new Set();
     const warnings = [];
-    ({ tree, named } = assembleRecordingReads({
+    ({ tree } = assembleRecordingReads({
       source,
       selfSrc,
       parse,
@@ -641,7 +642,7 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
     const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
     const numbered = proc.runSync(next, file);
     const missed = missedReads(file).filter((src) => !(src in loaded));
-    if (missed.length === 0) return { numbered, file, named, loaded, assemble };
+    if (missed.length === 0) return { numbered, file, loaded, assemble };
     Object.assign(loaded, await preloadSources(missed, load));
   }
 }
@@ -762,8 +763,7 @@ function bindRouteNav(root, route, onNav) {
  * same chapter (the parity gate). Routing (#209): an empty/root hash lands on the COVER
  * (book-title hero + lede, the live counterpart of P1's `index.html`); a `#stem` hash is a
  * chapter route; a `#anchor` hash routes to the chapter that owns the anchor and scrolls to
- * it. Cross-chapter `<ref>`s keep a bare `#anchor` and the router resolves each to its
- * owning chapter (no cross-page rewrite needed under one mount). Every view carries a
+ * it. A cross-chapter `<ref>` carries its owning chapter's address. Every view carries a
  * return-to-cover masthead (the book title) → the cover route, so a chapter round-trips to
  * the cover exactly as a P1 chapter page round-trips to `index.html`.
  *
@@ -799,11 +799,11 @@ export async function mountLiveBook(target, source, options = {}) {
     throw new Error('mountLiveBook: source is not a multi-file master (no `<… src>` chapter children)');
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
-  const { numbered, file: loadedFile, named: childSrcs } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  const { numbered, file: loadedFile } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
   // (loadAndAssembleMaster ran the global pass once, over the whole book, reading every file it names before any
   // chapter compiles: it numbers every target and resolves every cross-reference without rendering.)
   const book = liveBook({
-    region: root, proc, source, masterName, childSrcs, numbered, file: loadedFile,
+    region: root, proc, source, masterName, numbered, file: loadedFile,
     loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {},
     // A book's gear holds the reader tier only: its editor edits the chapters' files, and the <config> is the master's.
     control: standaloneControl({ editor, editorFactory, edit }, false),
@@ -1008,7 +1008,6 @@ function editArticle({ region, source, render, assets, editor, debounceMs, corne
  * @param {object} o.proc - the pipeline
  * @param {string} o.source - the book's main file
  * @param {string} o.masterName - its own name, which heads the include chain (#630)
- * @param {string[]} o.childSrcs - the files it names itself: the chapters' (#633)
  * @param {object} o.numbered - the numbered tree, and
  * @param {object} o.file - the run file it was numbered with
  * @param {object} o.loaded - every file the book reads, as fetched
@@ -1022,25 +1021,24 @@ function editArticle({ region, source, render, assets, editor, debounceMs, corne
  * @returns {{ route: () => (Promise<void>|undefined), bookNav: object }}
  */
 function liveBook({
-  region, proc, source, masterName, childSrcs, numbered, file, loaded, control, debounceMs = 250, assets,
+  region, proc, source, masterName, numbered, file, loaded, control, debounceMs = 250, assets,
   pageSlug = null, fileData = () => ({}), trailing, finish = (html) => html,
 }) {
-  let model = buildLiveBook({ numbered, file, pageSlug });
+  const addresses = new Map();    // the chapters' addresses: they stay while the book is edited
+  let model = buildLiveBook({ numbered, file, pageSlug, addresses });
   let ctx = { proc, file };
-  const views = new Map();        // 'cover' | a chapter's index → its reading view, until a source changes
-  const viewOf = (key) => {
-    if (!views.has(key)) views.set(key, finish(key === 'cover' ? renderLiveCoverView(model, ctx) : renderLiveChapterView(model, key, ctx)));
-    return views.get(key);
+  const views = new Map();        // COVER_STEM | a chapter's stem → its reading view, until a source changes
+  const viewOf = (stem) => {
+    if (!views.has(stem)) views.set(stem, finish(stem === COVER_STEM ? renderLiveCoverView(model, ctx) : renderLiveChapterView(model, model.stemToIndex.get(stem), ctx)));
+    return views.get(stem);
   };
 
-  // ── The sources. The main file's `src` children line up with the chapters, one each; a book where they do not
-  //    has no source to show for a chapter, and neither has a chapter whose file could not be read.
-  const edited = new Map();       // a chapter's file → its text, once edited
-  const mappable = childSrcs.length === model.parts.length;
-  const sourceOf = (src) => {
-    if (edited.has(src)) return edited.get(src);
-    try { return readPreloadedChild(loaded, src); } catch { return null; }
-  };
+  // ── The sources. A chapter knows the file it is written in. One written in the main file has no source to show,
+  //    and neither has one whose file could not be read.
+  const edited = new Map();       // a file → its text, once edited
+  const fetchedText = (src) => { try { return readPreloadedChild(loaded, src); } catch { return null; } };
+  const fileOf = (stem) => model.parts[model.stemToIndex.get(stem)]?.src ?? null;
+  const textIn = (src) => (src == null ? null : edited.get(src) ?? fetchedText(src));
   let rebuilder = null;
   let stale = false;              // a source changed since the model was built
   let failed = null;              // why the last build failed; the model before it stays
@@ -1049,20 +1047,18 @@ function liveBook({
     stale = false;
     failed = null;
     rebuilder ??= createIncrementalRebuilder({
-      masterSource: source, sources: edited, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing,
+      masterSource: source, sources: edited, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing, addresses,
       readFallback: (src) => readPreloadedChild(loaded, src),   // #620: as reading reads it
     });
     try {
       const next = rebuilder.rebuild();
-      // A chapter's address is made from its title. It keeps answering to the one it was opened by.
-      for (const [stem, i] of model.stemToIndex) if (!next.model.stemToIndex.has(stem)) next.model.stemToIndex.set(stem, i);
       model = next.model;
       ctx = { proc, file: next.file };
       views.clear();
     } catch (err) { failed = err; }
   };
 
-  let current = null;             // 'cover' | a chapter's index | 'not-found'
+  let current = null;             // COVER_STEM | a chapter's stem | 'not found'
   let status = null;
   const parsed = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
   const textOf = (root) => root.querySelector('main.enscribe-body');
@@ -1071,25 +1067,32 @@ function liveBook({
   const asHtml = (els) => els.map((el) => el.outerHTML).join('');
 
   const begin = (editor) => {
-    const src = childSrcs[current];
-    status ??= wireEditStatus(control.corner, { getSource: () => childSrcs.map(sourceOf).join('\0') });
+    const src = fileOf(current);
+    // The book is changed when any of its files is.
+    status ??= wireEditStatus(control.corner, { getSource: () => [...edited].filter(([name, text]) => text !== fetchedText(name)).join('\0') });
     let beside = asHtml(besideOf(textOf(parsed(viewOf(current)))));
+    const text = textOf(region);
+    if (text.parentNode === region) {   // nothing stands beside the text: give it the place where a list can
+      const around = document.createElement('div');
+      text.before(around);
+      around.append(text);
+    }
     return editInPlace({
-      region: textOf(region), source: sourceOf(src), editor, debounceMs,
+      region: text, source: textIn(src), editor, debounceMs,
       onChange: (next) => { edited.set(src, next); stale = true; status.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it).
       draw: (pane) => {
         refresh();
+        if (!failed && !model.stemToIndex.has(current)) failed = new Error('the book has no such chapter any more');
         if (failed) { pane.innerHTML = editError(failed); return; }
         const fresh = textOf(parsed(viewOf(current)));
         const lists = besideOf(fresh);
         if (asHtml(lists) !== beside) {
-          const text = textOf(region);
           beside = asHtml(lists);
           for (const el of besideOf(text)) el.remove();
           const after = lists.filter((el) => fresh.compareDocumentPosition(el) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */);
-          if (text.parentNode !== region) text.parentNode.className = fresh.parentNode.className;
+          text.parentNode.className = fresh.parentNode.className ?? '';   // the fragment has none: no list, no layout
           text.before(...lists.filter((el) => !after.includes(el)));
           text.after(...after);
         }
@@ -1110,24 +1113,21 @@ function liveBook({
       // #404 routing invariant point 3: an unknown ?chapter= stem shows the graceful not-found view (the shared
       // body the website router uses) — never a silent stale view, never the cover. Home = the no-chapter route.
       region.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, coverHref(pageSlug));
-      current = 'not-found';
+      current = 'not found';
       return control?.show({ can: 'none' });
     }
-    const key = dest.cover ? 'cover' : dest.index;
-    if (key !== current) {
-      current = key;
-      swapLiveContent(region, viewOf(key), assets);   // #462: swap AND run the view's scripts
+    const stem = dest.cover ? COVER_STEM : model.parts[dest.index].stem;
+    if (stem !== current) {
+      current = stem;
+      swapLiveContent(region, viewOf(stem), assets);   // #462: swap AND run the view's scripts
       if (model.bookNav.backToTop) bindBackToTop();
-      const can = key !== 'cover' && mappable && sourceOf(childSrcs[key]) != null;
+      const can = textIn(fileOf(stem)) != null;
       shown = control?.show(can ? { can: 'edit', region, begin } : { can: 'none' });
-      if (can) status?.say();   // the book is changed when any of its chapters is
+      if (can) status?.say();
     }
     // A section anchor: scroll to it once its owning page — a chapter OR the cover (#404: front-region anchors
     // live there) — is mounted.
-    if (dest.anchor && typeof document !== 'undefined') {
-      const anchorEl = document.getElementById(dest.anchor);
-      if (anchorEl && typeof anchorEl.scrollIntoView === 'function') anchorEl.scrollIntoView();
-    }
+    if (dest.anchor) (control?.goTo ?? goToId)(dest.anchor);
     return shown;
   };
   return { route, bookNav: model.bookNav };
@@ -1504,7 +1504,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // same tree seam the interstitial/inline pages use (static parity, #404 marker 7).
     let loaded = null;
     let assembled = null;
-    let named = null;
     const srcTree = proc.parse(src);   // #426: one parse — the structural gate, and the first pass's master
     if (hasMasterSrcEntries(srcTree)) {
       // #630: the page master's own name in its own folder heads the include chain (its children
@@ -1512,10 +1511,9 @@ export async function mountLiveWebsite(target, source, options = {}) {
       const r = await loadAndAssembleMaster(proc, src,
         (childSrc) => fetchSourceText(childSrc, masterUrl), pageMasterName(p.src), srcTree);
       loaded = r.loaded;
-      named = r.named;   // #633: the files the page master names itself (a book page's chapter files)
       if (!isBook) assembled = r.assemble();   // a fresh tree: the site's own pass runs it
     }
-    return { p, src, isBook, loaded, assembled, named };
+    return { p, src, isBook, loaded, assembled };
   })().catch((err) => {
     // #405: a page that cannot be loaded is said; the rest of the site mounts.
     console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view`);
@@ -1535,9 +1533,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // same slug), exactly as the static build does; collisions always-render (allocatePageSlug).
   const dirOfSrc = (s) => { const i = String(s).lastIndexOf('/'); return i < 0 ? '' : String(s).slice(0, i); };
   const loadedBySrc = new Map();               // a book page's src → its cached (pre-fetched) child sources
-  const namedBySrc = new Map();                // a book page's src → the files its master names itself (#633)
   const usedSlugs = new Set();
-  const pageData = fetched.map(({ p, src, isBook, loaded, assembled, named, error, inline }) => {
+  const pageData = fetched.map(({ p, src, isBook, loaded, assembled, error, inline }) => {
     // #405: a page that failed to fetch/parse becomes an ERROR PAGE in the model — its nav
     // entry stays (the universal shell keeps routing), the router renders the shared
     // failed-page view for its slug, and it is excluded from Phase-1 composition.
@@ -1570,7 +1567,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
       (kind, s) => console.warn(`enscribe website: page slug collision (${kind}: "${s}"${kind === 'pinned' ? ' — pinned slugs are not renamed; the pages collide on ?page=' : ''})`));
     p.slug = slug;                             // remap the nav model entry → the chrome's ?page= links use it
     if (loaded) loadedBySrc.set(p.src, loaded);
-    if (named) namedBySrc.set(p.src, named);
     // #404 marker 7 (live surface, mirroring the static build): interstitial master content
     // captured by the website structurer as the entry's `body` JOINS this page — spliced as
     // trailing content of the page's tree, so it numbers within the page (Phase 1 consumes
@@ -1754,7 +1750,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
           assets: { pageSrcDir: pd.resolved.sourcePath },   // #352: figures resolve page-relative here too
           // #443: the preview reflects the page's own variant pin, else the site's default, on the root. The picker
           // writes this page's `<config theme-variant>`; reading continues to honor the MASTER's variant site-wide.
-          documentTier: { proc, stampRoot: true, readModeDefault: siteVariant },
+          documentTier: { proc, readModeDefault: siteVariant },
         });
         // Leaving the page takes back what its editor put into the persistent chrome: its settings, its variant pin.
         return { ...open, teardown() { open.teardown(); resetDocumentTier(); showVariant(siteVariant); } };
@@ -1777,7 +1773,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     tree.children = spliceBookInterstitial(tree.children, pd.bookTrailing);   // the same splice Phase 1 harvested
     currentBook = liveBook({
       region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),
-      childSrcs: namedBySrc.get(src) || [], numbered: proc.runSync(tree, file), file, loaded,
+      numbered: proc.runSync(tree, file), file, loaded,
       control, debounceMs, assets: { pageSrcDir: src },
       pageSlug: pd.slug, fileData, trailing: pd.bookTrailing, finish: (html) => resolveRefs(html, pd.slug),
     });
@@ -1790,8 +1786,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const scrollToHash = () => {
     const anchor = ((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '');
     if (anchor && typeof document !== 'undefined') {
-      const a = document.getElementById(anchor);
-      if (a && typeof a.scrollIntoView === 'function') { a.scrollIntoView(); return; }
+      if (document.getElementById(anchor)) { (control?.goTo ?? goToId)(anchor); return; }
     }
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
   };

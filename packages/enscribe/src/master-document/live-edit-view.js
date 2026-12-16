@@ -44,13 +44,13 @@ export const SAVE_STATUS = {
  * `.content` rules — the bare-article reading column, and the `.content .enscribe-toc`/`.enscribe-onthispage`
  * sticky-below-nav offsets): the page owns its layout here too. (In a standalone mount the class is inert; the
  * page's own `.enscribe-layout--*` lays it out.) In View the frame draws nothing of its own.
+ * The browser entry moves the page's own nodes into it.
  *
- * @param {string} [page] - the page's HTML; empty where the browser entry moves the page's own nodes in
- * @returns {string} the frame
+ * @returns {string} the empty frame
  */
-export function buildEditFrame(page = '') {
+export function buildEditFrame() {
   return '<div class="enscribe-edit-main" data-enscribe-mode="view">' +
       '<div class="enscribe-edit-pane enscribe-edit-pane--source" data-edit-pane="source"></div>' +
-      `<div class="enscribe-edit-pane enscribe-edit-pane--preview enscribe-body content" data-edit-pane="preview">${page}</div>` +
+      `<div class="enscribe-edit-pane enscribe-edit-pane--preview enscribe-body content" data-edit-pane="preview"></div>` +
     '</div>';
 }
