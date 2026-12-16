@@ -237,7 +237,8 @@ export function run_tests() {
       const noPandoc = invoke(['import', TEX_FIXTURE]);
       assert.equal(noPandoc.code, 1, 'missing pandoc → exit 1');
       assert.ok(noPandoc.err.includes('pandoc is required') && noPandoc.err.includes('pandoc.org/installing'), 'helpful pandoc-install message');
-      console.log('PASS: import → helpful error when pandoc is not installed (functional test skipped)');
+      console.log('PASS: import → helpful error when pandoc is not installed');
+      for (const what of ['import .tex', 'import .Rmd', 'the bibliography files an import names']) console.log(`SKIP: cli — ${what} (no Pandoc on PATH)`);
     }
   }
 

@@ -655,7 +655,7 @@ export const PANDOC_SIDE = Object.freeze({
  * @param {Record<string, Function>} cases - row id → (node, at) => boolean
  */
 export function loadPandocRows(rows, cases, name = "the table of Pandoc's tree", text = INTERCHANGE.pandoc.text ?? []) {
-  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text });
+  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text, complete: true });
 }
 
 // ─── The cases: what a node holds or where it sits, by row id ───────────────
@@ -1539,7 +1539,7 @@ export function sayingOf(report) {
   // A line of what a reader leaves out with no name: where it stood (a comment), or how many times; or each
   // kind there is with its count (tracked changes).
   const w = /^([\s\S]*?) \((?:\d[\d,]* times, )?(?:(?:[^()]|\([^()]*\))*, )?lines? \d[^()]*\)\.$/.exec(report)
-    ?? /^([\s\S]*?) \(\d[\d,]* times\)\.$/.exec(report) ?? /^([\s\S]*): \d[\d,]* [a-z]+(?:, \d[\d,]* [a-z]+)*\.$/.exec(report);
+    ?? /^([\s\S]*?) \(\d[\d,]* times\)\.$/.exec(report) ?? /^([\s\S]*): \d[\d,]* [a-z]+(?: [a-z]+)*(?:, \d[\d,]* [a-z]+(?: [a-z]+)*)*\.$/.exec(report);
   return w ? `${w[1]}.` : report;
 }
 /** The main row of the metadata, which takes every entry with no row of its own. */
@@ -2969,7 +2969,7 @@ function listed(names, count) {
  */
 function outsideLine({ row, names, entries }, main) {
   const message = row.message.replace(/\.$/, '');
-  const counted = (n, kind) => `${n.toLocaleString('en-US')} ${kind}${n === 1 ? '' : 's'}`;
+  const counted = (n, kind) => `${n.toLocaleString('en-US')} ${kind}${n === 1 ? '' : /x$/.test(kind) ? 'es' : 's'}`;
   if (row.report === 'summary' && entries.every((e) => e.count !== undefined && e.name)) return `${message}: ${entries.map((e) => counted(e.count, e.name)).join(', ')}.`;
   const count = entries.reduce((n, e) => n + (e.count ?? 1), 0);
   const times = count > 1 ? `${count.toLocaleString('en-US')} times` : '';

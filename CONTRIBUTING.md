@@ -226,6 +226,28 @@ The coherence check gates a slice; the release audit gates a `.x.0` milestone �
 
 **The audit itself** — the five reconciliations and how to run each — is specified in `notes/audits/release-audits.md`.
 
+
+## Versions
+
+**A version is set in one place.** `npm version <x.y.z>` at the repository root sets it there, and npm then runs
+`scripts/follow-version.mjs`, which writes it everywhere else it stands: the packages, what they ask of each
+other, the engine's web address, `CITATION.cff` and the lock file. Nobody writes a version by hand:
+`npm run check:versions` fails, naming the place, when one does not follow, and `npm run version` makes them
+follow again. Setting a version makes no commit and no tag (`.npmrc`), and leaves the release date in
+`CITATION.cff` to be set on the day.
+
+**The packages are published together and name each other exactly.** The command asks for its own version of the
+engine and of the vocabulary, and the engine for its own version of the vocabulary, so an install never mixes two.
+They are published in that order reversed: the vocabulary, the engine, the command.
+
+**Version 0.5.0 is published, and it is not exact.** Its command and its engine accept any later 0.5 version of
+what they need. So within 0.5 the engine and the vocabulary keep every name that 0.5.0 takes from them, and what
+each name and each of its options means. `packages/cli/test/published-command.test.js` holds the names, and runs
+the published command with the engine and the vocabulary of the tree, and the published engine with its vocabulary.
+A name or an option that should go is listed on [#730](https://github.com/enscribejs/enscribe/issues/730), for
+0.6.0. That version deletes this paragraph, the test, and what is there only for 0.5.0: the loader's `complete`
+(`packages/ehtml/src/rows.js`, its two callers, and the sentence in `notes/specs/interchange.md`).
+
 ## Maintenance
 
 - A prior observation is a lead, not a fact. When a documentation pass

@@ -190,9 +190,12 @@ other bytes: that stops the import before anything is written. A picture in Wind
 drawing formats (EMF, WMF), which browsers do not show, is written and named in one line.
 
 A Word file is read as if its tracked changes were accepted. A citation that Zotero or
-EndNote placed comes across as a citation, with the works it cites. The run says, once each, how many tracked changes and comments there were, which
-pictures the file only links to, and how many citations it could not read and kept as
-their words (Word's own, most of Mendeley's, and some of EndNote's).
+EndNote placed comes across as a citation, with the works it cites. The run says, once
+each, what does not come across: how many tracked changes and comments there were, which
+pictures the file only links to, how many drawings were left out (charts, diagrams, some
+text boxes and pictures), which words its running header and footer hold, and how many
+citations it could not read and kept as their words (Word's own, most of Mendeley's, and
+some of EndNote's).
 
 ### Help and version
 

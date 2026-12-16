@@ -15,7 +15,8 @@
 // from the command's in a run of the gate.
 //
 // The page also says which Node.js the command needs, and so does the README; both are held to the
-// minimum the three packages state (`engines`), as are the workflows that test and deploy.
+// minimum the three packages state (`engines`), as are the workflows that test and deploy. GitHub's test
+// run is held to the Pandoc that made the stored trees.
 //
 // A listing is held whole, or, marked `excerpt`, line by line: each of its lines is a line of the
 // output, in order. Printed lines are compared line by line with their spacing collapsed (the reporter
@@ -188,6 +189,18 @@ function checkButtonNames() {
   console.log('PASS: walk-through — the buttons "Bring Your Own Document" names are the engine\'s own words');
 }
 
+/**
+ * GitHub's test run installs the Pandoc that made the stored trees (#729). With none, every case that starts
+ * Pandoc is skipped there and a green run says nothing about import and export; with another version, the
+ * guards do not compare the stored trees with a fresh run.
+ */
+function checkPandocRun(made) {
+  const file = '.github/workflows/test.yml';
+  const installed = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/^\s*PANDOC_VERSION: *'([^']+)'/gm)].map((m) => m[1]);
+  assert.deepEqual(installed, made, `pandoc run: ${file} installs Pandoc ${installed.join(', ') || '(none)'}; the stored trees were made with ${made.join(', ')}, and the import and export tests must run on it there (#729)`);
+  console.log(`PASS: walk-through: GitHub's test run installs Pandoc ${made.join(', ')}, which made the stored trees`);
+}
+
 export function run_tests() {
   checkNodeMinimum();
   checkButtonNames();
@@ -197,6 +210,7 @@ export function run_tests() {
   // Where this machine has the Pandoc that made the stored trees, the command gives what the stored path gives.
   const here = pandocVersion();
   const made = [...new Set(Object.values(imported).map((x) => x.pandoc))];
+  checkPandocRun(made);
   if (here && made.length === 1 && made[0] === here) {
     for (const d of docs) {
       const got = importByCommand(d);

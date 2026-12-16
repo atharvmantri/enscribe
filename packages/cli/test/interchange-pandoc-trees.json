@@ -24986,7 +24986,57 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "22ea19499f6b7d12d35686fcd5d11f78e687aee617599eb0c7c61343df6fc860",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "word frame header": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "964f8085c959a30dc46704b1def245b78136eff564750890f9e95f03db8bd3ff",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25036,7 +25086,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "2204d32a9d553a852c185027c5a5ab80fa18b81b9d20a0e325f5deb2cf8daf89",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25263,7 +25313,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "7f5561e29bdf25b987da93f1a3c6898e8e3d1f27acd1c24375f14a7f3484d354",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25359,7 +25409,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "c1d0244b0739494dfad5e7cea930015d3730b7fa575227e1d0611dbf54cc9e7b",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25410,11 +25460,122 @@
    ]
   }
  },
+ "word row word-unread-drawing": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "d0032ddf117288c235c4b1772a94632d2399c169489ab2880ddec9727e31969d",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "count": 1,
+     "name": "text box",
+     "type": "UnreadDrawing"
+    }
+   ]
+  }
+ },
+ "word row word-running-words": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "53a87502212e429996bafe4659a6a0ea349e462f7ebda26cb751387e8182af3c",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "name": "Running quebec",
+     "type": "RunningWords"
+    }
+   ]
+  }
+ },
  "word row word-unread-citation": {
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "d6e5ccd8beada54e8a4dda8da62a656b4d5afc5c31feb992c1366e24181a795f",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25485,7 +25646,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "3758bb10d11bf79dc7f1c3c89f6545d932882684233c13dc5b19eabff750994d",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25558,7 +25719,7 @@
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "34d72b6f8d06365092b48747ccceb3bb6910e94e393c1627a2c05c30791a2b66",
-  "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+  "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
   "tree": {
    "pandoc-api-version": [
     1,

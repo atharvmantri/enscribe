@@ -1968,6 +1968,8 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 |---|---|---|---|
 | `ReviewMarkup` | — | Tracked changes are read as accepted, and comments are left out. (a limit of Enscribe) | once per run, in one line |
 | `LinkedPicture` | — | A picture the Word file links to, and does not hold, is not brought over. (a limit of the outside reader) | once per run, in one line |
+| `UnreadDrawing` | — | Drawings that cannot be read from the Word file are left out, with all they hold. (a limit of the outside reader) | once per run, in one line |
+| `RunningWords` | — | The words of a running header or footer are not brought over. (a limit of Enscribe) | once per run, in one line |
 | `UnreadCitation` | — | A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
 | `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
-| `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the running header and footer with their words) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
+| `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |

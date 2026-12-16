@@ -40,7 +40,7 @@
 // fixtures/ for a stored Pandoc tree, and a looping input cannot have one.
 //
 // Every case runs, and the failures are reported together, so a red run shows each case's state.
-// With no Pandoc on PATH the cases that need it are skipped, and one line says how many.
+// With no Pandoc on PATH the cases that need it are skipped, and each is named.
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { delimiter, dirname, isAbsolute, join, relative, sep } from 'node:path';
@@ -50,7 +50,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.js';
 import * as pandocImport from '../src/pandoc-import.js';
-import { commentAt, deleted, field, inserted, managerCitation, markChanged, oldPicture, paragraph, picture, wordDocument, wordFile, words } from './word-file.js';
+import { boxGroup, chart, commentAt, deleted, diagram, field, inserted, managerCitation, markChanged, newerChart, oldPicture, oldTextBox, paragraph, picture, picturedChart, picturedTextBox, pictureGroup, placedTextBox, svgPicture, textBox, wordDocument, wordFile, words } from './word-file.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -133,15 +133,22 @@ export function run_tests() {
   const version = pandocImport.pandocVersion?.() ?? (pandocImport.hasPandoc() ? 'unknown version' : null);
   const failures = [];
   const passed = [];
-  let skipped = 0;
+  const skipped = [];
+  const skippedOnWindows = [];
   const check = (name, needsPandoc, body) => {
-    if (needsPandoc && !version) { skipped++; return; }
+    if (needsPandoc && !version) { skipped.push(name); return; }
     try {
       const note = body();
       passed.push(note ? `${name} (${note})` : name);
     } catch (e) {
       failures.push(`${name}: ${e?.message ?? e}`);
     }
+  };
+
+  // A stand-in Pandoc is a shell script: it needs a POSIX shell, and no Pandoc.
+  const checkWithStandIn = (name, body) => {
+    if (process.platform === 'win32') skippedOnWindows.push(name);
+    else check(name, false, body);
   };
 
   check('one place starts Pandoc, with the memory limit on its command line', false, () => {
@@ -666,6 +673,67 @@ export function run_tests() {
     assert.deepEqual(more.said(LINKED), [`${LINKED}: \`\\\\server\\share\\a.png\`, \`https://example.org/O'Brien.png\` (2 in all).`], `as they read, and no other:\n${more.err}`);
   });
 
+  const DRAWN = 'Drawings that cannot be read from the Word file are left out, with all they hold';
+  check('a Word file: the drawings Pandoc leaves out are said in one line, each kind counted; one that comes across is not', true, () => {
+    const box = (s) => paragraph(words(s));
+    const held = (name) => ({ type: 'image', target: `media/${name}` });
+    const links = { rId1: held('image1.png'), rId2: held('image2.png'), rId3: held('image3.png'), rId4: held('image4.svg'), rId5: { type: 'image', target: '/word/media/image1.png' } };
+    const media = { ...Object.fromEntries([1, 2, 3].map((n) => [`word/media/image${n}.png`, Buffer.concat([png, Buffer.from([n])])])), 'word/media/image4.svg': Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>') };
+    // What Pandoc reads: the usual text box, by the drawing Word adds for older versions; one in the older drawing; two in one paragraph;
+    // a caption in one, whose number Pandoc takes out; a picture; a chart Word keeps a picture of. A text box the author deleted is not in the document.
+    const read = importWord([paragraph(`${words('Before. ')}${textBox(box('In the box.'))}${words(' Between. ')}${textBox(box('In another.'))}`), paragraph(oldTextBox(box('In the old box.'))),
+      paragraph(textBox(`<w:p><w:bookmarkStart w:id="9" w:name="_Ref1"/>${words('Figure ')}${field('SEQ Figure', '1')}<w:bookmarkEnd w:id="9"/>${words(': An otter.')}</w:p>`)),
+      paragraph(picture('r:embed="rId1"', 'Held.')), paragraph(picturedChart('rId2')), paragraph(picturedTextBox(box('In its picture.'), 'rId2')),
+      // A box placed as Word's cover pages place it, one drawing inside another; an SVG, which Pandoc reads and not its PNG; the same picture
+      // again, by its path from the root; a group of one picture, whose second drawing names a copy; a box with no words.
+      paragraph(placedTextBox(`${box('On the cover.')}${paragraph(commentAt(0))}`)), paragraph(svgPicture('rId1', 'rId4')), paragraph(picture('r:embed="rId5"', 'Again.')),
+      paragraph(pictureGroup('rId1').replace('v:imagedata r:id="rId1"', 'v:imagedata r:id="rId3"')), paragraph(textBox('<w:p/>', 'oval')),
+      // A drawing Word draws twice, in a text box it draws twice: a group of one picture, and a chart with its picture.
+      paragraph(textBox(`${paragraph(pictureGroup('rId1'))}${paragraph(picturedChart('rId2'))}`)),
+      // Deleted, with a deletion inside it.
+      paragraph(`${words('Kept.')}${deleted('x').replace(/<w:r>.*<\/w:r>/, textBox(paragraph(`${words('Deleted.')}${deleted('Before.')}`)))}`)].join(''), { links, media });
+    for (const kept of ['Before.', 'In the box.', 'Between.', 'In another.', 'In the old box.', 'An otter.', 'On the cover.', 'Kept.']) assert.ok(read.emd.includes(kept), `${kept} comes across:\n${read.emd}`);
+    assert.ok(!read.said(DRAWN).length, `and nothing is said to be left out:\n${read.err}`);
+    assert.deepEqual(read.said(MARKUP), [`${MARKUP}: 1 deletion, 1 comment.`], `what Word draws twice is read once:\n${read.err}`);
+    // What it does not: a box in a group, an oval, a table's cell or a note; a chart of each kind and a diagram; of a group's pictures, all but the first.
+    const lost = importWord([paragraph(`${words('Before. ')}${boxGroup(box('One.'), box('Two.'))}`), paragraph(textBox(box('In an oval.'), 'oval')), paragraph(textBox(box('In the box.'))),
+      `<w:tbl><w:tr><w:tc>${paragraph(textBox(box('In a cell.')))}</w:tc></w:tr></w:tbl>`, paragraph(chart()), paragraph(newerChart()), paragraph(diagram()), paragraph(pictureGroup('rId1', 'rId2', 'rId3')), paragraph(picture('r:embed="rId2"', 'Shown elsewhere too.')),
+      paragraph(`${words('A note.')}<w:r><w:footnoteReference w:id="2"/></w:r><w:r><w:endnoteReference w:id="2"/></w:r>`)].join(''), { links: { ...links, rF: { type: 'footnotes', target: 'footnotes.xml' }, rE: { type: 'endnotes', target: 'endnotes.xml' } }, media,
+      parts: { 'footnotes.xml': { root: 'footnotes', xml: `<w:footnote w:id="2">${paragraph(textBox(box('In a note.')))}</w:footnote>` }, 'endnotes.xml': { root: 'endnotes', xml: `<w:endnote w:id="2">${paragraph(chart())}</w:endnote>` } } });
+    assert.deepEqual(lost.said(DRAWN), [`${DRAWN}: 3 charts, 1 diagram, 2 pictures, 5 text boxes.`], `one line, each kind counted once:\n${lost.err}`);
+    assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
+  });
+
+  const RUNNING = 'The words of a running header or footer are not brought over';
+  check('a Word file: the words of a running header or footer are said; a page number alone is not', true, () => {
+    const number = (name) => field(`${name} \\* MERGEFORMAT`, '3');
+    const running = (...each) => {
+      const parts = Object.fromEntries(each.map((xml, i) => [`${i % 2 ? 'footer' : 'header'}${i + 1}.xml`, { root: i % 2 ? 'ftr' : 'hdr', xml }]));
+      const links = Object.fromEntries(Object.keys(parts).map((name, i) => [`rIdRun${i}`, { type: i % 2 ? 'footer' : 'header', target: name }]));
+      return importWord(`${paragraph(words('Body.'))}<w:sectPr>${Object.keys(links).map((id, i) => `<w:${i % 2 ? 'footer' : 'header'}Reference w:type="default" r:id="${id}"/>`).join('')}</w:sectPr>`, { parts, links });
+    };
+    const tab = '<w:r><w:tab/></w:r>';
+    const ofTotal = `${number('PAGE')}${words(' / ')}${number('NUMPAGES')}`;
+    const r = running(paragraph(`${words('Cooling of small')}${words(' cups')}${tab}${number('PAGE')}`), paragraph(words('Draft – do not cite')), paragraph(`${words('Cooling of small cups')}${tab}${number('PAGE')}`),
+      paragraph(placedTextBox(paragraph(words('In a box.')))), paragraph(`${words('Smith ')}${number('PAGE')}`),
+      // Parts of one header stand apart: across a tab, a place on the line, a line's end, a paragraph. Words beside a total are said without it.
+      `${paragraph(`${words('Quist & Otter')}<w:r><w:ptab w:relativeTo="margin" w:alignment="right"/></w:r>${words('Smith')}<w:r><w:noBreakHyphen/></w:r>${words('Jones')}`)}${paragraph(`${words('Confidential')}${tab}${ofTotal}`)}`,
+      paragraph(words('小さな茶碗')), paragraph(words('2026-12-15')));
+    assert.deepEqual(r.said(RUNNING), [`${RUNNING}: \`Cooling of small cups\`, \`Draft – do not cite\`, \`In a box.\`, \`Smith\`, \`Quist & Otter, Smith-Jones, Confidential\`, \`小さな茶碗\`, \`2026-12-15\` (7 in all).`], `the words of each, once:\n${r.err}`);
+    assert.ok(!r.said(DRAWN).length, `a text box of a header is its words, said once:\n${r.err}`);
+    const simple = `<w:fldSimple w:instr=" PAGE ">${words('iv')}</w:fldSimple>`;
+    const quiet = running(paragraph(number('PAGE')), paragraph(`${words('– ')}${simple}${words('\u00a0–')}`), paragraph(`${words('Page ')}${number('PAGE')}${words(' of ')}${number('NUMPAGES')}`), paragraph(''),
+      paragraph(ofTotal), paragraph(`${words('第')}${number('PAGE')}${words('页 共')}${number('SECTIONPAGES')}${words('页')}`));
+    assert.ok(!quiet.err.includes('pandoc-import'), `a page number, a number out of a total, and an empty footer say nothing:\n${quiet.err}`);
+  });
+
+  check('a Word file: Word\'s store of building blocks is no part of the document', true, () => {
+    const r = importWord(paragraph(words('Body.')), { links: { rG: { type: 'glossaryDocument', target: 'glossary/document.xml' } },
+      parts: { 'glossary/document.xml': { root: 'glossaryDocument', xml: `<w:docParts>${paragraph(`${textBox(paragraph(words('A cover page.')))}${picture('r:link="rId1"', 'x')}`)}</w:docParts>`, links: { rId1: { type: 'image', target: 'https://example.org/a.png', external: true } } },
+        'glossary/footer1.xml': { root: 'ftr', xml: paragraph(words('Type here')) } } });
+    assert.ok(!r.err.includes('pandoc-import'), `nothing is said of it:\n${r.err}`);
+  });
+
   check('a Word file: the citations a reference manager wrote print from the works they carry; the list it typed gives way to Enscribe\'s', true, () => {
     const work = (id, family, title, more) => ({ id, itemData: { id, type: 'article-journal', title, 'container-title': 'Journal of Herons', volume: '4', page: '1-9', author: [{ family, given: 'Ada' }], ...more } });
     const quist = work(7, 'Quist', 'Cooling of <i>small</i> cups', { issued: { 'date-parts': [['2020', 5]] } });
@@ -843,8 +911,7 @@ export function run_tests() {
     if (r.skipped) { console.log(`SKIP: pandoc-call — ${r.skipped}`); return; }
     assert.deepEqual(r.problems, [], r.problems.join('; '));
   });
-  if (process.platform === 'win32') skipped++;
-  else check('a line a kill cut in the middle is not reported (a stand-in Pandoc)', false, () => {
+  checkWithStandIn('a line a kill cut in the middle is not reported (a stand-in Pandoc)', () => {
     const input = join(INPUTS, 'include', 'main.tex');
     // At the memory limit, the runtime's own text lands on the cut line, which then ends with a line ending.
     const heap = withStandIn('heap-cut', ['import', input, '--emd', '--pandoc-memory', '16m']);
@@ -866,8 +933,7 @@ export function run_tests() {
   assert.ok(pandocImport.olderPandoc('3.6.3', '3.10') && pandocImport.olderPandoc('3.9.0.1', '3.10')
     && !pandocImport.olderPandoc('3.10', '3.10') && !pandocImport.olderPandoc('3.10.1', '3.10') && !pandocImport.olderPandoc('4.0', '3.10'),
     'versions compare part by part, as numbers (3.9.0.1 is older than 3.10, and 3.10.1 is not)');
-  if (process.platform === 'win32') skipped++;
-  else check('an older Pandoc stops an import and an export with one line (a stand-in Pandoc 3.6.3)', false, () => {
+  checkWithStandIn('an older Pandoc stops an import and an export with one line (a stand-in Pandoc 3.6.3)', () => {
     const line = 'enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install it from https://pandoc.org/installing.html';
     const input = join(INPUTS, 'include', 'main.tex');
     const read = withStandIn('old', ['import', input, '--emd']);
@@ -890,8 +956,7 @@ export function run_tests() {
 
   // Pandoc's log ("The call to Pandoc"), with a stand-in that writes one: what the call asks for, what it
   // gives first, what it returns, and which warnings it hands out. Needs a POSIX shell, and no Pandoc.
-  if (process.platform === 'win32') skipped++;
-  else check('the call asks for Pandoc\'s log, gives the macro file first, and hands out no warning a row says (a stand-in Pandoc)', false, () => {
+  checkWithStandIn('the call asks for Pandoc\'s log, gives the macro file first, and hands out no warning a row says (a stand-in Pandoc)', () => {
     const input = join(INPUTS, 'log', 'doc.tex');
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-log-stand-in-'));
     const record = join(dir, 'record.txt');
@@ -993,6 +1058,7 @@ export function run_tests() {
   });
 
   for (const name of passed) console.log(`PASS: pandoc-call — ${name}`);
-  if (skipped) console.log(`SKIP: pandoc-call — ${skipped} cases skipped (no Pandoc on PATH)`);
+  for (const name of skipped) console.log(`SKIP: pandoc-call — ${name} (no Pandoc on PATH)`);
+  for (const name of skippedOnWindows) console.log(`SKIP: pandoc-call — ${name} (needs a POSIX shell)`);
   assert.equal(failures.length, 0, `pandoc-call: ${failures.length} case(s) failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
 }

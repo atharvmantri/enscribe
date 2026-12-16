@@ -15,6 +15,9 @@ const PREFIXES = [
   ['a', 'http://schemas.openxmlformats.org/drawingml/2006/main'],
   ['pic', 'http://schemas.openxmlformats.org/drawingml/2006/picture'],
   ['v', 'urn:schemas-microsoft-com:vml'],
+  ['mc', 'http://schemas.openxmlformats.org/markup-compatibility/2006'],
+  ['wps', 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'],
+  ['wpg', 'http://schemas.microsoft.com/office/word/2010/wordprocessingGroup'],
 ].map(([p, uri]) => `xmlns:${p}="${uri}"`).join(' ');
 
 const attribute = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -85,7 +88,7 @@ export function wordDocument(body, { links = {}, parts = {}, media = {} } = {}) 
   const rels = 'application/vnd.openxmlformats-package.relationships+xml';
   const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
   const one = (name, root, xml, its, type) => part(`word/${name}`, `${word}.${type}+xml`, `<w:${root} ${PREFIXES}>${xml}</w:${root}>`)
-    + (Object.keys(its ?? {}).length ? part(`word/_rels/${name}.rels`, rels, relationships(its)) : '');
+    + (Object.keys(its ?? {}).length ? part(`word/${name.replace(/[^/]+$/, '_rels/$&.rels')}`, rels, relationships(its)) : '');
   return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">${
     part('_rels/.rels', rels, relationships({ rId1: { type: 'officeDocument', target: 'word/document.xml' } }))
   }${one('document.xml', 'document', `<w:body>${body}</w:body>`, { rStyles: { type: 'styles', target: 'styles.xml' }, ...links }, 'document.main')
@@ -112,8 +115,37 @@ export const markChanged = (kind, runs) => `<w:p><w:pPr><w:rPr><w:${kind} ${BY}/
 export const commentAt = (id) => `<w:r><w:commentReference w:id="${id}"/></w:r>`;
 /** A picture: `refs` names it by the body's relationships (`r:embed="rId1"` held, `r:link="rId2"` linked). */
 export const picture = (refs, alt) => `<w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="1" name="Picture" descr="${attribute(alt)}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip ${refs}/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+/** An SVG picture, with the PNG Word keeps of it: `png` and `svg` name them by the body's relationships. */
+export const svgPicture = (png, svg) => picture(`r:embed="${png}"`, 'An SVG.').replace(/(<a:blip [^>]*)\/>/, `$1><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${svg}"/></a:ext></a:extLst></a:blip>`);
 /** A picture in the markup older Words write. */
 export const oldPicture = (refs) => `<w:r><w:pict><v:shape style="width:72pt;height:36pt"><v:imagedata ${refs}/></v:shape></w:pict></w:r>`;
+const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
+const drawn = (uri, xml) => `<w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/><wp:docPr id="2" name="Drawing"/><a:graphic><a:graphicData uri="${uri}">${xml}</a:graphicData></a:graphic></wp:inline></w:drawing>`;
+/** A chart, and a SmartArt diagram, each as Word names it in the text. */
+export const chart = () => `<w:r>${drawn(`${DRAWING}/chart`, `<c:chart xmlns:c="${DRAWING}/chart" r:id="rIdChart"/>`)}</w:r>`;
+export const diagram = () => `<w:r>${drawn(`${DRAWING}/diagram`, `<dgm:relIds xmlns:dgm="${DRAWING}/diagram" r:dm="rIdData"/>`)}</w:r>`;
+/** What Word draws twice: for itself, and for versions before 2010. Word declares the prefixes on the document's root (PREFIXES); declared
+ *  on the drawing instead, Pandoc does not read the second one. */
+export const drawnTwice = (first, second) => `<w:r><mc:AlternateContent><mc:Choice Requires="wps">${first}</mc:Choice><mc:Fallback>${second}</mc:Fallback></mc:AlternateContent></w:r>`;
+const MS = 'http://schemas.microsoft.com/office/word/2010/wordprocessing';
+const older = (paragraphs, shape) => `<v:${shape} style="width:72pt"><v:textbox><w:txbxContent>${paragraphs}</w:txbxContent></v:textbox></v:${shape}>`;
+const newer = (paragraphs) => `<wps:wsp><wps:txbx><w:txbxContent>${paragraphs}</w:txbxContent></wps:txbx></wps:wsp>`;
+/** A text box of some paragraphs, in a shape of the older drawing (`shape`, the usual one; `oval`); and one as older versions draw it. */
+export const textBox = (paragraphs, shape = 'shape') => drawnTwice(drawn(`${MS}Shape`, newer(paragraphs)), `<w:pict>${older(paragraphs, shape)}</w:pict>`);
+/** The same with its place on the page as Word's cover pages give it: drawn twice itself, inside the first drawing. */
+export const placedTextBox = (paragraphs, shape) => textBox(paragraphs, shape).replace('<wp:inline>', `<wp:inline>${drawnTwice('<wp:positionH/>', '<wp:positionH><wp:posOffset>1</wp:posOffset></wp:positionH>').slice('<w:r>'.length, -'</w:r>'.length)}`);
+export const oldTextBox = (paragraphs) => `<w:r><w:pict>${older(paragraphs, 'shape')}</w:pict></w:r>`;
+/** A group of text boxes, and a group of pictures the file holds, by their relationships. */
+export const boxGroup = (...boxes) => drawnTwice(drawn(`${MS}Group`, `<wpg:wgp>${boxes.map(newer).join('')}</wpg:wgp>`), `<w:pict><v:group>${boxes.map((b) => older(b, 'shape')).join('')}</v:group></w:pict>`);
+export const pictureGroup = (...ids) => drawnTwice(drawn(`${MS}Group`, `<wpg:wgp>${ids.map((id) => `<pic:pic><pic:blipFill><a:blip r:embed="${id}"/></pic:blipFill></pic:pic>`).join('')}</wpg:wgp>`),
+  `<w:pict><v:group>${ids.map((id) => `<v:shape style="width:72pt"><v:imagedata r:id="${id}"/></v:shape>`).join('')}</v:group></w:pict>`);
+/** A chart of the newer kinds, with the picture of it Word keeps for older versions. */
+const CHARTEX = 'http://schemas.microsoft.com/office/drawing/2014/chartex';
+export const newerChart = () => `<w:r>${drawn(CHARTEX, `<cx:chart xmlns:cx="${CHARTEX}" r:id="rIdChart"/>`)}</w:r>`;
+const pictured = (id) => drawn(`${DRAWING}/picture`, `<pic:pic><pic:blipFill><a:blip r:embed="${id}"/></pic:blipFill></pic:pic>`);
+export const picturedChart = (id) => drawnTwice(newerChart().slice('<w:r>'.length, -'</w:r>'.length), pictured(id));
+/** A text box with a picture of it for older versions, as Google Docs writes one. */
+export const picturedTextBox = (paragraphs, id) => drawnTwice(drawn(`${MS}Shape`, newer(paragraphs)), pictured(id));
 /** A field: its instruction, and the words Word shows for it. */
 export const field = (instruction, shown) => `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${escape(instruction)} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${words(shown)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 /** A citation as Zotero, or (`by: ''`) Mendeley's older plugin, writes it: the works it cites, in CSL-JSON, in its field. */

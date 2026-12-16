@@ -852,7 +852,7 @@ template's). A `MacroAlreadyDefined` has `command` too, the command it names. A 
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
 named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
-`UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
+`UnreadDrawing`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
 this view of a node (`pandocView`), and the guard imports it, so it is stated once. A value is written bare, or in double quotes when it holds a space or
 `]`. No value holds a double quote: a quoted value ends at the next one, and no row
@@ -1350,9 +1350,12 @@ are kept.
   in the importer's code, named by the row's `id`, or is named by one decider ("Cases
   decided together"), and each case and each decider names such rows of a table the
   importer loads (the table of Pandoc's tree, and each table that extends it); the
-  importer refuses to load otherwise. A table is loaded with the cases of its own
-  rows and of those it inherits. A main row's example meets no variant row of its
-  kind, so every case has an example on which it does not hold.
+  importer refuses to load otherwise. (It tells the loader that it is complete. The
+  command published as 0.5.0 does not, and can be given a later 0.5 table: a row with a
+  case it has no code for is left out, until 0.6.0; `CONTRIBUTING.md`, "Versions".) A table is
+  loaded with the cases of its own rows and of those it inherits. A main row's example
+  meets no variant row of its kind, so every case has an example on which it does not
+  hold.
 - **What a table's cells take.** A cell takes no row: it is part of its table, which is
   built from its rows by `table` and its variants. What a cell holds does take rows. A
   cell that holds one paragraph, or nothing, is a line: that paragraph's inlines take rows
@@ -2089,7 +2092,8 @@ with Pandoc 3.10.
   taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
   table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
   filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
-  to the document.
+  to the document. The filter reads each part of the file but Word's store of building blocks
+  (`word/glossary/`), which is no part of the document.
 - **Tracked changes** (the row `word-review-markup`, keyed by `ReviewMarkup`). The document is
   read as if every change were accepted, which is how Pandoc reads it: an insertion is kept,
   a deletion is left out, a paragraph whose mark was deleted joins the next one, and moved
@@ -2109,6 +2113,34 @@ with Pandoc 3.10.
   headers, the comments), as its changes leave it, without what was deleted: a picture is linked
   when nothing it names is in the file (a picture held and linked too is held), and one address
   is one picture.
+- **Drawings Pandoc's reader leaves out** (`word-unread-drawing`, keyed by `UnreadDrawing`; #724,
+  ruled 2026-12-15): a chart, a SmartArt diagram, some text boxes, and some pictures, with all
+  they hold. One line in the run says so, with the count of each kind there is: "Drawings that
+  cannot be read from the Word file are left out, with all they hold: 2 charts, 1 text box." Which
+  it leaves out is Pandoc's to say, and the filter asks it, so the line holds for what this
+  Pandoc did with this file:
+  - **A text box.** Word draws one twice, the second time for older versions (`mc:Fallback`), and
+    Pandoc reads the second, so most text boxes come across, their words after their paragraph.
+    It leaves out one in a group, one in some shapes (an oval, a rounded box), one in a table's
+    cell or a note, and one with no second drawing (measured). One with no words in it is not
+    counted. Where a file holds a text box with words,
+    the filter has Pandoc read it once more with the words of each replaced by a number; a
+    number the tree does not hold is a box left out.
+  - **A picture the file holds:** as many as the body and the notes hold, less those in the tree.
+    Of a group's pictures Pandoc reads the first.
+  - **A chart or a diagram** is always left out, but for one whose second drawing is a picture,
+    which comes across.
+  Bringing their words across waits for a real file.
+- **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
+  ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
+  the words of each that holds any: "The words of a running header or footer are not brought
+  over: `Cooling of small cups`." One that holds a page number and no more says nothing: a
+  number Word fills in (the fields `PAGE`, `NUMPAGES`, `SECTIONPAGES`) with no letter or digit
+  beside it, or a number out of a total with at most a word before it, a word after it and two
+  between ("Page 3 of 10", "第3页 共10页"). The pieces of a header that stand apart, across a tab, a
+  line's end or a paragraph, are judged and said apart, so "Cooling of small cups" beside a page
+  number is said without it. One word beside a page number alone is said: "Page 3" and an author's "Smith 3" are the same in the file, and
+  the second is lost words.
 - **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
   citation (the row `word-citation`), with its locator, prefix and suffix, and gives the works as the document's
@@ -2126,7 +2158,7 @@ with Pandoc 3.10.
   says it was one.
 - **Formatting set by hand** (`word-formatting`, keyed by Word's own element, `w:rPr`) and
   **the page's layout** (`word-layout`, `w:sectPr`: the paper, the margins, the columns, the
-  running header and footer) are typesetting. Pandoc's reader hands over no trace of them, so
+  page numbers) are typesetting. Pandoc's reader hands over no trace of them, so
   the rows are on "What translates" alone (`report: page`). Bold, italic, underline and the
   like are not among them: Pandoc's tree has nodes for them, with rows of their own.
 - **An example** is written in Word's markup (the XML a `.docx` holds), in the form Word saves as
@@ -2134,8 +2166,10 @@ with Pandoc 3.10.
   packs the parts into a `.docx`, and Pandoc reads that with the table's `reader`, so a row
   is run on a Word file, and its example can be read in the table.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
-  Pandoc's reader takes apart (#677's third part), and text boxes, charts and diagrams
-  (SmartArt), which it leaves out.
+  Pandoc's reader takes apart (#677's third part); what it leaves out of a drawn shape with no
+  words (an arrow, a line), of a header's or footer's pictures, and of a watermark; and a
+  paragraph in a table's cell or a note that a text box is attached to, which it leaves out with
+  its own words (#733).
 
 ### The checks, when the tables are compiled
 
@@ -2530,9 +2564,10 @@ reader cannot tell apart ("The Word table", "Citations"), which is read again wi
 what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
 the form of Pandoc's log, into a second file of the call's own, and the call puts them after
 Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
-(Pandoc's Lua does, with no package), and, where the file holds a tracked change, reads it a
-second time with Pandoc's own reader, its changes kept, to count them; that second reading's
-messages are not said again. The call does not use Pandoc's
+(Pandoc's Lua does, with no package). Where the file holds a tracked change, it reads it once
+more with Pandoc's own reader, its changes kept, to count them; where it holds a text box with words, once
+more with each box's words replaced by a number, to see which are read. The messages of a
+reading after the first are not said again. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops

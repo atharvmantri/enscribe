@@ -2,7 +2,7 @@
  "pandoc": "3.10",
  "from": "epub",
  "source-sha256": "43953833e7492482a71272f191cb4a0fdc3696936d54c1abba327a4a6ca009a7",
- "media-filter-sha256": "6260e153d854c94490e8124a09cb02c5fa6e21f913489d8cf4d0658042a09e62",
+ "media-filter-sha256": "a7b767a4a36d7630f946ed3e467f134f686ba963fd7a664d9791e1d32f0cfcb9",
  "media": {
   "media/file0.png": "5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png"
  },
