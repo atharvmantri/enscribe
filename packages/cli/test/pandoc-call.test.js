@@ -344,11 +344,19 @@ export function run_tests() {
     }
   });
 
-  // Read by Pandoc's own table (`--from latex`): the LaTeX table reads Pandoc's log, and says a missing
-  // file in its own words (the case after the next).
+  /** Import a reStructuredText file that reads in some files that are not there: a format read by Pandoc's own table, which reads no log. */
+  const importRst = (...missing) => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-rst-'));
+    try {
+      writeFileSync(join(dir, 'main.rst'), `Before the part.\n\n${missing.map((name) => `.. include:: ${name}\n\n`).join('')}After the part.\n`);
+      return invoke(['import', join(dir, 'main.rst'), '--emd']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  // Read by Pandoc's own table: the LaTeX table reads Pandoc's log, and says a missing file in its own words (the case after the next).
   check('Pandoc\'s warning is in the run\'s report and its summary', true, () => {
-    const input = join(INPUTS, 'warning', 'main.tex');
-    const r = invoke(['import', input, '--emd', '--from', 'latex']);
+    const r = importRst('missing-part.tex');
     assert.equal(r.code, 0, `exits 0; stderr:\n${r.err}`);
     assert.ok(r.out.includes('Before the part.') && r.out.includes('After the part.'), 'the rest of the document is written');
     assert.ok(!r.err.includes('[WARNING]'), `Pandoc's raw stderr does not reach the terminal:\n${r.err}`);
@@ -704,6 +712,44 @@ export function run_tests() {
     assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
   });
 
+  // A format named by hand is read as the file's ending would have it read (interchange.md, "Which table reads a file"; ruled 2026-12-15).
+  check('--from names the format: a file gives what its ending gives, whatever its name; with extensions it keeps its table', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-from-'));
+    try {
+      const work = { id: 7, itemData: { id: 7, type: 'book', title: 'Cups', author: [{ family: 'Quist', given: 'Ada' }], issued: { 'date-parts': [[2020]] } } };
+      const inputs = {
+        'cups.docx': wordFile(wordDocument([paragraph(`${words('Small cups cool ')}${managerCitation([work], '(Quist, 2020)')}${inserted(' fast')}${words('.')}`), paragraph(chart())].join(''))),
+        'cups.tex': '\\documentclass{article}\n\\newtheorem{lemma}{Lemma}\n\\begin{document}\n\\section{Cooling}\\label{cooling}\nCups \\vspace{1em} cool. % a comment\n\\begin{lemma}\\label{small} A small cup cools first. \\end{lemma}\nSee Lemma~\\ref{small} in Section~\\ref{cooling}.\n\\end{document}\n',
+        'cups.qmd': '---\ntitle: Cups\n---\n\n## Cooling {#sec-cooling}\n\nSee @sec-cooling.\n\n```{r}\n#| label: fit\nlm(t ~ m)\n```\n',
+        'cups.Rmd': '---\ntitle: Cups\n---\n\n## Cooling {#cooling}\n\nSee \\@ref(cooling).\n\n```{r fit}\nlm(t ~ m)\n```\n',
+      };
+      const run = (file, ...flags) => {
+        const r = invoke(['import', join(dir, file), '--emd', ...flags]);
+        assert.equal(r.code, 0, `${file} ${flags.join(' ')}: exits 0; stderr:\n${r.err}`);
+        return { emd: r.out, said: r.lines.filter((l) => /pandoc-import/.test(l) && !/ × /.test(l)).map((l) => l.trim().replace(/ +/g, ' ')) };
+      };
+      for (const [file, names] of [['cups.docx', ['docx', 'word']], ['cups.tex', ['latex']], ['cups.qmd', ['quarto']], ['cups.Rmd', ['rmarkdown']]]) {
+        writeFileSync(join(dir, file), inputs[file]);
+        writeFileSync(join(dir, 'cups.txt'), inputs[file]);
+        const plain = run(file);
+        assert.ok(plain.said.length > 0, `${file}: its own table says something`);
+        for (const name of names) {
+          assert.deepEqual(run(file, '--from', name), plain, `${file} --from ${name}: what the file's ending gives`);
+          assert.deepEqual(run('cups.txt', '--from', name), plain, `a .txt --from ${name}: the same`);
+        }
+      }
+      // Read exactly as typed: no citation without `citations`; by the Word table still, which says the change and the chart.
+      const styled = run('cups.docx', '--from', 'docx+styles');
+      assert.ok(styled.emd.includes('(Quist, 2020)') && !styled.emd.includes('<cite'), `docx+styles is read as typed:\n${styled.emd}`);
+      assert.ok(styled.said.some((l) => l.includes(MARKUP)) && styled.said.some((l) => l.includes(DRAWN)), `and by the Word table:\n${styled.said.join('\n')}`);
+      // A .qmd as plain Markdown, on purpose: a reference stays a citation, and the general table reads it.
+      const plainly = run('cups.qmd', '--from', 'markdown');
+      assert.ok(plainly.emd.includes('@sec-cooling>') && !plainly.emd.includes('<ref'), `--from markdown reads a .qmd as plain Markdown:\n${plainly.emd}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   const BESIDE = "The words of a paragraph in a table's cell or a note are left out with the text box attached to it";
   check('a Word file: the words Pandoc leaves out with a text box, in a table\'s cell or a note, are named; words that stay are not', true, () => {
     const box = textBox(paragraph(words('Boxed.')));
@@ -886,8 +932,7 @@ export function run_tests() {
   });
 
   check('a run that finished lists every different warning', true, () => {
-    const input = join(INPUTS, 'many-missing.tex');
-    const r = invoke(['import', input, '--emd', '--from', 'latex']);
+    const r = importRst(...Array.from({ length: 25 }, (_, i) => `missing-part-${String(i + 1).padStart(2, '0')}.tex`));
     assert.equal(r.code, 0, `exits 0; stderr:\n${r.err}`);
     assert.equal(r.lines.filter((l) => /Could not load include file missing-part-\d\d\.tex/.test(l)).length, 25, `all 25 listed:\n${r.err}`);
     assert.ok(!/more different warning/.test(r.err), `none left out:\n${r.err}`);
