@@ -11,7 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
+import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, pandocView } from '../src/pandoc-import.js';
+import { latexSourceFacts } from '../src/latex-source.js';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
@@ -1048,7 +1049,7 @@ export function run_tests() {
       `${msg('latex-skipped')}: \`\\begin{tikzpicture} \\draw (0,0); \\end{tikzpicture}\` (line 15).`,
     ].sort(), `an environment whose content is kept, by its own row; its \\end no line of its own; one read as verbatim, left out whole:\n${said.join('\n')}`);
 
-    const comments = (text) => latexSourceFacts(text).comments;
+    const comments = (text) => latexSourceFacts(text).comments.map((c) => c.line);
     assert.deepEqual(comments('A % one\nB\nC % two\n'), [1, 3], 'a file with no \\begin{document} is all body: its comments are counted');
     const body = (lines) => comments(['\\documentclass{article}', '\\begin{document}', ...lines].join('\n')).map((n) => n - 2);
     assert.deepEqual(body([
@@ -1076,6 +1077,29 @@ export function run_tests() {
     const para = nbsp.children.find((c) => c.type === 'paragraph');
     assert.ok(para.children[para.children.length - 1].value.endsWith('\u00a0'), `a paragraph keeps a closing non-breaking space: ${JSON.stringify(para.children)}`);
     console.log('PASS: pandoc-import — LaTeX, the review of slice L3: environments of two kinds, the comment counter, \\begin{document}\'s line, a file name with parentheses, a closing non-breaking space');
+  }
+
+  // ── A brace group (Pandoc's span of no id, class or attribute) keeps nothing of its own: what it holds stands in its
+  //    place, everywhere, and nothing is said ("The table of Pandoc's tree"). A picture in braces is its figure's.
+  {
+    const bare = (...c) => ({ t: 'Span', c: [['', [], []], c] });
+    const said = [];
+    const image = { t: 'Image', c: [['', [], []], [], ['river.png', '']] };
+    const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [bare(S('Otters'))] } }, blocks: [
+      { t: 'Para', c: [S('Some'), SP, bare(S('small'), SP, bare(S('words'))), S('.')] },
+      { t: 'Header', c: [1, ['', [], []], [S('A'), SP, bare(S('river'))]] },
+      { t: 'Figure', c: [['fig:r', [], []], [null, [{ t: 'Plain', c: [S('A'), SP, S('river.')] }]], [{ t: 'Plain', c: [bare(image)] }]] },
+      // The same of a picture in `center`, as many LaTeX figures are written.
+      { t: 'Figure', c: [['fig:s', [], []], [null, [{ t: 'Plain', c: [S('Centred.')] }]], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Para', c: [image] }]] }]] },
+      // Two pictures centred: the figure keeps the first, and nothing of them leaves the document.
+      { t: 'Figure', c: [['fig:t', [], []], [null, [{ t: 'Plain', c: [S('Two.')] }]], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Para', c: [image, SP, { t: 'Image', c: [['', [], []], [], ['second.png', '']] }] }]] }]] },
+    ] }, { table: 'latex', onDropped: (m) => said.push(m) });
+    const emd = writeImported(tree, new VFile({ path: 'x.emd' }), null);
+    assert.match(emd, /Some small words\./, emd);
+    assert.match(emd, /second\.png/, emd);
+    assert.equal(emd.slice(0, emd.indexOf('fig:t')).match(/<fig\b/g).length - 1, 2, `each picture stands once, in its figure:\n${emd}`);
+    assert.deepEqual(said.filter((m) => /span/.test(m)), [], `and nothing is said of the group: ${JSON.stringify(said)}`);
+    console.log('PASS: pandoc-import — a brace group is opened: its words, a heading\'s, a title\'s and a figure\'s picture in their place, with nothing said');
   }
 
   // ── What the LaTeX export writes, read back (slice L4; replies 32-9 and 32-10): every statement element of

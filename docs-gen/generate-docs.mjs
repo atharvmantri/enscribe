@@ -655,6 +655,8 @@ function buildInterchangeEmd() {
     }
     if (t.import?.length) {
       out += `<sub-section | From ${formatLabel(format)} to Enscribe>\n\n`;
+      // What is about the reading of the file, not about a construct, said once ("`import-note`").
+      if (compiled['import-note']) out += `${compiled['import-note']}\n\n`;
       // Before the groups: after the last group's heading it would read as part of that group.
       out += (compiled.chain ?? [format]).some((f) => PRINTS_FROM_TABLE.has(f))
         ? '"Reported" is how the table says a loss is reported: the importer prints each loss in its row\'s own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.\n\n'

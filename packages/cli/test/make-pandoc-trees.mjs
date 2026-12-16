@@ -59,6 +59,7 @@ import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
+import { restatedFiles, restateLatex } from '../src/latex-source.js';
 
 // The version of the Pandoc on this machine (`3.10`), or null when there is none: read by the
 // importer's one call to Pandoc (#538), and passed on to the guard.
@@ -118,6 +119,18 @@ const macrosField = (table) => {
   return hash ? { 'macros-sha256': hash } : {};
 };
 
+/** The hash of the copies Pandoc is given in place of a LaTeX file and what it reads in ("Restated forms"), or null with none. */
+const copiesSha256 = ({ main, readIn }) => (main || readIn.length ? textSha256([main?.text ?? '', ...readIn.flatMap((f) => [f.name, f.text])].join('\n')) : null);
+/** That hash for the file `source`, read with `from`; null for a reader that is not LaTeX's. */
+export const restatedSha256 = (from, source) => (readerName(from) === 'latex' ? copiesSha256(restatedFiles(source)) : null);
+/** That hash for a text that reads in no file: a framed example, or a file the exporter wrote. */
+export function restatedTextSha256(from, text) {
+  const restated = readerName(from) === 'latex' ? restateLatex(text).text : text;
+  return copiesSha256({ main: restated === text ? null : { text: restated }, readIn: [] });
+}
+/** The record's field for it, where there is one. */
+const restatedField = (hash) => (hash ? { 'restated-sha256': hash } : {});
+
 /** The table `enscribe import` reads `source` by, when Pandoc reads it with `from`: its ending's, where that is its reader, else that of the format `from` names. */
 export function treeTable(source, from) {
   return from === detectFormat(source) ? tableFor(source) : tableFor(source, from);
@@ -148,6 +161,7 @@ export function makeTree(source, from) {
     'from': from,
     ...readerField(from),
     ...macrosField(table),
+    ...restatedField(restatedSha256(from, source)),
     'source-sha256': sourceSha256(source),
     ...includedField(source, pasted),
     ...filterFields(from),
@@ -255,7 +269,7 @@ export function makeTextTree(text, reader, table = 'pandoc') {
     writeFileSync(file, readsWord(reader) ? wordFile(text) : text);
     const tree = runPandoc(file, reader, { table });
     delete tree.media;
-    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), 'source-sha256': textSha256(text), ...filterFields(reader), 'tree': tree };
+    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, text)), 'source-sha256': textSha256(text), ...filterFields(reader), 'tree': tree };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -357,7 +371,7 @@ export function makeExportTrip(table, tree) {
     writeFileSync(file, written);
     const reader = detectFormat(file);
     const table = tableFor(file);
-    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table), 'written': written, 'tree': runPandoc(file, reader, { table, onMessage: () => {} }) };
+    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, written)), 'written': written, 'tree': runPandoc(file, reader, { table, onMessage: () => {} }) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

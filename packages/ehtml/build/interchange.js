@@ -6,6 +6,20 @@
 // Nothing here runs at runtime: the compiled module holds every selector both as written and
 // parsed, so no consumer parses one.
 
+import yaml from 'js-yaml';
+
+/**
+ * A table's YAML, read. Check 15: a value YAML itself cuts, because a space and `#` in an unquoted
+ * one starts a comment (#771), stops the build; YAML's own reader says where it stopped.
+ */
+export function readTable(text) {
+  return yaml.load(text, { listener(event, at) {
+    const line = at.input.slice(at.lineStart, at.position);
+    if (event !== 'close' || at.kind !== 'scalar' || at.input[at.position] !== '#' || !line.trim()) return;
+    throw new Error(`check 15: line ${at.line + 1} has a comment after its value ("…${line.slice(-40)}#"): quote a value that holds " #", and write a comment on a line of its own`);
+  } });
+}
+
 // ─── selectors ────────────────────────────────────────────────────────────────
 //
 // Six forms, on every side: `name`, `.class`, `[attr]`, `[attr=value]`, `[attr^=value]`,
@@ -170,6 +184,8 @@ export function compileInterchange(files, vocabulary) {
     if (src?.starred === true) table.starred = true;
     // What the export writes as typed and the format's tools decide, said once on the page ("`export-note`").
     if (typeof src?.['export-note'] === 'string') table['export-note'] = src['export-note'];
+    // What no import row can say, being about the reading of the file, said once on the page ("`import-note`").
+    if (typeof src?.['import-note'] === 'string') table['import-note'] = src['import-note'];
     if (isObject(src?.labels)) table.labels = { ...src.labels };
     else if (src?.labels === 'target') table.labels = 'target'; // a label renamed by the element it names ("`labels: target`")
     // The output formats that number the sections unless told not to (R Markdown's; "The R Markdown table").
@@ -222,7 +238,7 @@ function chainOf(file, files) {
 
 /** A Pandoc reader as `-f` takes it: a name (a word, or a path to a custom reader), then extensions. */
 const READER_FORM = /^[A-Za-z0-9_./-]+(?:[+-][A-Za-z0-9_]+)*$/;
-const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'export', 'import']);
+const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'import-note', 'export', 'import']);
 const ROW_FIELDS = {
   export: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'back', 'round-trip', 'vocabulary']),
   import: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'word', 'macro']),
@@ -323,8 +339,11 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     }
   }
   if (src.extends !== undefined && typeof src.extends !== 'string') err(1, '"extends" must name a file');
-  if (src['export-note'] !== undefined && (typeof src['export-note'] !== 'string' || /\n\s*\n/.test(src['export-note']) || !Array.isArray(src.export))) {
-    err(1, '"export-note" must be one paragraph of text, in a file with an export list');
+  for (const list of LISTS) {
+    const note = src[`${list}-note`];
+    if (note !== undefined && (typeof note !== 'string' || /\n\s*\n/.test(note) || !Array.isArray(src[list]))) {
+      err(1, `"${list}-note" must be one paragraph of text, in a file with an ${list} list`);
+    }
   }
   for (const list of LISTS) {
     if (src[list] === undefined) continue;
