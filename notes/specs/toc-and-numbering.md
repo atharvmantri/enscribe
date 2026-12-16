@@ -146,7 +146,8 @@ change has another address; an author who wants a lasting one writes an id.
 
 ### The sign that shows it
 
-Beside each heading that has an address stands a link to it, drawn as `#`. Pressing it puts the address into the
+Beside each heading that has an address stands a link to it, drawn as `#`. (A title that shows nothing,
+neither words nor a number, has none.) Pressing it puts the address into the
 browser's address bar, to be copied or shared.
 
 - **With a mouse** it shows when the pointer is on the heading.

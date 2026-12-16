@@ -306,11 +306,13 @@ page; section titles form a visibly descending heading hierarchy.
   of its own: a keyboard reader reaches and scrolls it as the browser provides
   for any box that scrolls.
 - **`RQ-DOC-S7`** (#643) — the sign of RQ-DOC-M5 is drawn by the stylesheet, as a
-  `#` after the heading's last word, in the secondary text colour. It takes no
-  room: a heading breaks its lines as it would without it. It is transparent
-  until the pointer is on the title or the sign has the keyboard's focus; where
-  nothing hovers (`@media (hover: none)`) it always shows; in print it is not
-  displayed.
+  `#` after the heading's last word, on that word's line, in the secondary text
+  colour, at least 24 by 24 pixels large. The title keeps a strip free at the end
+  of its lines for it, as wide as the sign, so showing it moves no word and it
+  stays in the column (RQ-DOC-S6); a title without a sign has no strip. It is
+  transparent until the pointer is on the title or the sign has the keyboard's
+  focus; where nothing hovers (`@media (hover: none)`) it always shows; in print
+  neither the sign nor its strip is there.
 
 **Out of spec.** Render-mode lowering of titles to `<h1>`/`<h2>` (§0.2);
 visual treatment keyed on `data-sec-type` (theme territory); depth-4+ headings

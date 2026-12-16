@@ -16,7 +16,8 @@ const page = (source, options = {}) => String(buildEnscribePipeline({ ...OPTIONS
 const doc = (html) => new JSDOM(`<!DOCTYPE html><body>${html}</body>`).window.document;
 
 const SECTIONS = 'section, sub-section, sub-sub-section, book-part';
-const titleOf = (el) => el.querySelector(':scope > section-title, :scope > sub-section-title, :scope > sub-sub-section-title, :scope > meta > book-part-title, :scope > book-part-title');
+// By its children: jsdom cannot read `:scope >` on an element whose id holds a colon.
+const titleOf = (el) => [...el.children].flatMap((c) => (c.localName === 'meta' || c.localName.endsWith('-meta') ? [...c.children] : [c])).find((c) => /^(section|sub-section|sub-sub-section|book-part)-title$/.test(c.localName));
 /** Each heading of a page: its words as the page's reader has them, and its address. */
 const headings = (html) => [...doc(html).querySelectorAll(SECTIONS)].map((el) => [titleOf(el)?.textContent.trim() ?? '', el.id || null]);
 const address = (html, nth, words) => headings(html).filter(([w]) => w.endsWith(words))[nth]?.[1] ?? null;
@@ -93,7 +94,7 @@ export function run() {
 
   // ── A book: one page, cut into pages, live ─────────────────────────────────────────────────────────────────
   {
-    const BODY = '<chapter | First>\n\n<# Introduction #>\n\na\n\n<# The value of <$k_0$> #>\n\nb\n\n<chapter | Introduction>\n\n<# Introduction #>\n\nc\n\n<chapter #ch:own | Third>\n\n<# Résumé #>\n\nd\n\n<chapter>\n\ne';
+    const BODY = '<chapter | First>\n\n<# Introduction #>\n\na\n\n<# The value of <$k_0$> #>\n\nb\n\n<chapter | Introduction>\n\n<# Introduction #>\n\nc\n\n<chapter #ch:own | Third>\n\n<# Résumé #>\n\nd\n\n<chapter | >\n\ne';
     const WANT = ['sec:first', 'sec:introduction', 'sec:the-value-of-k-0', 'sec:introduction-2', 'sec:introduction-3', 'ch:own', 'sec:résumé', 'sec:chapter'];
     const ids = (html) => headings(html).map(([, id]) => id);
     for (const config of ['', 'number-sections', 'toc']) assert.deepEqual(ids(page(book(BODY, config))), WANT, `a book on one page (${config || 'plain'})`);
@@ -115,10 +116,24 @@ export function run() {
     assert.deepEqual(off('on-this-page=false chapter-nav-depth=2'), WANT, 'the signs off, a chapter list two levels deep');
     assert.deepEqual(off('on-this-page=false toc'), WANT, 'the signs off, a contents list on the cover');
     assert.deepEqual(off('on-this-page=false toc toc-depth=1'), chaptersOnly, 'the signs off, a contents list of chapters');
+    assert.deepEqual(off('combined-nav'), WANT, 'the signs off, the one combined list: it opens each chapter to its sections');
+    assert.deepEqual(off('combined-nav on-this-page=false chapter-nav-depth=3'), chaptersOnly, 'the signs off, the combined list of chapters alone, whatever its depth says');
+    assert.deepEqual(off('combined-nav chapter-nav=false'), chaptersOnly, 'the signs off, the combined list turned off');
     const { model: m2, ctx: c2 } = live(book(BODY, 'heading-links=false on-this-page=false'));
     assert.deepEqual(m2.parts.flatMap((_, i) => ids(renderLiveChapterView(m2, i, c2))), chaptersOnly, 'and the same live');
   }
+  assert.equal(signs(doc(page(book('<chapter | First>\n\na\n\n<chapter | >\n\nb')))).length, 1, 'a title that shows nothing has no sign: there is nothing for it to stand beside');
+    assert.deepEqual([...signs(doc(page(book('<chapter | >\n\na\n\n<chapter | >\n\nb', 'number-sections'))))].map((a) => a.getAttribute('aria-label')), ['Link to this heading', 'Link to this heading'], 'a chapter with a number and no title shows its number, and has its sign');
   console.log('PASS: heading addresses — a book on one page, cut into pages and live gives each heading one address; with the signs off, an id only where a list of the book needs it');
+
+  // A heading that names a tag, as a page about HTML has: its words stand in the sign's label, where they are no tag.
+  {
+    const named = [...cut(book('<chapter | The `<book-part>` element>\n\nOne.\n\n<# And `</book-part>` #>\n\nTwo.\n\n<fig src=a.png alt="a <book-part> drawn" | F.>\n\nThree.\n\n<chapter | Next>\n\nFour.')).entries()];
+    const [, first] = named.find(([name]) => name.startsWith('the-'));
+    for (const words of ['One.', 'Two.', 'Three.']) assert.ok(first.includes(`<p>${words}</p>`), `the chapter's page holds "${words}"`);
+    assert.ok(!first.includes('Four.'), 'and ends where the chapter ends');
+  }
+  console.log('PASS: heading addresses — a chapter whose headings or pictures name a tag in words keeps its whole page');
 
   // ── The sign, and the heading's words wherever they are read again ─────────────────────────────────────────
   {
@@ -138,7 +153,7 @@ export function run() {
     assert.deepEqual(words, ['The first one', 'A & B', 'Last']);
     assert.equal(signs(d.querySelector('nav')).length, 0, 'a contents list has no sign');
     assert.deepEqual([...d.querySelectorAll('nav a')].map((a) => a.textContent.trim()), words, 'and shows the headings\' words alone');
-    assert.equal(d.querySelector('a.ref').textContent.trim(), 'section The first one', 'a reference prints the heading\'s words alone');
+    assert.equal(d.querySelector('a.ref').textContent.trim(), 'The first one', 'a reference prints the heading\'s words alone');
     assert.equal(signs(doc(page(source.replace('toc ', 'heading-links=false toc ')))).length, 0);
     assert.equal(signs(doc(page(source.replace('toc ', 'heading-tags=false toc ')))).length, 3, 'a title with no native heading in it has its sign too');
 

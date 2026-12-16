@@ -17,11 +17,20 @@
 // Runs after the structuring plugins (book/article structuring + section nesting),
 // so nesting is physical; independent of numbering (levels stamp whether or not
 // sections are numbered).
+//
+// The same walk gives each heading its address (#643; toc-and-numbering.md, "A heading's address"): it
+// records the headings and every id it passes, and at its end each section and book part without an id of
+// its own gets `computedAddress`, each title its sign. Computed facts too: the render shows them, no export
+// and no written source reads them. This is the one place that makes an address; every list, rail and page
+// of a book reads it (addressOf).
 
-import { NAV_ITEM_TAGNAMES, SECTION_TITLE_MAP } from '../lib/section-kinds.js';
-import { ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
+import { NAV_ITEM_TAGNAMES, SECTION_TITLE_MAP, addressOf, findTitleNode, isSectionTagname, titleTextOf } from '../lib/section-kinds.js';
+import { headingAddress, uniqueId } from '../lib/slugs.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 import { readConfigBool } from '../lib/config-helpers.js';
 import { isEnscribeTag } from '../../core/tag.js';
+import { isFrameableLiftable } from '../../core/frameable-elements.js';
+import { bookPartType } from './book-structuring.js';
 import { lowerList } from './list-structuring.js';
 
 // The outline containers that deepen the level, single-sourced from section-kinds.
@@ -48,6 +57,48 @@ function stamp(nodes, outlineDepth) {
     const deeper = tag && OUTLINE_CONTAINERS.has(tag) ? outlineDepth + 1 : outlineDepth;
     stamp(node.content, deeper);
     stamp(node.children, deeper);
+  }
+}
+
+// ── Addresses (#643) ─────────────────────────────────────────────────────────────────
+
+/** What the walk gathers for the addresses: every id the author wrote, and the headings in document order. */
+const gathered = () => ({ ids: new Set(), headings: [] });
+
+/** Record one node. A heading in a box is an example or a document of its own: it has no address, as no list names it. */
+function gather(found, node, boxed) {
+  if (typeof node.id === 'string') found.ids.add(node.id);
+  if (!boxed && OUTLINE_CONTAINERS.has(node.tagname)) found.headings.push(node);
+}
+
+function gatherAll(found, nodes, boxed) {
+  if (!Array.isArray(nodes)) return;
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object') continue;
+    gather(found, node, boxed);
+    const inside = boxed || isFrameableLiftable(node.tagname);
+    gatherAll(found, node.content, inside);
+    gatherAll(found, node.children, inside);
+  }
+}
+
+/** Give each heading its address: in document order, those whose title has no letter last, so none takes another's. */
+function giveAddresses({ ids, headings }, signs) {
+  const nameless = [];
+  for (const heading of headings) {
+    if (heading.id != null) continue;
+    const address = headingAddress(titleTextOf(heading));
+    if (address) heading.computedAddress = uniqueId(address, ids); else nameless.push(heading);
+  }
+  for (const heading of nameless) {
+    heading.computedAddress = uniqueId(`sec:${isSectionTagname(heading.tagname) ? 'section' : bookPartType(heading)}`, ids);
+  }
+  if (!signs) return;
+  for (const heading of headings) {
+    const title = findTitleNode(heading);
+    if (!title) continue;
+    const words = titleTextOf(heading);
+    title.computedSign = { href: `#${addressOf(heading)}`, label: words ? `Link to this heading: ${words}` : 'Link to this heading' };
   }
 }
 
@@ -81,11 +132,14 @@ export function enscribeHeadingLevelsAndLists() {
   return (tree, file) => {
     const config = file?.data?.[ENSCRIBE_CONFIG];
     const stampOn = readConfigBool(config, 'heading-tags', true);
-    mergedWalk(tree.children ?? [], 0, stampOn, file);
+    const found = gathered();
+    mergedWalk(tree.children ?? [], 0, stampOn, file, found, false);
+    // A minipage is read in a run of its own; its headings are in a box.
+    if (!file?.data?.[ENSCRIBE_MINIPAGE_SUBRUN]) giveAddresses(found, readConfigBool(config, 'heading-links', true));
   };
 }
 
-function mergedWalk(nodes, outlineDepth, stampOn, file) {
+function mergedWalk(nodes, outlineDepth, stampOn, file, found, boxed) {
   if (!Array.isArray(nodes)) return;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
@@ -95,14 +149,17 @@ function mergedWalk(nodes, outlineDepth, stampOn, file) {
       // Stamp any outline titles resident in the list subtree first (see header note),
       // then lower in place; S10 semantics: the lowered result is not re-walked.
       if (stampOn) stamp([n], outlineDepth);
+      gatherAll(found, [n], boxed);
       nodes[i] = lowerList(n, file);
       continue;
     }
+    gather(found, n, boxed);
     if (stampOn && tag && OUTLINE_TITLES.has(tag)) {
       n.computedHeadingLevel = 1 + outlineDepth;
     }
     const deeper = tag && OUTLINE_CONTAINERS.has(tag) ? outlineDepth + 1 : outlineDepth;
-    mergedWalk(n.content, deeper, stampOn, file);
-    mergedWalk(n.children, deeper, stampOn, file);
+    const inside = boxed || isFrameableLiftable(tag);
+    mergedWalk(n.content, deeper, stampOn, file, found, inside);
+    mergedWalk(n.children, deeper, stampOn, file, found, inside);
   }
 }

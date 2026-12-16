@@ -83,7 +83,7 @@ export function run() {
       'ch/more.emd': 'More words.\n',
     }, 'master.emd', warnings, reads);
     assert.deepEqual(reads, ['ch/ch1.emd', 'ch/sub.emd', 'ch/more.emd']);
-    assert.match(html, /<section>[\s\S]*?<h3>Sub Section<\/h3>[\s\S]*?Sub section words\.[\s\S]*?More words\.[\s\S]*?After the section file\.[\s\S]*?<\/section>/);
+    assert.match(html, /<section id="sec:sub-section">[\s\S]*?<h3>Sub Section<\/h3>[\s\S]*?Sub section words\.[\s\S]*?More words\.[\s\S]*?After the section file\.[\s\S]*?<\/section>/);
     assert.deepEqual(warnings, []);
     console.log('PASS: #620 — a chapter splices its sourced section and inner include in place');
     passed++;

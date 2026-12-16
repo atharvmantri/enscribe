@@ -108,7 +108,9 @@ export const isPlaceholder = (h) => {
   return !/</.test(t) || /^\([^<]*\)$/.test(t) || /rendered HTML|\(KaTeX/.test(t) || /<[^>]*>…<\//.test(t);
 };
 
-export const renderSource = (source) => String(proc.processSync(source));
+// A heading's computed address and its sign are the page's, not the document's eHTML (#643), so an example is rendered
+// with them switched off. The address an author wrote is in both.
+export const renderSource = (source) => String(proc.processSync(`<config heading-links=false />\n\n${source}`));
 
 // Examples FLAGGED for maintainer decision — a genuine render-vs-golden "which side is right"
 // question (a latent #277 that needs a call, not a silent re-baseline), each tracked as its own
@@ -144,7 +146,7 @@ export function run() {
     for (const ex of entry.shorthand_examples ?? []) {
       if (ex.ehtml == null) continue; // no golden; an EMPTY one ('') is a golden: the example renders nothing
       let rendered;
-      try { rendered = String(proc.processSync(ex.source)); }
+      try { rendered = renderSource(ex.source); }
       catch (e) { rendered = `THREW: ${e.message}`; }
       const got = rendered.startsWith('THREW:') ? rendered : normalizeRender(rendered, ex.ehtml);
       const reason = excludeReason(element, ex, rendered, got);

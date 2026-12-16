@@ -81,6 +81,9 @@ const S_CHECKS = {
   // #703: a block wider than the column scrolls inside its own box — an equation, a code block, a table.
   'RQ-DOC-S6': () => scrollsSideways(cssRuleBody('display-math')) && /overflow-x\s*:\s*auto/.test(cssRuleBody('pre')) &&
     scrollsSideways(cssRuleBody('table')),
+  // #643: the sign is drawn, not written; hidden until pointed at or focused, always there where nothing hovers, never on paper.
+  'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
+    /@media \(hover: none\) \{\s*\.enscribe-heading-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link \{\s*display: none;/.test(CSS),
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),
   'RQ-BLK-S1': () => cssRuleHas(/blockquote/, /border-left/),
   'RQ-BLK-S2': () => cssRuleHas(/\bp\b|paragraph/, /margin-bottom/) || cssRuleHas(/ul|ol|list/, /padding-left/),
@@ -143,6 +146,8 @@ const M_CHECKS = {
   // #397: the derived-level heading wrap — outline titles carry their inline
   // content inside the native heading of their level (default on).
   'RQ-DOC-M4': (h) => /<article-title[^>]*>\s*<h1[\s>]/.test(h) && /<section-title[^>]*>\s*<h2[\s>]/.test(h),
+  // #643: a heading's address, and the empty link to it beside the native heading.
+  'RQ-DOC-M5': (h) => /<section id="([^"]+)"[^>]*>\s*<section-title[^>]*>\s*<h2>[\s\S]*?<\/h2>\s*<a class="enscribe-heading-link" href="#\1" aria-label="Link to this heading: [^"]*"><\/a>/.test(h),
   'RQ-META-M1': (h) => /<author[\s>]/.test(h),
   'RQ-META-M2': (h) => /<author[^>]*\scorresponding[\s>]/.test(h),
   'RQ-FRM-M1': (h) => /<figure[^>]*>/.test(h) && /<figcaption/.test(h) && /figure-label/.test(h),

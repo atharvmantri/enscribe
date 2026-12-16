@@ -54,7 +54,7 @@ export const CONFIG_FAMILIES = [
   'Table of contents',
   'Citations & bibliography',
   'Notes',
-  'Heading semantics',
+  'Headings',
   'Book navigation',
   'Website navigation',
   'Display / DSL / strict',
@@ -133,8 +133,11 @@ export const CONFIG_OPTIONS_DOC = [
     gear: { label: 'Position', options: ['bottom', 'margin'] },
     description: 'Render position of numbered notes. bottom = foot of the document; margin = Tufte-style sidenotes in a wide margin column.' },
 
-  // ── Heading semantics (#397) ─────────────────────────────────────────────────
-  { key: 'heading-tags', family: 'Heading semantics', type: 'boolean', values: null, default: 'on', scope: 'all',
+  // ── Headings (#397, #643) ────────────────────────────────────────────────────
+  { key: 'heading-links', family: 'Headings', type: 'boolean', values: null, default: 'on', scope: 'all',
+    gear: { label: 'Link at each heading' },
+    description: 'A # beside each heading, which links to it, so that a reader can copy the address of a section. It shows when you point at the heading or reach it with the keyboard, and always on a phone. The address is the id you wrote, or one made from the heading\'s words, which changes when they do. With false there is no sign, and only a heading that a contents list links to has an address.' },
+  { key: 'heading-tags', family: 'Headings', type: 'boolean', values: null, default: 'on', scope: 'all',
     description: 'Wrap each outline title\'s inline content in the native heading of its structurally derived level (render-quality.md RQ-DOC-M4). ON is the conforming default; set false only when the host materializes heading semantics itself — off emits no heading wrap at all.' },
 
   // ── Book navigation (book-only) ──────────────────────────────────────────────

@@ -180,7 +180,7 @@ export { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
-import { ENSCRIBE_CONFIG, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
 // #318: the render-time `<a {slug}>` page-link resolver — a hast tree-pass run in the compiler (just
 // before serialization) when the website builder has injected a resolver on file.data. Imported for USE
@@ -201,7 +201,7 @@ import { formatScopedNumber } from './lib/scoped-number.js';
 import { extractPlainText } from './lib/ast-helpers.js';
 // Phase 8 Slice 1: build-time table-of-contents. applyToc is a strict no-op
 // unless the `toc` option enables it, preserving byte-identical output otherwise.
-import { applyToc, readTocConfig, applyConfigToc } from './lib/toc.js';
+import { applyToc, readTocConfig, applyConfigToc, dropUnlistedAddresses } from './lib/toc.js';
 // #454: the ONE book-navigation config reader, shared with the separate-pages / live paths, so the
 // compiler's single-scroll book interface honors chapter-nav / chapter-nav-depth / page-navigation /
 // on-this-page identically (it silently ignored the first three before). Lives in interpreter/lib
@@ -1246,6 +1246,7 @@ export function enscribeInterpreter(options = {}) {
     // byte-identical output for a default document. Each helper's rationale lives at its
     // definition above.
     const { tocType, configTocShape, bookNav: tocBookNav } = injectToc(hast, configMap, file);
+    if (!readConfigBool(configMap, 'heading-links', true)) dropUnlistedAddresses(hast, file?.data?.[ENSCRIBE_LISTED_ADDRESSES]);
 
     injectMarginLayout(hast, assets, configMap, file);
 
@@ -1515,7 +1516,8 @@ export { MERMAID_CDN_URL, ABCJS_CDN_URL } from './dsl/registry.js';
 // by the static build to slugify nav-GROUP titles into output-path segments (one slugifier, no drift).
 // resolvePageSlug / allocatePageSlug (#300/#299 slice 1): the ONE three-tier slug resolver + the
 // always-render collision allocator, reused by the static build so both builders compute the same slug.
-export { slugifyPage, resolvePageSlug, allocatePageSlug } from './plugins/website-structuring.js';
+export { resolvePageSlug, allocatePageSlug } from './plugins/website-structuring.js';
+export { slugifyPage } from './lib/slugs.js';
 // The editor's frame and words (#216/#718): the source pane beside the page, one for article, chapter and
 // website page. browser.js fills it and wires the one control.
 export { buildEditFrame, SAVE_STATUS } from '../master-document/live-edit-view.js';

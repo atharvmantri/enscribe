@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { exportPandocTree } from '../src/pandoc-export.js';
+import { pageFileNames } from '../src/static-website.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
@@ -84,6 +85,11 @@ export async function run_tests() {
     assert.ok(!/href="[^"]+#sec:results"/.test(c.replace(/href="one\.html#/g, '')), 'a book\'s chapter on the website: "On this page" and the sign stay on it');
     console.log('PASS: heading links — on a built website, a contents list and a heading\'s sign lead to their own page');
 
+    // ── Words in an attribute are no tag ──────────────────────────────────────────────────────────────────────
+    assert.deepEqual(pageFileNames('<h2>A</h2><a aria-label="Link to this heading: The <pre> element"></a><img src="a.png"><pre>src="no.png"</pre><img alt="a <code> drawn" src="b.png"><code>src="no.png"</code>').shown, ['a.png', 'b.png'],
+      'a page\'s pictures are found after a heading or a description that names a tag');
+    console.log('PASS: heading links — a build finds a page\'s pictures after a heading that names a tag');
+
     // ── In a browser ────────────────────────────────────────────────────────────────────────────────────────
     const driver = await detectDriver();
     if (!driver) {
@@ -100,9 +106,24 @@ export async function run_tests() {
     const SIGN = '[id="sec:methods-and-materials"] > section-title > .enscribe-heading-link'; const TITLE = '[id="sec:methods-and-materials"] > section-title';
     const seen = (page) => page.eval((sel) => { const s = getComputedStyle(document.querySelector(sel)); return { shown: s.display !== 'none' && s.visibility === 'visible' && Number(s.opacity) > 0, drawn: getComputedStyle(document.querySelector(sel), '::before').content }; }, SIGN);
 
+    // A browser without a screen has no mouse, and says that nothing hovers. To stand for a screen with a mouse, the
+    // page is told that the one rule for `(hover: none)` is not for it; the phone below reads the rule as it stands.
+    const mouse = (p) => p.eval(() => {
+      const rules = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).filter((r) => r.conditionText === '(hover: none)' && r.cssText.includes('enscribe-heading-link'));
+      for (const rule of rules) rule.media.mediaText = 'not all';
+      return rules.length;
+    });
+    // Showing it moves nothing, and the page does not slide. On paper the page stands as it does with the signs off.
+    const lines = (p) => p.eval(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, titles: [...document.querySelectorAll('section-title, sub-section-title, article-title')].filter((t) => !t.closest('.tippy-box')).map((t) => Math.round(t.getBoundingClientRect().height)) }));
+    const WIDTHS = Array.from({ length: 35 }, (_, i) => 320 + 20 * i); const printed = new Map();
+    const bare = await browser.page(false); await bare.goto(pathToFileURL(join(dir, 'plain.html')).href);
+    await bare.emulatePrint(true);
+    for (const width of WIDTHS) { await bare.setViewport({ width, height: 900 }); printed.set(width, await lines(bare)); }
+
     const page = await browser.page(false);
     await page.setViewport({ width: 1000, height: 900 });
     await page.goto(url);
+    assert.equal(await mouse(page), 1, 'one rule shows the sign where nothing hovers');
     assert.deepEqual(await seen(page), { shown: false, drawn: '"#"' }, 'a reader who only reads sees no sign');
     await page.hover(TITLE);
     assert.equal((await seen(page)).shown, true, 'the pointer on the heading: the sign shows');
@@ -123,6 +144,24 @@ export async function run_tests() {
     assert.equal((await seen(page)).shown, false, 'on paper there is none');
     await page.emulatePrint(false);
 
+    // And each sign stands after its heading's last word, on that line, within the heading's own box.
+    const astray = (p) => p.eval(() => [...document.querySelectorAll('.enscribe-heading-link')].filter((sign) => {
+      const box = sign.parentElement.getBoundingClientRect(); const at = sign.getBoundingClientRect();
+      const words = [...sign.previousElementSibling.getClientRects()]; const last = words[words.length - 1];
+      return at.right > box.right + 1 || at.left < last.right - 1 || at.top > last.bottom || at.bottom < last.top;
+    }).map((sign) => sign.getAttribute('href')));
+    for (const width of WIDTHS) {
+      await page.setViewport({ width, height: 900 });
+      await page.hover('article-title'); const unseen = await lines(page);
+      await page.hover(TITLE); const shown = await lines(page);
+      assert.deepEqual(shown, unseen, `at ${width}px a sign that shows moves no heading`);
+      assert.deepEqual(await astray(page), [], `at ${width}px each sign stands after its heading's last word, in the heading's box`);
+      assert.equal(shown.wide, 0, `at ${width}px the page does not slide sideways`);
+      await page.emulatePrint(true);
+      assert.deepEqual(await lines(page), printed.get(width), `at ${width}px, printed, the headings stand as they do with the signs off`);
+      await page.emulatePrint(false);
+    }
+
     const phone = await browser.page(false, { phone: true });
     await phone.goto(url);
     assert.equal(await phone.eval(() => matchMedia('(hover: none)').matches), true, 'the browser stands for a screen where nothing hovers');
@@ -130,21 +169,14 @@ export async function run_tests() {
     const touch = await phone.eval((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.width, b.height]; }, SIGN);
     assert.ok(touch[0] >= 24 && touch[1] >= 24, `and is large enough for a finger: ${touch}`);
 
-    // It takes no room: every line of every heading breaks where it would without it, and the page does not slide.
-    const lines = (p) => p.eval(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, titles: [...document.querySelectorAll('section-title, sub-section-title, article-title')].map((t) => Math.round(t.getBoundingClientRect().height)) }));
-    const bare = await browser.page(false); await bare.goto(pathToFileURL(join(dir, 'plain.html')).href);
-    for (let width = 320; width <= 1000; width += 20) {
-      for (const p of [page, bare]) await p.setViewport({ width, height: 900 });
-      const [withSigns, without] = [await lines(page), await lines(bare)];
-      assert.deepEqual(withSigns, without, `at ${width}px the headings stand as they do without the signs`);
-      assert.equal(withSigns.wide, 0, `at ${width}px the page does not slide sideways`);
-    }
-    console.log(`PASS: heading links — in a real browser: on hover, by keyboard, always on a phone, never on paper; pressing one gives the address; it takes no room from 320 to 1000px (Tier 2, ${driver.name})`);
+    console.log(`PASS: heading links — in a real browser: on hover, by keyboard, always on a phone, never on paper; pressing one gives the address; it moves nothing and stays in the column from 320 to 1000px (Tier 2, ${driver.name})`);
 
     // ── An address in Greek, opened as a link from outside ──────────────────────────────────────────────────
     const TALL = `${'Words of the page.\n\n'.repeat(120)}`;
     file('greek.emd', `<meta type=article>\n<title | T>\n</meta>\n\n${TALL}<# Μέθοδοι #>\n\nHere.\n\n${TALL}`);
-    file('greekbook.emd', `<meta type=book>\n<title | B>\n</meta>\n\n<chapter | One>\n\n${TALL}<# Μέθοδοι #>\n\nHere.\n\n${TALL}`);
+    file('greekbook.emd', '<meta type=book>\n<title | B>\n</meta>\n\n<chapter src=one.emd | One>\n');
+    file('one.emd', `${TALL}<# Μέθοδοι #>\n\nHere.\n\n${TALL}`);
+    mkdirSync(join(dir, 'out'));
     run('render', join(dir, 'greek.emd'), '-o', join(dir, 'out/greek.html'));
     run('build', join(dir, 'greekbook.emd'), '-o', join(dir, 'out/book'));
     run('build', join(dir, 'greekbook.emd'), '--live', '-o', join(dir, 'out/live'));
@@ -153,10 +185,10 @@ export async function run_tests() {
     file('greeksite/page/index.emd', readFileSync(join(dir, 'greek.emd'), 'utf8'));
     run('build', join(dir, 'greeksite/index.emd'), '--live', '-o', join(dir, 'out/site'));
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.emd': 'text/plain; charset=utf-8' };
-    server = createServer((q, res) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); try { res.writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(join(dir, 'out', p))); } catch { res.writeHead(404).end(); } });
+    server = createServer((q, res) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); try { const bytes = readFileSync(join(dir, 'out', p)); res.writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' }).end(bytes); } catch { res.writeHead(404).end(); } });
     await new Promise((done) => server.listen(0, '127.0.0.1', done));
     const at = `http://127.0.0.1:${server.address().port}`;
-    for (const [what, address] of [['a built page', '/greek.html'], ['a chapter\'s page', '/book/one.html'], ['a live book', '/live/index.html?chapter=one'], ['a live website', '/site/index.html?page=page']]) {
+    for (const [what, address] of [['a built page', '/greek.html'], ['a chapter\'s page', '/book/one.html'], ['a live book', '/live/index.html?chapter=one'], ['a live website', '/site/index.html?page=t']]) {
       const p = await browser.page(false); await p.setViewport({ width: 1000, height: 700 });
       await p.goto(`${at}${address}#${encodeURIComponent('sec:μέθοδοι')}`);
       await p.waitFor('[id="sec:μέθοδοι"]', 15000);

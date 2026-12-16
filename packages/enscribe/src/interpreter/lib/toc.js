@@ -1,15 +1,15 @@
 // Table-of-contents generation (Phase 8 Slice 1; book reading interface Slice C).
 //
-// Build-time ToC: walk the compiled hast for the document's section structure,
-// assign stable ids to any anchorless section, and wrap the document element in
-// an opt-in layout container holding a <nav> of links beside the body.
+// Build-time ToC: walk the compiled hast for the document's section structure and
+// wrap the document element in an opt-in layout container holding a <nav> of links
+// beside the body. Each heading already has its address (plugins/heading-levels.js,
+// #643); a list only reads it.
 //
 // Two shapes, chosen by document class (applyToc branches on docEl.tagName):
 //   - ARTICLE: a single nested <nav class="enscribe-toc"> sidebar (unchanged since
 //     Slice 1) — chapters/sections to full depth, byte-identical to before. Its
 //     link text is the title's WHOLE text (the GLUED form, including any leading
-//     section-number span), and ids slugify from that same glued text — so article
-//     ToC markup and ids are exactly as pre-Slice-C.
+//     section-number span) — so article ToC markup is exactly as pre-Slice-C.
 //   - BOOK (Slice C): a three-column reading interface — a LEFT chapter rail
 //     (chapters only, region-grouped front/body/back, roster-numbered), the reading
 //     column in the middle with per-chapter prev/next links at each chapter foot,
@@ -18,8 +18,7 @@
 //     "1Introduction"). The book renders as ONE scrolling document; scroll-spy (left)
 //     and the on-this-page script (right) are the post-render highlighters.
 //
-// The un-glue is BOOK-ONLY by design: the article path keeps its glued link text and
-// glued-derived ids, so an article ToC (numbered or not) is byte-identical to before.
+// The un-glue is BOOK-ONLY by design: the article path keeps its glued link text.
 //
 // OUTPUT-NEUTRAL GUARANTEE (articles): applyToc is a strict no-op unless the ToC is
 // enabled AND (in 'auto') the threshold is met. The layout/ToC CSS lives in
@@ -83,7 +82,7 @@ function findTitleEl(node) {
 
 /** Extract a nav entry's title in both forms:
  *   - `glued`  — the title element's whole text ("1Introduction"); the pre-Slice-C
- *     form, used by the ARTICLE path for link text AND id slugs (byte-stable).
+ *     form, used by the ARTICLE path for link text.
  *   - `number` / `clean` — the leading `<section-number>` separated from
  *     the rest ("1" + "Introduction"); used by the BOOK path to render "1 Introduction".
  *  `number` is '' when the title carries no number span (front-matter, unnumbered docs). */
@@ -93,12 +92,10 @@ export function titleParts(node) {
   // #397: the heading wrap. A rendered outline title carries its inline content
   // (including the leading <section-number>) inside a single native <hN> child
   // (render-quality.md RQ-DOC-M4). Descend into the wrap so the number/clean
-  // split — and the anchor slugs derived from `clean` — are byte-identical to
-  // the unwrapped form. `glued` (whole-subtree textContent) is wrap-transparent.
-  let kids = titleEl.children ?? [];
-  if (kids.length === 1 && kids[0].type === 'element' && /^h[1-6]$/.test(kids[0].tagName)) {
-    kids = kids[0].children ?? [];
-  }
+  // split is byte-identical to the unwrapped form. `glued` (whole-subtree
+  // textContent) is wrap-transparent. The sign beside the wrap holds no text (#643).
+  const wrap = (titleEl.children ?? []).find((c) => c.type === 'element' && /^h[1-6]$/.test(c.tagName));
+  const kids = (wrap ?? titleEl).children ?? [];
   let number = '';
   const rest = [];
   for (const c of kids) {
@@ -115,7 +112,7 @@ export function titleParts(node) {
  * Collect the ToC tree from a container, preserving nesting. Each entry is
  * `{ el, glued, number, clean, id, children }`: `el` is the hast section element,
  * `glued`/`number`/`clean` are the title forms (see titleParts), and `id` is its
- * authored id or null (assigned later). Non-section elements are descended into,
+ * address. Non-section elements are descended into,
  * EXCEPT `<figure>`/`<aside>` box containers (DEMO_BOX_TAGNAMES) — their inner sections
  * are box content, not page structure, and must not leak into the ToC (#223/#246).
  */
@@ -134,43 +131,6 @@ function collectEntries(container) {
     }
   }
   return out;
-}
-
-/** Every existing `id` in the tree, so generated slugs never collide with one. */
-function collectIds(node, set) {
-  if (node.properties?.id) set.add(node.properties.id);
-  for (const c of node.children ?? []) if (c && c.type === 'element') collectIds(c, set);
-  return set;
-}
-
-/** Slugify a title to a `sec:`-prefixed id fragment (matching the cross-ref convention). */
-export function slugify(title) {
-  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
-  return `sec:${base}`;
-}
-
-/** A slug not already in `used`, suffixed `-2`, `-3`, … on collision. Exported so
- *  book-scaffold.js shares this one collision-dedup helper (#253), not a copy. */
-export function uniqueId(candidate, used) {
-  let id = candidate;
-  let n = 2;
-  while (used.has(id)) id = `${candidate}-${n++}`;
-  used.add(id);
-  return id;
-}
-
-/** Assign a stable id to every anchorless entry (mutating its hast element). `slugOf`
- *  picks the slug source: the ARTICLE path slugs from the GLUED title (byte-stable
- *  ids, exactly as pre-Slice-C); the BOOK path slugs from the number-less title. */
-function assignIds(entries, used, slugOf) {
-  for (const e of entries) {
-    if (!e.id) {
-      e.id = uniqueId(slugify(slugOf(e)), used);
-      e.el.properties = e.el.properties ?? {};
-      e.el.properties.id = e.id;
-    }
-    assignIds(e.children, used, slugOf);
-  }
 }
 
 /**
@@ -260,23 +220,6 @@ function collectBookParts(bookEl) {
     }
   }
   return parts;
-}
-
-/** Assign ids to every book-part (anchorless ones slugify from the number-less
- *  title) and to the nested sections, mutating the hast so getElementById (scroll-spy
- *  / the on-this-page script / prev-next links) resolves them. */
-function assignBookIds(parts, used) {
-  const slugOf = (e) => e.clean;
-  const setId = (p, id) => { p.id = id; p.el.properties = p.el.properties ?? {}; p.el.properties.id = id; };
-  for (const p of parts) {
-    if (!p.id && p.clean) setId(p, uniqueId(slugify(p.clean), used));
-    assignIds(p.sections, used, slugOf);
-  }
-  // An untitled part is anchored from its type, last, so it never takes a titled entry's anchor — the
-  // same rule as book-scaffold.js assignIds for the separate pages (#506).
-  for (const p of parts) {
-    if (!p.id) setId(p, uniqueId(slugify(p.type), used));
-  }
 }
 
 /** A nested rail list of a chapter's sections, pruned to `levels` depth (chapter-nav-
@@ -396,8 +339,14 @@ export function buildChapterRail(parts, chapterHref = (p) => `#${p.id}`, activeI
  *  @param {object} o.bookNav - the resolveBookNavConfig output */
 export function buildCombinedNav(parts, chapterHref, activeId, home, { sectionHref, bookNav = {} } = {}) {
   if (!bookNav.chapterNav) return null;
-  const navDepth = bookNav.onThisPage ? Math.max(2, bookNav.chapterNavDepth || 1) : 1;
-  return buildChapterRail(parts, chapterHref, activeId, home, { navDepth, sectionHref, combined: true });
+  return buildChapterRail(parts, chapterHref, activeId, home, { navDepth: chapterListDepth({ ...bookNav, combined: true }), sectionHref, combined: true });
+}
+
+/** How many levels the chapter list of a book shows: 0 none, 1 the chapters, 2 and more their sections too. */
+export function chapterListDepth({ chapterNav, chapterNavDepth, combined, onThisPage }) {
+  if (!chapterNav) return 0;
+  if (!combined) return chapterNavDepth;
+  return onThisPage ? Math.max(2, chapterNavDepth || 1) : 1;
 }
 
 /** The RIGHT "on this page" rail: one section group per chapter (those with
@@ -516,8 +465,6 @@ function applyBookToc(hast, docIdx, bookEl, toc, bookNav = {}) {
   if (parts.length === 0) return null;
   if (toc === 'auto' && parts.length <= 3) return null;
 
-  assignBookIds(parts, collectIds(bookEl, new Set()));
-
   // #454: the single-scroll interface now honors the SAME book-nav config the separate-pages / live
   // shapes do (resolveBookNavConfig, threaded from injectToc). Defaults match resolveBookNavConfig so a
   // book with no <config> is byte-identical to before (chapter rail on, depth 1, prev/next on,
@@ -601,14 +548,11 @@ export function applyToc(hast, toc, bookNav = {}) {
   // Book: the three-column reading interface (Slice C).
   if (docEl.tagName === 'book') return applyBookToc(hast, docIdx, docEl, toc, bookNav);
 
-  // Article: the single nested sidebar (unchanged since Slice 1 — glued title text
-  // and glued-derived ids, so numbered or not it is byte-identical to before).
+  // Article: the single nested sidebar (unchanged since Slice 1 — glued title text).
   const entries = collectEntries(docEl);
   if (entries.length === 0) return null;
   // 'auto': only worth a sidebar past a few top-level sections.
   if (toc === 'auto' && entries.length <= 3) return null;
-
-  assignIds(entries, collectIds(docEl, new Set()), (e) => e.glued);
 
   const nav = buildNav(entries);
   const main = el('main', { className: ['enscribe-body'] }, [docEl]);
@@ -792,11 +736,6 @@ export function applyConfigToc(hast, cfg) {
   const entries = pruneForToc(collectEntries(docEl), cfg.depth);
   if (entries.length === 0) return null;
 
-  // Stable ids on anchorless headings so every entry links to its heading. Slug from the
-  // number-LESS title (e.clean), so a numbered heading gets a clean `sec:introduction` id,
-  // not `sec:1introduction` (matching the book path; identical to glued when unnumbered).
-  assignIds(entries, collectIds(docEl, new Set()), (e) => e.clean);
-
   if (cfg.location === 'body') {
     insertBodyListing(docEl, contentsNav(entries, cfg.title));
     return 'body';
@@ -809,4 +748,25 @@ export function applyConfigToc(hast, cfg) {
   const children = cfg.location === 'right' ? [main, nav] : [nav, main];
   hast.children[docIdx] = el('div', { className: layoutClasses }, children);
   return 'sidebar';
+}
+
+// ─── With the signs off (#643; toc-and-numbering.md, "The sign that shows it") ────────
+
+/**
+ * `<config heading-links=false />`: a heading keeps its computed address only where a list links to it. The page's own
+ * lists stand in `hast`; a book cut into pages has its lists elsewhere, and says which of its headings they name.
+ *
+ * @param {import('hast').Root} hast - the page, its lists in it
+ * @param {Set<string>} [listed] - the addresses the book's lists link to (book-scaffold.js tellListedAddresses)
+ */
+export function dropUnlistedAddresses(hast, listed) {
+  const linked = new Set(listed);
+  const computed = [];
+  (function walk(node, inList) {
+    if (node.data?.computedAddress) computed.push(node);
+    const list = inList || node.tagName === 'nav';
+    if (list && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#')) linked.add(node.properties.href.slice(1));
+    for (const c of node.children ?? []) walk(c, list);
+  })(hast, false);
+  for (const heading of computed) if (!linked.has(heading.properties.id)) delete heading.properties.id;
 }

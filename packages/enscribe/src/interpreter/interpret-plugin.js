@@ -166,6 +166,11 @@ export function schemaDispatch(state, node, vocab) {
   }
   const children = convertContent(state, node, vocab);
 
+  // #643: a heading's computed address, where its author wrote no id (heading-levels.js). `data` is not written: it
+  // tells the page's last step (toc.js dropUnlistedAddresses) which ids are computed.
+  const data = properties.id == null && node.computedAddress != null ? { computedAddress: true } : undefined;
+  if (data) properties.id = node.computedAddress;
+
   // #57: section numbering. When the section-numbering pass stamped a computed
   // number on this node (a section/sub-section/...-title, or a numbered
   // book-part-title for an appendix), prepend it as real DOM content — a
@@ -185,6 +190,15 @@ export function schemaDispatch(state, node, vocab) {
     });
   }
 
+  // #643: the sign that links to the heading, beside the native heading and never in it: it is the page's, not the
+  // heading's words. A title that shows nothing has none.
+  const sign = node.computedSign && children.length > 0 ? [{
+    type: 'element',
+    tagName: 'a',
+    properties: { className: ['enscribe-heading-link'], href: node.computedSign.href, ariaLabel: node.computedSign.label },
+    children: [],
+  }] : [];
+
   // #397: heading semantics. When the heading-level pass stamped a computed
   // level on this outline title node, wrap the element's FULL inline children
   // (including the materialized <section-number> above, so the number joins the
@@ -203,14 +217,15 @@ export function schemaDispatch(state, node, vocab) {
       properties: level > 6 ? { ariaLevel: String(level) } : {},
       children,
     };
-    return { type: 'element', tagName, properties, children: [wrap] };
+    return { type: 'element', tagName, properties, children: [wrap, ...sign] };
   }
 
   return {
     type: 'element',
     tagName,
     properties,
-    children,
+    children: [...children, ...sign],
+    ...(data && { data }),
   };
 }
 
