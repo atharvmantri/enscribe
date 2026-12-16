@@ -1450,9 +1450,17 @@ region — `<article-back>` for an article, `<book-back>` for a book.
 
 **When it runs:** After `enscribeCiteResolution` (`citations.order` is populated).
 
-**Empty case:** If `citations.order.length === 0` (no resolved citations), any
-author-placed `<bibliography>` tag is removed from the back-matter region. No
-bibliography is injected.
+**What a list holds:** the works cited where it stands, one rule for every list: the
+document's list holds the keys of `citations.order`, a chapter's list the keys its
+chapter cites. A list whose author asks for every work (`<bibliography type=full>`)
+holds the cited ones, then the rest of the registry, and carries
+`data-bibliography-type="full"` on the page. `type=cited-only` is the default; any
+other value (`hybrid`, which is planned) lists the cited works, with a message.
+
+**Empty case:** a list that holds no work. Where the author placed the
+`<bibliography>` tag, a visible placeholder stands under its heading, with a message.
+Where none was placed, no bibliography is injected. A `type=full` list is empty only
+when the libraries are: it needs no citation in the text.
 
 **Placement:**
 

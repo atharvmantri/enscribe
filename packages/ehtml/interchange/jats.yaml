@@ -2512,7 +2512,30 @@ export:
     to: ref-list
     back: bibliography
     round-trip: degrades
-    note: 'It comes back with a library holding the cited entries only, under new keys. Other target, which cannot be selected yet (`quarto-choices`): every entry of the library, as the HTML render lists them.'
+    note: 'The `<ref-list>` holds what the page lists: the works the document cites. It comes back with a library holding those alone, under new keys.'
+  - id: bibliography-full
+    from: bibliography[type=full]
+    example: |-
+      Read on.
+
+      <bibliography type=full />
+
+      <data>
+      <library format=bibtex>
+      @article{goodall2024,
+        author = {Goodall, Jane},
+        title = {Chimpanzees},
+        journal = {Primates},
+        year = {2024}
+      }
+      </library>
+      </data>
+    disposition: choice
+    choice: citation-form
+    to: ref-list
+    back: bibliography[type=full]
+    round-trip: degrades
+    note: 'A list that asks for every work: a `<ref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.'
   - id: bibliography-auto
     from: bibliography
     variant: "no marker: generated at the end"
@@ -2540,7 +2563,7 @@ export:
     to: ref-list
     back: bibliography
     round-trip: degrades
-    note: 'Other target, which cannot be selected yet (`quarto-choices`): every entry of the library, as the HTML render lists them.'
+    note: 'The `<ref-list>` holds what the page lists: the works the document cites.'
   - id: bib-entry
     from: bib-entry
     example: |-
@@ -3797,6 +3820,15 @@ import:
     example: "    <ref-list><title>References</title><ref id=\"r1\"><label>1</label><element-citation publication-type=\"journal\"><person-group person-group-type=\"author\"><name><surname>Goodall</surname><given-names>Jane</given-names></name></person-group><article-title>The Effect of Elephants</article-title><source>Nature</source><year>2024</year><volume>12</volume><fpage>1</fpage><lpage>9</lpage><pub-id pub-id-type=\"doi\">10.1234/x</pub-id></element-citation></ref></ref-list>"
     disposition: maps
     to: bibliography
+    note: "The list holds what the article lists. Where each work is one a citation names, it is Enscribe's list of the works cited."
+  - id: ref-list-uncited
+    from: ref-list
+    variant: holding a work no citation names
+    frame: back
+    example: "    <ref-list><title>References</title><ref id=\"r1\"><label>1</label><element-citation publication-type=\"journal\"><person-group person-group-type=\"author\"><name><surname>Goodall</surname><given-names>Jane</given-names></name></person-group><article-title>The Effect of Elephants</article-title><source>Nature</source><year>2024</year><volume>12</volume><fpage>1</fpage><lpage>9</lpage><pub-id pub-id-type=\"doi\">10.1234/x</pub-id></element-citation></ref></ref-list>"
+    disposition: maps
+    to: bibliography[type=full]
+    note: "An article lists what it lists, cited by name or not, so the list asks for every work of its library (`type=full`)."
   - id: ref
     from: ref
     frame: back

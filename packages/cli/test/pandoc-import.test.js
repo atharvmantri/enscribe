@@ -1662,6 +1662,39 @@ export function run_tests() {
     console.log('PASS: pandoc-import — a decider that answers none of its rows is reported with a loss mark, naming it, and takes none of them; a raw block answered wrongly starts no appendices; a tie and a wrong answer are both marked');
   }
 
+  // A request for every work (`nocite: "@*"`, `\nocite{*}`) is `<bibliography type=full>`; one that names
+  // works has no form, and the run says so (notes/specs/interchange.md, "What the list holds"; #155).
+  {
+    const CITES = (...keys) => keys.map((id) => ({ t: 'Cite', c: [[{ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 1, citationHash: 0 }], [S(`@${id}`)]] }));
+    const BIB = { bibliography: { t: 'MetaInlines', c: [S('refs.bib')] } };
+    const H = (id, words) => ({ t: 'Header', c: [1, [id, [], []], [S(words)]] });
+    const REFS = { t: 'Div', c: [['refs', [], []], []] };
+    const TEXT = { t: 'Para', c: [S('Read'), SP, ...CITES('otter2020')] };
+    const NAMED = `${INTERCHANGE.pandoc.import.find((r) => r.id === 'meta-nocite')?.message}`;
+    const run = (nocite, blocks, table = 'quarto') => {
+      const said = [];
+      const tree = convertPandoc({ meta: { ...BIB, ...(nocite ? { nocite } : {}) }, blocks }, { table, onDropped: (m) => said.push(m) });
+      return { said, lists: tagged(tree, 'bibliography').map((n) => [n.id ?? null, n.kwargs.type ?? null]), emd: writeImported(tree, new VFile({ path: 'refs.emd' }), null) };
+    };
+    // Markdown gives the request as a line; with several works, as a paragraph; LaTeX, as a list of requests.
+    const all = { t: 'MetaInlines', c: CITES('*') };
+    const both = { t: 'MetaBlocks', c: [{ t: 'Para', c: [...CITES('heron2021'), S(','), SP, ...CITES('*')] }] };
+    const latex = { t: 'MetaList', c: [{ t: 'MetaInlines', c: CITES('heron2021') }, { t: 'MetaInlines', c: CITES('*') }] };
+    for (const [what, request] of Object.entries({ all, both, latex })) {
+      const placed = run(request, [TEXT, H('references', 'References'), REFS]);
+      assert.deepEqual([placed.lists, placed.said], [[['references', 'full']], []], `${what}: the list the document places asks for every work: ${JSON.stringify(placed)}`);
+      assert.ok(placed.emd.includes('<bibliography #references type=full />'), placed.emd);
+      const none = run(request, [TEXT]);
+      assert.deepEqual([none.lists, none.said], [[[null, 'full']], []], `${what}: with no list placed, one is written`);
+      assert.ok(/otter2020>\.?\n\n<bibliography type=full \/>\n\n<data>/.test(none.emd), `at the end, before the library:\n${none.emd}`);
+    }
+    const named = run({ t: 'MetaInlines', c: CITES('heron2021') }, [TEXT, H('references', 'References'), REFS]);
+    assert.deepEqual([named.lists, named.said], [[['references', null]], [NAMED]], `works asked for by name: said, and the list as it was: ${JSON.stringify(named)}`);
+    const plain = run(null, [TEXT, H('references', 'References'), REFS]);
+    assert.deepEqual([plain.lists, plain.said], [[['references', null]], []], 'no request: the list of the works cited, with nothing said');
+    console.log('PASS: pandoc-import (#155) — a request for every work is `<bibliography type=full>`, wherever the list stands; one that names works is said');
+  }
+
   // The list of references (notes/specs/interchange.md, "The table of Pandoc's tree"; #187 part 5a): Pandoc's
   // `refs` block is Enscribe's `<bibliography />` marker, and one step, once the tree is mapped, takes in the
   // heading of the section that holds only the list (its words the list's heading, its id the list's) or the

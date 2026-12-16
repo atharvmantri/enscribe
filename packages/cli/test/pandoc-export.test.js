@@ -1542,9 +1542,25 @@ function sectionReferences() {
   console.log('PASS: pandoc-export — references to headings: LaTeX\'s \\ref where LaTeX numbers the heading as the page does, words otherwise; the headings the page does not number written unnumbered in LaTeX, as in Quarto');
 }
 
+/** #155: a list that asks for every work (`type=full`) is written with the format's own request (`nocite: "@*"`). */
+function everyWork() {
+  const LIBRARY = '<data>\n<library bibtex |\n@book{ash, author = {Ash, A}, title = {The Ash}, year = {2001}}\n@book{birch, author = {Birch, B}, title = {The Birch}, year = {2002}}\n>\n</data>';
+  const request = (tree) => [...nodesOf(tree.meta.nocite ?? {})].filter((x) => x.t === 'Cite').flatMap((x) => x.c[0].map((it) => it.citationId));
+  for (const table of ['pandoc', 'latex', 'quarto']) {
+    const full = exportOf(ARTICLE(`Read on.\n\n<bibliography type=full />\n\n${LIBRARY}`), 'probe.emd', table);
+    assert.deepEqual(request(full.tree), ['*'], `${table}: the request, with no work cited`);
+    assert.ok(!full.reports.some((m) => /bibliograph|reference/i.test(m)), `${table}: nothing is lost, and nothing is said: ${full.reports.join(' | ')}`);
+    const cited = exportOf(ARTICLE(`See <cite @ash>.\n\n<bibliography />\n\n${LIBRARY}`), 'probe.emd', table);
+    assert.deepEqual(request(cited.tree), [], `${table}: a list of the works cited asks for nothing`);
+  }
+  const jats = enscribeToJats(buildEnscribePipeline({ target: 'jats' }).runSync(buildEnscribePipeline({ target: 'jats' }).parse(ARTICLE(`See <cite @birch>.\n\n<bibliography type=full />\n\n${LIBRARY}`))));
+  assert.deepEqual([...jats.matchAll(/<ref id="ref-([^"]+)"/g)].map((m) => m[1]), ['birch', 'ash'], 'JATS: a <ref> for every work, the cited one first');
+  console.log('PASS: pandoc-export (#155) — a list that asks for every work is written with the format\'s own request, and as every <ref> in JATS');
+}
+
 export function run_tests() {
   const failures = [];
-  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, sectionReferences, theCommand, refusals]) {
+  for (const block of [treeOfTheRegressionExample, nothingVanishesInSilence, theReviewsCases, stepTwoA, theSecondReviewsCases, stepTwoB, theReviewOfStepTwoB, stepTwoC, quartoForms, theReviewOfQuartoForms, quartoNumbering, theReviewOfQuartoNumbers, booksInOneFile, theReviewOfBooks, thePagesOrder, sectionReferences, everyWork, theCommand, refusals]) {
     try { block(); } catch (e) { failures.push(`${block.name}: ${e?.message ?? e}`); }
   }
   for (const what of skipped) console.log(`SKIP: pandoc-export — ${what} (no Pandoc on PATH)`);

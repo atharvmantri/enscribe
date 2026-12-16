@@ -751,6 +751,28 @@ export:
     back: bibliography
     round-trip: maps
     note: "The heading the page gives the list, unnumbered, with the list's id (`# Works cited {#references .unnumbered}`), then the empty block Quarto fills, `::: {#refs}`, where the page shows the list; never the heading inside the block, which reads back as two headings."
+  - id: bibliography-full
+    from: bibliography[type=full]
+    example: |-
+      Read on.
+
+      <bibliography type=full />
+
+      <data>
+      <library format=bibtex>
+      @article{goodall2024,
+        author = {Goodall, Jane},
+        title = {Chimpanzees},
+        journal = {Primates},
+        year = {2024}
+      }
+      </library>
+      </data>
+    disposition: maps
+    to: Header[level=1].unnumbered
+    back: bibliography[type=full]
+    round-trip: maps
+    note: "A list that asks for every work: the list's heading and block, and the metadata's entry `nocite: \"@*\"`, Quarto's own request."
 
 import:
 

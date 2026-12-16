@@ -349,7 +349,10 @@ paper.emd
   page's heading (`biblio-title`), where Pandoc's template puts `\printbibliography`,
   after the appendices: a list that stands before an appendix on the page is printed
   after it, and the run says so in one line. Pandoc's LaTeX reader reads no list back. A list
-  after the first is one the page leaves empty, and it is written as nothing.
+  after the first is one the page leaves empty, and it is written as nothing. **A list that
+  asks for every work** (`type=full`) is written with the format's own request for that:
+  the entry `nocite: "@*"` of the metadata, which Quarto reads, and from which Pandoc's
+  LaTeX writer writes `\nocite{*}`. It comes back as the same setting.
 - **LaTeX's own forms** (step 2b). Where LaTeX has a form for what a construct is and
   Pandoc's tree has no node for it, LaTeX's table writes the form as raw LaTeX, which
   Pandoc's writer writes as it stands: the row names the raw node (`RawInline[format=latex]`),
@@ -1472,6 +1475,14 @@ are kept.
     references do not reach a list.
   - **A heading that is not `.unnumbered`**, in a document whose sections are numbered,
     is numbered by Quarto; the list's heading has no number. The row's note says so.
+  - **What the list holds.** The page lists the works the document cites, as Pandoc,
+    Quarto and LaTeX do, so the import says nothing of it. **A request for every work**
+    (`nocite: "@*"`, LaTeX's `\nocite{*}`) is Enscribe's own setting, `<bibliography
+    type=full>` (ruled 2026-12-16; `meta-nocite-all`): every list the document places
+    carries it, and where it places none, a list is written where the page would add
+    one, at the end. A request that names works (`nocite: "@a, @b"`) has no form in
+    Enscribe: the run says so, and such a work is in the list only when the text cites
+    it. A request that holds both asks for every work.
 - **What a figure takes in.** A figure is built from its first image, which gives it its
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
   caption, which is the figure's
