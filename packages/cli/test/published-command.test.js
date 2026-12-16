@@ -12,8 +12,8 @@
 // renders a page, builds a website, a live folder and a one-file page, exports and imports; (3) so does the
 // tagged engine, with this tree's vocabulary, render a page: whoever installs that engine gets the newest 0.5
 // vocabulary, and it compares the vocabulary's data with its own lists as it loads. The code comes from the
-// tag, in this repository; a copy without the tag (GitHub's checkout, an unpacked archive) says so and runs
-// nothing.
+// tag, in this repository; a copy without the tag (an unpacked archive) says so and runs nothing. GitHub's
+// checkout has no tags, so its test run fetches this one; that line is held here too.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -81,13 +81,23 @@ async function namesAreThere(who, asked) {
   return names;
 }
 
+/** GitHub's checkout holds no tags: without this line there, its run would say SKIP and stay green (#730). */
+const FETCH_TAG = `git fetch --depth=1 origin tag ${TAG}`;
+function githubFetchesTheTag() {
+  const file = '.github/workflows/test.yml';
+  const lines = readFileSync(join(ROOT, file), 'utf8').split('\n').map((l) => l.replace(/^\s*(?:run: )?/, ''));
+  assert.ok(lines.includes(FETCH_TAG) && lines.indexOf(FETCH_TAG) < lines.findIndex((l) => l.startsWith('npm test')),
+    `published-command: ${file} does not run \`${FETCH_TAG}\` before the suites, so on GitHub the published command would not be run (#730)`);
+}
+
 export async function run_tests() {
+  githubFetchesTheTag();
   const dir = unpackTag();
   try { await hold(dir); } finally { if (dir) rmSync(dir, { recursive: true, force: true }); }
 }
 
 async function hold(dir) {
-  if (!dir) { console.log(`SKIP: published-command — this repository does not hold the tag ${TAG}, so the published command was not run (git fetch --depth=1 origin tag ${TAG})`); return; }
+  if (!dir) { console.log(`SKIP: published-command — this repository does not hold the tag ${TAG}, so the published command was not run (${FETCH_TAG})`); return; }
 
   // 1. The names.
   const command = taken(join(dir, 'packages/cli/src'), OURS);
