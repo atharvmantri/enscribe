@@ -6,6 +6,20 @@
 // Nothing here runs at runtime: the compiled module holds every selector both as written and
 // parsed, so no consumer parses one.
 
+import yaml from 'js-yaml';
+
+/**
+ * A table's YAML, read. Check 15: a value YAML itself cuts, because a space and `#` in an unquoted
+ * one starts a comment (#771), stops the build; YAML's own reader says where it stopped.
+ */
+export function readTable(text) {
+  return yaml.load(text, { listener(event, at) {
+    const line = at.input.slice(at.lineStart, at.position);
+    if (event !== 'close' || at.kind !== 'scalar' || at.input[at.position] !== '#' || !line.trim()) return;
+    throw new Error(`check 15: line ${at.line + 1} has a comment after its value ("…${line.slice(-40)}#"): quote a value that holds " #", and write a comment on a line of its own`);
+  } });
+}
+
 // ─── selectors ────────────────────────────────────────────────────────────────
 //
 // Six forms, on every side: `name`, `.class`, `[attr]`, `[attr=value]`, `[attr^=value]`,

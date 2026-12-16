@@ -32,7 +32,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import yaml from 'js-yaml';
-import { compileInterchange } from './interchange.js';
+import { compileInterchange, readTable } from './interchange.js';
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
@@ -264,9 +264,9 @@ function generateInterchange(vocabulary) {
   const names = existsSync(INTERCHANGE_DIR) ? readdirSync(INTERCHANGE_DIR).filter((f) => f.endsWith('.yaml')).sort() : [];
   for (const name of names) {
     try {
-      files[name.replace(/\.yaml$/, '')] = yaml.load(readFileSync(join(INTERCHANGE_DIR, name), 'utf8'));
+      files[name.replace(/\.yaml$/, '')] = readTable(readFileSync(join(INTERCHANGE_DIR, name), 'utf8'));
     } catch (err) {
-      throw new Error(`[ehtml] YAML parse failed in interchange/${name}: ${err.message?.split('\n')[0] ?? err}`);
+      throw new Error(`[ehtml] interchange/${name} cannot be read: ${err.message?.split('\n')[0] ?? err}`);
     }
   }
   const { tables, errors } = compileInterchange(files, vocabulary);

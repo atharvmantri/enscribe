@@ -22348,7 +22348,7 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "none",
           "message": "An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one.",
           "limit": "reader",
-          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`table*`, `sidewaystable`;",
+          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`table*`, `sidewaystable`; #746), so the line says so of each. One line for each environment, with how many times and the lines of its `\\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.",
           "selectors": {
             "from": {
               "name": "SkippedContent",
@@ -44647,7 +44647,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
           "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
-          "note": "The words are the default of the choice of reference words (ruled on",
+          "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -49488,7 +49488,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
           "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
-          "note": "The words are the default of the choice of reference words (ruled on",
+          "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
             "from": {

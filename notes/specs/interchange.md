@@ -2290,6 +2290,9 @@ The generator refuses to write the module, naming the file and the row, when:
     ("The macro file"), is `#1` alone, with one argument and no default, in a row keyed by `MacroAlreadyDefined` for that
     command whose note names the Pandoc version it was measured with and the upstream
     report (#654); or two rows' lines define one command.
+15. a value that is not quoted is followed, on its line, by a space and `#`: YAML reads a
+    comment there, and the value ends in the middle of its sentence (#771). Such a value is
+    quoted, and a comment in a table is on a line of its own.
 
 The Quarto table extends the table of Pandoc's tree. A check that its file does not
 provoke (a file that extends one that extends another) is provoked with test data.
