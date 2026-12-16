@@ -57,6 +57,7 @@ import {
   assembleMasterDocument,
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
+import { TAG_REST } from '@enscribejs/enscribe/core/html-tag';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
@@ -142,7 +143,8 @@ export function pageDirAssets(pageDir, masterDir, destPrefix) {
 // by construction — the file lands exactly where the reference points) or produces a
 // visible build warning. <pre>/<code>/<script> regions are stripped first (docs pages
 // demonstrate src= syntax in escaped examples; the recap script carries JSON).
-const STRIPPABLE_RE = /<(pre|code|script)\b[\s\S]*?<\/\1>/gi;
+// Any other tag is matched whole, and kept: words in its attributes open no region.
+const STRIPPABLE_RE = new RegExp(String.raw`<(pre|code|script)\b[\s\S]*?</\1>|</?[a-z]${TAG_REST}`, 'gi');
 // A value that names no file: a URL (any scheme, `data:` included), an absolute path, a store `@id`,
 // an in-page `#anchor`, a `?query` route.
 const NOT_A_FILE = /^(?:[a-z][a-z0-9+.-]*:|\/|@|#|\?)/i;
@@ -163,7 +165,7 @@ export function pageFileNames(html) {
   // A whole page's head (its stylesheet and icon links) is the page's, not the document's: read its body.
   const page = String(html);
   const body = page.search(/<body\b/i);
-  const scannable = (body >= 0 ? page.slice(body) : page).replace(STRIPPABLE_RE, '');
+  const scannable = (body >= 0 ? page.slice(body) : page).replace(STRIPPABLE_RE, (tag, region) => (region ? '' : tag));
   const names = (attr) => {
     const out = [];
     for (const m of scannable.matchAll(new RegExp(`\\b${attr}="([^"]+)"`, 'g'))) {

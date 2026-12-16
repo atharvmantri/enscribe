@@ -23,6 +23,7 @@
 // — it is plumbed here so L2/L3 have it at the per-chapter boundary.
 
 import { makeTag } from '../core/tag.js';
+import { TAG_REST } from '../core/html-tag.js';
 import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
 
 // ── #467: margin-note projection on the per-chapter surfaces ──────────────────────────────
@@ -99,35 +100,23 @@ export function isMarginBook(numbered, file) {
   return notePosition === 'margin' ? anyItem : anySidenote;
 }
 
+// Every tag, whatever its name: one that is passed over takes the words in its attributes with it. So do a stylesheet,
+// a script and a comment.
+const BOOK_PART_TAGS = new RegExp(String.raw`<(style|script)\b[\s\S]*?</\1>|<!--[\s\S]*?-->|<(/?)([a-z][\w-]*)${TAG_REST}`, 'g');
+
 /**
  * Extract the OUTERMOST `<book-part>…</book-part>` fragment from rendered HTML,
  * matching nested book-parts (a <part> containing <chapter>s) correctly.
  */
 export function extractBookPart(html) {
-  // `<book-part>` / `<book-part …>` — the trailing [\s>] excludes `<book-part-title>`
-  // and `<book-part-…>` children from counting as nested opens.
-  const openRe = /<book-part[\s>]/g;
-  const CLOSE = '</book-part>';
-  const first = openRe.exec(html);
-  if (!first) return '';
-  const start = first.index;
-  let i = start;
+  let start = -1;
   let depth = 0;
-  while (i < html.length) {
-    openRe.lastIndex = i + 1;
-    const nextOpenMatch = openRe.exec(html);
-    const nextOpen = nextOpenMatch ? nextOpenMatch.index : -1;
-    const nextClose = html.indexOf(CLOSE, i + 1);
-    if (nextClose === -1) return '';
-    if (nextOpen !== -1 && nextOpen < nextClose) {
-      depth += 1;
-      i = nextOpen;
-    } else if (depth === 0) {
-      return html.slice(start, nextClose + CLOSE.length);
-    } else {
-      depth -= 1;
-      i = nextClose;
-    }
+  for (const m of html.matchAll(BOOK_PART_TAGS)) {
+    const [tag, , close, name] = m;
+    if (name !== 'book-part' || (start < 0 && close)) continue;
+    if (start < 0) start = m.index;
+    depth += close ? -1 : 1;
+    if (depth === 0) return html.slice(start, m.index + tag.length);
   }
   return '';
 }
