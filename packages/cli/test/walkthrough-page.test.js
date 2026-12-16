@@ -33,6 +33,7 @@ import { createDiagnostics } from '../src/diagnostics.js';
 import { convertPandoc, tableFor } from '../src/pandoc-import.js';
 import { TREE_SUFFIX, FIXTURES_DIR, pandocVersion } from './make-pandoc-trees.mjs';
 import { buildEngineFromTree } from '../../enscribe/test/engine-bundle.mjs';
+import { MODES } from '../../enscribe/src/master-document/live-edit-view.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const DOCS = join(ROOT, 'docs-source');
@@ -177,6 +178,17 @@ function checkNodeMinimum() {
   console.log(`PASS: walk-through: the page and the README ask for Node.js ${wanted} or later, the minimum the packages state, and the workflows run on it`);
 }
 
+/** #718: the page names the buttons of the page it has the reader build. Those names are the engine's own. */
+function checkButtonNames() {
+  const page = readFileSync(join(DOCS, 'bring-your-document', 'index.emd'), 'utf8');
+  const step = page.split(/^# /m).find((part) => part.startsWith('Open it in your browser'));
+  assert.ok(step, 'the page "Bring Your Own Document" still has the step "Open it in your browser"');
+  const named = new Set([...step.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]));
+  assert.deepEqual([...named].sort(), [...Object.values(MODES), 'Save'].sort(),
+    '#718: the buttons the page names in bold are the ones on the page it has the reader build');
+  console.log('PASS: walk-through — the buttons "Bring Your Own Document" names are the engine\'s own words');
+}
+
 /**
  * GitHub's test run installs the Pandoc that made the stored trees (#729). With none, every case that starts
  * Pandoc is skipped there and a green run says nothing about import and export; with another version, the
@@ -191,6 +203,7 @@ function checkPandocRun(made) {
 
 export function run_tests() {
   checkNodeMinimum();
+  checkButtonNames();
   const docs = [...new Set(Object.values(LISTINGS).flatMap((l) => Object.values(l).map((x) => x.doc)))];
   const imported = Object.fromEntries(docs.map((d) => [d, importStored(d)]));
 

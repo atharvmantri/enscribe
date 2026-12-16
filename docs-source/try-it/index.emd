@@ -5,9 +5,8 @@
 
 You are reading an Enscribe document — not a description of one, but the actual
 source rendered to HTML in your browser. In the playground this page opens with
-the editor engaged — **Source** and **Preview** tabs, where Source holds this
-page's actual source: change anything there, switch to Preview, and the output
-has re-rendered. (Reading the static copy? The *Open in playground ↗* link on
+the editor engaged: on a wide screen this page's actual source stands beside the
+page it makes. Change anything there, and the page re-renders. (Reading the static copy? The *Open in playground ↗* link on
 this page lands you in that editor.) Everything below is at once an explanation
 of a feature and a use of it. **The page teaches by being what it describes.** You already know HTML and
 Markdown, so this guide skips what a heading is and spends its time on what
@@ -236,8 +235,8 @@ For the architecture behind the two-layer model — why eHTML is canonical, how
 the shorthand lifts to it, and where JATS fits — read the
 <a design | Design article>. The **Authoring Guide**, covering every element in
 depth, and the **eHTML Reference**, cataloguing the output vocabulary, are the
-next documents to land on this site. Until then, the best next step is one tab
-away: switch to Source, keep editing, and watch what changes.
+next documents to land on this site. Until then, the best next step is one button
+away: press **Edit**, keep editing, and watch what changes.
 
 <data>
 <library |

@@ -29,17 +29,16 @@ export async function run() {
     assert.ok(shellCss.includes(BOOK_HOME_CSS),
       'enscribe-shell.css carries the masthead CSS character-for-character (== publish-pages BOOK_HOME_CSS; the static + live copies cannot drift)');
     for (const sel of [
-      '.enscribe-edit-main', '.enscribe-edit-tabs', '.enscribe-edit-tab--active',
-      '.enscribe-edit-status', '.enscribe-edit-pane--source .cm-editor', '.enscribe-edit-error',
+      '[data-enscribe-mode="view"].enscribe-edit-main', '[data-enscribe-mode="side"].enscribe-edit-main',
+      '.enscribe-edit-pane--source .cm-editor', '.enscribe-edit-error',
     ]) {
       assert.ok(shellCss.includes(sel), `enscribe-shell.css carries the edit-mode chrome rule ${sel}`);
     }
     // The width-jump fix: the SOURCE pane is constrained to the reading column (max-width), the SAME
-    // width the PREVIEW pane gets (it carries `enscribe-body content`), so the Write/Preview toggle is
-    // seamless — no full-width ↔ reading-column lurch. (Applies to both the article and book edit views,
-    // which share buildEditMain.)
+    // width the page has in View, so going from one to the other is seamless — no full-width ↔
+    // reading-column lurch. (Article, chapter and website page stand in the same frame, buildEditFrame.)
     assert.ok(/\.enscribe-edit-pane--source\s*\{[^}]*max-width:\s*var\(--enscribe-content-width\)/.test(shellCss),
-      'enscribe-shell.css width-matches the edit SOURCE pane to the preview reading column (no Write/Preview width jump)');
+      'enscribe-shell.css width-matches the edit SOURCE pane to the preview reading column (no width jump between View and Edit)');
     console.log('PASS: #214 — enscribe-shell.css ships the masthead (verbatim) + edit-mode chrome CSS + the width-matched source pane');
   }
 
@@ -51,7 +50,7 @@ export async function run() {
       'the shell LAZILY dynamic-imports the packaged default editorFactory module (read mode never fetches the bundled CodeMirror asset)');
     assert.ok(!shellHtml.includes('a.enscribe-book-home {'),
       'the shell no longer inlines the masthead CSS rule (referenced, not copied)');
-    assert.ok(!shellHtml.includes('.enscribe-edit-tabs {'),
+    assert.ok(!shellHtml.includes('.enscribe-edit-pane--source {'),
       'the shell no longer inlines the edit-mode chrome CSS (referenced, not copied)');
     assert.ok(!shellHtml.includes('esm.sh/codemirror'),
       'the shell no longer inlines the CodeMirror editorFactory (it imports the packaged module)');

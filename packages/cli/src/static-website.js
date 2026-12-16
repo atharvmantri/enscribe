@@ -439,7 +439,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // link, so the (tightened) `staticize` — which rewrites only `href="?page=…"` chrome links — leaves it intact.
   // #392 (the decided read-with-button split): the `<config playground=<slug>>` page's CTA opens its
   // live twin EDITING (`&edit` — the one door that engages the editor); every other page's CTA stays
-  // read-mode, where the live corner's Edit toggle is the button.
+  // read-mode, where the live corner's control (#718) is the button.
   // #716: this build makes no live copy, so it links to one only when the master names a page of the site;
   // otherwise no page has the CTA, and a value that is no page's slug is said (website.md §"The link from
   // a built page to its live copy"). Lives until #719, which replaces the link and the setting.
@@ -522,7 +522,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // #392 chrome corner: the STATIC pages get the GitHub mark only (`<config repo=…>` on the master;
   // absent → no corner, chrome byte-identical). Edit is deliberately NOT rendered here — a static
   // page has no editor; its live door, on a site that names one (liveHrefFor), is the per-page "Open in
-  // playground ↗" CTA, which lands on the live twin where the corner's Edit toggle takes over (the
+  // playground ↗" CTA, which lands on the live twin where the corner's control takes over (the
   // decided read-with-button split).
   const repoUrl = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('repo') ?? null;
   // #431: the site's document-tier light/dark DEFAULT — `<config theme-variant=…>` on the website

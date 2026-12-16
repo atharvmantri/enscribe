@@ -34,10 +34,9 @@ once here and referenced by each mode that admits them.
   *and* single-file, it is a shared axis, not a distinguishing one — an earlier framing that listed
   "live with assets" and "live without assets" as separate modes was conflating this axis with a
   mode boundary. There is one Live mode; asset delivery is a knob on it.
-- **Capability** — *view* or *view + edit*. Edit is the in-browser Write/Preview editor (implemented
-  in `packages/enscribe/src/master-document/live-edit-view.js`, single-sourced across article and book
-  so the two cannot drift — #211/#216; implemented, not separately specced). It requires an engine at
-  read time, so Static cannot offer it; that empty cell is principled, not incidental (see §Static).
+- **Capability** — *view* or *view + edit*. Edit is the in-browser editor, one for article and book so the
+  two cannot drift (#211/#216); what a reader sees of it is §"One control: View, Edit, Side by side". It
+  requires an engine at read time, so Static cannot offer it; that empty cell is principled, not incidental (see §Static).
   Live and single-file both admit edit; the live shell flips it with `?edit` or a `data-enscribe-edit`
   mount attribute.
 
@@ -295,9 +294,8 @@ defines the single-file mode below.
   still fetched (a live folder still serves its `.emd` content over HTTP); embedded-*content* is what
   crosses into single-file.
 
-**Capability on Live:** `?edit` (or `data-enscribe-edit` on the mount) selects the Write/Preview
-editor; default is read. Edits are preview-only in the current build (in-memory, no save). The edit
-view is single-sourced across article and book so the two cannot drift.
+**Capability on Live:** a page opens in View; `?edit` (or `data-enscribe-edit` on the mount) opens it
+editing (§"One control: View, Edit, Side by side"). An edit is in memory only (no save).
 
 **Invariants.**
 - The shell body carries no *content* — just the mount point and a one-line `<noscript>` fallback
@@ -332,8 +330,8 @@ server = **none** (`file://` works).
 
 A **single HTML file** that is both viewer and editor for the document it carries, with the files the
 document reads and shows carried inside it (§What travels with a document).
-You hand the file to someone; they open it (even from disk, no server); it renders, and `?edit` /
-the editor toggle gives them Write/Preview over the embedded source. The defining difference from
+You hand the file to someone; they open it (even from disk, no server); it renders, and the control
+(§"One control: View, Edit, Side by side") gives them the editor over the embedded source. The defining difference from
 Live is **embedded content + no server**: where the Live shell *fetches* the master and children,
 the single-file artifact *carries* them inside itself, and the engine reads them from there rather
 than over the network.
@@ -390,8 +388,8 @@ instead of fetch) and forecloses the server.
 - **The status beside Save says what happened (#708).** It compares the editor's text with the text last
   written: they differ, `unsaved`; they are the same, where that text is. After a save through the
   browser's file picker, `saved`, and its hover text names the file the reader chose. After a download,
-  `saved in the downloaded file`, and its hover text says that this page still holds the old text: Read,
-  which loads the page from its own file, will not show the change. (The page hands the file to the browser
+  `saved in the downloaded file`, and its hover text says that loading this page again shows the old text,
+  since that comes from the page's own file. (The page hands the file to the browser
   and is not told whether the reader then stopped the download, so it says the same in that case.) A
   download of a page with no edits holds the page's own text, so nothing is called old. The words never say
   that the change is in this page's own file, because the page cannot know it: the reader may have chosen
@@ -400,11 +398,11 @@ instead of fetch) and forecloses the server.
 - **An unsaved change is not lost without a question (#708).** While the status says `unsaved`, the page
   asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's, it
   asks only after the reader has typed or clicked in the page, and a phone's browser may not ask at all).
-  One rule covers every way out — Read, a reload, closing the tab, following a link — because it is held
-  where the status is set (`wireEditSave`, `interpreter/browser.js`) and not at any of them. A cancelled
-  save leaves the text unsaved, so the page still asks. **Only a surface with Save asks:** the playground,
-  the book editor and the website editor keep nothing (`preview — unsaved`), and a question on every exit
-  there would have no better answer to offer.
+  One rule covers every way out — a reload, closing the tab, following a link — because it is held
+  where the status is set (`wireEditStatus`, `interpreter/browser.js`) and not at any of them. View is not a
+  way out: it leaves nothing. A cancelled save leaves the text unsaved, so the page still asks. **Only a
+  surface with Save asks:** the others keep nothing (`Changed here only`), and a question on every exit there
+  would have no better answer to offer.
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
   engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
@@ -527,18 +525,66 @@ and inlined via its single-source counterpart `getInlineDisplayHead` under `--as
 
 ## Cross-cutting axis: Capability
 
-Independent of mode: **view** or **view + edit**. Edit is the in-browser Write/Preview editor, single-
-sourced across article and book. It requires an engine at read time, so:
+Independent of mode: **view** or **view + edit**. It requires an engine at read time, so:
 
 | Mode | View | Edit |
 |---|---|---|
 | Static | yes | **no** (no engine at read time — principled, see §Static) |
-| Live | yes | yes (`?edit` / `data-enscribe-edit`) |
+| Live | yes | yes |
 | Single-file | yes | yes (the mode's defining use is viewer+editor) |
 
 Edit being available on a mode is a function of "is there an engine at read time," which is exactly
 the static-vs-live boundary — so the capability axis is not free-floating; it is gated by the same
 discriminator that separates Static from the others.
+
+### One control: View, Edit, Side by side
+
+A page that can be edited has one control, the same on every surface (#718): a row of buttons in the
+chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled in. The words are one table
+(`MODES`, `master-document/live-edit-view.js`).
+
+| State | What it shows |
+|---|---|
+| View | the page alone, as reading shows it. After a change, the page with the change in it |
+| Edit | the source alone |
+| Side by side | the source, and the page beside it |
+
+- **Going from one to another loads nothing again.** A page opens in View as it opens for a reader, with no
+  editor fetched. The first press of Edit or Side by side fetches the editor, once, and puts the page's own
+  content, as it stands, beside the source. In a book the chapter's text moves; the lists at its sides stay
+  where they are. From then on a press only changes what is shown. So no press can lose a change. If the
+  editor cannot be fetched, the page stays in View and says so. (One thing is loaded again, at that first
+  press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
+- **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
+  the window stays there. Edit shows no page; after it, the page comes back where it was, or at the section whose
+  link was followed meanwhile.
+- **View after a change is the reading render of the changed source**: the same numbers, references, links,
+  arrows and lists at the sides, and the same included files. While the source stands alone nothing is
+  rendered; the page is when it comes into sight. (One exception: on a website, a page that sets its own
+  `theme-variant` is shown in it from the first press on, so its author sees what they set. Reading shows the
+  site's.)
+- **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
+  names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
+  edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
+  chapter's file shows that file.
+- **What a page can do decides its buttons.** An article has all three. A book's chapter has View and Edit
+  (#722). A page with no source of its own in hand (a book's cover, a chapter whose file is missing or
+  that is written in the book's main file, a page written inside the website's main file, a page that is not there)
+  has no control.
+- **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
+  it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
+- **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
+  stands above or below the text, not at its side, and margin notes stand in the list at the end.
+- **Printing prints the page**, with every change in it, in every state, without the control.
+- **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
+  editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
+- **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
+  until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
+  and it is never written into the document.
+- **Save and the status stand beside the buttons** from the first time the editor opens, in every state. Only a
+  one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
+  then says `Changed here only`: the change is in this browser tab, and loading the page again brings the
+  published page back.
 
 ### The settings panel's two tiers (the same discriminator, applied to settings)
 
@@ -547,7 +593,7 @@ document** — and the split lands on the very view-vs-edit boundary above:
 
 - **Reader tier** (text size, line spacing, text width, light/dark) — the **viewer's**, local to the
   browser (`localStorage`, per-origin), applied as CSS-var overrides on the document root, **never
-  written to the document**. Present on **every** surface the gear appears on: static, live, single-file,
+  written to the document**. The reader's own choice wins over the document's, also while editing. Present on **every** surface the gear appears on: static, live, single-file,
   read or edit.
 - **Document tier** (theme, default variant — later, other `<config>` settings) — the **document's**.
   It is not a separate store: it **rewrites the editable document's `<config>` block in the source

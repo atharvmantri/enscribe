@@ -17,7 +17,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { emitSingleFileShell } from '../src/interpreter/index.js';
 import { escapeHtml } from '../src/core/escape-html.js';
 import { serializeSavedFile, suggestedFileName } from '../src/master-document/save-single-file.js';
-import { renderLiveArticleEditView } from '../src/master-document/live-edit-view.js';
+import { SAVE_STATUS } from '../src/master-document/live-edit-view.js';
 import { mountLiveDocument } from '../src/interpreter/browser.js';
 
 const SRC_A = '<meta type=article title="A" />\n\n<section | Intro>\nHello, with math $E=mc^2$.\n';
@@ -42,7 +42,7 @@ const INLINE = {
 const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * A page in its edit view, as a reader has it: `oneFile` carries its source (so it has Save), else it does
+ * A page with its editor open, as a reader has it: `oneFile` carries its source (so it has Save), else it does
  * not. `type(text)` edits; `save(picker)` presses Save with that stand-in for the browser's file picker
  * (undefined: a browser with none, which downloads); `held()` says whether the page asks before it is left.
  */
@@ -57,15 +57,15 @@ async function openEditView({ oneFile }) {
   global.document = window.document;
   Object.defineProperty(global, 'location', { value: window.location, configurable: true });
   let editor = null;
-  const root = await mountLiveDocument('#root', SRC_A, {
+  await mountLiveDocument('#root', SRC_A, {
     edit: true, editDebounceMs: 0, editorFactory: () => ({ mount(el, given) { editor = given; return {}; } }),
   });
-  const bar = () => root.querySelector('.enscribe-edit-status');
+  const bar = () => window.document.querySelector('[data-edit-status]');
   return {
     type: (text) => editor.onChange(text),
     save: async (picker) => {
       window.showSaveFilePicker = picker;
-      root.querySelector('[data-edit-save]').click();
+      window.document.querySelector('[data-edit-save]').click();
       await wait();
     },
     status: () => bar().textContent,
@@ -97,7 +97,7 @@ export async function run() {
       assert.strictEqual(page.held(), false, '#708: nothing is unsaved yet, so leaving the page is not questioned');
       page.type(SRC_B);
       assert.strictEqual(page.status(), 'unsaved', '#708: an edit is unsaved');
-      assert.strictEqual(page.held(), true, '#708: an unsaved change must not be lost without a question: the page no longer asks before it is left (Read, reload, close, a link)');
+      assert.strictEqual(page.held(), true, '#708: an unsaved change must not be lost without a question: the page no longer asks before it is left (reload, close, a link)');
       page.type(SRC_A);
       assert.deepStrictEqual([page.status(), page.held()], ['saved', false], '#708: the edit taken back leaves nothing to lose');
       page.type(SRC_B);
@@ -131,7 +131,7 @@ export async function run() {
       page.type(SRC_B);
       await page.save(undefined);   // Firefox and Safari have no file picker
       assert.strictEqual(page.status(), 'saved in the downloaded file', '#708: the status says where a downloaded change is');
-      assert.ok(/this page still holds the old text/i.test(page.hover()), `#708: the hover text says this page still holds the old text; got: ${page.hover()}`);
+      assert.ok(/load this page again and it shows the old text/i.test(page.hover()), `#708: the hover text says this page's own file still holds the old text; got: ${page.hover()}`);
       assert.strictEqual(page.held(), false, '#708: the change is in the downloaded file, so nothing is about to be lost');
       page.type(SRC_A);
       assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: an edit after the download is unsaved');
@@ -232,20 +232,11 @@ export async function run() {
     console.log('PASS: #351 — suggestedFileName yields a filesystem-safe .html name');
   }
 
-  // ── the edit-view chrome: `saveable` gates the Save button + the dirty-tracked status ────────
+  // ── the words of the status never claim what the page cannot know (who has Save: page-modes.test.js) ──
   {
-    const withSave = renderLiveArticleEditView('<article>x</article>', undefined, true);
-    assert.ok(withSave.includes('data-edit-save') && withSave.includes('>Save</button>'),
-      'saveable → the Save button is rendered');
-    assert.ok(withSave.includes('data-edit-status') && withSave.includes('>saved</span>'),
-      'saveable → the status starts "saved" (matches the embedded source) and is dirty-trackable');
-    assert.ok(!/written into this self-contained HTML file/.test(withSave),
+    const words = Object.values(SAVE_STATUS).map((w) => (typeof w === 'function' ? w('x.html') : w)).flatMap(({ text, title }) => [text, title]).join(' | ');
+    assert.ok(!/written into this self-contained HTML file|in this page's own file/.test(words),
       '#708: no words say a change is in this page\'s own file, which the page cannot know');
-
-    const noSave = renderLiveArticleEditView('<article>x</article>', undefined, false);
-    assert.ok(!noSave.includes('data-edit-save'), 'not saveable (served/live) → no Save button');
-    assert.ok(noSave.includes('preview — unsaved') && !noSave.includes('no save this slice'),
-      'not saveable → the preview-only marker, with the stale "no save this slice" wording removed');
-    console.log('PASS: #351 — the edit-view Save chrome is gated on `saveable` (single-file only)');
+    console.log('PASS: #708 — the words of the status claim nothing the page cannot know');
   }
 }

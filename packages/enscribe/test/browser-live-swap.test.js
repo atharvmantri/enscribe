@@ -28,10 +28,9 @@ const BROWSER_JS = join(__dirname, '..', 'src', 'interpreter', 'browser.js');
 // DOM through swapLiveContent (which activates them), never a raw `.innerHTML =`. This is the
 // exact set of the #462 bug sites plus the already-correct book-chapter path.
 const RAW_SWAP_PATTERNS = [
-  { re: /\.innerHTML\s*=\s*viewFor\b/, what: 'viewFor(...) (live book read chapter/cover view)' },
+  { re: /\.innerHTML\s*=\s*viewOf\b/, what: 'viewOf(...) (a live book\'s chapter or cover, alone or in a website)' },
   { re: /\.innerHTML\s*=\s*renderLiveChapterView\b/, what: 'renderLiveChapterView(...)' },
   { re: /\.innerHTML\s*=\s*renderLiveCoverView\b/, what: 'renderLiveCoverView(...)' },
-  { re: /\.innerHTML\s*=\s*[A-Za-z.]*[Cc]hapterCache\.get\b/, what: 'chapterCache.get(...) (website book chapter)' },
   { re: /\.innerHTML\s*=\s*[A-Za-z.]*[Aa]rticleCache\.get\b/, what: 'articleCache.get(...) (website article revisit)' },
   // The article read mount uses renderMasterAsync; the PUBLIC helper renderMasterIntoAsync uses
   // `el.innerHTML = await renderMasterAsync` (documented render-then-caller-executes API) — so we
@@ -51,10 +50,11 @@ export async function run() {
         `executeAssets leaves its injected scripts inert (#462). Route it through swapLiveContent.`,
     );
   }
-  // The helper must exist and be used at least at the five known content-swap sites.
+  // The helper must exist and be used at the four known content-swap sites: an article read,
+  // an article drawn again after an edit, a website's article page, a book's view.
   assert.ok(/function swapLiveContent\b/.test(src), 'browser.js defines the swapLiveContent helper');
   const uses = (src.match(/swapLiveContent\(/g) || []).length - 1; // minus the definition
-  assert.ok(uses >= 5, `swapLiveContent is used at every content-swap site (found ${uses}, expected >= 5)`);
+  assert.ok(uses >= 4, `swapLiveContent is used at every content-swap site (found ${uses}, expected >= 4)`);
   console.log(`PASS: browser-live-swap lint — no raw read-view swap; swapLiveContent used at ${uses} sites`);
 
   // ── Best-effort smoke: prove executeAssets actually executes an injected script ──

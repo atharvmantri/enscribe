@@ -262,9 +262,9 @@ It needs no network.
 
 Open `cups.html` in your browser: double-click it, no server is needed. It shows the document with its citations, its picture and its list of references.
 
-- **Edit**, at the top right, opens the editor. The page then has two tabs: change a sentence in **Source**, and **Preview** shows it.
-- **Save** writes the page again, with the change in it. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`, and the page says the change is in the downloaded file: move that file over the old one.
-- **Read** goes back to the page. If you have not saved a change, your browser asks before it is lost. The gear beside **Edit** holds the reading settings: light or dark, text size, line spacing and width.
+- **Edit**, at the top right, opens the editor. Change a sentence, then press **View**: the page shows it. **Side by side** shows both at once.
+- **Save**, beside these buttons, writes the page again, with the change in it. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`, and the page says the change is in the downloaded file: move that file over the old one.
+- Until you save, the page says "unsaved", and your browser asks before you close it or load it again. The gear beside the buttons holds the reading settings: light or dark, text size, line spacing and width.
 
 # Going back
 

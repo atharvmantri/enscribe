@@ -13,16 +13,16 @@ import { toHtml } from 'hast-util-to-html';
 import { buildList } from '../lib/toc.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { buildSettingsPanel, SETTINGS_PANEL_CSS } from './settings-panel.js';
+import { MODES } from '../../master-document/live-edit-view.js';
 
 // The shared 4-entity attribute escaper (#316/1-A), wrapped to keep the inline copy's null-safe
 // guard (escapeHtmlAttr coerces null→"null"; here an absent value — e.g. a missing brand icon — → "").
 const esc = (s) => escapeHtmlAttr(s ?? '');
 
 // ── The shell-actions corner (#392) ────────────────────────────────────────────────────────────────
-// The top-right chrome corner — the shell's ACTION HOME (built as a home, not a one-off: #398's
-// settings gear joins it). Two affordances today: an Edit toggle (live surfaces — flips the same
-// `?edit` switch the URL hack uses, which keeps working) and the GitHub mark (the official
-// invertocat, `fill="currentColor"` so themes/dark work for free, linking to `<config repo=…>`).
+// The top-right chrome corner — the shell's ACTION HOME (built as a home, not a one-off): the one control of
+// a page that can be edited (live surfaces, #718), the GitHub mark (the official invertocat,
+// `fill="currentColor"` so themes/dark work for free, linking to `<config repo=…>`), and the settings gear.
 // One builder + one CSS block, two placements: inline at the right edge of the website top bar
 // (static + live SPA), or `--floating` fixed top-right on standalone live shells (no top bar).
 
@@ -32,47 +32,41 @@ export const GITHUB_MARK_SVG =
   '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">' +
   '<path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.04-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 
-// #435: the edit-layout toggle — two side-by-side columns (currentColor, like GITHUB_MARK_SVG / GEAR_SVG,
-// so every theme + dark renders it with no per-theme asset).
-export const LAYOUT_COLUMNS_SVG =
-  '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">' +
-  '<path d="M2.5 2h4a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5Zm7 0h4a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5Z"/></svg>';
+// The page split in two, beside the words "Side by side" (currentColor, like GITHUB_MARK_SVG / GEAR_SVG, so
+// every theme + dark renders it with no per-theme asset).
+const SIDE_SVG =
+  '<svg viewBox="0 0 18 14" width="18" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
+  '<rect x=".9" y=".9" width="16.2" height="12.2" rx="1.8"/><path d="M9 1v12M3.2 4.2h3.4M3.2 7h3.4M3.2 9.8h2.2"/></svg>';
+
+const MODE_TITLES = { view: 'Show the page', edit: 'Show its source', side: 'Show the source and the page' };
+
+// #718: the one control of a page that can be edited, and beside it Save and the status. Built at rest: no
+// page is shown yet, so it is hidden; browser.js `createModeControl` shows what the page can do.
+function buildModeControl() {
+  const button = (mode) =>
+    `<button type="button" class="enscribe-mode" data-enscribe-mode="${mode}" aria-pressed="${mode === 'view'}"` +
+    ` title="${MODE_TITLES[mode]}">${mode === 'side' ? SIDE_SVG : ''}${MODES[mode]}</button>`;
+  return `<span class="enscribe-modes" role="group" aria-label="What to show" hidden>${Object.keys(MODES).map(button).join('')}</span>` +
+    '<button type="button" class="enscribe-edit-save" data-edit-save hidden>Save</button>' +
+    '<span class="enscribe-edit-status" data-edit-status role="status"></span>';
+}
 
 /**
- * Build the shell-actions corner. `edit` renders the Edit toggle (a live-surface affordance — the
- * binder in browser.js flips `?edit` and reloads; `editOn` marks the current state); `layout` renders
- * the #435 edit-layout toggle (stacked ↔ side-by-side, edit-mode-only, article surfaces — the binder in
- * browser.js flips `.enscribe-edit-main--split` and persists per-origin); `repoUrl` renders the GitHub
- * mark. Up to four affordances — Edit, layout, GitHub, gear — in that order (layout beside Edit, both
- * edit-related). None → '' (the chrome is byte-identical for a site with no repo config on a static
+ * Build the shell-actions corner, in this order: `modes` renders the one control of a page that can be edited
+ * (View, Edit, Side by side, with Save and the status; a live surface's, #718); `repoUrl` the GitHub mark;
+ * `settings` the gear. None → '' (the chrome is byte-identical for a site with no repo config on a static
  * page). Placement is the caller's: inline in the top bar, or `--floating`.
  */
-export function buildShellActions({ edit = false, editOn = false, layout = false, repoUrl = null, floating = false, settings = false, document: docTier = false } = {}) {
+export function buildShellActions({ modes = false, repoUrl = null, floating = false, settings = false, document: docTier = false } = {}) {
   const parts = [];
-  if (edit) {
-    parts.push(
-      `<button type="button" class="enscribe-shell-action enscribe-shell-action--edit" data-enscribe-edit-toggle` +
-      ` aria-pressed="${editOn ? 'true' : 'false'}" title="${editOn ? 'Back to the reading view' : 'Edit this page live'}">` +
-      `${editOn ? 'Read' : 'Edit'}</button>`,
-    );
-  }
-  // #435: the edit-layout toggle — present only in edit mode on a split-capable (article) surface. SSR-
-  // rendered stacked (aria-pressed="false"); the browser binder reconciles it to the per-origin persisted
-  // choice on load and re-stamps aria-pressed/title on toggle. Hidden below the split breakpoint by CSS.
-  if (layout) {
-    parts.push(
-      `<button type="button" class="enscribe-shell-action enscribe-shell-action--layout" data-enscribe-layout-toggle` +
-      ` aria-pressed="false" aria-label="Editor layout" title="Show the editor and preview side by side">` +
-      `${LAYOUT_COLUMNS_SVG}</button>`,
-    );
-  }
+  if (modes) parts.push(buildModeControl());
   if (repoUrl) {
     parts.push(
       `<a class="enscribe-shell-action enscribe-shell-action--github" href="${esc(repoUrl)}"` +
       ` aria-label="Project repository on GitHub" title="View source on GitHub">${GITHUB_MARK_SVG}</a>`,
     );
   }
-  // #430: the settings gear — rightmost, after Edit / #435 layout / GitHub. Unlike the others it is
+  // #430: the settings gear — rightmost, after the control and GitHub. Unlike the others it is
   // UNCONDITIONAL on the surfaces that opt in (its reader tier is always available), so a corner carrying
   // only the gear is still a corner — the `parts.length === 0` empty-return no longer fires when `settings`
   // is set.
@@ -84,7 +78,7 @@ export function buildShellActions({ edit = false, editOn = false, layout = false
 // The corner's CSS — exported SEPARATELY so standalone live shells (which never load the website
 // chrome CSS) can inject exactly this block; WEBSITE_NAV_CSS includes it below (one source).
 export const SHELL_ACTIONS_CSS = `
-.enscribe-shell-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--enscribe-space-2, 0.5rem); }
+.enscribe-shell-actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--enscribe-space-2, 0.5rem); }
 .enscribe-shell-action {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2rem; min-height: 2rem; padding: 0.25rem 0.5rem; border-radius: 6px;
@@ -92,25 +86,36 @@ export const SHELL_ACTIONS_CSS = `
   font-family: var(--enscribe-font-sans); font-size: 0.9rem; font-weight: 600; text-decoration: none;
 }
 .enscribe-shell-action:hover { color: var(--enscribe-text-primary, #1f2328); background: var(--enscribe-bg-subtle, #f6f8fa); }
-.enscribe-shell-action--edit[aria-pressed="true"] { color: var(--enscribe-link, #0969da); }
 .enscribe-shell-action--github svg { display: block; }
-/* #435: the edit-layout toggle — SVG block like the GitHub mark; pressed (side-by-side active) reads as
-   the active accent, like the Edit toggle. Below the split breakpoint two columns don't fit, so the
-   toggle hides (its target layout is inert there too — the edit view stays the stacked tab view). */
-.enscribe-shell-action--layout svg { display: block; }
-.enscribe-shell-action--layout[aria-pressed="true"] { color: var(--enscribe-link, #0969da); }
-/* "not all and (min-width: 60rem)" is the EXACT complement of the split grid's min-width:60rem media
-   query (enscribe-shell.css) — gapless, so there is no fractional-width band where the toggle shows but
-   the grid is inactive. Below the breakpoint the toggle hides (its target layout is inert — stacked). */
-@media not all and (min-width: 60rem) { .enscribe-shell-action--layout { display: none; } }
+/* #718: the one control — a row of buttons, the one in force filled in. Save and the status stand beside it. */
+.enscribe-modes { display: inline-flex; border: 1px solid var(--enscribe-border, #d8dee4); border-radius: 7px; overflow: hidden; }
+.enscribe-modes[hidden] { display: none; }
+.enscribe-mode {
+  appearance: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0.25rem 0.65rem;
+  border: 0; border-inline-start: 1px solid var(--enscribe-border, #d8dee4); background: none; cursor: pointer;
+  color: var(--enscribe-text-muted, #57606a); font-family: var(--enscribe-font-sans); font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+}
+.enscribe-mode:first-child { border-inline-start: 0; }
+.enscribe-mode[hidden] { display: none; }
+.enscribe-mode:hover { color: var(--enscribe-text-primary, #1f2328); background: var(--enscribe-bg-subtle, #f6f8fa); }
+.enscribe-mode[aria-pressed="true"] { color: var(--enscribe-bg, #fff); background: var(--enscribe-link, #0969da); }
+.enscribe-edit-save { appearance: none; min-height: 2rem; padding: 0.25rem 0.75rem; border: 0; border-radius: 6px; background: var(--enscribe-link, #0969da); color: var(--enscribe-bg, #fff); cursor: pointer; font-family: var(--enscribe-font-sans); font-size: 0.85rem; font-weight: 600; }
+.enscribe-edit-save[hidden] { display: none; }
+.enscribe-edit-save:hover { filter: brightness(0.94); }
+.enscribe-edit-save:disabled { opacity: 0.6; cursor: default; }
+.enscribe-edit-status { font-family: var(--enscribe-font-sans); font-size: 0.8rem; color: var(--enscribe-text-secondary, #555); }
+/* Empty, it takes no room but stays in the accessibility tree: a status that appears with its words is not announced. */
+.enscribe-edit-status:empty { margin-inline-start: calc(-1 * var(--enscribe-space-2, 0.5rem)); }
 /* Standalone live shells (no top bar): the corner floats fixed top-right — the same pill the
    #398 settings gear will join. Sits above the reading column; the gutter chevrons are vertically
    centered, so the corner (top-anchored) shares no band with them. */
 .enscribe-shell-actions--floating {
   position: fixed; top: 0.6rem; right: 0.75rem; z-index: 120; margin-left: 0;
   background: var(--enscribe-bg, #fff); border: 1px solid var(--enscribe-border, #d8dee4);
-  border-radius: 999px; padding: 0.1rem 0.35rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border-radius: 10px; padding: 0.2rem 0.45rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
+/* The corner stands over the page, so the page begins below it: on a phone it covered the title (#718). */
+body:has(> .enscribe-shell-actions-holder) { margin-top: max(var(--enscribe-space-12, 3rem), 4.25rem); }
 ${SETTINGS_PANEL_CSS}`;
 
 // The website chrome CSS. Modeled on the original docs-site site.css (now in notes/archive/old-docs-site/), retoken'd to --enscribe-*.

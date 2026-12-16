@@ -48,9 +48,9 @@ There are exactly two places a person changes display settings, and they are dif
   valueless VFile) — a control there would be the #443 write-without-read shape. `citation-style`
   is offered as a picker over the accepted-style set (`lib/citation-styles.js`, the same set the
   pipeline's warned-default guard reads).
-- **Where it is available:** **only when editing** — never in read mode. The document tier is an
-  authoring affordance, so it appears in the settings gear only on an editable surface (an article in
-  edit mode, or the website/playground editor). A read-mode page shows the reader tier alone.
+- **Where it is available:** **only once the editor is open** on an article, standalone or on a live website
+  (`delivery-modes.md` §"One control: View, Edit, Side by side"); it then stays in the gear in every state. The
+  document tier is an authoring affordance. A page whose editor was never opened shows the reader tier alone.
 - **How it applies:** the control **rewrites the edited document's `<config>` tag** — the change is
   visible in the source pane (see-what-you-set), and the edit preview reflects it. Picking a
   control's **Default** removes the kwarg (the document falls back to its documented default); any
@@ -104,9 +104,8 @@ without persisting after leaving the editor**:
   change reflects at once.
 - On a **website**, the editor stamps the root during edit so the preview reflects the page's pin, and
   keeps it leak-free by construction: **switching pages resets the root to the site default** (then
-  the newly-active page re-reflects its own pin), and **exiting edit reloads the page** into read
-  mode, which re-stamps the master default. The page pin the picker writes is an editor-preview
-  reflection; the *published* read-mode appearance is still the master's, site-wide.
+  the newly-active page re-reflects its own pin), and so does loading the page again. The page pin the picker
+  writes is an editor-preview reflection; the *published* read-mode appearance is still the master's, site-wide.
 
 ---
 

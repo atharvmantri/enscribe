@@ -1,7 +1,7 @@
 /* enscribe-shell.css — shell-layer chrome for the live app shell (#214).
  *
  * The CSS a live shell needs that is NOT document CSS: the return-to-cover masthead (#206/#209)
- * and the edit-mode Write/Preview chrome (#203). Kept OUT of default.css on purpose (#206:
+ * and the editor's frame (#203). Kept OUT of default.css on purpose (#206:
  * default.css is inlined verbatim into every single-page golden, so this shell/edit chrome would
  * churn them). A live shell <link>s THIS instead of hand-copying it into a <style> block.
  *
@@ -19,60 +19,38 @@
 .enscribe-layout--book .enscribe-toc a.enscribe-book-home { display: block; font-family: var(--enscribe-font-sans); font-weight: 700; font-size: 1rem; line-height: var(--enscribe-line-height-tight); color: var(--enscribe-text-primary); text-decoration: none; padding: 0 0 var(--enscribe-space-3); margin-bottom: var(--enscribe-space-3); border-left: 0; border-radius: 0; border-bottom: 1px solid var(--enscribe-border); }
 .enscribe-layout--book .enscribe-toc a.enscribe-book-home:hover { color: var(--enscribe-link); }
 
-/* Edit-mode Write/Preview chrome (#203). */
-.enscribe-edit-main { display: flex; flex-direction: column; min-width: 0; }
-.enscribe-edit-tabs { display: flex; align-items: center; gap: var(--enscribe-space-2, 0.5rem); border-bottom: 1px solid var(--enscribe-border, #e1e1e1); margin-bottom: var(--enscribe-space-4, 1rem); }
-.enscribe-edit-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--enscribe-space-2, 0.5rem) var(--enscribe-space-3, 0.75rem); margin-bottom: -1px; font: inherit; font-family: var(--enscribe-font-sans); font-weight: 600; font-size: var(--enscribe-text-sm, 0.875rem); color: var(--enscribe-text-secondary, #555); cursor: pointer; }
-.enscribe-edit-tab--active { color: var(--enscribe-text-primary, #1a1a1a); border-bottom-color: var(--enscribe-link, #0052cc); }
-.enscribe-edit-status { margin-left: auto; font-size: var(--enscribe-text-xs, 0.75rem); font-style: italic; color: var(--enscribe-text-secondary, #555); }
-/* #351 — the single-file Save button. `margin-left:auto` right-aligns the Save + status group; when a
-   Save button precedes the status, the status sits just after it (a normal gap, not its own auto-push). */
-.enscribe-edit-save { appearance: none; margin-left: auto; background: var(--enscribe-link, #0052cc); color: #fff; border: 0; border-radius: var(--enscribe-radius, 4px); padding: var(--enscribe-space-1, 0.25rem) var(--enscribe-space-3, 0.75rem); font: inherit; font-family: var(--enscribe-font-sans); font-weight: 600; font-size: var(--enscribe-text-sm, 0.875rem); cursor: pointer; }
-.enscribe-edit-save:hover { filter: brightness(0.94); }
-.enscribe-edit-save:disabled { opacity: 0.6; cursor: default; }
-.enscribe-edit-save + .enscribe-edit-status { margin-left: var(--enscribe-space-2, 0.5rem); }
-/* The SOURCE pane is width-matched to the PREVIEW pane's reading column (the preview carries
-   `enscribe-body content`, so its render sits in the reading column). Without this the editor was
-   full-width and toggling Write↔Preview jumped the text column; now both panes are the same width so
-   the toggle is seamless. CodeMirror lays out within this constraint. */
+/* The editor's frame (#203, #718; delivery-modes.md §"One control: View, Edit, Side by side"): the source pane
+ * and the page's pane. `data-enscribe-mode`, set by the one control, says which are shown; the control offers
+ * Side by side only where two columns fit, so nothing here asks for the screen's width. */
+/* View: the page alone, laid out as if the frame were not there. */
+[data-enscribe-mode="view"].enscribe-edit-main, [data-enscribe-mode="view"] > .enscribe-edit-pane--preview { display: contents; }
+[data-enscribe-mode="view"] > .enscribe-edit-pane--source, [data-enscribe-mode="edit"] > .enscribe-edit-pane--preview { display: none; }
+/* Edit: the source alone, in the page's reading column, so the text does not jump sideways between the two. */
 .enscribe-edit-pane--source { max-width: var(--enscribe-content-width); margin-inline: auto; }
 .enscribe-edit-pane--source .cm-editor { border: 1px solid var(--enscribe-border, #e1e1e1); border-radius: var(--enscribe-radius-sm, 2px); min-height: 65vh; font-size: 0.9rem; }
 .enscribe-edit-pane--source .cm-scroller { font-family: var(--enscribe-font-mono, 'Source Code Pro', ui-monospace, monospace); }
 .enscribe-edit-error { color: #b00020; font-style: italic; }
+/* Side by side: two columns. The source fills its half; the page keeps its own framing, in the narrower cell. */
+[data-enscribe-mode="side"].enscribe-edit-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+[data-enscribe-mode="side"] > .enscribe-edit-pane--source { max-width: none; margin-inline: 0; }
+[data-enscribe-mode="side"] > .enscribe-edit-pane--preview { border-inline-start: 1px solid var(--enscribe-border, #e1e1e1); padding-inline-start: var(--enscribe-space-8, 2rem); }
+/* A page's own layout asks for the screen's width; here it has half of it. So it is laid out as on a narrow screen
+ * (default.css, toc-config-css.js, margin-css.js): one column, the contents list in the text's column, the notes at
+ * the end. The selectors weigh more than theirs. */
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout.enscribe-layout { display: block; max-width: var(--enscribe-content-width); }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-body { max-width: none; margin-inline: 0; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc { position: static; max-height: none; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc-summary { display: revert; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout sidenote { display: none; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list { display: block; }
+/* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen it so
+   two columns fit. Scoped to a NON-website body (`:not(:has(.enscribe-site))`): a website's page already lives in a
+   full-width `.content` under `body:has(.enscribe-site){max-width:none}`, and an unscoped widen here (higher
+   specificity) would OVERRIDE that reset and pin the whole site chrome to 84rem left-aligned. */
+body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"].enscribe-edit-main) { max-width: 84rem; }
 
-/* #435 — the side-by-side (split) edit layout. An OPT-IN mode on the ARTICLE edit view
-   (.enscribe-edit-main--splittable; the book chapter edit-main lacks the marker — it is nested in the
-   3-column book reading column, a competing grid, so it is excluded). The two panes already coexist in
-   one container (the stacked tab view hides the inactive one via `hidden`); split reveals BOTH in two
-   columns. Toggled by the chrome layout button (browser.js), persisted per-origin. Above the split
-   breakpoint ONLY: two columns don't fit on a phone, so below 60rem the class is inert — the view stays
-   the stacked Write/Preview tab view (the layout toggle hides there too, SHELL_ACTIONS_CSS). */
-@media (min-width: 60rem) {
-  .enscribe-edit-main--splittable.enscribe-edit-main--split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  /* the tab bar (which carries Save + the saved/unsaved status) is a full-width toolbar over both columns */
-  .enscribe-edit-main--split > .enscribe-edit-tabs { grid-column: 1 / -1; }
-  /* both panes show: reveal the tab-`hidden` pane by overriding [hidden] (the attribute itself is left
-     intact, so leaving split restores the exact tab state); the Source|Preview tab buttons are redundant
-     when both panes are visible, so they are hidden (the bar keeps Save + status). */
-  .enscribe-edit-main--split .enscribe-edit-pane[hidden] { display: block; }
-  .enscribe-edit-main--split .enscribe-edit-tab { display: none; }
-  /* left column: the editor FILLS its half (the reading-column width-match is for the stacked toggle only) */
-  .enscribe-edit-main--split .enscribe-edit-pane--source { max-width: none; margin-inline: 0; }
-  /* right column: the PREVIEW keeps its read-mode `content` framing (live ≡ read preserved — the render
-     still matches read mode exactly, just sitting in the narrower cell); a rule + padding divide the two. */
-  .enscribe-edit-main--split .enscribe-edit-pane--preview {
-    border-inline-start: 1px solid var(--enscribe-border, #e1e1e1);
-    padding-inline-start: var(--enscribe-space-8, 2rem);
-  }
-  /* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen
-     it so two columns fit. Scoped to a NON-website body (`:not(:has(.enscribe-site))`): the website edit
-     surface already lives in a full-width `.content` under `body:has(.enscribe-site){max-width:none}`, and
-     an unscoped widen here (higher specificity) would OVERRIDE that reset and pin the whole site chrome to
-     84rem left-aligned in split mode. The book layout is untouched (split is article-only). `:has()`
-     mirrors website-nav's `body:has(.enscribe-site)`. */
-  body:not(:has(.enscribe-site)):has(.enscribe-edit-main--splittable.enscribe-edit-main--split) { max-width: 84rem; }
+/* Printed, the page alone, in every state. */
+@media print {
+  .enscribe-edit-main[data-enscribe-mode], [data-enscribe-mode] > .enscribe-edit-pane--preview { display: contents; }
+  [data-enscribe-mode] > .enscribe-edit-pane--source, .enscribe-shell-actions.enscribe-shell-actions { display: none; }
 }
