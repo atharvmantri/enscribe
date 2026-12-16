@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { mountLiveWebsite, mountLiveShell } from '../src/interpreter/browser.js';
-import { SETTINGS_PANEL_CSS, gearControlSpecs } from '../src/interpreter/assets/settings-panel.js';
+import { gearControlSpecs } from '../src/interpreter/assets/settings-panel.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'master-website');
 const read = (n) => readFileSync(join(DIR, n), 'utf8');
@@ -131,6 +131,13 @@ function refAnchor(html, targetId) {
 }
 // Scheme-normalize a cross-page href → its owner page slug (live keeps `?page=owner#anchor`).
 const ownerOfHref = (href) => (String(href).match(/[?&]page=([^#&]+)/) || [])[1] ?? null;
+
+/** Open the gear, as a reader does: its document settings are built then. */
+async function openGear() {
+  const gear = global.document.querySelector('details.enscribe-shell-settings');
+  for (const open of [false, true]) { gear.open = open; await new Promise((done) => { setTimeout(done, 5); }); }
+  return gear;
+}
 
 export async function run() {
   // (Removed with the maintainer's nav-only decision: the shell's `buildOnThisPage` rail builder and its
@@ -367,7 +374,7 @@ export async function run() {
     } finally { restoreDom(orig); }
   }
 
-  // ── #434: the document tier reaches the WEBSITE/playground editor (theme picker rewrites <config>) ──
+  // ── #434: the document tier reaches the WEBSITE editor (theme picker rewrites <config>) ──
   {
     // READ MODE (no editor): the document tier is ABSENT — a read-only website shows the reader tier alone.
     const { dom, orig } = installDom();
@@ -380,21 +387,23 @@ export async function run() {
   }
   {
     // EDIT MODE on an article page: the picker is present + wired, and choosing a theme rewrites the
-    // page's <config> in the SOURCE buffer (the playground showpiece), idempotently.
+    // page's <config> in the SOURCE buffer idempotently.
     const { dom, orig } = installDom();
     try {
       const stub = makeEditorStub();
       const root = await mountLiveWebsite('#root', MASTER, { editor: stub.editor, editDebounceMs: 0 });
+      assert.ok(!root.querySelector('[data-doc]'), 'until the gear is opened the page is not read for its settings');
+      await openGear();
       const themeSel = root.querySelector('.enscribe-settings-panel [data-doc="theme"]');
       assert.ok(themeSel, 'edit mode on an article page: the document tier (theme picker) is present in the gear');
       const docTier = root.querySelector('.enscribe-settings-tier--doc');
-      assert.ok(docTier && !docTier.hidden, 'the document tier is visible on an editable article page');
+      assert.ok(docTier, 'the document tier is there on an editable article page');
       // The Home page carries no <config>; picking a theme INSERTS one, rewritten in the source buffer.
       themeSel.value = 'tufte';
       themeSel.dispatchEvent(new dom.window.Event('change'));
       assert.ok(/<config[^>]*\btheme=tufte\b/.test(stub.last.value),
         'picking a theme rewrites the page <config> in the source buffer (theme=tufte, visible in the source pane)');
-      console.log('PASS: document tier — the website/playground theme picker rewrites <config> in the source');
+      console.log('PASS: document tier — the website theme picker rewrites <config> in the source');
 
       // IN-PLACE idempotency: switching themes updates the SAME kwarg (never stacking a duplicate <config>).
       themeSel.value = 'modern';
@@ -483,25 +492,17 @@ export async function run() {
         // surfaced as a finding in the #445 slice report, not silently fixed here.)
       }
 
-      // Navigating to a NON-article edit surface (a not-found page) HIDES the document tier — reader tier
+      // Navigating to a NON-article edit surface (a not-found page) takes the document tier out — reader tier
       // only — AND resets the root variant to the site-wide default, so the prior page's dark pick does not
       // leak (#443). The MASTER carries no variant, so the default clears the attribute.
       popTo(dom, '?page=__nope__');
-      const docTierAfter = root.querySelector('.enscribe-settings-tier--doc');
-      assert.ok(docTierAfter && docTierAfter.hidden === true,
-        'the document tier is hidden on a not-found (non-article) edit page (resetDocumentTier)');
+      await openGear();
+      assert.ok(!root.querySelector('.enscribe-settings-tier--doc'), 'a not-found (non-article) page has no document tier, also when the gear is opened');
       assert.ok(!dom.window.document.documentElement.getAttribute('data-theme-variant'),
         'switching pages resets the root variant to the site default — the prior page pick does not leak (#443)');
-      console.log('PASS: document tier — hidden on a non-article edit surface; the prior page variant does not leak (#443)');
+      console.log('PASS: document tier — gone on a non-article edit surface; the prior page variant does not leak (#443)');
     } finally { restoreDom(orig); }
   }
-  // The panel CSS must reset [hidden] to display:none so the tier hide takes VISUAL effect — the author
-  // `.enscribe-settings-tier { display:flex }` otherwise overrides the UA `[hidden]{display:none}` (jsdom does
-  // no layout, so this structural guard stands in for the browser-visual check; #434).
-  assert.ok(/\.enscribe-settings-tier\[hidden\]\s*\{\s*display:\s*none/.test(SETTINGS_PANEL_CSS),
-    'SETTINGS_PANEL_CSS resets [hidden] to display:none so a hidden tier is actually invisible (author > UA cascade)');
-  console.log('PASS: document tier — the [hidden] CSS reset makes the tier hide take visual effect');
-
   // ── S2c regression: a pending preview re-render must NOT leak into the next page (debounce cancelled on nav) ──
   {
     const { dom, orig } = installDom();

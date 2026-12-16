@@ -110,6 +110,22 @@ export async function run() {
     console.log('PASS: L2 — live view = renderChapter + C\'s chrome with ?chapter= routes; cross-chapter refs route to the owning chapter + section');
   }
 
+  // ── a chapter's view carries the code that draws the diagrams it holds, as a built page does (#719) ──
+  {
+    const own = new VFile({ path: 'book.emd' });
+    const tree = assembleMasterDocument({
+      source: '<meta type=book title="B" />\n\n<chapter src=tune.emd />\n\n<chapter src=plain.emd />\n',
+      readFile: (name) => ({ 'tune.emd': '<meta title="Tune" />\n\n<diagram abc |\nX:1\nK:C\nCDEF|\n>\n', 'plain.emd': '<meta title="Plain" />\n\nWords.\n' })[name],
+      resolve: (rel) => rel, parse: (text) => proc.parse(text),
+    });
+    const book = buildLiveBook({ numbered: proc.runSync(tree, own), file: own });
+    const [tune, plain] = [0, 1].map((i) => renderLiveChapterView(book, i, { proc, file: own }));
+    assert.ok(tune.includes('data-enscribe-dsl="abc"'), 'the first chapter holds a tune');
+    assert.ok(/<script src="[^"]*abcjs/.test(tune), 'its view brings what draws it');
+    assert.ok(!/<script src=/.test(plain), 'a chapter with no diagram brings none');
+    console.log('PASS: L2 — a live chapter carries the code that draws its own diagrams, and no other');
+  }
+
   // ── the chapter-as-page ROUTER: chapter from ?chapter=, section from #hash (no competition) ──
   {
     assert.deepStrictEqual(resolveRoute('', '', model), { cover: true },

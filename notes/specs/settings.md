@@ -48,9 +48,10 @@ There are exactly two places a person changes display settings, and they are dif
   valueless VFile) — a control there would be the #443 write-without-read shape. `citation-style`
   is offered as a picker over the accepted-style set (`lib/citation-styles.js`, the same set the
   pipeline's warned-default guard reads).
-- **Where it is available:** **only once the editor is open** on an article, standalone or on a live website
+- **Where it is available:** **only once the editor is open** on an article, standalone or on a website, live or built
   (`delivery-modes.md` §"One control: View, Edit, Side by side"); it then stays in the gear in every state. The
-  document tier is an authoring affordance. A page whose editor was never opened shows the reader tier alone.
+  document tier is an authoring affordance. A page whose editor was never opened shows the reader tier alone. The gear
+  reads the source when it is opened, so it shows what the source says then.
 - **How it applies:** the control **rewrites the edited document's `<config>` tag** — the change is
   visible in the source pane (see-what-you-set), and the edit preview reflects it. Picking a
   control's **Default** removes the kwarg (the document falls back to its documented default); any
@@ -65,7 +66,7 @@ There are exactly two places a person changes display settings, and they are dif
   the master where `<config>` lives; a website's loop edits the current page, not the master. So the
   book document tier is not offered in the per-chapter loop, and the website document tier edits the
   *current page* (see precedence below). This is also why the **Book navigation family and the
-  website-scope master options (`sidebar`, `repo`, `playground`) have no gear controls**: the master
+  website-scope master options (`sidebar`, `repo`, `editable`) have no gear controls**: the master
   `<config>` they live in is in no editor buffer, so a control could not rewrite it visibly. The
   master-`<config>` editing affordance — one design covering both the book master and the website
   master, per Ariel's ruling — is **#468**; until it lands, the gear guard
@@ -82,7 +83,7 @@ Two questions: what governs **read mode**, and what the **editor preview** shows
 
 1. **The master `<config>` is the site-wide / document default.** A website's appearance is the
    website master's `<config>`, uniform across every page (a per-page appearance that flipped between
-   pages of one site would be jarring) — the same site-wide read as `repo` / `playground` / the site
+   pages of one site would be jarring) — the same site-wide read as `repo` / `editable` / the site
    icon. A standalone document's appearance is its own master `<config>`. This is the static behavior
    since #431; **the live site must match it** — the live-website mount stamps the master's
    `theme-variant` and injects the master's `theme`, exactly as the static build does server-side.
@@ -102,8 +103,9 @@ without persisting after leaving the editor**:
 
 - On a **standalone document**, the root IS the document, so the pin is stamped directly; a variant
   change reflects at once.
-- On a **website**, the editor stamps the root during edit so the preview reflects the page's pin, and
-  keeps it leak-free by construction: **switching pages resets the root to the site default** (then
+- On a **website**, the editor stamps the root during edit so the preview reflects the page's pin: on a live
+  website with a default of its own from the first press on, on a built page once the pin is picked in the gear
+  (opening its editor changes nothing of a built page). It keeps it leak-free by construction: **switching pages resets the root to the site default** (then
   the newly-active page re-reflects its own pin), and so does loading the page again. The page pin the picker
   writes is an editor-preview reflection; the *published* read-mode appearance is still the master's, site-wide.
 

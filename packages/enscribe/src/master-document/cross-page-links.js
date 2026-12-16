@@ -82,6 +82,21 @@ export function isEmptyLabel(node) {
 }
 
 /**
+ * Write a website's routes (`href="?page=<slug>[&chapter=<stem>][#…]"`) as a built site's addresses. Only a link that
+ * begins with the route is one; a `#…` behind it stays.
+ *
+ * @param {string} html
+ * @param {(slug: string, stem: string|null) => string|null} addressOf - null leaves the link as it is
+ * @returns {string}
+ */
+export function routesToAddresses(html, addressOf) {
+  return String(html).replace(/href="\?page=([^"#&]+)(?:&(?:amp;|#x26;)?chapter=([^"#&]+))?/g, (route, slug, stem) => {
+    const address = addressOf(slug, stem ?? null);
+    return address == null ? route : `href="${address}`;
+  });
+}
+
+/**
  * Resolve `<a data-page-slug="slug">label</a>` internal page links STRUCTURALLY, IN THE HAST TREE, at
  * render time — before the compiler serializes it (the #318 render-time resolver; no HTML re-parse).
  * Walks every `<a>` carrying the `data-page-slug` marker the <a> handler emits, and asks

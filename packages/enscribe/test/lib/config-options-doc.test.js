@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG_KWARGS } from '../../src/interpreter/lib/apparatus-allowlists.js';
-import { buildSettingsPanel } from '../../src/interpreter/assets/settings-panel.js';
+import { buildDocumentTier } from '../../src/interpreter/assets/settings-panel.js';
 import * as numberingModule from '../../src/interpreter/plugins/numbering.js';
 import {
   CONFIG_OPTIONS_DOC, CONFIG_WILDCARD_DOC, CONFIG_FAMILIES,
@@ -130,7 +130,7 @@ export function run() {
 
   // The settings gear's document tier: a boolean row offers Default, then every accepted value.
   {
-    const panel = buildSettingsPanel({ document: true });
+    const panel = buildDocumentTier();
     const optionsOf = (key) => {
       const sel = (panel.match(new RegExp(`<select[^>]*data-doc="${key}"[^>]*>([\\s\\S]*?)</select>`)) ?? [])[1];
       return sel == null ? null : [...sel.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);

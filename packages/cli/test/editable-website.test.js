@@ -1,0 +1,375 @@
+// An editor on every page of a built website (#719; notes/specs/delivery-modes.md, "An editor on a built page").
+//
+// The site built here holds every kind of page a website can: articles with references and links to other pages, an
+// included file, a library, a table from a file, content its main file adds to a page, a page in a group; a book
+// with a cover, with a chapter written in its main file and one written inside another chapter's file; a page
+// written inside the main file, and one that is not there.
+//
+// And pages that are read in a way of their own: in strict mode (one file, several files, a book), one that sets its own
+// light or dark, one with a file missing, a book written wholly in its main file.
+//
+//   (1) `<config editable />` decides: with it, each page that has a source of its own has the control, and the
+//       source beside it; without it, nothing of an editor is in the site (#726).
+//   (2) THE LAW: on every page that can be edited, a change is shown, and the change undone gives back the page as
+//       it was built, its links and the lists beside it included. (jsdom, with a stand-in editor.)
+//   (3) In a real browser: what the page does before its editor has come, and where it cannot come.
+
+import assert from 'node:assert';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { join, dirname, extname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { JSDOM } from 'jsdom';
+import { buildStaticWebsite } from '../src/static-website.js';
+import { SAVE_STATUS } from '@enscribejs/enscribe';
+import { editBuiltPage } from '../../enscribe/src/interpreter/browser.js';
+import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
+import { forward, forwardingPage } from '../../../scripts/forward-live.mjs';
+
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
+const SOURCE = 'enscribe-source.json';
+const REFERENCES = 'enscribe-references.json';
+const ENGINE = ['editor-codemirror.js', 'enscribe-shell.css', 'enscribe.browser.global.js'];
+
+const FILES = {
+  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Imprint>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
+  'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n</bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
+  'home/parts/more.emd': 'Words of an included file. <a home | Home itself>.\n',
+  'home/data.csv': 'a,b\n1,2\n',
+  'home/refs.bib': '@book{doe, title={A Work}, author={Doe, Jane}, year={2001}, publisher={P}}\n',
+  'about.emd': '<meta type=article slug=about>\n<title | About>\n</meta>\n\n<section #sec:about-part numbered | About part>\n\nChange me. Back to <a home>, and <ref @sec:home-part>. By route: <a href="?page=guide&chapter=first" | the first chapter>. <note | A note.>\n',
+  'strict.emd': '<meta type=article slug=strict>\n<title | Strict>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n- not a list\n',
+  'strict-parts/index.emd': '<meta type=article slug=strict-parts>\n<title | Strict Parts>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n<include src="part.emd" />\n',
+  'strict-parts/part.emd': 'Included, *not emphasis* either.\n',
+  'strict-book/index.emd': '<meta type=book slug=strict-book>\n<title | Strict Book>\n</meta>\n\n<config strict-mode=sigil />\n\n<chapter src=only.emd />\n',
+  'strict-book/only.emd': '<meta title="Only" />\n\nChange me. *not emphasis*\n\n- not a list\n',
+  'own.emd': '<meta type=article slug=own>\n<title | Own>\n</meta>\n\n<config theme-variant=dark theme=tufte />\n\nChange me.\n',
+  'lacks.emd': '<meta type=article slug=lacks>\n<title | Lacks>\n</meta>\n\nChange me.\n\n<include src="gone.emd" />\n\n<data>\n<library src="gone.bib" />\n</data>\n\n<bibliography>\n</bibliography>\n',
+  'inbook/index.emd': '<meta type=book slug=inbook>\n<title | In Book>\n</meta>\n\n<!-- kept private -->\n\n<chapter | All here>\n\nWords.\n',
+  'guide/index.emd': '<meta type=book slug=guide>\n<title | The Guide>\n</meta>\n\n<config back-to-top />\n\n<chapter src=first.emd />\n\n<chapter src=second.emd />\n\n<chapter | Inline>\n\nWritten in the book\'s main file.\n',
+  'guide/first.emd': '<meta title="First" />\n\nSee <ref @sec:second-part>, <ref @sec:about-part> and <a about | about us>.\n\n<section #sec:first-part | Alpha>\n\nChange me.\n\n<fig #fig:one | src=pic.png caption="One.">\n\n<chapter #ch:extra | Extra>\n\nChange me. Written in the first chapter\'s file.\n',
+  'guide/second.emd': '<meta title="Second" />\n\n<section #sec:second-part | Beta>\n\nChange me. <ref @fig:one>.\n\n<section #sec:deep | Deep>\n\nText.\n',
+};
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+function writeSite(dir, config) {
+  for (const [name, text] of Object.entries(FILES)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), typeof text === 'function' ? text(config) : text, 'utf8');
+  }
+  for (const d of ['home', 'guide']) writeFileSync(join(dir, d, 'pic.png'), PNG);
+  return dir;
+}
+const build = (dir) => buildStaticWebsite({ masterSource: readFileSync(join(dir, 'index.emd'), 'utf8'), masterDir: dir, defaultCss: '' });
+
+// The pages with a source of their own: each page → the file its editor holds.
+const EDITABLE = {
+  'index.html': 'home/index.emd',
+  'group/about/index.html': 'about.emd',
+  'group/guide/first.html': 'guide/first.emd',
+  'group/guide/extra.html': 'guide/first.emd',
+  'group/guide/second.html': 'guide/second.emd',
+  'strict/index.html': 'strict.emd',
+  'strict-parts/index.html': 'strict-parts/index.emd',
+  'strict-book/only.html': 'strict-book/only.emd',
+  'own/index.html': 'own.emd',
+  'lacks/index.html': 'lacks.emd',
+};
+const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'imprint/index.html', 'ghost/index.html', 'inbook/index.html', 'inbook/all-here.html'];
+// What the page says of a file that was not there names a folder of the author's computer (#574), and only there.
+const READING_ERROR = /could not load library source “gone\.bib”: [^<]*/g;
+
+/** The page in jsdom, at its address in the site. */
+async function inPage(html, path, body) {
+  const dom = new JSDOM(html, { url: `https://example.org/site/${path}` });
+  const { window } = dom;
+  const stored = new Map();
+  const storage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: (k) => stored.delete(k) };
+  Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
+  window.matchMedia = () => ({ matches: true, addEventListener() {} });
+  window.scrollTo = () => {};
+  const names = { window, document: window.document, location: window.location, history: window.history, localStorage: storage };
+  const keep = Object.fromEntries(Object.keys(names).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, value] of Object.entries(names)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  try { return await body(window.document); } finally {
+    for (const [k, d] of Object.entries(keep)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
+  }
+}
+
+/** The page as a reader has it: its content without the editor's frame, scripts and styles, each link where it leads. */
+function asRead(document) {
+  const copy = document.querySelector('.enscribe-site .content').cloneNode(true);
+  const frame = copy.querySelector('.enscribe-edit-main');
+  frame?.replaceWith(...frame.querySelector('[data-edit-pane="preview"]').childNodes);
+  for (const el of copy.querySelectorAll('script, style, link')) el.remove();
+  for (const a of copy.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), document.location.href).href.replace(/index\.html(?=$|#)/, ''));
+  for (const b of copy.querySelectorAll('[data-enscribe-bound]')) { b.removeAttribute('data-enscribe-bound'); b.setAttribute('hidden', ''); }
+  return copy.innerHTML.replace(READING_ERROR, 'GONE').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+}
+
+/** What the page's own script is told, as it stands in the page. */
+const told = (html) => { const m = /<script data-enscribe-page-editor>[\s\S]*?\)\((\{[\s\S]*?\})\);<\/script>/.exec(html); return m && JSON.parse(m[1]); };
+
+export async function run_tests() {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-editable-'));
+  try {
+    const site = writeSite(join(dir, 'src'), 'editable');
+    const built = build(site);
+
+    // ── (1) which pages have the control, and what is published for them ───────────────────────────────
+    {
+      for (const path of Object.keys(EDITABLE)) {
+        const html = built.pages.get(path);
+        assert.ok(html, `the site has ${path}: ${[...built.pages.keys()].join(', ')}`);
+        assert.ok(html.includes('class="enscribe-modes"') && told(html), `${path} has a source of its own, so it has the control`);
+      }
+      for (const path of NOT_EDITABLE) {
+        const html = built.pages.get(path);
+        assert.ok(html, `the site has ${path}`);
+        assert.ok(!html.includes('class="enscribe-modes"') && !told(html), `${path} has no source of its own, so no control`);
+      }
+      const files = [...built.files.keys()].sort();
+      const folders = new Set(Object.keys(EDITABLE).map((path) => dirname(path)));
+      assert.deepEqual(files, [REFERENCES, ...[...folders].map((d) => join(d, SOURCE))].sort(), 'one file with the site\'s references, one with the source of each page or book that can be edited, and no other: a book written in its main file keeps it to itself');
+      const home = JSON.parse(built.files.get(SOURCE));
+      assert.deepEqual([home.main, Object.keys(home.files).sort()], ['index.emd', ['data.csv', 'index.emd', 'parts/more.emd', 'refs.bib']], 'a page\'s source travels with every file the page reads, and no other');
+      assert.equal(home.files['index.emd'], FILES['home/index.emd'], 'as it was written');
+      const book = JSON.parse(built.files.get(`group/guide/${SOURCE}`));
+      assert.deepEqual(Object.keys(book.files).sort(), ['first.emd', 'index.emd', 'second.emd'], 'a book has one, with all its chapters');
+      for (const [name, text] of built.files) assert.ok(!text.includes(dir), `${name} holds no path of the author's computer`);
+      console.log('PASS: editable website — each page with a source of its own has the control, with its source beside it; the others have neither');
+    }
+
+    // ── (2) the law, on every page that can be edited ──────────────────────────────────────────────────
+    const references = JSON.parse(built.files.get(REFERENCES));
+    for (const [path, file] of Object.entries(EDITABLE)) {
+      await inPage(built.pages.get(path), path, async (document) => {
+        const html = built.pages.get(path);
+        const page = told(html);
+        const source = JSON.parse(built.files.get(join(dirname(path), SOURCE)));
+        const asBuilt = asRead(document);
+        let type; let shownText; let mounts = 0;
+        const editorFactory = async () => ({ mount(el, { value, onChange }) { mounts += 1; shownText = value; type = onChange; return { destroy() {}, setValue: onChange }; } });
+        const press = async (mode) => { document.querySelector(`button[data-enscribe-mode="${mode}"]`).click(); await new Promise((r) => setTimeout(r, 0)); };
+        await editBuiltPage({ page, source, references, mode: 'edit', editorFactory });
+        assert.equal(shownText, FILES[file], `${path}: the editor holds the file the page is written in`);
+        assert.equal(document.querySelector('.enscribe-edit-main').getAttribute('data-enscribe-mode'), 'edit', `${path}: the pressed button is in force`);
+        assert.ok(document.location.search.includes('edit'), `${path}: the address says the page is being edited`);
+        await press('view');
+        assert.equal(asRead(document), asBuilt, `${path}: opening the editor changes nothing of the page`);
+        assert.equal(document.documentElement.getAttribute('data-theme-variant'), null, `${path}: nor its light or dark, also where the page sets its own: reading shows the site's`);
+        await press('edit');
+        type(FILES[file].replaceAll('Change me.', 'It is changed.')); await press('view');
+        assert.equal(asRead(document), asBuilt.replaceAll('Change me.', 'It is changed.'), `${path}: a change shows, and nothing else of the page changes`);
+        assert.equal(document.querySelector('[data-edit-status]').textContent, SAVE_STATUS.here.text, `${path}: the status says where the change is`);
+        await press('edit');
+        const at = path.endsWith('extra.html') ? FILES[file].lastIndexOf('Change me.') : FILES[file].indexOf('Change me.');   // that chapter's own
+        type(`${FILES[file].slice(0, at)}<section #sec:new | New>\n\n${FILES[file].slice(at)}`); await press('view');
+        assert.ok(document.querySelector('#sec\\:new'), `${path}: a new section shows`);
+        await press('edit');
+        type(FILES[file]); await press('view');
+        assert.equal(asRead(document), asBuilt, `${path}: the change undone gives back the page as it was built`);
+        assert.equal(mounts, 1, `${path}: one editor, opened once`);
+        assert.equal(document.querySelectorAll('[class*="ref-error"]').length, 0, `${path}: no reference is missing`);
+      });
+    }
+    console.log(`PASS: editable website — THE LAW: on each of ${Object.keys(EDITABLE).length} kinds of page, a change undone gives back the page as it was built`);
+
+    // ── The words of a file that could not be read, without the author's folders (#574) ─────────────────
+    assert.deepEqual(JSON.parse(built.files.get(`lacks/${SOURCE}`)).files['gone.bib'], { error: 'no such file or directory' });
+
+    // ── The author picks light or dark in the gear, and sees it ────────────────────────────────────────
+    await inPage(built.pages.get('own/index.html'), 'own/', async (document) => {
+      let text;
+      await editBuiltPage({ page: told(built.pages.get('own/index.html')), source: JSON.parse(built.files.get(`own/${SOURCE}`)), references, mode: 'edit',
+        editorFactory: async () => ({ mount(el, { value, onChange }) { text = value; return { setValue(next) { text = next; onChange(next); } }; } }) });
+      const gear = document.querySelector('details.enscribe-shell-settings');
+      gear.open = true; await new Promise((r) => setTimeout(r, 5));
+      const pick = gear.querySelector('select[data-doc="theme-variant"]');
+      assert.equal(pick.value, 'dark', 'the gear shows what the source says');
+      pick.value = 'light'; pick.dispatchEvent(new document.defaultView.Event('change'));
+      assert.ok(text.includes('theme-variant=light'));
+      assert.equal(document.documentElement.getAttribute('data-theme-variant'), 'light', 'a choice is shown at once');
+    });
+
+    // ── A book's chapter keeps its address when its title changes ──────────────────────────────────────
+    await inPage(built.pages.get('group/guide/second.html'), 'group/guide/second.html', async (document) => {
+      let type;
+      const html = built.pages.get('group/guide/second.html');
+      await editBuiltPage({ page: told(html), source: JSON.parse(built.files.get(`group/guide/${SOURCE}`)), references, mode: 'edit', editorFactory: async () => ({ mount(el, { onChange }) { type = onChange; return {}; } }) });
+      type(FILES['guide/second.emd'].replace('"Second"', '"Renamed"'));
+      document.querySelector('button[data-enscribe-mode="view"]').click();
+      const rail = [...document.querySelectorAll('nav.enscribe-chapter-rail a')].find((a) => a.textContent.includes('Renamed'));
+      assert.equal(rail && new URL(rail.getAttribute('href'), document.location.href).pathname, '/site/group/guide/second.html', 'a chapter with a new title is still at the address it was built at');
+    });
+
+    // ── (1) again, by the command: what is in the site's folder, and what it says ──────────────────────
+    {
+      const run = (config, ...more) => {
+        const from = writeSite(mkdtempSync(join(dir, 'src-')), config);
+        const to = mkdtempSync(join(dir, 'out-'));
+        const r = spawnSync(process.execPath, [CLI, 'build', join(from, 'index.emd'), '-o', to, ...more], { encoding: 'utf8' });
+        assert.equal(r.status, 0, r.stderr);
+        return { to, said: r.stdout + r.stderr };
+      };
+      const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads.';
+      const REPLACED = '`playground=` is not used any more. Write `<config editable />` and every page has its own editor.';
+      const count = (text, part) => text.split(part).length - 1;
+
+      const yes = run('editable');
+      assert.deepEqual(readdirSync(yes.to).filter((n) => ENGINE.includes(n) || n === 'default.css'), ENGINE, 'the engine, the editor and its styles stand once, at the root, and nothing the pages do not use');
+      assert.ok(existsSync(join(yes.to, REFERENCES)) && existsSync(join(yes.to, 'group/guide', SOURCE)));
+      assert.equal(count(yes.said, PUBLISHED), 1, `the build says once that the source is published: ${yes.said}`);
+
+      for (const config of ['', 'editable=false']) {
+        const no = run(config);
+        const all = readdirSync(no.to, { recursive: true }).map(String);
+        assert.deepEqual(all.filter((n) => /enscribe|editor|default\.css|\.emd$|\.json$/.test(n)), [], `#726: a site whose author did not ask ("${config}") holds nothing of an editor, and no file no page uses`);
+        assert.ok(!no.said.includes('edited'), no.said);
+        for (const n of all.filter((x) => x.endsWith('.html'))) assert.ok(!/enscribe-modes"|data-enscribe-page-editor|Open in playground/.test(readFileSync(join(no.to, n), 'utf8')), `${n} has nothing of an editor`);
+      }
+
+      const old = run('playground=about');
+      assert.equal(count(old.said, REPLACED), 1, `an author who set the old word is told once what to write instead: ${old.said}`);
+      for (const n of readdirSync(old.to, { recursive: true }).map(String).filter((x) => x.endsWith('.html'))) assert.ok(!readFileSync(join(old.to, n), 'utf8').includes('Open in playground'), `${n} has no link to a live copy`);
+      const both = run('editable playground=about');
+      assert.deepEqual([count(both.said, REPLACED), count(both.said, PUBLISHED)], [1, 1], 'with both words, both are said');
+      assert.equal(run('editable', '--quiet').said, '', 'a quiet build says nothing');
+      console.log('PASS: editable website — the author decides: with `editable` the site holds one engine and the sources, without it nothing of an editor (#726); the old word is said once');
+    }
+
+    // ── The docs site's old addresses, /live/…, lead to the pages themselves (scripts/forward-live.mjs) ─────
+    {
+      const addresses = Object.fromEntries(Object.entries(references.pages).map(([slug, p]) => [slug, p.address]));
+      for (const [old, now] of Object.entries({
+        '': '../', '?page=home': '../', '?page=about': '../group/about/', '?page=about&edit': '../group/about/?edit',
+        '?page=about&edit=#sec:about-part': '../group/about/?edit#sec:about-part', '?page=guide': '../group/guide/',
+        '?page=guide&chapter=first#sec:first-part': '../group/guide/first.html#sec:first-part',
+        '?page=nosuch': '../', '?page=constructor': '../', '?page=guide&chapter=../x': '../group/guide/..%2Fx.html',
+      })) {
+        const u = new URL(old, 'https://example.org/live/');
+        assert.equal(forward(addresses, u.search, u.hash), now, `/live/${old} leads to ${now}`);
+      }
+      assert.ok(forwardingPage(addresses).includes(forward.toString()), 'the page runs that function');
+      console.log('PASS: editable website — the docs site\'s old addresses lead to the pages themselves');
+    }
+
+    await inBrowser(dir, site);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// ── (3) a real browser: before the editor has come ────────────────────────────────────────────────────────
+async function inBrowser(dir, from) {
+  const driver = await detectDriver();
+  if (!driver) {
+    console.log('SKIP: editable website in a real browser — no playwright/puppeteer driver importable.');
+    console.log('      Human check: build a site with `<config editable />`, serve it, press Edit on a page at once and after a moment.');
+    return;
+  }
+  const out = join(dir, 'served');
+  const r = spawnSync(process.execPath, [CLI, 'build', join(from, 'index.emd'), '-o', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+  const asked = []; let hold = 0; let refuse = false;
+  const server = createServer((q, s) => {
+    let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+    asked.push(p);
+    const ours = /enscribe|editor/.test(p);
+    const answer = () => {
+      const f = join(out, p);
+      if ((ours && refuse) || !existsSync(f)) { s.writeHead(404); s.end(); return; }
+      s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }); s.end(readFileSync(f));
+    };
+    if (ours && hold) setTimeout(answer, hold); else answer();
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined);
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const until = async (p, fn, what) => { for (let i = 0; i < 100; i++) { if (await p.eval(fn)) return; await wait(50); } assert.fail(`${what}: it did not come about in 5 s`); };
+  const state = (p) => p.eval(() => ({
+    pressed: [...document.querySelectorAll('button[data-enscribe-mode][aria-pressed="true"]')].map((b) => b.textContent).join(),
+    buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join(),
+    mode: document.querySelector('.enscribe-edit-main')?.getAttribute('data-enscribe-mode') ?? null,
+    frames: document.querySelectorAll('.enscribe-edit-main').length, editors: document.querySelectorAll('.cm-content').length,
+    status: document.querySelector('[data-edit-status]')?.textContent, hover: document.querySelector('[data-edit-status]')?.title,
+    edit: new URLSearchParams(location.search).has('edit'), engine: typeof window.enscribe !== 'undefined',
+  }));
+  const press = (p, mode) => p.click(`button[data-enscribe-mode="${mode}"]`);
+  const editor = () => !!document.querySelector('.cm-content');
+  try {
+    const open = async (path, width = 1300) => { const p = await browser.page(false); await p.setViewport({ width, height: 900 }); await p.goto(base + path); return p; };
+
+    // The page stands; its files are fetched quietly, and nothing of them runs until a press.
+    let p = await open('/group/about/');
+    assert.deepEqual([(await state(p)).buttons, (await state(p)).pressed], ['View,Edit,Side by side', 'View'], 'an article opens in View, with the three buttons');
+    for (let i = 0; i < 100 && asked.filter((a) => /enscribe|editor/.test(a)).length < 5; i++) await wait(50);
+    assert.deepEqual(asked.filter((a) => /enscribe|editor/.test(a)).sort(), [`/${REFERENCES}`, ...ENGINE.map((n) => `/${n}`), `/group/about/${SOURCE}`].sort(), 'in the background it fetches the engine, the editor, its styles, the page\'s source and the site\'s references');
+    await wait(200);
+    assert.equal((await state(p)).engine, false, 'and runs none of them');
+    const before = asked.length; refuse = true;   // from here on, the files are to be had no more
+    await press(p, 'side'); await until(p, editor, 'the editor opens');
+    const side = await state(p);
+    assert.deepEqual([side.mode, side.pressed, side.status, side.edit], ['side', 'Side by side', '', true], 'what was pressed is in force');
+    assert.deepEqual(asked.slice(before).filter((a) => /enscribe|editor/.test(a)), [], 'the editor opens from what has come, also with no network by then');
+    await p.type('.cm-content', 'Typed. '); await until(p, () => document.querySelector('[data-edit-pane="preview"]').textContent.includes('Typed.'), 'the page beside the source follows it');
+    assert.equal((await state(p)).status, SAVE_STATUS.here.text);
+    refuse = false;
+
+    // Pressed before they have come: the page says so, and the last press counts, once.
+    hold = 700;
+    p = await open('/group/about/');
+    await press(p, 'edit');
+    const early = await state(p);
+    assert.deepEqual([early.status, early.pressed, early.editors], [SAVE_STATUS.opening.text, 'Edit', 0], 'pressed at once, it says that the editor is on its way');
+    await press(p, 'view'); assert.deepEqual([(await state(p)).status, (await state(p)).pressed], ['', 'View'], 'a reader who goes back to View meanwhile reads on');
+    const asking = await open('/group/about/?edit'); await press(asking, 'view');
+    assert.equal((await state(asking)).edit, false, 'and the address asks for the editor no more');
+    await asking.emulatePrint(true);
+    assert.equal(await asking.eval(() => document.querySelector('.enscribe-modes').getClientRects().length), 0, 'the buttons are not printed, also before the editor has come');
+    await asking.emulatePrint(false);
+    await press(p, 'side'); await press(p, 'edit'); await until(p, editor, 'the editor opens');
+    await wait(300);
+    const late = await state(p);
+    assert.deepEqual([late.frames, late.editors, late.mode, late.pressed, late.status], [1, 1, 'edit', 'Edit', ''], 'the last press counts, and there is one editor');
+    hold = 0;
+
+    // An address that asks for the editor; a narrow screen; a chapter.
+    p = await open('/imprint/'); await p.eval(() => localStorage.clear());   // a reader who has picked nothing yet
+    p = await open('/group/about/?edit'); await until(p, editor, '`?edit` opens the editor');
+    assert.equal((await state(p)).mode, 'side', '`?edit` opens Side by side where it fits');
+    p = await open('/group/about/?edit', 600); await until(p, editor, '`?edit` on a narrow screen opens the editor');
+    assert.deepEqual([(await state(p)).mode, (await state(p)).buttons], ['edit', 'View,Edit'], 'and Edit on a narrow one');
+    p = await open('/group/guide/first.html');
+    assert.equal((await state(p)).buttons, 'View,Edit', 'a chapter has View and Edit');
+    await press(p, 'edit'); await until(p, editor, 'a chapter\'s editor opens');
+    await p.type('.cm-content', 'Typed. '); await press(p, 'view');
+    await until(p, () => document.querySelector('main.enscribe-body').textContent.includes('Typed.'), 'a chapter shows its change');
+    const lists = await p.eval(() => [document.querySelector('nav.enscribe-onthispage')?.getBoundingClientRect().height > 0, document.querySelector('nav.enscribe-chapter-rail a[aria-current], nav.enscribe-chapter-rail a.enscribe-toc-active') != null]);
+    assert.deepEqual(lists, [true, true], 'with the lists beside it, and the chapter marked in them');
+
+    // Files that cannot be had.
+    refuse = true;
+    p = await open('/group/about/?edit');
+    await until(p, () => document.querySelector('[data-edit-status]').textContent.startsWith('The editor'), 'a failed load is said');
+    const failed = await state(p);
+    assert.deepEqual([failed.status, failed.hover, failed.pressed, failed.edit], [SAVE_STATUS.notLoaded.text, SAVE_STATUS.notLoaded.title, 'View', false], 'the page stays as it is, in View');
+    refuse = false;
+    await press(p, 'edit'); await until(p, editor, 'a second press tries again');
+    assert.equal((await state(p)).status, '');
+
+    // From a folder on the disk.
+    p = await browser.page(false); await p.goto(pathToFileURL(join(out, 'group/about/index.html')).href);
+    await press(p, 'edit');
+    await until(p, () => document.querySelector('[data-edit-status]').textContent !== '' && document.querySelector('[data-edit-status]').textContent !== 'Opening…', 'from the disk, it is said');
+    assert.deepEqual([(await state(p)).status, (await state(p)).hover], [SAVE_STATUS.fromDisk.text, SAVE_STATUS.fromDisk.title], 'a page opened from the disk says why it cannot be edited');
+    console.log('PASS: editable website — in a real browser: the page first, its editor fetched quietly and run at the first press; early presses, `?edit`, a narrow screen, a chapter, no network and the disk (Tier 2)');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}

@@ -214,7 +214,7 @@ const linkNotThere = (master, name) => `${master} links to ${name}, which is not
  *   folder needs no network. The document `.emd` content is copied flat in every mode (it is fetched).
  * @returns {{ outDir: string, master: string, children: string[], assets: string[], delivery: string }}
  */
-export function buildLiveFolder({ master, outDir, title, edit = false, delivery = 'siblings', headExtra = '' }) {
+export function buildLiveFolder({ master, outDir, title, edit = false, delivery = 'siblings' }) {
   if (!DELIVERY_VALUES.has(delivery)) {
     throw new CliError(`buildLiveFolder: unknown asset delivery "${delivery}" (expected siblings | cdn | inlined)`);
   }
@@ -350,7 +350,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   const shellTitle = title ?? (extractDocumentTitle(masterSource) || masterName);
   writeFileGuarded(
     join(out, 'index.html'),
-    emitLiveShell({ master: masterName, title: shellTitle, edit, headExtra, ...shellAssetOpts }),
+    emitLiveShell({ master: masterName, title: shellTitle, edit, ...shellAssetOpts }),
     'utf8',
   );
 
