@@ -757,6 +757,7 @@ choices:                     # each key declared once
       boxed-text: { description: "…", writes: "boxed-text[content-type=marginnote]" }
       fn: { description: "…", writes: fn }
 export-note: "…"            # optional, with export: one paragraph the page shows under the export
+import-note: "…"            # optional, with import: one paragraph the page shows under the import
 export: [ … ]                # rows keyed by the Enscribe construct
 import: [ … ]                # rows keyed by the other format's shape
 ```
@@ -764,7 +765,10 @@ import: [ … ]                # rows keyed by the other format's shape
 **`export-note`** says, once, what the export writes as typed and the format's own
 tools decide, which no row can: a row is about a construct, and this is about the file
 (LaTeX's: whether a character prints depends on the LaTeX engine and its font, #663).
-"What translates" shows it under the format's export, before its rows.
+"What translates" shows it under the format's export, before its rows. **`import-note`**
+is the same for the import: what is so of the reading of a file, and of no one construct
+(LaTeX's: the forms read before Pandoc, and that an author's own name for one is not
+seen, "Restated forms").
 
 **Two lists.** Export rows are keyed by the Enscribe construct (`from` is an
 Enscribe selector, `to` the other format's). Import rows are keyed by the other
@@ -1188,7 +1192,8 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
    then the author's own, and is read as the author defined it.
 5. **It marks constructs Pandoc skips. It never repairs, simplifies or replaces an
    author's macro.** A document Pandoc cannot read is the author's to fix, with a macro
-   file of their own (`--macros`, L2).
+   file of their own (`--macros`, L2). A form of LaTeX's that Pandoc misreads is restated in
+   the source ("Restated forms"), not here.
 
 **One exception: a command of Pandoc's own template** (ruled 2026-12-13, #661). Pandoc's
 reader reads `\pandocbounded{…}` correctly when the file holds no definition of it
@@ -2020,8 +2025,9 @@ entry of Pandoc's log (below).
     count and the lines of its `\begin{…}`: the environment is not kept, and what it
     holds is imported as it stands, but for a caption of its own. Pandoc drops a
     `\caption` written straight in such an environment, its label with it, and logs
-    nothing of it (`table*`, `sidewaystable`, `wrapfigure`; #746, for Pandoc's tracker,
-    #654), so the line says so of every such environment, whether it has one or not. Its
+    nothing of it (`algorithm`; #746, for Pandoc's tracker, #654), so the line says so of
+    every such environment, whether it has one or not. (`table*` and its kind are no such
+    environment: "Restated forms".) Its
     `\end{…}` is part of that line, not a command of its own. One Pandoc reads as
     verbatim (`tikzpicture`) gives one entry holding it whole: it is left out with all it
     holds, shown as any command is. In the preamble, an entry is a setting, how LaTeX was
@@ -2033,6 +2039,9 @@ entry of Pandoc's log (below).
   - `MacroAlreadyDefined` for a command the macro file defines is the case of
     condition 4 ("The macro file"). Any other is a command the document defines twice:
     the second definition is not used. One line for each command, with its line.
+  - `Restated`, which is the importer's own entry, not Pandoc's, is a form Pandoc would
+    misread and was given as another ("Restated forms"): one line in the run, naming the
+    forms, counted.
   - A command whose meaning the document carries otherwise has a row of its own, keyed
     by the command (`SkippedContent[command=\maketitle]`), which takes it and says
     nothing; no list of commands is in code. `\maketitle` is the title, authors and date
@@ -2048,11 +2057,12 @@ entry of Pandoc's log (below).
   its line, or on its line at or before its column), and in the body otherwise. A file
   with no `\begin{document}` (a chapter that another file reads in) is all body. An entry of
   a package or a class stands in the preamble. An entry of another file stands where
-  the main file reads that file in (`\input`, `\include`, by its name with or without
-  `.tex`). A file the main file does not name (one another file reads in) stands in the
-  body, and the line names it (`part.tex, line 1`). That is all the importer reads of
-  the source for the log: where `\begin{document}` is and the lines that read files in,
-  in the main file, outside comments.
+  the main file reads that file in (`\input`, `\include`, `\subfile`, by its name with or
+  without `.tex`), and one of a file that such a file reads in stands where that file
+  does; a file none of them names stands in the body. The line names the file
+  (`part.tex, line 1`). What the importer reads of the source for this, where
+  `\begin{document}` is and the lines that read files in, it reads with the parser of
+  "Restated forms".
 
   A line names at most ten lines, or ten names, then says how many more. Pandoc's own
   warning for an entry a row takes (a missing file, a command defined twice) is not
@@ -2061,20 +2071,13 @@ entry of Pandoc's log (below).
   tree holds no positions, so a command that is left out leaves a line in the run,
   not a mark where it stood (#546).
 - **Comments (#652).** Pandoc's reader drops a comment before its tree and logs
-  nothing. The importer counts the comments of the main file's body (all of a file with
-  no `\begin{document}`): a `%` to the end of its line. It does not count `\%`, nor a
-  `%` inside a `verbatim`, `Verbatim`, `lstlisting` or `minted` environment (the text
-  after its `\begin{…}` and before its `\end{…}`, on their own lines too), in `\verb`,
-  `\lstinline` or `\mintinline`, or in the address of `\url` (braced, nested braces
-  included, or between two of one character) or `\href`. The row keyed by `Comment`
-  says one line, counted, with their lines, when
-  there are some. A comment is not kept, since keeping it would mean rewriting the
-  source before Pandoc reads it. The preamble's comments are not counted: the preamble
-  is not carried, and its settings are said above. Reading the file line by line, with
-  those literal forms known by name, is as far as the count goes (ruled 2026-12-13): no
-  further command or environment joins the list, since counting exactly needs a reader
-  of LaTeX, which Enscribe does not have. A miscount found is recorded on #671, not
-  patched; the same holds for where an entry stands.
+  nothing. The importer counts the comments of the document's body, in the main file (all
+  of a file with no `\begin{document}`) and in each file read in there: a `%` to the end of
+  its line, as the parser of "Restated forms" finds it, so `\%` and a `%` in literal text
+  are none. The row keyed by `Comment` says one line, counted, with their lines, when there
+  are some. The preamble's comments are not counted: the preamble is not carried, and its
+  settings are said above. An author's own command that takes its text literally is not
+  known for one, and a `%` in it counts as a comment.
 - **The list of references** (ruled 2026-12-13). A log row cannot keep the list's place:
   the tree holds none. So `\printbibliography` and `\bibliography{…}` each leave a mark,
   by a line of the macro file: `\printbibliography`'s a mark that carries its options'
@@ -2738,8 +2741,10 @@ holds pictures inside, its `media`: each picture's path in the file and the name
 import gives it, so that an import from the stored tree (the guards) names the same files
 as the command and writes none, with the hash of the filter that wrote them out
 (`media-filter-sha256`), and, for a Word file, the hash of the filter that says what is left
-out (`left-out-filter-sha256`); one made by another version of either is stale. A stored tree with no log, or one made with other lines,
-is stale.
+out (`left-out-filter-sha256`); one made by another version of either is stale. For a LaTeX file
+that holds a restated form ("Restated forms"), it holds the hash of what Pandoc was given for it
+(`restated-sha256`), and is stale when the importer would now give Pandoc something else. A stored
+tree with no log, or one made with other lines, is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the
 diagnostics seam on the run's file, in Pandoc's words (`pandoc-import:pandoc-warning`,
@@ -2779,8 +2784,65 @@ Pandoc gave before it stopped:
   Simplify such a definition, or raise the limit.` For the time limit: "it ran for
   its time limit (--pandoc-time 120)". The flag shown carries the value in force.
 
-What Pandoc cannot read is Pandoc's limit, not Enscribe's: Enscribe does not repair
-the input or retry, and a feature Pandoc lacks is fixed upstream.
+What Pandoc cannot read is Pandoc's limit, not Enscribe's: Enscribe does not guess at
+what an author meant, and does not try again, and a feature Pandoc lacks is fixed
+upstream. A form that Pandoc misreads may be restated, under the rule below.
+
+### Restated forms
+
+**The rule** (ruled 2026-12-16). Enscribe may read a LaTeX file before Pandoc does, and
+give Pandoc a form that Pandoc misreads as another form that it reads, when three
+conditions hold together:
+
+1. the fault is measured in Pandoc;
+2. the case is on the list for Pandoc (#654);
+3. the restated form loses nothing but typesetting.
+
+It is the shape the Quarto import has ("The Quarto reader"): a step of Enscribe's reads
+the source, then Pandoc does. It guesses at nothing, since LaTeX itself defines each form
+and what it holds. These are the forms, all of them:
+
+| Form | What Pandoc 3.10 gives | Restated as |
+|---|---|---|
+| `\resizebox`, `\scalebox` | nothing: the box and all it holds are skipped (#744) | what the box holds |
+| `\cline`, `\cmidrule` | a rule, and the numbers of its columns as words in the next cell (#745) | `\hline` |
+| `table*`, `sidewaystable`, `sidewaystable*`, `wraptable` | the table without its caption and label, and the width of a `wraptable` as words (#746) | `table` |
+| `sidewaysfigure`, `sidewaysfigure*`, `wrapfigure` | the picture without its caption and label, and the width of a `wrapfigure` as words (#746) | `figure` |
+| `longtable` with a second heading (`\endfirsthead` and `\endhead`), or with a row in a foot (`\endfoot`, `\endlastfoot`) | the second heading or the foot as a row among the others, and the word after the last foot lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
+
+**How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
+form as an author writes it, and fails when Pandoc reads it right. The table above and the
+importer's own list (`RESTATED`, `packages/cli/src/latex-source.js`) name the same forms; a
+test holds that. A form joins by a ruling, not by a patch.
+
+- **The reading** is done by an outside parser, unified-latex, which knows where each piece
+  of the source stands. The importer has no reading of LaTeX of its own. Two kinds of
+  literal text are not known to that parser, and it is told of them: fancyvrb's `Verbatim`,
+  and a web address (`\url`, `\href`, `\path`, `\nolinkurl`), where a `%` begins no comment.
+- **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
+  `verbatim`, a listing, `\verb`); the preamble, which holds settings and the author's own
+  commands; a form whose arguments are not all there in braces; a file the parser cannot
+  read. A file that holds none of the forms is given to Pandoc itself, never a copy of it,
+  by the same call as before the rule.
+- **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
+  line keeps its number and the run's lines point into the author's file. The author's file
+  is not touched: Pandoc is given a copy, from a folder of the call's own, and where Pandoc
+  names that copy the call puts the author's file name back. One thing moves: the row of a
+  long table's last foot, which stands before the rows in the source, is set at the table's
+  end.
+- **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
+  that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
+  the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
+  Pandoc meets them first and names them as the author does. A file read in by a path from the
+  root of the disk is found by no folder, and is read as it stands.
+- **What the run says.** Each form that was restated, but a short rule, is an entry of
+  Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
+  (`latex-restated`) says one line for all of them: how LaTeX sets the table or the picture on
+  the paper is not kept. A short rule is a rule, and Pandoc's tree holds no rule of a table, so
+  nothing more is lost with it than with `\hline`.
+- **What is not seen.** LaTeX lets an author name a form anew
+  (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
+  not followed: Pandoc reads it as it did. The page "What translates" says so.
 
 ## Relationship to existing subsystems
 
