@@ -29,6 +29,7 @@ import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { liftToCanonicalMdast, buildEnscribePipeline } from '@enscribejs/enscribe';
 import { VFile } from 'vfile';
 import { run } from '../src/cli.js';
+import { enscribeToJats } from '../src/jats-export/index.js';
 import { exportPandocTree, exportTableFor, documentWriterOptions, writerOptions } from '../src/pandoc-export.js';
 import { hasPandoc, writePandoc, PANDOC_WRITERS } from '../src/pandoc-import.js';
 import { DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';

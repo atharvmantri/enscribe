@@ -80,7 +80,8 @@ export async function run() {
   // ── 1. A library with no bad entry: identical to the byte (ruling Q1, condition 1) ──
   // clean-expected-article.html is the <article> element — from `<article>` to `</article>`,
   // nothing else — of the page the code BEFORE #539 (main 07a26fff) rendered from CLEAN_DOC: cut
-  // from that render, never re-rendered. Only the <article> is pinned: the page's other bytes
+  // from that render, never re-rendered, but for one entry taken out of its list: `proc2001`, which
+  // nothing cites, since a list holds the works cited (#155). Only the <article> is pinned: the page's other bytes
   // (the tooltip library, its stylesheet, the hover script) have nothing to do with a library.
   // The fixture covers what the localizer must never disturb: @string, @comment, @preamble,
   // crossref, non-ASCII, parenthesised entries, an inline BibTeX library and a CSL-JSON one.

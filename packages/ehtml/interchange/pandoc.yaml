@@ -329,7 +329,7 @@ import:
     frame: meta
     example: 'nocite: "@probe2024"'
     disposition: none
-    message: '`nocite` is not imported: Enscribe has no way to list a work that is not cited.'
+    message: '`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).'
     report: summary
     limit: language
   - id: meta-nocite-all
@@ -3218,8 +3218,8 @@ export:
     disposition: maps
     to: Div[id=refs]
     back: bibliography[type=full]
-    round-trip: maps
-    note: "A list that asks for every work: the list's block, and the metadata's entry `nocite: \"@*\"`, the format's own request."
+    round-trip: degrades
+    note: "A list that asks for every work: the list's block, and the metadata's entry `nocite: \"@*\"`, the format's own request. It comes back as the same setting; the heading, as the row `bibliography` says."
   - id: bibliography-auto
     from: bibliography
     variant: "added by the page at the end of a document that cites and places no list"

@@ -256,7 +256,7 @@ function convertArticle(article) {
   // appendices, glossary) preserved as sections after the body, then the
   // bibliography. Pure publishing metadata is dropped (see DROPPED_METADATA).
   out.push(...readableSections(front, back));
-  if (back) out.push(...bibliographyBlocks(back));
+  if (back) out.push(...bibliographyBlocks(back, out));
 
   // Exhaustive accounting: warn once for any element neither handled nor an
   // expected drop, so a real article's surprises surface instead of vanishing.
@@ -396,18 +396,29 @@ const DROPPED_METADATA = new Set([
 ]);
 export { HANDLED_META, HANDLED_BACK, DROPPED_METADATA }; // held to the import rows of the JATS disposition table by its guard (#491), until the importer reads the table (#513)
 
+/** The keys a tree's citations name. */
+function* citedKeys(node) {
+  if (node?.type === 'enscribeTag' && node.tagname === 'cite') yield* node.atRefs ?? [];
+  for (const list of [node?.children, node?.content]) if (Array.isArray(list)) for (const child of list) yield* citedKeys(child);
+}
+
 /**
  * `<ref-list>` → a `<bibliography>` placement plus a `<library>` of BibTeX inside
  * `<data>` (apparatus at the document's end, per convention). Returns the blocks.
+ *
+ * The list holds what the article lists. Enscribe's holds the works the document cites, so where a work is
+ * one that no citation of the imported document names, the list asks for every work (`type=full`, #155).
  */
-function bibliographyBlocks(back) {
+function bibliographyBlocks(back, document) {
   const refs = collectEls(back, 'ref');
   if (!refs.length) return [];
-  const entries = refs.map((ref, i) => convertRef(ref, i)).filter(Boolean);
-  if (!entries.length) return [];
-  const library = makeOpaqueTag('library', '\n' + entries.join('\n\n') + '\n', { contentHandler: 'library' });
+  const works = refs.map((ref, i) => ({ key: refKey(ref, i), entry: convertRef(ref, i) })).filter((w) => w.entry);
+  if (!works.length) return [];
+  const cited = new Set(document.flatMap((node) => [...citedKeys(node)]));
+  const everyWork = works.some((w) => !cited.has(w.key));
+  const library = makeOpaqueTag('library', '\n' + works.map((w) => w.entry).join('\n\n') + '\n', { contentHandler: 'library' });
   return [
-    { ...makeTag('bibliography', []), form: 'long' },
+    { ...makeTag('bibliography', [], everyWork ? { kwargs: { type: 'full' } } : {}), form: 'long' },
     { ...makeTag('data', [library]), form: 'long' },
   ];
 }
@@ -523,13 +534,15 @@ const BIBTEX_FIELD_ORDER = [
 ];
 
 /**
- * Convert one `<ref>` to a BibTeX entry string. The `<ref>` id is the citation
- * key, verbatim (no transformation) — it matches the `rid` the in-text
+ * The citation key of a `<ref>`: its id, verbatim (no transformation) — it matches the `rid` the in-text
  * `<xref ref-type="bibr">` markers carry, so cites resolve. A `<ref>` with no id
  * gets a synthetic `ref{N}` key so the entry is not lost (it just can't be cited).
  */
+const refKey = (ref, index) => ref.attributes.id || `ref${index + 1}`;
+
+/** Convert one `<ref>` to a BibTeX entry string, under its key (refKey). */
 function convertRef(ref, index) {
-  const key = ref.attributes.id || `ref${index + 1}`;
+  const key = refKey(ref, index);
   // #114: a <ref> may wrap its citation(s) in <citation-alternatives> — several
   // representations of the same reference, typically a structured
   // <element-citation> plus a loose <mixed-citation> (Nature Communications). The

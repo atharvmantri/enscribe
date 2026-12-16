@@ -97,6 +97,7 @@ const WORD_RULE_LIST = {
   'jats export cite-suppress-author': { to: 'W1', back: 'W1' },
   'jats export cite-unknown': { to: 'W1' },
   'jats export bibliography': { to: 'W1', back: 'W1' },
+  'jats export bibliography-full': { to: 'W1', back: 'W1' },
   'jats export ref': { to: 'W1', back: 'W1' },
   'jats export ref-section': { to: 'W1', back: 'W1' },
   'jats export ref-table': { to: 'W1', back: 'W1' },
@@ -172,6 +173,7 @@ const WORD_RULE_LIST = {
   'jats export svg-unnumbered': { to: 'W5', back: 'W5' },
   'jats export bibliography-auto': { back: 'W6' },
   'jats import ref-list': { to: 'W6' },
+  'jats import ref-list-uncited': { to: 'W6' },
   // The table of Pandoc's tree (#187 slice 3; its export rows, #536).
   'pandoc export ref': { to: 'W1', back: 'W1' },
   'pandoc export ref-type': { to: 'W1', back: 'W1' },
@@ -203,10 +205,12 @@ const WORD_RULE_LIST = {
   'pandoc export cite-narrative': { to: 'W1', back: 'W1' },
   'pandoc export cite-suppress-author': { to: 'W1', back: 'W1' },
   'pandoc export bibliography': { to: 'W1', back: 'W1' },
+  'pandoc export bibliography-full': { to: 'W1', back: 'W1' },
   'pandoc export data': { to: 'W7', back: 'W7' },
   'pandoc export library': { to: 'W7', back: 'W7' },
   'pandoc export library-converted': { to: 'W7', back: 'W7' },
   'latex export bibliography': { to: 'W1', back: 'W1' },
+  'latex export bibliography-full': { to: 'W1', back: 'W1' },
   'latex export bibliography-id': { to: 'W1', back: 'W1' },
   'latex export bibliography-auto': { back: 'W6' },
   'latex export glossary': { to: 'W2' },
@@ -219,6 +223,7 @@ const WORD_RULE_LIST = {
   'quarto export ref-statement': { to: 'W1', back: 'W1' },
   'quarto export ref-unresolved-quarto': { to: 'W1', back: 'W1' },
   'quarto export bibliography': { to: 'W1', back: 'W1' },
+  'quarto export bibliography-full': { to: 'W1', back: 'W1' },
   // Quarto's numbers (#536, reply 28-13): its figure, drawing and reference rows, as Pandoc's; LaTeX's list
   // before an appendix, as its list.
   'quarto export ref-numbered': { to: 'W1', back: 'W1' },
@@ -269,6 +274,7 @@ const WORD_RULE_LIST = {
   'pandoc import raw-block-appendix-tex': { to: 'W1' },
   'pandoc import raw-block-appendix-latex': { to: 'W1' },
   'pandoc import div-refs': { to: 'W1' },
+  'pandoc import meta-nocite-all': { to: 'W1' },
   'pandoc import div-refs-moved': { to: 'W1' },
   'pandoc import div-refs-own-heading': { to: 'W1' },
   'pandoc import div-refs-attributes': { to: 'W1' },
@@ -309,7 +315,7 @@ const ATTRIBUTES_WITHOUT_ROW = {
   'config.notes': 'A4', 'editor.name': 'A4', 'editor.affiliation': 'A4', 'editor.orcid': 'A4', 'editor.email': 'A4', 'editor.role': 'A4', 'item.src': 'A4', 'nav-group.title': 'A4', 'license.href': 'A4', 'dataset.format': 'A4',
   'bib-entry.type': 'A5', 'note-list.type': 'A5',
   'book.numbering-style': 'A6', 'book.note-position': 'A6', 'meta.book-part-type': 'A6', 'minipage.numbered': 'A6', 'minipage.border': 'A6', 
-  'ref.preview': 'A7', 'ref.title': 'A7', 'table.type': 'A7', 'bibliography.style': 'A7', 'bibliography.sort': 'A7', 'bibliography.type': 'A7',
+  'ref.preview': 'A7', 'ref.title': 'A7', 'table.type': 'A7', 'bibliography.style': 'A7', 'bibliography.sort': 'A7',
   'display-math.numbered': 'A8', 'fig.numbered': 'A8', 'svg.numbered': 'A8', 'table.numbered': 'A8',
 };
 

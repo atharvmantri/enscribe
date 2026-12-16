@@ -138,7 +138,7 @@ Produced by: canonical `<bib-entry>`.
 |---|---|---|---|
 | `style` | kwarg | `author-year` `numbered` `footnote` `custom` | Future — not yet implemented: |
 | `sort` | kwarg | `alpha` `citation-order` `year` `none` (default `alpha`) | Future — not yet implemented: |
-| `type` | kwarg | `cited-only` `full` `hybrid` (default `cited-only`) | Future — not yet implemented: |
+| `type` | kwarg | `cited-only` `full` `hybrid` (default `cited-only`) | Which works the list holds. |
 
 Produced by: canonical `<bibliography>`.
 

@@ -18522,7 +18522,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "nocite: \"@probe2024\"",
           "disposition": "none",
-          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "message": "`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -28079,8 +28079,8 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "maps",
           "to": "Div[id=refs]",
           "back": "bibliography[type=full]",
-          "round-trip": "maps",
-          "note": "A list that asks for every work: the list's block, and the metadata's entry `nocite: \"@*\"`, the format's own request.",
+          "round-trip": "degrades",
+          "note": "A list that asks for every work: the list's block, and the metadata's entry `nocite: \"@*\"`, the format's own request. It comes back as the same setting; the heading, as the row `bibliography` says.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -30540,7 +30540,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "nocite: \"@probe2024\"",
           "disposition": "none",
-          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "message": "`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -41375,7 +41375,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "bibliography-full",
           "from": "bibliography[type=full]",
-          "example": "Read on.\n\n<bibliography type=full />\n\n<data>\n<library format=bibtex>\n@article{goodall2024,\n  author = {Goodall, Jane},\n  title = {Chimpanzees},\n  journal = {Primates},\n  year = {2024}\n}\n</library>\n</data>",
+          "example": "Read on.\n\n<bibliography #references type=full />\n\n<data>\n<library format=bibtex>\n@article{goodall2024,\n  author = {Goodall, Jane},\n  title = {Chimpanzees},\n  journal = {Primates},\n  year = {2024}\n}\n</library>\n</data>",
           "disposition": "maps",
           "to": "Header[level=1].unnumbered",
           "back": "bibliography[type=full]",
@@ -42067,7 +42067,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "nocite: \"@probe2024\"",
           "disposition": "none",
-          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "message": "`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -46908,7 +46908,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "nocite: \"@probe2024\"",
           "disposition": "none",
-          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "message": "`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -51954,7 +51954,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "nocite: \"@probe2024\"",
           "disposition": "none",
-          "message": "`nocite` is not imported: Enscribe has no way to list a work that is not cited.",
+          "message": "`nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`).",
           "report": "summary",
           "limit": "language",
           "selectors": {

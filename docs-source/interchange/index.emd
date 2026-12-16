@@ -204,6 +204,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `bibliography` |  | `ref-list` |  | `bibliography` (degrades) |
+| `bibliography[type=full]` |  | `ref-list` |  | `bibliography[type=full]` (degrades) |
 | `bibliography` | no marker: generated at the end | `ref-list` |  | `bibliography` (degrades) |
 | `bib-entry` |  | `ref` | <a href="https://github.com/enscribejs/enscribe/issues/544" \| #544> | `library` (degrades) |
 
@@ -621,6 +622,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | JATS | Case | Enscribe | Not working yet |
 |---|---|---|---|
 | `ref-list` |  | `bibliography` |  |
+| `ref-list` | holding a work no citation names | `bibliography[type=full]` |  |
 | `ref` |  | `library` |  |
 | `fn` | that no `<xref>` points at | `note` | <a href="https://github.com/enscribejs/enscribe/issues/119" \| #119> |
 | `app` |  | `book-part` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
@@ -665,7 +667,7 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `affiliation` | `<aff>` inside the author's `<contrib>` | `affiliation` |
 | `math` | TeX, in `<tex-math>` | `inline-math`, `display-math`, `math`, `display-math[environment=align]`, `display-math[environment=cases]`, `display-math[environment=eqnarray]`, `display-math[environment=matrix]` |
 | `margin-notes` | an inline `<boxed-text content-type="marginnote">` where the note stands | `note[position=margin]` |
-| `citation-form` | a structured `<element-citation>` | `bibliography`, `bib-entry` |
+| `citation-form` | a structured `<element-citation>` | `bibliography`, `bibliography[type=full]`, `bib-entry` |
 | `diagram` | the diagram's source, in `<preformat>`, in a `<fig>` marked with its engine | `diagram`, `diagram[engine=abc]` |
 
 <sub-sub-section | Other targets, which cannot be selected yet>
@@ -702,7 +704,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 4 cases, 3 degrade | maps | maps; of its 2 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -823,6 +825,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `cite[style=narrative]` | of one work, which the render writes narrative | `Cite[mode=AuthorInText]` |  | `cite` (maps) |
 | `cite[style=suppress-author]` |  | `Cite[mode=SuppressAuthor]` |  | `cite` (maps) |
 | `bibliography` |  | `Div[id=refs]` |  | `section` (degrades) |
+| `bibliography[type=full]` |  | `Div[id=refs]` |  | `bibliography[type=full]` (degrades) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=reference-section-title]` |  | `bibliography` (maps) |
 | `bib-entry` |  | `Meta[key=bibliography]` | <a href="https://github.com/enscribejs/enscribe/issues/544" \| #544> | `library` (degrades) |
 
@@ -1135,6 +1138,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `Meta[key=reference-section-title]` |  | `config[bibliography-heading]` |
 | `Meta[key=bibliography]` |  | `library[src]` |
 | `Meta[key=references]` | records of works, each with its fields | `library[format=csl-json]` |
+| `Meta[key=nocite]` | asking for every work (`@*`) | `bibliography[type=full]` |
 
 **Comes across changed (degrades)**
 
@@ -1157,7 +1161,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `Meta` | — | A metadata field with no row of its own is not imported. (a limit of Enscribe) | once per run, in one line that names the fields |
 | `Meta[key=references]` | — | `references` that are not records of works, each with its fields, are not imported. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=csl]` | — | A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name. (a limit of Enscribe) | once per run, in one line |
-| `Meta[key=nocite]` | — | `nocite` is not imported: Enscribe has no way to list a work that is not cited. (a limit of Enscribe) | once per run, in one line |
+| `Meta[key=nocite]` | — | `nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`). (a limit of Enscribe) | once per run, in one line |
 
 <sub-sub-section | Body>
 
@@ -1310,7 +1314,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 9 cases, 6 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1371,6 +1375,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `bibliography` |  | `Meta[key=biblio-title]` | `bibliography` (maps) |
+| `bibliography[type=full]` |  | `Meta[key=biblio-title]` | `bibliography[type=full]` (maps) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=biblio-title]` | `bibliography` (maps) |
 | `ref` |  | `RawInline[format=latex]` | `ref` (degrades) |
 | `ref[link=false]` |  | `RawInline[format=latex]` | `ref` (degrades) |
@@ -1632,7 +1637,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 4 cases, 3 degrade | maps | maps | not measured yet |
+| <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1702,6 +1707,7 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `ref` | to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers) | `Cite` | `ref` (degrades) |
 | `ref` | to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections) | `Cite` | `ref` (degrades) |
 | `bibliography` |  | `Header[level=1].unnumbered` | `bibliography` (maps) |
+| `bibliography[type=full]` |  | `Header[level=1].unnumbered` | `bibliography[type=full]` (maps) |
 
 **Comes across changed (degrades)**
 

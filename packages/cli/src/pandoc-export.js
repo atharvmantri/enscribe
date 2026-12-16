@@ -2040,6 +2040,10 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   if (renamed) renameLabels(tree, renamed);
   // The document as the rule's root: its metadata's values and its blocks, each a block of its own.
   educateTree({ t: 'Pandoc', meta: tree.meta, blocks: tree.blocks }, pandocTypography(doc.literal));
+  // A list that asks for every work (the row `bibliography-full`): the format's own request for that.
+  if (lists.some((n) => n.kwargs?.type === 'full')) {
+    tree.meta.nocite = { t: 'MetaInlines', c: [{ t: 'Cite', c: [[{ citationId: '*', citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 0, citationHash: 0 }], [{ t: 'Str', c: '@*' }]] }] };
+  }
   // What the choices that rows named write (LaTeX's citation style).
   writeChoices(tree, INTERCHANGE[table], doc);
   // What the forms of the table's format used, declared in the file's preamble (LaTeX's theorems).

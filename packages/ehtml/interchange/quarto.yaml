@@ -756,7 +756,7 @@ export:
     example: |-
       Read on.
 
-      <bibliography type=full />
+      <bibliography #references type=full />
 
       <data>
       <library format=bibtex>
