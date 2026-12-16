@@ -3,7 +3,7 @@
  "from": "docx+citations",
  "source-sha256": "6fa077b7b8bfe80f3778e929cd48d15c5bd6c47abdcb498ba2796fbf6a6cf12c",
  "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
- "left-out-filter-sha256": "e611255112f92e2a43842646a8859ca7c0aef56141660a6dc11b176e8b74dbdb",
+ "left-out-filter-sha256": "a646b058996f422dfd6a81a9f6cd50e091634468e116b675f7aaae82f868c2d7",
  "media": {
   "media/rId9.png": "5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png"
  },

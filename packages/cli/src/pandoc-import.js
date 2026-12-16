@@ -1510,8 +1510,8 @@ function heldPath(src) {
   return relative(_media.base, join(_media.folder, name)).split('\\').join('/') || '.';
 }
 
-/** Windows' drawing formats, which no browser shows (#707; "Paths an import writes", "A picture browsers do not show"). */
-const UNSHOWN = /\.(?:emf|wmf)$/i;
+/** Formats no browser shows as a picture (#707, #749; "Paths an import writes", "A picture browsers do not show"): Windows' drawings, and print's. */
+const UNSHOWN = /\.(?:emf|wmf|pdf|eps|ps)$/i;
 /** A picture's path as the output names it, noted where browsers do not show its format: the run says those in one line. */
 function namedPicture(path) {
   if (UNSHOWN.test(path)) _unshown.add(path);
@@ -2967,6 +2967,21 @@ function subjectOf(entry) {
   return command ? command[0] : subject.trim();
 }
 
+/** The text of a skipped command in its line is cut after this many characters, and a line shows this many texts ("The LaTeX table"). */
+const SHOWN = 80;
+const SHOWN_TEXTS = 3;
+/**
+ * What a line shows of an entry: a skipped command with what it held, as Pandoc hands it over (the author's own
+ * commands in it already replaced), on one line, cut after SHOWN characters (a backtick, LaTeX's opening
+ * quotation mark, as that mark, since the line sets the text in backticks; no control character, which a
+ * terminal would obey); anything else by its name.
+ */
+function shownOf(entry) {
+  if (typeof entry.contents !== 'string') return subjectOf(entry);
+  const text = [...line(entry.contents).replace(/`/g, '‘').replace(/\p{Cc}/gu, '')];
+  return text.length > SHOWN ? `${text.slice(0, SHOWN).join('')}…` : text.join('');
+}
+
 /** A line names at most this many lines, or names, then how many more ("The LaTeX table"). */
 const LISTED = 10;
 /** Where entries stood: the main file's lines first, then each other file's, named; at most LISTED lines. */
@@ -2991,15 +3006,16 @@ function whereOf(entries, main) {
   }
   return `${parts.join('; ')}${more ? ` and ${more} more` : ''}`;
 }
-/** Names in a line, at most LISTED, then how many more, and how many there are in all. */
-function listed(names, count) {
-  const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
-  return `${names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
+/** Names in a line, at most `most` (LISTED), then how many more, and how many there are in all. */
+function listed(names, count, most = LISTED) {
+  const more = names.length > most ? ` and ${names.length - most} more` : '';
+  return `${names.slice(0, most).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
 }
 /**
  * The line of a group of what a reader leaves out (notes/specs/interchange.md, "Import loss accounting"):
  * a summary row's names, at most LISTED, and how many in all, or, where each entry is a kind and its count
- * (Word's tracked changes), each kind with its count; any other row's one name, how many times and where;
+ * (Word's tracked changes), each kind with its count; any other row's one command or file, with the first
+ * SHOWN_TEXTS texts it had (shownOf), how many times and where;
  * with no name, how many times and where.
  */
 function outsideLine({ row, names, entries }, main) {
@@ -3012,7 +3028,7 @@ function outsideLine({ row, names, entries }, main) {
   const paren = [times, where].filter(Boolean).join(', ');
   if (names.length === 0) return `${message}${paren ? ` (${paren})` : ''}.`;
   if (row.report === 'summary') return `${message}: ${listed(names, count)}.`;
-  return `${message}: \`${names[0]}\`${paren ? ` (${paren})` : ''}.`;
+  return `${message}: ${listed(names, 1, SHOWN_TEXTS)}${paren ? ` (${paren})` : ''}.`;
 }
 
 /**
@@ -3036,7 +3052,15 @@ function mapOutside(log, source) {
   if (_rows.rowsOf('Comment') && factsOf()) for (const line of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, line }, stands: 'body' });
   const groups = new Map();
   const settings = [];
+  const places = new Set();
   for (const n of nodes) {
+    // One place of the source counts once: Pandoc logs a command twice where it reads a stretch twice.
+    const { type, contents, source: file, line: at, column } = n.entry;
+    if (contents !== undefined && column !== undefined) {
+      const place = [type, contents, file, at, column].join('\u0000');
+      if (places.has(place)) continue;
+      places.add(place);
+    }
     const taken = _rows.take(n, FLOW);
     if (!taken?.deciding) continue;
     _onTaken?.(n, taken);
@@ -3047,8 +3071,10 @@ function mapOutside(log, source) {
       if (row.selectors.to?.name === 'config') settings.push(...[buildByRows(n, FLOW, taken, 'Pandoc') ?? []].flat());
       continue;
     }
-    const name = subjectOf(n.entry);
-    const key = row.report === 'summary' ? row.id : `${row.id}\u0000${name}`;
+    // One line for each command or file; a setting of the preamble is named by its command alone.
+    const subject = subjectOf(n.entry);
+    const name = row.report === 'summary' ? subject : shownOf(n.entry);
+    const key = row.report === 'summary' ? row.id : `${row.id}\u0000${subject}`;
     if (!groups.has(key)) groups.set(key, { row, names: [], entries: [] });
     const group = groups.get(key);
     group.entries.push(n.entry);
@@ -3109,7 +3135,7 @@ export function convertPandoc(ast, opts = {}) {
     // What the reader left out: Pandoc's log beside the tree, and the source's comments (`source`: the
     // main file's name, as Pandoc names it in its log, and its text). Its rows may give a setting.
     const outside = mapOutside(ast.log, opts.source);
-    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF and WMF formats: ${listed([..._unshown], _unshown.size)}.`);
+    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: ${listed([..._unshown], _unshown.size)}.`);
     // The last heading heads the list where Pandoc puts the list under it: the document cites a work and
     // names a bibliography, and has no `refs` block and no `reference-section-title` ("The list of references").
     const lastBlock = (ast.blocks ?? []).at(-1);

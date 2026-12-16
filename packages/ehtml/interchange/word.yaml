@@ -46,6 +46,35 @@ frames:
       </w:document>
       </pkg:xmlData></pkg:part>
       </pkg:package>
+    numbered: |
+      <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+      <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+      <Relationship Id="rIdNumbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>
+      </Relationships>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:v="urn:schemas-microsoft-com:vml">
+      <w:body>
+      <w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>
+      {example}
+      <w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>
+      </w:body>
+      </w:document>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/styles.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"><pkg:xmlData>
+      <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style></w:styles>
+      </pkg:xmlData></pkg:part>
+      <pkg:part pkg:name="/word/numbering.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"><pkg:xmlData>
+      <w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/><w:lvlText w:val="%1"/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>
+      </pkg:xmlData></pkg:part>
+      </pkg:package>
     header: |
       <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
       <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>
@@ -133,6 +162,15 @@ import:
     report: summary
     limit: language
     note: "One line in the run, naming the words of each header or footer that holds any, once. Pandoc's reader reads no header and no footer. One that holds a page number and no more says nothing: a number Word fills in, alone or out of a total (`Page 3 of 10`). One word beside a page number alone is said, since `Page 3` and an author's `Smith 3` are the same in the file."
+  - id: word-heading-numbers
+    from: HeadingNumbers
+    frame: numbered
+    example: <w:p><w:pPr><w:pStyle w:val="Heading1"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>Numbered quebec</w:t></w:r></w:p>
+    disposition: none
+    message: The numbers Word gives the headings are not brought over.
+    report: summary
+    limit: reader
+    note: "One line in the run, where a heading of the body shows a number (#754). Word numbers a heading by its style or by hand, and Pandoc's reader gives the heading with no number and no trace of one."
   - id: word-unread-citation
     from: UnreadCitation
     example: <w:p><w:sdt><w:sdtPr><w:citation/></w:sdtPr><w:sdtContent><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> CITATION Pro24 \l 1033 </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(Probe, 2024)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:sdtContent></w:sdt></w:p>

@@ -226,7 +226,7 @@ imports with the equation numbered, "Equation (1)", "Figure 1" and both citation
 
 <code-block #code:byod-tex-said>
 cups.tex
- warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle` (line 35). noted pandoc-import
+ warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle{plain}` (line 35). noted pandoc-import
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import
  warning pandoc-import: A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it: `amsmath.sty`, `graphicx.sty` (2 in all). noted pandoc-import
 
