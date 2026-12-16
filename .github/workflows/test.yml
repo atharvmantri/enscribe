@@ -83,6 +83,10 @@ jobs:
       - name: Shipped-imports check (#710)
         run: npm run check:shipped-imports
 
+      # #730: every place that names a version follows the one `npm version` sets.
+      - name: Versions follow check (#730)
+        run: npm run check:versions
+
       # #390: guard the committed live-example pages (examples/*/index.html are emitter-generated
       # and committed) against emitter drift — regenerate-to-temp and byte-compare, the examples/
       # analogue of the docs-source guard above. Needs the built browser bundle (npm ci's prepare).
@@ -115,6 +119,11 @@ jobs:
       # here until notes/specs/pipeline-contract.md names it (the co-travel rule).
       - name: Pipeline roster ⇄ contract lockstep
         run: npm run check:roster
+
+      # #730: one test runs the published 0.5.0 command, from its tag, against this tree. The checkout
+      # holds no tags; without this one the test says that it was not run. It goes with that test, at 0.6.0.
+      - name: Fetch the published 0.5.0 for the published-command test (#730)
+        run: git fetch --depth=1 origin tag v0.5.0
 
       - name: Run workspace test suites
         run: npm test --workspaces --if-present
