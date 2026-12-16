@@ -22177,7 +22177,7 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "none",
           "message": "A command Enscribe does not read is left out, with all it holds.",
           "limit": "reader",
-          "note": "Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command, showing what went as it was typed (`\\vspace{2em}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).",
+          "note": "Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command, showing what went (`\\vspace{2em}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).",
           "selectors": {
             "from": {
               "name": "SkippedContent",
