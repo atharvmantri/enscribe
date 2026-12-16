@@ -1,0 +1,302 @@
+// The reading of a LaTeX file before Pandoc's (src/latex-source.js; notes/specs/interchange.md, "Restated
+// forms"; #744, #745, #746, #747, #671). These cases hold that:
+//
+//   the list      each form of RESTATED has a probe here, measured with Pandoc below;
+//   the text      each form is restated as the table says, and nothing else of the text changes; every
+//                 line keeps its number, its end behind a `%`, so that no blank line ends a paragraph; mathematics, literal text, comments, the preamble, and a form
+//                 whose arguments are not all there are left alone;
+//   no form       every LaTeX file of this repository's tests comes back the same to the byte, but the one
+//                 that is named here;
+//   damage        a file cut or damaged anywhere never throws, and keeps its lines;
+//   the facts     where \begin{document} is, the files read in and where they stand, the comments;
+//   Pandoc        each form, as an author writes it, is misread by Pandoc, and restated is read right.
+//                 THIS CASE FAILS WHEN PANDOC LEARNS A FORM: the form then leaves RESTATED and the spec's
+//                 table (condition 1 of the rule);
+//   read in       a file read in gets the same step, however it is named; Pandoc's words and log name the
+//                 author's files, and nothing is written beside them.
+//
+// The cases that need Pandoc are skipped with none, and each is named.
+import assert from 'node:assert';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, relative } from 'node:path';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { run } from '../src/cli.js';
+import { runPandoc, pandocVersion, pandocNodes, PandocError } from '../src/pandoc-import.js';
+import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/latex-source.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..', '..', '..');
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long];
+
+const lines = (text) => text.split('\n').length;
+const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  if (e.name === 'node_modules' || e.name === 'site' || e.name.startsWith('.')) return [];
+  return e.isDirectory() ? texFiles(join(dir, e.name)) : /\.(?:tex|latex)$/.test(e.name) ? [join(dir, e.name)] : [];
+});
+
+/** What a Pandoc tree holds, in order, as short lists: a table's id, caption and rows; a figure's; any other block's words. */
+function held(tree) {
+  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\s+/g, ' ').trim();
+  const rows = (c) => [...c[3][1], ...c[4].flatMap((b) => [...b[2], ...b[3]]), ...c[5][1]].map((r) => r[1].map((cell) => words(cell[4])).join(' | '));
+  const of = (block) => {
+    if (block.t === 'Table') return [['table', block.c[0][0], words(block.c[1][1]), ...rows(block.c)]];
+    if (block.t === 'Figure') return block.c[2].some((b) => b.t === 'Table') ? block.c[2].flatMap(of) : [['figure', block.c[0][0], words(block.c[1][1]), words(block.c[2])]];
+    if (block.t === 'Div') return block.c[1].flatMap(of);
+    const text = words([block]);
+    return text ? [['words', text]] : [];
+  };
+  return tree.blocks.flatMap(of);
+}
+
+// Each form as an author writes it, and what it holds. A float form holds a caption and a label; a box and a
+// rule stand in a table that has them.
+const TABULAR = '\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n\\end{tabular}';
+const PICTURE = '\\includegraphics{river.png}';
+const OTTERS = ['table', 'tab:a', 'Otters', 'Night | a | b', '1 | 12 | 3'];
+const RIVER = ['figure', 'fig:a', 'A river', '(river.png)'];
+const inTable = (body) => `\\begin{table}\n\\caption{Otters}\\label{tab:a}\n${body}\n\\end{table}\n`;
+const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rule}\n1 & 12 & 3 \\\\\n\\end{tabular}`);
+const PROBES = {
+  resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
+  scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
+  cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
+  cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
+  ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
+    .map(([name, args]) => [name, [[`\\begin{${name}}${args}\n\\caption{Otters}\\label{tab:a}\n${TABULAR}\n\\end{${name}}\n`, [OTTERS]]]])),
+  ...Object.fromEntries(Object.entries({ sidewaysfigure: '', 'sidewaysfigure*': '[p]', wrapfigure: '{r}{0.4\\textwidth}' })
+    .map(([name, args]) => [name, [[`\\begin{${name}}${args}\n${PICTURE}\n\\caption{A river}\\label{fig:a}\n\\end{${name}}\n`, [RIVER]]]])),
+  longtable: [
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\n\\hline Night & a & b \\\\ \\hline\n\\endfirsthead\n\\hline Night & a & b \\\\ \\hline\n\\endhead\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline \\multicolumn{3}{r}{more} \\\\\n\\endfoot\n\\hline\n\\endlastfoot\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 12 & 3 \\\\\n\\endfoot\n1 & 12 & 3\n\\end{longtable}\n', [[...OTTERS, 'Sum | 12 | 3']]],
+    ['\\begin{longtable}{lrr}\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline \\multicolumn{3}{l}{Note} \\\\\n\\endlastfoot\n1 & 12 & 3 \\\\[2pt]\n\\caption{Otters}\\label{tab:a}\n\\end{longtable}\n', [[...OTTERS, 'Note', ' |  | ']]], // the empty row is Pandoc's, for a closing caption
+    // As Pandoc's own writer sets one.
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\tabularnewline\n\\toprule\\noalign{}\nNight & a & b \\\\\n\\midrule\\noalign{}\n\\endfirsthead\n\\toprule\\noalign{}\nNight & a & b \\\\\n\\midrule\\noalign{}\n\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
+  ],
+};
+const documentOf = (body) => `\\documentclass{article}\n\\usepackage{graphicx,booktabs,longtable,rotating,wrapfig}\n\\begin{document}\n${body}\\end{document}\n`;
+
+export function run_tests() {
+  const version = pandocVersion();
+  const failures = [];
+  const passed = [];
+  const skipped = [];
+  const check = (name, needsPandoc, body) => {
+    if (needsPandoc && !version) { skipped.push(name); return; }
+    try { const note = body(); passed.push(note ? `${name} (${note})` : name); } catch (e) { failures.push(`${name}: ${e?.message ?? e}`); }
+  };
+  const inFolder = (files, body) => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-latex-source-'));
+    try {
+      for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); }
+      return body(dir);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+
+  check('each form on the list has its probe in this file, and each probe its form', false, () => {
+    assert.deepEqual(Object.keys(PROBES).sort(), [...FORMS].sort());
+  });
+
+  check('each form is restated as the table says, and nothing else of the text changes', false, () => {
+    const cases = [
+      // A box: what it holds, in its braces. A comment in it, and the brace in the comment, stay.
+      ['\\resizebox{0.9\\textwidth}{!}{%\n\\begin{tabular}{l}a\\end{tabular} % }\n}', '\\mbox{}{%\n\\begin{tabular}{l}a\\end{tabular} % }\n}'],
+      ['\\resizebox{a}% one }\n  {!}%\n  {x \\textbf{y}} z', '%\n%\n\\mbox{}{x \\textbf{y}} z'],
+      ['\\scalebox{0.5}[2]{\\scalebox{2}{x}}', '\\mbox{}{\\mbox{}{x}}'],
+      ['\\scalebox{.5}{\\url{http://a.b/c%20d}} x', '\\mbox{}{\\url{http://a.b/c%20d}} x'],
+      // A short rule: a rule.
+      ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
+      ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
+      // A float: its plain kind, its placement kept.
+      ['\\begin{table*}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table*}', '\\begin{table}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table}'],
+      ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
+      ['\\begin{table*}\\resizebox{1cm}{!}{\\begin{tabular}{l}a\\\\\\cline{1-1}\\end{tabular}}\\end{table*}', '\\begin{table}\\mbox{}{\\begin{tabular}{l}a\\\\\\hline \\end{tabular}}\\end{table}'],
+      // A long table: the second heading and the page's foot go, the last foot's row moves to the end, on its line.
+      ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\np \\\\\n\\endfoot\n\\hline % why\nF, \\emph{f} \\\\\n\\endlastfoot\n1 \\\\\n2\n\\end{longtable}',
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline F, \\emph{f} \\\\ \\end{longtable}'],
+      // A foot that holds no row stands, but for its mark.
+      ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n\\endlastfoot\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}',
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
+    ];
+    for (const [before, after] of cases) {
+      const body = (x) => documentOf(`${x}\n`);
+      assert.equal(restateLatex(body(before)).text, body(after), `in a document: ${before}`);
+      assert.equal(restateLatex(before).text, after, `in a file that another reads in: ${before}`);
+      assert.equal(lines(after), lines(before), 'the case itself keeps its lines');
+    }
+  });
+
+  check('what is no such form is left alone', false, () => {
+    const alone = [
+      '$\\begin{array}{cc} a & b \\\\ \\cline{1-2} \\end{array}$', '\\[ \\resizebox{1cm}{!}{x} \\]', '\\begin{align}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{align}',
+      '\\begin{eqnarray}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{eqnarray}', '\\begin{alignat*}{2} x &= \\resizebox{1cm}{!}{$y$} \\end{alignat*}',
+      '\\begin{verbatim}\n\\cline{1-2}\n\\end{verbatim}', '\\begin{Verbatim}[fontsize=\\small]\necho $H { \\cline{1-2}\n\\end{Verbatim}', '\\begin{lstlisting}\n\\begin{table*}\n\\end{lstlisting}', '\\verb|\\cline{1-2}|',
+      '% \\begin{table*} \\cline{1-2}', '\\url{http://a.b/%7Ec\\cline}',
+      // Not all there, or not in braces.
+      '\\resizebox{a}{b}', '\\resizebox{a}{b}\\foo', '\\resizebox ab{c}', '\\let\\old\\cline', '\\renewcommand{\\cline}[1]{x}', '\\cmidrule 2', '\\scalebox{2}\n\n{x}',
+      '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',
+      // What Pandoc would misread restated: a drawing, whose commands would come in as words; a float with two captions,
+      // of which it keeps one; a table's caption with no table it reads; a file that is not known.
+      '\\scalebox{0.7}{\\begin{picture}(100,50)\\put(10,20){\\line(1,0){30}}\\end{picture}}', '\\resizebox{1cm}{!}{\\input{fig.pdf_tex}}', '\\scalebox{0.6}{\\tikz \\draw (0,0) -- (1,1);}',
+      '\\begin{table*}\\caption{A}\\begin{tabular}{l}a\\end{tabular}\\caption{B}\\begin{tabular}{l}b\\end{tabular}\\end{table*}',
+      '\\begin{table*}\\caption{A}\\includegraphics{a.png}\\end{table*}',
+      // Pandoc reads these long tables right: one heading.
+      '\\begin{longtable}{l}\nH \\\\\n\\endhead\n1 \\\\\n\\end{longtable}', '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\n1 \\\\\n\\end{longtable}',
+      '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
+    ];
+    for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
+    // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
+    const reads = '\\begin{table*}\\caption{A}\\input{t}\\end{table*}';
+    assert.equal(restateLatex(reads, [{ name: 't.tex', text: '\\begin{tblr}{l} a \\end{tblr}' }]).text, reads);
+    assert.notEqual(restateLatex(reads, [{ name: 't.tex', text: '\\begin{tabular}{l} a \\end{tabular}' }]).text, reads);
+    // The preamble holds settings and the author's own commands.
+    const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
+    assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');
+  });
+
+  check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
+    const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{\\begin{tabular}{l}x\\end{tabular}}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
+    assert.deepEqual(entries, [{ type: 'Restated', name: '\\begin{table*}', line: 4 }, { type: 'Restated', name: '\\resizebox', line: 5 }, { type: 'Restated', name: '\\begin{longtable}', line: 8 }]);
+  });
+
+  check('a LaTeX file with none of the forms goes to Pandoc the same to the byte', false, () => {
+    const files = texFiles(join(ROOT, 'packages')).concat(texFiles(join(ROOT, 'docs-source')), texFiles(join(ROOT, 'examples')));
+    assert.ok(files.length >= 28, `the LaTeX files of the tests are found: ${files.length}`);
+    const changed = files.filter((f) => { const text = readFileSync(f, 'utf8'); const r = restateLatex(text); return r.text !== text || r.entries.length; });
+    assert.deepEqual(changed.map((f) => relative(ROOT, f)), [], 'none of them holds a form');
+    return `${files.length} files`;
+  });
+
+  check('a damaged file never throws, and keeps its lines', false, () => {
+    const whole = documentOf(Object.values(PROBES).flat().map(([x]) => x).join('\nSee \\url{http://a.b/%20} and $x$ % why {\n'));
+    let seed = 7;
+    const random = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+    for (let i = 0; i < 400; i++) {
+      let text = whole;
+      for (let k = 0; k <= random(3); k++) { const at = random(text.length); text = text.slice(0, at) + ['', '{', '}', '$', '\\', '%', '\\end{table*}', '\\begin{longtable}'][random(8)] + text.slice(at + random(40)); }
+      const r = restateLatex(text);
+      assert.equal(lines(r.text), lines(text), `every line keeps its number (damage ${i})`);
+      latexSourceFacts(text);
+    }
+  });
+
+  check('what the source says: \\begin{document}, the files read in and where they stand, the comments', false, () => {
+    const at = (text, files) => latexSourceFacts(text, files);
+    assert.deepEqual(at('A\n').begin, null);
+    assert.deepEqual(at('\\documentclass{a}\n% \\begin{document}\n  \\begin{document}\n\\end{document}\n').begin, { line: 3, column: 3 });
+    assert.deepEqual(at('\\documentclass{a}\n\\begin{document}\nno end\n').begin, { line: 2, column: 1 }, 'one that is never closed');
+    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }] }, 'lines that end in two characters');
+    assert.deepEqual(at('\\documentclass{a}\n\\begin {document}\n').begin, { line: 2, column: 1 }, 'one with a space');
+    const main = '\\input{defs}\n\\begin{document}\n\\include{sections/one} % why\n\\input{"a b"}\n% \\input{not}\n\\verb|\\input{nor}|\n\\subfile{two.tex}\n\\end{document}\n';
+    const files = [{ name: 'defs.tex', text: '\\input{more}\n% in the preamble\n' }, { name: 'more.tex', text: '% too\n' }, { name: 'sections/one.tex', text: 'x\n% here\n\\input{deep}\n' }, { name: 'deep.tex', text: '% deep\n' }];
+    const facts = at(main, files);
+    assert.deepEqual(Object.fromEntries(facts.stands), { 'defs.tex': 'preamble', 'more.tex': 'preamble', 'sections/one.tex': 'body', 'deep.tex': 'body', 'a b.tex': 'body', 'two.tex': 'body' });
+    assert.deepEqual(facts.comments, [{ line: 3 }, { line: 5 }, { source: 'sections/one.tex', line: 2 }, { source: 'deep.tex', line: 1 }]);
+    const commented = (text) => at(text).comments.map((c) => c.line);
+    assert.deepEqual(commented('a % one\n% two\n\n  % four\nFifty \\% of it.\n\\href{http://a.b/%20}{x} \\url|a%b| \\url{a{b}%c} % six\n\\path{a%b}\n\\mintinline{c}|%d| \\lstinline{%}\n\\begin{Verbatim}\n% no\n\\end{Verbatim} % eleven\n\\\\% twelve\n'), [1, 2, 4, 6, 11, 12]);
+  });
+
+  check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder({}, (dir) => {
+    const learnt = [];
+    for (const [name, probes] of Object.entries(PROBES)) {
+      let misread = 0;
+      for (const [i, [body, expected]] of probes.entries()) {
+        const file = join(dir, `${i}.tex`);
+        writeFileSync(file, documentOf(body));
+        const read = (restate) => held(runPandoc(file, 'latex', { table: 'latex', restate, onMessage: () => {} }));
+        assert.deepEqual(read(true), expected, `${name}, restated: ${body}`);
+        try { assert.deepEqual(read(false), expected); } catch { misread += 1; }
+      }
+      if (misread < probes.length) learnt.push(name);
+    }
+    assert.deepEqual(learnt, [], 'Pandoc now reads these as an author writes them: each leaves RESTATED, the table of "Restated forms", and the list of #654');
+  }));
+
+  check('a box restated leaves the words round it as they are', true, () => inFolder({ 'table.tex': TABULAR }, (dir) => {
+    const read = (body, name = 'doc.tex') => { writeFileSync(join(dir, name), body); return held(runPandoc(join(dir, name), 'latex', { onMessage: () => {} })); };
+    for (const [body, expected] of [
+      ['\\centering\\scalebox{0.8}{Some text here.}', [['words', 'Some text here.']]],
+      ['\\begin{itemize}\\item\\scalebox{.9}{Tiny item.}\\end{itemize}', [['words', 'Tiny item.']]],
+      ['One \\scalebox{1.5}{\\LaTeX}ing and more.', [['words', 'One LaTeXing and more.']]],
+      ['The bound\n\\resizebox{3cm}{!}{%\nholds\n}\nfor all.', [['words', 'The bound holds for all.']]],
+      ['A\n\\scalebox{0.5}\n{\nfoo} b', [['words', 'A foo b']]],
+      [`\\begin{table}\\centering\\resizebox{5cm}{!}{${TABULAR}}\\caption{Otters}\\label{tab:a}\\end{table}`, [OTTERS]],
+      [`\\begin{table}\\caption{Otters}\\label{tab:a}\\resizebox{5cm}{!}{\\input{table}}\\end{table}`, [OTTERS]],
+      [`\\begin{table*}\\caption{Otters}\\label{tab:a}\\input{table}\\end{table*}`, [OTTERS]],
+    ]) assert.deepEqual(read(documentOf(`${body}\n`)), expected, body);
+    const bold = JSON.stringify(runPandoc((writeFileSync(join(dir, 'b.tex'), 'A \\scalebox{0.8}{\\bf b} c.\n'), join(dir, 'b.tex')), 'latex', { onMessage: () => {} }).blocks);
+    assert.match(bold, /\{"t":"Strong","c":\[\{"t":"Str","c":"b"\}\]\}/, `the box's bold stays in it: ${bold}`);
+    // Lines that end in two characters, with the arguments on lines of their own.
+    const crlf = documentOf(inTable(`\\resizebox{5cm}\n{!}%\n{%\n${TABULAR}}`)).replace(/\n/g, '\r\n');
+    assert.deepEqual(read(crlf), [OTTERS]);
+  }));
+
+  check('a file read in that cannot be opened stops nothing', true, () => inFolder({}, (dir) => {
+    symlinkSync('loop.tex', join(dir, 'loop.tex'));
+    mkdirSync(join(dir, 'folder.tex'));
+    const file = join(dir, 'doc.tex');
+    writeFileSync(file, documentOf(`\\input{loop}\n\\input{folder}\n\\input{${'n'.repeat(300)}}\n${PROBES.cline[0][0]}`));
+    assert.deepEqual(held(runPandoc(file, 'latex', { onMessage: () => {} })), [OTTERS]);
+  }));
+
+  // A document in its folder: a file it reads in, one that file reads in, one above the folder.
+  const PROJECT = {
+    'paper/doc.tex': '\\documentclass{article}\n\\input{defs}\n\\begin{document}\nMain. % one\n\\input{sections/one}\n\\input{../shared/two.tex}\n\\end{document}\n',
+    'paper/defs.tex': '\\newcommand{\\half}[1]{\\scalebox{.5}{#1}}\n',
+    'paper/sections/one.tex': `One. % two\n${PROBES['table*'][0][0]}\\vspace{2em}\n\\input{sections/deep}\n`,
+    'paper/sections/deep.tex': PROBES.wrapfigure[0][0],
+    'shared/two.tex': PROBES.cline[0][0].replaceAll('tab:a', 'tab:b'),
+  };
+  check('a file read in gets the same step, and is named as the author names it', true, () => inFolder(PROJECT, (dir) => {
+    const said = [];
+    const before = texFiles(dir).map((f) => [f, readFileSync(f, 'utf8')]);
+    const tree = runPandoc(join(dir, 'paper/doc.tex'), 'latex', { table: 'latex', onMessage: (m) => said.push(m.text) });
+    assert.deepEqual(held(tree), [['words', 'Main. One.'], OTTERS, RIVER, ['table', 'tab:b', ...OTTERS.slice(2)]]);
+    assert.deepEqual(tree.log.filter((e) => e.type === 'Restated').map(({ source, name, line }) => [source, name, line]), [['sections/one.tex', '\\begin{table*}', 2], ['sections/deep.tex', '\\begin{wrapfigure}', 1]]);
+    assert.deepEqual(tree.log.filter((e) => /vspace/.test(e.contents)).map((e) => [e.source, e.line]), [['sections/one.tex', 9]]);
+    assert.ok(!JSON.stringify(tree).includes('enscribe-pandoc-') && !said.join('\n').includes('enscribe-pandoc-'), 'no path of the call\'s own folder is in the tree, its log or its words');
+    assert.deepEqual(texFiles(dir).map((f) => [f, readFileSync(f, 'utf8')]), before, 'the author\'s files are as they were, and none is beside them');
+    assert.deepEqual(readInFiles(join(dir, 'paper/doc.tex')).map((f) => f.name), ['defs.tex', 'sections/one.tex', 'sections/deep.tex', '../shared/two.tex']);
+  }));
+
+  check('a folder TEXINPUTS names is looked in, and the author\'s own value kept', true, () => inFolder({ ...PROJECT, 'paper/doc.tex': documentOf('\\input{two}\n') }, (dir) => {
+    const saved = process.env.TEXINPUTS;
+    process.env.TEXINPUTS = `.:${join(dir, 'shared')}:`;
+    try { assert.deepEqual(held(runPandoc(join(dir, 'paper/doc.tex'), 'latex', { onMessage: () => {} })), [['table', 'tab:b', ...OTTERS.slice(2)]]); } finally {
+      if (saved === undefined) delete process.env.TEXINPUTS; else process.env.TEXINPUTS = saved;
+    }
+  }));
+
+  check('where Pandoc names the copy of the main file, the run names the author\'s', true, () => inFolder({
+    'doc.tex': documentOf(`${PROBES['table*'][0][0]}\\vspace{1em}\n\\input{nowhere}\n`), 'stops.tex': documentOf(`${PROBES['table*'][0][0]}\\input part\n`),
+  }, (dir) => {
+    const said = [];
+    const tree = runPandoc(join(dir, 'doc.tex'), 'latex', { onMessage: (m) => said.push(m.text) });
+    assert.deepEqual([...new Set(tree.log.map((e) => e.source ?? 'doc.tex'))], ['doc.tex']);
+    assert.deepEqual(said, ['Could not load include file nowhere.tex at doc.tex line 12 column 16']);
+    assert.throws(() => runPandoc(join(dir, 'stops.tex'), 'latex', { onMessage: () => {} }), (e) => e instanceof PandocError && /Error at "stops.tex" \(line 11, /.test(e.message) && !e.message.includes('enscribe-pandoc-'));
+  }));
+
+  check('a file that is no UTF-8 is handed on byte for byte but for the form', true, () => inFolder({}, (dir) => {
+    const file = join(dir, 'latin.tex');
+    writeFileSync(file, Buffer.from(documentOf(`Caf\u00e9.\n\n${PROBES.cline[0][0]}`), 'latin1'));
+    assert.deepEqual(held(runPandoc(file, 'latex', { onMessage: () => {} })), [['words', 'Caf\u00e9.'], OTTERS]);
+  }));
+
+  check('the command: the table, its caption and its reference, and one line for how LaTeX set it', true, () => inFolder(PROJECT, (dir) => {
+    const said = { text: '', write(s) { this.text += s; return true; } };
+    const out = { text: '', write(s) { this.text += s; return true; } };
+    assert.equal(run(['import', join(dir, 'paper/doc.tex'), '--emd'], { stdout: out, stderr: said }), 0, said.text);
+    assert.match(out.text, /Otters/);
+    const print = said.text.replace(/\s+/g, ' ');
+    assert.match(print, /is not kept; what it holds is imported as it stands: `\\begin\{table\*\}`, `\\begin\{wrapfigure\}` \(2 in all\)\./);
+    assert.match(print, /A comment is not kept \(2 times, line 4; sections\/one\.tex, line 1\)\./);
+    assert.ok(!/An environment Enscribe does not read/.test(print), 'and no line that says a caption may be lost');
+  }));
+
+  for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
+  for (const f of failures) console.error(`  FAILED: ${f}`);
+  console.log(`latex-source: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);
+  assert.equal(failures.length, 0, `latex-source: ${failures.length} case(s) failed`);
+}

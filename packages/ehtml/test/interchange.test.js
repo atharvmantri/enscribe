@@ -13,7 +13,7 @@
 
 import { VOCABULARY } from '../src/index.js';
 import { INTERCHANGE, meetsSelector, excludeEachOther } from '../src/interchange.js';
-import { compileInterchange, parseSelector } from '../build/interchange.js';
+import { compileInterchange, parseSelector, readTable } from '../build/interchange.js';
 
 let pass = 0;
 let fail = 0;
@@ -107,6 +107,19 @@ const errorsOf = (files, vocab) => compile(files, vocab).errors;
   check('the valid set compiles with no error', errors.length === 0, errors.map((e) => `${e.file} ${e.row ?? ''} [${e.check}] ${e.message}`).join('\n      '));
 }
 
+// 15 — a value that YAML cuts at " #" (#771): the note of a row ended in the middle of its sentence.
+{
+  const stops = (text) => { try { readTable(text); return null; } catch (err) { return err.message; } };
+  for (const [label, text, line] of [
+    ['a sentence that names an issue', 'a: 1\nnote: The words (ruled on #187, 2026).\n', 2],
+    ['the same in a list', 'notes:\n  - one\n  - ruled on #187\n', 3],
+    ['the second line of a value', 'note: The words\n  ruled on #187 and more\n', 2],
+    ['a comment after a value', 'a: 1 # one\n', 1],
+  ]) check(`check 15 stops on ${label}`, stops(text)?.startsWith(`check 15: line ${line} `) === true, String(stops(text)));
+  const whole = '# a comment\nnote: "ruled on #187"\nexample: |\n  <section #one | One>\n  key: value #2\n# another\nid: x#1\n';
+  check('check 15 leaves quoted values, blocks and comments on their own lines', stops(whole) === null && readTable(whole).note === 'ruled on #187', String(stops(whole)));
+}
+
 /** Change one thing; the error must carry the spec's check number and name the file and the row. */
 function provoke(label, checkNo, mutate, { file = 'alpha', row = null, vocab = VOCAB } = {}) {
   const files = valid();
@@ -122,6 +135,7 @@ const row = (files, list, id) => files.alpha[list].find((r) => r.id === id);
 provoke('an unknown top-level key', 1, (f) => { f.alpha.status = 'built'; });
 provoke('an `export-note` that is not one paragraph of text', 1, (f) => { f.alpha['export-note'] = ['a', 'b']; });
 provoke('an `export-note` on a table with no export list', 1, (f) => { f.base['export-note'] = 'A note.'; }, { file: 'base' });
+provoke('an `import-note` that is not one paragraph of text', 1, (f) => { f.alpha['import-note'] = 'One.\n\nTwo.'; });
 provoke('a field no row may carry', 1, (f) => { row(f, 'export', 'b').first_version = 'in'; }, { row: 'b' });
 provoke('`back` on an import row', 1, (f) => { row(f, 'import', 'strong').back = 'strong'; }, { row: 'strong' });
 provoke('`vocabulary` on an import row', 1, (f) => { row(f, 'import', 'strong').vocabulary = '#1'; }, { row: 'strong' });
