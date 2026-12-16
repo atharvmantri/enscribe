@@ -65,6 +65,7 @@ import { run as runNoteMargin } from './note-margin.test.js';
 import { run as runSidenoteParserSafety } from './sidenote-parser-safety.test.js';
 import { run as runLibrarySrc } from './library-src.test.js';
 import { run as runLibraryBadEntry } from './library-bad-entry.test.js';
+import { run as runBibliographyCitedWorks } from './bibliography-cited-works.test.js';
 import { run as runChapterNav } from './lib/chapter-nav.test.js';
 import { run as runConfigOptions } from './config-options.test.js';
 import { run as runMapAttributes } from './map-attributes.test.js';
@@ -201,6 +202,7 @@ const suites = [
   ['sidenote-parser-safety',       runSidenoteParserSafety],
   ['library-src',                  runLibrarySrc],
   ['library-bad-entry',            runLibraryBadEntry],
+  ['bibliography-cited-works',     runBibliographyCitedWorks],
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
   ['lib/chapter-nav',              runChapterNav],

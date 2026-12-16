@@ -123,7 +123,8 @@ export function bibliographyHandler(_state, node) {
     type: 'element',
     tagName: 'bibliography',
     // The id of the marker it replaced (plugins/bibliography.js, replaceMarker), so a link reaches it.
-    properties: node.id ? { id: node.id } : {},
+    // `type=full`: the list says that it holds every work of the libraries (#155).
+    properties: { ...(node.id ? { id: node.id } : {}), ...(node.kwargs.type ? { dataBibliographyType: node.kwargs.type } : {}) },
     children: [
       { type: 'raw', value: headingHtml + bibBodyHtml },
     ],

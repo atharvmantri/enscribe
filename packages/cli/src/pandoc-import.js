@@ -1345,6 +1345,8 @@ const CASES = {
   'cite-markup': (n) => n.c[0].some((it) => !plainWords(it.citationPrefix) || !plainWords(it.citationSuffix))
     || (n.c[0].length > 1 && n.c[0].some((it) => endsWithComma(line(wordsOf(it.citationPrefix))))),
   'cite-mixed': (n) => new Set(n.c[0].map((it) => it.citationMode?.t)).size > 1,
+  // A request for every work (`@*`), alone or beside works asked for by name.
+  'meta-nocite-all': (n) => asksForEveryWork(n.value),
   // The metadata. An entry given as blocks, where its element holds a line ("The metadata").
   'meta-author-map': (n) => metaItems(n.value).some((v) => v.t === 'MetaMap'),
   // Works are maps of their fields; anything else under `references` is no record of a work (the main row).
@@ -1913,6 +1915,8 @@ const BUILDERS = {
     // (`marksEndParagraphs`), so it stands alone in one, which is the list's place, as a `refs` block is; the
     // marker stands in the paragraph's place. A mark that is no block (`markBlock`: inside an inline, or a
     // heading's title) makes no marker: the page places the list, and the mark's moved row says so.
+    // The metadata's request for every work (meta-nocite-all) stands nowhere (placeListOfEveryWork).
+    if (n.t === 'Meta') return marker;
     if (isMark(n)) {
       const block = markBlock(n, at);
       if (!block) return null;
@@ -2686,6 +2690,22 @@ export function bibliographyPaths(meta) {
  * @param {{ table?: string, onDropped?: Function, onTaken?: Function, paths?: { source: string, target: string } }} [opts]
  * @returns {import('mdast').Root}
  */
+/** Whether a `nocite` entry holds a request for every work (`@*`; LaTeX's `\\nocite{*}`). */
+const asksForEveryWork = (value) => [...pandocNodes({ meta: { nocite: value }, blocks: [] })].some(({ node }) => node.t === 'Cite' && node.c[0].some((it) => it.citationId === '*'));
+
+/**
+ * A request for every work (`meta-nocite-all`), once the whole tree is mapped: every list the document places
+ * asks for them; where it places none, the list the row built stands at the end, where the page would add one:
+ * a document with no library has no list (notes/specs/interchange.md, "What the list holds").
+ */
+function placeListOfEveryWork(root, list) {
+  const placed = [...tagsOf(root)].filter((t) => t.tagname === 'bibliography');
+  for (const t of placed) Object.assign(t.kwargs, list.kwargs);
+  if (placed.length || ![...tagsOf(root)].some((t) => t.tagname === 'library')) return;
+  const data = root.children.findIndex((x) => x?.tagname === 'data');
+  root.children.splice(data < 0 ? root.children.length : data, 0, list);
+}
+
 /** Whether a document has a `refs` block anywhere. */
 const hasRefsBlock = (ast) => [...pandocNodes(ast)].some(({ node }) => (node.t === 'Div' && attrOf(node)[0] === 'refs') || isListMark(node));
 /** A mark LaTeX's macro file leaves for the list of references (`\printbibliography`, `\bibliography`): the list's place, as a `refs` block is. */
@@ -3103,11 +3123,14 @@ export function convertPandoc(ast, opts = {}) {
     const isConfig = (el) => el?.tagname === 'config';
     const settings = [...docBuilt, ...outside, ...head, ...tail].filter(isConfig).reduce((k, el) => ({ ...k, ...el.kwargs }), {});
     const config = Object.keys(settings).length ? [{ ...makeTag('config', [], { kwargs: settings }), selfClosing: true, content: null }] : [];
-    const front = head.filter((el) => !isConfig(el));
+    // A request for every work is no element of the front: it is where the lists stand (placeListOfEveryWork).
+    const everyWork = head.find((el) => el.tagname === 'bibliography');
+    const front = head.filter((el) => !isConfig(el) && el !== everyWork);
     const at = front[0]?.tagname === 'meta' ? 1 : 0;
     const root = { type: 'root', children: [...front.slice(0, at), ...config, ...front.slice(at), ...body, ...tail.filter((el) => !isConfig(el))] };
     // The list of references: its heading taken in, once the whole tree is mapped ("The list of references").
     takeInListHeading(root);
+    if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels) {
       renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels, (m) => say(`labels:${m}`, m), _otherLabels, [..._cellLines.values()]);

@@ -786,7 +786,8 @@ resolved), `enscribeApplyNumbers` (step 4.6.5; `entry.number` must be set).
 
 #### 4.10 enscribeBibliography
 
-**What it does:** Renders the full bibliography via citation-js and injects
+**What it does:** Renders the list of the works the document cites (every work of its
+libraries for an authored `<bibliography type=full>`) via citation-js and injects
 a `__bibliography` node into the back-matter region — `<article-back>` for an
 article, `<book-back>` for a book. If the author placed an explicit
 `<bibliography>` tag, it is replaced in-place. Otherwise, the bibliography is
@@ -799,8 +800,8 @@ since the heading is emitted as a raw node).
 **Dependency:** `enscribeCiteResolution` (needs `citations.order` to be
 populated with the first-cited key list).
 
-**Empty case:** If `citations.order.length === 0`, any author-placed
-`<bibliography>` tag is removed. Nothing else is done.
+**Empty case:** If a list holds no work, an author-placed `<bibliography>` tag shows a
+placeholder under its heading; nothing is injected where none was placed.
 
 **id injection:** Each `.csl-entry` div in the bibliography HTML gets
 `id="ref-{KEY}"` injected, enabling hover-preview JavaScript to locate

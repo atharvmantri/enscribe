@@ -80,7 +80,8 @@ export async function run() {
   // ── 1. A library with no bad entry: identical to the byte (ruling Q1, condition 1) ──
   // clean-expected-article.html is the <article> element — from `<article>` to `</article>`,
   // nothing else — of the page the code BEFORE #539 (main 07a26fff) rendered from CLEAN_DOC: cut
-  // from that render, never re-rendered. Only the <article> is pinned: the page's other bytes
+  // from that render, never re-rendered, but for one entry taken out of its list: `proc2001`, which
+  // nothing cites, since a list holds the works cited (#155). Only the <article> is pinned: the page's other bytes
   // (the tooltip library, its stylesheet, the hover script) have nothing to do with a library.
   // The fixture covers what the localizer must never disturb: @string, @comment, @preamble,
   // crossref, non-ASCII, parenthesised entries, an inline BibTeX library and a CSL-JSON one.
@@ -132,7 +133,7 @@ export async function run() {
     resolves(html, 'knuth1984', '(Knuth, 1984)');
     resolves(html, 'child2001', '(Child, 2001)');
     assert.ok(html.includes('Addison-Wesley'), 'the @string macro still expands');
-    assert.ok(html.includes('In <i>The Proceedings</i>'), 'the crossref child still inherits from its parent');
+    assert.ok(html.includes('(2001). A Paper. <i>The Proceedings</i>.'), 'the crossref child still inherits from its parent (which nothing cites, so it has no entry of its own in the list)');
     assert.ok(stream.some((m) => m.startsWith('library-load: "refs.bib" line 10: ')), 'the bad entry is named at line 10');
     console.log('PASS: #539 — @string and crossref still work beside a withheld entry');
   });

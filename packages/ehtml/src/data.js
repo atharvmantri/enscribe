@@ -1034,7 +1034,7 @@ const _bibliography = Object.freeze({
             "hybrid",
           ],
           "default": "cited-only",
-          "notes": "Future — not yet implemented: the interpreter does not read this kwarg\nor emit data-bibliography-type. Planned: which entries appear —\n\"cited-only\" includes only entries cited in the document; \"full\"\nincludes all registered entries; \"hybrid\" includes cited entries with a\nseparate \"Further Reading\" section.\n",
+          "notes": "Which works the list holds. \"cited-only\", the default, holds the works\ncited where the list stands: in the document, or in the chapter a\nchapter's list stands in. \"full\" holds every work of the document's\nlibraries, cited or not, and the list carries\ndata-bibliography-type=\"full\". \"hybrid\" is future — not yet implemented:\nplanned as the cited works and a separate \"Further Reading\" section.\nUntil then a list that asks for it, or for a type there is none of,\nshows the cited works, and the run says so.\n",
         },
       },
     },

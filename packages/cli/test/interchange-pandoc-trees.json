@@ -9142,6 +9142,77 @@
    "log": []
   }
  },
+ "row meta-nocite-all": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "8a02b0f6b896a34a871bc3c60986f3ac5bdeb4221b7d1291549e244f55a41fef",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "bibliography": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "probe.bib"
+      }
+     ]
+    },
+    "nocite": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Cite",
+       "c": [
+        [
+         {
+          "citationId": "*",
+          "citationPrefix": [],
+          "citationSuffix": [],
+          "citationMode": {
+           "t": "AuthorInText"
+          },
+          "citationNoteNum": 1,
+          "citationHash": 0
+         }
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "@*"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row para": {
   "pandoc": "3.10",
   "from": "markdown",
@@ -36250,6 +36321,441 @@
    ]
   }
  },
+ "latex export bibliography-full": {
+  "pandoc": "3.10",
+  "tree-sha256": "705dff5c2a251401574d5b57728682bce5b580ca101351ea7fa1e7e9dab8377e",
+  "from": "latex-auto_identifiers",
+  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage[style=authoryear,]{biblatex}\n\\addbibresource{probe.bib}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\nRead on.\n\n\\nocite{*}\n\\printbibliography[title=References]\n\n\\end{document}\n",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "author": {
+     "t": "MetaList",
+     "c": []
+    },
+    "bibliography": {
+     "t": "MetaList",
+     "c": [
+      {
+       "t": "MetaInlines",
+       "c": [
+        {
+         "t": "Str",
+         "c": "probe.bib"
+        }
+       ]
+      }
+     ]
+    },
+    "date": {
+     "t": "MetaInlines",
+     "c": []
+    },
+    "nocite": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Cite",
+       "c": [
+        [
+         {
+          "citationId": "*",
+          "citationPrefix": [],
+          "citationSuffix": [],
+          "citationMode": {
+           "t": "NormalCitation"
+          },
+          "citationNoteNum": 0,
+          "citationHash": 0
+         }
+        ],
+        [
+         {
+          "t": "RawInline",
+          "c": [
+           "latex",
+           "\\nocite{*}"
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Read"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "on."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Span",
+       "c": [
+        [
+         "enscribe:printbibliography",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "title=References"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\PassOptionsToPackage{unicode}{hyperref}",
+     "source": "probe.tex",
+     "line": 2,
+     "column": 41,
+     "pretty": "Skipped '\\PassOptionsToPackage{unicode}{hyperref}' at probe.tex line 2 column 41"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\PassOptionsToPackage{hyphens}{url}",
+     "source": "probe.tex",
+     "line": 3,
+     "column": 36,
+     "pretty": "Skipped '\\PassOptionsToPackage{hyphens}{url}' at probe.tex line 3 column 36"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "xcolor.sty",
+     "source": "probe.tex",
+     "line": 6,
+     "column": 20,
+     "pretty": "Could not load include file xcolor.sty at probe.tex line 6 column 20"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amsmath.sty",
+     "source": "probe.tex",
+     "line": 7,
+     "column": 29,
+     "pretty": "Could not load include file amsmath.sty at probe.tex line 7 column 29"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amssymb.sty",
+     "source": "probe.tex",
+     "line": 7,
+     "column": 29,
+     "pretty": "Could not load include file amssymb.sty at probe.tex line 7 column 29"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\setcounter{secnumdepth}{-\\maxdimen}",
+     "source": "probe.tex",
+     "line": 8,
+     "column": 37,
+     "pretty": "Skipped '\\setcounter{secnumdepth}{-\\maxdimen}' at probe.tex line 8 column 37"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "iftex.sty",
+     "source": "probe.tex",
+     "line": 9,
+     "column": 19,
+     "pretty": "Could not load include file iftex.sty at probe.tex line 9 column 19"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\ifPDFTeX",
+     "source": "probe.tex",
+     "line": 10,
+     "column": 10,
+     "pretty": "Skipped '\\ifPDFTeX' at probe.tex line 10 column 10"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "fontenc.sty",
+     "source": "probe.tex",
+     "line": 11,
+     "column": 27,
+     "pretty": "Could not load include file fontenc.sty at probe.tex line 11 column 27"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "inputenc.sty",
+     "source": "probe.tex",
+     "line": 12,
+     "column": 30,
+     "pretty": "Could not load include file inputenc.sty at probe.tex line 12 column 30"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "textcomp.sty",
+     "source": "probe.tex",
+     "line": 13,
+     "column": 24,
+     "pretty": "Could not load include file textcomp.sty at probe.tex line 13 column 24"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\else ",
+     "source": "probe.tex",
+     "line": 14,
+     "column": 7,
+     "pretty": "Skipped '\\else ' at probe.tex line 14 column 7"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "unicode-math.sty",
+     "source": "probe.tex",
+     "line": 15,
+     "column": 28,
+     "pretty": "Could not load include file unicode-math.sty at probe.tex line 15 column 28"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\defaultfontfeatures{Scale=MatchLowercase}",
+     "source": "probe.tex",
+     "line": 16,
+     "column": 45,
+     "pretty": "Skipped '\\defaultfontfeatures{Scale=MatchLowercase}' at probe.tex line 16 column 45"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}",
+     "source": "probe.tex",
+     "line": 17,
+     "column": 57,
+     "pretty": "Skipped '\\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}' at probe.tex line 17 column 57"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\fi",
+     "source": "probe.tex",
+     "line": 18,
+     "column": 4,
+     "pretty": "Skipped '\\fi' at probe.tex line 18 column 4"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "lmodern.sty",
+     "source": "probe.tex",
+     "line": 19,
+     "column": 21,
+     "pretty": "Could not load include file lmodern.sty at probe.tex line 19 column 21"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\ifPDFTeX",
+     "source": "probe.tex",
+     "line": 20,
+     "column": 10,
+     "pretty": "Skipped '\\ifPDFTeX' at probe.tex line 20 column 10"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\else",
+     "source": "probe.tex",
+     "line": 20,
+     "column": 15,
+     "pretty": "Skipped '\\else' at probe.tex line 20 column 15"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\fi",
+     "source": "probe.tex",
+     "line": 22,
+     "column": 4,
+     "pretty": "Skipped '\\fi' at probe.tex line 22 column 4"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}",
+     "source": "probe.tex",
+     "line": 24,
+     "column": 51,
+     "pretty": "Skipped '\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}' at probe.tex line 24 column 51"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}",
+     "source": "probe.tex",
+     "line": 28,
+     "column": 4,
+     "pretty": "Skipped '\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}' at probe.tex line 28 column 4"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\makeatletter",
+     "source": "probe.tex",
+     "line": 29,
+     "column": 14,
+     "pretty": "Skipped '\\makeatletter' at probe.tex line 29 column 14"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}",
+     "source": "probe.tex",
+     "line": 37,
+     "column": 30,
+     "pretty": "Skipped '\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}' at probe.tex line 37 column 30"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\makeatother",
+     "source": "probe.tex",
+     "line": 38,
+     "column": 13,
+     "pretty": "Skipped '\\makeatother' at probe.tex line 38 column 13"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\setlength{\\emergencystretch}{3em}",
+     "source": "probe.tex",
+     "line": 39,
+     "column": 35,
+     "pretty": "Skipped '\\setlength{\\emergencystretch}{3em}' at probe.tex line 39 column 35"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "biblatex.sty",
+     "source": "probe.tex",
+     "line": 42,
+     "column": 41,
+     "pretty": "Could not load include file biblatex.sty at probe.tex line 42 column 41"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "bookmark.sty",
+     "source": "probe.tex",
+     "line": 44,
+     "column": 22,
+     "pretty": "Could not load include file bookmark.sty at probe.tex line 44 column 22"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}",
+     "source": "probe.tex",
+     "line": 45,
+     "column": 45,
+     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 45 column 45"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\urlstyle{same}",
+     "source": "probe.tex",
+     "line": 46,
+     "column": 16,
+     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 46 column 16"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\makeatletter",
+     "source": "probe.tex",
+     "line": 48,
+     "column": 14,
+     "pretty": "Skipped '\\makeatletter' at probe.tex line 48 column 14"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}",
+     "source": "probe.tex",
+     "line": 49,
+     "column": 57,
+     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 49 column 57"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\makeatother",
+     "source": "probe.tex",
+     "line": 50,
+     "column": 13,
+     "pretty": "Skipped '\\makeatother' at probe.tex line 50 column 13"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}",
+     "source": "probe.tex",
+     "line": 54,
+     "column": 33,
+     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 54 column 33"
+    },
+    {
+     "type": "SkippedContent",
+     "verbosity": "INFO",
+     "contents": "\\maketitle",
+     "source": "probe.tex",
+     "line": 61,
+     "column": 11,
+     "pretty": "Skipped '\\maketitle' at probe.tex line 61 column 11"
+    }
+   ]
+  }
+ },
  "latex export bibliography-before-appendix": {
   "pandoc": "3.10",
   "tree-sha256": "2c4849786f2ff523238bbade2163d32b279a0daa3c72e75c6a75977228aa763b",
@@ -57464,6 +57970,107 @@
        {
         "t": "Str",
         "c": "cited"
+       }
+      ]
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "quarto export bibliography-full": {
+  "pandoc": "3.10",
+  "tree-sha256": "4f4c3170d5855e13f959df6f24b4f0d4b054f417db718da9f8cceacb81e06d57",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
+  "written": "---\nbibliography: probe.bib\nnocite: \"@*\"\ntitle: Probe\n---\n\nRead on.\n\n# References {#references .unnumbered}\n",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "bibliography": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "probe.bib"
+      }
+     ]
+    },
+    "nocite": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Cite",
+       "c": [
+        [
+         {
+          "citationId": "*",
+          "citationPrefix": [],
+          "citationSuffix": [],
+          "citationMode": {
+           "t": "AuthorInText"
+          },
+          "citationNoteNum": 1,
+          "citationHash": 0
+         }
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "@*"
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Read"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "on."
+      }
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "references",
+       [
+        "unnumbered"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "References"
        }
       ]
      ]
