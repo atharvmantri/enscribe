@@ -175,12 +175,12 @@ export const CONFIG_KWARGS = new Map([
   // and mountLiveWebsite's) — absent → no mark, the chrome is unchanged. The corner is the shell's
   // action home (#398's settings gear joins it); `repo` is its first config-driven affordance.
   ['repo',                    valued()],    // website-shell topBarFor + mountLiveWebsite → buildShellActions (the chrome corner's GitHub mark)
-  // #392: the slug of the site's live-tour page (the playground door). THAT page's "Open in
-  // playground" CTA carries `&edit` — its live twin opens with the editor engaged — while every
-  // other page's CTA stays read-mode (the decided read-with-button split; the #365 lazy-editor
-  // economy: CodeMirror loads only through this one door or an explicit ?edit). Absent → no page
-  // has the CTA (#716: the static build makes no live copy to link to).
-  ['playground',              valued()],    // static-website liveHrefFor → the try-page CTA opens the live twin editing
+  // #719: a built site whose pages can be edited: their source is published beside them. Default OFF, and the site's
+  // author decides it, for the whole site (the main file's <config>). Website-only.
+  ['editable',                boolean()],   // static-website → the control, the source and the references of each page
+  // What `editable` took the place of: the slug of one page of a live copy of the site. Only the command published as
+  // 0.5.0 still uses it; today's says what to write instead. 0.6.0 drops it (#730).
+  ['playground',              valued()],
 
   // The remaining keys, enumerated as intended <config> surface by the
   // apparatus-tag reconciliation. Most are now LIVE with a named consumer

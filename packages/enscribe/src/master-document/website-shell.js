@@ -19,6 +19,7 @@
 
 import { WEBSITE_NAV_CSS, WEBSITE_DROPDOWN_JS } from '../interpreter/assets/website-nav-asset.js';
 import { SETTINGS_PANEL_JS } from '../interpreter/assets/settings-panel.js';
+import { pageEditorScript } from '../interpreter/assets/page-editor-asset.js';
 import {
   BOOK_NAV_NOLEFT_CSS,
   BOOK_NAV_DEPTH_CSS,
@@ -56,25 +57,6 @@ export const WEBSITE_SHELL_CSS = `
   margin: 0 auto;
   padding: 0 var(--enscribe-content-padding);
 }
-/* The per-page "open in playground" CTA (#static-live-link): on a site whose master names a live page
-   (#716), every static page (view-only by design — no engine) carries a link to its LIVE counterpart
-   (live/?page=<slug>), where the document renders live and a self-contained page (e.g. try-it) edits
-   via ?edit. It rides at the top of the content region, right-aligned, below the sticky nav — uniform
-   across every page. */
-.enscribe-site .content .enscribe-playground-cta {
-  max-width: var(--enscribe-content-width);
-  margin: 0 auto var(--enscribe-space-4);
-  padding: 0 var(--enscribe-content-padding);
-  text-align: right;
-  font-family: var(--enscribe-font-sans);
-  font-size: 0.875rem;
-}
-.enscribe-site .content .enscribe-playground-cta a {
-  color: var(--enscribe-link);
-  text-decoration: none;
-  font-weight: 600;
-}
-.enscribe-site .content .enscribe-playground-cta a:hover { text-decoration: underline; }
 @media (min-width: 900px) {
   .enscribe-site .content .enscribe-toc,
   .enscribe-site .content .enscribe-onthispage {
@@ -91,6 +73,25 @@ export const WEBSITE_SHELL_CSS = `
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
+
+// The link "Open in playground" (`playgroundHref`), for the command published as 0.5.0 only. 0.6.0 drops it (#730).
+const playgroundLink = (href) => `<style>
+.enscribe-site .content .enscribe-playground-cta {
+  max-width: var(--enscribe-content-width);
+  margin: 0 auto var(--enscribe-space-4);
+  padding: 0 var(--enscribe-content-padding);
+  text-align: right;
+  font-family: var(--enscribe-font-sans);
+  font-size: 0.875rem;
+}
+.enscribe-site .content .enscribe-playground-cta a {
+  color: var(--enscribe-link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.enscribe-site .content .enscribe-playground-cta a:hover { text-decoration: underline; }
+</style>
+<div class="enscribe-playground-cta"><a href="${escapeHtml(href)}">Open in playground ↗</a></div>\n`;
 
 /** The ONE universal website head — the union of every page type's current head-assets. Article
  *  heads carry default.css + WEBSITE_NAV_CSS; book heads (pageShell) carry default.css +
@@ -227,10 +228,10 @@ export function buildWebsiteDslHead(dslNames) {
  * @param {string} o.content    - the page's content fragment (article or book body).
  * @param {string} [o.dslHead] - the runtime of the page's own diagrams (buildWebsiteDslHead output),
  *        put last in the body, after the shell's scripts; '' (the default) for a page with none. #298, #717.
- * @param {string} [o.playgroundHref] - the page's LIVE counterpart URL (e.g. `live/?page=<slug>`,
- *        depth-relative). When set, a uniform "open in playground" link is emitted at the top of the
- *        content region — the static site's (view-only) path to its live, editable twin. Omitted ⇒ no
- *        link (head byte-unchanged), so a non-website caller is unaffected.
+ * @param {object} [o.pageEditor] - what the page's editor needs to know (pageEditorScript), on a site whose author
+ *        asks for one (#719); the buttons are the top bar's (`buildShellActions({ modes: true })`).
+ * @param {string} [o.playgroundHref] - the page's counterpart in a live copy of the site: a link "Open in playground"
+ *        at the top of the content. Only the command published as 0.5.0 passes it. 0.6.0 drops it (#730).
  * @param {string} [o.headMeta] - a pre-composed block of extra `<head>` tags (favicon links, meta
  *        description, OpenGraph/Twitter cards — #393/W12), emitted right after `<title>` and before
  *        HEAD_ASSET_LINKS. The caller owns the content (per-page title suffix, depth-relative favicon
@@ -244,7 +245,7 @@ export function buildWebsiteDslHead(dslNames) {
  *        reader-tier switch overrides locally on top, unchanged.
  * @returns {string} a standalone `<html>` document.
  */
-export function composeWebsiteShellPage({ defaultCss, title, topBar, content, dslHead = '', playgroundHref, headMeta = '', themeVariant, sidebar = '', themeCss = '' }) {
+export function composeWebsiteShellPage({ defaultCss, title, topBar, content, dslHead = '', playgroundHref, headMeta = '', themeVariant, sidebar = '', themeCss = '', pageEditor = null }) {
   const variantAttr = themeVariant === 'light' || themeVariant === 'dark'
     ? ` data-theme-variant="${themeVariant}"` : '';
   // #452: the site MASTER's `<config theme>` tokens — a separate <style> AFTER the universal head style so its
@@ -252,9 +253,7 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
   // / no master theme) ⇒ the head is byte-unchanged. A page's OWN theme, rendered inside its content fragment,
   // still wins locally over this site default.
   const themeStyle = themeCss ? `\n<style>\n${themeCss}\n</style>` : '';
-  const cta = playgroundHref
-    ? `<div class="enscribe-playground-cta"><a href="${escapeHtml(playgroundHref)}">Open in playground ↗</a></div>\n`
-    : '';
+  const cta = playgroundHref ? playgroundLink(playgroundHref) : '';
   // #456: the opt-in `<config sidebar>` left nav — parity with the live shell (composeWebsiteShell), which
   // wraps `${sidebar}${content}` in `.enscribe-site-withsidebar`. Absent (default) ⇒ the byte-unchanged
   // single-column body. The sidebar's `?page=` links are relativized per page by the caller's `staticize`.
@@ -278,7 +277,7 @@ ${universalHeadStyle(defaultCss)}
 ${topBar}
 ${body}
 </div>
-${SHELL_BODY_SCRIPTS}${dslHead ? `\n${dslHead}` : ''}
+${SHELL_BODY_SCRIPTS}${pageEditor ? `\n${pageEditorScript(pageEditor)}` : ''}${dslHead ? `\n${dslHead}` : ''}
 </body>
 </html>
 `;

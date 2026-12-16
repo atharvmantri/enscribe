@@ -33,6 +33,7 @@ import { renderChapter, isMarginBook } from './render-chapter.js';
 import { rewriteCrossPageHrefs } from './cross-page-links.js';
 import { assembleMasterDocument, spliceBookInterstitial } from './assemble.js';
 import { collectFrontLoose } from './publish-pages.js';
+import { buildWebsiteDslHead, collectDslNames } from './website-shell.js';
 import { makeTag } from '../core/tag.js';
 import { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
 import {
@@ -65,6 +66,10 @@ const BOOK_LIVE_RAIL_SCRIPTS = `<script>${SCROLL_SPY_JS}</script><script>${ON_TH
 // (the #462 lesson). The base rail scripts still ride (SCROLL_SPY_JS highlights the active section; the
 // on-this-page script no-ops when its rail is absorbed).
 const liveRailScripts = (bookNav) => BOOK_LIVE_RAIL_SCRIPTS + (bookNav.combined ? `<script>${COMBINED_NAV_JS}</script>` : '');
+
+// What draws the diagrams a view holds, as a built page brings it (#298, #717). The compiler puts it at the document's
+// root, which a chapter cut out of the book leaves behind.
+const diagramScripts = (html) => buildWebsiteDslHead(collectDslNames(html));
 
 // ─── The chapter-as-page route scheme (chapter-as-page slice) ──────────────────────────────────────
 // A chapter is an addressable PAGE, not a hash: `?[page=<slug>&]chapter=<stem>`. The hash is now PURELY
@@ -262,7 +267,7 @@ export function renderLiveChapterView(model, idx, ctx) {
     rail, content, prevNext, onThisPage, arrows,
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
     bookNav,   // #459 — the nav-placement sides drive the floating dock layout (static≡live)
-  }) + liveRailScripts(bookNav);
+  }) + liveRailScripts(bookNav) + diagramScripts(content);
 }
 
 /**
@@ -308,11 +313,12 @@ export function renderLiveCoverView(model, ctx) {
         depth: contents.depth,
       }))
     : '';
+  const front = renderLiveFrontLoose(model, ctx);
   return composeBookBody({
-    rail, content: coverBodyHtml(bookTitle, contentsHtml, renderLiveFrontLoose(model, ctx)),
+    rail, content: coverBodyHtml(bookTitle, contentsHtml, front),
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
     bookNav,   // #459 — placement floats the cover's chapter rail too (static≡live)
-  }) + liveRailScripts(bookNav);
+  }) + liveRailScripts(bookNav) + diagramScripts(front);
 }
 
 /**

@@ -82,6 +82,12 @@ const frame = () => document.querySelector('.enscribe-edit-main');
 const inForce = () => frame()?.getAttribute('data-enscribe-mode') ?? null;
 const press = async (mode) => { button(mode).click(); await settle(); };
 const status = () => document.querySelector('[data-edit-status]');
+/** Open the gear and give the document's settings in it, or null. */
+const documentSettings = async () => {
+  const gear = document.querySelector('details.enscribe-shell-settings');
+  for (const open of [false, true]) { gear.open = open; await settle(); }
+  return gear.querySelector('.enscribe-settings-tier--doc');
+};
 const editing = () => new URLSearchParams(location.search).has('edit');
 const pane = () => document.querySelector('[data-edit-pane="preview"]');
 /** What a reader sees in `region`: its HTML without the editor's frame. */
@@ -107,7 +113,7 @@ export async function run() {
     assert.equal(s.loads, 0, 'a reader who never presses Edit fetches no editor');
     assert.equal(frame(), null, 'and the page is the page alone, as it is without an editor');
     assert.ok(!document.querySelector('[data-enscribe-edit-toggle], [data-edit-tab], [data-enscribe-layout-toggle]'), 'the old buttons and tabs are gone');
-    assert.equal(document.querySelector('.enscribe-settings-tier--doc').hidden, true, 'the gear holds the reading settings alone');
+    assert.equal(await documentSettings(), null, 'the gear holds the reading settings alone');
 
     // ── The first press: the page's own nodes move beside the source; nothing is drawn or loaded again ──
     const words = [...root.querySelectorAll('p')].find((p) => p.textContent === 'The first words.');
@@ -119,7 +125,10 @@ export async function run() {
     assert.ok(editing(), 'the address says the page is being edited');
     assert.equal(status().textContent, '', 'nothing is changed, so nothing is said');
     assert.equal(document.querySelector('[data-edit-save]').hidden, true, 'a page that cannot be saved has no Save');
-    assert.equal(document.querySelector('.enscribe-settings-tier--doc').hidden, false, 'the gear now holds the document\'s settings too');
+    assert.ok(await documentSettings(), 'the gear now holds the document\'s settings too');
+    s.type(ARTICLE.replace('</meta>\n', '</meta>\n\n<config theme=tufte />\n'));
+    assert.equal((await documentSettings()).querySelector('select[data-doc="theme"]').value, 'tufte', 'the gear shows what the source says when it is opened');
+    s.type(ARTICLE); await settle();
 
     // ── A change survives every switch ────────────────────────────────────────────────────────────────
     s.type(ARTICLE.replace('first', 'CHANGED')); await settle();

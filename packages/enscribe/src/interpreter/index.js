@@ -1490,13 +1490,15 @@ export { renderNotFoundView, notFoundViewHtml, pageErrorViewHtml, NOT_FOUND_SLUG
 // The browser-pure website COMPOSITION core (website.md Phase 1 — the live #300, step 1, #324): number
 // each page natively → harvest → merge one site cross-ref registry → the read-through seed Phase 2 consumes.
 // Browser-pure (I/O injected); the static build calls it, a later live caller will too. See compose-site.js.
-export { composeSiteRegistry } from '../master-document/compose-site.js';
+export { composeSiteRegistry, seedOf } from '../master-document/compose-site.js';
+// The file a book's chapter is written in, by its address (#718): what its editor shows.
+export { fileOfChapter } from '../master-document/book-scaffold.js';
 // The cross-page LINK LAYER — one home for both resolvers: the href-only cross-page <ref> rewriter
 // (rewriteCrossPageHrefs, shared by the live SPA, the separate-pages book publish, and the static
 // website) and the structural <a {slug}> page-link resolver (resolvePageSlugLinksInTree — #318, a
 // render-time hast tree-pass; the compiler above runs it, both surfaces inject the resolver on
 // file.data). See cross-page-links.js.
-export { rewriteCrossPageHrefs, resolvePageSlugLinksInTree } from '../master-document/cross-page-links.js';
+export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree } from '../master-document/cross-page-links.js';
 // Website nav CHROME (#246 S2b) — the sticky top bar, the left sidebar, and the chrome CSS.
 // Exported so the STATIC website build (cli/src/static-website.js, #278) can inject the same chrome
 // the live shell mounts. The live shell's interactive helpers (injectWebsiteNavStyles needs a DOM;

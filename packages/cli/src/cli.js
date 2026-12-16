@@ -28,7 +28,7 @@ import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, cpGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
-import { buildStaticWebsite, pageFileNames } from './static-website.js';
+import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
@@ -976,14 +976,14 @@ function doBuild(opts, diag) {
       // #402: the website builder reports each page's diagnostics through the seam as it
       // renders (channel 1 per page) and injects each page's own recap script (channel 3);
       // its warnings[] account (assembler/nav-level, site-scoped) keeps its console print.
-      const { pages, assets, warnings } = buildStaticWebsite({
+      const { pages, files, editable, assets, warnings } = buildStaticWebsite({
         masterSource: source,
         masterDir,
         defaultCss: readDefaultCss(),
         diagnostics: diag,
       });
       for (const w of warnings) console.warn(`enscribe build (website): ${w}`);
-      return { mode: 'website', pages, assets };
+      return { mode: 'website', pages, files, editable, assets };
     }
     diag?.report(file);
     // #415 (channel 3): the document's diagnostics ride every emitted page — a separate-pages book is
@@ -1318,21 +1318,20 @@ export function run(argv, io = {}) {
         }
         // Website (#278): a dir-per-page static site — many files, so -o is required. Each page's
         // output path nests (a page → <slug>/index.html, a book-page's chapters deeper), so mkdir
-        // each parent. Engine assets land at the dist root; co-located page assets travel with the
+        // each parent. An editable site's engine lands at the dist root; co-located page assets travel with the
         // page; a central author assets/ (if present) copies once to the root.
         if (result.mode === 'website') {
           if (!opts.output) {
             throw new CliError('a website build writes many pages — give an output directory with -o <dir>');
           }
-          for (const [rel, html] of result.pages) {
+          for (const [rel, text] of [...result.pages, ...result.files]) {
             const dest = join(opts.output, rel);
             mkdirGuarded(dirname(dest));
-            writeFileGuarded(dest, html);
+            writeFileGuarded(dest, text);
           }
-          // Engine assets need the built dist/ bundle (absent in a dev source tree). The static
-          // pages inline their own CSS, so a missing bundle is non-fatal — warn and carry on.
-          try { copyShellAssets(opts.output); }
-          catch (e) { console.warn(`enscribe build (website): engine assets not copied (${e.message}); pages inline their own CSS`); }
+          // A page carries its stylesheet inside it and runs no engine: only a site whose pages can be edited holds
+          // the engine and the editor (#719, #726).
+          if (result.editable) copyShellAssets(opts.output, Object.values(EDITOR_FILES));
           for (const a of result.assets) {
             const dest = join(opts.output, a.to);
             mkdirSync(dirname(dest), { recursive: true });
@@ -1342,6 +1341,7 @@ export function run(argv, io = {}) {
           if (existsSync(authorAssets)) cpGuarded(authorAssets, join(opts.output, 'assets'), { recursive: true });
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
+            if (result.editable) out.write('The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads.\n');
           }
           diag.summary();
           return 0;

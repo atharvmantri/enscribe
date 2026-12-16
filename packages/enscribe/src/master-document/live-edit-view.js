@@ -11,6 +11,8 @@
 
 /** The states of a page that can be edited, and the words on their buttons. */
 export const MODES = { view: 'View', edit: 'Edit', side: 'Side by side' };
+/** Two columns need this much width. */
+export const TWO_COLUMNS = '(min-width: 60rem)';
 
 // The words of the status beside the control (#708, #718): one table, read by browser.js `wireEditStatus` after
 // each edit and each save. Each says what happened and no more. None says that a change is in this page's own
@@ -31,9 +33,15 @@ export const SAVE_STATUS = {
     text: 'Changed here only',
     title: 'The change is in this browser tab only. Load the page again to bring the published page back.',
   },
+  // A page whose editor is not there yet.
+  opening: { text: 'Opening…', title: 'The editor is on its way.' },
   notLoaded: {
     text: 'The editor could not be loaded',
     title: 'Check the connection, then press the button again.',
+  },
+  fromDisk: {
+    text: 'The editor could not be loaded',
+    title: 'This page was opened from a folder on your computer. The editor needs the page to come from a web server.',
   },
 };
 

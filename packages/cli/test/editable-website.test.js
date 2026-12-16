@@ -23,6 +23,7 @@ import { buildStaticWebsite } from '../src/static-website.js';
 import { SAVE_STATUS } from '@enscribejs/enscribe';
 import { editBuiltPage } from '../../enscribe/src/interpreter/browser.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
+import { forward, forwardingPage } from '../../../scripts/forward-live.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 const SOURCE = 'enscribe-source.json';
@@ -30,7 +31,7 @@ const REFERENCES = 'enscribe-references.json';
 const ENGINE = ['editor-codemirror.js', 'enscribe-shell.css', 'enscribe.browser.global.js'];
 
 const FILES = {
-  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<nav-group | Group>\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n</nav>\n`,
+  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n</nav>\n`,
   'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
   'home/parts/more.emd': 'Words of an included file. <a home | Home itself>.\n',
   'home/data.csv': 'a,b\n1,2\n',
@@ -144,7 +145,8 @@ export async function run_tests() {
         assert.equal(asRead(document), asBuilt.replaceAll('Change me.', 'It is changed.'), `${path}: a change shows, and nothing else of the page changes`);
         assert.equal(document.querySelector('[data-edit-status]').textContent, SAVE_STATUS.here.text, `${path}: the status says where the change is`);
         await press('edit');
-        type(`${FILES[file]}\n\n<section #sec:new | New>\n\nText.\n`); await press('view');
+        const at = path.endsWith('extra.html') ? FILES[file].lastIndexOf('Change me.') : FILES[file].indexOf('Change me.');   // that chapter's own
+        type(`${FILES[file].slice(0, at)}<section #sec:new | New>\n\n${FILES[file].slice(at)}`); await press('view');
         assert.ok(document.querySelector('#sec\\:new'), `${path}: a new section shows`);
         await press('edit');
         type(FILES[file]); await press('view');
@@ -199,6 +201,22 @@ export async function run_tests() {
       assert.deepEqual([count(both.said, REPLACED), count(both.said, PUBLISHED)], [1, 1], 'with both words, both are said');
       assert.equal(run('editable', '--quiet').said, '', 'a quiet build says nothing');
       console.log('PASS: editable website — the author decides: with `editable` the site holds one engine and the sources, without it nothing of an editor (#726); the old word is said once');
+    }
+
+    // ── The docs site's old addresses, /live/…, lead to the pages themselves (scripts/forward-live.mjs) ─────
+    {
+      const addresses = Object.fromEntries(Object.entries(references.pages).map(([slug, p]) => [slug, p.address]));
+      for (const [old, now] of Object.entries({
+        '': '../', '?page=home': '../', '?page=about': '../group/about/', '?page=about&edit': '../group/about/?edit',
+        '?page=about&edit=#sec:about-part': '../group/about/?edit#sec:about-part', '?page=guide': '../group/guide/',
+        '?page=guide&chapter=first#sec:first-part': '../group/guide/first.html#sec:first-part',
+        '?page=nosuch': '../', '?page=constructor': '../', '?page=guide&chapter=../x': '../group/guide/..%2Fx.html',
+      })) {
+        const u = new URL(old, 'https://example.org/live/');
+        assert.equal(forward(addresses, u.search, u.hash), now, `/live/${old} leads to ${now}`);
+      }
+      assert.ok(forwardingPage(addresses).includes(forward.toString()), 'the page runs that function');
+      console.log('PASS: editable website — the docs site\'s old addresses lead to the pages themselves');
     }
 
     await inBrowser(dir, site);
@@ -279,6 +297,7 @@ async function inBrowser(dir, from) {
     hold = 0;
 
     // An address that asks for the editor; a narrow screen; a chapter.
+    p = await open('/notes/'); await p.eval(() => localStorage.clear());   // a reader who has picked nothing yet
     p = await open('/group/about/?edit'); await until(p, editor, '`?edit` opens the editor');
     assert.equal((await state(p)).mode, 'side', '`?edit` opens Side by side where it fits');
     p = await open('/group/about/?edit', 600); await until(p, editor, '`?edit` on a narrow screen opens the editor');
