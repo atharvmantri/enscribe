@@ -2812,7 +2812,7 @@ and what it holds. These are the forms, all of them:
 | `table*`, `sidewaystable`, `sidewaystable*`, `wraptable` | the table without its caption and label, and the width of a `wraptable` as words (#746) | `table` |
 | `sidewaysfigure`, `sidewaysfigure*`, `wrapfigure` | the picture without its caption and label, and the width of a `wrapfigure` as words (#746) | `figure` |
 | `longtable` with a second heading (`\endfirsthead` and `\endhead`) or a foot (`\endfoot`, `\endlastfoot`) | the second heading, and each row of a foot, as a row among the others, and a number after a foot's mark lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
-| `\input chapter1`, with no braces | it stops there, and nothing is imported (#778) | `\input{chapter1}` |
+| `\input chapter1`, with no braces | in the body it stops there, and nothing is imported; in the preamble it does not read the file, and says nothing, so the words of each command the file defines are lost (#778) | `\input{chapter1}` |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -2834,12 +2834,12 @@ other. A form joins by a ruling, not by a patch.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
   `verbatim`, a listing, `\verb`; not what another package sets as typed, `alltt` or
   `\Verb`, which the parser takes for text); the preamble, which holds settings and the
-  author's own commands, but for the braces of an `\input`, without which Pandoc stops there
-  too; an `\input` whose name ends where the parser cannot say: not at a space or a line's
-  end, or with a command, a `#1` or one quotation mark in it; a form whose arguments are not
-  all there in braces; a file the parser cannot read, and one of over a million characters,
-  which is the data of a drawing. A file that holds none of the forms is given to Pandoc
-  itself, never a copy of it, by the same call as before the rule.
+  author's own commands, but for the braces of an `\input`; an `\input` whose name ends
+  where the parser cannot say: not at a space or a line's end, or with a command, a `#1` or
+  one quotation mark in it; a form whose arguments are not all there in braces; a file the
+  parser cannot read, and one of over a million characters, which is the data of a drawing.
+  A file that holds none of the forms is given to Pandoc itself, never a copy of it, by the
+  same call as before the rule.
 - **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
   line keeps its number and the run's lines point into the author's file. A box keeps its
   braces, so that nothing in it reaches the words round it. The author's file is not

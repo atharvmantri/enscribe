@@ -37,7 +37,7 @@ const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) 
 
 /** What a Pandoc tree holds, in order, as short lists: a table's id, caption and rows; a figure's; any other block's words. */
 function held(tree) {
-  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\s+/g, ' ').trim();
+  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\)image\b/g, ')').replace(/\s+/g, ' ').trim(); // `image` is Pandoc's own text for a picture outside a figure's first level
   const rows = (c) => [...c[3][1], ...c[4].flatMap((b) => [...b[2], ...b[3]]), ...c[5][1]].map((r) => r[1].map((cell) => words(cell[4])).join(' | '));
   const of = (block) => {
     if (block.t === 'Table') return [['table', block.c[0][0], words(block.c[1][1]), ...rows(block.c)]];
@@ -167,7 +167,7 @@ export function run_tests() {
     // The preamble holds settings and the author's own commands.
     const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
     assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');
-    // But for an \input with no braces, which stops Pandoc there too; and in a file that the preamble reads in.
+    // But for an \input with no braces, which Pandoc does not read there; and in a file that the preamble reads in.
     assert.equal(restateLatex(`\\input defs\n${own}`).text, `\\input{defs}\n${own}`, 'an \\input in the preamble');
     assert.equal(restateLatex('\\input more\n\\newcommand{\\x}{\\cline{1-2}}\n', [], 'preamble').text, '\\input{more}\n\\newcommand{\\x}{\\cline{1-2}}\n', 'a file of the preamble');
   });
@@ -285,7 +285,7 @@ export function run_tests() {
     const said = [];
     const tree = runPandoc(join(dir, 'doc.tex'), 'latex', { onMessage: (m) => said.push(m.text) });
     assert.deepEqual(held(tree), [['words', 'Main half words.'], OTTERS, RIVER]);
-    assert.deepEqual(said, ['Could not load include file nowhere.tex at doc.tex line 7 column 15']);
+    assert.deepEqual(said, ['Could not load include file nowhere.tex at doc.tex line 7 column 16']);
     assert.deepEqual(tree.log.filter((e) => e.type === 'Restated').map(({ source, name, line }) => [source, name, line]), [['one.tex', '\\rotatebox', 3], ['two.tex', '\\rotatebox', 2]], 'the \\input is no entry');
   }));
 
