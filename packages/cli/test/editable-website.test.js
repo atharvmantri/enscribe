@@ -112,7 +112,7 @@ function asRead(document) {
 }
 
 /** What the page's own script is told, as it stands in the page. */
-const told = (html) => { const m = /<script data-enscribe-page-editor>[\s\S]*?\)\((\{[\s\S]*?\})\);<\/script>/.exec(html); return m && JSON.parse(m[1]); };
+const told = (html) => { const m = /<script data-enscribe-page-editor>[\s\S]*?\)\((\{[\s\S]*?\}),\(function readersState[\s\S]*?<\/script>/.exec(html); return m && JSON.parse(m[1]); };
 
 export async function run_tests() {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-editable-'));

@@ -56,7 +56,7 @@ async function page({ search = '', wide = true, storage = sharedStorage(), tab =
   Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
   for (const k of ['document', 'location', 'history']) set(k, window[k]);
   set('window', window); set('localStorage', storage); set('sessionStorage', tab);
-  set('performance', { getEntriesByType: (type) => (type === 'navigation' ? [{ type: came }] : []) });
+  set('performance', { now: () => Date.now(), getEntriesByType: (type) => (type === 'navigation' ? [{ type: came }] : []) });
   set('fetch', async (url) => {
     const name = new URL(String(url), `https://example.com${at}`).pathname.replace(at, '');
     return name in SERVED ? { ok: true, status: 200, statusText: 'OK', text: async () => SERVED[name] } : { ok: false, status: 404, statusText: 'Not Found', text: async () => '' };
@@ -186,11 +186,11 @@ export async function run() {
 
   // ── The state is the reader's, one for the whole site in this tab (#765) ─────────────────────────────
   {
-    const tab = sharedStorage();
+    const tab = sharedStorage(); const browser = sharedStorage();
     /** Open a page in that tab, say the state it is in and whether the address says so, then press `then`. */
     const visit = async (where, then, { master = 'article.emd', ...options } = {}) => {
       let state;
-      await page({ tab, ...where }, async () => {
+      await page({ tab, storage: browser, ...where }, async () => {
         await mountLiveShell('#root', master, { editorFactory: standIn().factory, editDebounceMs: 0, ...options });
         state = [inForce() ?? 'view', pressed(), editing()];
         if (then) await press(then);

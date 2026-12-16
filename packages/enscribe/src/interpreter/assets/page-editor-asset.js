@@ -9,7 +9,47 @@
 import { SAVE_STATUS, TWO_COLUMNS } from '../../master-document/live-edit-view.js';
 
 /* eslint-disable no-var, prefer-arrow-callback */
-function bindPageEditor(page) {
+/**
+ * The reader's state: View, Edit or Side by side, one for the whole site (#765). The tab keeps it, under the folder the
+ * site stands in. Every page asks here: the script of a built page, before the engine has come, and the one control.
+ *
+ * `kept()`: the state the tab holds, or null. `keep(mode)`: the reader is in this state. `pick(mode)`: the reader has
+ * pressed its button; of Edit and Side by side the browser remembers the last one picked (in the words 0.5.0 stored).
+ * `atLoad(editing)`: the state a page opens in. An address with `edit` in it counts for a reader who follows it, not on
+ * the way back or when the page is loaded again. `editing`: the page's author opens it in the editor.
+ * Where the browser stores nothing, each page has a state of its own.
+ *
+ * It is written into every page that can be edited, so its words are up here.
+ * @param {string} up - the way from the page up to the site's folder
+ */
+export function readersState(up) {
+  function tab(mode) {
+    try {
+      var key = 'enscribe:mode:' + new URL(up, window.location.href).pathname;
+      return mode ? sessionStorage.setItem(key, mode) : sessionStorage.getItem(key);
+    } catch (err) { return null; }
+  }
+  function lastPick(mode) {
+    var key = 'enscribe:edit-layout';
+    try {
+      if (mode) localStorage.setItem(key, mode === 'side' ? 'split' : 'stacked');
+      return localStorage.getItem(key) === 'stacked' ? 'edit' : 'side';
+    } catch (err) { return 'side'; }
+  }
+  return {
+    kept: function () { return tab(); },
+    keep: tab,
+    pick: function (mode) { tab(mode); if (mode !== 'view') lastPick(mode); },
+    atLoad: function (editing) {
+      var came = performance.getEntriesByType('navigation')[0];
+      var asks = new URLSearchParams(window.location.search).has('edit');
+      var follows = asks && (!came || came.type === 'navigate');
+      return (!follows && tab()) || (asks || editing ? lastPick() : 'view');
+    },
+  };
+}
+
+function bindPageEditor(page, readers) {
   var group = document.querySelector('.enscribe-modes');
   var status = document.querySelector('[data-edit-status]');
   if (!group || !status) return;
@@ -18,6 +58,7 @@ function bindPageEditor(page) {
   function fit() { side.hidden = !wide.matches; }
   function say(words) { status.textContent = words.text; status.title = words.title; }
   function mark(mode) {
+    if (mode === 'side' && !wide.matches) mode = 'edit';
     group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-enscribe-mode') === mode)); });
   }
 
@@ -63,15 +104,15 @@ function bindPageEditor(page) {
     });
   }
 
-  var last = 'view';      // the last press; null for an address with `edit` in it
+  var last = 'view';      // the state the page is in, or goes into when the files are there
   var what = null;        // what the engine opens the editor with, once the files have been run
   var onItsWay = false;
   function choose(mode) {
     last = mode;
-    if (mode) mark(mode);
+    mark(mode);
     if (mode === 'view') { forget(); say({ text: '', title: '' }); return; }
     say(page.words.opening);
-    if (!onItsWay) open();   // else the last press counts when the files are there
+    if (!onItsWay) open();   // else the last state counts when the files are there
   }
   function open() {
     onItsWay = true;
@@ -81,6 +122,7 @@ function bindPageEditor(page) {
       if (last === 'view') return undefined;   // the reader went on reading; the next press opens it
       group.removeEventListener('click', press);
       wide.removeEventListener('change', fit);
+      window.removeEventListener('pageshow', comeBack);
       what.mode = last;
       return window.enscribe.editBuiltPage(what);
     }).catch(function (err) {
@@ -94,15 +136,27 @@ function bindPageEditor(page) {
   }
   function press(e) {
     var b = e.target.closest('button[data-enscribe-mode]');
-    if (b) choose(b.getAttribute('data-enscribe-mode'));
+    if (!b) return;
+    readers.pick(b.getAttribute('data-enscribe-mode'));
+    choose(b.getAttribute('data-enscribe-mode'));
+  }
+  // Back at a page the browser has kept as it stood.
+  function comeBack(e) {
+    var now = readers.kept();
+    if (e.persisted && now && now !== last) choose(now);
   }
 
   fit();
   group.hidden = false;
   group.addEventListener('click', press);
   wide.addEventListener('change', fit);
-  if (new URLSearchParams(location.search).has('edit')) choose(null);
-  else {
+  window.addEventListener('pageshow', comeBack);
+  var mode = readers.atLoad(false);
+  if (mode !== 'view') {
+    readers.keep(mode);
+    choose(mode);
+  } else {
+    forget();
     window.addEventListener('load', function () {
       var connection = navigator.connection;
       if (location.protocol !== 'file:' && !(connection && connection.saveData)) fetchAll();
@@ -118,5 +172,5 @@ function bindPageEditor(page) {
 export function pageEditorScript(page) {
   const { opening, notLoaded, fromDisk } = SAVE_STATUS;
   const told = JSON.stringify({ ...page, wide: TWO_COLUMNS, words: { opening, notLoaded, fromDisk } }).replace(/</g, '\\u003c');
-  return `<script data-enscribe-page-editor>(${bindPageEditor.toString()})(${told});</script>`;
+  return `<script data-enscribe-page-editor>(${bindPageEditor.toString()})(${told},(${readersState.toString()})(${JSON.stringify(page.up || './')}));</script>`;
 }

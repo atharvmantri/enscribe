@@ -323,7 +323,7 @@ defines the single-file mode below.
   still fetched (a live folder still serves its `.emd` content over HTTP); embedded-*content* is what
   crosses into single-file.
 
-**Capability on Live:** a page opens in View; `?edit` (or `data-enscribe-edit` on the mount) opens it
+**Capability on Live:** a page opens in View, or in the state the reader is in; `?edit` (or `data-enscribe-edit` on the mount) opens it
 editing (§"One control: View, Edit, Side by side"). An edit is in memory only (no save).
 
 **Invariants.**
@@ -618,7 +618,8 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   (the folder the site stands in), so two sites at one host do not share it, and closing the tab forgets it. Where a
   browser keeps nothing, a live page holds the state while it is open, and a built page opens in View.
 - **The address** has `edit` in it while the page is not in View, so a link to it opens the editor for whoever
-  follows it. That puts them in the state, whatever it was. Where a browser refuses to change the address, the control
+  follows it. That puts them in the state, whatever it was. (Not a link inside a live site: there a link names the page
+  and the chapter, and the state stays.) Where a browser refuses to change the address, the control
   works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
   until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
