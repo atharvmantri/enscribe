@@ -58,7 +58,7 @@ function gotoChapter(dom, stem) {
   dom.window.history.pushState(null, '', `?chapter=${stem}`);
   dom.window.dispatchEvent(new dom.window.Event('popstate'));
 }
-// A chapter has View and Edit (#722). Its text is drawn when it comes into sight.
+// A chapter's text is drawn when it comes into sight.
 const press = (mode) => document.querySelector(`button[data-enscribe-mode="${mode}"]`).click();
 
 // A fake editor adapter: records the latest mount (so the test can read the value the engine
