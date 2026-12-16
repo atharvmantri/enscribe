@@ -40,6 +40,9 @@ const TABLES = new Set(['tabular', 'tabular*', 'tabularx']);
  * drawing, whose commands and numbers would come in as words) is left as it stands, and said as a command left out.
  */
 const READ_IN_A_BOX = new Set([...TABLES, 'longtable', 'minipage', 'center', 'threeparttable', 'tablenotes', 'itemize', 'enumerate']);
+/** The keys of `\adjustbox` that are typesetting alone. A box with any other (`caption`, `tabular`, `precode`) is left as it stands: its words would go with it. */
+const ADJUSTMENTS = new Set(['width', 'height', 'totalheight', 'min width', 'max width', 'min height', 'max height', 'min totalheight', 'max totalheight',
+  'keepaspectratio', 'scale', 'angle', 'rotate', 'origin', 'trim', 'clip', 'margin', 'padding', 'frame', 'fbox', 'bgcolor', 'center', 'left', 'right', 'valign', 'raise', 'vspace', 'minipage', 'varwidth']);
 /** A text longer than this is the data of a drawing, not a document: its tree would take gigabytes, and it is read as none. */
 const LONGEST = 1_000_000;
 
@@ -51,13 +54,13 @@ const stop = (node) => node.position.end.offset;
 
 /**
  * A text as it is given to the parser, of the same length: its literal text made literal to a grammar that knows
- * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim`, nor that a `%` in a web address
- * begins no comment; and a line's end in two characters as one, which it reads as a blank line. LIFESPAN: until
+ * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim` and `\Verb`, nor that a `%` in a web
+ * address begins no comment; and a line's end in two characters as one, which it reads as a blank line. LIFESPAN: until
  * unified-latex reads these three itself.
  */
 const asKnown = (text) => text
   .replace(/\r\n/g, ' \n')
-  .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v')
+  .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v').replace(/(\\(?:begin|end)\{)[BL]Verbatim(?=\})/g, '$1verbatim*').replace(/\\V(?=erb\*?[^A-Za-z*\s[{])/g, '\\v')
   .replace(/\\(?:url|href|path|nolinkurl)\s*(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|([^\w\s{([])[^\n]*?\1)/g, (address) => address.replace(/%/g, '.'));
 
 /** The trees of the texts of this run, each parsed once: a source is read for its forms and for its facts. */
@@ -123,8 +126,8 @@ function bodyOf(nodes) {
 // ─── The forms, restated ────────────────────────────────────────────────────
 
 /**
- * A LaTeX text with the forms Pandoc misreads restated, and an entry for each but a short rule, as Pandoc's log has
- * entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
+ * A LaTeX text with the forms Pandoc misreads restated, and an entry for each that set something on the paper (a short
+ * rule and the name of a file do not), as Pandoc's log has entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
  * The preamble is left alone, but for the names of files read in, and so is mathematics; and a form is left alone
  * where Pandoc would misread what it is restated as, so that an import is never the worse for it. `files`: the files
  * read in, where they are known; `stands`: where the text does, 'body', or 'preamble' for a file read in there.
@@ -146,8 +149,7 @@ export function restateLatex(text, files = [], stands = 'body') {
       if (its) pieces.push([start(node), stop(its.group), '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
       const its = argumentsAfter(list, i, RESTATED.boxes[node.content]);
-      // Options that hold a caption or a label (`\adjustbox`'s may) are more than typesetting.
-      if (!its || /caption|label/.test(text.slice(stop(node), start(its.group))) || !isReadInABox(text, its.group.content, files)) continue;
+      if (!its || (node.content === 'adjustbox' && !isAdjustment(text, argumentsAfter(list, i, '{').group)) || !isReadInABox(text, its.group.content, files)) continue;
       // Its braces stay, so that nothing in them reaches the words round it; the empty box before them keeps them from
       // being an argument of the command that stands there (`\centering`).
       pieces.push([start(node), start(its.group), '\\mbox{}']);
@@ -165,6 +167,10 @@ export function restateLatex(text, files = [], stands = 'body') {
   for (const node of long) if (longTable(text, node, pieces)) say(`\\begin{${node.env}}`, node);
   return { text: pieces.length ? changed(text, pieces) : text, entries: entries.sort((a, b) => a.line - b.line) };
 }
+
+/** Whether the options of an `\adjustbox` are typesetting alone: each key before its `=`, between commas, a value in braces left out. */
+const isAdjustment = (text, options) => options.content.map((node) => (['group', 'comment'].includes(node.type) ? '' : text.slice(start(node), stop(node)))).join('')
+  .split(',').map((option) => option.split('=')[0].trim()).every((key) => key === '' || ADJUSTMENTS.has(key));
 
 /** Every node under `list`, and under the files read in there; a file that is not known, or that reads itself in, is a node of the type 'unread'. */
 function* walkThrough(text, list, files, within = []) {
@@ -261,19 +267,19 @@ function changed(text, pieces, a = 0, b = text.length, lineEnd = '%\n') {
 
 /**
  * The name of the file that the `\input`, `\include` or `\subfile` at `i` of `list` reads in: where it stands in the
- * text, and whether in braces. Only `\input` takes one without, which ends at a space, a line's end, or the end of
- * what holds it. Null with none, and where the end cannot be told: at a command or a comment, or with a `#1`, a `~` or
- * one quotation mark in it.
+ * text, and whether in braces. Only `\input` takes one without, which ends at a space, a line's end or the text's.
+ * Null with none, and where the end cannot be told: at a command, a comment or a brace, or with a `#1`, a `~` or one
+ * quotation mark in it.
  */
 function fileNameAfter(text, list, i) {
   const group = argumentsAfter(list, i, '{')?.group;
   if (group) return { from: start(group) + 1, to: stop(group) - 1, braces: true };
   let end = i + 2;
   while (list[end]?.type === 'string') end += 1;
-  if (list[i].content !== 'input' || list[i + 1]?.type !== 'whitespace' || end === i + 2) return null;
+  if (!RESTATED.names.includes(list[i].content) || list[i + 1]?.type !== 'whitespace' || end === i + 2) return null;
   const [from, to] = [start(list[i + 2]), stop(list[end - 1])];
   const name = text.slice(from, to);
-  return (end === list.length || /\s/.test(text[to])) && !/[#~]/.test(name) && name.split('"').length % 2 === 1 ? { from, to, braces: false } : null;
+  return (to === text.length || /\s/.test(text[to])) && !/[#~]/.test(name) && name.split('"').length % 2 === 1 ? { from, to, braces: false } : null;
 }
 
 /** The files a text reads in, in all of it or under `nodes`, each as Pandoc names it (with `.tex` when it has no ending), and the line that does. */

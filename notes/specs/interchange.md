@@ -2821,22 +2821,27 @@ other. A form joins by a ruling, not by a patch.
 
 - **The reading** is done by an outside parser, unified-latex, which knows where each piece
   of the source stands. The importer has no reading of LaTeX of its own. Two kinds of
-  literal text are not known to that parser, and it is told of them: fancyvrb's `Verbatim`,
-  and a web address (`\url`, `\href`, `\path`, `\nolinkurl`), where a `%` begins no comment.
+  literal text are not known to that parser, and it is told of them: fancyvrb's (`Verbatim`,
+  `\Verb`), and a web address (`\url`, `\href`, `\path`, `\nolinkurl`), where a `%` begins
+  no comment.
 - **An import is never the worse for it.** A form is left as it stands, and said as it was
-  before the rule, where Pandoc would misread what it is restated as: a box whose options
-  hold a caption or a label (`\adjustbox{caption={…}}`), which would go with them; a box
-  that holds an environment other than a table, a list, a `minipage` or mathematics, a
-  drawing by a command (`\tikz`), or a file that holds one or is no `.tex` file (a drawing's
-  commands and numbers would come in as words); a float with two captions, of which Pandoc
-  keeps one; a `table*` or its kind that holds no table Pandoc reads, whose caption Pandoc
-  would lose without a word.
+  before the rule, where Pandoc would misread what it is restated as: an `\adjustbox` whose
+  options hold more than typesetting (`caption`, `tabular`, `precode`), which would go with
+  them; a box that holds an environment other than a table, a list, a `minipage` or
+  mathematics, a drawing by a command (`\tikz`), or a file that holds one or is no `.tex`
+  file (a drawing's commands and numbers would come in as words); a float with two captions,
+  of which Pandoc keeps one; a `table*` or its kind that holds no table Pandoc reads, whose
+  caption Pandoc would lose without a word. One exception is measured: a file named by an
+  `\input` with no braces is read as Pandoc reads one in braces, where it was not read
+  before. So a file of the preamble that changes what a character means to TeX (a `%` that
+  begins no comment) can stop Pandoc, one that defines `\section` anew with `\def` costs the
+  headings, and one of a drawing's commands comes in as words.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
-  `verbatim`, a listing, `\verb`; not what another package sets as typed, `alltt` or
-  `\Verb`, which the parser takes for text); the preamble, which holds settings and the
-  author's own commands, but for the braces of an `\input`; an `\input` whose name ends
-  where the parser cannot say: not at a space or a line's end, or with a command, a `#1` or
-  one quotation mark in it; a form whose arguments are not all there in braces; a file the
+  `verbatim`, a listing, `\verb`; not what a package it does not know sets as typed, which
+  the parser takes for text); the preamble, which holds settings and the author's own
+  commands, but for the braces of an `\input`; an `\input` whose name ends where the parser
+  cannot say: not at a space or a line's end, or with a command, a `#1`, a `~` or one
+  quotation mark in it; a form whose arguments are not all there in braces; a file the
   parser cannot read, and one of over a million characters, which is the data of a drawing.
   A file that holds none of the forms is given to Pandoc itself, never a copy of it, by the
   same call as before the rule.

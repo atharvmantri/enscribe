@@ -110,11 +110,12 @@ export function run_tests() {
       ['\\scalebox{0.5}[2]{\\scalebox{2}{x}}', '\\mbox{}{\\mbox{}{x}}'],
       ['\\scalebox{.5}{\\url{http://a.b/c%20d}} x', '\\mbox{}{\\url{http://a.b/c%20d}} x'],
       ['\\rotatebox[origin=c]{90}{x}', '\\mbox{}{x}'],
-      ['\\adjustbox{max width=\\textwidth, center}%\n{x}', '%\n\\mbox{}{x}'],
-      // The name of a file read in: in braces, to a space, a line's end or the end of what holds it.
+      ['\\adjustbox{max width=\\textwidth, trim={0 0 1 1}, center}%\n{x}', '%\n\\mbox{}{x}'],
+      ['\\resizebox{\\labelwidth}{!}{x}', '\\mbox{}{x}'],
+      // The name of a file read in: in braces, to a space or a line's end.
       ['a \\input part.tex b', 'a \\input{part.tex} b'],
       ['\\input\n  ../sub/a_b-1\n\nb', '%\n\\input{../sub/a_b-1}\n\nb'],
-      ['{\\input part} \\input "part" % why', '{\\input{part}} \\input{"part"} % why'],
+      ['\\input "part" % why', '\\input{"part"} % why'],
       // A short rule: a rule.
       ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
       ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
@@ -147,8 +148,11 @@ export function run_tests() {
       '\\resizebox{a}{b}', '\\resizebox{a}{b}\\foo', '\\resizebox ab{c}', '\\let\\old\\cline', '\\renewcommand{\\cline}[1]{x}', '\\cmidrule 2', '\\scalebox{2}\n\n{x}',
       '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',
       // An \input whose name ends where no one can say.
-      '\\input\\jobname-x b', '\\input part\\relax', '\\input a#1 b', '\\input "a b" c', '\\input a%\nb', '\\input~part', '\\input $x$', '\\include part', '\\input{part} b', '% \\input part\n',
-      // A box whose options hold a caption or a label.
+      '\\input\\jobname-x b', '\\input part\\relax', '\\input a#1 b', '\\input "a b" c', '\\input a%\nb', '\\input~part', '\\input $x$', '\\include part', '\\input{part} b', '{\\input part}', '\\newcommand{\\chap}{\\input chapters/}', '% \\input part\n',
+      // What fancyvrb sets as typed.
+      '\\Verb|\\input part | \\Verb*!\\rotatebox{90}{x}!', '\\begin{BVerbatim}\n\\input part\n\\end{BVerbatim}',
+      // A box whose options hold more than typesetting.
+      '\\adjustbox{tabular=ll}{A & 1 \\\\ B & 2 \\\\}', '\\adjustbox{max width=3cm, precode={Extra words }}{x}',
       '\\adjustbox{caption={A wide table},label={tab:w},float=table}{\\begin{tabular}{l}a\\end{tabular}}',
       // What Pandoc would misread restated: a drawing, whose commands would come in as words; a float with two captions,
       // of which it keeps one; a table's caption with no table it reads; a file that is not known.
