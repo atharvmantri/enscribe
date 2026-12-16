@@ -1002,7 +1002,7 @@ export function run_tests() {
     };
     assert.deepEqual(shown(['\\framebox[3cm]{these words}', 4, 30]), ['`\\framebox[3cm]{these words}` (line 4).'], 'the words it held');
     assert.deepEqual(shown(['\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lr}\nApple & 1\\\\\nPear & 2\\\\\n\\end{tabular}}', 10, 15]),
-      ['`\\resizebox{\\textwidth}{!}{% \\begin{tabular}{lr} Apple & 1\\\\ Pear & 2\\\\ \\end{tab…` (line 10).'], 'a table, as far as the line goes');
+      ['`\\resizebox{\\textwidth}{!}{% \\begin{tabular}{lr} Apple & 1\\\\ Pear & 2\\\\ \\end{tabu…` (line 10).'], 'a table, as far as the line goes');
     assert.deepEqual(shown(['\\endlastfoot\n  1', 14, 4], ['\\endlastfoot\n  1', 14, 4]), ['`\\endlastfoot 1` (line 14).'], 'the cell that went with it; one place, though Pandoc logs it twice');
     assert.deepEqual(shown(["\\todo{Say ``why'' here}", 3, 1]), ["`\\todo{Say ‘‘why'' here}` (line 3)."], 'a backtick does not end the line\'s own');
     assert.deepEqual(shown(['\\noindent ', 3, 1], ['\\noindent ', 5, 1]), ['`\\noindent` (2 times, lines 3, 5).'], 'a command that held nothing, as it was');

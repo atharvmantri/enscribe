@@ -1150,14 +1150,17 @@ function doExportJatsPackage(opts, diag) {
  * not there is said once; built into another folder, each file the pages link to that is not beside them
  * is said once, and a file outside the document's folder is said and not copied (it would land outside the
  * pages' folder). Built in the document's own folder, nothing is copied and every link already works.
+ * An import's page does the same (#756); its own account has said each picture that is not there, and the
+ * pictures its file holds inside stand beside the page already, so `saysMissing` is off for it.
  * (The callers copy for a page written to a plain file, not to `-o /dev/stdout`.) (A built page bakes the files
  * the engine reads — its libraries, its tables' data, its included files — into itself.)
  * @param {string[]} pages - the HTML of the pages written.
  * @param {object} opts - the command's options (`input`, `quiet`, `output`).
  * @param {string} outDir - the folder the pages were written to.
  * @param {NodeJS.WritableStream} out
+ * @param {{ saysMissing?: boolean }} [does]
  */
-function placeShownFiles(pages, opts, outDir, out) {
+function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) {
   const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
   const existsOn = (path) => { try { statSync(path); return true; } catch { return false; } };
   const sourceDir = dirname(resolve(opts.input));
@@ -1175,7 +1178,7 @@ function placeShownFiles(pages, opts, outDir, out) {
   const say = (m) => { if (!opts.quiet) console.warn(m); };
   for (const name of shown) {
     const from = resolve(sourceDir, name);
-    if (!isFileOn(from)) { say(notThere(master, name)); continue; }
+    if (!isFileOn(from)) { if (saysMissing) say(notThere(master, name)); continue; }
     if (!elsewhere) continue;
     if (leavesFolder(name)) { say(`${master} names ${name}, which is outside its folder: it is not copied beside the page`); continue; }
     mkdirGuarded(dirname(join(outDir, name)));
@@ -1399,7 +1402,9 @@ export function run(argv, io = {}) {
         if (opts.help) { out.write(IMPORT_JATS_HELP); return 0; }
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
-        emit(doImportJats(opts, diag), opts, out);
+        const page = doImportJats(opts, diag);
+        emit(page, opts, out);
+        if (!opts.emd && writtenToFile(opts)) placeShownFiles([page], opts, dirname(resolve(opts.output)), out);   // #756
         diag.summary();
         return 0;
       }
@@ -1424,6 +1429,7 @@ export function run(argv, io = {}) {
         // The line goes where the render's goes, on standard output beside a file; on standard error when the
         // output itself is on standard output.
         sayPictures(made.pictures, opts, made.toFile ? out : err);
+        if (!opts.emd && writtenToFile(opts)) placeShownFiles([made.text], opts, dirname(resolve(opts.output)), out, { saysMissing: false });   // #756
         diag.summary();
         return 0;
       }

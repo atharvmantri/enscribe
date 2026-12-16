@@ -1583,7 +1583,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | LaTeX | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `SkippedContent` |  | — | A command Enscribe does not read is left out, with all it holds. (a limit of the outside reader) | in one line for each name, with its lines |
-| `SkippedContent` | the opening of an environment whose content Pandoc keeps | — | An environment Enscribe does not read is not kept, and what it holds is imported as it stands. (a limit of the outside reader) | in one line for each name, with its lines |
+| `SkippedContent` | the opening of an environment whose content Pandoc keeps | — | An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one. (a limit of the outside reader) | in one line for each name, with its lines |
 | `CouldNotLoadIncludeFile` |  | — | A file the document reads in is not found, and nothing of it is imported. | in one line for each name, with its lines |
 | `MacroAlreadyDefined` |  | — | A command the document defines twice keeps its first definition; the second is not used. | in one line for each name, with its lines |
 | `Comment` |  | — | A comment is not kept. (a limit of the outside reader) | once per run, in one line |
@@ -1971,6 +1971,7 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 | `UnreadDrawing` | — | Drawings that cannot be read from the Word file are left out, with all they hold. (a limit of the outside reader) | once per run, in one line |
 | `LostParagraph` | — | The words of a paragraph in a table's cell or a note are left out with the text box attached to it. (a limit of the outside reader) | once per run, in one line |
 | `RunningWords` | — | The words of a running header or footer are not brought over. (a limit of Enscribe) | once per run, in one line |
+| `HeadingNumbers` | — | The numbers Word gives the headings are not brought over. (a limit of the outside reader) | once per run, in one line |
 | `UnreadCitation` | — | A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
 | `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
 | `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |

@@ -189,16 +189,18 @@ OpenDocument, EPUB or RTF file holds its pictures inside it, and so does a noteb
 what its cells printed and what is attached to them: the import writes them beside its
 output, into a folder named after it (`paper-media/` beside `paper.emd`), each under a
 name made from its bytes, and says so in one line. It writes over no file that holds
-other bytes: that stops the import before anything is written. A picture in Windows'
-drawing formats (EMF, WMF), which browsers do not show, is written and named in one line.
+other bytes: that stops the import before anything is written. A picture in a format
+browsers do not show (EMF, WMF, PDF, EPS, PS) is named in one line. A page written into
+another folder takes the pictures it shows with it, as `render` does.
 
 A Word file is read as if its tracked changes were accepted. A citation that Zotero or
 EndNote placed comes across as a citation, with the works it cites. The run says, once
 each, what does not come across: how many tracked changes and comments there were, which
 pictures the file only links to, how many drawings were left out (charts, diagrams, some
 text boxes and pictures), which words were left out with a text box in a table's cell or a
-note, which words its running header and footer hold, and how many citations it could not
-read and kept as their words (Word's own, most of Mendeley's, and some of EndNote's).
+note, which words its running header and footer hold, that its headings had numbers, and
+how many citations it could not read and kept as their words (Word's own, most of
+Mendeley's, and some of EndNote's).
 
 ### Help and version
 

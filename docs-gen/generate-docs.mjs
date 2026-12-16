@@ -372,7 +372,7 @@ function jatsTarget(name) {
 const PRINTS_FROM_TABLE = new Set(['pandoc']);
 const IMPORT_REGIONS = [
   ['Front matter', ['journal', 'pre', 'title', 'meta', 'preamble', 'unnumbered']],
-  ['Body', ['body', 'plain', 'html', 'cited', 'header']],
+  ['Body', ['body', 'plain', 'html', 'cited', 'header', 'numbered']],
   ['Back matter', ['back', 'floats']],
   ['Whole documents', ['whole']],
   // The table of Pandoc's tree: the defaults for a kind of node it has no row for.

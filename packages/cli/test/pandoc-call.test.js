@@ -590,13 +590,17 @@ export function run_tests() {
       const input = join(dir, 'in', 'notes.md');
       writeFileSync(input, '# Notes\n\n![A picture.](figs/a.png)\n\n![Gone.](figs/gone.png)\n\n![Outside.](../up.png)\n');
       mkdirSync(join(dir, 'site'));
-      const away = invoke(['import', input, '-o', join(dir, 'site', 'notes.html')]);
+      const warned = [];
+      const { warn } = console;
+      console.warn = (m) => warned.push(m);
+      let away;
+      try { away = invoke(['import', input, '-o', join(dir, 'site', 'notes.html')]); } finally { console.warn = warn; }
       assert.equal(away.code, 0, away.err);
       assert.equal(readFileSync(join(dir, 'site', 'figs', 'a.png'), 'utf8'), 'a picture', 'the picture stands where the page looks for it');
       assert.equal(away.out, 'Copied the file the page shows beside it: figs/a.png.\n', 'and the run says so');
       assert.deepEqual(readdirSync(join(dir, 'site')).sort(), ['figs', 'notes.html']);
       assert.equal(away.err.split('figs/gone.png').length - 1, 1, `one that is not there is said once:\n${away.err}`);
-      assert.ok(/names \.\.\/up\.png, which is outside its folder: it is not copied/.test(away.err), away.err);
+      assert.deepEqual(warned, ['notes.md names ../up.png, which is outside its folder: it is not copied beside the page'], 'nor is one outside the folder copied, and it is said');
       const quiet = invoke(['import', input, '-o', join(dir, 'site', 'q.html'), '--quiet']);
       assert.deepEqual([quiet.code, quiet.out], [0, ''], 'in silence with --quiet');
       const here = invoke(['import', input, '-o', join(dir, 'in', 'notes.html')]);

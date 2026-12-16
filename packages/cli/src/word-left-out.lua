@@ -171,6 +171,39 @@ local function running_words(xml, say)
   if #said > 0 then say('RunningWords', { words = table.concat(said, ', ') }) end
 end
 
+-- Whether a heading of the body shows a number (#754), which Pandoc's reader gives no trace of. A paragraph is a heading by its
+-- style, one named `heading 1` to `heading 9` or based on one. Its numbering is its own, or else its style's, or the style's
+-- that one is based on: a list (`w:numId`) and a level (`w:ilvl`, the first where none is named). A level shows a number
+-- where its text holds one (`%1.`); list 0 is none. A heading with no words (one the author deleted) is none.
+local function heading_numbers(parts, folder, xml, say)
+  local function numbering(markup)
+    local own = (markup or ''):match('<w:numPr>(.-)</w:numPr>')
+    local list = own and own:match('<w:numId%s[^>]*w:val="(%d+)"')
+    return list and { list = list, level = own:match('<w:ilvl%s[^>]*w:val="(%d+)"') }
+  end
+  local styles = {}
+  for id, style in (parts[folder .. 'styles.xml'] or ''):gmatch('<w:style%s[^>]*w:styleId="([^"]*)"[^>]*>(.-)</w:style>') do
+    styles[id] = { name = (style:match('<w:name%s[^>]*w:val="([^"]*)"') or ''):lower(), base = style:match('<w:basedOn%s[^>]*w:val="([^"]*)"'), numbering = numbering(style) }
+  end
+  local lists, levels = {}, {}
+  local defined = parts[folder .. 'numbering.xml'] or ''
+  for id, list in defined:gmatch('<w:abstractNum%s[^>]*w:abstractNumId="(%d+)"[^>]*>(.-)</w:abstractNum>') do
+    for level, text in list:gmatch('<w:lvl%s[^>]*w:ilvl="(%d+)".-<w:lvlText%s[^>]*w:val="([^"]*)"') do levels[id .. ' ' .. level] = text end
+  end
+  for id, list in defined:gmatch('<w:num%s[^>]*w:numId="(%d+)"[^>]*>(.-)</w:num>') do lists[id] = list:match('<w:abstractNumId%s[^>]*w:val="(%d+)"') end
+  for properties, rest in xml:gmatch('<w:pPr>(.-)</w:pPr>(.-)</w:p>') do
+    local id, heading, set = properties:match('<w:pStyle%s[^>]*w:val="([^"]*)"'), false, numbering(properties)
+    local seen = {}
+    while styles[id] and not seen[id] do
+      seen[id] = true
+      heading = heading or styles[id].name:find('^heading [1-9]$') ~= nil
+      set = set or styles[id].numbering
+      id = styles[id].base
+    end
+    if heading and set and rest:find('<w:t[%s>]') and (levels[(lists[set.list] or '') .. ' ' .. (set.level or '0')] or ''):find('%%%d') then return say('HeadingNumbers', {}) end
+  end
+end
+
 -- The citations in a form Pandoc's reader does not read: Word's own field, Mendeley Cite's control, and EndNote's longer form,
 -- whose works are encoded in the field's data.
 local function unread_citations(xml, say)
@@ -256,6 +289,7 @@ local function word_left_out(doc)
     if live[path] then
       held = held + holds
       charts_and_diagrams(xml, say)
+      if xml:find('<w:document[%s>]') then heading_numbers(parts, folder, xml, say) end
     end
     unread_citations(xml, say)
     shared = shared or shares_a_number(xml, titles)

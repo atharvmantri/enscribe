@@ -2182,7 +2182,7 @@ with Pandoc 3.10.
   ruled 2026-12-16). Word can number headings (1, 1.1, 1.2), by their styles or by hand, and
   Pandoc's reader gives each heading with no number and no word of it. One line in the run:
   "The numbers Word gives the headings are not brought over." It is said when a heading of
-  the body shows a number: a paragraph in a heading's style (`heading 1` to `heading 9`, or a
+  the body, with words, shows a number: a paragraph in a heading's style (`heading 1` to `heading 9`, or a
   style based on one) whose own numbering, or else its style's, names a level of a list whose
   text holds a number (`%1.`). Turned off for a paragraph, it shows none; nor does a level
   whose text is empty, or a bullet. Numbering the imported sections is not done here: only
