@@ -124,42 +124,66 @@ function tagCompletionSource(context) {
 }
 
 // ── Where the text is literal (#776) ────────────────────────────────────────────────────────────────
-// One rule, asked by the colours, the background and the closing of tags: `code` in backticks, a fenced block, and
-// what a long opaque element holds. A short one (`<code | x>`) ends at its own `>` and is not among them. It is the
-// parser's rule (notes/specs/delivery-modes.md, "In the source …"; test/editor-literal.test.js compares the two).
-const LITERAL_OPENS = /^[ \t]*(`{3,}|~{3,})[^`\n]*$|(?<![\\`])(`+)(?!`)|<(code-block|code|diagram|dataset|library|math)\b[^>|]*(?<!\/)>/gm;
+// One rule, asked by the colours, the background and the closing of tags. It reads the text once, as the parser does
+// (notes/specs/delivery-modes.md, "In the source …"; test/editor-literal.test.js compares the two).
+
+/** The elements that hold another language: code, data, a diagram. Math is not shown as code, so it is not among them. */
+export const LITERAL_ELEMENTS = ['code-block', 'code', 'diagram', 'mermaid', 'abc', 'svg', 'dataset', 'csv', 'tsv', 'library'];
+
+const PARAGRAPH_ENDS = String.raw`\n[ \t]*(?:\n|[-*+][ \t]|\d+[.)][ \t])`;
+// What begins literal text, or is read whole so that nothing begins inside it.
+const OPENS = new RegExp([
+  String.raw`\\[^]`,                                                                  // an escaped character
+  String.raw`<!--[^]*?-->`,                                                           // a comment
+  String.raw`^(?:[ \t>]|[-*+][ \t]|\d+[.)][ \t])*(?<fence>${'`{3,}'}|~{3,})[^${'`'}\n]*$`,   // a fence, in a list or a quotation too
+  '<(?<sigil>```|`)',                                                                 // a code sigil
+  '(?<ticks>`+)',
+  String.raw`<(?<name>[A-Za-z][\w-]*)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^"'${'`'}<>|\n]|\n(?![ \t]*\n))*(?<edge>[|>])`,   // a tag, to its | or >
+].join('|'), 'gm');
 
 /**
- * The places where `text` is literal, in order, none inside another. Backticks and fences belong to theirs. A block
- * is whole lines.
+ * The places where `text` is literal, in order, none inside another: `code` in backticks, a fenced block, a code sigil,
+ * and what a long element of LITERAL_ELEMENTS holds. Marks of code belong to it; tags do not. A block is whole lines.
+ * What has no end yet: a block goes on to the end of the text, anything else to the end of its line.
  * @param {string} text
  * @returns {{from: number, to: number}[]}
  */
 export function literalPlaces(text) {
   const places = [];
-  LITERAL_OPENS.lastIndex = 0;
-  for (let opens; (opens = LITERAL_OPENS.exec(text));) {
-    const [, fence, ticks, tag] = opens;
-    const after = LITERAL_OPENS.lastIndex;
-    const next = (closes) => { closes.lastIndex = after; return closes.exec(text); };
+  OPENS.lastIndex = 0;
+  for (let opens; (opens = OPENS.exec(text));) {
+    const { fence, sigil, ticks, name, edge } = opens.groups;
+    const after = OPENS.lastIndex;
+    const find = (what) => { const closes = new RegExp(what, 'gm'); closes.lastIndex = after; return closes.exec(text); };
+    const lineEnd = text.indexOf('\n', after) === -1 ? text.length : text.indexOf('\n', after);
+    const beginsLine = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*$/.test(text.slice(text.lastIndexOf('\n', opens.index - 1) + 1, opens.index));
     let from = opens.index;
-    let to = text.length;                                         // a block with no end yet
+    let to;
     if (fence) {
-      const end = next(new RegExp(`^[ \\t]*${fence[0]}{${fence.length},}[ \\t]*(?:\\n|(?![^]))`, 'gm'));
-      if (end) to = end.index + end[0].length;
+      const end = find(`^[ \\t>]*${fence[0]}{${fence.length},}[ \\t]*(?:\\n|(?![^]))`);
+      to = end ? end.index + end[0].length : text.length;
+    } else if (sigil) {
+      const end = text.indexOf(`${sigil}>`, after);
+      const cell = sigil.length > 1 && beginsLine;
+      if (end === -1) to = cell ? text.length : lineEnd;
+      else to = end + sigil.length + 1 + (cell && text[end + sigil.length + 1] === '\n' ? 1 : 0);
     } else if (ticks) {
-      const end = next(new RegExp(`(?<!\`)${ticks}(?!\`)|\\n[ \\t]*\\n`, 'g'));
-      const line = text.indexOf('\n', after);
-      if (end?.[0] === ticks) to = end.index + ticks.length;
-      else if (line !== -1) to = line;                            // no end in its paragraph
-    } else {
-      const end = text.indexOf(`</${tag}>`, after);
-      from = text[after] === '\n' ? after + 1 : after;
-      const line = text.lastIndexOf('\n', end - 1) + 1;            // the closer's own line is not literal
-      if (end !== -1) to = line >= from && !text.slice(line, end).trim() ? line : end;
-    }
+      const end = find(`(?<!\`)${ticks}(?!\`)|${PARAGRAPH_ENDS}`);
+      to = end?.[0] === ticks ? end.index + ticks.length : lineEnd;
+    } else if (edge === '>' && LITERAL_ELEMENTS.includes(name) && !opens[0].endsWith('/>')) {
+      // At the start of a line the element goes to its first closer; in a line, the closer stands in the paragraph.
+      const closer = `</${name}>`;
+      const end = find(beginsLine ? closer : `${closer}|${PARAGRAPH_ENDS}`);
+      const alone = !text.slice(after, lineEnd).trim();
+      if (alone) from = Math.min(lineEnd + 1, text.length); else from = after;
+      if (end?.[0] !== closer) to = beginsLine && alone ? text.length : lineEnd;
+      else {
+        const line = text.lastIndexOf('\n', end.index) + 1;         // the closer's own line is not literal
+        to = text.slice(line, end.index).trim() ? end.index : Math.max(line, from);
+      }
+    } else continue;
     if (to > from) places.push({ from, to });
-    LITERAL_OPENS.lastIndex = Math.max(to, after);
+    OPENS.lastIndex = Math.max(to, after);
   }
   return places;
 }
@@ -221,10 +245,13 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
       while (places[place]?.to <= i) place++;
       if (places[place]?.from <= i) {
         const { from, to } = places[place];
-        const words = text.slice(from, to);
-        const lines = /\n/.test(words) && (from === 0 || text[from - 1] === '\n') && (to === n || text[to - 1] === '\n');   // whole lines: a block
-        if (lines) for (const line of words.matchAll(/^(?=[^])/gm)) b.add(from + line.index, from + line.index, marks.literalLine);
-        else b.add(from, to, marks.literal);
+        for (let at = from; at < to;) {                 // a whole line of it, or the piece that stands in this line
+          const end = text.indexOf('\n', at);
+          const whole = (at === 0 || text[at - 1] === '\n') && end !== -1 && end < to;
+          if (whole) b.add(at, at, marks.literalLine);
+          else b.add(at, end === -1 ? to : Math.min(end, to), marks.literal);
+          at = end === -1 ? to : end + 1;
+        }
         i = to;
         continue;
       }

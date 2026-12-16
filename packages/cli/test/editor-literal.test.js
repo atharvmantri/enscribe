@@ -30,6 +30,12 @@ The \`<aside>\` element, named as \`\`a \`<b | x>\` here\`\`, and <b | bold>.
 \`\`\`
 
 <aside type=note | A real one, about \`<diagram>\`.>
+
+<\`\`\` .cell r
+x <- 1
+
+if (x<b) y
+\`\`\`>
 `;
 // What is coloured as a mark, in order: the tags that are tags.
 const MARKS = ['<meta', 'type', '=', '>', '<title', '|', '>', '</meta', '>', '<b', '|', '>', '<code-block', '#code:one', '>', '</code-block', '>', '<aside', 'type', '=', '|', '>'];
@@ -67,7 +73,7 @@ export async function run_tests() {
         const layer = editor.querySelector('.cm-esc-literal-layer');
         return {
           marks: [...editor.querySelectorAll('.cm-content [class*="cm-esc-"]:not(.cm-esc-literal)')].map((el) => el.textContent.trim()).filter(Boolean),
-          on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`'].map(behind),
+          on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`', 'if (x<b) y', '```>'].map(behind),
           off: ['The ', ' element, named', 'code-block', 'A real one'].map(behind),
           full: literal && colour(literal) === colour(editor.querySelector('.cm-content')),
           // Every line of a block, the empty one too, over the whole width of the text.

@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { literalPlaces } from '../src/shell/editor-codemirror.js';
+import { literalPlaces, LITERAL_ELEMENTS } from '../src/shell/editor-codemirror.js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { getContentHandler } from '../src/core/dsl-registry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const found = (text) => literalPlaces(text).map(({ from, to }) => text.slice(from, to));
@@ -26,33 +27,54 @@ export async function run() {
     ['on one line', '<code #c><aside></code> <b | y>', ['<aside>']],
     ['it ends at its first closer', '<code>\n<code>\n</code>\n<b | y>\n</code>', ['<code>\n']],
     ['with no end', '<code-block>\n<b>', ['<b>']],
+    ['in a line, its closer stands in the paragraph', 'So <code>a\nb</code> it.\n\nC', ['a\nb']],
+    ['in a line with no closer, to the end of the line', 'So <code>a\nb\n\nC </code>', ['a']],
+    ['its opener over several lines, with > and | in a value', '<code-block\n  #id title="a | b > c">\n<b>\n</code-block>\n\n`y`', ['<b>\n', '`y`']],
+    ['an opener that never ends begins nothing', 'We say <code and go on.\n\nNext > `y`', ['`y`']],
     ['a short one holds no literal text by this rule', '<code | x> <b | y>', []],
+    ['a code sigil, whole, with a backtick in it', 'A <`a ` <b>`> and `y`', ['<`a ` <b>`>', '`y`']],
+    ['a cell as an import writes it, with an empty line', '<``` .cell r |#| x\na\n\nif (x<b) y\n```>\n\n<i | z> `y`', ['<``` .cell r |#| x\na\n\nif (x<b) y\n```>\n', '`y`']],
+    ['a fence in a list item, with an empty line', '- ```js\n  x\n\n  y\n  ```\n\nAfter `z`', ['- ```js\n  x\n\n  y\n  ```\n', '`z`']],
+    ['a fence in a quotation', '> ```js\n> x\n> ```\n\nAfter `z`', ['> ```js\n> x\n> ```\n', '`z`']],
+    ['a stray backtick in each of two list items', '- one ` tick\n- two ` tick <b>', ['` tick', '` tick <b>']],
+    ['what is escaped begins nothing; an escaped backslash does not escape', '\\<code> \\\\`a` b', ['`a`']],
+    ['what is only named in a comment or in a value begins nothing', '<!-- the <code> ` element -->\n\n<meta title="a <code> ` b">\n</meta>\n\n`y`', ['`y`']],
     ['an empty element neither', '<library src="a.bib" /> <b | y>', []],
     ['#776: a long element that is only named, in backticks or in a block, begins nothing', '`<diagram>` <b | y>\n\n```\n<code>\n```\n\n<b | z>', ['`<diagram>`', '```\n<code>\n```\n']],
     ['an empty text', '', []],
   ]) assert.deepEqual(found(text), literal, what);
   console.log('PASS: editor-literal — backticks, fences and long opaque elements; what has no end yet; what is only named');
 
-  // The parser's word, on every document of the docs and of the fixtures: what it takes for code is literal to the
-  // editor, and no tag it finds is.
-  const KNOWN = ['document-30-csv-tsv-code-handlers.emd'];   // its title has `<code>` in quotes, which the rule does not read
+  assert.deepEqual(LITERAL_ELEMENTS.filter((name) => getContentHandler(name) === 'default'), [], 'each of those elements is opaque to the parser too');
+
+  // The parser's word, on every document of the docs and of both packages' fixtures, imported ones among them: what it
+  // takes for code is literal to the editor; its tags and its prose are not. Only outside tags: inside one, the parser
+  // counts places from the tag (#524). Code by indentation has no marks to go by, and is left out.
   const under = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((n) => n.endsWith('.emd')).map((n) => join(dir, n));
-  const files = [...under(join(HERE, '../../../docs-source')), ...under(join(HERE, 'fixtures'))];
+  const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
   const proc = buildEnscribePipeline({});
-  let codes = 0; let tags = 0; const differ = new Map();
+  const seen = { code: 0, tags: 0, prose: 0 }; const differ = [];
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const places = literalPlaces(text);
-    const literal = (at) => places.some(({ from, to }) => at >= from && at < to);
-    (function walk(node, tagged) {
-      const at = node.position?.start?.offset; const src = at == null ? '' : text.slice(at, node.position.end.offset);
-      const tag = node.type === 'enscribeTag';
-      if (!tagged && (node.type === 'inlineCode' || (node.type === 'code' && /^\s*[`~]{3}/.test(src)))) { codes += 1; if (!literal(at) || !literal(at + src.length - 1)) differ.set(file, src.slice(0, 60)); }
-      if (!tagged && tag && /^<[a-z]/i.test(src)) { tags += 1; if (literal(at)) differ.set(file, src.slice(0, 60)); }
-      for (const child of node.children ?? []) walk(child, tagged || tag);   // inside a tag, the parser counts from the tag (#524)
-    })(proc.parse(text), false);
+    const ask = (what, literal, from, to) => {
+      seen[what] += 1;
+      const touched = places.filter((p) => p.from < to && p.to > from);
+      if (literal ? !touched.some((p) => p.from <= from && p.to >= to) : touched.length) differ.push(`${file.split('/').pop()}: ${what} ${JSON.stringify(text.slice(from, to).slice(0, 50))}`);
+    };
+    (function walk(node) {
+      const from = node.position?.start?.offset; const to = node.position?.end?.offset; const src = from == null ? '' : text.slice(from, to);
+      if (node.type === 'enscribeTag') {
+        if (src.startsWith('<`')) ask('code', true, from, to);
+        else if (/^<[a-z]/i.test(src)) ask('tags', false, from, from + 1);
+        return;
+      }
+      if (node.type === 'inlineCode' || (node.type === 'code' && /^[`~]{3}/.test(src))) ask('code', true, from, to);
+      else if (node.type === 'text' && src) ask('prose', false, from, to);
+      for (const child of node.children ?? []) walk(child);
+    })(proc.parse(text));
   }
-  assert.ok(files.length > 100 && codes > 500 && tags > 1000, `there is something to compare: ${files.length} documents, ${codes} pieces of code, ${tags} tags`);
-  assert.deepEqual([...differ.keys()].map((f) => f.split('/').pop()), KNOWN, `the editor and the parser agree where literal text is: ${JSON.stringify([...differ])}`);
-  console.log(`PASS: editor-literal — on ${files.length} documents the editor's rule is the parser's: ${codes} pieces of code are literal to it, ${tags} tags are not (${KNOWN.length} document registered)`);
+  assert.ok(files.length > 200 && seen.code > 500 && seen.tags > 1000 && seen.prose > 5000, `there is something to compare: ${files.length} documents, ${JSON.stringify(seen)}`);
+  assert.deepEqual(differ, [], 'the editor and the parser agree where literal text is');
+  console.log(`PASS: editor-literal — on ${files.length} documents, outside their tags, the editor and the parser agree: ${seen.code} pieces of code are literal, ${seen.tags} tags and ${seen.prose} pieces of prose are not`);
 }
