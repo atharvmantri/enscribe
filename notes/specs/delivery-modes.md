@@ -616,7 +616,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   forward change the page, not the state. A page with no editor is shown as it is, and the state waits for the next
   page; so it does when a page's editor cannot be had. The browser tab keeps the state, under the site's address
   (the folder the site stands in), so two sites at one host do not share it, and closing the tab forgets it. Where a
-  browser keeps nothing, a live page holds the state while it is open, and a built page opens in View.
+  browser keeps nothing, a live page holds the state while it is open, and a built page opens in View. (One exception,
+  in Firefox: a page it has kept for the way back goes on seeing the tab's storage as it was when the reader left, so
+  it is shown as it was left. The next page is in the state last picked.)
 - **The address** has `edit` in it while the page is not in View, so a link to it opens the editor for whoever
   follows it. That puts them in the state, whatever it was. (Not a link inside a live site: there a link names the page
   and the chapter, and the state stays.) Where a browser refuses to change the address, the control
