@@ -331,7 +331,7 @@ One row for each construct both sides have. A cell says what the plain case does
 
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
-| `library` | — | A library entry that is not cited is not written. | nothing (does not translate) |
+| `library` | — | A library entry that the document's list of references does not hold is not written. | nothing (does not translate) |
 | `data` | — | `<data>` is not written. | nothing (does not translate) |
 
 <sub-sub-section | Declarations & metadata>
@@ -1375,7 +1375,6 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `bibliography` |  | `Meta[key=biblio-title]` | `bibliography` (maps) |
-| `bibliography[type=full]` |  | `Meta[key=biblio-title]` | `bibliography[type=full]` (maps) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=biblio-title]` | `bibliography` (maps) |
 | `ref` |  | `RawInline[format=latex]` | `ref` (degrades) |
 | `ref[link=false]` |  | `RawInline[format=latex]` | `ref` (degrades) |
@@ -1385,6 +1384,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | Enscribe | LaTeX | After a round trip |
 |---|---|---|
 | `cite` | `Cite` | `cite` (maps) |
+| `bibliography[type=full]` | `Meta[key=biblio-title]` | `bibliography[type=full]` (maps) |
 
 **Comes across changed (degrades)**
 
@@ -1595,7 +1595,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 
 <sub-section | Choices>
 
-The choice `citation-style` (for `cite`) follows the document's `citation-style`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice `citation-style` (for `cite`, `bibliography[type=full]`) follows the document's `citation-style`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
 | The document's `citation-style` | What Enscribe writes |
 |---|---|

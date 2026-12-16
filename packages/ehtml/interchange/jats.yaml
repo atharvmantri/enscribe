@@ -2615,7 +2615,8 @@ export:
       </library>
       </data>
     disposition: none
-    message: A library entry that is not cited is not written.
+    message: A library entry that the document's list of references does not hold is not written.
+    note: "The list holds the works the document cites, unless it asks for every work (`type=full`)."
     round-trip: none
   - id: data
     from: data

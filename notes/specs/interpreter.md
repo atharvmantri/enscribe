@@ -1452,10 +1452,12 @@ region — `<article-back>` for an article, `<book-back>` for a book.
 
 **What a list holds:** the works cited where it stands, one rule for every list: the
 document's list holds the keys of `citations.order`, a chapter's list the keys its
-chapter cites. A list whose author asks for every work (`<bibliography type=full>`)
+chapter cites, in a table's cell and a box too (a note the page collects at the book's end
+is cited there, not in the chapter). A list whose author asks for every work (`<bibliography type=full>`)
 holds the cited ones, then the rest of the registry, and carries
 `data-bibliography-type="full"` on the page. `type=cited-only` is the default; any
-other value (`hybrid`, which is planned) lists the cited works, with a message.
+other value (`hybrid`, which is planned) lists the cited works, with a message. A marker
+the page does not fill (one inside a box) still says what the list the page adds holds.
 
 **Empty case:** a list that holds no work. Where the author placed the
 `<bibliography>` tag, a visible placeholder stands under its heading, with a message.

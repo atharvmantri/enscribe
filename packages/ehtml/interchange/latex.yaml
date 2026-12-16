@@ -508,7 +508,8 @@ export:
       }
       </library>
       </data>
-    disposition: maps
+    disposition: choice
+    choice: citation-style
     to: Meta[key=biblio-title]
     back: bibliography[type=full]
     round-trip: maps

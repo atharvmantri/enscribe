@@ -902,7 +902,9 @@ graph TD
     const some = article(`<p>See ${cite('r1')}.</p>`);
     assert.equal(tagged(some, 'bibliography')[0].kwargs.type, 'full', 'one of the two works is cited by name: the list asks for every work');
     assert.equal(listed(some), 2, 'and the page lists both, as the article does');
-    for (const body of [`<p>See ${cite('r1')} and ${cite('r2')}.</p>`, `<p>See ${cite('r1 r2')}.</p>`, `<p>See <italic>${cite('r1')}</italic>.<fn><p>And ${cite('r2')}.</p></fn></p>`]) {
+    for (const body of [`<p>See ${cite('r1')} and ${cite('r2')}.</p>`, `<p>See ${cite('r1 r2')}.</p>`, `<p>See <italic>${cite('r1')}</italic>.<fn><p>And ${cite('r2')}.</p></fn></p>`,
+      // Cited in a table's cell, of a simple table and of one with a span.
+      ...['<td>', '<td colspan="2">'].map((td) => `<p>See ${cite('r1')}.</p><table-wrap><table><thead><tr><th>H</th>${td === '<td>' ? '' : '<th>I</th>'}</tr></thead><tbody><tr>${td}And ${cite('r2')}</td></tr></tbody></table></table-wrap>`)]) {
       const all = article(body);
       assert.equal(tagged(all, 'bibliography')[0].kwargs.type, undefined, `every work cited: the list is as it was: ${body}`);
       assert.equal(listed(all), 2);

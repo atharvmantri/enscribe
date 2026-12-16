@@ -1688,6 +1688,10 @@ export function run_tests() {
       assert.deepEqual([none.lists, none.said], [[[null, 'full']], []], `${what}: with no list placed, one is written`);
       assert.ok(/otter2020>\.?\n\n<bibliography type=full \/>\n\n<data>/.test(none.emd), `at the end, before the library:\n${none.emd}`);
     }
+    // With no bibliography there is nothing to list, and the page would add no list: none is written.
+    const bare = [];
+    const noWorks = convertPandoc({ meta: { nocite: all }, blocks: [{ t: 'Para', c: [S('Text.')] }] }, { table: 'quarto', onDropped: (m) => bare.push(m) });
+    assert.deepEqual([tagged(noWorks, 'bibliography').length, bare], [0, []], 'a request with no bibliography writes no list');
     const named = run({ t: 'MetaInlines', c: CITES('heron2021') }, [TEXT, H('references', 'References'), REFS]);
     assert.deepEqual([named.lists, named.said], [[['references', null]], [NAMED]], `works asked for by name: said, and the list as it was: ${JSON.stringify(named)}`);
     const plain = run(null, [TEXT, H('references', 'References'), REFS]);

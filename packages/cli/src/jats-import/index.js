@@ -162,6 +162,7 @@ function textOf(node) {
 // sink (library callers, tests), the legacy warn-once console note remains.
 const _dropped = new Set();
 let _onDropped = null; // per-run (#412); importJats is synchronous and non-reentrant
+let _cited = new Set(); // per-run: the keys the citations made so far name (citeNode)
 function noteDropped(name, node) {
   if (_onDropped) { _onDropped(name, node?.line ?? null); return; }
   if (_dropped.has(name)) return;
@@ -204,6 +205,7 @@ export function importJats(xml, { onDropped = null } = {}) {
   _fnInProgress.clear();
   _statements.clear();
   _onDropped = onDropped;
+  _cited = new Set();
   try {
     return importJatsInner(xml);
   } finally {
@@ -256,7 +258,7 @@ function convertArticle(article) {
   // appendices, glossary) preserved as sections after the body, then the
   // bibliography. Pure publishing metadata is dropped (see DROPPED_METADATA).
   out.push(...readableSections(front, back));
-  if (back) out.push(...bibliographyBlocks(back, out));
+  if (back) out.push(...bibliographyBlocks(back));
 
   // Exhaustive accounting: warn once for any element neither handled nor an
   // expected drop, so a real article's surprises surface instead of vanishing.
@@ -396,26 +398,20 @@ const DROPPED_METADATA = new Set([
 ]);
 export { HANDLED_META, HANDLED_BACK, DROPPED_METADATA }; // held to the import rows of the JATS disposition table by its guard (#491), until the importer reads the table (#513)
 
-/** The keys a tree's citations name. */
-function* citedKeys(node) {
-  if (node?.type === 'enscribeTag' && node.tagname === 'cite') yield* node.atRefs ?? [];
-  for (const list of [node?.children, node?.content]) if (Array.isArray(list)) for (const child of list) yield* citedKeys(child);
-}
-
 /**
  * `<ref-list>` → a `<bibliography>` placement plus a `<library>` of BibTeX inside
  * `<data>` (apparatus at the document's end, per convention). Returns the blocks.
  *
  * The list holds what the article lists. Enscribe's holds the works the document cites, so where a work is
- * one that no citation of the imported document names, the list asks for every work (`type=full`, #155).
+ * one that no citation the importer made names, the list asks for every work (`type=full`, #155). It is built
+ * last, when every citation is made.
  */
-function bibliographyBlocks(back, document) {
+function bibliographyBlocks(back) {
   const refs = collectEls(back, 'ref');
   if (!refs.length) return [];
   const works = refs.map((ref, i) => ({ key: refKey(ref, i), entry: convertRef(ref, i) })).filter((w) => w.entry);
   if (!works.length) return [];
-  const cited = new Set(document.flatMap((node) => [...citedKeys(node)]));
-  const everyWork = works.some((w) => !cited.has(w.key));
+  const everyWork = works.some((w) => !_cited.has(w.key));
   const library = makeOpaqueTag('library', '\n' + works.map((w) => w.entry).join('\n\n') + '\n', { contentHandler: 'library' });
   return [
     { ...makeTag('bibliography', [], everyWork ? { kwargs: { type: 'full' } } : {}), form: 'long' },
@@ -1335,6 +1331,7 @@ const INLINE_TAG_MAP = {
 
 /** A `<cite @key…>` node (shape per the parser: atRefs hold the keys, content null). */
 function citeNode(keys) {
+  for (const key of keys) _cited.add(key);
   return { ...makeTag('cite'), atRefs: [...keys], content: null };
 }
 

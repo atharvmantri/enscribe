@@ -2695,13 +2695,13 @@ const asksForEveryWork = (value) => [...pandocNodes({ meta: { nocite: value }, b
 
 /**
  * A request for every work (`meta-nocite-all`), once the whole tree is mapped: every list the document places
- * asks for them; where it places none, the list the row built stands at the end, where the page would add one
- * (notes/specs/interchange.md, "What the list holds").
+ * asks for them; where it places none, the list the row built stands at the end, where the page would add one:
+ * a document with no library has no list (notes/specs/interchange.md, "What the list holds").
  */
 function placeListOfEveryWork(root, list) {
   const placed = [...tagsOf(root)].filter((t) => t.tagname === 'bibliography');
   for (const t of placed) Object.assign(t.kwargs, list.kwargs);
-  if (placed.length) return;
+  if (placed.length || ![...tagsOf(root)].some((t) => t.tagname === 'library')) return;
   const data = root.children.findIndex((x) => x?.tagname === 'data');
   root.children.splice(data < 0 ? root.children.length : data, 0, list);
 }

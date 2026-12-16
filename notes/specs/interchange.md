@@ -1480,7 +1480,7 @@ are kept.
     (`nocite: "@*"`, LaTeX's `\nocite{*}`) is Enscribe's own setting, `<bibliography
     type=full>` (ruled 2026-12-16; `meta-nocite-all`): every list the document places
     carries it, and where it places none, a list is written where the page would add
-    one, at the end. A request that names works (`nocite: "@a, @b"`) has no form in
+    one, at the end (none in a document with no library). A request that names works (`nocite: "@a, @b"`) has no form in
     Enscribe: the run says so, and such a work is in the list only when the text cites
     it. A request that holds both asks for every work.
 - **What a figure takes in.** A figure is built from its first image, which gives it its

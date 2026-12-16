@@ -14,7 +14,7 @@
 //     book-back) and push __bibliography to its end (after the note-list,
 //     which uses unshift).
 //
-// What a list holds (#155; worksOf): the works cited where it stands, one rule for the document's list
+// What a list holds (#155; listFor): the works cited where it stands, one rule for the document's list
 // and a chapter's; every work of the libraries where its author asks for them (`type=full`).
 //
 // Empty case: a list that holds no work. One the author placed shows a placeholder; none is added where
@@ -30,6 +30,7 @@ import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { isBookRegionTag } from '../lib/book-regions.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
+import { descendCellArrays } from '../../core/walkers/cell-descent.js';
 
 // The bibliography heading override (#23) is emitted as a raw hast node
 // (cite.js bibliographyHandler), so author-supplied text is HTML-escaped to avoid
@@ -112,7 +113,7 @@ function formatBibliography(cite, style, entry) {
     template: style,
     format: 'html',
     lang: 'en-US',
-    entry, // the list's works, of the one merged registry (worksOf); the style orders them
+    entry, // the list's works, of the one merged registry (listFor); the style orders them
   });
   // Inject id="ref-KEY" alongside each data-csl-entry-id="KEY" attribute.
   // BibTeX keys are alphanumeric + hyphens/underscores — safe for id attributes.
@@ -200,12 +201,14 @@ function findChapterPlacedBibliographies(treeChildren) {
 // The cited keys, in first-cited order, that appear INSIDE this book-part's subtree —
 // the split_bib entry set. After cite-resolution each <cite> is a __cite-marker
 // (kwargs.keys = comma-joined keys) physically inside the chapter that cited it, so a
-// subtree DFS recovers per-chapter ownership with NO change to the cite pipeline. Keys
+// subtree DFS recovers per-chapter ownership with NO change to the cite pipeline: it reaches a
+// table's cells and a box's body, which stand on their node apart from its content. Keys
 // absent from the registry (a missing @key — its inline cite already shows the error)
 // are dropped; a per-chapter bibliography lists only resolvable references.
 function collectChapterCiteKeys(unit, cslById) {
   const ordered = [];
   const seen = new Set();
+  const visitAll = (nodes) => { for (const c of nodes) visit(c); };
   const visit = (node) => {
     if (node == null) return;
     if (isEnscribeTag(node, '__cite-marker')) {
@@ -214,8 +217,8 @@ function collectChapterCiteKeys(unit, cslById) {
         if (key && cslById.has(key) && !seen.has(key)) { seen.add(key); ordered.push(key); }
       }
     }
-    if (Array.isArray(node.content)) for (const c of node.content) visit(c);
-    if (Array.isArray(node.children)) for (const c of node.children) visit(c);
+    for (const held of [node.content, node.children, node.minipageResolved]) if (Array.isArray(held)) visitAll(held);
+    descendCellArrays(node, visitAll);
   };
   visit(unit);
   return ordered;
@@ -266,20 +269,20 @@ export function enscribeBibliography() {
 
     const { cite, style } = citations ?? {};
     const registry = { cite, style, cslById: new Map((cite?.data ?? []).map((e) => [e.id, e])) };
-    const cited = (citations?.order ?? []).filter((key) => registry.cslById.has(key));
+    const cited = citations?.order ?? [];
 
     // The works a list holds (#155): those cited where it stands; where its author asks for every work
     // (`type=full`), the rest of the registry after them.
-    const listFor = (marker, citedHere, chapterScoped = false) => {
+    const listFor = (marker, citedHere, { chapterScoped = false, authored = true } = {}) => {
       const type = marker?.kwargs?.type ?? 'cited-only';
       const full = type === 'full';
       if (!full && type !== 'cited-only') {
-        file?.message?.(`bibliography: type=${type} is not a kind of list Enscribe has; the list holds the works cited. Its kinds are cited-only and full.`, undefined, 'bibliography:unknown-type');
+        file?.message?.(`bibliography: type=${type} is not a kind of list Enscribe has; the list holds the works cited. Its kinds are cited-only and full.`, marker, 'bibliography:unknown-type');
       }
       const works = full ? [...new Set([...citedHere, ...registry.cslById.keys()])] : citedHere;
       // #413 L7: an authored list that holds no work is a "produces-nothing" placement element: a visible
       // empty-References placeholder and a message (BOTH channels), never a silent splice-out.
-      if (marker && works.length === 0) {
+      if (authored && works.length === 0) {
         file?.message?.(`bibliography: ${chapterScoped ? 'a chapter' : 'an authored'} <bibliography> resolved no citations — rendering an empty-References placeholder`);
       }
       return makeBibliographyNode(headingHtml, registry, works, { chapterScoped, full });
@@ -289,7 +292,7 @@ export function enscribeBibliography() {
     // merged registry, so a key cited in two chapters appears in each — see master-document.md §Citations). Each
     // is replaced in place. (Each {parent,index} is an independent array, no shift.)
     for (const { unit, parent, index } of chapterPlaced) {
-      replaceMarker(parent, index, listFor(parent[index], collectChapterCiteKeys(unit, registry.cslById), true));
+      replaceMarker(parent, index, listFor(parent[index], collectChapterCiteKeys(unit, registry.cslById), { chapterScoped: true }));
     }
 
     if (authorPlaced) {
@@ -298,12 +301,14 @@ export function enscribeBibliography() {
       const { backNode, index } = authorPlaced;
       replaceMarker(backNode.content, index, listFor(backNode.content[index], cited));
     } else if (chapterPlaced.length === 0 && cited.length > 0) {
-      // Default (no <bibliography> markers at all, and a work cited): auto-place the document's list at
-      // back-matter (after notes, which used unshift). When the author opted into
+      // Default (no list placed, and a work cited): auto-place the document's list at
+      // back-matter (after notes, which used unshift). It holds what a marker the page does not fill (one
+      // inside a box) asks for. When the author opted into
       // per-chapter bibs, split_bib REPLACES the auto-placed document-wide one — a
       // book-level bib is then opt-in via an explicit back-matter <bibliography>.
+      const unfilled = findDeep(tree.children, 'bibliography');
       const back = findOrCreateBackMatter(tree.children);
-      if (back) back.content.push(listFor(null, cited));
+      if (back) back.content.push(listFor(unfilled, cited, { authored: false }));
     }
   };
 }

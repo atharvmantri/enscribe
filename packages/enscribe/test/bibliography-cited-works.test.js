@@ -91,7 +91,16 @@ ${library('ash', 'birch', 'cedar', 'elm', 'fir', 'gorse', 'ivy', 'yew')}`));
     console.log('PASS: #155 — a list that holds no work is the placeholder it was');
   }
 
-  // ── 7. A type there is none of yet: the cited works, and a message ──
+  // ── 7. A marker the page does not fill (a second one; one inside a box): the page's one list answers for it ──
+  {
+    const second = render(article(`Text <cite @birch>.\n\n<bibliography />\n\n<bibliography type=full />\n\n${library('ash', 'birch')}`));
+    assert.deepEqual(second.lists[0], ['birch'], 'the first marker is the list');
+    const boxed = render(article(`Text <cite @birch>.\n\n<aside>\n<bibliography type=full />\n</aside>\n\n${library('ash', 'birch')}`));
+    assert.deepEqual([...boxed.lists.at(-1)].sort(), ['ash', 'birch'], 'the list the page adds holds the works its author asked for');
+    console.log('PASS: #155 — a request for every work in a marker the page does not fill is kept by the list it adds');
+  }
+
+  // ── 8. A type there is none of yet: the cited works, and a message ──
   for (const type of ['hybrid', 'everything']) {
     const { lists, page, messages } = render(article(`Text <cite @birch>.\n\n<bibliography type=${type} />\n\n${library('ash', 'birch')}`));
     assert.deepEqual(lists, [['birch']]);

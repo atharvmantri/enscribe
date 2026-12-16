@@ -1551,6 +1551,10 @@ function everyWork() {
     const full = exportOf(ARTICLE(`Read on.\n\n<bibliography type=full />\n\n${LIBRARY}`), 'probe.emd', table);
     assert.deepEqual(request(full.tree), ['*'], `${table}: the request, with no work cited`);
     assert.ok(!full.reports.some((m) => /bibliograph|reference/i.test(m)), `${table}: nothing is lost, and nothing is said: ${full.reports.join(' | ')}`);
+    // biblatex's style is named for a reading list too, which cites nothing.
+    if (table === 'latex') assert.ok(full.tree.meta['biblio-style'], 'latex: the citation style is named');
+    // A second marker the page leaves empty asks for nothing; the list the page shows does.
+    if (table !== 'latex') assert.deepEqual(request(exportOf(ARTICLE(`See <cite @ash>.\n\n<bibliography />\n\n<bibliography type=full />\n\n${LIBRARY}`), 'probe.emd', table).tree), [], `${table}: the page's list is the first`);
     const cited = exportOf(ARTICLE(`See <cite @ash>.\n\n<bibliography />\n\n${LIBRARY}`), 'probe.emd', table);
     assert.deepEqual(request(cited.tree), [], `${table}: a list of the works cited asks for nothing`);
   }
