@@ -22177,7 +22177,7 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "none",
           "message": "A command Enscribe does not read is left out, with all it holds.",
           "limit": "reader",
-          "note": "Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command (an environment by its `\\begin{…}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).",
+          "note": "Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command, showing what went as it was typed (`\\vspace{2em}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).",
           "selectors": {
             "from": {
               "name": "SkippedContent",
@@ -22193,9 +22193,9 @@ export const INTERCHANGE = deepFreeze({
           "frame": "plain",
           "example": "\\begin{landscape}\nWide words.\n\\end{landscape}",
           "disposition": "none",
-          "message": "An environment Enscribe does not read is not kept, and what it holds is imported as it stands.",
+          "message": "An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one.",
           "limit": "reader",
-          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. One line for each environment, with how many times and the lines of its `\\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.",
+          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`table*`, `sidewaystable`;",
           "selectors": {
             "from": {
               "name": "SkippedContent",
@@ -50954,6 +50954,7 @@ export const INTERCHANGE = deepFreeze({
       "frames": {
         "import": {
           "body": "<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">\n<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/_rels/document.xml.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rIdProbe\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"https://example.org/probe.png\" TargetMode=\"External\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:v=\"urn:schemas-microsoft-com:vml\">\n<w:body>\n<w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>\n{example}\n<w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>\n</w:body>\n</w:document>\n</pkg:xmlData></pkg:part>\n</pkg:package>\n",
+          "numbered": "<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">\n<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/_rels/document.xml.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rIdStyles\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>\n<Relationship Id=\"rIdNumbering\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Target=\"numbering.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:v=\"urn:schemas-microsoft-com:vml\">\n<w:body>\n<w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>\n{example}\n<w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>\n</w:body>\n</w:document>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/styles.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"><pkg:xmlData>\n<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/></w:style></w:styles>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/numbering.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"><pkg:xmlData>\n<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:abstractNum w:abstractNumId=\"0\"><w:lvl w:ilvl=\"0\"><w:numFmt w:val=\"decimal\"/><w:lvlText w:val=\"%1\"/></w:lvl></w:abstractNum><w:num w:numId=\"1\"><w:abstractNumId w:val=\"0\"/></w:num></w:numbering>\n</pkg:xmlData></pkg:part>\n</pkg:package>\n",
           "header": "<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">\n<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/_rels/document.xml.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n<Relationship Id=\"rIdHeader\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/header\" Target=\"header1.xml\"/>\n</Relationships>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/document.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\">\n<w:body>\n<w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>\n<w:p><w:r><w:t>Charlie delta.</w:t></w:r></w:p>\n<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdHeader\"/></w:sectPr>\n</w:body>\n</w:document>\n</pkg:xmlData></pkg:part>\n<pkg:part pkg:name=\"/word/header1.xml\" pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"><pkg:xmlData>\n<w:hdr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n{example}\n</w:hdr>\n</pkg:xmlData></pkg:part>\n</pkg:package>\n",
         },
       },
@@ -54307,6 +54308,24 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "RunningWords",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "word-heading-numbers",
+          "from": "HeadingNumbers",
+          "frame": "numbered",
+          "example": "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr></w:pPr><w:r><w:t>Numbered quebec</w:t></w:r></w:p>",
+          "disposition": "none",
+          "message": "The numbers Word gives the headings are not brought over.",
+          "report": "summary",
+          "limit": "reader",
+          "note": "One line in the run, where a heading of the body shows a number (#754). Word numbers a heading by its style or by hand, and Pandoc's reader gives the heading with no number and no trace of one.",
+          "selectors": {
+            "from": {
+              "name": "HeadingNumbers",
               "classes": [],
               "attrs": [],
             },

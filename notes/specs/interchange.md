@@ -582,7 +582,7 @@ drop is never console-only:
   which its selector names. The rows of Pandoc's log and of comments ("The LaTeX
   table") say lines of the same form, with where each thing stood: one line for each
   command or file, with its count and its lines (``… is left out, with all it holds:
-  `\vspace` (3 times, lines 14, 20).``), or one line for the row, counted (``A comment
+  `\framebox{these words}` (line 14).``), or one line for the row, counted (``A comment
   is not kept (3 times, lines 6, 7, 12).``). What a Word file holds and Pandoc's reader leaves
   out is said the same way ("The Word table"), with no line, since a Word file has none. A `bibliography:` file the document names that
   cannot be read is reported as any library that cannot be read is, once, in the
@@ -1531,7 +1531,12 @@ are kept.
   redirect puts it. `-o` that names no plain file, a link or a device such as
   `/dev/stdout`, is standard output, as for the render. An absolute path, and an address with a scheme, are written as
   they stand. The HTML path renders with the source's folder as the base, so the same
-  paths resolve there, and the document's citations with them. A link's address (an
+  paths resolve there, and the document's citations with them. **A page written to a file
+  in another folder takes the pictures it shows with it** (#756), as a rendered page does
+  (`delivery-modes.md`, "What travels with a document"), by the same step: each is copied
+  to the page's folder under its one name, and the run says which; one whose path leads
+  out of the source's folder is said, and not copied. A page `import-jats` writes does the
+  same. What is not there is said by the import's own line (below), once. A link's address (an
   `<a>`, and an image in running text, which becomes a link) is the reader's to follow,
   not a file Enscribe reads, and is written as the document wrote it, but for a picture
   the file holds inside, which names the file the import writes (below). A bibliography
@@ -1580,9 +1585,10 @@ are kept.
   its media do not hold (a picture it links from outside) is any other picture: kept as
   named, and looked for. **A picture browsers do not show** (ruled 2026-12-14): one in Windows'
   drawing formats (`.emf`, `.wmf`), which Word and RTF files hold for drawings, equations and
-  charts pasted from older programs. It is written, and the output names it, as any picture;
+  charts pasted from older programs, or in a format for print (`.pdf`, `.eps`, `.ps`; ruled
+  2026-12-16, #749), in which LaTeX's authors keep their plots. It is written, and the output names it, as any picture;
   it is not converted. The run says so in one line of the account, which names each as the
-  output does: "Browsers do not show pictures in the EMF and WMF formats: `heron-media/….emf`."
+  output does: "Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`."
   The line holds for every picture an import writes into its output, one the file holds or one
   the document names, whatever the format it is read from.
 
@@ -1986,16 +1992,27 @@ entry of Pandoc's log (below).
   these things only in its log. Each entry is a node named by its type, and a row of
   this table takes it:
   - `SkippedContent`, in the body, is a loss: one line for each command, with its
-    count and its lines. An environment Pandoc does not know is one of two things
+    count and its lines. **The line shows what went, as it was typed** (ruled
+    2026-12-16, #744): the command with what it held (`\framebox{these words}`,
+    ``\resizebox{\textwidth}{!}{% \begin{tabular}{lr} Apple & 1…``), since the name
+    alone does not say that words or a table went with it. The text is set on one line,
+    and cut after 80 characters (`…`); a backtick in it, LaTeX's opening quotation mark,
+    is shown as that mark (`‘`), since the line sets the text in backticks. A command
+    typed in several ways has one line still, which names each way, at most ten.
+    Pandoc can log one command twice at one place, where it reads a stretch twice: one
+    place counts once. An environment Pandoc does not know is one of two things
     (measured, Pandoc 3.10). One whose content Pandoc keeps, as a block of the
     environment's class (`landscape`, `spacing`), gives an entry for its `\begin{…}` and
     one for its `\end{…}`. It is said by its own row, named by its `\begin{…}`, with its
     count and the lines of its `\begin{…}`: the environment is not kept, and what it
-    holds is imported as it stands. Its `\end{…}` is part of that line, not a command
-    of its own. One Pandoc reads as verbatim (`tikzpicture`) gives one entry holding it
-    whole: it is left out with all it holds, named by its `\begin{…}`. In the preamble,
-    an entry is a setting, how LaTeX was told to set the document: one line in the run,
-    naming the commands, counted.
+    holds is imported as it stands, but for a caption of its own. Pandoc drops a
+    `\caption` written straight in such an environment, its label with it, and logs
+    nothing of it (`table*`, `sidewaystable`, `wrapfigure`; #746, for Pandoc's tracker,
+    #654), so the line says so of every such environment, whether it has one or not. Its
+    `\end{…}` is part of that line, not a command of its own. One Pandoc reads as
+    verbatim (`tikzpicture`) gives one entry holding it whole: it is left out with all it
+    holds, shown as any command is. In the preamble, an entry is a setting, how LaTeX was
+    told to set the document: one line in the run, naming the commands, counted.
   - `CouldNotLoadIncludeFile` for a package or a class (`.sty`, `.cls`) is a setting:
     one line in the run, counted. A command of the package that Enscribe does not
     read is reported where the body uses it. For any other file (`\input`,
@@ -2161,6 +2178,15 @@ with Pandoc 3.10.
   line's end or a paragraph, are judged and said apart, so "Cooling of small cups" beside a page
   number is said without it. One word beside a page number alone is said: "Page 3" and an author's "Smith 3" are the same in the file, and
   the second is lost words.
+- **The numbers of the headings** (`word-heading-numbers`, keyed by `HeadingNumbers`; #754,
+  ruled 2026-12-16). Word can number headings (1, 1.1, 1.2), by their styles or by hand, and
+  Pandoc's reader gives each heading with no number and no word of it. One line in the run:
+  "The numbers Word gives the headings are not brought over." It is said when a heading of
+  the body shows a number: a paragraph in a heading's style (`heading 1` to `heading 9`, or a
+  style based on one) whose own numbering, or else its style's, names a level of a list whose
+  text holds a number (`%1.`). Turned off for a paragraph, it shows none; nor does a level
+  whose text is empty, or a bullet. Numbering the imported sections is not done here: only
+  the saying is ruled.
 - **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a
   citation (the row `word-citation`), with its locator, prefix and suffix, and gives the works as the document's

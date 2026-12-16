@@ -80,12 +80,15 @@ const part = (name, type, xml) => `<pkg:part pkg:name="/${name}" pkg:contentType
 const relationships = (links) => `<Relationships xmlns="${RELS}">${Object.entries(links).map(([id, { type, target, external }]) => (
   `<Relationship Id="${id}" Type="${DOC_RELS}/${type}" Target="${attribute(target)}"${external ? ' TargetMode="External"' : ''}/>`)).join('')}</Relationships>`;
 
+const TITLE_AND_HEADING = '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style>';
+
 /**
  * A "Word XML Document" from its body's markup. `links`: the body's relationships, `{ id: { type, target,
  * external } }`. `parts`: other parts under `word/`, `{ 'header1.xml': { root: 'hdr', xml, links } }`. `media`:
- * the files it holds, `{ 'word/media/image1.png': bytes }`.
+ * the files it holds, `{ 'word/media/image1.png': bytes }`. `styles`: the markup of its styles, a title's and a
+ * first heading's when none is given.
  */
-export function wordDocument(body, { links = {}, parts = {}, media = {} } = {}) {
+export function wordDocument(body, { links = {}, parts = {}, media = {}, styles = TITLE_AND_HEADING } = {}) {
   const rels = 'application/vnd.openxmlformats-package.relationships+xml';
   const word = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
   const one = (name, root, xml, its, type) => part(`word/${name}`, `${word}.${type}+xml`, `<w:${root} ${PREFIXES}>${xml}</w:${root}>`)
@@ -93,7 +96,7 @@ export function wordDocument(body, { links = {}, parts = {}, media = {} } = {}) 
   return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">${
     part('_rels/.rels', rels, relationships({ rId1: { type: 'officeDocument', target: 'word/document.xml' } }))
   }${one('document.xml', 'document', `<w:body>${body}</w:body>`, { rStyles: { type: 'styles', target: 'styles.xml' }, ...links }, 'document.main')
-  }${one('styles.xml', 'styles', '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style>', {}, 'styles')
+  }${one('styles.xml', 'styles', styles, {}, 'styles')
   }${Object.entries(parts).map(([name, p]) => one(name, p.root, p.xml, p.links, name.replace(/\d*\.xml$/, ''))).join('')
   }${Object.entries(media).map(([name, bytes]) => `<pkg:part pkg:name="/${name}" pkg:contentType="application/octet-stream"><pkg:binaryData>${bytes.toString('base64')}</pkg:binaryData></pkg:part>`).join('')
   }</pkg:package>`;
@@ -106,6 +109,13 @@ const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const words = (s) => `<w:r><w:t xml:space="preserve">${escape(s)}</w:t></w:r>`;
 /** A paragraph, in a style (`Title`, `Heading1`) where one is given. */
 export const paragraph = (runs, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}${runs}</w:p>`;
+/** A style of a paragraph, its name and what it is based on; `numbering`, its own (`numbered`). */
+export const paragraphStyle = (id, name, { basedOn, numbering = '' } = {}) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${basedOn ? `<w:basedOn w:val="${basedOn}"/>` : ''}${numbering ? `<w:pPr>${numbering}</w:pPr>` : ''}</w:style>`;
+/** A numbering: the list (`w:num`) and the level, from 0, that a paragraph or a style takes; list 0 takes none. */
+export const numbered = (list, level) => `<w:numPr>${level === undefined ? '' : `<w:ilvl w:val="${level}"/>`}<w:numId w:val="${list}"/></w:numPr>`;
+/** The numbering part: each list's levels, by the text each shows (`%1.`, a bullet, nothing). */
+export const numberings = (lists) => ({ root: 'numbering', xml: Object.entries(lists).map(([id, texts]) => `<w:abstractNum w:abstractNumId="${id}0">${texts.map((t, k) => `<w:lvl w:ilvl="${k}"><w:numFmt w:val="decimal"/><w:lvlText w:val="${t}"/></w:lvl>`).join('')}</w:abstractNum>`).join('')
+  + Object.keys(lists).map((id) => `<w:num w:numId="${id}"><w:abstractNumId w:val="${id}0"/></w:num>`).join('') });
 const BY = 'w:id="1" w:author="Rae Quist" w:date="2026-12-14T10:00:00Z"';
 /** A tracked insertion, and a tracked deletion. */
 export const inserted = (s) => `<w:ins ${BY}>${words(s)}</w:ins>`;

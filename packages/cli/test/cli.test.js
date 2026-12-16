@@ -355,6 +355,23 @@ export function run_tests() {
     console.log('PASS: lift ignores --markdown; lift and lower each show their own help');
   }
 
+  // ── import-jats: a page in another folder takes its pictures, as a rendered one does (#756) ──
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-jats-pictures-'));
+    try {
+      mkdirSync(join(dir, 'in'));
+      mkdirSync(join(dir, 'site'));
+      writeFileSync(join(dir, 'in', 'a.png'), 'a picture');
+      const fig = (name) => `<fig><caption><p>One.</p></caption><graphic xlink:href="${name}"/></fig>`;
+      writeFileSync(join(dir, 'in', 'p.xml'), `<?xml version="1.0"?><article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front><body>${fig('a.png')}${fig('gone.png')}</body></article>`);
+      const r = invoke(['import-jats', join(dir, 'in', 'p.xml'), '-o', join(dir, 'site', 'p.html')]);
+      assert.deepEqual([r.code, r.out, readFileSync(join(dir, 'site', 'a.png'), 'utf8')], [0, 'Copied the file the page shows beside it: a.png.\n', 'a picture'], `#756: ${r.err}`);
+      const emd = invoke(['import-jats', join(dir, 'in', 'p.xml'), '--emd', '-o', join(dir, 'in', 'p.emd')]);
+      assert.deepEqual([emd.code, emd.out], [0, ''], 'a saved .emd copies nothing');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+    console.log('PASS: #756 — a page import-jats writes into another folder takes its pictures with it');
+  }
+
   // ── import-jats → HTML and --emd ────────────────────────────────────────────
   {
     const html = invoke(['import-jats', JATS_FIXTURE]);

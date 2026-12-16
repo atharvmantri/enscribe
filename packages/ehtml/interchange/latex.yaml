@@ -1338,7 +1338,7 @@ import:
     disposition: none
     message: A command Enscribe does not read is left out, with all it holds.
     limit: reader
-    note: Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command (an environment by its `\begin{…}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).
+    note: Pandoc's reader skips a command it does not know, and an environment it does not know with all it holds, and says so only in its log. One line for each command, showing what went as it was typed (`\vspace{2em}`), with how many times and its lines; the tree holds no positions, so no mark stands where it was (#546).
   - id: latex-skipped-environment
     from: SkippedContent
     variant: the opening of an environment whose content Pandoc keeps
@@ -1348,9 +1348,9 @@ import:
       Wide words.
       \end{landscape}
     disposition: none
-    message: An environment Enscribe does not read is not kept, and what it holds is imported as it stands.
+    message: An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one.
     limit: reader
-    note: Pandoc keeps the content as a block of the environment's class, and logs the environment's `\begin{…}` and `\end{…}`; the `\end{…}` is part of this line. One line for each environment, with how many times and the lines of its `\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.
+    note: Pandoc keeps the content as a block of the environment's class, and logs the environment's `\begin{…}` and `\end{…}`; the `\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`table*`, `sidewaystable`; #746), so the line says so of each. One line for each environment, with how many times and the lines of its `\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.
   - id: latex-skipped-preamble
     from: SkippedContent
     variant: in the preamble
