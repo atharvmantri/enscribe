@@ -4,6 +4,29 @@ What each published version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@e
 for someone who installs it: one entry per version, written when the version is published. The commit
 log is the record of every change.
 
+## 0.5.1 — draft, not published
+
+Install it, or update to it, with `npm install -g @enscribejs/cli`. It needs what 0.5.0 needs: Node.js 22
+or later, and Pandoc 3.10 or later to import and export.
+
+### New
+
+- A Word file's citations placed by Zotero or EndNote come across as citations, with the works they cite.
+  Those placed by Mendeley or by Word itself mostly keep their words, and the run says so.
+- Importing a Word file says what does not come across: pictures it only links to, charts, diagrams and
+  some text boxes, tracked changes and comments, and the words of a running header or footer.
+- An import says when a picture is in a format that browsers do not show (EMF and WMF).
+- Works listed under `references:` at the top of a Markdown or Quarto file are imported. Before, citing one
+  showed it as missing.
+
+### Changed
+
+- A page of a website shows its words at once. Before, every page first loaded the programs that draw
+  diagrams, even a page with no diagram.
+- Pointing at a reference to a diagram shows the diagram. Before, it showed the diagram's source.
+- The command, the library and the vocabulary ask for each other's exact version, so an install never
+  mixes two versions.
+
 ## 0.5.0 — 2026-12-15
 
 Install the command with `npm install -g @enscribejs/cli`. It needs Node.js 22 or later; import and
