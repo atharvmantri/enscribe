@@ -374,6 +374,10 @@ async function inBrowser(dir, from) {
     await link(p, '/lacks/'); await inState(p, 'edit', 'puts the reader in the state');
     // Pressed, and gone before the editor has come; the words of the next page are there before it.
     hold = 700;
+    await p.eval(() => localStorage.clear()); p = await open('/own/?edit', 600);
+    assert.equal((await state(p)).pressed, 'Edit', 'on its way on a narrow screen');
+    await p.setViewport({ width: 1300, height: 900 }); await wait(50);
+    assert.deepEqual([(await state(p)).pressed, (await state(p)).status], ['Side by side', SAVE_STATUS.opening.text], 'and made wide meanwhile');
     p = await open('/group/about/'); await press(p, 'side'); await link(p, '/strict/');
     const first = await state(p);
     assert.deepEqual([first.pressed, first.status, first.mode, await p.eval(() => document.querySelector('article').getBoundingClientRect().height > 0)], ['Side by side', SAVE_STATUS.opening.text, null, true], 'the page is shown first, as any page is, and says what is to come');
@@ -401,6 +405,21 @@ async function inBrowser(dir, from) {
     await press(p, 'edit');
     await until(p, () => document.querySelector('[data-edit-status]').textContent !== '' && document.querySelector('[data-edit-status]').textContent !== 'Opening…', 'from the disk, it is said');
     assert.deepEqual([(await state(p)).status, (await state(p)).hover], [SAVE_STATUS.fromDisk.text, SAVE_STATUS.fromDisk.title], 'a page opened from the disk says why it cannot be edited');
+    await p.goto(pathToFileURL(join(out, 'strict/index.html')).href); await wait(300);
+    assert.deepEqual([(await state(p)).status, (await state(p)).pressed], ['', 'View'], 'and the next one says nothing: there no page can be edited');
+
+    // Back at a page the browser has kept as it stood, before its editor was ever asked for, and after.
+    const keeps = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined, { keepsPages: true });
+    try {
+      p = await keeps.page(false); await p.setViewport({ width: 1300, height: 900 }); await p.goto(`${base}/group/about/`);
+      for (const [mode, left] of [['edit', 'View'], ['view', 'Edit']]) {
+        await p.eval(() => addEventListener('pageshow', (e) => { window.kept = e.persisted; }));
+        await link(p, '/strict/'); await wait(200); await press(p, mode); if (mode === 'edit') await until(p, editor, 'the editor opens');
+        await back(p, '/group/about/');
+        assert.equal(await p.eval(() => window.kept), true, 'the browser had kept the page');
+        await inState(p, mode, `back at a page left in ${left}, with the reader in ${mode} since`);
+      }
+    } finally { await keeps.close(); }
     console.log('PASS: editable website — in a real browser: the page first, its editor fetched quietly and run at the first press; early presses, `?edit`, a narrow screen, a chapter, no network and the disk (Tier 2)');
   } finally {
     await browser.close();

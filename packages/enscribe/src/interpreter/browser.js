@@ -83,11 +83,11 @@ import { isEnscribeTag } from '../core/tag.js';
  * @param {object} o
  * @param {Element|null} o.corner - the chrome corner that holds the buttons, Save and the status
  * @param {() => (object|Promise<object>)} o.editorFactory - builds the editor adapter; called once, on demand
- * @param {string} [o.up] - the way from the page up to the site's folder, whose state this is
+ * @param {string} [o.up] - the way from the page up to the site's folder, whose state this is (readersState)
  * @param {'view'|'edit'|'side'} o.mode - the state the page opens in
  * @param {object|null} [o.editor] - an adapter already built
  */
-function createModeControl({ corner, editorFactory, up = './', mode, editor = null }) {
+function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
   const readers = readersState(up);
   const group = corner?.querySelector('.enscribe-modes') ?? null;
   const wide = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(TWO_COLUMNS) : null;
@@ -181,8 +181,6 @@ function createModeControl({ corner, editorFactory, up = './', mode, editor = nu
     window.addEventListener?.('popstate', sayInAddress);
     window.addEventListener?.('pageshow', (e) => { const now = readers.kept(); if (e.persisted && now && now !== mode) choose(now); });
   }
-  readers.keep(mode);
-  sayInAddress();
   // Paper shows the page in every state (enscribe-shell.css), so it must be drawn by then.
   if (typeof window !== 'undefined') window.addEventListener?.('beforeprint', () => open?.settle());
 
@@ -200,6 +198,7 @@ function createModeControl({ corner, editorFactory, up = './', mode, editor = nu
       open = null;
       page = next;
       mode = readers.kept() ?? mode;   // also after a page whose editor could not be had
+      sayInAddress();
       sayStatus(corner, SAVE_STATUS.nothing);
       draw();
       return begin();
@@ -239,7 +238,7 @@ function returnTo(place) {
 function standaloneControl({ editor = null, editorFactory, edit = !!editor }) {
   if (!editor && typeof editorFactory !== 'function') return null;
   injectFloatingShellActions({ modes: true });
-  return createModeControl({ corner: document.getElementById('enscribe-shell-actions-floating'), editorFactory, mode: readersState('./').atLoad(edit), editor });
+  return createModeControl({ corner: document.getElementById('enscribe-shell-actions-floating'), editorFactory, mode: readersState().atLoad(edit), editor });
 }
 
 // #430: read the master's own <config> for the live variant stamp below. config-discovery populates
@@ -1356,7 +1355,7 @@ function showSiteArticle({ control, region, proc, source, render, siteVariant, s
 /**
  * Open the editor on a page of a BUILT website (#719; delivery-modes.md §"An editor on a built page"). The page stands
  * already. Its own script (assets/page-editor-asset.js) has fetched this engine, the editor, the page's source and the
- * site's references, and calls this at the first press. The build (the command's static-website.js) writes all three.
+ * site's references, and calls this at the first press, or at once for a reader who is editing. The build (the command's static-website.js) writes all three.
  *
  * @param {object} o
  * @param {{slug: string, chapter: string|null, up: string, variant: string|null}} o.page - which page this is: its slug;
@@ -1383,7 +1382,7 @@ export async function editBuiltPage({ page, source, references, mode, editorFact
   const links = { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
   const loaded = Object.fromEntries(Object.entries(source.files).map(([name, file]) => [name, typeof file === 'string' ? { content: file } : file]));
   const region = document.querySelector('.enscribe-site .content');
-  const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, up: page.up || './', mode });
+  const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, up: page.up, mode });
   const book = { proc, masterName: source.main, loaded, trailing: source.trailing };
   const shown = { control, region, source: source.files[source.main], debounceMs: 250, assets: {} };   // the files a page shows stand beside it
   const finish = (html) => links.finish(html, page.slug);
@@ -1504,8 +1503,8 @@ function carriedFilesReader(files) {
  * loads host-side by design (#211, kept out of the engine bundle), so a document `<config>` flag
  * could not load it. So the switch lives here, where the editor is loaded — never in the document.
  *
- * With an `editorFactory` a page has the one control (#718): it opens in View, and the factory is called at the
- * first press that needs the editor, so a reader who never edits never loads it. Without one it is read-only.
+ * With an `editorFactory` a page has the one control (#718): it opens in the reader's state (#765), and the factory is
+ * called when that first needs the editor, so a reader who never edits never loads it. Without one it is read-only.
  *
  * The switch opens the page editing instead (one knob, two equivalent forms):
  *   - `options.edit` (explicit boolean) wins when provided — the testable core; else
@@ -1788,7 +1787,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     footer: footerHtml,
   });
   const corner = root.querySelector('.enscribe-shell-actions');
-  const control = editable ? createModeControl({ corner, editorFactory, mode: readersState('./').atLoad(edit), editor }) : null;
+  const control = editable ? createModeControl({ corner, editorFactory, mode: readersState().atLoad(edit), editor }) : null;
   if (root.classList && typeof root.classList.add === 'function') root.classList.add('enscribe-site');
   // The top-bar dropdown opens natively (<details>/<summary>); wire the missing dismissal — close on
   // outside-click + Escape — once for the persistent chrome. Document-level + idempotent, so it stays live

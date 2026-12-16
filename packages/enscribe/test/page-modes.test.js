@@ -206,7 +206,11 @@ export async function run() {
     assert.deepEqual(await visit({ search: '?edit' }, null, { edit: true }), ['edit', EDIT, true], 'a link that asks for the editor does');
     assert.deepEqual(await visit({}), ['edit', EDIT, true], 'and that is the state from then on');
     assert.deepEqual(await visit({ at: '/other/' }), ['view', VIEW, false], 'another site at the same host has its own');
-    assert.deepEqual(await visit({ tab: sharedStorage() }), ['view', VIEW, false], 'and so has another tab');
+    const reading = sharedStorage();
+    assert.deepEqual(await visit({ tab: reading }), ['view', VIEW, false], 'and so has another tab');
+    assert.deepEqual(await visit({ tab: reading, came: 'reload' }, null, { edit: true }), ['edit', EDIT, true], 'who only reads has picked nothing: there the author\'s word holds');
+    const beside = sharedStorage(); await visit({ tab: beside }, 'side'); await visit({}, 'edit');
+    assert.deepEqual(await visit({ tab: beside, search: '?edit' }, null, { edit: true }), ['side', SIDE, true], 'a link that asks for the editor leaves a reader who is editing as they are, whatever another tab has picked');
 
     // A page with no editor, and one whose editor cannot be had, are shown as they are. The state waits.
     await page({ tab }, async () => {
@@ -219,7 +223,7 @@ export async function run() {
         await go(one);
         assert.deepEqual([frame(), pressed(), status().textContent], [null, VIEW, SAVE_STATUS.notLoaded.text], 'a chapter whose editor cannot be had is shown, and says so');
         fails = false; await go(two);
-        assert.deepEqual([inForce(), pressed()], ['edit', EDIT], 'the next chapter opens in the reader\'s state');
+        assert.deepEqual([inForce(), pressed(), editing()], ['edit', EDIT, true], 'the next chapter opens in the reader\'s state, and its address says so');
       } finally { console.error = said; }
     });
 

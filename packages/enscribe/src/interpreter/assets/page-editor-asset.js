@@ -1,10 +1,11 @@
 // What a page of a BUILT website carries when it can be edited (#719; notes/specs/delivery-modes.md, "An editor on a
-// built page"): a short script that fetches the page's editor once the page stands, and opens it at the first press.
+// built page"): a short script that fetches the page's editor once the page stands, and opens it at the first press,
+// or at once for a reader who is editing already. And where the reader's state is kept, for every surface (#765).
 //
-// It holds no rule of the control's own: until the engine is there it can only show the buttons, say that the editor
-// is on its way, and keep the last press. From then on the one control has them (browser.js `editBuiltPage`).
+// Until the engine is there, the script can only show the buttons and say that the editor is on its way. From then on
+// the one control has them (browser.js `editBuiltPage`).
 //
-// A function, run as an inline script by its own text, as the settings panel's and the menu's are.
+// Functions, run as an inline script by their own text, as the settings panel's and the menu's are.
 
 import { SAVE_STATUS, TWO_COLUMNS } from '../../master-document/live-edit-view.js';
 
@@ -13,19 +14,19 @@ import { SAVE_STATUS, TWO_COLUMNS } from '../../master-document/live-edit-view.j
  * The reader's state: View, Edit or Side by side, one for the whole site (#765). The tab keeps it, under the folder the
  * site stands in. Every page asks here: the script of a built page, before the engine has come, and the one control.
  *
- * `kept()`: the state the tab holds, or null. `keep(mode)`: the reader is in this state. `pick(mode)`: the reader has
+ * `kept()`: the state the tab holds, or null: a reader who only reads has picked none. `pick(mode)`: the reader has
  * pressed its button; of Edit and Side by side the browser remembers the last one picked (in the words 0.5.0 stored).
- * `atLoad(editing)`: the state a page opens in. An address with `edit` in it counts for a reader who follows it, not on
- * the way back or when the page is loaded again. `editing`: the page's author opens it in the editor.
- * Where the browser stores nothing, each page has a state of its own.
+ * `atLoad(editing)`: the state a page opens in. An address with `edit` in it takes a reader out of View who follows it,
+ * not on the way back or when the page is loaded again. `editing`: the page's author opens it in the editor, for a
+ * reader who has picked nothing. Where the browser stores nothing, each page has a state of its own.
  *
  * It is written into every page that can be edited, so its words are up here.
- * @param {string} up - the way from the page up to the site's folder
+ * @param {string} [up] - the way from the page up to the site's folder; none for a page that stands in it
  */
 export function readersState(up) {
   function tab(mode) {
     try {
-      var key = 'enscribe:mode:' + new URL(up, window.location.href).pathname;
+      var key = 'enscribe:mode:' + new URL(up || './', window.location.href).pathname;
       return mode ? sessionStorage.setItem(key, mode) : sessionStorage.getItem(key);
     } catch (err) { return null; }
   }
@@ -38,13 +39,14 @@ export function readersState(up) {
   }
   return {
     kept: function () { return tab(); },
-    keep: tab,
     pick: function (mode) { tab(mode); if (mode !== 'view') lastPick(mode); },
     atLoad: function (editing) {
       var came = performance.getEntriesByType('navigation')[0];
       var asks = new URLSearchParams(window.location.search).has('edit');
-      var follows = asks && (!came || came.type === 'navigate');
-      return (!follows && tab()) || (asks || editing ? lastPick() : 'view');
+      var mode = tab();
+      if (mode === 'view' && asks && (!came || came.type === 'navigate')) mode = null;
+      if (!mode && (asks || editing)) tab(mode = lastPick());
+      return mode || 'view';
     },
   };
 }
@@ -55,7 +57,7 @@ function bindPageEditor(page, readers) {
   if (!group || !status) return;
   var side = group.querySelector('[data-enscribe-mode="side"]');
   var wide = window.matchMedia(page.wide);
-  function fit() { side.hidden = !wide.matches; }
+  function fit() { side.hidden = !wide.matches; mark(last); }
   function say(words) { status.textContent = words.text; status.title = words.title; }
   function mark(mode) {
     if (mode === 'side' && !wide.matches) mode = 'edit';
@@ -131,7 +133,9 @@ function bindPageEditor(page, readers) {
       last = 'view';
       mark('view');
       forget();
-      say(location.protocol === 'file:' ? page.words.fromDisk : page.words.notLoaded);
+      var fromDisk = location.protocol === 'file:';
+      if (fromDisk) readers.pick('view');   // there no page can be edited; else the next page tries again
+      say(fromDisk ? page.words.fromDisk : page.words.notLoaded);
     });
   }
   function press(e) {
@@ -152,10 +156,8 @@ function bindPageEditor(page, readers) {
   wide.addEventListener('change', fit);
   window.addEventListener('pageshow', comeBack);
   var mode = readers.atLoad(false);
-  if (mode !== 'view') {
-    readers.keep(mode);
-    choose(mode);
-  } else {
+  if (mode !== 'view') choose(mode);
+  else {
     forget();
     window.addEventListener('load', function () {
       var connection = navigator.connection;
@@ -172,5 +174,5 @@ function bindPageEditor(page, readers) {
 export function pageEditorScript(page) {
   const { opening, notLoaded, fromDisk } = SAVE_STATUS;
   const told = JSON.stringify({ ...page, wide: TWO_COLUMNS, words: { opening, notLoaded, fromDisk } }).replace(/</g, '\\u003c');
-  return `<script data-enscribe-page-editor>(${bindPageEditor.toString()})(${told},(${readersState.toString()})(${JSON.stringify(page.up || './')}));</script>`;
+  return `<script data-enscribe-page-editor>(${bindPageEditor.toString()})(${told},(${readersState.toString()})(${JSON.stringify(page.up)}));</script>`;
 }

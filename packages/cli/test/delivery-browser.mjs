@@ -50,11 +50,13 @@ export async function detectDriver() {
 }
 
 // A tiny uniform page adapter over the two driver families, so the checks below are written once.
-export async function openBrowser(driver, executablePath) {
+// `keepsPages`: as a reader's browser does, keep a page as it stood for the way back (both drivers turn that off).
+export async function openBrowser(driver, executablePath, { keepsPages = false } = {}) {
   const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'];
+  const without = keepsPages ? { ignoreDefaultArgs: ['--disable-back-forward-cache'] } : {};
   if (/playwright/.test(driver.name)) {
     const chromium = driver.mod.chromium ?? driver.mod.default?.chromium;
-    const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), args });
+    const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), args, ...without });
     return {
       async page(offline) {
         const context = await browser.newContext();
@@ -85,7 +87,7 @@ export async function openBrowser(driver, executablePath) {
   }
   // puppeteer / puppeteer-core
   const launch = driver.mod.launch ?? driver.mod.default?.launch;
-  const browser = await launch({ headless: 'new', ...(executablePath ? { executablePath } : {}), args });
+  const browser = await launch({ headless: 'new', ...(executablePath ? { executablePath } : {}), args, ...without });
   return {
     async page(offline) {
       const p = await browser.newPage();

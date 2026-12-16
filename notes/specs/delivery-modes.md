@@ -611,22 +611,24 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   The links to the previous and to the next chapter stay, at the chapter's end, on every screen.
 - **Printing prints the page**, with every change in it, without the control, and the same from every state: two
   columns are for a screen.
-- **The state is the reader's, one for the whole site (#765).** A reader who is editing and follows a link is still
-  editing on the next page; one in View reads on. Following a link, loading the page again, going back and going
-  forward change the page, not the state. A page with no editor is shown as it is, and the state waits for the next
-  page; so it does when a page's editor cannot be had. The browser tab keeps the state, under the site's address
-  (the folder the site stands in), so two sites at one host do not share it, and closing the tab forgets it. Where a
-  browser keeps nothing, a live page holds the state while it is open, and a built page opens in View. (One exception,
-  in Firefox: a page it has kept for the way back goes on seeing the tab's storage as it was when the reader left, so
-  it is shown as it was left. The next page is in the state last picked.)
+- **The state is the reader's, one for the whole site (#765).** A reader who is editing and follows a link is
+  still editing on the next page; one in View reads on. Following a link, loading the page again, going back and
+  going forward change the page, not the state. A page with no editor is shown as it is, and the state waits for
+  the next page; so it does when a page's editor cannot be had. (Not on a built site opened from a folder on the
+  disk: there no page can be edited, and the reader stays in View.) The browser tab keeps the state once the
+  reader is out of View, under the site's address (the folder the site stands in), so two sites at one host do
+  not share it, and closing the tab forgets it. Where a browser keeps nothing, a live page holds the state while
+  it is open, and a built page opens in View. (One exception, in Firefox: a page it has kept for the way back
+  goes on seeing the tab's storage as it was when the reader left, so it is shown as it was left. The next page
+  is in the state last picked.)
 - **The address** has `edit` in it while the page is not in View, so a link to it opens the editor for whoever
-  follows it. That puts them in the state, whatever it was. (Not a link inside a live site: there a link names the page
-  and the chapter, and the state stays.) Where a browser refuses to change the address, the control
-  works without it.
+  follows it, and puts a reader who was in View in that state. (Not a link inside a live site: there a link
+  names the page and the chapter, and the state stays.) Where a browser refuses to change the address, the
+  control works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
-  until the reader has picked one of the two: the browser remembers that choice, per site. It is the reader's,
-  and it is never written into the document. The last two are the author's word: they hold for a reader who has no
-  state on this site yet.
+  until the reader has picked one of the two: the browser remembers that choice, per host. It is the reader's,
+  and it is never written into the document. The last two are the author's word: they hold for a reader who has picked
+  nothing on this site yet.
 - **While the editor is on its way** the status says `Opening…`, and the button of the state to come is filled in.
 - **Save and the status stand beside the buttons** from the first time the editor opens, in every state. Only a
   one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
