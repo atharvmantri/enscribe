@@ -48,15 +48,19 @@ import {
   resolvePageSlug,
   allocatePageSlug,
   rewriteCrossPageHrefs,
+  routesToAddresses,
+  resolveAssemblyStrict,
+  fileOfChapter,
   notFoundViewHtml,
   pageErrorViewHtml,
   NOT_FOUND_SLUG,
   assembleMasterDocument,
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
-import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
-import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber, resolveAssemblyStrict } from './render-document.js';
+import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
+import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
 import { diagnosticsScript } from './diagnostics.js';
 
 /**
@@ -201,9 +205,40 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
  * @param {string} opts.masterSource - the `<meta type=website>` master .emd source
  * @param {string} opts.masterDir    - the master's directory (page srcs resolve relative to it)
  * @param {string} opts.defaultCss   - default.css text, inlined into each page
- * @returns {{ pages: Map<string,string>, assets: Array<{from,to}>, warnings: string[] }}
- *   pages: outputPath → HTML; assets: co-located files to copy; warnings: non-fatal diagnostics.
+ * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[] }}
+ *   pages: outputPath → HTML; editable: the author asks for an editor on the pages (#719), and files: what is written
+ *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics.
  */
+// #719 (notes/specs/delivery-modes.md, "An editor on a built page"): what the pages of a site with `<config editable />`
+// load for their editor. The first three stand at the site's root; the source stands beside the page.
+export const EDITOR_FILES = { engine: 'enscribe.browser.global.js', editor: 'editor-codemirror.js', styles: 'enscribe-shell.css' };
+const REFERENCES_FILE = 'enscribe-references.json';
+const SOURCE_FILE = 'enscribe-source.json';
+
+/** Why a file could not be read, without the path that Node puts behind it: `ENOENT: no such file or directory, open '/…'`. */
+const plainReason = (message) => /^[A-Z][A-Z0-9_]*: ([^,]+)/.exec(message)?.[1] ?? 'it could not be read';
+
+/**
+ * A page's source: its main file and every file it reads, by its one name, as text. The run's record names them
+ * (#626). A file that could not be read is there too, with the reason in plain words: the computer's own words
+ * name a folder of the author's (#574).
+ * @param {object} page - the pageData entry
+ * @param {object} file - the run file the page was rendered with
+ * @returns {Record<string, string|{error: string}>}
+ */
+function sourceFiles({ source, resolved }, file) {
+  const files = { [basename(resolved.sourcePath)]: source };
+  for (const [name, read] of file.data[ENSCRIBE_FILES_READ] ?? []) {
+    if (name in files) continue;
+    if (typeof read.content === 'string') files[name] = read.content;
+    else if (read.error != null) files[name] = { error: plainReason(read.error) };
+    else if (read.document) {
+      try { files[name] = readFileSync(join(resolved.pageDir, name), 'utf8'); } catch (err) { files[name] = { error: plainReason(err.message) }; }
+    }
+  }
+  return files;
+}
+
 // #393/W12 — per-page head metadata (favicon links, meta description, OpenGraph/Twitter cards). The
 // site's absolute base URL is needed for the ONE head field that cannot be depth-relative: og:image,
 // which a crawler fetches out of page context. Defaults to the production domain the deploy declares
@@ -315,6 +350,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     // undefined src — that is the #417 TypeError; the inline form is legal by construction.)
     let resolved, source, tree;
     let isBook = false;
+    let reads = [];                   // the files its assembly read
     let assembledStrictMode = 'off';  // #460: a multi-file ARTICLE page's document-wide strict-mode (from its master's <config>)
     if (page.src == null) {
       tree = { type: 'root', children: page.body ?? [] };
@@ -363,11 +399,12 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           parse: strict.parse,
           warn: (m) => warnings.push(`page "${page.src}": ${m}`),
           selfSrc: basename(resolved.sourcePath),
+          onRead: (name) => reads.push(name),
         });
       }
       if (!isBook && page.body && page.body.length > 0) {
         if (!tree) tree = pageTree;    // the one parse above — the former fresh re-parse, reused
-        tree.children.push(...page.body);
+        tree.children.push(...structuredClone(page.body));   // a copy: the render changes its tree, and an editor is given the body (#719)
       }
       // #433: a BOOK page's trailing interstitial (page.body) is no longer dropped — it rides `bookTrailing`
       // (below) into assembleAndNumber for BOTH phases (Phase 1 id-harvest + Phase 2 render), splicing into
@@ -399,7 +436,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     // #433: `bookTrailing` carries a book page's trailing interstitial (page.body) to both compose phases;
     // an article page already spliced its body into `tree` above, so it carries none.
     const bookTrailing = isBook && page.body && page.body.length > 0 ? page.body : undefined;
-    pageData.push({ page, resolved, source, tree, slug, isBook, bookTrailing, assembledStrictMode });
+    pageData.push({ page, resolved, source, tree, slug, isBook, bookTrailing, reads, assembledStrictMode });
   }
   // #405: an all-pages-failed site still BUILDS — shell + a failed-page stub per nav entry +
   // the loud summary (never a crash, never empty silence). Only a genuinely empty nav —
@@ -430,29 +467,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     return (slug) => { const np = navPathOf.get(slug); return np === '' ? (up || './') : `${up}${np}/`; };
   };
 
-  // The page's LIVE counterpart URL (#static-live-link): the static site (view-only — no engine) at
-  // `<up>/` links to the live SPA at `<up>live/`, routed to this page via `?page=<slug>` (the SAME slug
-  // the live SPA routes on — resolvePageSlug is shared). For a BOOK CHAPTER page the static URL is
-  // `<book-dir>/<stem>.html`; its live twin is `?page=<slug>&chapter=<stem>` (chapter-as-page) — so the
-  // static chapter page links to its EXACT live chapter, not just the book cover (static↔live parity).
-  // Depth-relative (static at root, live at `/live/`). The `?page=` here is the LIVE route, NOT a chrome
-  // link, so the (tightened) `staticize` — which rewrites only `href="?page=…"` chrome links — leaves it intact.
-  // #392 (the decided read-with-button split): the `<config playground=<slug>>` page's CTA opens its
-  // live twin EDITING (`&edit` — the one door that engages the editor); every other page's CTA stays
-  // read-mode, where the live corner's control (#718) is the button.
-  // #716: this build makes no live copy, so it links to one only when the master names a page of the site;
-  // otherwise no page has the CTA, and a value that is no page's slug is said (website.md §"The link from
-  // a built page to its live copy"). Lives until #719, which replaces the link and the setting.
-  const playground = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('playground');
-  const playgroundSlug = navPathOf.has(playground) ? playground : null;
-  if (playground && playgroundSlug == null) {
-    warnings.push(`<config playground=${playground}> → no page has slug "${playground}" — no page links to a live copy`);
-  }
-  const liveHrefFor = (outPath, slug, chapterStem = null) => {
-    if (playgroundSlug == null) return null;
-    return `${'../'.repeat((outPath.match(/\//g) || []).length)}live/?page=${slug}${chapterStem ? `&chapter=${chapterStem}` : ''}${slug === playgroundSlug ? '&edit' : ''}`;
-  };
-
   // Build the authored `<a {slug}>` internal-link resolver for a page rendered at `outPath` (#318). It is
   // INJECTED on the page's file.data (ENSCRIBE_PAGE_LINK_RESOLVER) and the engine runs it over the in-memory
   // hast `<a data-page-slug>` markers at render time — no post-serialize re-parse. A resolvable slug → its
@@ -477,13 +491,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   };
 
   // The chrome's `?page=slug` router links → depth-relative pretty URLs (PASS 2, on the composed page).
-  // Anchored to `href="?page=…` (the chrome/nav form buildWebsiteTopBar emits) so it rewrites ONLY the
-  // nav links — never a `?page=` that appears MID-href, e.g. the per-page live link `…live/?page=<slug>`
-  // (#static-live-link), whose `?page=` is the LIVE route and must reach the live SPA verbatim.
+  // Only a link that begins with the route is one (routesToAddresses).
   const staticize = (html, outPath) => {
     const relTo = relToFor(outPath);
-    return String(html).replace(/href="\?page=([^"#&]+)/g, (m, slug) =>
-      navPathOf.has(slug) ? `href="${relTo(slug)}` : m);
+    return routesToAddresses(html, (slug, stem) => (navPathOf.has(slug) ? `${relTo(slug)}${stem ? `${stem}.html` : ''}` : null));
   };
 
   // 4. The top bar (cross-site nav) is built once; its `?page=` links are relativized PER PAGE below.
@@ -493,12 +504,11 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //    framed page, like the top bar) and threaded into composeWebsiteShellPage. The BOOK pages keep their
   //    own chapter rail inside the book body fragment (untouched); the site sidebar is the cross-page nav
   //    tree, the top bar's opt-in second surface.
-  // Coerce like the interpreter's readConfigBool (bare / any non-'false' value ⇒ on; 'false' ⇒ off; absent
-  // ⇒ off): a config subpath is not exported to the CLI, so replicate the one-line rule rather than widen
-  // the public API. Same semantics the LIVE mount uses (browser.js readConfigBool 'sidebar', false).
-  const cfgMap = navFile.data?.[ENSCRIBE_CONFIG];
-  const showSidebar = !!cfgMap?.has?.('sidebar') && cfgMap.get('sidebar') !== 'false' && cfgMap.get('sidebar') !== false;
-  const siteSidebar = showSidebar ? buildWebsiteSidebar(entries) : '';
+  const siteConfig = navFile.data?.[ENSCRIBE_CONFIG] ?? null;
+  const siteSidebar = readConfigBool(siteConfig, 'sidebar', false) ? buildWebsiteSidebar(entries) : '';
+  // #719: the author asks for an editor on the pages. `playground=`, which named a live copy to link to, is its past.
+  const editable = readConfigBool(siteConfig, 'editable', false);
+  if (siteConfig?.has?.('playground')) warnings.push('`playground=` is not used any more. Write `<config editable />` and every page has its own editor.');
   const pageMap = new Map();
   const assets = [];
   const shippedAssetDests = new Set(); // #408: dedupe referenced-asset shipping across pages
@@ -519,14 +529,11 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     warnings.push(`<meta icon="${icon}"> not found under ${masterDir} — the top bar renders without it`);
     return null;
   })();
-  // #392 chrome corner: the STATIC pages get the GitHub mark only (`<config repo=…>` on the master;
-  // absent → no corner, chrome byte-identical). Edit is deliberately NOT rendered here — a static
-  // page has no editor; its live door, on a site that names one (liveHrefFor), is the per-page "Open in
-  // playground ↗" CTA, which lands on the live twin where the corner's control takes over (the
-  // decided read-with-button split).
+  // #392 chrome corner: the GitHub mark (`<config repo=…>` on the master) and the gear; before them the one control, on
+  // a page that has an editor (#719).
   const repoUrl = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('repo') ?? null;
   // #431: the site's document-tier light/dark DEFAULT — `<config theme-variant=…>` on the website
-  // MASTER, read the SAME site-wide way as repo/playground/icon above (a website's chrome config is the
+  // MASTER, read the SAME site-wide way as repo/editable/icon above (a website's chrome config is the
   // master's, uniform across every page — NOT per-page-document, which would flip appearance jarringly
   // between pages of one site). Passed to composeWebsiteShellPage in the framing pass, which stamps
   // data-theme-variant on <html> for light/dark and nothing otherwise (auto/absent → follow the OS).
@@ -541,12 +548,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   const siteTheme = navFile.data?.[ENSCRIBE_CONFIG]?.get?.('theme');
   const siteThemeCss = KNOWN_THEMES.has(siteTheme) ? getThemeCss(siteTheme) : '';
   // #430: the settings gear joins the corner (reader tier — always available on a static website page;
-  // the SETTINGS_PANEL_JS inline script wires it). The document tier is live-editable only, so a static
-  // page shows the reader tier alone. With the gear always present, the corner renders even on a repo-less
-  // site (the empty-corner case retires).
-  const shellActions = buildShellActions({ repoUrl, settings: true });
-  const topBarFor = (up) => buildWebsiteTopBar(
-    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug }, entries, shellActions);
+  // the SETTINGS_PANEL_JS inline script wires it). The document tier is the editor's to put in. With the gear always
+  // present, the corner renders even on a repo-less site (the empty-corner case retires).
+  const topBarFor = (up, hasEditor) => buildWebsiteTopBar(
+    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
 
 
   // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-ref
@@ -565,7 +570,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // + document pipeline (the live side will inject fetch-based ones) and keeps the static URL scheme via
   // destPrefixOf. Returned maps: idToOwner + ownerToUrl resolve a cross-page href; bookFnameOwner is the
   // per-chapter-page "current owner" in Phase 2; seedRegistry() seeds each render's read-through over the merge.
-  const { idToOwner, ownerToUrl, bookFnameOwner, seedRegistry } = composeSiteRegistry({
+  const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, seedRegistry } = composeSiteRegistry({
     pages: pageData,
     destPrefixOf,
     buildPipeline: buildDocumentPipeline,
@@ -600,8 +605,13 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // PHASE 2 — render each page NATIVELY (book/article scope intact) with the read-through pre-seeded, then
   // rewrite OUTBOUND cross-page ref hrefs to the owning page's file. (Per-page render options stay at the
   // library default dslMode 'skip'; the page shell delivers the diagram runtime — #298.)
-  const rendered = [];                 // [{ outPath, slug, title, content } | { outPath, slug, page }]
-  for (const { page, resolved, source, tree, slug, isBook, bookTrailing, assembledStrictMode } of pageData) {
+  const rendered = [];                 // [{ outPath, slug, title, content, editor } | { outPath, slug, page }]
+  const files = new Map();             // #719: what is written beside the pages for their editors
+  const publishSource = (data, sources, more) => {
+    files.set(`${destPrefixOf(data.slug)}${SOURCE_FILE}`, JSON.stringify({ main: basename(data.resolved.sourcePath), files: sources, ...more }));
+  };
+  for (const data of pageData) {
+    const { page, resolved, source, tree, slug, isBook, bookTrailing, reads, assembledStrictMode } = data;
     const destPrefix = destPrefixOf(slug);
     const colocatedAssets = pageDirAssets(resolved.pageDir, masterDir, destPrefix);
     for (const a of colocatedAssets) shippedAssetDests.add(a.to); // seed BEFORE the audit (no dup ships)
@@ -623,13 +633,19 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           trailingBody: bookTrailing,   // #433: splice the trailing interstitial into the last chapter (same as Phase 1)
         });
         // #405 (#403's unowned-anchor row for website books): routing diagnostics reach the stream.
-        const bookBodies = publishBookPageBodies({ numbered, file, proc,
+        const addresses = new Map();
+        const bookBodies = publishBookPageBodies({ numbered, file, proc, addresses,
           onUnowned: (anchor, owner) => file.message(`anchor "${anchor}" has no owning chapter — routed to ${owner}`, undefined, 'routing:unowned-anchor') });
         // #405: the book's message stream reaches BOTH seam channels (it was dropped whole
         // before): the terminal per-document report, and the embedded recap on every chapter
         // page — any chapter is an entry point, mirroring the standalone separate-pages build.
         diagnostics?.report(file);
         const bookRecap = diagnosticsScript(file.messages);
+        // A chapter can be edited when the file it is written in is a chapter's, and is there (#719). The book's source
+        // is published for those: a book written wholly in its main file keeps it.
+        const sources = editable ? sourceFiles(data, file) : {};
+        const canEdit = (stem) => typeof sources[fileOfChapter(addresses, stem)] === 'string';
+        if ([...addresses.values()].some(canEdit)) publishSource(data, sources, { trailing: bookTrailing, chapters: [...addresses] });
         for (const [fname, entry] of bookBodies) {
           const outPath = `${destPrefix}${fname}`;
           if (entry.page != null) {
@@ -642,10 +658,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             const body = rewriteCrossPageHrefs(entry.body, bookFnameOwner.get(outPath), {
               ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
             });
-            // A book chapter's static file is `<stem>.html` (its cover is `index.html`); carry the stem so
-            // the framing pass links this chapter page to its exact live twin `?page=<slug>&chapter=<stem>`.
+            // A book chapter's static file is `<stem>.html` (its cover is `index.html`).
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
-            rendered.push({ outPath, slug, title: entry.title, content: body + bookRecap, chapterStem });
+            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem } : null;
+            rendered.push({ outPath, slug, title: entry.title, content: body + bookRecap, editor });
             assets.push(...auditReferencedAssets(body, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
           }
         }
@@ -670,6 +686,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         const pageData2 = {
           ...seedRegistry(),
           [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(outPath, slug),
+          // #626: the run's record of what it read begins with what its assembly read.
+          [ENSCRIBE_FILES_READ]: new Map(reads.map((name) => [name, { document: true }])),
           // #460: a strict multi-file article page was off-parsed at assembly (above) — record the mode so
           // resolveStrictMode keeps the lint + recursive sub-parses consistent without reparsing.
           ...(assembledStrictMode !== 'off' ? { [ENSCRIBE_STRICT_ASSEMBLED]: assembledStrictMode } : {}),
@@ -683,7 +701,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         const content = rewriteCrossPageHrefs(raw, slug, {
           ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
         });
-        rendered.push({ outPath, slug, title: page.title, content });
+        // A page written in the website's main file has no source of its own to show (#719).
+        const editor = editable && page.src != null ? { slug, chapter: null } : null;
+        if (editor) publishSource(data, sourceFiles(data, pageFile), { trailing: page.body?.length ? page.body : undefined });
+        rendered.push({ outPath, slug, title: page.title, content, editor });
         assets.push(...auditReferencedAssets(content, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
       }
     } catch (err) {
@@ -728,23 +749,25 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // FRAMING PASS — frame each rendered fragment in the universal shell, with the runtime of the diagrams
   // the page itself holds (#298, #717), then staticize its `?page=` chrome links for the page's depth. (The
   // authored `<a {slug}>` content links were already resolved per fragment in PHASE 2.)
-  for (const { outPath, slug, title, content, page, chapterStem } of rendered) {
+  for (const { outPath, slug, title, content, page, editor } of rendered) {
     // A redirect stub (cover-OFF book root) is hosted as-is — no shell, no head, no CTA.
     if (page != null) { pageMap.set(outPath, staticize(page, outPath)); continue; }
     // #393/W12 — the per-page head: the `<title>` suffixed with the site name (the home page stays the
     // bare site name, not "Home — Enscribe"), a meta description from the page's first paragraph, favicon
-    // links (depth-relative to site/assets/), and OpenGraph/Twitter cards for a rich link unfurl. Every
-    // framed page (article + book chapter) of a site that names a live page gets the uniform "open in
-    // playground" link to its live twin (liveHrefFor).
+    // links (depth-relative to site/assets/), and OpenGraph/Twitter cards for a rich link unfurl.
     const up = '../'.repeat((outPath.match(/\//g) || []).length);
     const pageTitle = slug === homeSlug || title === masterTitle ? masterTitle : `${title} — ${masterTitle}`;
     const headMeta = buildHeadMeta({
       up, description: firstParagraphText(content), ogTitle: pageTitle, siteName: masterTitle, siteBaseUrl,
     });
     const html = composeWebsiteShellPage({
-      defaultCss, title: pageTitle, topBar: topBarFor(up), content, headMeta,
+      defaultCss, title: pageTitle, topBar: topBarFor(up, !!editor), content, headMeta,
       dslHead: buildWebsiteDslHead(collectDslNames(content)),
-      playgroundHref: liveHrefFor(outPath, slug, chapterStem), themeVariant, sidebar: siteSidebar,
+      pageEditor: editor && {
+        ...editor, up, variant: themeVariant,
+        files: { engine: `${up}${EDITOR_FILES.engine}`, editor: `${up}${EDITOR_FILES.editor}`, styles: `${up}${EDITOR_FILES.styles}`, source: SOURCE_FILE, references: `${up}${REFERENCES_FILE}` },
+      },
+      themeVariant, sidebar: siteSidebar,
       themeCss: siteThemeCss,
     });
     pageMap.set(outPath, staticize(html, outPath));
@@ -753,5 +776,12 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // A broken `<a {slug}>` does NOT fail the build (always-renders, #289 → the always-render decision):
   // PHASE 2's resolveSlugLinks already degraded each one to an inert `ref-error` marker and pushed a
   // warning. The build completes; the warnings surface on the CLI (cli.js prints the returned `warnings`).
-  return { pages: pageMap, assets, warnings };
+  if (files.size > 0) {
+    // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site.
+    files.set(REFERENCES_FILE, JSON.stringify({
+      pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
+      targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
+    }));
+  }
+  return { pages: pageMap, files, editable: files.size > 0, assets, warnings };
 }

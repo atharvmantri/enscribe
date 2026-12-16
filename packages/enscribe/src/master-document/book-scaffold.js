@@ -160,6 +160,12 @@ export function assignSlugStems(parts, kept = new Map()) {
   for (const p of parts) kept.set(keyOf.get(p), p.stem);
 }
 
+/** The file the chapter at this address is written in, by the map assignSlugStems keeps; null for the main file's own. */
+export function fileOfChapter(kept, stem) {
+  for (const [key, address] of kept) if (address === stem) return key.slice(key.indexOf(' ') + 1) || null;
+  return null;
+}
+
 /** Collect every colon-id already present in a tree, so generated slugs never
  *  collide with an authored anchor (mirrors C's collectIds seeding). */
 function collectExistingIds(node, set) {

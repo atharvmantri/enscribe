@@ -123,6 +123,15 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
     }
   }
 
+  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, seedRegistry: seedOf(siteHarvest) };
+}
+
+/**
+ * What every render of a page of the site starts from: a read-through over the site's registry.
+ * @param {Map<string, {number, title, type}>} siteHarvest - anchor → what a reference to it shows
+ * @returns {() => object} fresh VFile.data, one per render
+ */
+export function seedOf(siteHarvest) {
   // The read-through PARENT — a page's own numbering shadows; a CROSS-page anchor reads through to here for
   // its target's NATIVE number. `number` is the harvested native-number string and `scope: undefined` makes
   // formatScopedNumber return it verbatim; `title` is the unnumbered-target fallback. (findByLabel is the
@@ -135,7 +144,5 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
   };
   // A FRESH read-through per render, so the page's own numbering writes locally and only cross-page lookups
   // fall through to the merged site registry.
-  const seedRegistry = () => ({ [ENSCRIBE_REGISTRY]: makeReadThroughRegistry(siteParent) });
-
-  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, seedRegistry };
+  return () => ({ [ENSCRIBE_REGISTRY]: makeReadThroughRegistry(siteParent) });
 }

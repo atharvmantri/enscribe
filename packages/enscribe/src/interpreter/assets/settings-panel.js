@@ -20,9 +20,9 @@
 //   from config-options-doc.js gear metadata — collapsible family sections (Numbering, Table of
 //   contents, Citations & bibliography, Notes, Display / DSL / strict), each row with an info
 //   affordance carrying that key's description from the same single source the docs reference
-//   generates from. Rendered when `document:true` — a standalone live/single-file article in edit
-//   mode, AND an article page in the website/playground editor (#434). Absent on static pages,
-//   read-only live docs (no editable source to act on — the #398 read-only rule), and a BOOK in edit
+//   generates from. Built when the gear is opened, where an article stands in an editor: a standalone
+//   live/single-file article, AND an article page of a website, live or built (#434, #719). Not on a
+//   read-only live doc (no editable source to act on — the #398 read-only rule), nor a BOOK in edit
 //   mode (its per-chapter loop edits chapter files, not the master <config> where the display options
 //   live — reader tier only there; the master-affordance follow-on is tracked on GitHub).
 //
@@ -90,12 +90,11 @@ const READER_KNOBS = [
  * shipped chrome knows no docs-site URL — the info body is the self-contained, cannot-drift link).
  * Picking a row's "Default" option removes the kwarg (the theme picker's shipped convention).
  *
- * @param {object} [o]
- * @param {boolean} [o.document=false] - render the document tier (the gear-metadata control set). Only
- *   for a live-editable article/single-file; the edit loop wires these controls (this only lays them out).
+ * The document tier is not in it: the editor of an article puts it in when the gear is opened (buildDocumentTier).
+ *
  * @returns {string} the <details> markup (one shell-action).
  */
-export function buildSettingsPanel({ document: docTier = false } = {}) {
+export function buildSettingsPanel() {
   const knob = (k) =>
     `<label class="enscribe-settings-row"><span>${k.label}</span>` +
     `<input type="range" data-reader="${k.key}" min="${k.min}" max="${k.max}" step="${k.step}" value="${k.def}"` +
@@ -112,6 +111,20 @@ export function buildSettingsPanel({ document: docTier = false } = {}) {
     `<button type="button" class="enscribe-settings-reset" data-reader="reset">Reset to theme</button>` +
     `</div>`;
 
+  return (
+    `<details class="enscribe-shell-settings">` +
+    `<summary class="enscribe-shell-action enscribe-shell-action--gear" aria-label="Settings" title="Reading &amp; theme settings">${GEAR_SVG}</summary>` +
+    `<div class="enscribe-settings-panel" role="group" aria-label="Settings">${readerTier}</div>` +
+    `</details>`
+  );
+}
+
+/**
+ * The document tier: one control for each setting with gear metadata. Only where an article's source is in an
+ * editor, which wires it (browser.js wireDocumentTier).
+ * @returns {string} the tier's markup
+ */
+export function buildDocumentTier() {
   // One document-tier row: label + info affordance + select. The select's value set: booleans offer
   // Default/On/Off (writing true/false — the documented string forms) plus any word the key's
   // declaration admits, shown verbatim (#499: `labeled`); valued keys offer Default + the
@@ -156,19 +169,12 @@ export function buildSettingsPanel({ document: docTier = false } = {}) {
       `</div></details>`
     );
   }).join('');
-  const documentTier = docTier
-    ? `<div class="enscribe-settings-tier enscribe-settings-tier--doc" role="group" aria-label="Document settings">` +
-      `<p class="enscribe-settings-tier-label">Document — saved in the source</p>` +
-      familySections +
-      `<p class="enscribe-settings-note">Rewrites this document’s &lt;config&gt;.</p>` +
-      `</div>`
-    : '';
-
   return (
-    `<details class="enscribe-shell-settings">` +
-    `<summary class="enscribe-shell-action enscribe-shell-action--gear" aria-label="Settings" title="Reading &amp; theme settings">${GEAR_SVG}</summary>` +
-    `<div class="enscribe-settings-panel" role="group" aria-label="Settings">${readerTier}${documentTier}</div>` +
-    `</details>`
+    `<div class="enscribe-settings-tier enscribe-settings-tier--doc" role="group" aria-label="Document settings">` +
+    `<p class="enscribe-settings-tier-label">Document — saved in the source</p>` +
+    familySections +
+    `<p class="enscribe-settings-note">Rewrites this document’s &lt;config&gt;.</p>` +
+    `</div>`
   );
 }
 
@@ -189,10 +195,6 @@ export const SETTINGS_PANEL_CSS = `
 }
 .enscribe-shell-settings[open] > .enscribe-settings-panel { display: block; }
 .enscribe-settings-tier { display: flex; flex-direction: column; gap: 0.5rem; }
-/* Author-origin reset so the HTML \`hidden\` attribute actually hides a tier — the UA \`[hidden]{display:none}\`
-   rule is otherwise overridden by the author \`display:flex\` above (resetDocumentTier hides the doc tier on a
-   book/read/not-found edit surface; #434). Class+attribute specificity beats the bare-class rule. */
-.enscribe-settings-tier[hidden] { display: none; }
 .enscribe-settings-tier + .enscribe-settings-tier { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--enscribe-border-subtle, var(--enscribe-border, #e6e6e6)); }
 .enscribe-settings-tier-label { margin: 0 0 0.15rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--enscribe-text-muted, #57606a); }
 .enscribe-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }

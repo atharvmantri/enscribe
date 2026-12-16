@@ -248,7 +248,7 @@ import { SCROLL_SPY_JS } from './assets/scroll-spy-asset.js';
 // chapter-nav-depth >= 2. default.css carries only the default (rail on, depth 1) layout.
 import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS, resolveBookPlacement } from './assets/book-nav-asset.js';
 
-export { detectStrictMode, buildStrictOffProcessor } from './lib/strict-mode.js';   // #460: registers-off assembly
+export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
@@ -1488,13 +1488,15 @@ export { renderNotFoundView, notFoundViewHtml, pageErrorViewHtml, NOT_FOUND_SLUG
 // The browser-pure website COMPOSITION core (website.md Phase 1 — the live #300, step 1, #324): number
 // each page natively → harvest → merge one site cross-ref registry → the read-through seed Phase 2 consumes.
 // Browser-pure (I/O injected); the static build calls it, a later live caller will too. See compose-site.js.
-export { composeSiteRegistry } from '../master-document/compose-site.js';
+export { composeSiteRegistry, seedOf } from '../master-document/compose-site.js';
+// The file a book's chapter is written in, by its address (#718): what its editor shows.
+export { fileOfChapter } from '../master-document/book-scaffold.js';
 // The cross-page LINK LAYER — one home for both resolvers: the href-only cross-page <ref> rewriter
 // (rewriteCrossPageHrefs, shared by the live SPA, the separate-pages book publish, and the static
 // website) and the structural <a {slug}> page-link resolver (resolvePageSlugLinksInTree — #318, a
 // render-time hast tree-pass; the compiler above runs it, both surfaces inject the resolver on
 // file.data). See cross-page-links.js.
-export { rewriteCrossPageHrefs, resolvePageSlugLinksInTree } from '../master-document/cross-page-links.js';
+export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree } from '../master-document/cross-page-links.js';
 // Website nav CHROME (#246 S2b) — the sticky top bar, the left sidebar, and the chrome CSS.
 // Exported so the STATIC website build (cli/src/static-website.js, #278) can inject the same chrome
 // the live shell mounts. The live shell's interactive helpers (injectWebsiteNavStyles needs a DOM;

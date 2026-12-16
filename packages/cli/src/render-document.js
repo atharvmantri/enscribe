@@ -17,31 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, detectStrictMode, buildStrictOffProcessor, recordAssemblyRead } from '@enscribejs/enscribe';
-import { ENSCRIBE_STRICT_ASSEMBLED } from '@enscribejs/enscribe/core/file-data-keys';
-
-/**
- * #460: strict-mode is DOCUMENT-WIDE. Resolve the master's `<config strict-mode>` (option ?? config ??
- * 'off') from its parsed tree, and — when sigil/canonical — return the registers-off PARSE the assembler
- * uses for every child (and the master itself), so the master's setting reaches the children exactly as
- * if the whole document were one file. Stamps `ENSCRIBE_STRICT_ASSEMBLED` on the file so resolveStrictMode
- * records the mode WITHOUT reparsing file.value (which is the master only) — the register is applied HERE,
- * at assembly. 'off' → the default parse (byte-identical). A child that declares its OWN strict-mode is
- * flagged by the assembler (never a silent override) — the master governs.
- *
- * `dataBag` (a VFile's `.data`, or a website page's data seed) is stamped with the resolved mode when
- * strict, so resolveStrictMode records it without reparsing. Omit it (the website's manual-assembly
- * caller) to just get `{ mode, parse }` and seed the render's data bag yourself.
- *
- * @returns {{ mode: string, parse: (source: string) => import('mdast').Root }}
- */
-export function resolveAssemblyStrict(proc, masterTree, option, dataBag) {
-  const mode = detectStrictMode(masterTree, option);
-  if (mode === 'off') return { mode, parse: (s) => proc.parse(s) };
-  const off = buildStrictOffProcessor(mode);
-  if (dataBag) dataBag[ENSCRIBE_STRICT_ASSEMBLED] = mode;
-  return { mode, parse: (s) => off.parse(s) };
-}
+import { buildEnscribePipeline, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, resolveAssemblyStrict, recordAssemblyRead } from '@enscribejs/enscribe';
 
 /**
  * Construct the document render pipeline. The one place `buildEnscribePipeline` is called for a
