@@ -92,11 +92,25 @@ local function charts_and_diagrams(xml, say)
   end
 end
 
--- The text boxes with words that Pandoc does not read. Which those are is its own to say (it depends on the shape, the group and
--- where the box stands), so it is asked: it reads the file once more with each box's words replaced by a number, the same for
--- both drawings of one, and a number its tree does not hold is a box left out. `live`: the parts it reads, by path.
+-- The text of some markup as Word shows it, with `apart` where its pieces stand apart: across a tab, a line's end, a paragraph.
+local function text_of(xml, apart)
+  for _, gap in ipairs({ '<w:p?tab[%s/][^>]*>', '<w:br[%s/][^>]*>', '</w:p>' }) do xml = xml:gsub(gap, '<w:t>' .. apart .. '</w:t>') end
+  xml = xml:gsub('<w:noBreakHyphen/>', '<w:t>-</w:t>')
+  local text = {}
+  for piece in xml:gmatch('<w:t[^>]*>([^<]*)</w:t>') do text[#text + 1] = unescape(piece) end
+  return table.concat(text)
+end
+local function one_line(text) return (text:gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')) end
+-- A character beyond ASCII is a letter but for its punctuation (U+00A0 to U+00BF, U+2000 to U+206F).
+local function has_words(text) return text:gsub('\194[\160-\191]', ''):gsub('\226[\128\129].', ''):find('[%w\128-\255]') ~= nil end
+
+-- The text boxes with words that Pandoc does not read, and the words of a paragraph it leaves out with the text box attached to
+-- it. Which those are is its own to say (it depends on the shape, the group and where the box stands), so it is asked: it reads
+-- the file once more with each box's words replaced by a number, the same for both drawings of one, and a number beside the
+-- words of each paragraph with a box. A number its tree does not hold is a box, or a paragraph, left out. `live`: the paths
+-- of the parts it reads, in order, and each one's markup.
 local function text_boxes(parts, live, say)
-  local boxes = {}
+  local boxes, beside = {}, {}
   local function words_of(xml)
     local n = 0
     replace(xml, 'w:txbxContent', function(box) n = n + (box:find('<w:t[%s>]') and 1 or 0); return '' end)
@@ -108,42 +122,50 @@ local function text_boxes(parts, live, say)
     local mark = '<w:txbxContent><w:p><w:r><w:t>enscribe:box:' .. #boxes .. ':</w:t></w:r></w:p></w:txbxContent>'
     return replace(xml, 'w:txbxContent', function() return mark end)
   end
-  local entries = {}
-  for path, bytes in pairs(parts) do
-    if live[path] then
-      bytes = replace(live[path], 'mc:AlternateContent', function(drawing)
-        local once = drawn_once(drawing)
-        local words = words_of(once)
-        return words == 0 and once or numbered(drawing, words)
-      end)
-      bytes = replace(bytes, 'w:txbxContent', function(box) return box:find('enscribe:box:', 1, true) and box or numbered(box, words_of(box)) end)
-    end
-    entries[#entries + 1] = pandoc.zip.Entry(path, bytes == true and '' or bytes)
+  local function numbered_paragraph(paragraph)
+    local words = one_line(text_of(replace(drawn_once(paragraph), 'w:txbxContent', nothing), ' '))
+    if not paragraph:find('<w:txbxContent[%s>]') or not has_words(words) then return paragraph end
+    beside[#beside + 1] = words
+    return (paragraph:gsub('</w:p>$', '<w:r><w:t>enscribe:beside:' .. #beside .. ':</w:t></w:r></w:p>'))
   end
-  if #boxes == 0 then return end
+  local asked = {}
+  for _, path in ipairs(live) do
+    local xml = replace(live[path], 'mc:AlternateContent', function(drawing)
+      local once = drawn_once(drawing)
+      local words = words_of(once)
+      return words == 0 and once:find('<a:blip%s') and once or numbered(drawing, words)
+    end)
+    xml = replace(xml, 'w:txbxContent', function(box) return box:find('enscribe:box:', 1, true) and box or numbered(box, words_of(box)) end)
+    asked[path] = replace(xml, 'w:p', numbered_paragraph)
+  end
+  if #boxes == 0 and #beside == 0 then return end
+  local entries = {}
+  for path, bytes in pairs(parts) do entries[#entries + 1] = pandoc.zip.Entry(path, asked[path] or (bytes == true and '' or bytes)) end
   local _, read = pandoc.log.silence(pandoc.read, pandoc.zip.Archive(entries):bytestring(), 'docx')
-  read:walk({ Str = function(el) for n in el.text:gmatch('enscribe:box:(%d+):') do boxes[tonumber(n)] = boxes[tonumber(n)] - 1 end end })
+  local there = {}
+  read:walk({
+    Str = function(el)
+      for n in el.text:gmatch('enscribe:box:(%d+):') do boxes[tonumber(n)] = boxes[tonumber(n)] - 1 end
+      for n in el.text:gmatch('enscribe:beside:(%d+):') do there[tonumber(n)] = true end
+    end,
+  })
   for _, left in ipairs(boxes) do say('UnreadDrawing', { name = 'text box', count = left }) end
+  for n, words in ipairs(beside) do if not there[n] then say('LostParagraph', { name = words }) end end
 end
 
--- The words of a running header or footer, in the pieces that stand apart (across a tab, a line's end, a paragraph), each
--- number Word fills in left out. A piece that is a page number says nothing: no letter or digit beside it, or a number out of a
--- total, with at most a word before it, a word after it and two between ("Page 3 of 10"; "第3页 共10页").
+-- The words of a running header or footer, in the pieces that stand apart, each number Word fills in left out. A piece that is
+-- a page number says nothing: no letter or digit beside it, or a number out of a total, with at most a word before it, a word
+-- after it and two between ("Page 3 of 10"; "第3页 共10页").
 local NUMBER, APART = '\1', '\2'
 local function running_words(xml, say)
   for _, field in ipairs({ 'PAGE', 'NUMPAGES', 'SECTIONPAGES' }) do
     xml = xml:gsub('<w:instrText[^>]*>%s*' .. field .. '[%s<].-fldCharType="end"', '<w:t>' .. NUMBER .. '</w:t>')
       :gsub('<w:fldSimple%s[^>]*w:instr="%s*' .. field .. '[%s"].-</w:fldSimple>', '<w:t>' .. NUMBER .. '</w:t>')
   end
-  for _, apart in ipairs({ '<w:p?tab[%s/][^>]*>', '<w:br[%s/][^>]*>', '</w:p>' }) do xml = xml:gsub(apart, '<w:t>' .. APART .. '</w:t>') end
-  xml = xml:gsub('<w:noBreakHyphen/>', '<w:t>-</w:t>')
-  local text, said = {}, {}
-  for piece in xml:gmatch('<w:t[^>]*>([^<]*)</w:t>') do text[#text + 1] = unescape(piece) end
-  for piece in table.concat(text):gmatch('[^' .. APART .. ']+') do
-    local words = piece:gsub(NUMBER, ' '):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')
-    -- A character beyond ASCII is a letter but for its punctuation (U+00A0 to U+00BF, U+2000 to U+206F).
-    local holds_words = words:gsub('\194[\160-\191]', ''):gsub('\226[\128\129].', ''):find('[%w\128-\255]')
-    if holds_words and not piece:find('^%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*$') then said[#said + 1] = words end
+  local said = {}
+  for piece in text_of(xml, APART):gmatch('[^' .. APART .. ']+') do
+    local words = one_line(piece:gsub(NUMBER, ' '))
+    if has_words(words) and not piece:find('^%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*[^%s\1]*%s*\1%s*[^%s\1]*%s*$') then said[#said + 1] = words end
   end
   if #said > 0 then say('RunningWords', { name = table.concat(said, ', ') }) end
 end
@@ -224,7 +246,9 @@ local function word_left_out(doc)
     comments = comments + count(drawn_once(xml), '<w:commentReference%s')
     xml = replace(replace(xml, 'w:del', nothing), 'w:moveFrom', nothing)
     -- The parts Pandoc reads: the document's body and its notes.
-    if xml:find('<w:document[%s>]') or xml:find('<w:footnotes[%s>]') or xml:find('<w:endnotes[%s>]') then live[path] = xml end
+    if xml:find('<w:document[%s>]') or xml:find('<w:footnotes[%s>]') or xml:find('<w:endnotes[%s>]') then
+      live[#live + 1], live[path] = path, xml
+    end
     xml = drawn_once(xml)
     if xml:find('<w:hdr[%s>]') or xml:find('<w:ftr[%s>]') then running_words(xml, say) end
     local holds = pictures(xml, relationships(parts, folder, name), say)

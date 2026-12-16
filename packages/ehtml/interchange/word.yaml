@@ -5,7 +5,7 @@
 # and these rows say what Pandoc's reader of Word files leaves out. Word mixes what a thing is with how it is set;
 # Enscribe carries the first.
 #
-# The kinds `ReviewMarkup`, `LinkedPicture`, `UnreadDrawing`, `RunningWords` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
+# The kinds `ReviewMarkup`, `LinkedPicture`, `UnreadDrawing`, `LostParagraph`, `RunningWords` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
 # call to Pandoc writes (packages/cli/src/word-left-out.lua), since Pandoc's reader leaves these out and logs nothing.
 # `w:rPr` and `w:sectPr` are elements of Word's own markup, of which the reader hands over no trace.
 #
@@ -37,7 +37,7 @@ frames:
       </Relationships>
       </pkg:xmlData></pkg:part>
       <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>
-      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:v="urn:schemas-microsoft-com:vml">
       <w:body>
       <w:p><w:r><w:t>Alpha bravo.</w:t></w:r></w:p>
       {example}
@@ -115,7 +115,15 @@ import:
     message: Drawings that cannot be read from the Word file are left out, with all they hold.
     report: summary
     limit: reader
-    note: "One line in the run, with the count of each kind there is: text boxes, charts, diagrams (SmartArt), pictures (#724). Which are left out is Pandoc's to say, and the import asks it. Most text boxes come across, their words after their paragraph, by the drawing Word adds for older versions; one in a group, an oval or a rounded box, or in a table's cell or a note, does not. Every chart and diagram is left out, but for a chart that Word keeps a picture of; and of a group's pictures, all but the first."
+    note: "One line in the run, with the count of each kind there is: text boxes, charts, diagrams (SmartArt), pictures (#724). Which are left out is Pandoc's to say, and the import asks it. Most text boxes come across, their words after their paragraph, by the drawing Word adds for older versions; one in a group, an oval or a rounded box, or in a table's cell or a note, does not (there its paragraph's own words go too, `word-lost-paragraph`). Every chart and diagram is left out, but for a chart that Word keeps a picture of; and of a group's pictures, all but the first."
+  - id: word-lost-paragraph
+    from: LostParagraph
+    example: <w:tbl><w:tr><w:tc><w:p><w:r><w:t>Cell quebec.</w:t></w:r><w:r><w:pict><v:shape style="width:72pt"><v:textbox><w:txbxContent><w:p/></w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p></w:tc></w:tr></w:tbl>
+    disposition: none
+    message: The words of a paragraph in a table's cell or a note are left out with the text box attached to it.
+    report: summary
+    limit: reader
+    note: "One line in the run, naming the words of each (#733). Pandoc's reader drops the whole paragraph in a table's cell or a note where the text box attached to it is one it would read in the body, an empty one too. In the body, and beside a chart, a group or an oval, the words stay. Which are lost is Pandoc's to say, and the import asks it."
   - id: word-running-words
     from: RunningWords
     frame: header

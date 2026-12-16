@@ -24985,9 +24985,9 @@
  "word frame body": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "22ea19499f6b7d12d35686fcd5d11f78e687aee617599eb0c7c61343df6fc860",
+  "source-sha256": "0d16f1c57398e921875762eef3dfd68570112a862b737de30cd5796a54d38aae",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25038,7 +25038,7 @@
   "from": "docx+citations",
   "source-sha256": "964f8085c959a30dc46704b1def245b78136eff564750890f9e95f03db8bd3ff",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25087,9 +25087,9 @@
  "word row word-citation": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "2204d32a9d553a852c185027c5a5ab80fa18b81b9d20a0e325f5deb2cf8daf89",
+  "source-sha256": "11d8d9d5cbd7a80c00025831f957161c3304985b41cecaac31fdb80af956dc1b",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25315,9 +25315,9 @@
  "word row word-review-markup": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "7f5561e29bdf25b987da93f1a3c6898e8e3d1f27acd1c24375f14a7f3484d354",
+  "source-sha256": "c31597525320688081075f4fb12c9f2385d0e47cbb50a80603874a1745b9e262",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25412,9 +25412,9 @@
  "word row word-linked-picture": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "c1d0244b0739494dfad5e7cea930015d3730b7fa575227e1d0611dbf54cc9e7b",
+  "source-sha256": "d5cd06d89f974aa54357e11c6b77f4be350ea63b815ba6828bd3221621ff2f2a",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25468,9 +25468,9 @@
  "word row word-unread-drawing": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "d0032ddf117288c235c4b1772a94632d2399c169489ab2880ddec9727e31969d",
+  "source-sha256": "76fdc99e9520107341cd4e207dec09cce42c88effe1e260af019603b3ac27e3d",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25522,12 +25522,143 @@
    ]
   }
  },
+ "word row word-lost-paragraph": {
+  "pandoc": "3.10",
+  "from": "docx+citations",
+  "source-sha256": "0b97dd344a232e6836ca8e703b3e42381c21278bc83b4a833dfeb90422d4addf",
+  "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Table",
+     "c": [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       null,
+       []
+      ],
+      [
+       [
+        {
+         "t": "AlignDefault"
+        },
+        {
+         "t": "ColWidthDefault"
+        }
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        0,
+        [],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            []
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "name": "Cell quebec.",
+     "type": "LostParagraph"
+    }
+   ]
+  }
+ },
  "word row word-running-words": {
   "pandoc": "3.10",
   "from": "docx+citations",
   "source-sha256": "53a87502212e429996bafe4659a6a0ea349e462f7ebda26cb751387e8182af3c",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25581,9 +25712,9 @@
  "word row word-unread-citation": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "d6e5ccd8beada54e8a4dda8da62a656b4d5afc5c31feb992c1366e24181a795f",
+  "source-sha256": "301844bebadb4a8d9764b5356e879a41092179fc5cff91e2a73d7f057eb10ac3",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25653,9 +25784,9 @@
  "word row word-formatting": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "3758bb10d11bf79dc7f1c3c89f6545d932882684233c13dc5b19eabff750994d",
+  "source-sha256": "8f21de3077d1240cfa3dc537f4cc9ad59c2ac9d3116806e15c84bfd807738cf2",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25727,9 +25858,9 @@
  "word row word-layout": {
   "pandoc": "3.10",
   "from": "docx+citations",
-  "source-sha256": "34d72b6f8d06365092b48747ccceb3bb6910e94e393c1627a2c05c30791a2b66",
+  "source-sha256": "514fd30c36ccaa3c063c02e4dad41402eb9ebe895b36592bc4544b7c69a38604",
   "media-filter-sha256": "d6e34cf3c166c2ee2075bf9012fbc4f286c6d851822230b745882489a1a4a8bf",
-  "left-out-filter-sha256": "0ef1e7b642d2e8fd94febd4637e20d99cafaa8d6e5d97e249ce78367cda97514",
+  "left-out-filter-sha256": "cbefe53845f30cb77ae6ba0886ad289e1422a6ebf81b5c589d65c5d9e31d2e79",
   "tree": {
    "pandoc-api-version": [
     1,
