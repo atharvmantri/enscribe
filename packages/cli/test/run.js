@@ -43,6 +43,7 @@ import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js'
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runPublishedCommandTests } from './published-command.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
+import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 
 try {
   runCliTests();
@@ -71,6 +72,7 @@ try {
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runPublishedCommandTests(); // #730: the published command 0.5.0 works with the engine and the vocabulary of this tree
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
+  await runHeadingLinksTests(); // #643: a heading's address and its sign — in no source and no export; hover, keyboard, phone, paper
   await runWebsiteXrefTests(); // #320: static ≡ live website parity (real mountLiveWebsite, all 4 directions)
   await runLiveFolderReadsTests(); // #633: a live folder holds every file its live page reads
   await runFilesTravelTests(); // #626: what travels with a document — the live folder, the one-file page, the run's words
