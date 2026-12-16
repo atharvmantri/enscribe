@@ -348,7 +348,7 @@ export async function run() {
   await page({ search: '?chapter=second' }, async () => {
     const s = standIn();
     const root = await mountLiveShell('#root', 'gap.emd', { editorFactory: s.factory, edit: true, editDebounceMs: 0 });
-    assert.deepEqual([inForce(), s.text], ['edit', SERVED['bk/c2.emd']], '#692: a missing chapter does not keep the book from being edited');
+    assert.deepEqual([inForce(), s.text], ['side', SERVED['bk/c2.emd']], '#692: a missing chapter does not keep the book from being edited');
     s.type(`${s.text}\nMore.\n`); await press('view');
     assert.ok(root.textContent.includes('More.'));
     const gone = [...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href')).find((h) => /chapter=/.test(h) && !h.includes('second'));

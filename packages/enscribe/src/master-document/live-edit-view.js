@@ -59,6 +59,6 @@ export const SAVE_STATUS = {
 export function buildEditFrame() {
   return '<div class="enscribe-edit-main" data-enscribe-mode="view">' +
       '<div class="enscribe-edit-pane enscribe-edit-pane--source" data-edit-pane="source"></div>' +
-      `<div class="enscribe-edit-pane enscribe-edit-pane--preview enscribe-body content" data-edit-pane="preview"></div>` +
+      `<div class="enscribe-edit-pane enscribe-edit-pane--preview content" data-edit-pane="preview"></div>` +
     '</div>';
 }
