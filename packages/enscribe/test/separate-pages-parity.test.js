@@ -175,8 +175,8 @@ export async function run() {
   // returns those fragments. Proof it is the genuine body half: the full standalone page from
   // publishBookPages must CONTAIN each fragment verbatim (the full page IS pageShell(fragment, …)),
   // and the fragment is itself a fragment (no <!DOCTYPE>/<html> shell). Built from a FRESH tree
-  // (assignIds mutates the mdast, and `numbered`/`pages` above already consumed the first) — the
-  // pipeline is deterministic, so the fresh fragment's ids match the committed full pages'.
+  // (`numbered`/`pages` above already consumed the first) — the pipeline is deterministic, so the
+  // fresh fragment's ids match the committed full pages'.
   {
     const file2 = new VFile({ path: 'master-book.emd' });
     const numbered2 = proc.runSync(assembleMasterDocument({

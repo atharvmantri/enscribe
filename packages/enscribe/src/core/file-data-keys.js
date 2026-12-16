@@ -67,7 +67,7 @@ export const ENSCRIBE_CROSSREF_REGISTRY  = 'enscribeCrossRefRegistry';
 // static projection consume a plain model rather than re-parsing hast.
 export const ENSCRIBE_NAV_MODEL          = 'enscribeNavModel';
 // #643: with <config heading-links=false />, the addresses a book cut into pages links to from its lists, which
-// stand outside the chapter being rendered (book-scaffold.js listedAddresses → toc.js dropUnlistedAddresses).
+// stand outside the chapter being rendered (book-scaffold.js tellListedAddresses → toc.js dropUnlistedAddresses).
 export const ENSCRIBE_LISTED_ADDRESSES   = 'enscribeListedAddresses';
 // #115: minipage sealed sub-interpret. ENSCRIBE_MINIPAGE_SUBRUN is a boolean flag
 // the deferred phase sets on a child VFile so the guard pass (enscribeMinipageGuard)

@@ -142,6 +142,7 @@ noted. "Set by" / "Read by" name the plugins (see the roster for their sources).
 | `enscribeCrossRefRegistry` | `Map<anchor, { number, title, type }>` | `harvestCrossRefRegistry` (#204, master-document render) | a read-only product — runtime consumers read the harvester's return value |
 | `enscribeMinipageSubrun` | boolean flag | the minipage deferred phase, on the child VFile (#115) | `enscribeMinipageGuard` |
 | `enscribeMinipageDepth` | number (nesting depth) | the minipage deferred phase, on the child VFile (#115) | the minipage deferred phase |
+| `enscribeListedAddresses` (`ENSCRIBE_LISTED_ADDRESSES`) | `Set<address>` | the book scaffold, where a book is cut into pages or live and `heading-links` is off (#643) | the compiler: a heading not in it, and in no list of the page, loses its computed address |
 | `enscribePageLinkResolver` | `(slug, { empty }) => { href, label } \| { broken, label }` | the website builder, static / live (#318) | the compiler (last hast mutation before serialization) |
 
 Initialization semantics (per-key, not part of the set/read contract above):
