@@ -181,7 +181,7 @@ function makeLiteral({ EditorView, layer, RectangleMarker, StateField }) {
       const left = box.left - view.scrollDOM.scrollLeft;
       const top = box.top - view.scrollDOM.scrollTop;
       return [...view.contentDOM.querySelectorAll('.cm-esc-literal')].flatMap((el) =>
-        [...el.getClientRects()].map((r) => new RectangleMarker('cm-esc-literal-back', r.left - left, r.top - top, r.width, r.height)));
+        [...el.getClientRects()].map((r) => new RectangleMarker('cm-esc-literal-back', r.left - left, r.top - top, r.width, Math.ceil(r.height) + 1)));   // over the next line's edge: no seam
     },
   });
   return { places, extension: [places, background, EditorView.baseTheme({ '.cm-esc-literal-back': { background: 'var(--enscribe-bg-code)' } })] };
