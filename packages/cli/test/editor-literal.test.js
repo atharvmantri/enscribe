@@ -70,7 +70,8 @@ export async function run_tests() {
           on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`'].map(behind),
           off: ['The ', ' element, named', 'code-block', 'A real one'].map(behind),
           full: literal && colour(literal) === colour(editor.querySelector('.cm-content')),
-          blank: boxes.some((b) => b.height > 60 && b.width > 300),
+          // Every line of a block, the empty one too, over the whole width of the text.
+          block: (() => { const lines = [...editor.querySelectorAll('.cm-line')]; const at = lines.findIndex((l) => l.textContent.startsWith('<aside type=note | A side')); return lines.slice(at, at + 3).every((l) => { const b = l.getBoundingClientRect(); return boxes.some((x) => x.top <= b.top + b.height / 2 && x.bottom >= b.top + b.height / 2 && x.width > b.width * 0.95); }); })(),
           background: [...new Set([...editor.querySelectorAll('.cm-esc-literal')].map((el) => getComputedStyle(el).backgroundColor))], code: getComputedStyle(document.querySelector('article code')).backgroundColor,
           under: layer && Number(getComputedStyle(layer).zIndex) < Number(getComputedStyle(editor.querySelector('.cm-selectionLayer')).zIndex),
         };
@@ -78,7 +79,7 @@ export async function run_tests() {
       assert.deepEqual(seen.marks, MARKS, `${scheme}: only Enscribe's marks are coloured as marks`);
       assert.deepEqual(seen.on, seen.on.map(() => true), `${scheme}: literal text stands on its background`);
       assert.deepEqual(seen.off, seen.off.map(() => false), `${scheme}: and nothing else does`);
-      assert.deepEqual([seen.full, seen.blank], [true, true], `${scheme}: it reads at full strength; a block is one area, its empty line with it`);
+      assert.deepEqual([seen.full, seen.block], [true, true], `${scheme}: it reads at full strength; a block is one area, its empty line with it`);
       assert.deepEqual(seen.background, [seen.code], `${scheme}: the background is the page's own for code`);
       assert.equal(seen.under, true, `${scheme}: a selection is drawn over it`);
     }

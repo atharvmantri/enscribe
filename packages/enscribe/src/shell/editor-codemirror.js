@@ -21,7 +21,8 @@
 // The helpers (#212 + #376 — "just show that they can happen", not the full suite):
 //   1. Enscribe-tag syntax highlighting (#212) — a ViewPlugin of muted decorations over the tag chrome
 //      (`<tag`, sigils `#.@+`, attrs, `|`, `>`), rendered LIGHTER than the prose so tags are legible
-//      but not distracting (and, after an import, show where the enscribe tags are).
+//      but not distracting (and, after an import, show where the enscribe tags are). Literal text has none
+//      of them, and the page's background for code behind it (#776).
 //   2. `<cite @…` autocomplete (#212) — a completion source offering the document's bibliography keys,
 //      scraped from an inline `<library bibtex | @type{key,…}>` block and from citations already in the doc.
 //   3. Tag-name completion (#212) — typing `<fi…` suggests common canonical Enscribe tags.
@@ -29,7 +30,7 @@
 //      filtered by the prefix the author typed (`<ref @fig:` → figures, `<ref @sec:` → sections). Mirrors
 //      the `<cite @` source — one id-scraping pattern, not two.
 //   5. Auto-close wrapping tag pairs (#376) — typing `<b>` / `<i>` / `<$>` / `` <`> `` inserts the matching
-//      close and puts the cursor between, suppressed inside verbatim/opaque regions, via an input handler.
+//      close and puts the cursor between, not in literal text, via an input handler.
 // The completion sources compose through the one `autocompletion({override:[…]})` array; each returns null
 // out of context. The `mount(el,{value,onChange}) → {destroy()}` adapter seam (#211) is unchanged.
 
@@ -122,16 +123,73 @@ function tagCompletionSource(context) {
   };
 }
 
+// ── Where the text is literal (#776) ────────────────────────────────────────────────────────────────
+// One rule, asked by the colours, the background and the closing of tags: `code` in backticks, a fenced block, and
+// what a long opaque element holds. A short one (`<code | x>`) ends at its own `>` and is not among them. It is the
+// parser's rule (notes/specs/delivery-modes.md, "In the source …"; test/editor-literal.test.js compares the two).
+const LITERAL_OPENS = /^[ \t]*(`{3,}|~{3,})[^`\n]*$|(?<![\\`])(`+)(?!`)|<(code-block|code|diagram|dataset|library|math)\b[^>|]*(?<!\/)>/gm;
+
+/**
+ * The places where `text` is literal, in order, none inside another. Backticks and fences belong to theirs. A block
+ * is whole lines.
+ * @param {string} text
+ * @returns {{from: number, to: number}[]}
+ */
+export function literalPlaces(text) {
+  const places = [];
+  LITERAL_OPENS.lastIndex = 0;
+  for (let opens; (opens = LITERAL_OPENS.exec(text));) {
+    const [, fence, ticks, tag] = opens;
+    const after = LITERAL_OPENS.lastIndex;
+    const next = (closes) => { closes.lastIndex = after; return closes.exec(text); };
+    let from = opens.index;
+    let to = text.length;                                         // a block with no end yet
+    if (fence) {
+      const end = next(new RegExp(`^[ \\t]*${fence[0]}{${fence.length},}[ \\t]*(?:\\n|(?![^]))`, 'gm'));
+      if (end) to = end.index + end[0].length;
+    } else if (ticks) {
+      const end = next(new RegExp(`(?<!\`)${ticks}(?!\`)|\\n[ \\t]*\\n`, 'g'));
+      const line = text.indexOf('\n', after);
+      if (end?.[0] === ticks) to = end.index + ticks.length;
+      else if (line !== -1) to = line;                            // no end in its paragraph
+    } else {
+      const end = text.indexOf(`</${tag}>`, after);
+      from = text[after] === '\n' ? after + 1 : after;
+      const line = text.lastIndexOf('\n', end - 1) + 1;            // the closer's own line is not literal
+      if (end !== -1) to = line >= from && !text.slice(line, end).trim() ? line : end;
+    }
+    if (to > from) places.push({ from, to });
+    LITERAL_OPENS.lastIndex = Math.max(to, after);
+  }
+  return places;
+}
+
+/** The literal places of the text in the editor, found again when it changes; and the background behind them. */
+function makeLiteral({ EditorView, layer, RectangleMarker, EditorSelection, StateField }) {
+  const places = StateField.define({
+    create: (state) => literalPlaces(state.doc.toString()),
+    update: (found, tr) => (tr.docChanged ? literalPlaces(tr.newDoc.toString()) : found),
+  });
+  // A layer, not a background of the text: the editor draws the selection behind the text, and it must be seen.
+  const background = layer({
+    above: false,
+    class: 'cm-esc-literal-layer',
+    update: (u) => u.docChanged || u.viewportChanged,
+    markers: (view) => view.state.field(places).flatMap(({ from, to }) => RectangleMarker.forRange(view, 'cm-esc-literal', EditorSelection.range(from, to))),
+  });
+  return { places, extension: [places, background, EditorView.baseTheme({ '.cm-esc-literal': { background: 'var(--enscribe-bg-code)' } })] };
+}
+
 /**
  * Build the enscribe-tag syntax highlighter (helper 1): a ViewPlugin whose decorations mark the tag
  * CHROME — the `<tag` opener, sigils (`#id .class @ref +flag`), attribute name=value, the `|` content
  * separator, and the `>` closer — leaving the CONTENT (prose after `|`) undecorated so it keeps the
  * prose colour. A small state machine over the doc tracks tag nesting and the pre/post-`|` regions;
- * inline math `$…$` is skipped so a `<` inside math does not read as a tag. The theme colours the marks
- * LIGHTER than the prose (Ariel's preference). Built with the injected CodeMirror ctors so this module
- * still loads nothing until the factory runs.
+ * inline math `$…$` is skipped so a `<` inside math does not read as a tag, and so is literal text. The
+ * theme colours the marks LIGHTER than the prose (Ariel's preference). Built with the injected CodeMirror
+ * ctors so this module still loads nothing until the factory runs.
  */
-function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorView }) {
+function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorView, literal }) {
   const marks = {
     tag: Decoration.mark({ class: 'cm-esc-tag' }),      // `<tag`, `>`
     sigil: Decoration.mark({ class: 'cm-esc-sigil' }),  // `#id .class @ref +flag`
@@ -146,9 +204,13 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
     const text = view.state.doc.toString();
     const n = text.length;
     const stack = [];                                   // { content: boolean } per open tag
+    const places = view.state.field(literal.places);
+    let place = 0;                                      // the next literal place
     let i = 0;
     const add = (from, len, mark) => { if (len > 0) b.add(from, from + len, mark); };
     while (i < n) {
+      while (places[place]?.to <= i) place++;
+      if (places[place]?.from <= i) { i = places[place].to; continue; }
       const top = stack[stack.length - 1];
       const inHead = top && !top.content;               // inside a tag, before its `|`
       const c = text[i];
@@ -224,46 +286,21 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
 // `` <`>|</`> `` (`|` = cursor). Everything else is left to the author.
 const AUTO_WRAP = ['b', 'i', '$', '`'];
 
-// The opaque/verbatim tags whose LONG form (`<code-block …>…</code-block>`) holds literal text — no
-// auto-close there. A PIPE-form opening (`<code | x>`) is self-contained (it closes at its own `>`), so it
-// opens no region.
-const OPAQUE_RE = /<\/?(?:code-block|code|diagram|dataset|library|math)\b[^>]*>/g;
-
-// Is `pos` inside a verbatim / opaque region (fenced ``` code, inline `code`, or a long-form opaque tag)?
-// The auto-close respects the same literal regions the author means to type into. A pragmatic detector —
-// the demonstrable common cases — not a full parser.
-function inVerbatim(text, pos) {
-  // fenced ``` code block: an odd number of fence lines before pos → inside.
-  if (((text.slice(0, pos).match(/^```/gm)) || []).length % 2 === 1) return true;
-  // inline `code`: an odd number of backticks before pos ON THE CURRENT LINE → inside.
-  const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
-  if (((text.slice(lineStart, pos).match(/`/g)) || []).length % 2 === 1) return true;
-  // long-form opaque element (content may contain `>`): track open/close depth up to pos.
-  let depth = 0; let m;
-  OPAQUE_RE.lastIndex = 0;
-  while ((m = OPAQUE_RE.exec(text)) && m.index < pos) {
-    if (m[0][1] === '/') depth = Math.max(0, depth - 1);                 // </tag>
-    else if (!m[0].includes('|') && !m[0].endsWith('/>')) depth += 1;    // long-form open (no pipe, not self-closing)
-  }
-  return depth > 0;
-}
-
 /**
  * Build the auto-close input handler (helper 5): when the author types the `>` that completes one of the
  * wrapping tags (`<b>` / `<i>` / `<$>` / `` <`> ``), insert the matching close and put the cursor between.
  * Unobtrusive — it fires only when the two chars before the `>` are exactly `<X`, only at a natural
- * boundary (end-of-line / whitespace / another tag, so it never splits mid-text), never inside a
- * verbatim/opaque region, and never when a close already follows (so it can't double one).
+ * boundary (end-of-line / whitespace / another tag, so it never splits mid-text), never in literal text,
+ * and never when a close already follows (so it can't double one).
  */
-function makeAutoClose({ EditorView }) {
+function makeAutoClose({ EditorView, literal }) {
   return EditorView.inputHandler.of((view, from, to, text) => {
     if (text !== '>') return false;
     const two = view.state.sliceDoc(Math.max(0, from - 2), from);
     if (two.length !== 2 || two[0] !== '<' || !AUTO_WRAP.includes(two[1])) return false;
     const tag = two[1];
-    const doc = view.state.doc.toString();
-    if (inVerbatim(doc, from)) return false;                    // literal region — leave the `>` alone
-    const after = doc.slice(from);
+    if (view.state.field(literal.places).some((p) => from - 2 >= p.from && from - 2 < p.to)) return false;   // its `<` is literal
+    const after = view.state.sliceDoc(from);
     if (after.replace(/^\s*/, '').startsWith(`</${tag}>`)) return false; // a close already follows — don't double
     if (after && !/^[\s<]/.test(after)) return false;           // only at a boundary — don't split mid-text
     view.dispatch({ changes: { from, to, insert: `></${tag}>` }, selection: { anchor: from + 1 } });
@@ -284,13 +321,14 @@ export async function codeMirrorEditorFactory() {
   // and @codemirror/state resolve to the SAME modules `codemirror` bundles (deduped in node_modules), so
   // the helper extensions compose with basicSetup without a second CodeMirror instance.
   const { EditorView, basicSetup } = await import('codemirror');
-  const { Decoration, ViewPlugin, keymap } = await import('@codemirror/view');
-  const { RangeSetBuilder } = await import('@codemirror/state');
+  const { Decoration, ViewPlugin, RectangleMarker, layer, keymap } = await import('@codemirror/view');
+  const { EditorSelection, RangeSetBuilder, StateField } = await import('@codemirror/state');
   const { autocompletion } = await import('@codemirror/autocomplete');
   const { indentWithTab } = await import('@codemirror/commands');
 
-  const tagHighlighting = makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorView });
-  const autoClose = makeAutoClose({ EditorView });               // helper 5 (#376)
+  const literal = makeLiteral({ EditorView, layer, RectangleMarker, EditorSelection, StateField });
+  const tagHighlighting = makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorView, literal });
+  const autoClose = makeAutoClose({ EditorView, literal });      // helper 5 (#376)
   // Provide the helper completion sources via `override` — the explicit source list autocompletion honours.
   // basicSetup already adds `autocompletion()`; the completion StateField is a shared singleton, so this
   // second config does not duplicate the machinery — it just supplies the sources. Each source returns null
@@ -315,6 +353,7 @@ export async function codeMirrorEditorFactory() {
           // path is untouched, so live≡static holds: the editor now lets you AUTHOR the indentation
           // the renderer already preserves.
           keymap.of([indentWithTab]),
+          literal.extension,           // where the text is literal (#776), and the background behind it
           ...tagHighlighting,          // helper 1 (highlighting + theme)
           completion,                  // helpers 2 + 3 + 4 (cite / ref / tag-name completion)
           autoClose,                   // helper 5 (auto-close wrapping tag pairs)
