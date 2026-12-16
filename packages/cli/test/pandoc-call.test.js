@@ -704,6 +704,26 @@ export function run_tests() {
     assert.ok(lost.emd.includes('In the box.') && !/One\.|Two\.|oval|In a cell|enscribe/.test(lost.emd), `the line adds nothing to the document:\n${lost.emd}`);
   });
 
+  const BESIDE = "The words of a paragraph in a table's cell or a note are left out with the text box attached to it";
+  check('a Word file: the words Pandoc leaves out with a text box, in a table\'s cell or a note, are named; words that stay are not', true, () => {
+    const box = textBox(paragraph(words('Boxed.')));
+    const cells = (...each) => `<w:tbl><w:tr>${each.map((x) => `<w:tc>${x}</w:tc>`).join('')}</w:tr></w:tbl>`;
+    const note = (xml) => ({ links: { rF: { type: 'footnotes', target: 'footnotes.xml' } }, parts: { 'footnotes.xml': { root: 'footnotes', xml: `<w:footnote w:id="2">${xml}</w:footnote>` } } });
+    const r = importWord([cells(
+      // Its own words, before and after the box, as they stand: across a tab and a line's end, without what was deleted. A cell's other paragraph stays.
+      `${paragraph(`${words('Cell & words')}<w:r><w:tab/></w:r>${words('here.')}${box}${deleted('Gone.')}${words(' And after.')}`)}${paragraph(words('A second paragraph.'))}`,
+      // A text box with no words takes the paragraph's with it too; one in a paragraph of its own takes none.
+      paragraph(`${words('Beside an empty box.')}${textBox('<w:p/>')}`), `${paragraph(words('Above its box.'))}${paragraph(box)}`),
+      paragraph(`${words('A note.')}<w:r><w:footnoteReference w:id="2"/></w:r>`)].join(''), note(`${paragraph(words('First.'))}${paragraph(`${words('Noted.')}${oldTextBox(paragraph(words('Boxed.')))}`)}`));
+    assert.deepEqual(r.said(BESIDE), [`${BESIDE}: \`Cell & words here. And after.\`, \`Beside an empty box.\`, \`Noted.\` (3 in all).`], `one line, naming the words of each:\n${r.err}`);
+    for (const kept of ['A second paragraph.', 'Above its box.', 'First.']) assert.ok(r.emd.includes(kept), `${kept} stays:\n${r.emd}`);
+    assert.ok(!/Cell & words|Noted\.|Beside an empty|enscribe/.test(r.emd), `the line adds nothing to the document:\n${r.emd}`);
+    // In the body, and beside an oval or a chart in a cell, the words come across: no line.
+    const stays = importWord([paragraph(`${words('In the body.')}${box}${words('After it.')}`), cells(paragraph(`${words('Beside an oval.')}${textBox(paragraph(words('Boxed.')), 'oval')}`), paragraph(`${words('Beside a chart.')}${chart()}`))].join(''));
+    for (const kept of ['In the body.', 'After it.', 'Beside an oval.', 'Beside a chart.']) assert.ok(stays.emd.includes(kept), `${kept} comes across:\n${stays.emd}`);
+    assert.ok(!stays.said(BESIDE).length, `and no words are said to be lost:\n${stays.err}`);
+  });
+
   const RUNNING = 'The words of a running header or footer are not brought over';
   check('a Word file: the words of a running header or footer are said; a page number alone is not', true, () => {
     const number = (name) => field(`${name} \\* MERGEFORMAT`, '3');
