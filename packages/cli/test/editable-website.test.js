@@ -34,7 +34,7 @@ const REFERENCES = 'enscribe-references.json';
 const ENGINE = ['editor-codemirror.js', 'enscribe-shell.css', 'enscribe.browser.global.js'];
 
 const FILES = {
-  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
+  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Imprint>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
   'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n</bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
   'home/parts/more.emd': 'Words of an included file. <a home | Home itself>.\n',
   'home/data.csv': 'a,b\n1,2\n',
@@ -77,7 +77,7 @@ const EDITABLE = {
   'own/index.html': 'own.emd',
   'lacks/index.html': 'lacks.emd',
 };
-const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'notes/index.html', 'ghost/index.html', 'inbook/index.html', 'inbook/all-here.html'];
+const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'imprint/index.html', 'ghost/index.html', 'inbook/index.html', 'inbook/all-here.html'];
 // What the page says of a file that was not there names a folder of the author's computer (#574), and only there.
 const READING_ERROR = /could not load library source “gone\.bib”: [^<]*/g;
 
@@ -339,7 +339,7 @@ async function inBrowser(dir, from) {
     hold = 0;
 
     // An address that asks for the editor; a narrow screen; a chapter.
-    p = await open('/notes/'); await p.eval(() => localStorage.clear());   // a reader who has picked nothing yet
+    p = await open('/imprint/'); await p.eval(() => localStorage.clear());   // a reader who has picked nothing yet
     p = await open('/group/about/?edit'); await until(p, editor, '`?edit` opens the editor');
     assert.equal((await state(p)).mode, 'side', '`?edit` opens Side by side where it fits');
     p = await open('/group/about/?edit', 600); await until(p, editor, '`?edit` on a narrow screen opens the editor');
