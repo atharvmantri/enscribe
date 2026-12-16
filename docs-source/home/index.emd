@@ -47,7 +47,7 @@ Every other document system ships a compiler you run at a command line or inside
 
 **Enscribe shorthand — Authoring syntax.** A compact syntax that translates losslessly into eHTML. It comes in two registers:
 
-- *Markdown-like shorthand* for casual prose. Standard markdown syntax works for the things markdown does well — headings, emphasis, lists, links, fenced code.
+- *Markdown-like shorthand* for casual prose. Markdown's headings, emphasis, lists and fenced code work as you type them. A link is written `<a https://example.org | the words>`, and an address typed in the text is a link; Markdown's own `[words](address)` is not read, and prints as typed.
 
 - *Tag shorthand* for anything that needs attributes, identifiers, or academic semantics. The form is `<tag #id .class attr=value +flag | content>` — attributes first, then a pipe, then content — read as "tag with these attributes containing this content." A boolean option is a **flag**, always named for its positive (on) sense: `+name` turns it on, `-name` turns it off (`+numbered`/`-numbered`, `+listed`/`-listed`) — there is never a negative spelling to guess, and each element sets its own default independent of the name. Tags don't require explicit closing — like LaTeX's `\section{}`, a new peer-level tag implicitly ends the previous one.
 
@@ -84,6 +84,8 @@ Standard markdown headings carry the prose structure; tag shorthand is reached f
 **enscribe is released and usable today.** The shorthand parser, the interpreter, and the eHTML vocabulary all exist and are tested, and a set of example documents demonstrates the system end to end — sections, lists, citations (with external `<library src>` sources), cross-references, figures, math, code, tables, footnotes and margin notes, and article appendices all render to self-contained HTML, with strict mode, an authoring coverage gallery, and a full documentation site to match. It also ships bidirectional JATS conversion (export *and* import), a client-side browser library, and the `enscribe` command-line tool.
 
 The implementation is built on the <a href="https://unifiedjs.com/" | unified> ecosystem (remark/rehype), replacing earlier regex-based prototypes. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for the capability checklist (what works today), <a design | the Design article> for the design rationale, and <a href="https://github.com/enscribejs/enscribe/tree/main/notes/specs" | `notes/specs/`> for the architecture.
+
+If you tried Enscribe on a document of your own, you can say what happened in <a https://github.com/enscribejs/enscribe/discussions | the project's Discussions>.
 
 # Reading order
 

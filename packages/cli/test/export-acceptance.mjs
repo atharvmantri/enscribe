@@ -7,7 +7,7 @@
 // (export-acceptance.known-failures.js), judged by judgeRegistry as the guards' registries are:
 // classes with owners, a list that only shrinks.
 //
-// It needs Pandoc 3.10, Quarto and TeX Live, so it runs before a merge, where they are; CI has none.
+// It needs Pandoc 3.10, Quarto and TeX Live, so it runs before a merge, where they are; CI has the first only.
 //
 //   node packages/cli/test/export-acceptance.mjs [--work <dir>] [<document>...]
 //

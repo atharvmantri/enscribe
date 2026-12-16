@@ -276,3 +276,5 @@ enscribe export cups.emd --to latex -o cups-back.tex
 ```
 
 <a import-export | How import and export work> says what comes back, and <a interchange | What translates> says it construct by construct.
+
+If you tried Enscribe on a document of your own, you can say what happened in <a https://github.com/enscribejs/enscribe/discussions | the project's Discussions>.

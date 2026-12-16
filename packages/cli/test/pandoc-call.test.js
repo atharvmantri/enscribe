@@ -40,7 +40,7 @@
 // fixtures/ for a stored Pandoc tree, and a looping input cannot have one.
 //
 // Every case runs, and the failures are reported together, so a red run shows each case's state.
-// With no Pandoc on PATH the cases that need it are skipped, and one line says how many.
+// With no Pandoc on PATH the cases that need it are skipped, and each is named.
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { delimiter, dirname, isAbsolute, join, relative, sep } from 'node:path';
@@ -133,15 +133,22 @@ export function run_tests() {
   const version = pandocImport.pandocVersion?.() ?? (pandocImport.hasPandoc() ? 'unknown version' : null);
   const failures = [];
   const passed = [];
-  let skipped = 0;
+  const skipped = [];
+  const skippedOnWindows = [];
   const check = (name, needsPandoc, body) => {
-    if (needsPandoc && !version) { skipped++; return; }
+    if (needsPandoc && !version) { skipped.push(name); return; }
     try {
       const note = body();
       passed.push(note ? `${name} (${note})` : name);
     } catch (e) {
       failures.push(`${name}: ${e?.message ?? e}`);
     }
+  };
+
+  // A stand-in Pandoc is a shell script: it needs a POSIX shell, and no Pandoc.
+  const checkWithStandIn = (name, body) => {
+    if (process.platform === 'win32') skippedOnWindows.push(name);
+    else check(name, false, body);
   };
 
   check('one place starts Pandoc, with the memory limit on its command line', false, () => {
@@ -843,8 +850,7 @@ export function run_tests() {
     if (r.skipped) { console.log(`SKIP: pandoc-call — ${r.skipped}`); return; }
     assert.deepEqual(r.problems, [], r.problems.join('; '));
   });
-  if (process.platform === 'win32') skipped++;
-  else check('a line a kill cut in the middle is not reported (a stand-in Pandoc)', false, () => {
+  checkWithStandIn('a line a kill cut in the middle is not reported (a stand-in Pandoc)', () => {
     const input = join(INPUTS, 'include', 'main.tex');
     // At the memory limit, the runtime's own text lands on the cut line, which then ends with a line ending.
     const heap = withStandIn('heap-cut', ['import', input, '--emd', '--pandoc-memory', '16m']);
@@ -866,8 +872,7 @@ export function run_tests() {
   assert.ok(pandocImport.olderPandoc('3.6.3', '3.10') && pandocImport.olderPandoc('3.9.0.1', '3.10')
     && !pandocImport.olderPandoc('3.10', '3.10') && !pandocImport.olderPandoc('3.10.1', '3.10') && !pandocImport.olderPandoc('4.0', '3.10'),
     'versions compare part by part, as numbers (3.9.0.1 is older than 3.10, and 3.10.1 is not)');
-  if (process.platform === 'win32') skipped++;
-  else check('an older Pandoc stops an import and an export with one line (a stand-in Pandoc 3.6.3)', false, () => {
+  checkWithStandIn('an older Pandoc stops an import and an export with one line (a stand-in Pandoc 3.6.3)', () => {
     const line = 'enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install it from https://pandoc.org/installing.html';
     const input = join(INPUTS, 'include', 'main.tex');
     const read = withStandIn('old', ['import', input, '--emd']);
@@ -890,8 +895,7 @@ export function run_tests() {
 
   // Pandoc's log ("The call to Pandoc"), with a stand-in that writes one: what the call asks for, what it
   // gives first, what it returns, and which warnings it hands out. Needs a POSIX shell, and no Pandoc.
-  if (process.platform === 'win32') skipped++;
-  else check('the call asks for Pandoc\'s log, gives the macro file first, and hands out no warning a row says (a stand-in Pandoc)', false, () => {
+  checkWithStandIn('the call asks for Pandoc\'s log, gives the macro file first, and hands out no warning a row says (a stand-in Pandoc)', () => {
     const input = join(INPUTS, 'log', 'doc.tex');
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-log-stand-in-'));
     const record = join(dir, 'record.txt');
@@ -993,6 +997,7 @@ export function run_tests() {
   });
 
   for (const name of passed) console.log(`PASS: pandoc-call — ${name}`);
-  if (skipped) console.log(`SKIP: pandoc-call — ${skipped} cases skipped (no Pandoc on PATH)`);
+  for (const name of skipped) console.log(`SKIP: pandoc-call — ${name} (no Pandoc on PATH)`);
+  for (const name of skippedOnWindows) console.log(`SKIP: pandoc-call — ${name} (needs a POSIX shell)`);
   assert.equal(failures.length, 0, `pandoc-call: ${failures.length} case(s) failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
 }

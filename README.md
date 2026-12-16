@@ -47,7 +47,7 @@ Every other document system ships a compiler you run at a command line or inside
 
 **The Enscribe shorthand — the authoring syntax.** A compact syntax that translates losslessly into eHTML. It comes in two registers:
 
-- *Markdown-like shorthand* for casual prose. Standard markdown syntax works for the things markdown does well — headings, emphasis, lists, links, fenced code.
+- *Markdown-like shorthand* for casual prose. Markdown's headings, emphasis, lists and fenced code work as you type them. A link is written `<a https://example.org | the words>`, and an address typed in the text is a link; Markdown's own `[words](address)` is not read, and prints as typed.
 
 - *Tag shorthand* for anything that needs attributes, identifiers, or academic semantics. The form is `<tag #id .class attr=value | content>` — attributes first, then a pipe, then content — read as "tag with these attributes containing this content." Tags don't require explicit closing — like LaTeX's `\section{}`, a new peer-level tag implicitly ends the previous one.
 
@@ -85,7 +85,7 @@ Standard markdown headings carry the prose structure; tag shorthand is reached f
 
 The implementation is built on the [unified](https://unifiedjs.com/) ecosystem (remark/rehype), replacing earlier regex-based prototypes. See [`STATUS.md`](STATUS.md) for the capability checklist (what works today), [`DESIGN.md`](DESIGN.md) for the design rationale, and [`notes/specs/`](notes/specs/) for the architecture. The full documentation site — guides, an authoring reference, and an in-browser playground — is deployed at [enscribejs.github.io/enscribe](https://enscribejs.github.io/enscribe/); it is authored in [`docs-source/`](docs-source/) and built with `npm run build:site-all` (the output directory is gitignored).
 
-Found a bug, or want a feature? Open an issue at [github.com/enscribejs/enscribe/issues](https://github.com/enscribejs/enscribe/issues) — that is where all open work lives.
+If you tried Enscribe on a document of your own, you can say what happened in [the project's Discussions](https://github.com/enscribejs/enscribe/discussions).
 
 ## Install
 

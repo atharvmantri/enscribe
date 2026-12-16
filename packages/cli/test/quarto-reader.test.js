@@ -5,7 +5,7 @@
 //
 // Each case runs the reader through the one call to Pandoc (runPandoc), on an input of its own under
 // test/quarto-reader/ (not under fixtures/, where every importable file must have a stored tree). With
-// no Pandoc on PATH the cases that need it are skipped, and one line says how many.
+// no Pandoc on PATH the cases that need it are skipped, and each is named.
 import assert from 'node:assert';
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,9 +44,9 @@ export function run_tests() {
   const version = pandocVersion?.() ?? (hasPandoc() ? 'unknown version' : null);
   const failures = [];
   const passed = [];
-  let skipped = 0;
+  const skipped = [];
   const check = (name, needsPandoc, body) => {
-    if (needsPandoc && !version) { skipped++; return; }
+    if (needsPandoc && !version) { skipped.push(name); return; }
     try {
       const note = body();
       passed.push(note ? `${name} (${note})` : name);
@@ -305,6 +305,6 @@ export function run_tests() {
   });
 
   for (const name of passed) console.log(`PASS: quarto-reader — ${name}`);
-  if (skipped) console.log(`SKIP: quarto-reader — ${skipped} cases skipped (no Pandoc on PATH)`);
+  for (const name of skipped) console.log(`SKIP: quarto-reader — ${name} (no Pandoc on PATH)`);
   assert.equal(failures.length, 0, `quarto-reader: ${failures.length} case(s) failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
 }
