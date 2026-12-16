@@ -75,8 +75,7 @@ export const WEBSITE_SHELL_CSS = `
 }`;
 
 // The link "Open in playground" (`playgroundHref`), for the command published as 0.5.0 only. 0.6.0 drops it (#730).
-const playgroundLink = (href) => `<style>
-.enscribe-site .content .enscribe-playground-cta {
+const PLAYGROUND_LINK_CSS = `.enscribe-site .content .enscribe-playground-cta {
   max-width: var(--enscribe-content-width);
   margin: 0 auto var(--enscribe-space-4);
   padding: 0 var(--enscribe-content-padding);
@@ -89,9 +88,7 @@ const playgroundLink = (href) => `<style>
   text-decoration: none;
   font-weight: 600;
 }
-.enscribe-site .content .enscribe-playground-cta a:hover { text-decoration: underline; }
-</style>
-<div class="enscribe-playground-cta"><a href="${escapeHtml(href)}">Open in playground ↗</a></div>\n`;
+.enscribe-site .content .enscribe-playground-cta a:hover { text-decoration: underline; }`;
 
 /** The ONE universal website head — the union of every page type's current head-assets. Article
  *  heads carry default.css + WEBSITE_NAV_CSS; book heads (pageShell) carry default.css +
@@ -253,7 +250,9 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
   // / no master theme) ⇒ the head is byte-unchanged. A page's OWN theme, rendered inside its content fragment,
   // still wins locally over this site default.
   const themeStyle = themeCss ? `\n<style>\n${themeCss}\n</style>` : '';
-  const cta = playgroundHref ? playgroundLink(playgroundHref) : '';
+  const cta = playgroundHref
+    ? `<div class="enscribe-playground-cta"><a href="${escapeHtml(playgroundHref)}">Open in playground ↗</a></div>\n`
+    : '';
   // #456: the opt-in `<config sidebar>` left nav — parity with the live shell (composeWebsiteShell), which
   // wraps `${sidebar}${content}` in `.enscribe-site-withsidebar`. Absent (default) ⇒ the byte-unchanged
   // single-column body. The sidebar's `?page=` links are relativized per page by the caller's `staticize`.
@@ -269,7 +268,7 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
 <title>${escapeHtml(title || 'Enscribe')}</title>
 ${headMeta ? headMeta + '\n' : ''}${HEAD_ASSET_LINKS}
 <style>
-${universalHeadStyle(defaultCss)}
+${universalHeadStyle(defaultCss)}${playgroundHref ? `\n${PLAYGROUND_LINK_CSS}` : ''}
 </style>${themeStyle}
 </head>
 <body>
