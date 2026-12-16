@@ -103,6 +103,8 @@ function asRead(document) {
   const copy = document.querySelector('.enscribe-site .content').cloneNode(true);
   const frame = copy.querySelector('.enscribe-edit-main');
   frame?.replaceWith(...frame.querySelector('[data-edit-pane="preview"]').childNodes);
+  const own = copy.querySelector('div[class="enscribe-layout"]');   // what a chapter stands in, in the frame (#722)
+  own?.replaceWith(...own.childNodes);
   for (const el of copy.querySelectorAll('script, style, link')) el.remove();
   for (const a of copy.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), document.location.href).href.replace(/index\.html(?=$|#)/, ''));
   for (const b of copy.querySelectorAll('[data-enscribe-bound]')) { b.removeAttribute('data-enscribe-bound'); b.setAttribute('hidden', ''); }
@@ -214,14 +216,15 @@ export async function run_tests() {
         assert.equal(r.status, 0, r.stderr);
         return { to, said: r.stdout + r.stderr };
       };
-      const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads.';
+      const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads. Everyone can read them, comments included.';
       const REPLACED = '`playground=` is not used any more. Write `<config editable />` and every page has its own editor.';
       const count = (text, part) => text.split(part).length - 1;
 
       const yes = run('editable');
       assert.deepEqual(readdirSync(yes.to).filter((n) => ENGINE.includes(n) || n === 'default.css'), ENGINE, 'the engine, the editor and its styles stand once, at the root, and nothing the pages do not use');
       assert.ok(existsSync(join(yes.to, REFERENCES)) && existsSync(join(yes.to, 'group/guide', SOURCE)));
-      assert.equal(count(yes.said, PUBLISHED), 1, `the build says once that the source is published: ${yes.said}`);
+      assert.equal(count(yes.said, PUBLISHED), 1, `the build says once that the source is published, comments included: ${yes.said}`);
+      assert.ok(readFileSync(join(yes.to, SOURCE), 'utf8').includes('a private remark') && !readFileSync(join(yes.to, 'index.html'), 'utf8').includes('a private remark'), 'a comment is in the published source, and the page does not show it');
 
       for (const config of ['', 'editable=false']) {
         const no = run(config);
@@ -345,12 +348,14 @@ async function inBrowser(dir, from) {
     p = await open('/group/about/?edit', 600); await until(p, editor, '`?edit` on a narrow screen opens the editor');
     assert.deepEqual([(await state(p)).mode, (await state(p)).buttons], ['edit', 'View,Edit'], 'and Edit on a narrow one');
     p = await open('/group/guide/first.html');
-    assert.equal((await state(p)).buttons, 'View,Edit', 'a chapter has View and Edit');
+    assert.equal((await state(p)).buttons, 'View,Edit,Side by side', 'a chapter has the buttons an article has (#722)');
     await press(p, 'edit'); await until(p, editor, 'a chapter\'s editor opens');
     await p.type('.cm-content', 'Typed. '); await press(p, 'view');
     await until(p, () => document.querySelector('main.enscribe-body').textContent.includes('Typed.'), 'a chapter shows its change');
     const lists = await p.eval(() => [document.querySelector('nav.enscribe-onthispage')?.getBoundingClientRect().height > 0, document.querySelector('nav.enscribe-chapter-rail a[aria-current], nav.enscribe-chapter-rail a.enscribe-toc-active') != null]);
     assert.deepEqual(lists, [true, true], 'with the lists beside it, and the chapter marked in them');
+
+    await besideItsSource(browser, base, out);
 
     // Files that cannot be had.
     refuse = true;
@@ -372,4 +377,88 @@ async function inBrowser(dir, from) {
     await browser.close();
     server.close();
   }
+}
+
+// ── (4) #722: a book's chapter beside its source ──────────────────────────────────────────────────────────
+// However the book's lists are arranged, a chapter Side by side stands as any page does in the same window: the same
+// edges, the same longest line. Its lists step aside, and stand where they were in View; the links to the previous and
+// the next chapter are there on every screen. Printed, it is the page of View. On a built site, and in a live folder
+// opened with `?edit`.
+async function besideItsSource(browser, base, out) {
+  const BOOKS = {
+    lists: '', 'no-chapters': 'chapter-nav=false', 'no-lists': 'chapter-nav=false on-this-page=false', notes: 'note-position=margin',
+    float: 'chapter-nav-side=right on-this-page-side=left', combined: 'combined-nav', 'notes-float': 'note-position=margin on-this-page-side=left',
+  };
+  const WIDTHS = [960, 1000, 1200, 1440, 1920];
+  const text = (name) => Array.from({ length: 24 }, (_, i) => `${i % 8 ? '' : `<section #sec:${name}-${i} | Part ${i / 8}>\n\n`}Paragraph ${i}. ${'Some words that fill a line or more of the page. '.repeat(6)}${i === 1 ? '<note | A note.>' : ''}`).join('\n\n');
+  const src = join(out, '..', 'beside-src');
+  const write = (name, source) => { mkdirSync(dirname(join(src, name)), { recursive: true }); writeFileSync(join(src, name), source, 'utf8'); };
+  write('index.emd', `<meta type=website>\n<title | Beside>\n</meta>\n\n<config editable />\n\n<nav>\n<item src="page" +homepage | Page>\n${Object.keys(BOOKS).map((b) => `<item src="${b}" | ${b}>`).join('\n')}\n</nav>\n`);
+  write('page/index.emd', `<meta type=article slug=page>\n<title | Page>\n</meta>\n\n<config toc toc-location=left />\n\n${text('page')}\n`);
+  for (const [book, config] of Object.entries(BOOKS)) {
+    write(`${book}/index.emd`, `<meta type=book slug=${book}>\n<title | Book>\n</meta>\n\n<config ${config} />\n\n<chapter src=one.emd />\n\n<chapter src=two.emd />\n\n<chapter src=three.emd />\n`);
+    for (const c of ['one', 'two', 'three']) write(`${book}/${c}.emd`, `<meta title="${c}" />\n\n${text(`${book}-${c}`)}\n`);
+  }
+  for (const args of [['index.emd', '-o', 'built'], ['page/index.emd', '--live', '-o', 'live-page'], ['lists/index.emd', '--live', '-o', 'live-lists'], ['no-lists/index.emd', '--live', '-o', 'live-no-lists']]) {
+    const r = spawnSync(process.execPath, [CLI, 'build', join(src, args[0]), ...args.slice(1, -1), join(out, 'beside', args.at(-1))], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  }
+
+  const look = () => {
+    const shows = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const across = (el) => { if (!el || !shows(el)) return null; const { left, width } = el.getBoundingClientRect(); return [Math.round(left), Math.round(width)]; };
+    return {
+      text: across([...document.querySelectorAll('main p')].find((el) => el.textContent.startsWith('Paragraph') && shows(el))), source: across(document.querySelector('.cm-editor')),
+      lists: [...document.querySelectorAll('nav.enscribe-chapter-rail, nav.enscribe-onthispage')].filter(shows).map((el) => [el.className, ...across(el)].join(' ')),
+      on: ['one', 'three'].filter((c) => [...document.querySelectorAll('main a:not(.enscribe-chapter-arrow)')].some((a) => shows(a) && new RegExp(`(^|=)${c}(\\.html)?$`).test(a.getAttribute('href')))),
+      notes: [...document.querySelectorAll('main sidenote')].filter(shows).length, arrows: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter(shows).length,
+      wider: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  };
+  const failures = [];
+  const measure = async (path, edit = '') => {
+    const p = await browser.page(false);
+    await p.setViewport({ width: WIDTHS.at(-1), height: 900 });
+    await p.goto(`${base}/beside/${path}${edit}`);
+    await p.waitFor('main p, .cm-content', 8000);
+    const press = async (mode) => { await p.click(`button[data-enscribe-mode="${mode}"]`); await p.waitFor('.cm-content', 8000); await p.eval(() => new Promise((r) => setTimeout(r, 150))); };
+    const each = async () => { const seen = {}; for (const w of WIDTHS) { await p.setViewport({ width: w, height: 900 }); await p.eval(() => new Promise((r) => setTimeout(r, 60))); seen[w] = await p.eval(look); } return seen; };
+    if (edit) { await p.waitFor('.cm-content', 8000); await press('view'); }
+    const read = await each();
+    const printed = async () => { await p.emulatePrint(true); const seen = JSON.stringify(await each()); await p.emulatePrint(false); return seen; };
+    const paper = await printed();
+    const top = () => p.eval(() => { const el = [...document.querySelectorAll('main p')].find((x) => x.getBoundingClientRect().height && x.getBoundingClientRect().bottom > 0); return [el.textContent.slice(0, 13), Math.round(el.getBoundingClientRect().top)]; });
+    await p.eval(() => { const el = [...document.querySelectorAll('main p')].find((x) => x.textContent.startsWith('Paragraph 12.')); window.scrollBy(0, el.getBoundingClientRect().top + 5); });
+    const was = await top();
+    await press('side');
+    const is = await top();
+    if (was[0] !== is[0] || Math.abs(was[1] - is[1]) > 2) failures.push(`${path}: in View ${was} was at the top; Side by side, ${is}`);
+    const side = await each();
+    if (await printed() !== paper) failures.push(`${path}: printed from Side by side, the page is laid out otherwise than from View`);
+    await press('view'); const back = await each();
+    await press('edit'); const alone = await each();
+    for (const w of WIDTHS) {
+      if (JSON.stringify(back[w]) !== JSON.stringify(read[w])) failures.push(`${path}, ${w}px: View after Side by side ${JSON.stringify(back[w])}; it was ${JSON.stringify(read[w])}`);
+      if (alone[w].text) failures.push(`${path}, ${w}px: Edit must show the source alone`);
+      if (JSON.stringify(alone[w].lists) !== JSON.stringify(read[w].lists)) failures.push(`${path}, ${w}px: in Edit the lists are ${JSON.stringify(alone[w].lists)}; in View ${JSON.stringify(read[w].lists)}`);
+    }
+    return { read, side };
+  };
+  const compare = (path, ordinary, chapter) => {
+    for (const w of WIDTHS) {
+      const [a, c] = [ordinary.side[w], chapter.side[w]];
+      if (JSON.stringify([a.source, a.text]) !== JSON.stringify([c.source, c.text])) failures.push(`${path}, ${w}px, Side by side: the source and the text stand at ${JSON.stringify([c.source, c.text])}; those of an ordinary page at ${JSON.stringify([a.source, a.text])}`);
+      if (c.lists.length) failures.push(`${path}, ${w}px: Side by side the lists are still there: ${c.lists.join('; ')}`);
+      if (c.on.join() !== 'one,three') failures.push(`${path}, ${w}px: Side by side there are links to ${c.on.join() || 'no chapter'}`);
+      if (c.arrows) failures.push(`${path}, ${w}px: Side by side the arrows stand over the page`);
+      if (c.notes) failures.push(`${path}, ${w}px: Side by side the notes must stand at the end`);
+      if (c.wider > 1) failures.push(`${path}, ${w}px: Side by side is ${c.wider}px wider than the screen`);
+    }
+  };
+  const ordinary = await measure('built/');
+  for (const book of Object.keys(BOOKS)) compare(book, ordinary, await measure(`built/${book}/two.html`));
+  const live = await measure('live-page/', '?edit');
+  for (const book of ['lists', 'no-lists']) compare(`live ${book}`, live, await measure(`live-${book}/`, '?chapter=two&edit'));
+  assert.deepEqual(failures, [], `#722: a chapter beside its source, 960–1920px — got:\n  ${failures.join('\n  ')}`);
+  console.log(`PASS: editable website — #722: a book's chapter beside its source stands as any page does, 960–1920px, with the book's lists in ${Object.keys(BOOKS).length} arrangements, built and live; the lists are back in View and Edit (Tier 2)`);
 }

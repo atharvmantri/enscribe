@@ -100,6 +100,8 @@ const seen = (region) => {
   const copy = region.cloneNode(true);
   const held = copy.querySelector('.enscribe-edit-main');
   held?.replaceWith(...held.querySelector('[data-edit-pane="preview"]').childNodes);
+  const own = copy.querySelector('div[class="enscribe-layout"]');   // what a chapter stands in, in the frame (#722)
+  own?.replaceWith(...own.childNodes);
   const around = copy.querySelector('main')?.parentNode;   // the editor's own place around a text with no list beside it
   if (around && around !== copy && !around.className) around.replaceWith(...around.childNodes);
   return copy.innerHTML;
@@ -236,15 +238,15 @@ export async function run() {
     assert.equal(document.activeElement, button('edit'), 'a window made narrow moves the focus to Edit, the state it is in');
   });
 
-  // ── A book: a chapter has View and Edit, the cover has no control; an edit stays with its chapter ────
-  await page({}, async () => {
+  // ── A book: a chapter has the control, the cover has none; an edit stays with its chapter ────────────
+  await page({}, async ({ narrow }) => {
     const s = standIn();
     const root = await mountLiveShell('#root', 'master-book.emd', { editorFactory: s.factory, editDebounceMs: 0 });
     assert.deepEqual(offered(), [], 'the cover has no source to show, so no control');
     const go = async (href) => { const a = document.createElement('a'); a.href = href; root.append(a); a.click(); await settle(); };
     const [, one, two] = [...new Set([...root.querySelectorAll('a[href^="?chapter="]')].map((a) => a.getAttribute('href')))];   // the preface, then the chapters
     await go(one);
-    assert.deepEqual(offered(), [VIEW, EDIT], 'a chapter has View and Edit (#722)');
+    assert.deepEqual(offered(), [VIEW, EDIT, SIDE], 'a chapter has the buttons an article has (#722)');
     await press('edit');
     assert.equal(inForce(), 'edit');
     assert.equal(s.text, SERVED['chapter-1.emd'], 'the source is the chapter\'s own file');
@@ -252,14 +254,21 @@ export async function run() {
     assert.equal(status().textContent, 'Changed here only');
     await go(two);
     assert.deepEqual([inForce(), s.text === SERVED['chapter-2.emd']], ['edit', true], 'the next chapter opens in the same state');
+    await press('side');
+    assert.deepEqual([inForce(), pressed()], ['side', SIDE], 'Side by side is in force');
+    s.type(`${SERVED['chapter-2.emd']}\n\nA second sentence.\n`); await settle();
+    assert.ok(pane().textContent.includes('A second sentence.'), 'and the chapter follows what is typed');
     await go('?');
     assert.deepEqual(offered(), [], 'the cover again');
     await go(one);
     await press('view');
     assert.ok(root.textContent.includes('An added sentence.'), 'View shows the changed chapter, also after a visit elsewhere');
     assert.equal(status().textContent, 'Changed here only', 'and the bar says so');
+    await press('side');
+    narrow();
+    assert.deepEqual([inForce(), offered()], ['edit', [VIEW, EDIT]], 'on a screen too narrow for two columns, Edit, as for an article');
   });
-  console.log('PASS: page-modes — a book\'s chapter has View and Edit, its cover no control');
+  console.log('PASS: page-modes — a book\'s chapter has the control an article has, its cover none');
 
   // ── View of a book's chapter is the reading render, alone and as a page of a site ───────────────────
   for (const [master, search] of [['bk/index.emd', ''], ['site.emd', '?page=bk']]) {
@@ -301,6 +310,12 @@ export async function run() {
       s.type(both);
       await go('extra');
       assert.deepEqual([inForce(), s.text], ['edit', both], `${where}: a chapter written inside another's file shows that file`);
+      await press('side');
+      s.type(both.replace('<chapter | Extra>', '')); await settle();
+      assert.ok(pane().textContent.includes('the book has no such chapter any more'), `${where}: a chapter taken out of its file says so`);
+      s.type(both); await settle();
+      assert.ok(pane().textContent.includes('Words of its own.') && !pane().textContent.includes('no such chapter'), `${where}: put back, it is there again`);
+      await press('edit');
       await go('second');
       assert.equal(s.text, SERVED['bk/c2.emd'], `${where}: and the next chapter its own`);
 
@@ -339,7 +354,7 @@ export async function run() {
   await page({ search: '?chapter=second' }, async () => {
     const s = standIn();
     const root = await mountLiveShell('#root', 'gap.emd', { editorFactory: s.factory, edit: true, editDebounceMs: 0 });
-    assert.deepEqual([inForce(), s.text], ['edit', SERVED['bk/c2.emd']], '#692: a missing chapter does not keep the book from being edited');
+    assert.deepEqual([inForce(), s.text], ['side', SERVED['bk/c2.emd']], '#692: a missing chapter does not keep the book from being edited');
     s.type(`${s.text}\nMore.\n`); await press('view');
     assert.ok(root.textContent.includes('More.'));
     const gone = [...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href')).find((h) => /chapter=/.test(h) && !h.includes('second'));
@@ -348,7 +363,7 @@ export async function run() {
   });
   console.log('PASS: page-modes — a book with a missing chapter can be edited (#692)');
 
-  // ── A live website: each page says what it can do; View after a change is the reading render ─────────
+  // ── A live website: a page has an editor or none; View after a change is the reading render ─────────
   await page({ search: '?page=one' }, async ({ document: doc }) => {
     const s = standIn();
     const root = await mountLiveShell('#root', 'site.emd', { editorFactory: s.factory, editDebounceMs: 0 });
