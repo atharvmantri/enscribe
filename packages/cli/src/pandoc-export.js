@@ -230,7 +230,7 @@ export function loadExportTables(interchange, cases) {
     return [n, loadRows(rows, {
       cases: Object.fromEntries(Object.entries(cases).filter(([key]) => namedRows(key).some((id) => own.has(id)))),
       view: enscribeView, from: ENSCRIBE_SIDE, to: PANDOC_SIDE,
-      table: n === 'pandoc' ? "the table of Pandoc's tree" : `the ${interchange[n].name} table`, converter: 'the exporter',
+      table: n === 'pandoc' ? "the table of Pandoc's tree" : `the ${interchange[n].name} table`, converter: 'the exporter', complete: true,
     })];
   }));
 }
