@@ -1079,6 +1079,26 @@ export function run_tests() {
     console.log('PASS: pandoc-import — LaTeX, the review of slice L3: environments of two kinds, the comment counter, \\begin{document}\'s line, a file name with parentheses, a closing non-breaking space');
   }
 
+  // ── A brace group (Pandoc's span of no id, class or attribute) keeps nothing of its own: what it holds stands in its
+  //    place, everywhere, and nothing is said ("The table of Pandoc's tree"). A picture in braces is its figure's.
+  {
+    const bare = (...c) => ({ t: 'Span', c: [['', [], []], c] });
+    const said = [];
+    const image = { t: 'Image', c: [['', [], []], [], ['river.png', '']] };
+    const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [bare(S('Otters'))] } }, blocks: [
+      { t: 'Para', c: [S('Some'), SP, bare(S('small'), SP, bare(S('words'))), S('.')] },
+      { t: 'Header', c: [1, ['', [], []], [S('A'), SP, bare(S('river'))]] },
+      { t: 'Figure', c: [['fig:r', [], []], [null, [{ t: 'Plain', c: [S('A'), SP, S('river.')] }]], [{ t: 'Plain', c: [bare(image)] }]] },
+      // The same of a picture in `center`, as many LaTeX figures are written.
+      { t: 'Figure', c: [['fig:s', [], []], [null, [{ t: 'Plain', c: [S('Centred.')] }]], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Para', c: [image] }]] }]] },
+    ] }, { table: 'latex', onDropped: (m) => said.push(m) });
+    const emd = writeImported(tree, new VFile({ path: 'x.emd' }), null);
+    assert.match(emd, /Some small words\./, emd);
+    assert.equal(emd.match(/<fig\b/g).length, 2, `each picture stands once, in its figure:\n${emd}`);
+    assert.deepEqual(said.filter((m) => /span|other than its image/.test(m)), [], `and nothing is said of the group: ${JSON.stringify(said)}`);
+    console.log('PASS: pandoc-import — a brace group is opened: its words, a heading\'s, a title\'s and a figure\'s picture in their place, with nothing said');
+  }
+
   // ── What the LaTeX export writes, read back (slice L4; replies 32-9 and 32-10): every statement element of
   //    Enscribe's and the proof, as amsthm's styles print them; a starred environment, unnumbered; a proof's
   //    "Proof (X)" the name X; an empty date, no element; \maketitle and \tableofcontents taken, nothing said.

@@ -895,9 +895,21 @@ function figureImages(n) {
   for (const { node } of pandocNodes({ meta: {}, blocks: n.c[2] ?? [] })) if (node.t === 'Image') out.push(node);
   return out;
 }
-/** A block of a figure's body that holds only its images, with the space between them. */
-const onlyImages = (b) => (b.t === 'Plain' || b.t === 'Para') && b.c.some((x) => x.t === 'Image')
-  && b.c.every((x) => x.t === 'Image' || x.t === 'Space' || x.t === 'SoftBreak');
+/**
+ * A tree with its brace groups opened: a group (`{\\small words}`) is to Pandoc a span of no id, class or attribute,
+ * which keeps nothing of its own, so what it holds stands in its place, everywhere ("The table of Pandoc's tree").
+ */
+function openGroups(tree) {
+  const group = (x) => x.t === 'Span' && x.c[0][0] === '' && x.c[0][1].length === 0 && x.c[0][2].length === 0;
+  const opened = (inlines) => inlines.flatMap((x) => (group(x) ? opened(x.c[1]) : [x]));
+  const open = (lists) => { for (const [family, list] of lists) if (family === INLINES && list?.some(group)) list.splice(0, list.length, ...opened(list)); };
+  for (const value of Object.values(tree?.meta ?? {})) open(metaContent(value));
+  for (const { node, family } of pandocNodes(tree)) if (family !== 'Meta') open(PANDOC_CONTENT[node.t]?.(node.c) ?? []);
+  return tree;
+}
+/** A block of a figure's body that holds only its images, with the space between them, or centres such blocks (LaTeX's `center`). */
+const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].length > 0 && b.c[1].every(onlyImages)
+  : (b.t === 'Plain' || b.t === 'Para') && b.c.some((x) => x.t === 'Image') && b.c.every((x) => x.t === 'Image' || x.t === 'Space' || x.t === 'SoftBreak'));
 
 /** An entry of the metadata's value, as a list of values (a list gives its items). */
 const metaItems = (value) => (value?.t === 'MetaList' ? value.c : value ? [value] : []);
@@ -2607,12 +2619,7 @@ function mapInlines(inlines, at = FLOW) {
  * the space round a mark goes with it. One rule for every mark (`\appendix`'s, the list's).
  */
 function marksEndParagraphs(blocks) {
-  // A brace group (`{\small\printbibliography}`: Pandoc's span of no id, class or attribute, which keeps
-  // nothing of its own) is no inline of its own: a mark in it stands in the paragraph, and the group is opened.
-  const group = (x) => x.t === 'Span' && attrOf(x)[0] === '' && attrOf(x)[1].length === 0 && attrOf(x)[2].length === 0;
-  const holdsMark = (x) => isMark(x) || (group(x) && x.c[1].some(holdsMark));
-  const open = (inlines) => inlines.flatMap((x) => (group(x) && holdsMark(x) ? open(x.c[1]) : [x]));
-  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(holdsMark) && !(b.c.length === 1 && isMark(b.c[0]));
+  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(isMark) && !(b.c.length === 1 && isMark(b.c[0]));
   if (!(blocks ?? []).some(ends)) return blocks;
   // What stands between words goes with the mark: a space, a line's end, and a line break (`\\`), which ends no
   // line where the paragraph ends.
@@ -2627,7 +2634,7 @@ function marksEndParagraphs(blocks) {
       if (words.length) out.push({ t: b.t, c: words });
       words = [];
     };
-    for (const x of open(b.c)) {
+    for (const x of b.c) {
       if (isMark(x)) { flush(); out.push({ t: b.t, c: [x] }); } else words.push(x);
     }
     flush();
@@ -3035,7 +3042,7 @@ export function convertPandoc(ast, opts = {}) {
   _otherLabels = new Map();
   _cellLines = new Map();
   _writtenTables = [];
-  _ast = ast;
+  _ast = openGroups(ast);
   _listingChunks = null;
   _givenLabels = null;
   _displayLabels = null;

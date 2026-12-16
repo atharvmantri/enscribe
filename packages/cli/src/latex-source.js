@@ -7,6 +7,7 @@
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { LatexPegParser } from '@unified-latex/unified-latex-util-pegjs';
+import { isMathEnvironment, starredMathEnvironment } from '@enscribejs/enscribe/core/math-environments';
 
 /**
  * The forms Pandoc misreads, each with how it takes its arguments, in order: `*` a star, `[` and `(` an option
@@ -16,7 +17,7 @@ import { LatexPegParser } from '@unified-latex/unified-latex-util-pegjs';
  * "Pandoc misreads each form as an author writes it" (test/latex-source.test.js) fails then.
  */
 export const RESTATED = Object.freeze({
-  // A box that scales what it holds: what it holds (#744).
+  // A box that scales what it holds: what it holds, in its braces (#744).
   boxes: { resizebox: '*{{{', scalebox: '{[{' },
   // A rule under some columns: a rule (#745).
   rules: { cline: '{', cmidrule: '[({' },
@@ -30,8 +31,15 @@ export const RESTATED = Object.freeze({
 });
 /** The marks that end a long table's parts, each part before its mark. */
 const PART_MARKS = ['endfirsthead', 'endhead', 'endfoot', 'endlastfoot'];
-/** The rules of a table, which are no part of a row, each with its arguments, as RESTATED writes them. */
-const RULES = { hline: '', toprule: '[', midrule: '[', bottomrule: '[', noalign: '{', ...RESTATED.rules };
+/** The environments Pandoc reads as the table of a `table`, and gives its caption. */
+const TABLES = new Set(['tabular', 'tabular*', 'tabularx']);
+/**
+ * The environments a box may hold: Pandoc reads each of them in the braces of the box. A box with any other (a
+ * drawing, whose commands and numbers would come in as words) is left as it stands, and said as a command left out.
+ */
+const READ_IN_A_BOX = new Set([...TABLES, 'longtable', 'minipage', 'center', 'threeparttable', 'tablenotes', 'itemize', 'enumerate']);
+/** A text longer than this is the data of a drawing, not a document: its tree would take gigabytes, and it is read as none. */
+const LONGEST = 1_000_000;
 
 const has = (map, name) => Object.hasOwn(map, name);
 const start = (node) => node.position.start.offset;
@@ -42,9 +50,11 @@ const stop = (node) => node.position.end.offset;
 /**
  * A text as it is given to the parser, of the same length: its literal text made literal to a grammar that knows
  * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim`, nor that a `%` in a web address
- * begins no comment. LIFESPAN: until unified-latex reads these two itself.
+ * begins no comment; and a line's end in two characters as one, which it reads as a blank line. LIFESPAN: until
+ * unified-latex reads these three itself.
  */
 const asKnown = (text) => text
+  .replace(/\r\n/g, ' \n')
   .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v')
   .replace(/\\(?:url|href|path|nolinkurl)\s*(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|([^\w\s{([])[^\n]*?\1)/g, (address) => address.replace(/%/g, '.'));
 
@@ -52,6 +62,7 @@ const asKnown = (text) => text
 const _trees = new Map();
 /** The parser's tree of a text: its nodes. A text the parser cannot read has none, so nothing of it is restated. */
 function nodesOf(text) {
+  if (text.length > LONGEST) return [];
   if (!_trees.has(text)) {
     if (_trees.size > 50) _trees.clear();
     try { _trees.set(text, LatexPegParser.parse(asKnown(text)).content); } catch { _trees.set(text, []); }
@@ -59,13 +70,15 @@ function nodesOf(text) {
   return _trees.get(text);
 }
 
-const MATHEMATICS = new Set(['inlinemath', 'displaymath', 'mathenv']);
+/** Whether a node is mathematics: the parser's kinds, and the environments of Enscribe's own table, which it takes for text. */
+const isMathematics = (node) => ['inlinemath', 'displaymath', 'mathenv'].includes(node.type)
+  || (node.type === 'environment' && (node.env === 'array' || isMathEnvironment(node.env) || starredMathEnvironment(node.env) !== null));
 /** Every node under `list`, in order, with the list it stands in, its place there, and whether it is mathematics. A listing's text has no position, and is none. */
 function* walk(list, math = false) {
   for (const [i, node] of list.entries()) {
     if (!node.position) continue;
     yield { node, list, i, math };
-    if (Array.isArray(node.content)) yield* walk(node.content, math || MATHEMATICS.has(node.type) || node.env === 'array');
+    if (Array.isArray(node.content)) yield* walk(node.content, math || isMathematics(node));
   }
 }
 
@@ -94,11 +107,15 @@ function argumentsAfter(list, i, signature) {
   return { at, group };
 }
 
-/** Where `\begin{document}` is: its position, or null with none. One that is never closed is a command to the parser. */
-function beginOf(nodes) {
-  const found = nodes.find((node, i) => node.env === 'document'
-    || (node.type === 'macro' && node.content === 'begin' && nodes[i + 1]?.type === 'group' && nodes[i + 1].content.length === 1 && isWord(nodes[i + 1].content[0], 'document')));
-  return found ? found.position.start : null;
+/**
+ * The body of a text: the nodes of its `document`, or all of a text with none (a file that another reads in); and
+ * `at`, where its `\begin{document}` is, or null. One that is never closed is a command to the parser.
+ */
+function bodyOf(nodes) {
+  const i = nodes.findIndex((node, k) => node.env === 'document'
+    || (isMacro(node, { begin: '' }) && isWord(argumentsAfter(nodes, k, '{')?.group.content[0], 'document')));
+  if (i < 0) return { at: null, list: nodes };
+  return { at: nodes[i].position.start, list: nodes[i].env === 'document' ? nodes[i].content : nodes.slice(i + 1) };
 }
 
 // ─── The forms, restated ────────────────────────────────────────────────────
@@ -106,29 +123,30 @@ function beginOf(nodes) {
 /**
  * A LaTeX text with the forms Pandoc misreads restated, and an entry for each but a short rule, as Pandoc's log has
  * entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
- * The preamble is left alone, and so is mathematics.
+ * The preamble is left alone, and so is mathematics; and a form is left alone where Pandoc would misread what it is
+ * restated as, so that an import is never the worse for it. `files`: the files read in, where they are known.
  */
-export function restateLatex(text) {
-  const nodes = nodesOf(text);
-  const body = beginOf(nodes)?.offset ?? 0;
+export function restateLatex(text, files = []) {
   const pieces = []; // [start, stop, the words in its place]
   const entries = [];
   const long = [];
   const say = (name, node) => entries.push({ type: 'Restated', name, line: node.position.start.line });
-  for (const { node, list, i, math } of walk(nodes)) {
-    if (math || start(node) < body) continue;
+  for (const { node, list, i, math } of walk(bodyOf(nodesOf(text)).list)) {
+    if (math) continue;
     if (isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
       if (its) pieces.push([start(node), stop(its.group), '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
       const its = argumentsAfter(list, i, RESTATED.boxes[node.content]);
-      if (!its) continue;
-      pieces.push([start(node), start(its.group) + 1, ''], [stop(its.group) - 1, stop(its.group), '']);
+      if (!its || !isReadInABox(text, its.group.content, files)) continue;
+      // Its braces stay, so that nothing in them reaches the words round it; the empty box before them keeps them from
+      // being an argument of the command that stands there (`\centering`).
+      pieces.push([start(node), start(its.group), '\\mbox{}']);
       say(`\\${node.content}`, node);
     } else if (node.type === 'environment' && has(RESTATED.floats, node.env)) {
       const [plain, signature] = RESTATED.floats[node.env];
       const its = argumentsAfter(node.content, -1, signature);
-      if (!its) continue;
+      if (!its || !isReadPlain(text, node, plain)) continue;
       const opening = its.at < 0 ? start(node) + `\\begin{${node.env}}`.length : stop(node.content[its.at]);
       pieces.push([start(node), opening, `\\begin{${plain}}`], [stop(node) - `\\end{${node.env}}`.length, stop(node), `\\end{${plain}}`]);
       say(`\\begin{${node.env}}`, node);
@@ -139,23 +157,49 @@ export function restateLatex(text) {
   return { text: pieces.length ? changed(text, pieces) : text, entries: entries.sort((a, b) => a.line - b.line) };
 }
 
-/** What the nodes of a table's part hold: whether any row, and whether the last one is not ended by a `\\`. */
-function rowsOf(list) {
-  let any = false;
-  let open = false;
-  for (let i = 0; i < list.length; i++) {
-    const node = list[i];
-    if (['whitespace', 'comment', 'parbreak'].includes(node.type)) continue;
-    if (isMacro(node, RULES)) i = argumentsAfter(list, i, RULES[node.content])?.at ?? i;
-    else if (isMacro(node, { '\\': '', tabularnewline: '' })) { i = argumentsAfter(list, i, '*[').at; open = false; } else any = open = true;
-  }
-  return { any, open };
+/** Whether Pandoc reads what a box holds: no environment but those of READ_IN_A_BOX and mathematics, and no file read in but one of which that holds. */
+function isReadInABox(text, list, files, within = []) {
+  return [...walk(list)].every(({ node, math }) => node.type !== 'environment' || math || isMathematics(node) || READ_IN_A_BOX.has(node.env))
+    && [...inputsOf(text, list).keys()].every((name) => {
+      const file = within.includes(name) ? undefined : files.find((f) => f.name === name);
+      return file !== undefined && isReadInABox(file.text, nodesOf(file.text), files, [...within, name]);
+    });
 }
 
 /**
- * The pieces of a long table that holds a second heading, or a row in a foot: the first heading stands, its mark
- * with it, and the other parts go; the last foot's row is set before the table's end, on its line. A table with
- * neither is read right by Pandoc, and gets none. Whether it got any.
+ * Whether Pandoc reads a float right as its plain kind: it gives every table and picture in it the last of its
+ * captions (a `subfigure`'s is its own), and a `table`'s caption to a table alone.
+ */
+function isReadPlain(text, node, plain) {
+  const captions = (list) => list.reduce((n, x) => n + (isMacro(x, { caption: '' }) ? 1 : 0) + (Array.isArray(x.content) && x.env !== 'subfigure' ? captions(x.content) : 0), 0);
+  return captions(node.content) <= 1
+    && (plain !== 'table' || inputsOf(text, node.content).size > 0 || [...walk(node.content)].some((x) => TABLES.has(x.node.env)));
+}
+
+const ROW_ENDS = { '\\': '', tabularnewline: '' };
+/** Whether a part of a table holds a row: the end of one, an `&` or a `\multicolumn`. Rules, space and a caption are none. */
+const holdsRow = (list) => list.some((node) => isMacro(node, ROW_ENDS) || isMacro(node, { multicolumn: '' }) || isWord(node, '&'));
+/**
+ * Where a table's last row ends: the place in `list` of the last node of its `\\`, or -1 with none; and `open`,
+ * whether another row stands after it, not ended: words, mathematics or a cell, but for a command's option in brackets.
+ */
+function lastRowOf(list) {
+  const mark = list.findLastIndex((node) => isMacro(node, ROW_ENDS));
+  const at = mark < 0 ? -1 : argumentsAfter(list, mark, '*[').at;
+  let option = false;
+  for (const node of list.slice(at + 1)) {
+    if (isWord(node, '[') || isWord(node, '(')) option = true;
+    else if (isWord(node, ']') || isWord(node, ')')) option = false;
+    else if (!option && (node.type === 'string' || isMathematics(node) || holdsRow([node]))) return { at, open: true };
+  }
+  return { at, open: false };
+}
+
+/**
+ * The pieces of a long table that holds a second heading or a foot: the second heading goes, and a page's foot that
+ * holds a row; the last foot's row is set after the table's last, on its line. A foot that holds none stands, but for
+ * its mark, after which Pandoc, which does not know it, leaves out a number: an empty group. A table with neither is
+ * read right by Pandoc, and gets none. Whether anything went or moved.
  */
 function longTable(text, node, pieces) {
   let at = argumentsAfter(node.content, -1, '[{')?.at;
@@ -163,36 +207,39 @@ function longTable(text, node, pieces) {
   const parts = {};
   for (const [i, mark] of node.content.entries()) {
     if (mark.type !== 'macro' || !PART_MARKS.includes(mark.content)) continue;
-    const nodes = node.content.slice(at + 1, i);
-    parts[mark.content] = { from: stop(node.content[at]), to: start(mark), end: stop(mark), nodes, holdsRow: rowsOf(nodes).any };
+    parts[mark.content] = { from: stop(node.content[at]), to: start(mark), end: stop(mark), nodes: node.content.slice(at + 1, i) };
     at = i;
   }
-  const feet = [parts.endfoot, parts.endlastfoot].filter(Boolean);
-  if (!(parts.endfirsthead && parts.endhead) && !feet.some((foot) => foot.holdsRow)) return false;
-  const last = feet.at(-1);
-  if (last?.holdsRow) {
+  const all = [parts.endfoot, parts.endlastfoot].filter(Boolean);
+  const feet = all.filter((foot) => holdsRow(foot.nodes));
+  const gone = [...(parts.endfirsthead && parts.endhead ? [parts.endhead] : []), ...feet];
+  const last = feet.find((foot) => foot === all.at(-1));
+  if (last) {
     // On one line, a comment would hide what follows it: it goes, with its line's end, as LaTeX reads it.
     const comments = [...walk(last.nodes)].filter((x) => x.node.type === 'comment')
       .map((x) => { const from = text.indexOf('%', start(x.node)); return [from, text.indexOf('\n', from) + 1, '']; });
     const row = changed(text, [...pieces, ...comments], last.from, last.to, '').replace(/\s*\n\s*/g, ' ').trim();
-    const end = stop(node) - `\\end{${node.env}}`.length;
-    pieces.push([end, end, `${rowsOf(node.content.slice(at + 1)).open ? '\\\\ ' : ''}${row} `]);
+    // After the last row: before a caption that stands there, which would take it in.
+    const body = node.content.slice(at + 1);
+    const rows = lastRowOf(body);
+    const end = rows.open || rows.at < 0 ? stop(node) - `\\end{${node.env}}`.length : stop(body[rows.at]);
+    pieces.push([end, end, `${rows.open ? '\\\\ ' : ' '}${row} `]);
   }
-  const heading = parts.endfirsthead ?? parts.endhead;
-  for (const part of Object.values(parts)) if (part !== heading) pieces.push([part.from, part.end, '']);
-  return true;
+  for (const part of gone) pieces.push([part.from, part.end, '']);
+  for (const foot of all) if (!feet.includes(foot)) pieces.push([foot.to, foot.end, '{}']);
+  return gone.length > 0;
 }
 
 /**
- * A text, from `a` to `b`, with its pieces changed. The line ends of a piece stay, each behind a `%`, which LaTeX
- * reads as nothing: every other line keeps its number, and no blank line ends a paragraph.
+ * A text, from `a` to `b`, with its pieces changed. The line ends of a piece stay before its words, each behind a
+ * `%`, which LaTeX reads as nothing: every other line keeps its number, and no blank line ends a paragraph.
  */
 function changed(text, pieces, a = 0, b = text.length, lineEnd = '%\n') {
   let out = '';
   let at = a;
   for (const [from, to, words] of pieces.filter((p) => p[0] >= a && p[1] <= b).sort((p, q) => p[0] - q[0] || q[1] - p[1])) {
     if (from < at) continue; // inside a piece that goes whole
-    out += text.slice(at, from) + words + lineEnd.repeat(text.slice(from, to).split('\n').length - 1);
+    out += text.slice(at, from) + lineEnd.repeat(text.slice(from, to).split('\n').length - 1) + words;
     at = to;
   }
   return out + text.slice(at, b);
@@ -200,10 +247,10 @@ function changed(text, pieces, a = 0, b = text.length, lineEnd = '%\n') {
 
 // ─── What the importer needs of the source ("The LaTeX table") ──────────────
 
-/** The files a text reads in, each as Pandoc names it (with `.tex` when it has no ending), and the line that does. */
-function inputsOf(text) {
+/** The files a text reads in, in all of it or under `nodes`, each as Pandoc names it (with `.tex` when it has no ending), and the line that does. */
+function inputsOf(text, nodes = nodesOf(text)) {
   const inputs = new Map();
-  for (const { node, list, i } of walk(nodesOf(text))) {
+  for (const { node, list, i } of walk(nodes)) {
     const group = isMacro(node, { input: '', include: '', subfile: '' }) ? argumentsAfter(list, i, '{')?.group : null;
     if (!group) continue;
     const name = text.slice(start(group) + 1, stop(group) - 1).trim().replace(/^"(.*)"$/, '$1');
@@ -214,21 +261,14 @@ function inputsOf(text) {
 
 /** The lines of a text's comments in its body, all of a text with no `\begin{document}`. */
 function commentsOf(text) {
-  const nodes = nodesOf(text);
-  const body = beginOf(nodes)?.offset ?? 0;
   // A comment on a line of its own begins, to the parser, at the end of the line before.
-  return [...walk(nodes)].filter(({ node }) => node.type === 'comment' && start(node) >= body)
+  return [...walk(bodyOf(nodesOf(text)).list)].filter(({ node }) => node.type === 'comment')
     .map(({ node }) => node.position.start.line + text.slice(start(node), text.indexOf('%', start(node))).split('\n').length - 1);
 }
 
-/**
- * What the importer reads of a LaTeX source, beside what Pandoc does: where `\begin{document}` is in the main file
- * (`{ line, column }`, or null); where each file read in stands, 'preamble' or 'body' (one that such a file reads in
- * stands where that file does); and the comments of the body, as entries: `{ line }` in the main file, with its
- * `source` in a file read in. `files`: the files read in, where they are known (readInFiles).
- */
-export function latexSourceFacts(text, files = []) {
-  const at = beginOf(nodesOf(text));
+/** Where each file that a text reads in stands, 'preamble' or 'body': one that such a file (of `files`) reads in stands where that file does. */
+function standsOf(text, files) {
+  const at = bodyOf(nodesOf(text)).at;
   const stands = new Map();
   const follow = (inputs, where) => {
     for (const [name, line] of inputs) {
@@ -239,6 +279,18 @@ export function latexSourceFacts(text, files = []) {
     }
   };
   follow(inputsOf(text), null);
+  return stands;
+}
+
+/**
+ * What the importer reads of a LaTeX source, beside what Pandoc does: where `\begin{document}` is in the main file
+ * (`{ line, column }`, or null); where each file read in stands (standsOf); and the comments of the body, as entries:
+ * `{ line }` in the main file, with its `source` in a file read in. `files`: the files read in, where they are known
+ * (readInFiles).
+ */
+export function latexSourceFacts(text, files = []) {
+  const { at } = bodyOf(nodesOf(text));
+  const stands = standsOf(text, files);
   return {
     begin: at ? { line: at.line, column: at.column } : null,
     stands,
@@ -249,16 +301,20 @@ export function latexSourceFacts(text, files = []) {
 
 // ─── The files ──────────────────────────────────────────────────────────────
 
-const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() === true;
-/** A file's text, and the encoding that gives its bytes back: one that is no UTF-8 is read byte for byte, as Pandoc reads it. */
+/**
+ * A file's text, and the encoding that gives its bytes back: one that is no UTF-8 is read byte for byte, as Pandoc
+ * reads it. Null for what is no plain file or cannot be read: Pandoc says what is so of it.
+ */
 function textOf(path) {
-  const bytes = readFileSync(path);
+  let bytes;
+  try { if (!statSync(path).isFile()) return null; bytes = readFileSync(path); } catch { return null; }
   try { return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), encoding: 'utf8' }; } catch { return { text: bytes.toString('latin1'), encoding: 'latin1' }; }
 }
 
 /**
- * The files a LaTeX file reads in, and those they read in, in order: each `{ name, text, encoding }`, named as
- * Pandoc names it. Each is looked for where Pandoc looks: in the folders of TEXINPUTS, else in the main file's.
+ * The `.tex` files a LaTeX file reads in, and those they read in, in order: each `{ name, text, encoding }`, named as
+ * Pandoc names it. Each is looked for where Pandoc looks: in the folders of TEXINPUTS, else in the main file's. A
+ * file of another ending (`.pgf`, `.pdf_tex`) is a drawing or its data, and is not read here.
  */
 export function readInFiles(path) {
   const folder = dirname(resolve(path));
@@ -266,13 +322,14 @@ export function readInFiles(path) {
   const files = [];
   const follow = (text) => {
     for (const name of inputsOf(text).keys()) {
-      const found = files.some((f) => f.name === name) ? undefined : folders.map((f) => resolve(f, name)).find(isFile);
+      if (!name.endsWith('.tex') || files.some((f) => f.name === name)) continue;
+      const found = folders.map((f) => textOf(resolve(f, name))).find(Boolean);
       if (!found) continue;
-      files.push({ name, ...textOf(found) });
-      follow(files.at(-1).text);
+      files.push({ name, ...found });
+      follow(found.text);
     }
   };
-  if (isFile(path)) follow(textOf(path).text);
+  follow(textOf(path)?.text ?? '');
   return files;
 }
 
@@ -283,18 +340,18 @@ export function readInFiles(path) {
  * preamble's, and one named by a path from the root of the disk is found by no folder (the spec says so).
  */
 export function restatedFiles(path) {
-  if (!isFile(path)) return { main: null, readIn: [], entries: [] };
-  const main = { name: basename(path), ...textOf(path) };
+  const read = textOf(path);
+  if (!read) return { main: null, readIn: [], entries: [] };
   const files = readInFiles(path);
-  const { stands } = latexSourceFacts(main.text, files);
+  const stands = standsOf(read.text, files);
   const entries = [];
   const copyOf = (file) => {
-    const restated = restateLatex(file.text);
+    const restated = restateLatex(file.text, files);
     entries.push(...restated.entries.map((entry) => ({ ...entry, source: file.name })));
     return restated.text === file.text ? null : { ...file, text: restated.text };
   };
   return {
-    main: copyOf(main),
+    main: copyOf({ name: basename(path), ...read }),
     readIn: files.filter((f) => stands.get(f.name) === 'body' && !isAbsolute(f.name)).map(copyOf).filter(Boolean),
     entries,
   };

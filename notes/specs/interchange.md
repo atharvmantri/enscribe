@@ -1336,6 +1336,10 @@ are kept.
   else, as a word with no row is. `text` is inherited along a chain, as rows and
   choices are, and unlike `reader` and `labels`: Pandoc's text is the text of every
   table that extends it.
+- **A brace group is opened.** A `Span` with no id, class or attribute (LaTeX's
+  `{\small words}`) keeps nothing of its own, so what it holds stands in its place,
+  everywhere, before any row is read, and nothing is said. A picture in braces is its
+  figure's picture, and so is one that stands in LaTeX's `center` in the figure.
 - **A node a `none` row takes leaves a marker** where it stood, in the reading flow
   ("Import loss accounting"), and nothing of what it holds. One kind holds nothing to
   mark: a line break (`LineBreak`, the row `line-break`) leaves the space between its two
@@ -2104,9 +2108,8 @@ entry of Pandoc's log (below).
   where it stands where the author wrote it. Only a file read with a macro file has marks:
   in Markdown a span whose id begins `enscribe:` is the author's own, and its paragraph
   stays one. What the rule reads, measured with Pandoc 3.10:
-  - **A brace group is opened.** `{\small\printbibliography}` is Pandoc's span of no id,
-    class or attribute, which keeps nothing of its own; the mark in it stands in the
-    paragraph.
+  - **A mark in a brace group** (`{\small\printbibliography}`) stands in the paragraph, as
+    the group is opened ("The table of Pandoc's tree").
   - **What stands between words goes with the mark**: a space, a line's end, and a line
     break (`\\` before the command ends no line, since the paragraph ends there).
   - **A mark inside an inline is no place among the blocks.** In emphasis or a link, or in
@@ -2804,11 +2807,11 @@ and what it holds. These are the forms, all of them:
 
 | Form | What Pandoc 3.10 gives | Restated as |
 |---|---|---|
-| `\resizebox`, `\scalebox` | nothing: the box and all it holds are skipped (#744) | what the box holds |
+| `\resizebox`, `\scalebox` | nothing: the box and all it holds are skipped (#744) | what the box holds, in its braces |
 | `\cline`, `\cmidrule` | a rule, and the numbers of its columns as words in the next cell (#745) | `\hline` |
 | `table*`, `sidewaystable`, `sidewaystable*`, `wraptable` | the table without its caption and label, and the width of a `wraptable` as words (#746) | `table` |
 | `sidewaysfigure`, `sidewaysfigure*`, `wrapfigure` | the picture without its caption and label, and the width of a `wrapfigure` as words (#746) | `figure` |
-| `longtable` with a second heading (`\endfirsthead` and `\endhead`), or with a row in a foot (`\endfoot`, `\endlastfoot`) | the second heading or the foot as a row among the others, and the word after the last foot lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
+| `longtable` with a second heading (`\endfirsthead` and `\endhead`) or a foot (`\endfoot`, `\endlastfoot`) | the second heading, and each row of a foot, as a row among the others, and a number after a foot's mark lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -2819,24 +2822,33 @@ other. A form joins by a ruling, not by a patch.
   of the source stands. The importer has no reading of LaTeX of its own. Two kinds of
   literal text are not known to that parser, and it is told of them: fancyvrb's `Verbatim`,
   and a web address (`\url`, `\href`, `\path`, `\nolinkurl`), where a `%` begins no comment.
+- **An import is never the worse for it.** A form is left as it stands, and said as it was
+  before the rule, where Pandoc would misread what it is restated as: a box that holds an
+  environment other than a table, a list, a `minipage` or mathematics, or a file that holds
+  one or is no `.tex` file (a drawing, whose commands and numbers would come in as words); a
+  float with two captions, of which Pandoc keeps one; a `table*` or its kind that holds no
+  table Pandoc reads, whose caption Pandoc would lose without a word.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
-  `verbatim`, a listing, `\verb`); the preamble, which holds settings and the author's own
-  commands; a form whose arguments are not all there in braces; a file the parser cannot
-  read. A file that holds none of the forms is given to Pandoc itself, never a copy of it,
-  by the same call as before the rule.
+  `verbatim`, a listing, `\verb`; not what another package sets as typed, `alltt` or
+  `\Verb`, which the parser takes for text); the preamble, which holds settings and the
+  author's own commands; a form whose arguments are not all there in braces; a file the
+  parser cannot read, and one of over a million characters, which is the data of a drawing. A
+  file that holds none of the forms is given to Pandoc itself, never a copy of it, by the same
+  call as before the rule.
 - **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
-  line keeps its number and the run's lines point into the author's file. The author's file
+  line keeps its number and the run's lines point into the author's file. A box keeps its
+  braces, so that nothing in it reaches the words round it. The author's file
   is not touched: Pandoc is given a copy, from a folder of the call's own, and where Pandoc
   names that copy the call puts the author's file name back. One thing moves: the row of a
-  long table's last foot, which stands before the rows in the source, is set at the table's
-  end.
+  long table's last foot, which stands before the rows in the source, is set after the last
+  of them.
 - **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
   that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
   the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
   Pandoc meets them first and names them as the author does. A file read in by a path from the
   root of the disk is found by no folder, and is read as it stands.
-- **What the run says.** Each form that was restated, but a short rule, is an entry of
-  Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
+- **What the run says.** Each form that was restated, but a short rule and a foot that holds
+  rules alone, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
   (`latex-restated`) says one line for all of them: how LaTeX sets the table or the picture on
   the paper is not kept. A short rule is a rule, and Pandoc's tree holds no rule of a table, so
   nothing more is lost with it than with `\hline`.

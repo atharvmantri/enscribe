@@ -19,7 +19,7 @@
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 import { runPandoc, pandocVersion, pandocNodes, PandocError } from '../src/pandoc-import.js';
@@ -70,6 +70,9 @@ const PROBES = {
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\n\\hline Night & a & b \\\\ \\hline\n\\endfirsthead\n\\hline Night & a & b \\\\ \\hline\n\\endhead\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline \\multicolumn{3}{r}{more} \\\\\n\\endfoot\n\\hline\n\\endlastfoot\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 12 & 3 \\\\\n\\endfoot\n1 & 12 & 3\n\\end{longtable}\n', [[...OTTERS, 'Sum | 12 | 3']]],
+    ['\\begin{longtable}{lrr}\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline \\multicolumn{3}{l}{Note} \\\\\n\\endlastfoot\n1 & 12 & 3 \\\\[2pt]\n\\caption{Otters}\\label{tab:a}\n\\end{longtable}\n', [[...OTTERS, 'Note', ' |  | ']]], // the empty row is Pandoc's, for a closing caption
+    // As Pandoc's own writer sets one.
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\tabularnewline\n\\toprule\\noalign{}\nNight & a & b \\\\\n\\midrule\\noalign{}\n\\endfirsthead\n\\toprule\\noalign{}\nNight & a & b \\\\\n\\midrule\\noalign{}\n\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n1 & 12 & 3 \\\\\n\\end{longtable}\n', [OTTERS]],
   ],
 };
 const documentOf = (body) => `\\documentclass{article}\n\\usepackage{graphicx,booktabs,longtable,rotating,wrapfig}\n\\begin{document}\n${body}\\end{document}\n`;
@@ -97,21 +100,24 @@ export function run_tests() {
 
   check('each form is restated as the table says, and nothing else of the text changes', false, () => {
     const cases = [
-      // A box: what it holds. The comment after its brace, and the brace in the comment, stay.
-      ['\\resizebox{0.9\\textwidth}{!}{%\n\\begin{tabular}{l}a\\end{tabular} % }\n}', '%\n\\begin{tabular}{l}a\\end{tabular} % }\n'],
-      ['\\resizebox{a}% one }\n  {!}%\n  {x \\textbf{y}} z', '%\n%\nx \\textbf{y} z'],
-      ['\\scalebox{0.5}[2]{\\scalebox{2}{x}}', 'x'],
-      ['\\scalebox{.5}{\\url{http://a.b/c%20d}} x', '\\url{http://a.b/c%20d} x'],
+      // A box: what it holds, in its braces. A comment in it, and the brace in the comment, stay.
+      ['\\resizebox{0.9\\textwidth}{!}{%\n\\begin{tabular}{l}a\\end{tabular} % }\n}', '\\mbox{}{%\n\\begin{tabular}{l}a\\end{tabular} % }\n}'],
+      ['\\resizebox{a}% one }\n  {!}%\n  {x \\textbf{y}} z', '%\n%\n\\mbox{}{x \\textbf{y}} z'],
+      ['\\scalebox{0.5}[2]{\\scalebox{2}{x}}', '\\mbox{}{\\mbox{}{x}}'],
+      ['\\scalebox{.5}{\\url{http://a.b/c%20d}} x', '\\mbox{}{\\url{http://a.b/c%20d}} x'],
       // A short rule: a rule.
       ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
-      ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ \\hline %\n b'],
+      ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
       // A float: its plain kind, its placement kept.
-      ['\\begin{table*}[t]% why\nx\\end{table*}', '\\begin{table}[t]% why\nx\\end{table}'],
+      ['\\begin{table*}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table*}', '\\begin{table}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table}'],
       ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
-      ['\\begin{table*}\\resizebox{1cm}{!}{\\begin{tabular}{l}a\\\\\\cline{1-1}\\end{tabular}}\\end{table*}', '\\begin{table}\\begin{tabular}{l}a\\\\\\hline \\end{tabular}\\end{table}'],
+      ['\\begin{table*}\\resizebox{1cm}{!}{\\begin{tabular}{l}a\\\\\\cline{1-1}\\end{tabular}}\\end{table*}', '\\begin{table}\\mbox{}{\\begin{tabular}{l}a\\\\\\hline \\end{tabular}}\\end{table}'],
       // A long table: the second heading and the page's foot go, the last foot's row moves to the end, on its line.
       ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\np \\\\\n\\endfoot\n\\hline % why\nF, \\emph{f} \\\\\n\\endlastfoot\n1 \\\\\n2\n\\end{longtable}',
         '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline F, \\emph{f} \\\\ \\end{longtable}'],
+      // A foot that holds no row stands, but for its mark.
+      ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n\\endlastfoot\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}',
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
     ];
     for (const [before, after] of cases) {
       const body = (x) => documentOf(`${x}\n`);
@@ -124,15 +130,19 @@ export function run_tests() {
   check('what is no such form is left alone', false, () => {
     const alone = [
       '$\\begin{array}{cc} a & b \\\\ \\cline{1-2} \\end{array}$', '\\[ \\resizebox{1cm}{!}{x} \\]', '\\begin{align}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{align}',
-      '\\begin{eqnarray}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{eqnarray}',
+      '\\begin{eqnarray}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{eqnarray}', '\\begin{alignat*}{2} x &= \\resizebox{1cm}{!}{$y$} \\end{alignat*}',
       '\\begin{verbatim}\n\\cline{1-2}\n\\end{verbatim}', '\\begin{Verbatim}[fontsize=\\small]\necho $H { \\cline{1-2}\n\\end{Verbatim}', '\\begin{lstlisting}\n\\begin{table*}\n\\end{lstlisting}', '\\verb|\\cline{1-2}|',
       '% \\begin{table*} \\cline{1-2}', '\\url{http://a.b/%7Ec\\cline}',
       // Not all there, or not in braces.
       '\\resizebox{a}{b}', '\\resizebox{a}{b}\\foo', '\\resizebox ab{c}', '\\let\\old\\cline', '\\renewcommand{\\cline}[1]{x}', '\\cmidrule 2', '\\scalebox{2}\n\n{x}',
       '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',
-      // Pandoc reads these long tables right: one heading, a foot of rules only.
+      // What Pandoc would misread restated: a drawing, whose commands would come in as words; a float with two captions,
+      // of which it keeps one; a table's caption with no table it reads; a file that is not known.
+      '\\scalebox{0.7}{\\begin{picture}(100,50)\\put(10,20){\\line(1,0){30}}\\end{picture}}', '\\resizebox{1cm}{!}{\\input{fig.pdf_tex}}',
+      '\\begin{table*}\\caption{A}\\begin{tabular}{l}a\\end{tabular}\\caption{B}\\begin{tabular}{l}b\\end{tabular}\\end{table*}',
+      '\\begin{table*}\\caption{A}\\includegraphics{a.png}\\end{table*}',
+      // Pandoc reads these long tables right: one heading.
       '\\begin{longtable}{l}\nH \\\\\n\\endhead\n1 \\\\\n\\end{longtable}', '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\n1 \\\\\n\\end{longtable}',
-      '\\begin{longtable}{l}\nH \\\\\n\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n1 \\\\\n\\end{longtable}',
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
@@ -142,7 +152,7 @@ export function run_tests() {
   });
 
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
-    const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{x}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
+    const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{\\begin{tabular}{l}x\\end{tabular}}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
     assert.deepEqual(entries, [{ type: 'Restated', name: '\\begin{table*}', line: 4 }, { type: 'Restated', name: '\\resizebox', line: 5 }, { type: 'Restated', name: '\\begin{longtable}', line: 8 }]);
   });
 
@@ -172,6 +182,8 @@ export function run_tests() {
     assert.deepEqual(at('A\n').begin, null);
     assert.deepEqual(at('\\documentclass{a}\n% \\begin{document}\n  \\begin{document}\n\\end{document}\n').begin, { line: 3, column: 3 });
     assert.deepEqual(at('\\documentclass{a}\n\\begin{document}\nno end\n').begin, { line: 2, column: 1 }, 'one that is never closed');
+    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }] }, 'lines that end in two characters');
+    assert.deepEqual(at('\\documentclass{a}\n\\begin {document}\n').begin, { line: 2, column: 1 }, 'one with a space');
     const main = '\\input{defs}\n\\begin{document}\n\\include{sections/one} % why\n\\input{"a b"}\n% \\input{not}\n\\verb|\\input{nor}|\n\\subfile{two.tex}\n\\end{document}\n';
     const files = [{ name: 'defs.tex', text: '\\input{more}\n% in the preamble\n' }, { name: 'more.tex', text: '% too\n' }, { name: 'sections/one.tex', text: 'x\n% here\n\\input{deep}\n' }, { name: 'deep.tex', text: '% deep\n' }];
     const facts = at(main, files);
@@ -195,6 +207,33 @@ export function run_tests() {
       if (misread < probes.length) learnt.push(name);
     }
     assert.deepEqual(learnt, [], 'Pandoc now reads these as an author writes them: each leaves RESTATED, the table of "Restated forms", and the list of #654');
+  }));
+
+  check('a box restated leaves the words round it as they are', true, () => inFolder({ 'table.tex': TABULAR }, (dir) => {
+    const read = (body, name = 'doc.tex') => { writeFileSync(join(dir, name), body); return held(runPandoc(join(dir, name), 'latex', { onMessage: () => {} })); };
+    for (const [body, expected] of [
+      ['\\centering\\scalebox{0.8}{Some text here.}', [['words', 'Some text here.']]],
+      ['\\begin{itemize}\\item\\scalebox{.9}{Tiny item.}\\end{itemize}', [['words', 'Tiny item.']]],
+      ['One \\scalebox{1.5}{\\LaTeX}ing and more.', [['words', 'One LaTeXing and more.']]],
+      ['The bound\n\\resizebox{3cm}{!}{%\nholds\n}\nfor all.', [['words', 'The bound holds for all.']]],
+      ['A\n\\scalebox{0.5}\n{\nfoo} b', [['words', 'A foo b']]],
+      [`\\begin{table}\\centering\\resizebox{5cm}{!}{${TABULAR}}\\caption{Otters}\\label{tab:a}\\end{table}`, [OTTERS]],
+      [`\\begin{table}\\caption{Otters}\\label{tab:a}\\resizebox{5cm}{!}{\\input{table}}\\end{table}`, [OTTERS]],
+      [`\\begin{table*}\\caption{Otters}\\label{tab:a}\\input{table}\\end{table*}`, [OTTERS]],
+    ]) assert.deepEqual(read(documentOf(`${body}\n`)), expected, body);
+    const bold = JSON.stringify(runPandoc((writeFileSync(join(dir, 'b.tex'), 'A \\scalebox{0.8}{\\bf b} c.\n'), join(dir, 'b.tex')), 'latex', { onMessage: () => {} }).blocks);
+    assert.match(bold, /\{"t":"Strong","c":\[\{"t":"Str","c":"b"\}\]\}/, `the box's bold stays in it: ${bold}`);
+    // Lines that end in two characters, with the arguments on lines of their own.
+    const crlf = documentOf(inTable(`\\resizebox{5cm}\n{!}%\n{%\n${TABULAR}}`)).replace(/\n/g, '\r\n');
+    assert.deepEqual(read(crlf), [OTTERS]);
+  }));
+
+  check('a file read in that cannot be opened stops nothing', true, () => inFolder({}, (dir) => {
+    symlinkSync('loop.tex', join(dir, 'loop.tex'));
+    mkdirSync(join(dir, 'folder.tex'));
+    const file = join(dir, 'doc.tex');
+    writeFileSync(file, documentOf(`\\input{loop}\n\\input{folder}\n\\input{${'n'.repeat(300)}}\n${PROBES.cline[0][0]}`));
+    assert.deepEqual(held(runPandoc(file, 'latex', { onMessage: () => {} })), [OTTERS]);
   }));
 
   // A document in its folder: a file it reads in, one that file reads in, one above the folder.
