@@ -64,9 +64,21 @@ whose reader leaves things out that Pandoc does not say (Word's tracked changes)
 that table, with the reader the table names (`reader`, "A file"): a `.qmd` by the
 Quarto table, an `.Rmd` by the R Markdown table, a `.tex` and a `.latex` by the LaTeX table, a `.docx` by the Word table (`EXT_TO_TABLE`, the
 importer's one map of them, which the page "What translates" reads). Any other file is read by the table of Pandoc's tree, with
-the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc). A reader
-given by hand (`--from`) is read by the table of Pandoc's tree: the author has chosen
-how the file is read.
+the reader its extension names (`EXT_TO_FORMAT`, beside the call to Pandoc).
+
+**A format named by hand** (`--from`; ruled 2026-12-15) decides how the file is read, as the
+file's ending does: a flag never costs a file what its format's table reads or says. One
+rule, looked up in the tables, so a new table needs no new code:
+
+- **A format with a table of its own**, by the table's name (`quarto`, `rmarkdown`, `latex`,
+  `word`) or by Pandoc's name for what it reads (`docx`, `latex`), is read by that table, with
+  its reader, whatever the file's name ends in.
+- **With extensions** (`docx+styles`, `latex+smart`), it is still that table's, and Pandoc reads
+  it exactly as typed. A table's own name that is not Pandoc's (`quarto`) stands for the table's
+  reader, and the extensions are added to it.
+- **Any other name** is a reader of Pandoc's (`markdown`, `rst`), or one of the author's own
+  (`./mine.lua`), read by the table of Pandoc's tree. So a `.qmd` is read as plain Markdown with
+  `--from markdown`.
 
 The importer reads its rules from the table: its code states no mapping. Where a case
 depends on what a node holds or where it sits, the code decides it and names the row
