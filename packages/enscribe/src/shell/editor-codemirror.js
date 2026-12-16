@@ -165,19 +165,26 @@ export function literalPlaces(text) {
 }
 
 /** The literal places of the text in the editor, found again when it changes; and the background behind them. */
-function makeLiteral({ EditorView, layer, RectangleMarker, EditorSelection, StateField }) {
+function makeLiteral({ EditorView, layer, RectangleMarker, StateField }) {
   const places = StateField.define({
     create: (state) => literalPlaces(state.doc.toString()),
     update: (found, tr) => (tr.docChanged ? literalPlaces(tr.newDoc.toString()) : found),
   });
-  // A layer, not a background of the text: the editor draws the selection behind the text, and it must be seen.
+  // The highlighter marks them (`cm-esc-literal`). The background is a layer under them, not a style of theirs: the
+  // editor draws the selection behind the text too, and it must be seen over the background.
   const background = layer({
     above: false,
     class: 'cm-esc-literal-layer',
     update: (u) => u.docChanged || u.viewportChanged,
-    markers: (view) => view.state.field(places).flatMap(({ from, to }) => RectangleMarker.forRange(view, 'cm-esc-literal', EditorSelection.range(from, to))),
+    markers(view) {
+      const box = view.scrollDOM.getBoundingClientRect();
+      const left = box.left - view.scrollDOM.scrollLeft;
+      const top = box.top - view.scrollDOM.scrollTop;
+      return [...view.contentDOM.querySelectorAll('.cm-esc-literal')].flatMap((el) =>
+        [...el.getClientRects()].map((r) => new RectangleMarker('cm-esc-literal-back', r.left - left, r.top - top, r.width, r.height)));
+    },
   });
-  return { places, extension: [places, background, EditorView.baseTheme({ '.cm-esc-literal': { background: 'var(--enscribe-bg-code)' } })] };
+  return { places, extension: [places, background, EditorView.baseTheme({ '.cm-esc-literal-back': { background: 'var(--enscribe-bg-code)' } })] };
 }
 
 /**
@@ -196,6 +203,8 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
     attr: Decoration.mark({ class: 'cm-esc-attr' }),    // `name=`
     string: Decoration.mark({ class: 'cm-esc-string' }),// `"…"` / `'…'`
     pipe: Decoration.mark({ class: 'cm-esc-pipe' }),    // `|`
+    literal: Decoration.mark({ class: 'cm-esc-literal' }),
+    literalLine: Decoration.line({ class: 'cm-esc-literal' }),
   };
   const TAG_OPEN = /^<\/?[A-Za-z][\w-]*/;
 
@@ -210,7 +219,15 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
     const add = (from, len, mark) => { if (len > 0) b.add(from, from + len, mark); };
     while (i < n) {
       while (places[place]?.to <= i) place++;
-      if (places[place]?.from <= i) { i = places[place].to; continue; }
+      if (places[place]?.from <= i) {
+        const { from, to } = places[place];
+        const words = text.slice(from, to);
+        const lines = /\n/.test(words) && (from === 0 || text[from - 1] === '\n') && (to === n || text[to - 1] === '\n');   // whole lines: a block
+        if (lines) for (const line of words.matchAll(/^(?=[^])/gm)) b.add(from + line.index, from + line.index, marks.literalLine);
+        else b.add(from, to, marks.literal);
+        i = to;
+        continue;
+      }
       const top = stack[stack.length - 1];
       const inHead = top && !top.content;               // inside a tag, before its `|`
       const c = text[i];
@@ -257,7 +274,7 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
   const plugin = ViewPlugin.fromClass(
     class {
       constructor(view) { this.decorations = buildDecorations(view); }
-      update(u) { if (u.docChanged || u.viewportChanged) this.decorations = buildDecorations(u.view); }
+      update(u) { if (u.docChanged) this.decorations = buildDecorations(u.view); }
     },
     { decorations: (v) => v.decorations },
   );
@@ -322,11 +339,11 @@ export async function codeMirrorEditorFactory() {
   // the helper extensions compose with basicSetup without a second CodeMirror instance.
   const { EditorView, basicSetup } = await import('codemirror');
   const { Decoration, ViewPlugin, RectangleMarker, layer, keymap } = await import('@codemirror/view');
-  const { EditorSelection, RangeSetBuilder, StateField } = await import('@codemirror/state');
+  const { RangeSetBuilder, StateField } = await import('@codemirror/state');
   const { autocompletion } = await import('@codemirror/autocomplete');
   const { indentWithTab } = await import('@codemirror/commands');
 
-  const literal = makeLiteral({ EditorView, layer, RectangleMarker, EditorSelection, StateField });
+  const literal = makeLiteral({ EditorView, layer, RectangleMarker, StateField });
   const tagHighlighting = makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorView, literal });
   const autoClose = makeAutoClose({ EditorView, literal });      // helper 5 (#376)
   // Provide the helper completion sources via `override` — the explicit source list autocompletion honours.

@@ -58,21 +58,21 @@ export async function run_tests() {
       await p.eval(() => new Promise((r) => setTimeout(r, 300)));
       const seen = await p.eval(() => {
         const editor = document.querySelector('.cm-editor');
-        const boxes = [...editor.querySelectorAll('.cm-esc-literal')].map((el) => el.getBoundingClientRect());
+        const boxes = [...editor.querySelectorAll('.cm-esc-literal-back')].map((el) => el.getBoundingClientRect());
         const walker = document.createTreeWalker(editor.querySelector('.cm-content'), NodeFilter.SHOW_TEXT);
         // Is this piece of the source on the background? Each of its lines is asked in its middle.
         const behind = (words) => { walker.currentNode = walker.root; for (let n; (n = walker.nextNode());) { const at = n.data.indexOf(words); if (at === -1) continue; const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + words.length); return [...r.getClientRects()].every((b) => boxes.some((x) => x.left <= b.left + 1 && x.right >= b.right - 1 && x.top <= b.top + b.height / 2 && x.bottom >= b.top + b.height / 2)); } return 'not found'; };
         const colour = (el) => getComputedStyle(el).color;
         const literal = [...editor.querySelectorAll('.cm-line')].find((l) => l.textContent.startsWith('<b | shown>'));
-        const layer = editor.querySelector('.cm-esc-literal')?.parentNode;
+        const layer = editor.querySelector('.cm-esc-literal-layer');
         return {
-          marks: [...editor.querySelectorAll('[class*="cm-esc-"]:not(.cm-esc-literal)')].map((el) => el.textContent.trim()).filter(Boolean),
+          marks: [...editor.querySelectorAll('.cm-content [class*="cm-esc-"]:not(.cm-esc-literal)')].map((el) => el.textContent.trim()).filter(Boolean),
           on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`'].map(behind),
           off: ['The ', ' element, named', 'code-block', 'A real one'].map(behind),
           full: literal && colour(literal) === colour(editor.querySelector('.cm-content')),
           // Every line of a block, the empty one too, over the whole width of the text.
           block: (() => { const lines = [...editor.querySelectorAll('.cm-line')]; const at = lines.findIndex((l) => l.textContent.startsWith('<aside type=note | A side')); return lines.slice(at, at + 3).every((l) => { const b = l.getBoundingClientRect(); return boxes.some((x) => x.top <= b.top + b.height / 2 && x.bottom >= b.top + b.height / 2 && x.width > b.width * 0.95); }); })(),
-          background: [...new Set([...editor.querySelectorAll('.cm-esc-literal')].map((el) => getComputedStyle(el).backgroundColor))], code: getComputedStyle(document.querySelector('article code')).backgroundColor,
+          background: [...new Set([...editor.querySelectorAll('.cm-esc-literal-back')].map((el) => getComputedStyle(el).backgroundColor))], code: getComputedStyle(document.querySelector('article code')).backgroundColor,
           under: layer && Number(getComputedStyle(layer).zIndex) < Number(getComputedStyle(editor.querySelector('.cm-selectionLayer')).zIndex),
         };
       });
