@@ -2811,9 +2811,9 @@ and what it holds. These are the forms, all of them:
 | `longtable` with a second heading (`\endfirsthead` and `\endhead`), or with a row in a foot (`\endfoot`, `\endlastfoot`) | the second heading or the foot as a row among the others, and the word after the last foot lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
-form as an author writes it, and fails when Pandoc reads it right. The table above and the
-importer's own list (`RESTATED`, `packages/cli/src/latex-source.js`) name the same forms; a
-test holds that. A form joins by a ruling, not by a patch.
+form as an author writes it, and fails when Pandoc reads it right. The importer's list is
+`RESTATED` (`packages/cli/src/latex-source.js`), and it names the forms of this table and no
+other. A form joins by a ruling, not by a patch.
 
 - **The reading** is done by an outside parser, unified-latex, which knows where each piece
   of the source stands. The importer has no reading of LaTeX of its own. Two kinds of

@@ -11,7 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, latexSourceFacts, pandocView } from '../src/pandoc-import.js';
+import { convertPandoc, detectFormat, tableFor, loadPandocTables, loadPandocRows, IMPORTER_CASES, PANDOC_CASES, bibliographyPaths, renameLabels, tieLine, sameLineProblems, statementOfNoKindLine, sayingOf, fieldsLine, pandocView } from '../src/pandoc-import.js';
+import { latexSourceFacts } from '../src/latex-source.js';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
@@ -1048,7 +1049,7 @@ export function run_tests() {
       `${msg('latex-skipped')}: \`\\begin{tikzpicture} \\draw (0,0); \\end{tikzpicture}\` (line 15).`,
     ].sort(), `an environment whose content is kept, by its own row; its \\end no line of its own; one read as verbatim, left out whole:\n${said.join('\n')}`);
 
-    const comments = (text) => latexSourceFacts(text).comments;
+    const comments = (text) => latexSourceFacts(text).comments.map((c) => c.line);
     assert.deepEqual(comments('A % one\nB\nC % two\n'), [1, 3], 'a file with no \\begin{document} is all body: its comments are counted');
     const body = (lines) => comments(['\\documentclass{article}', '\\begin{document}', ...lines].join('\n')).map((n) => n - 2);
     assert.deepEqual(body([

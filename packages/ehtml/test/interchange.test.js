@@ -135,6 +135,7 @@ const row = (files, list, id) => files.alpha[list].find((r) => r.id === id);
 provoke('an unknown top-level key', 1, (f) => { f.alpha.status = 'built'; });
 provoke('an `export-note` that is not one paragraph of text', 1, (f) => { f.alpha['export-note'] = ['a', 'b']; });
 provoke('an `export-note` on a table with no export list', 1, (f) => { f.base['export-note'] = 'A note.'; }, { file: 'base' });
+provoke('an `import-note` that is not one paragraph of text', 1, (f) => { f.alpha['import-note'] = 'One.\n\nTwo.'; });
 provoke('a field no row may carry', 1, (f) => { row(f, 'export', 'b').first_version = 'in'; }, { row: 'b' });
 provoke('`back` on an import row', 1, (f) => { row(f, 'import', 'strong').back = 'strong'; }, { row: 'strong' });
 provoke('`vocabulary` on an import row', 1, (f) => { row(f, 'import', 'strong').vocabulary = '#1'; }, { row: 'strong' });

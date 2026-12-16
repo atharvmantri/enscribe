@@ -34,6 +34,7 @@ import { importJats } from './jats-import/index.js';
 import { serializeCanonical } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
 import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
+import { readInFiles } from './latex-source.js';
 import { exportPandocTree, exportTableFor, writerOptions, ExportRefusal, LIBRARY_MARK } from './pandoc-export.js';
 
 const require = createRequire(import.meta.url);
@@ -826,9 +827,9 @@ function doImport(opts, diag) {
   const media = held.length ? { names: heldPictureNames(held), ...where, used: new Set() } : null;
   const text = withQuiet(opts.quiet, () => {
     const losses = lossAccount();
-    // The main file, as Pandoc names it in its log, and its text: where an entry stands, and its comments,
-    // are read from it ("The LaTeX table").
-    const main = { name: basename(opts.input), text: readFileSync(opts.input, 'utf8') };
+    // The main file, as Pandoc names it in its log, its text, and the files it reads in: where an entry stands, and
+    // the comments, are read from them ("The LaTeX table").
+    const main = { name: basename(opts.input), text: readFileSync(opts.input, 'utf8'), files: table === 'latex' ? readInFiles(opts.input) : [] };
     const tree = convertPandoc(ast, { table, source: main, onDropped: losses.onDropped, paths: { source, target }, ...(media ? { media } : {}) });
     losses.report(file);
     if (opts.emd) {

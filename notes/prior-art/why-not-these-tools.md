@@ -40,8 +40,8 @@ These are measured, on issues, and worth stating beside the reasons.
 - **What it would replace.** Pandoc, for LaTeX import only.
 - **What it would give.** It is JavaScript and uses the library Enscribe is built on, so a LaTeX import could run in the browser with nothing to install. A syntax tree of the source keeps positions, comments, and every command, known or not. Those are four of the five costs listed above.
 - **What it would cost.** A tree of the source is not yet a document. The layer that says "this environment is a theorem with this label, on this counter, and this `\ref` points at it" would be Enscribe's to write and keep. Pandoc's reader has that layer for the common packages. Word, ODT and EPUB would still need Pandoc, so there would be two bridges.
-- **Not measured.** I have not run it. I do not know how far its macro expansion, `\input` and bibliography handling go on a real paper. ISOS, below, is built on it and shows it can be taken a long way.
-- **Verdict today.** Not now. It is the one route here that could change the design, because of the browser. Worth one measured probe after the finish line: the invented LaTeX acceptance paper, read by it and by ISOS, compared with what the Pandoc route gives.
+- **Measured on 2026-12-16,** on five papers written for it and on single features. As a converter in Pandoc's place it is far behind: it does not read captions, long or wide tables, or files read in, and an author's own commands only in part. As a parser it is exact: it says where each command, group and comment stands.
+- **Verdict (ruled 2026-12-16).** Not in Pandoc's place. In front of it, yes: Enscribe reads a LaTeX file with its grammar and restates the few forms that Pandoc misreads (`notes/specs/interchange.md`, "Restated forms").
 
 ### 2. ISOS (isos.tools)
 
@@ -78,7 +78,7 @@ ISOS uses Tauri to turn its web page into a desktop program. Tauri is a toolkit 
 ## What would change these verdicts
 
 - `quarto-markdown` has a release and can be called from JavaScript: use it for the step before Pandoc.
-- A probe shows unified-latex reads the acceptance paper with its macros, labels and theorems: a LaTeX import in the browser becomes a real option.
+- unified-latex reads a whole paper, with its captions, its tables and an author's own commands: a LaTeX import in the browser becomes a real option.
 - OXA gains nodes for theorems, numbered equations and cross-references: add it to the planned formats.
 
 ## Sources

@@ -9975,6 +9975,7 @@ export const INTERCHANGE = deepFreeze({
       "reader": "latex-auto_identifiers",
       "starred": true,
       "export-note": "Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (#663).",
+      "import-note": "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled table or picture (`\\resizebox`, `\\scalebox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.",
       "labels": "target",
       "text": [
         "Str",
@@ -22348,10 +22349,28 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "none",
           "message": "An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one.",
           "limit": "reader",
-          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`table*`, `sidewaystable`; #746), so the line says so of each. One line for each environment, with how many times and the lines of its `\\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.",
+          "note": "Pandoc keeps the content as a block of the environment's class, and logs the environment's `\\begin{…}` and `\\end{…}`; the `\\end{…}` is part of this line. A caption written straight in the environment is in no part of Pandoc's tree or log, its label with it (`algorithm`; #746), so the line says so of each; `table*` and its kind are restated before Pandoc reads the file (`latex-restated`). One line for each environment, with how many times and the lines of its `\\begin{…}`. An environment Pandoc reads as verbatim (`tikzpicture`) is one entry, holding it whole, and `latex-skipped` says it.",
           "selectors": {
             "from": {
               "name": "SkippedContent",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "latex-restated",
+          "from": "Restated",
+          "frame": "plain",
+          "example": "\\begin{table*}\n\\caption{Otters by night.}\n\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lr}\nMonday & 12 \\\\\n\\end{tabular}}\n\\end{table*}",
+          "disposition": "none",
+          "message": "How LaTeX sets a table or a picture on the paper (its scale, its turn, its place, a heading on every page) is not kept; what it holds is imported as it stands.",
+          "report": "summary",
+          "limit": "language",
+          "note": "The importer's own entry, not Pandoc's: a form Pandoc would misread, which it was given as another that it reads (\"Restated forms\"; #744, #746, #747). One line in the run, naming the forms, counted. A short rule (`\\cline`, `\\cmidrule`; #745) is restated too and is no entry: it is a rule, and no rule of a table is kept.",
+          "selectors": {
+            "from": {
+              "name": "Restated",
               "classes": [],
               "attrs": [],
             },
@@ -22753,7 +22772,7 @@ export const INTERCHANGE = deepFreeze({
           "message": "A comment is not kept.",
           "report": "summary",
           "limit": "reader",
-          "note": "Pandoc's reader drops a comment before its tree and logs nothing, so the importer counts them itself. The count reads the main file only (not a file it reads in), line by line, and only its body (the preamble's are not counted; all of a file with no `\\begin{document}`). A `%` is a comment unless written `\\%`, or inside a form it knows as literal - a `verbatim`, `Verbatim`, `lstlisting` or `minted` environment, `\\verb`, `\\lstinline`, `\\mintinline`, `\\url`, or `\\href`'s address. Another literal form can be miscounted; an exact count needs a reader of LaTeX (#671).",
+          "note": "Pandoc's reader drops a comment before its tree and logs nothing, so the importer counts them itself. The count reads the body of the main file and of the files read in there (the preamble's are not counted; all of a file with no `\\begin{document}`), with the parser of \"Restated forms\", which knows literal text. A `%` in an author's own command that takes its text literally is counted.",
           "selectors": {
             "from": {
               "name": "Comment",

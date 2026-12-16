@@ -1506,6 +1506,8 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 
 <sub-section | From LaTeX to Enscribe>
 
+A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled table or picture (`\resizebox`, `\scalebox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.
+
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
 <sub-sub-section | Front matter>
@@ -1589,6 +1591,7 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 |---|---|---|---|---|
 | `SkippedContent` |  | — | A command Enscribe does not read is left out, with all it holds. (a limit of the outside reader) | in one line for each name, with its lines |
 | `SkippedContent` | the opening of an environment whose content Pandoc keeps | — | An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one. (a limit of the outside reader) | in one line for each name, with its lines |
+| `Restated` |  | — | How LaTeX sets a table or a picture on the paper (its scale, its turn, its place, a heading on every page) is not kept; what it holds is imported as it stands. (a limit of Enscribe) | once per run, in one line |
 | `CouldNotLoadIncludeFile` |  | — | A file the document reads in is not found, and nothing of it is imported. | in one line for each name, with its lines |
 | `MacroAlreadyDefined` |  | — | A command the document defines twice keeps its first definition; the second is not used. | in one line for each name, with its lines |
 | `Comment` |  | — | A comment is not kept. (a limit of the outside reader) | once per run, in one line |

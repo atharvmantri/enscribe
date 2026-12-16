@@ -5766,6 +5766,210 @@
    ]
   }
  },
+ "latex row latex-restated": {
+  "pandoc": "3.10",
+  "from": "latex-auto_identifiers",
+  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "restated-sha256": "3f2e784a7a984c7e216b2d2adf0eb3971c469aca1017c2158adca575a8889cd9",
+  "source-sha256": "31d970bacb819aadf801b0aa13f050e950e880ee79cca8837f1a44afb0eea489",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Table",
+     "c": [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       null,
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Otters"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "by"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "night."
+          }
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "t": "AlignLeft"
+        },
+        {
+         "t": "ColWidthDefault"
+        }
+       ],
+       [
+        {
+         "t": "AlignRight"
+        },
+        {
+         "t": "ColWidthDefault"
+        }
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        0,
+        [],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "Monday"
+               }
+              ]
+             }
+            ]
+           ],
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "12"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "type": "Restated",
+     "name": "\\begin{table*}",
+     "line": 5,
+     "source": "probe.md"
+    },
+    {
+     "type": "Restated",
+     "name": "\\resizebox",
+     "line": 7,
+     "source": "probe.md"
+    }
+   ]
+  }
+ },
  "latex row latex-skipped-preamble": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
@@ -6272,6 +6476,7 @@
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "restated-sha256": "ccd1d479842baa772316b6eaeae64319b7196485cb2e3eacb427bd3da5f9de31",
   "source-sha256": "cae243fdcb339260c8327073bf0f9fa83e92a662a6e2907c8286ff046d3c3c7e",
   "tree": {
    "pandoc-api-version": [
@@ -6385,6 +6590,12 @@
      "line": 8,
      "column": 13,
      "pretty": "Skipped '\\makeatother' at probe.md line 8 column 13"
+    },
+    {
+     "type": "Restated",
+     "name": "\\scalebox",
+     "line": 7,
+     "source": "probe.md"
     }
    ]
   }

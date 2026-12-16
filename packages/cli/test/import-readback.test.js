@@ -42,7 +42,7 @@ import { VFile } from 'vfile';
 import { writeImported } from '../src/cli.js';
 import { THREW, brokenLaws, judgeRegistry, render } from './round-trip-law.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
-import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, macrosSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
+import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, macrosSha256, restatedSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
 import { CLASSES as REGISTER_CLASSES } from './register-roundtrip.known-failures.js';
 import { CLASSES as READBACK_CLASSES, KNOWN_FAILURES } from './import-readback.known-failures.js';
 
@@ -123,6 +123,7 @@ function checkStoredTrees(trees) {
     else if ((stored['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(stored.from)) problems.push(`${docName(source)}: what Pandoc leaves out of it was said by another version of the filter, or before it`);
     else if (!Array.isArray(stored.tree?.log)) problems.push(`${docName(source)}: its tree was made before Pandoc's log was kept beside it`);
     else if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) problems.push(`${docName(source)}: its tree was read with another macro file than its table's`);
+    else if ((stored['restated-sha256'] ?? null) !== restatedSha256(stored.from, source)) problems.push(`${docName(source)}: its tree was made of other restated forms than the importer gives Pandoc now`);
     else if (stored.pandoc !== here) notCompared[stored.pandoc] = (notCompared[stored.pandoc] ?? 0) + 1;
     else if (treeText(makeTree(source, stored.from)) !== text) problems.push(`${docName(source)}: Pandoc ${here} gives another tree now`);
   }
