@@ -46,7 +46,7 @@ Words.
 const article = (config = '') => `<meta type=article>\n<title | T>\n</meta>\n\n${config}${BODY}`;
 const OFF = '<config heading-links=false />\n\n';
 // What only the page may hold.
-const PAGES_OWN = /enscribe-heading-link|Link to this heading|sec:(?:results|methods|μέθοδοι)/;
+const PAGES_OWN = /enscribe-heading-link|Link to this heading|sec[:-](?:results|methods|μέθοδοι)/;
 
 export async function run_tests() {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-heading-links-'));
@@ -73,14 +73,16 @@ export async function run_tests() {
 
     // ── A built website ─────────────────────────────────────────────────────────────────────────────────────
     file('site/index.emd', '<meta type=website>\n<title | S>\n</meta>\n\n<nav>\n<item src="a" +homepage | A>\n<item src="b" | B>\n<item src="c" | C>\n</nav>\n');
-    file('site/a/index.emd', `<meta type=article>\n<title | A>\n</meta>\n\n<config toc />\n\n<# Results #>\n\nOn A, see <ref @sec:results>.\n`);
-    file('site/b/index.emd', '<meta type=article>\n<title | B>\n</meta>\n\n<# #sec:results | Results #>\n\nOn B.\n');
+    file('site/a/index.emd', `<meta type=article>\n<title | A>\n</meta>\n\n<config toc />\n\n<# Results #>\n\nOn A, see <ref @sec:results> and <a href="#sec:results" | those of B>.\n`);
+    file('site/b/index.emd', '<meta type=article>\n<title | B>\n</meta>\n\n<# The `<p>` element #>\n\nReal words of B.\n\n<# #sec:results | Results #>\n\nOn B.\n');
     file('site/c/index.emd', '<meta type=book>\n<title | C>\n</meta>\n\n<chapter | One>\n\n<# Results #>\n\nIn C.\n');
     run('build', join(dir, 'site/index.emd'), '-o', join(dir, 'web'));
     const a = readFileSync(join(dir, 'web/index.html'), 'utf8');
     assert.ok(/<li><a href="#sec:results">Results<\/a>/.test(a), 'a page\'s contents list leads to the page\'s own heading, though another page\'s author gave a heading the same id');
     assert.ok(/class="enscribe-heading-link" href="#sec:results"/.test(a), 'and so does the sign');
     assert.ok(/<a href="b\/#sec:results" class="ref"/.test(a), 'and a reference goes to the heading its author named');
+    assert.ok(/<a href="b\/#sec:results">those of B<\/a>/.test(a), 'and so does a link its author wrote');
+    assert.ok(readFileSync(join(dir, 'web/b/index.html'), 'utf8').includes('<meta name="description" content="Real words of B.">'), 'a page\'s description is its first paragraph, also after a heading that names a tag');
     const c = readFileSync(join(dir, 'web/c/one.html'), 'utf8');
     assert.ok(!/href="[^"]+#sec:results"/.test(c.replace(/href="one\.html#/g, '')), 'a book\'s chapter on the website: "On this page" and the sign stay on it');
     console.log('PASS: heading links — on a built website, a contents list and a heading\'s sign lead to their own page');
@@ -127,6 +129,8 @@ export async function run_tests() {
     assert.deepEqual(await seen(page), { shown: false, drawn: '"#"' }, 'a reader who only reads sees no sign');
     await page.hover(TITLE);
     assert.equal((await seen(page)).shown, true, 'the pointer on the heading: the sign shows');
+    await page.hover(SIGN);
+    assert.deepEqual(await page.eval((sel) => { const s = getComputedStyle(document.querySelector(sel)); const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--enscribe-text-secondary)'; const secondary = getComputedStyle(probe).color; probe.remove(); return [s.color === secondary, s.textDecorationLine]; }, SIGN), [true, 'none'], 'the pointer on the sign: it keeps its colour, with no line under it');
     await page.hover('article-title');
     assert.equal((await seen(page)).shown, false, 'and goes with the pointer');
     // From the top of the page, Tab reaches each sign in turn.

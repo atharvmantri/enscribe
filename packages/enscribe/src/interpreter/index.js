@@ -124,6 +124,7 @@ import { toHtml } from 'hast-util-to-html';
 import { formatHtml } from './lib/format-html.js';
 import { splitBlockParagraphs } from './lib/split-block-paragraphs.js';
 import { enscribeContentModel } from './plugins/content-model.js';
+import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
 import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown } from './plugins/normalize-to-canonical.js';
@@ -795,6 +796,11 @@ export function enscribeInterpreter(options = {}) {
   //     Render path only: liftToCanonicalMdast does not run it.
   this.use(enscribeContentModel);
 
+  // 5.7 (#643): each heading's address, and the sign that shows it (toc-and-numbering.md, "A heading's address"):
+  //     the one step that makes an address, before any list. After 5.5, so that an id the author wrote in a table
+  //     cell counts, and after 5.6, which makes a line of a heading that may not stand where it does.
+  this.use(enscribeHeadingAddresses);
+
   // 5.8 (#190): Asset resolution: a body <fig src="@id"> pulls in an embedded asset —
   //     rewrite its src to a data: URI and adopt the asset id onto the placed figure
   //     (so it is the numbered cross-reference anchor). An unresolved @id becomes a
@@ -1246,7 +1252,7 @@ export function enscribeInterpreter(options = {}) {
     // byte-identical output for a default document. Each helper's rationale lives at its
     // definition above.
     const { tocType, configTocShape, bookNav: tocBookNav } = injectToc(hast, configMap, file);
-    if (!readConfigBool(configMap, 'heading-links', true)) dropUnlistedAddresses(hast, file?.data?.[ENSCRIBE_LISTED_ADDRESSES]);
+    if (!readConfigBool(configMap, 'heading-links', true)) dropUnlistedAddresses(hast, file?.data?.[ENSCRIBE_LISTED_ADDRESSES], tocType === 'book');
 
     injectMarginLayout(hast, assets, configMap, file);
 

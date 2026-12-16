@@ -82,8 +82,8 @@ const S_CHECKS = {
   'RQ-DOC-S6': () => scrollsSideways(cssRuleBody('display-math')) && /overflow-x\s*:\s*auto/.test(cssRuleBody('pre')) &&
     scrollsSideways(cssRuleBody('table')),
   // #643: the sign is drawn, not written; hidden until pointed at or focused, always there where nothing hovers, never on paper.
-  'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
-    /@media \(hover: none\) \{\s*\.enscribe-heading-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link \{\s*display: none;/.test(CSS),
+  'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link:any-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
+    /@media \(hover: none\) \{\s*\.enscribe-heading-link:any-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link:any-link \{\s*display: none;/.test(CSS),
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),
   'RQ-BLK-S1': () => cssRuleHas(/blockquote/, /border-left/),
   'RQ-BLK-S2': () => cssRuleHas(/\bp\b|paragraph/, /margin-bottom/) || cssRuleHas(/ul|ol|list/, /padding-left/),

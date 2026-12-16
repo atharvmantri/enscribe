@@ -90,6 +90,29 @@ export function run() {
     assert.deepEqual(headings(boxed).map(([, id]) => id), ['sec:one', null, null, null, 'sec:one-2'], 'a heading in a box has no address, and takes none from the document\'s');
     assert.equal(signs(doc(boxed)).length, 2, 'and no sign');
   }
+  // Wherever the author writes an id: in a cell of every kind of table, on a list item, a figure, words in a line.
+  for (const [where, source] of [
+    ['a cell of a Markdown table', '| a |\n|---|\n| <b #sec:one \\| x> |'],
+    ['a header cell', '| <b #sec:one \\| x> |\n|---|\n| a |'],
+    ['a cell of a CSV table', '<table csv +parse-text>\na,b\n<b #sec:one | x>,2\n</table>'],
+    ['a cell of an HTML table', '<table><tr><td><b #sec:one | x></td></tr></table>'],
+    ['a term of a definition list', '<dl>\n<dt #sec:one | x>\n<dd | y>\n</dl>'],
+    ['words in a list item', '- <b #sec:one | x>'],
+    ['words in a figure', '<fig src=a.png | <b #sec:one | x>>'],
+    ['a footnote', 'Words<note #sec:one | x>.'],
+    ['words in a box', '<aside>\n<b #sec:one | x> words\n</aside>'],
+  ]) {
+    const html = page(article(`<# One #>\n\nText.\n\n${source}\n\nEnd.`));
+    assert.equal(headings(html)[0][1], 'sec:one-2', `an id the author wrote on ${where} is given to no heading`);
+    assert.ok(doc(html).querySelectorAll('[id="sec:one"]').length <= 1, `${where}: and stands once`);
+  }
+  // A list names a heading when it has an address, and only then: the two know the same boxes.
+  for (const tag of ['aside', 'frame', 'fig', 'minipage', 'theorem', 'proof', 'example', 'blockquote', 'abstract', 'details']) {
+    const html = page(article(`<# One #>\n\n<${tag}>\n<# Inner #>\n\nText.\n</${tag}>\n\nEnd.`, 'toc'));
+    const inner = headings(html).find(([w]) => w === 'Inner');
+    const listed = [...doc(html).querySelectorAll('nav a')].some((a) => a.textContent.trim() === 'Inner');
+    if (inner) assert.equal(inner[1] != null, listed, `a heading in <${tag}>: an address and a place in the list, or neither`);
+  }
   console.log('PASS: heading addresses — two headings never share one; an id the author wrote is given to no heading; a heading in a box has none');
 
   // ── A book: one page, cut into pages, live ─────────────────────────────────────────────────────────────────
@@ -119,6 +142,14 @@ export function run() {
     assert.deepEqual(off('combined-nav'), WANT, 'the signs off, the one combined list: it opens each chapter to its sections');
     assert.deepEqual(off('combined-nav on-this-page=false chapter-nav-depth=3'), chaptersOnly, 'the signs off, the combined list of chapters alone, whatever its depth says');
     assert.deepEqual(off('combined-nav chapter-nav=false'), chaptersOnly, 'the signs off, the combined list turned off');
+    // One page with the reading interface: its script and its lists know each chapter by its address.
+    for (const config of ['chapter-nav=false page-navigation=false', 'chapter-nav=false on-this-page=false', 'on-this-page=false']) {
+      const html = page(book(BODY, `heading-links=false ${config}`), { toc: true });
+      const kept = headings(html).map(([, id]) => id);
+      assert.deepEqual(kept.filter((_, i) => chaptersOnly[i]), chaptersOnly.filter(Boolean), `the signs off, one page read chapter by chapter (${config}): each chapter keeps its address`);
+      for (const g of doc(html).querySelectorAll('[data-chapter]')) assert.ok(doc(html).getElementById(g.getAttribute('data-chapter')), `${config}: a group of "On this page" finds its chapter`);
+    }
+    assert.deepEqual(ids(page(book(BODY, 'heading-links=false'))).filter(Boolean), ['ch:own'], 'the signs off, one page and no list: only the id the author wrote');
     const { model: m2, ctx: c2 } = live(book(BODY, 'heading-links=false on-this-page=false'));
     assert.deepEqual(m2.parts.flatMap((_, i) => ids(renderLiveChapterView(m2, i, c2))), chaptersOnly, 'and the same live');
   }
@@ -184,14 +215,17 @@ export function run() {
   }
   console.log('PASS: heading links — a preview of a section leaves the sign out');
 
-  // ── On a website, a place on the page itself is the page's own ─────────────────────────────────────────────
+  // ── On a website, a list and a sign are their page's own; an author's link is the author's ─────────────────────────────────────────────
   {
     const owner = { ownerOf: (id) => (id === 'sec:results' ? 'other' : null), hrefFor: (o, id) => `../${o}/#${id}` };
     const html = '<nav><a href="#sec:results">Results</a></nav><section id="sec:results"><section-title><h2>Results</h2><a class="enscribe-heading-link" href="#sec:results"></a></section-title></section><a href="#sec:results" class="ref">section Results</a>';
     const out = rewriteCrossPageHrefs(html, 'here', owner);
     assert.equal((out.match(/href="#sec:results"/g) ?? []).length, 2, 'the list\'s link and the sign stay on their page, though another page\'s author gave a heading the same id');
     assert.ok(out.includes('href="../other/#sec:results" class="ref"'), 'and a reference goes to the heading its author named');
-    assert.ok(rewriteCrossPageHrefs('<a href="#sec:results">x</a>', 'here', owner).includes('../other/'), 'a link to a place that is not on the page still leaves it');
+    const written = (words) => rewriteCrossPageHrefs(`<section id="sec:results">${words}</section>`, 'here', owner);
+    assert.ok(written('<a href="#sec:results">the results there</a>').includes('href="../other/#sec:results"'), 'a link the author wrote goes to the id an author wrote, not to a heading that got the same address from its words');
+    assert.ok(written('<a class="x" href="#sec:results" title="the <nav> of it">r</a>').includes('href="../other/#sec:results"'), 'words in an attribute are no list');
+    assert.ok(written('<code>&#x3C;a href="#sec:results"></code>').includes('<code>&#x3C;a href="#sec:results"></code>'), 'and a link shown as code is no link');
   }
-  console.log('PASS: website links — a link to a place that stands on the page itself stays there, also when another page has the same id');
+  console.log('PASS: website links — the lists and signs of a page stay on it, also when another page has the same id; a link the author wrote goes to the id an author wrote');
 }

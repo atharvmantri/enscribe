@@ -754,16 +754,18 @@ export function applyConfigToc(hast, cfg) {
 
 /**
  * `<config heading-links=false />`: a heading keeps its computed address only where a list links to it. The page's own
- * lists stand in `hast`; a book cut into pages has its lists elsewhere, and says which of its headings they name.
+ * lists stand in `hast`; a book cut into pages has its lists elsewhere, and says which of its headings they name. A
+ * chapter of a book that is read chapter by chapter counts as listed: its page's script knows it by its address.
  *
  * @param {import('hast').Root} hast - the page, its lists in it
  * @param {Set<string>} [listed] - the addresses the book's lists link to (book-scaffold.js tellListedAddresses)
+ * @param {boolean} [byChapter] - the page holds a whole book, read chapter by chapter (applyBookToc)
  */
-export function dropUnlistedAddresses(hast, listed) {
+export function dropUnlistedAddresses(hast, listed, byChapter = false) {
   const linked = new Set(listed);
   const computed = [];
   (function walk(node, inList) {
-    if (node.data?.computedAddress) computed.push(node);
+    if (node.data?.computedAddress && !(byChapter && node.tagName === 'book-part')) computed.push(node);
     const list = inList || node.tagName === 'nav';
     if (list && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#')) linked.add(node.properties.href.slice(1));
     for (const c of node.children ?? []) walk(c, list);

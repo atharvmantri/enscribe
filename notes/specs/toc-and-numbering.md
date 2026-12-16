@@ -133,26 +133,26 @@ heading's section or book part.
 - **A heading in a box has none** (a figure, a frame, an aside, a minipage): what stands there is an example or a
   document of its own, and the contents list leaves it out for the same reason.
 
-**One step makes it.** The step that computes each heading's level computes its address, and records it beside the
-tree's own `id`, never as it (`computedAddress`; `pipeline-contract.md`, step 4.5). Every contents list, rail and page of a
-book only reads it. So an address does not depend on whether there is a contents list, how deep it goes, whether
-headings are numbered, or the switch below.
+**One step makes it,** and records it beside the tree's own `id`, never as it (`computedAddress`;
+`pipeline-contract.md`, step 5.7). Every contents list, rail and page of a book only reads it. So an address does not
+depend on whether there is a contents list, how deep it goes, whether headings are numbered, or the switch below.
 
 **It belongs to the page, like the number.** It is not in the source: `lift`, `lower` and an import never write it. It
 is in no export. It is no label either: a `<ref>` reaches a heading by the id its author wrote. A heading whose words
-change has another address; an author who wants a lasting one writes an id.
+change has another address; an author who wants a lasting one writes an id. And on a website, a link the author wrote
+to an id on another page goes there, also when a heading of its own page has the same address from its words
+(`website.md`, "Phase 2").
 
 (The *file* name of a chapter's page is another rule: `render-quality.md`, `RQ-BOOK-M8`.)
 
 ### The sign that shows it
 
-Beside each heading that has an address stands a link to it, drawn as `#`. (A title that shows nothing,
-neither words nor a number, has none.) Pressing it puts the address into the
-browser's address bar, to be copied or shared.
+Beside each heading that has an address stands a link to it, drawn as `#`. (A title that shows nothing, neither words
+nor a number, has none.) Pressing it puts the address into the browser's address bar, to be copied or shared.
 
 - **With a mouse** it shows when the pointer is on the heading.
 - **With a keyboard** it can be reached, and shows when it is. A screen reader says "Link to this heading: " and the
-  heading's words.
+  words its address is made from: mathematics by its source, a reference or a citation in the title left out.
 - **On a screen without a pointer, such as a phone,** nothing hovers, so it always shows, in the pale colour of
   secondary text.
 - **On paper** it does not show.
@@ -166,7 +166,9 @@ title, an export. A preview of a section leaves it out.
 | `heading-links` | boolean | on | Show the sign, and give every heading its address on the page. |
 
 With `<config heading-links=false />` there is no sign, and a heading has an `id` on the page only where the author
-wrote one or a list on the page links to it. That id is the one the heading has with the switch on.
+wrote one or a list on the page links to it. A chapter of a book that is read chapter by chapter (cut into pages, live,
+or one page with the reading interface) counts as listed: its page knows it by its address. The id is the one the
+heading has with the switch on.
 
 ## Scope and links
 

@@ -31,6 +31,7 @@
 //     never a thrown build.
 
 import { visit } from 'unist-util-visit';
+import { TAGS } from '../core/html-tag.js';
 
 /**
  * Rewrite a rendered fragment's CROSS-page anchor hrefs (`href="#anchor"` whose anchor is owned by
@@ -38,9 +39,8 @@ import { visit } from 'unist-util-visit';
  * anchor with no known owner are left untouched (the page is mounted/served, so the browser scrolls
  * within it). Href-only — the link's label is never read, so this is a safe string rewrite.
  *
- * A link to a place that stands in the fragment itself stays, whoever else owns that anchor (#643; website.md, "Phase 2"):
- * a contents list, a footnote's arrow or a heading's sign means its own page, also where another page's author gave
- * a heading the same id. Only a `<ref>` (`class="ref"`) names the author's id, and goes to its owner.
+ * The links of the page's own lists and the signs beside its headings stay (#643; website.md, "Phase 2"): each means a
+ * heading of its page, also where another page's author gave a heading the same id.
  *
  * One resolver for two call sites, the difference injected:
  *   - website / live SPA: every `href="#anchor"` is a candidate; `ownerOf` maps the anchor → the
@@ -66,15 +66,16 @@ export function rewriteCrossPageHrefs(
 ) {
   // refsOnly matches the book-publish form `href="#X" class="ref"` exactly (the class follows the
   // href in the rendered <a>); the general form matches any same-document `href="#X"`.
-  const re = refsOnly ? /href="#([^"]+)"( class="ref")/g : /href="#([^"]+)"( class="ref")?/g;
-  const here = new Set([...String(html).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-  return String(html).replace(re, (whole, anchor, ref = '') => {
-    if (!ref && here.has(anchor)) return whole;
-    const owner = ownerOf(anchor);
-    if (owner == null || owner === currentOwner) return whole;
-    const href = hrefFor(owner, anchor);
-    if (href == null) return whole;
-    return `href="${href}"${ref}`;
+  const link = refsOnly ? / href="#([^"]+)"(?= class="ref")/ : / href="#([^"]+)"/;
+  let lists = 0;
+  return String(html).replace(TAGS, (tag, _, close, name) => {
+    if (name === 'nav') lists += close ? -1 : 1;
+    if (name !== 'a' || lists > 0 || tag.startsWith('<a class="enscribe-heading-link"')) return tag;
+    return tag.replace(link, (whole, anchor) => {
+      const owner = ownerOf(anchor);
+      const href = owner == null || owner === currentOwner ? null : hrefFor(owner, anchor);
+      return href == null ? whole : ` href="${href}"`;
+    });
   });
 }
 

@@ -336,7 +336,7 @@ sub-sub-section-title {
   display: inline;
 }
 
-.enscribe-heading-link {
+.enscribe-heading-link:any-link {
   position: absolute;
   width: max(1.2em, 24px);
   min-height: 24px;
@@ -352,13 +352,13 @@ sub-sub-section-title {
   content: "#";
 }
 
-:hover > .enscribe-heading-link,
-.enscribe-heading-link:focus-visible {
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .enscribe-heading-link {
+  .enscribe-heading-link:any-link {
     opacity: 1;
   }
 }
@@ -368,7 +368,7 @@ sub-sub-section-title {
     padding-inline-end: 0;
   }
 
-  .enscribe-heading-link {
+  .enscribe-heading-link:any-link {
     display: none;
   }
 }
