@@ -47,7 +47,7 @@ const FLAT_FILENAMES = {
 // (`application/javascript` for the engine + editor, `text/css` for the stylesheets), so they execute
 // as a `<script>` / import as a module / apply as a stylesheet.
 //
-// The npm tarball is NOT flat (unlike the deployed `site/live/`): the four assets sit at DIFFERENT
+// The npm tarball is NOT flat (unlike a live folder): the four assets sit at DIFFERENT
 // subpaths under the package root (engine in `dist/`, the others scattered under `src/`). So the
 // single-file default is a PER-ASSET map at those real paths — NOT a flat `base + filename` (which
 // would 404). The version moves with the engine's: test/cdn-versions.test.js fails until it names the

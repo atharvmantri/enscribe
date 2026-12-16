@@ -20,9 +20,9 @@
 //   from config-options-doc.js gear metadata — collapsible family sections (Numbering, Table of
 //   contents, Citations & bibliography, Notes, Display / DSL / strict), each row with an info
 //   affordance carrying that key's description from the same single source the docs reference
-//   generates from. Rendered when `document:true` — a standalone live/single-file article in edit
-//   mode, AND an article page in the website/playground editor (#434). Absent on static pages,
-//   read-only live docs (no editable source to act on — the #398 read-only rule), and a BOOK in edit
+//   generates from. Built when the gear is opened, where an article stands in an editor: a standalone
+//   live/single-file article, AND an article page of a website, live or built (#434, #719). Not on a
+//   read-only live doc (no editable source to act on — the #398 read-only rule), nor a BOOK in edit
 //   mode (its per-chapter loop edits chapter files, not the master <config> where the display options
 //   live — reader tier only there; the master-affordance follow-on is tracked on GitHub).
 //

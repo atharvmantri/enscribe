@@ -35,6 +35,7 @@ import {
   resolveRoute,
   composeSiteRegistry,
   seedOf,
+  resolveAssemblyStrict,
   rewriteCrossPageHrefs,
   routesToAddresses,
   resolvePageSlug,
@@ -329,13 +330,12 @@ function injectFloatingShellActions({ modes = false } = {}) {
  * @param {object} o
  * @param {() => string} o.getSource
  * @param {(source: string) => void} o.setSource
- * @param {string|null} [o.readModeDefault] - on a website, the site's own `theme-variant` (null for none): what a
- *   page without one of its own is shown in, and what the choice `auto` falls back to (#443). Given, the page is
- *   shown in its own from now on. A standalone document's was applied when it was mounted, and `auto` there
- *   leaves it to the reader's computer.
+ * @param {string|null} [o.siteVariant] - on a website, the site's own `theme-variant`: what the choice `auto` falls back
+ *   to (#443). With none, `auto` leaves it to the reader's computer.
+ * @param {boolean} [o.showOwnVariant] - show the article in the `theme-variant` its source has, from now on (#443)
  * @returns {() => void} takes the tier out again
  */
-function wireDocumentTier({ proc, getSource, setSource, readModeDefault }) {
+function wireDocumentTier({ proc, getSource, setSource, siteVariant = null, showOwnVariant = false }) {
   const gear = typeof document !== 'undefined' ? document.querySelector('details.enscribe-shell-settings') : null;
   const panel = gear?.querySelector('.enscribe-settings-panel');
   if (!panel) return () => {};
@@ -344,19 +344,19 @@ function wireDocumentTier({ proc, getSource, setSource, readModeDefault }) {
     if (!gear.open) return;
     takeOut();
     panel.insertAdjacentHTML('beforeend', buildDocumentTier());
-    fillDocumentTier(panel, { proc, getSource, setSource, readModeDefault });
+    fillDocumentTier(panel, { proc, getSource, setSource, siteVariant });
   };
   gear.addEventListener('toggle', onToggle);
   onToggle();
-  // #443: see-what-you-set. A source that does not hold the word sets nothing, and is not read for it.
-  if (readModeDefault !== undefined && getSource().includes('theme-variant')) {
+  // A source that does not hold the word sets nothing, and is not read for it.
+  if (showOwnVariant && getSource().includes('theme-variant')) {
     const pin = readMasterConfig(proc, getSource())?.get?.('theme-variant');
-    showVariant(pin === 'light' || pin === 'dark' ? pin : readModeDefault);
+    showVariant(pin === 'light' || pin === 'dark' ? pin : siteVariant);
   }
   return () => { gear.removeEventListener('toggle', onToggle); takeOut(); };
 }
 
-function fillDocumentTier(panel, { proc, getSource, setSource, readModeDefault }) {
+function fillDocumentTier(panel, { proc, getSource, setSource, siteVariant }) {
   const cfg = readMasterConfig(proc, getSource());
   // #445: one generic wire per gear control, from the SAME spec list the markup generated from. Read-back
   // reflects the source truthfully: a bare/boolean form coerces exactly as readConfigBool does (`!== 'false'`),
@@ -387,7 +387,7 @@ function fillDocumentTier(panel, { proc, getSource, setSource, readModeDefault }
         setSource(editConfigKwarg(proc, getSource(), 'theme-variant', v));
         // Reflect the new document default immediately (the reader switch still overrides). On a website,
         // 'auto' falls back to the site-wide default rather than the OS, so the preview stays leak-free.
-        showVariant(v === 'light' || v === 'dark' ? v : (readModeDefault ?? null));
+        showVariant(v === 'light' || v === 'dark' ? v : siteVariant);
       });
     } else {
       sel.addEventListener('change', () => {
@@ -590,10 +590,13 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
   const loaded = {};
   // Each file is parsed once, however many passes run: a pass takes a copy of the kept parse (the global
   // pass changes its tree in place), as the book editor's rebuilder does. The master the caller parsed
-  // for its gate is the master's kept parse.
-  const parses = new Map(masterTree ? [[source, masterTree]] : []);
+  // for its gate is the master's kept parse, unless the document is strict (#460).
+  const plain = masterTree ?? proc.parse(source);
+  const strict = {};
+  const { mode, parse: read } = resolveAssemblyStrict(proc, plain, undefined, strict);
+  const parses = new Map(mode === 'off' ? [[source, plain]] : []);
   const parse = (s) => {
-    if (!parses.has(s)) parses.set(s, proc.parse(s));
+    if (!parses.has(s)) parses.set(s, read(s));
     return structuredClone(parses.get(s));
   };
   let tree;
@@ -624,7 +627,7 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
     source, selfSrc, parse, readFile: (src) => readPreloadedChild(loaded, src),
   }).tree;
   for (let next = tree; ; next = assemble()) {
-    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
+    const file = { data: { ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded } };
     const numbered = proc.runSync(next, file);
     const missed = missedReads(file).filter((src) => !(src in loaded));
     if (missed.length === 0) return { numbered, file, loaded, assemble };
@@ -1166,29 +1169,7 @@ export async function mountLiveArticle(target, source, options = {}) {
   const control = standaloneControl({ editor, editorFactory, edit });
   if (!control) return root;
   const proc = getPipeline(pipelineOptions);
-  // The reading render of an edited source, from the files in hand: byte-identical to readMaster's. It mirrors
-  // its top-level structural branch: a multi-file article (a `<section src>` entry) ASSEMBLES its in-memory
-  // children first; a single-file article renders the source DIRECTLY — NOT through the assembler — so deferred
-  // placement markers (`<toc>` / `<endnotes>` / `<bibliography>`) survive exactly as reading leaves them (the
-  // assembler drops them). A fresh run file each render (the numbering registry must not carry over).
-  // #426: a fenced src-form in the buffer is literal text and takes the direct branch, so typing a documentation
-  // example never flips a single-file article onto the assembly path.
-  const render = (src) => {
-    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };
-    const parsed = proc.parse(src);
-    let masterServed = false;
-    const tree = hasMasterSrcEntries(parsed)
-      ? assembleMasterDocument({
-          source: src,
-          parse: (t) => { if (!masterServed && t === src) { masterServed = true; return parsed; } return proc.parse(t); },
-          resolve: (rel) => rel,
-          readFile: (name) => readPreloadedChild(loaded, name),
-          warn: () => {},
-          selfSrc: masterName,   // #630: the master's own name heads the include chain, as in readMaster
-        })
-      : parsed;
-    return String(proc.stringify(proc.runSync(tree, file), file));
-  };
+  const render = (edited) => renderLoaded({ proc, source: edited, masterName, loaded });
   await control.show({
     can: 'side',
     region: root,
@@ -1301,36 +1282,63 @@ function siteLinks({ seedRegistry, idToOwner, pageOf }) {
   };
 }
 
-/** A multi-file page or book, assembled from files in hand. A file that could not be had is said when it was fetched. */
-const assembleLoaded = (proc, source, loaded, masterName) => assembleMasterDocument({
-  source, parse: (s) => proc.parse(s), resolve: (rel) => rel, readFile: (s) => readPreloadedChild(loaded, s), warn: () => {},
-  selfSrc: masterName,   // #630
-});
-
-/** The reading render of an article page's tree (which is run in place). */
-function renderSitePage({ proc, tree, loaded, links, slug }) {
-  const file = { data: { ...links.data(slug), [ENSCRIBE_LOADED_SOURCES]: loaded } };
-  return links.finish(String(proc.stringify(proc.runSync(tree, file), file)), slug);
+/**
+ * A document in several files, put together from files in hand. A file that could not be had was said when it was
+ * fetched.
+ * @returns {{ tree: object, data: object }} the tree, and what its run file must hold: the strict mode it was read in
+ */
+function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.parse(source)) {
+  const data = {};
+  const { mode, parse } = resolveAssemblyStrict(proc, masterTree, undefined, data);
+  let own = mode === 'off' ? masterTree : null;   // the parse in hand serves as the master's, once
+  const tree = assembleMasterDocument({
+    source,
+    parse: (text) => { if (own && text === source) { const given = own; own = null; return given; } return parse(text); },
+    resolve: (rel) => rel,
+    readFile: (src) => readPreloadedChild(loaded, src),
+    warn: () => {},
+    selfSrc: masterName,   // #630
+  });
+  return { tree, data };
 }
 
 /**
- * Show an article page to the control. The editor's render is the reading render of the edited source (#718): with
- * the files the page's assembly read, and the content its entry in the site's main file ends it with (`trailing`).
- * The preview is shown in the page's own `theme-variant`, else the site's (#443), until the reader leaves the page.
+ * The reading render of an article, from its source and the files in hand: a standalone one, or a page of a website.
+ * One that names files of its own (a `<section src>`, an `<include>`) is put together first; a single file is rendered
+ * as it is, NOT through the assembler, so deferred placement markers (`<toc>` / `<endnotes>` / `<bibliography>`)
+ * survive. #426: an example of such a name in a code listing is literal text, and makes no document multi-file.
+ *
+ * @param {object} o
+ * @param {object[]} [o.trailing] - content a website's main file ends the page with
+ * @param {object} [o.data] - what the run file starts with: on a website, the site's numbers and links
  */
-function showSiteArticle({ control, region, proc, source, masterName, loaded, trailing, links, slug, siteVariant, debounceMs, assets }) {
-  const render = (edited) => {
-    const parsed = proc.parse(edited);
-    const tree = hasMasterSrcEntries(parsed) ? assembleLoaded(proc, edited, loaded, masterName) : parsed;
-    if (trailing) tree.children.push(...structuredClone(trailing));
-    return renderSitePage({ proc, tree, loaded, links, slug });
-  };
+function renderLoaded({ proc, source, masterName, loaded, trailing, data = {} }) {
+  const parsed = proc.parse(source);
+  const several = hasMasterSrcEntries(parsed);
+  const { tree, data: strict } = several ? assembleLoaded(proc, source, loaded, masterName, parsed) : { tree: parsed, data: {} };
+  if (trailing) tree.children.push(...structuredClone(trailing));
+  // A single file's strict mode reads it again, from the run file's own text (#36): only where that is all of the page.
+  // A fresh run file each render: the numbering registry must not carry over.
+  const value = several || trailing ? '' : source;
+  return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value);
+}
+
+function renderTree(proc, tree, data, value = '') {
+  const file = new VFile({ value, data });
+  return String(proc.stringify(proc.runSync(tree, file), file));
+}
+
+/**
+ * Show an article page of a website to the control. `render` is its reading render (#718). `siteVariant` is the site's
+ * light or dark, which the page goes back to when the reader leaves it.
+ */
+function showSiteArticle({ control, region, proc, source, render, siteVariant, showOwnVariant, debounceMs, assets }) {
   return control.show({
     can: 'side',
     region,
     begin: (editor) => {
       const open = editArticle({
-        region, source, render, editor, debounceMs, assets, corner: control.corner, documentTier: { proc, readModeDefault: siteVariant },
+        region, source, render, editor, debounceMs, assets, corner: control.corner, documentTier: { proc, siteVariant, showOwnVariant },
       });
       return { ...open, teardown() { open.teardown(); showVariant(siteVariant); } };
     },
@@ -1356,7 +1364,7 @@ function showSiteArticle({ control, region, proc, source, masterName, loaded, tr
 export async function editBuiltPage({ page, source, references, mode = null, editorFactory }) {
   const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip' });   // the page's head has them
   const targets = new Map(Object.entries(references.targets));
-  const { data, finish } = siteLinks({
+  const site = siteLinks({
     seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
   });
   const addressOf = (slug, stem) => {
@@ -1364,19 +1372,22 @@ export async function editBuiltPage({ page, source, references, mode = null, edi
     const to = references.pages[slug];
     return to ? `${page.up}${to.address}${stem ? `${stem}.html` : ''}` || './' : null;
   };
-  const links = { data, finish: (html, slug) => routesToAddresses(finish(html, slug), addressOf) };
-  const loaded = Object.fromEntries(Object.entries(source.files).map(([name, content]) => [name, { content }]));
+  const links = { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
+  const loaded = Object.fromEntries(Object.entries(source.files).map(([name, file]) => [name, typeof file === 'string' ? { content: file } : file]));
   const region = document.querySelector('.enscribe-site .content');
   const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, edit: mode == null });
-  const what = {
-    control, region, proc, source: source.files[source.main], masterName: source.main, loaded, trailing: source.trailing, debounceMs: 250,
-    assets: {},   // the files a page shows stand beside it
-  };
-  if (page.chapter == null) await showSiteArticle({ ...what, links, slug: page.slug, siteVariant: page.variant });
-  else {
+  const book = { proc, masterName: source.main, loaded, trailing: source.trailing };
+  const shown = { control, region, source: source.files[source.main], debounceMs: 250, assets: {} };   // the files a page shows stand beside it
+  const finish = (html) => links.finish(html, page.slug);
+  if (page.chapter == null) {
+    // Opening the editor changes nothing of the page, so its own light or dark is not shown until the reader picks one.
+    await showSiteArticle({
+      ...shown, proc, siteVariant: page.variant, showOwnVariant: false,
+      render: (edited) => finish(renderLoaded({ ...book, source: edited, data: links.data(page.slug) })),
+    });
+  } else {
     await liveBook({
-      ...what, pageSlug: page.slug, fileData: () => links.data(page.slug), finish: (html) => links.finish(html, page.slug),
-      addresses: new Map(source.chapters), standing: page.chapter,
+      ...shown, ...book, pageSlug: page.slug, fileData: () => links.data(page.slug), finish, addresses: new Map(source.chapters), standing: page.chapter,
     }).edit();
   }
   if (mode) await control.choose(mode);
@@ -1640,8 +1651,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
   })));
   // Assemble a book master to a FRESH pre-runSync tree from its cached (pre-fetched) children — re-parse
   // only, no re-fetch. resolve is identity (the loaded map is keyed by the raw child src).
-  const assembleBookTree = (src, loaded, pageSrc) => assembleLoaded(proc, src, loaded, pageMasterName(pageSrc));
-
   // SLUG IDENTITY (#318): the live path now holds each page's source, so resolvePageSlug reads its
   // `<meta slug>` / `<meta title>` (tiers 1-2), not just the nav title (tier 3) the nav-model pass saw.
   // Remap the nav model's page.slug to the resolved identity (so the chrome links AND the router key on the
@@ -1713,8 +1722,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
     buildPipeline: (opts) => getPipeline({ ...pipelineOptions, ...opts }),
     assembleAndNumber: ({ source, sourcePath, pipeOpts, trailingBody }) => {
       const loaded = loadedBySrc.get(sourcePath);
-      const f = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded } };       // carry the book's loaded library/table sources
-      const bt = assembleBookTree(source, loaded, sourcePath);
+      const { tree: bt, data } = assembleLoaded(proc, source, loaded, pageMasterName(sourcePath));
+      const f = { data: { ...data, [ENSCRIBE_LOADED_SOURCES]: loaded } };       // carry the book's loaded library/table sources
       bt.children = spliceBookInterstitial(bt.children, trailingBody);  // #433: interstitial → last chapter (Phase 1 id-harvest)
       return { numbered: getPipeline({ ...pipelineOptions, ...pipeOpts }).runSync(bt, f), file: f };
     },
@@ -1791,7 +1800,14 @@ export async function mountLiveWebsite(target, source, options = {}) {
   let currentBook = null;                      // the active page's liveBook, when it is a book
 
   const renderArticleInto = (pd) => {
-    if (!articleCache.has(pd.slug)) articleCache.set(pd.slug, renderSitePage({ proc, tree: pd.tree ?? proc.parse(pd.source), loaded: loadedBySrc.get(pd.resolved.sourcePath), links, slug: pd.slug })); // #404 marker 7: the interstitial-spliced tree, when present
+    const src = pd.resolved.sourcePath;
+    const loaded = loadedBySrc.get(src) ?? {};
+    const render = (source) => links.finish(renderLoaded({
+      proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug),   // #404 marker 7: `trailing`
+    }), pd.slug);
+    // A page written inside the main file is its tree; it has no source.
+    const read = () => (pd.inline ? links.finish(renderTree(proc, pd.tree, links.data(pd.slug)), pd.slug) : render(pd.source));
+    if (!articleCache.has(pd.slug)) articleCache.set(pd.slug, read());
     // #462: swap AND activate on EVERY visit. Formerly a per-slug `executed` Set ran
     // executeAssets only on the FIRST visit — but innerHTML re-creates fresh (inert) script
     // nodes on every revisit, so the second visit showed dead scripts (raw mermaid, no hover
@@ -1804,10 +1820,9 @@ export async function mountLiveWebsite(target, source, options = {}) {
     if (!control) return undefined;
     // A page written inside the main file has no source of its own to show (#718).
     if (pd.inline) return control.show({ can: 'none' });
-    const src = pd.resolved.sourcePath;
+    const siteVariant = masterConfigMap?.get?.('theme-variant');
     return showSiteArticle({
-      control, region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),
-      loaded: loadedBySrc.get(src) ?? {}, trailing: pd.trailing, links, slug: pd.slug, siteVariant: masterConfigMap?.get?.('theme-variant') ?? null,
+      control, region: contentRegion, proc, source: pd.source, render, siteVariant, showOwnVariant: siteVariant !== undefined,
       debounceMs, assets: { pageSrcDir: src },   // #352: figures resolve page-relative here too
     });
   };
@@ -1822,8 +1837,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
     const src = pd.resolved.sourcePath;
     const loaded = loadedBySrc.get(src) || {};
     const fileData = () => links.data(pd.slug);
-    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded, ...fileData() } };
-    const tree = assembleBookTree(pd.source, loaded, src);
+    const { tree, data } = assembleLoaded(proc, pd.source, loaded, pageMasterName(src));
+    const file = { data: { ...data, [ENSCRIBE_LOADED_SOURCES]: loaded, ...fileData() } };
     tree.children = spliceBookInterstitial(tree.children, pd.bookTrailing);   // the same splice Phase 1 harvested
     currentBook = liveBook({
       region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),

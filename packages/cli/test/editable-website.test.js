@@ -5,6 +5,9 @@
 // with a cover, with a chapter written in its main file and one written inside another chapter's file; a page
 // written inside the main file, and one that is not there.
 //
+// And pages that are read in a way of their own: in strict mode (one file, several files, a book), one that sets its own
+// light or dark, one with a file missing, a book written wholly in its main file.
+//
 //   (1) `<config editable />` decides: with it, each page that has a source of its own has the control, and the
 //       source beside it; without it, nothing of an editor is in the site (#726).
 //   (2) THE LAW: on every page that can be edited, a change is shown, and the change undone gives back the page as
@@ -31,12 +34,20 @@ const REFERENCES = 'enscribe-references.json';
 const ENGINE = ['editor-codemirror.js', 'enscribe-shell.css', 'enscribe.browser.global.js'];
 
 const FILES = {
-  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n</nav>\n`,
-  'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
+  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
+  'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n</bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
   'home/parts/more.emd': 'Words of an included file. <a home | Home itself>.\n',
   'home/data.csv': 'a,b\n1,2\n',
   'home/refs.bib': '@book{doe, title={A Work}, author={Doe, Jane}, year={2001}, publisher={P}}\n',
-  'about.emd': '<meta type=article slug=about>\n<title | About>\n</meta>\n\n<section #sec:about-part numbered | About part>\n\nChange me. Back to <a home>, and <ref @sec:home-part>. <note | A note.>\n',
+  'about.emd': '<meta type=article slug=about>\n<title | About>\n</meta>\n\n<section #sec:about-part numbered | About part>\n\nChange me. Back to <a home>, and <ref @sec:home-part>. By route: <a href="?page=guide&chapter=first" | the first chapter>. <note | A note.>\n',
+  'strict.emd': '<meta type=article slug=strict>\n<title | Strict>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n- not a list\n',
+  'strict-parts/index.emd': '<meta type=article slug=strict-parts>\n<title | Strict Parts>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n<include src="part.emd" />\n',
+  'strict-parts/part.emd': 'Included, *not emphasis* either.\n',
+  'strict-book/index.emd': '<meta type=book slug=strict-book>\n<title | Strict Book>\n</meta>\n\n<config strict-mode=sigil />\n\n<chapter src=only.emd />\n',
+  'strict-book/only.emd': '<meta title="Only" />\n\nChange me. *not emphasis*\n\n- not a list\n',
+  'own.emd': '<meta type=article slug=own>\n<title | Own>\n</meta>\n\n<config theme-variant=dark theme=tufte />\n\nChange me.\n',
+  'lacks.emd': '<meta type=article slug=lacks>\n<title | Lacks>\n</meta>\n\nChange me.\n\n<include src="gone.emd" />\n\n<data>\n<library src="gone.bib" />\n</data>\n\n<bibliography>\n</bibliography>\n',
+  'inbook/index.emd': '<meta type=book slug=inbook>\n<title | In Book>\n</meta>\n\n<!-- kept private -->\n\n<chapter | All here>\n\nWords.\n',
   'guide/index.emd': '<meta type=book slug=guide>\n<title | The Guide>\n</meta>\n\n<config back-to-top />\n\n<chapter src=first.emd />\n\n<chapter src=second.emd />\n\n<chapter | Inline>\n\nWritten in the book\'s main file.\n',
   'guide/first.emd': '<meta title="First" />\n\nSee <ref @sec:second-part>, <ref @sec:about-part> and <a about | about us>.\n\n<section #sec:first-part | Alpha>\n\nChange me.\n\n<fig #fig:one | src=pic.png caption="One.">\n\n<chapter #ch:extra | Extra>\n\nChange me. Written in the first chapter\'s file.\n',
   'guide/second.emd': '<meta title="Second" />\n\n<section #sec:second-part | Beta>\n\nChange me. <ref @fig:one>.\n\n<section #sec:deep | Deep>\n\nText.\n',
@@ -60,8 +71,15 @@ const EDITABLE = {
   'group/guide/first.html': 'guide/first.emd',
   'group/guide/extra.html': 'guide/first.emd',
   'group/guide/second.html': 'guide/second.emd',
+  'strict/index.html': 'strict.emd',
+  'strict-parts/index.html': 'strict-parts/index.emd',
+  'strict-book/only.html': 'strict-book/only.emd',
+  'own/index.html': 'own.emd',
+  'lacks/index.html': 'lacks.emd',
 };
-const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'notes/index.html', 'ghost/index.html'];
+const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'notes/index.html', 'ghost/index.html', 'inbook/index.html', 'inbook/all-here.html'];
+// What the page says of a file that was not there names a folder of the author's computer (#574), and only there.
+const READING_ERROR = /could not load library source “gone\.bib”: [^<]*/g;
 
 /** The page in jsdom, at its address in the site. */
 async function inPage(html, path, body) {
@@ -88,7 +106,7 @@ function asRead(document) {
   for (const el of copy.querySelectorAll('script, style, link')) el.remove();
   for (const a of copy.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), document.location.href).href.replace(/index\.html(?=$|#)/, ''));
   for (const b of copy.querySelectorAll('[data-enscribe-bound]')) { b.removeAttribute('data-enscribe-bound'); b.setAttribute('hidden', ''); }
-  return copy.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+  return copy.innerHTML.replace(READING_ERROR, 'GONE').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
 }
 
 /** What the page's own script is told, as it stands in the page. */
@@ -113,7 +131,8 @@ export async function run_tests() {
         assert.ok(!html.includes('class="enscribe-modes"') && !told(html), `${path} has no source of its own, so no control`);
       }
       const files = [...built.files.keys()].sort();
-      assert.deepEqual(files, [REFERENCES, SOURCE, `group/about/${SOURCE}`, `group/guide/${SOURCE}`].sort(), 'one file with the site\'s references, one with each page\'s or book\'s source');
+      const folders = new Set(Object.keys(EDITABLE).map((path) => dirname(path)));
+      assert.deepEqual(files, [REFERENCES, ...[...folders].map((d) => join(d, SOURCE))].sort(), 'one file with the site\'s references, one with the source of each page or book that can be edited, and no other: a book written in its main file keeps it to itself');
       const home = JSON.parse(built.files.get(SOURCE));
       assert.deepEqual([home.main, Object.keys(home.files).sort()], ['index.emd', ['data.csv', 'index.emd', 'parts/more.emd', 'refs.bib']], 'a page\'s source travels with every file the page reads, and no other');
       assert.equal(home.files['index.emd'], FILES['home/index.emd'], 'as it was written');
@@ -140,6 +159,7 @@ export async function run_tests() {
         assert.ok(document.location.search.includes('edit'), `${path}: the address says the page is being edited`);
         await press('view');
         assert.equal(asRead(document), asBuilt, `${path}: opening the editor changes nothing of the page`);
+        assert.equal(document.documentElement.getAttribute('data-theme-variant'), null, `${path}: nor its light or dark, also where the page sets its own: reading shows the site's`);
         await press('edit');
         type(FILES[file].replaceAll('Change me.', 'It is changed.')); await press('view');
         assert.equal(asRead(document), asBuilt.replaceAll('Change me.', 'It is changed.'), `${path}: a change shows, and nothing else of the page changes`);
@@ -156,6 +176,23 @@ export async function run_tests() {
       });
     }
     console.log(`PASS: editable website — THE LAW: on each of ${Object.keys(EDITABLE).length} kinds of page, a change undone gives back the page as it was built`);
+
+    // ── The words of a file that could not be read, without the author's folders (#574) ─────────────────
+    assert.deepEqual(JSON.parse(built.files.get(`lacks/${SOURCE}`)).files['gone.bib'], { error: 'no such file or directory' });
+
+    // ── The author picks light or dark in the gear, and sees it ────────────────────────────────────────
+    await inPage(built.pages.get('own/index.html'), 'own/', async (document) => {
+      let text;
+      await editBuiltPage({ page: told(built.pages.get('own/index.html')), source: JSON.parse(built.files.get(`own/${SOURCE}`)), references, mode: 'edit',
+        editorFactory: async () => ({ mount(el, { value, onChange }) { text = value; return { setValue(next) { text = next; onChange(next); } }; } }) });
+      const gear = document.querySelector('details.enscribe-shell-settings');
+      gear.open = true; await new Promise((r) => setTimeout(r, 5));
+      const pick = gear.querySelector('select[data-doc="theme-variant"]');
+      assert.equal(pick.value, 'dark', 'the gear shows what the source says');
+      pick.value = 'light'; pick.dispatchEvent(new document.defaultView.Event('change'));
+      assert.ok(text.includes('theme-variant=light'));
+      assert.equal(document.documentElement.getAttribute('data-theme-variant'), 'light', 'a choice is shown at once');
+    });
 
     // ── A book's chapter keeps its address when its title changes ──────────────────────────────────────
     await inPage(built.pages.get('group/guide/second.html'), 'group/guide/second.html', async (document) => {
@@ -290,6 +327,11 @@ async function inBrowser(dir, from) {
     const early = await state(p);
     assert.deepEqual([early.status, early.pressed, early.editors], [SAVE_STATUS.opening.text, 'Edit', 0], 'pressed at once, it says that the editor is on its way');
     await press(p, 'view'); assert.deepEqual([(await state(p)).status, (await state(p)).pressed], ['', 'View'], 'a reader who goes back to View meanwhile reads on');
+    const asking = await open('/group/about/?edit'); await press(asking, 'view');
+    assert.equal((await state(asking)).edit, false, 'and the address asks for the editor no more');
+    await asking.emulatePrint(true);
+    assert.equal(await asking.eval(() => document.querySelector('.enscribe-modes').getClientRects().length), 0, 'the buttons are not printed, also before the editor has come');
+    await asking.emulatePrint(false);
     await press(p, 'side'); await press(p, 'edit'); await until(p, editor, 'the editor opens');
     await wait(300);
     const late = await state(p);
@@ -312,7 +354,7 @@ async function inBrowser(dir, from) {
 
     // Files that cannot be had.
     refuse = true;
-    p = await open('/group/about/'); await press(p, 'edit');
+    p = await open('/group/about/?edit');
     await until(p, () => document.querySelector('[data-edit-status]').textContent.startsWith('The editor'), 'a failed load is said');
     const failed = await state(p);
     assert.deepEqual([failed.status, failed.hover, failed.pressed, failed.edit], [SAVE_STATUS.notLoaded.text, SAVE_STATUS.notLoaded.title, 'View', false], 'the page stays as it is, in View');

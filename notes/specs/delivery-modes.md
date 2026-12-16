@@ -72,7 +72,8 @@ is published, no page has a button, and a visitor is sent nothing for an editor.
 With it:
 
 - **The source is published beside the page**, with every file the page reads (its included files, its libraries,
-  its tables' data), in one file, `enscribe-source.json`; a book has one for all its chapters. The site has one
+  its tables' data), in one file, `enscribe-source.json`; a book has one for all its chapters. A book written wholly
+  in its main file has no chapter to edit, so its source is not published. The site has one
   more, `enscribe-references.json`: the numbers, titles and addresses of everything its pages can refer to. The
   source is then public, what the page does not show included, such as comments; the build says so. The engine, the
   editor and the editor's styles stand once, at the site's root.
@@ -85,7 +86,8 @@ With it:
   next press tries again. A page opened from a folder on the disk cannot fetch them, and the status says that.
 - **It is the one control and the one editor.** The page's own content moves beside the source, as it stands. A
   changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
-  So a change that is undone gives back the page as it was built.
+  So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
+  differ: what is published never names a folder of the author's computer, #574.)
 - **A change is gone when the reader goes to another page**, a book's next chapter included: each is a page of its
   own, loaded anew (#469).
 
@@ -586,9 +588,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   link was followed meanwhile.
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
-  rendered; the page is when it comes into sight. (One exception: on a website, a page that sets its own
-  `theme-variant` is shown in it from the first press on, so its author sees what they set. Reading shows the
-  site's.)
+  rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
+  default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
+  they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another

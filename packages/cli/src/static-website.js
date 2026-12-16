@@ -49,6 +49,7 @@ import {
   allocatePageSlug,
   rewriteCrossPageHrefs,
   routesToAddresses,
+  resolveAssemblyStrict,
   fileOfChapter,
   notFoundViewHtml,
   pageErrorViewHtml,
@@ -59,7 +60,7 @@ import {
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
-import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber, resolveAssemblyStrict } from './render-document.js';
+import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
 import { diagnosticsScript } from './diagnostics.js';
 
 /**
@@ -214,19 +215,26 @@ export const EDITOR_FILES = { engine: 'enscribe.browser.global.js', editor: 'edi
 const REFERENCES_FILE = 'enscribe-references.json';
 const SOURCE_FILE = 'enscribe-source.json';
 
+/** Why a file could not be read, without the path that Node puts behind it: `ENOENT: no such file or directory, open '/…'`. */
+const plainReason = (message) => /^[A-Z][A-Z0-9_]*: ([^,]+)/.exec(message)?.[1] ?? 'it could not be read';
+
 /**
  * A page's source: its main file and every file it reads, by its one name, as text. The run's record names them
- * (#626); a file that could not be read is left out, as the page shows it missing.
+ * (#626). A file that could not be read is there too, with the reason in plain words: the computer's own words
+ * name a folder of the author's (#574).
  * @param {object} page - the pageData entry
  * @param {object} file - the run file the page was rendered with
- * @returns {Record<string, string>}
+ * @returns {Record<string, string|{error: string}>}
  */
 function sourceFiles({ source, resolved }, file) {
   const files = { [basename(resolved.sourcePath)]: source };
   for (const [name, read] of file.data[ENSCRIBE_FILES_READ] ?? []) {
     if (name in files) continue;
     if (typeof read.content === 'string') files[name] = read.content;
-    else if (read.document) { try { files[name] = readFileSync(join(resolved.pageDir, name), 'utf8'); } catch { /* not there */ } }
+    else if (read.error != null) files[name] = { error: plainReason(read.error) };
+    else if (read.document) {
+      try { files[name] = readFileSync(join(resolved.pageDir, name), 'utf8'); } catch (err) { files[name] = { error: plainReason(err.message) }; }
+    }
   }
   return files;
 }
@@ -396,7 +404,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       }
       if (!isBook && page.body && page.body.length > 0) {
         if (!tree) tree = pageTree;    // the one parse above — the former fresh re-parse, reused
-        tree.children.push(...page.body);
+        tree.children.push(...structuredClone(page.body));   // a copy: the render changes its tree, and an editor is given the body (#719)
       }
       // #433: a BOOK page's trailing interstitial (page.body) is no longer dropped — it rides `bookTrailing`
       // (below) into assembleAndNumber for BOTH phases (Phase 1 id-harvest + Phase 2 render), splicing into
@@ -483,12 +491,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   };
 
   // The chrome's `?page=slug` router links → depth-relative pretty URLs (PASS 2, on the composed page).
-  // Anchored to `href="?page=…` (the chrome/nav form buildWebsiteTopBar emits) so it rewrites ONLY the
-  // nav links — never a `?page=` that appears MID-href, e.g. the per-page live link `…live/?page=<slug>`
-  // (#static-live-link), whose `?page=` is the LIVE route and must reach the live SPA verbatim.
+  // Only a link that begins with the route is one (routesToAddresses).
   const staticize = (html, outPath) => {
     const relTo = relToFor(outPath);
-    return routesToAddresses(html, (slug) => (navPathOf.has(slug) ? relTo(slug) : null));
+    return routesToAddresses(html, (slug, stem) => (navPathOf.has(slug) ? `${relTo(slug)}${stem ? `${stem}.html` : ''}` : null));
   };
 
   // 4. The top bar (cross-site nav) is built once; its `?page=` links are relativized PER PAGE below.
@@ -601,10 +607,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // library default dslMode 'skip'; the page shell delivers the diagram runtime — #298.)
   const rendered = [];                 // [{ outPath, slug, title, content, editor } | { outPath, slug, page }]
   const files = new Map();             // #719: what is written beside the pages for their editors
-  const publishSource = (data, file, more) => {
-    const source = { main: basename(data.resolved.sourcePath), files: sourceFiles(data, file), ...more };
-    files.set(`${destPrefixOf(data.slug)}${SOURCE_FILE}`, JSON.stringify(source));
-    return source;
+  const publishSource = (data, sources, more) => {
+    files.set(`${destPrefixOf(data.slug)}${SOURCE_FILE}`, JSON.stringify({ main: basename(data.resolved.sourcePath), files: sources, ...more }));
   };
   for (const data of pageData) {
     const { page, resolved, source, tree, slug, isBook, bookTrailing, reads, assembledStrictMode } = data;
@@ -637,7 +641,11 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         // page — any chapter is an entry point, mirroring the standalone separate-pages build.
         diagnostics?.report(file);
         const bookRecap = diagnosticsScript(file.messages);
-        const published = editable ? publishSource(data, file, { trailing: bookTrailing, chapters: [...addresses] }) : null;
+        // A chapter can be edited when the file it is written in is a chapter's, and is there (#719). The book's source
+        // is published for those: a book written wholly in its main file keeps it.
+        const sources = editable ? sourceFiles(data, file) : {};
+        const canEdit = (stem) => typeof sources[fileOfChapter(addresses, stem)] === 'string';
+        if ([...addresses.values()].some(canEdit)) publishSource(data, sources, { trailing: bookTrailing, chapters: [...addresses] });
         for (const [fname, entry] of bookBodies) {
           const outPath = `${destPrefix}${fname}`;
           if (entry.page != null) {
@@ -652,8 +660,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             });
             // A book chapter's static file is `<stem>.html` (its cover is `index.html`).
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
-            // A chapter can be edited when the file it is written in is a chapter's, and is there (#719).
-            const editor = published?.files[fileOfChapter(addresses, chapterStem)] != null ? { slug, chapter: chapterStem } : null;
+            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem } : null;
             rendered.push({ outPath, slug, title: entry.title, content: body + bookRecap, editor });
             assets.push(...auditReferencedAssets(body, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
           }
@@ -696,7 +703,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         });
         // A page written in the website's main file has no source of its own to show (#719).
         const editor = editable && page.src != null ? { slug, chapter: null } : null;
-        if (editor) publishSource(data, pageFile, { trailing: page.body?.length ? page.body : undefined });
+        if (editor) publishSource(data, sourceFiles(data, pageFile), { trailing: page.body?.length ? page.body : undefined });
         rendered.push({ outPath, slug, title: page.title, content, editor });
         assets.push(...auditReferencedAssets(content, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
       }

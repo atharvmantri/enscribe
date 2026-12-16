@@ -21,6 +21,14 @@ function bindPageEditor(page) {
     group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-enscribe-mode') === mode)); });
   }
 
+  // In View the address does not ask for the editor.
+  function forget() {
+    var here = new URL(location.href);
+    if (!here.searchParams.has('edit')) return;
+    here.searchParams.delete('edit');
+    try { history.replaceState(history.state, '', here.href); } catch (err) { /* a browser that does not let this page change its address */ }
+  }
+
   // The files, kept as they come, so that the editor opens also when the network has gone since.
   var fetched = null;
   function fetchAll() {
@@ -61,7 +69,7 @@ function bindPageEditor(page) {
   function choose(mode) {
     last = mode;
     if (mode) mark(mode);
-    if (mode === 'view') { say({ text: '', title: '' }); return; }
+    if (mode === 'view') { forget(); say({ text: '', title: '' }); return; }
     say(page.words.opening);
     if (!onItsWay) open();   // else the last press counts when the files are there
   }
@@ -80,6 +88,7 @@ function bindPageEditor(page) {
       onItsWay = false;
       last = 'view';
       mark('view');
+      forget();
       say(location.protocol === 'file:' ? page.words.fromDisk : page.words.notLoaded);
     });
   }

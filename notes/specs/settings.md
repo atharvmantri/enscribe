@@ -103,8 +103,9 @@ without persisting after leaving the editor**:
 
 - On a **standalone document**, the root IS the document, so the pin is stamped directly; a variant
   change reflects at once.
-- On a **website**, the editor stamps the root during edit so the preview reflects the page's pin, and
-  keeps it leak-free by construction: **switching pages resets the root to the site default** (then
+- On a **website**, the editor stamps the root during edit so the preview reflects the page's pin: on a live
+  website with a default of its own from the first press on, on a built page once the pin is picked in the gear
+  (opening its editor changes nothing of a built page). It keeps it leak-free by construction: **switching pages resets the root to the site default** (then
   the newly-active page re-reflects its own pin), and so does loading the page again. The page pin the picker
   writes is an editor-preview reflection; the *published* read-mode appearance is still the master's, site-wide.
 

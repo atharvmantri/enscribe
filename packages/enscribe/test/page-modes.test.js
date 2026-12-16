@@ -30,6 +30,11 @@ const SERVED = {
   'bare.emd': '<meta type=book>\n<title | Bare>\n</meta>\n\n<config chapter-nav=false />\n\n<chapter src=b1.emd />\n\n<chapter src=b2.emd />\n',
   'b1.emd': '<meta title="Plain" />\n\nWords.\n',
   'b2.emd': '<meta title="Other" />\n\nMore words.\n\n<section #sec:o | Part>\n\nText.\n',
+  'strict-site.emd': '<meta type=website>\n<title | S>\n</meta>\n\n<nav>\n<item src="strict" | Strict>\n<item src="strict-book" | Strict Book>\n</nav>\n',
+  'strict/index.emd': '<meta type=article slug=strict>\n<title | Strict>\n</meta>\n\n<config strict-mode=sigil />\n\nWords.\n\n<include src="part.emd" />\n',
+  'strict/part.emd': 'Included, *not emphasis*.\n',
+  'strict-book/index.emd': '<meta type=book slug=strict-book>\n<title | Strict Book>\n</meta>\n\n<config strict-mode=sigil />\n\n<chapter src=only.emd />\n',
+  'strict-book/only.emd': '<meta title="Only" />\n\nWords, *not emphasis*.\n',
   'gap.emd': '<meta type=book>\n<title | Gap>\n</meta>\n\n<chapter src=bk/c2.emd />\n\n<chapter src=gone.emd | Gone>\n',
 };
 
@@ -372,6 +377,20 @@ export async function run() {
     assert.deepEqual([new URLSearchParams(location.search).get('page'), pressed(), editing()], ['two', VIEW, false], 'going back to a page that was open for editing keeps the state the reader chose last, and the address says it');
   });
   console.log('PASS: page-modes — on a live website, a changed page keeps its references, links and included files');
+
+  // ── Strict mode is the main file's, for every file, read and edited alike (#460, #719) ──────────────
+  for (const search of ['?page=strict', '?page=strict-book&chapter=only']) {
+    await page({ search }, async () => {
+      const s = standIn();
+      const root = await mountLiveShell('#root', 'strict-site.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+      const region = root.querySelector('[data-enscribe-content]');
+      const read = seen(region);
+      assert.ok(read.includes('*not emphasis*') && !read.includes('<i>'), `${search}: reading keeps what strict mode reads as plain text`);
+      await press('edit'); s.type(s.text.replace('Words', 'CHANGED')); await press('view');
+      assert.equal(seen(region), read.replace('Words', 'CHANGED'), `${search}: and so does View after a change`);
+    });
+  }
+  console.log('PASS: page-modes — strict mode holds in a live document of several files, read and edited');
 
   // ── A live website's bar stays while its pages change: nothing of one page is left for the next ──────
   await page({ search: '?page=one', storage: (() => { const s = sharedStorage(); s.setItem('enscribe:reader:variant', 'dark'); return s; })() }, async ({ document: doc }) => {
