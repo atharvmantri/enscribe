@@ -57,7 +57,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, MEDIA_FILTER } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 
 // The version of the Pandoc on this machine (`3.10`), or null when there is none: read by the
@@ -96,10 +96,15 @@ export function mediaFilterSha256(from) {
   return HOLDS_PICTURES_INSIDE.has(readerName(from)) ? sourceSha256(MEDIA_FILTER) : null;
 }
 
-/** The record's field for the filter's hash, where the reader is one whose file holds its pictures. */
-const mediaFilterField = (from) => {
-  const hash = mediaFilterSha256(from);
-  return hash ? { 'media-filter-sha256': hash } : {};
+/** The hash of the filter that says what Pandoc's reader of Word files leaves out (src/word-left-out.lua), for that reader; null for any other. */
+export function leftOutFilterSha256(from) {
+  return readsWord(from) ? sourceSha256(LEFT_OUT_FILTER) : null;
+}
+
+/** The record's fields for the filters' hashes, where the reader is one whose file holds its pictures, and where it reads Word files. */
+const filterFields = (from) => {
+  const [media, leftOut] = [mediaFilterSha256(from), leftOutFilterSha256(from)];
+  return { ...(media ? { 'media-filter-sha256': media } : {}), ...(leftOut ? { 'left-out-filter-sha256': leftOut } : {}) };
 };
 
 /** The hash of a table's macro file ("The macro file"), or null for a table with none. */
@@ -145,7 +150,7 @@ export function makeTree(source, from) {
     ...macrosField(table),
     'source-sha256': sourceSha256(source),
     ...includedField(source, pasted),
-    ...mediaFilterField(from),
+    ...filterFields(from),
     ...(media.length ? { 'media': heldPictureNames(media) } : {}),
     'tree': tree,
   };
@@ -239,9 +244,7 @@ export function rowTreeJobs(table = INTERCHANGE.pandoc) {
   return jobs;
 }
 
-/** Whether a reader reads Word files, so that its table's examples are in Word's markup ("The Word table"). */
-const readsWord = (reader) => readerName(reader) === 'docx';
-/** The name of the file a framed example is written to, which Pandoc's log names it by. */
+/** The name of the file a framed example is written to, which Pandoc's log names it by. A table that reads Word files has its examples in Word's markup ("The Word table"). */
 export const probeName = (reader) => (reader === 'html' ? 'probe.html' : readsWord(reader) ? 'probe.docx' : 'probe.md');
 
 /** The stored-tree record of a framed example, made now, through the one call to Pandoc, for the table that reads it. Needs Pandoc. */
@@ -252,7 +255,7 @@ export function makeTextTree(text, reader, table = 'pandoc') {
     writeFileSync(file, readsWord(reader) ? wordFile(text) : text);
     const tree = runPandoc(file, reader, { table });
     delete tree.media;
-    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), 'source-sha256': textSha256(text), ...mediaFilterField(reader), 'tree': tree };
+    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), 'source-sha256': textSha256(text), ...filterFields(reader), 'tree': tree };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -2086,9 +2086,8 @@ say what Pandoc's reader of Word files leaves out (#677, #706; ruled 2026-12-14)
 with Pandoc 3.10.
 
 - **What the reader leaves out, and does not log.** Pandoc's reader leaves these out of its
-  tree and says nothing of them, in its log or to the terminal. The filter that the call gives
-  Pandoc for a file that holds pictures ("The call to Pandoc") reads them from the file, beside
-  the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
+  tree and says nothing of them, in its log or to the terminal. A filter that the call gives
+  Pandoc for a Word file ("The call to Pandoc") reads them from the file, beside the reader, and adds them to the tree's log as entries of Enscribe's own types. Each is
   taken by a row of this table, as an entry of Pandoc's log is taken by a row of the LaTeX
   table. An entry holds its `type`; a `path` or a `name`, what its line names; and, where the
   filter counted, a `count`. The tree itself is Pandoc's: an entry reports, and adds nothing
@@ -2548,8 +2547,8 @@ carries) goes behind the same call, with the same shape.
 | | |
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
-| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out (below) |
-| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
+| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
+| Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the second filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
 
 **The pictures a file holds inside it.** A Word, OpenDocument, EPUB or RTF file holds
@@ -2559,20 +2558,24 @@ filter of Enscribe's (`packages/cli/src/pandoc-media.lua`) that writes each pict
 Pandoc's media bag into a folder of the call's own, under its path in the file; the
 reader fills the bag from the file alone, and the filter writes only an entry that holds
 bytes (an OpenDocument file's entry for a picture it links from outside holds none). The
-tree is the one Pandoc gives without the filter, but for a Word file whose citations the
-reader cannot tell apart ("The Word table", "Citations"), which is read again without them. For a Word file, the same filter also writes
-what Pandoc's reader leaves out and does not log ("The Word table"), as a list of entries in
-the form of Pandoc's log, into a second file of the call's own, and the call puts them after
-Pandoc's own entries in the tree's `log`. It opens the file as the zip it is
-(Pandoc's Lua does, with no package). Where the file holds a tracked change, it reads it once
-more with Pandoc's own reader, its changes kept, to count them; where it holds a text box with words, once
-more with each box's words replaced by a number, to see which are read. The messages of a
-reading after the first are not said again. The call does not use Pandoc's
+tree is the one Pandoc gives without the filter. The call does not use Pandoc's
 `--extract-media`, which fetches a picture named by an address and copies one named by a
 path outside the file (measured with Pandoc 3.10: an OpenDocument file and a notebook
 fetch the address, a notebook copies the path, and an EPUB or OpenDocument file drops
 what it cannot fetch): the call reads the file and nothing else, and a picture named by
 an address or a path stays as the document names it.
+
+**What Pandoc's reader of Word files leaves out.** For a Word file, the call gives Pandoc a
+second filter, after the first (`packages/cli/src/word-left-out.lua`). It writes what the
+reader leaves out and does not log ("The Word table"), as a list of entries in the form of
+Pandoc's log, into a file of the call's own, and the call puts them after Pandoc's own
+entries in the tree's `log`. The tree is the one Pandoc gives without the filter, but for a
+file whose citations the reader cannot tell apart ("The Word table", "Citations"), which is
+read again without them. The filter opens the file as the zip it is (Pandoc's Lua does, with
+no package). Where the file holds a tracked change, it reads it once more with Pandoc's own
+reader, its changes kept, to count them; where it holds a text box with words, once more with
+each box's words replaced by a number, to see which are read. The messages of a reading after
+the first are not said again.
 
 `writePandoc` is the same call turned round:
 
@@ -2670,7 +2673,8 @@ the reading table has macro lines, their hash (`macros-sha256`), and, for a file
 holds pictures inside, its `media`: each picture's path in the file and the name the
 import gives it, so that an import from the stored tree (the guards) names the same files
 as the command and writes none, with the hash of the filter that wrote them out
-(`media-filter-sha256`); one made by another version of the filter is stale. A stored tree with no log, or one made with other lines,
+(`media-filter-sha256`), and, for a Word file, the hash of the filter that says what is left
+out (`left-out-filter-sha256`); one made by another version of either is stale. A stored tree with no log, or one made with other lines,
 is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the

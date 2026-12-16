@@ -429,11 +429,11 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
-    // A Word file: the same filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
-    const leftOut = readerName(fromFormat) === 'docx' ? join(own, 'left-out.json') : null;
-    const filter = media ? [`--lua-filter=${MEDIA_FILTER}`] : [];
-    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filter, '--', ...files],
-      { cwd: folder, limits, ...(media ? { env: { ENSCRIBE_MEDIA: media, ENSCRIBE_LEFT_OUT: leftOut ?? '' } } : {}) });
+    // A Word file: a second filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
+    const leftOut = readsWord(fromFormat) ? join(own, 'left-out.json') : null;
+    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(leftOut ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
+    const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
+      { cwd: folder, limits, env: { ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -1451,9 +1451,12 @@ function pathFor(p) {
 export const HOLDS_PICTURES_INSIDE = new Set(['docx', 'odt', 'epub', 'rtf', 'ipynb']);
 /** A reader by its name alone: `docx+styles` and a path to `docx` are `docx`. */
 export const readerName = (reader) => basename(String(reader ?? '')).replace(/[+-].*$/, '');
-/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`), and what Pandoc's reader of
- *  Word files leaves out ("The Word table"); its hash is in each stored record it made. */
+/** The filter of Enscribe's that writes the pictures a file holds inside (the call's `media`); its hash is in each stored record it made. */
 export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.meta.url));
+/** Whether a reader reads Word files. */
+export const readsWord = (reader) => readerName(reader) === 'docx';
+/** The filter of Enscribe's that says what Pandoc's reader of Word files leaves out ("The Word table"); its hash is in each stored record it made. */
+export const LEFT_OUT_FILTER = fileURLToPath(new URL('./word-left-out.lua', import.meta.url));
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
   return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();

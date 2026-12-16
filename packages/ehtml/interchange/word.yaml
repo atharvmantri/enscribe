@@ -6,7 +6,7 @@
 # Enscribe carries the first.
 #
 # The kinds `ReviewMarkup`, `LinkedPicture`, `UnreadDrawing`, `RunningWords` and `UnreadCitation` are entries beside Pandoc's log, which the filter of the
-# call to Pandoc writes (packages/cli/src/pandoc-media.lua), since Pandoc's reader leaves these out and logs nothing.
+# call to Pandoc writes (packages/cli/src/word-left-out.lua), since Pandoc's reader leaves these out and logs nothing.
 # `w:rPr` and `w:sectPr` are elements of Word's own markup, of which the reader hands over no trace.
 #
 # Compiled by packages/ehtml/build/generate-data-module.js with the other tables, and held to the importer by
