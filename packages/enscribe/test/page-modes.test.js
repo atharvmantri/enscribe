@@ -310,6 +310,12 @@ export async function run() {
       s.type(both);
       await go('extra');
       assert.deepEqual([inForce(), s.text], ['edit', both], `${where}: a chapter written inside another's file shows that file`);
+      await press('side');
+      s.type(both.replace('<chapter | Extra>', '')); await settle();
+      assert.ok(pane().textContent.includes('the book has no such chapter any more'), `${where}: a chapter taken out of its file says so`);
+      s.type(both); await settle();
+      assert.ok(pane().textContent.includes('Words of its own.') && !pane().textContent.includes('no such chapter'), `${where}: put back, it is there again`);
+      await press('edit');
       await go('second');
       assert.equal(s.text, SERVED['bk/c2.emd'], `${where}: and the next chapter its own`);
 
@@ -357,7 +363,7 @@ export async function run() {
   });
   console.log('PASS: page-modes — a book with a missing chapter can be edited (#692)');
 
-  // ── A live website: each page says what it can do; View after a change is the reading render ─────────
+  // ── A live website: a page has an editor or none; View after a change is the reading render ─────────
   await page({ search: '?page=one' }, async ({ document: doc }) => {
     const s = standIn();
     const root = await mountLiveShell('#root', 'site.emd', { editorFactory: s.factory, editDebounceMs: 0 });

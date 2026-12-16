@@ -1065,8 +1065,8 @@ function liveBook({
       text.before(around);
       around.append(text);
     }
-    // In the frame the chapter stands in a layout of its own, as an article does. It shows Side by side only, where
-    // the book's own layout, around the frame, steps aside (enscribe-shell.css).
+    // In the frame the chapter stands in a layout of its own, as an article does. Side by side it is laid out by it,
+    // and the book's own layout, around the frame, steps aside (enscribe-shell.css). Otherwise it changes nothing.
     const own = document.createElement('div');
     own.className = 'enscribe-layout';
     own.append(...text.childNodes);
@@ -1776,7 +1776,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const brand = { title: extractDocumentTitle(source) || '', icon: brandIcon, firstSlug };
   // #392 chrome corner (the live SPA): the one control (#718) when the site can be edited, the GitHub mark
   // when the master carries `<config repo=…>`, and the gear. The controls stand in the persistent chrome; each
-  // page says what it can do (control.show, below).
+  // page it shows has an editor or has none (control.show, below).
   const repoUrl = navFile.data[ENSCRIBE_CONFIG]?.get?.('repo') ?? null;
   root.innerHTML = composeWebsiteShell({
     topBar: buildWebsiteTopBar(brand, navModel.entries, buildShellActions({ modes: editable, repoUrl, settings: true })),
@@ -1880,8 +1880,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
         shown = control?.show({});
       } else {
         // Render the page NATIVELY — an article as an article, a book as a book sub-view (#314). The
-        // render helpers own executeAssets + the page's own layout (a book carries its own rail), and tell the
-        // control what the page can do, which opens the editor on it when the reader is editing.
+        // render helpers own executeAssets + the page's own layout (a book carries its own rail), and give
+        // the control the page's editor, which it opens when the reader is editing.
         shown = renderPageInto(pd);
       }
       currentSlug = slug;

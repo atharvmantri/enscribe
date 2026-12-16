@@ -30,34 +30,37 @@
 .enscribe-edit-pane--source .cm-editor { border: 1px solid var(--enscribe-border, #e1e1e1); border-radius: var(--enscribe-radius-sm, 2px); min-height: 65vh; font-size: 0.9rem; }
 .enscribe-edit-pane--source .cm-scroller { font-family: var(--enscribe-font-mono, 'Source Code Pro', ui-monospace, monospace); }
 .enscribe-edit-error { color: #b00020; font-style: italic; }
-/* Side by side: two columns. The source fills its half; the page keeps its own framing, in the narrower cell. */
-[data-enscribe-mode="side"].enscribe-edit-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-[data-enscribe-mode="side"] > .enscribe-edit-pane--source { max-width: none; margin-inline: 0; }
-[data-enscribe-mode="side"] > .enscribe-edit-pane--preview { border-inline-start: 1px solid var(--enscribe-border, #e1e1e1); padding-inline-start: var(--enscribe-space-8, 2rem); }
-/* A page's own layout asks for the screen's width; here it has half of it. So it is laid out as on a narrow screen
- * (default.css, toc-config-css.js, margin-css.js): one column, the contents list in the text's column, the notes at
- * the end. The selectors weigh more than theirs. */
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout.enscribe-layout { display: block; max-width: var(--enscribe-content-width); margin-inline: auto; padding-inline: var(--enscribe-content-padding); }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-body { max-width: none; margin-inline: 0; }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc { position: static; max-height: none; }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc-summary { display: revert; }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout sidenote { display: none; }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list { display: block; }
-/* A book's chapter stands in the frame in a layout of its own (browser.js, liveBook), so all of the above holds for it.
- * Its frame stands in the book's layout, between the lists (#722). So the lists step aside, and the book's layout draws
- * nothing, however it arranges them: the frame has the width any other page's frame has. */
-.enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]), .enscribe-body:has(> [data-enscribe-mode="side"]) { display: contents; }
-.enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]) > :not(.enscribe-body) { display: none; }
-/* The arrows stand in the gaps beside the lists (book-nav-asset.js). The links at the chapter's end lead on, at every width. */
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-arrows { display: none; }
-[data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-nav { display: flex; }
-/* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen it so
-   two columns fit. Scoped to a NON-website body (`:not(:has(.enscribe-site))`): a website's page already lives in a
-   full-width `.content` under `body:has(.enscribe-site){max-width:none}`, and an unscoped widen here (higher
-   specificity) would OVERRIDE that reset and pin the whole site chrome to 84rem left-aligned. */
-body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"].enscribe-edit-main) { max-width: 84rem; }
-/* A page's layout has the edges, so the body gives up its own, as it does for a contents list (default.css). */
-body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"] .enscribe-layout) { padding: 0; }
+/* Side by side: two columns. The source fills its half; the page keeps its own framing, in the narrower cell. Two
+ * columns are for a screen: paper shows the page of View. */
+@media screen {
+  [data-enscribe-mode="side"].enscribe-edit-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  [data-enscribe-mode="side"] > .enscribe-edit-pane--source { max-width: none; margin-inline: 0; }
+  [data-enscribe-mode="side"] > .enscribe-edit-pane--preview { border-inline-start: 1px solid var(--enscribe-border, #e1e1e1); padding-inline-start: var(--enscribe-space-8, 2rem); }
+  /* A page's own layout asks for the screen's width; here it has half of it. So it is laid out as on a narrow screen
+   * (default.css, toc-config-css.js, margin-css.js): one column, the contents list in the text's column, the notes at
+   * the end. The selectors weigh more than theirs. */
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout.enscribe-layout { display: block; max-width: var(--enscribe-content-width); margin-inline: auto; padding-inline: var(--enscribe-content-padding); }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-body { max-width: none; margin-inline: 0; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc { position: static; max-height: none; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc-summary { display: revert; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout sidenote { display: none; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list { display: block; }
+  /* A book's chapter stands in the frame in a layout of its own (browser.js, liveBook), so all of the above holds for it.
+   * Its frame stands in the book's layout, between the lists (#722). So the lists step aside, and the book's layout draws
+   * nothing, however it arranges them: the frame has the width any other page's frame has. */
+  .enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]), .enscribe-body:has(> [data-enscribe-mode="side"]) { display: contents; }
+  .enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]) > :not(.enscribe-body) { display: none; }
+  /* The arrows stand in the gaps beside the lists (book-nav-asset.js). The links at the chapter's end lead on, at every width. */
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-arrows { display: none; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-nav { display: flex; }
+  /* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen it so
+     two columns fit. Scoped to a NON-website body (`:not(:has(.enscribe-site))`): a website's page already lives in a
+     full-width `.content` under `body:has(.enscribe-site){max-width:none}`, and an unscoped widen here (higher
+     specificity) would OVERRIDE that reset and pin the whole site chrome to 84rem left-aligned. */
+  body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"].enscribe-edit-main) { max-width: 84rem; }
+  /* A page's layout has the edges, so the body gives up its own, as it does for a contents list (default.css). */
+  body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"] .enscribe-layout) { padding: 0; }
+}
 
 /* Printed, the page alone, in every state. */
 @media print {

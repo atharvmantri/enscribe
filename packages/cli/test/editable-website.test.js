@@ -382,7 +382,8 @@ async function inBrowser(dir, from) {
 // ── (4) #722: a book's chapter beside its source ──────────────────────────────────────────────────────────
 // However the book's lists are arranged, a chapter Side by side stands as any page does in the same window: the same
 // edges, the same longest line. Its lists step aside, and stand where they were in View; the links to the previous and
-// the next chapter are there on every screen. On a built site, and in a live folder opened with `?edit`.
+// the next chapter are there on every screen. Printed, it is the page of View. On a built site, and in a live folder
+// opened with `?edit`.
 async function besideItsSource(browser, base, out) {
   const BOOKS = {
     lists: '', 'no-chapters': 'chapter-nav=false', 'no-lists': 'chapter-nav=false on-this-page=false', notes: 'note-position=margin',
@@ -409,8 +410,8 @@ async function besideItsSource(browser, base, out) {
     return {
       text: across([...document.querySelectorAll('main p')].find((el) => el.textContent.startsWith('Paragraph') && shows(el))), source: across(document.querySelector('.cm-editor')),
       lists: [...document.querySelectorAll('nav.enscribe-chapter-rail, nav.enscribe-onthispage')].filter(shows).map((el) => [el.className, ...across(el)].join(' ')),
-      on: ['one', 'three'].filter((c) => [...document.querySelectorAll('main a')].some((a) => shows(a) && new RegExp(`(^|=)${c}(\\.html)?$`).test(a.getAttribute('href')))),
-      notes: [...document.querySelectorAll('main sidenote')].filter(shows).length,
+      on: ['one', 'three'].filter((c) => [...document.querySelectorAll('main a:not(.enscribe-chapter-arrow)')].some((a) => shows(a) && new RegExp(`(^|=)${c}(\\.html)?$`).test(a.getAttribute('href')))),
+      notes: [...document.querySelectorAll('main sidenote')].filter(shows).length, arrows: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter(shows).length,
       wider: document.documentElement.scrollWidth - window.innerWidth,
     };
   };
@@ -424,6 +425,8 @@ async function besideItsSource(browser, base, out) {
     const each = async () => { const seen = {}; for (const w of WIDTHS) { await p.setViewport({ width: w, height: 900 }); await p.eval(() => new Promise((r) => setTimeout(r, 60))); seen[w] = await p.eval(look); } return seen; };
     if (edit) { await p.waitFor('.cm-content', 8000); await press('view'); }
     const read = await each();
+    const printed = async () => { await p.emulatePrint(true); const seen = JSON.stringify(await each()); await p.emulatePrint(false); return seen; };
+    const paper = await printed();
     const top = () => p.eval(() => { const el = [...document.querySelectorAll('main p')].find((x) => x.getBoundingClientRect().height && x.getBoundingClientRect().bottom > 0); return [el.textContent.slice(0, 13), Math.round(el.getBoundingClientRect().top)]; });
     await p.eval(() => { const el = [...document.querySelectorAll('main p')].find((x) => x.textContent.startsWith('Paragraph 12.')); window.scrollBy(0, el.getBoundingClientRect().top + 5); });
     const was = await top();
@@ -431,6 +434,7 @@ async function besideItsSource(browser, base, out) {
     const is = await top();
     if (was[0] !== is[0] || Math.abs(was[1] - is[1]) > 2) failures.push(`${path}: in View ${was} was at the top; Side by side, ${is}`);
     const side = await each();
+    if (await printed() !== paper) failures.push(`${path}: printed from Side by side, the page is laid out otherwise than from View`);
     await press('view'); const back = await each();
     await press('edit'); const alone = await each();
     for (const w of WIDTHS) {
@@ -446,6 +450,7 @@ async function besideItsSource(browser, base, out) {
       if (JSON.stringify([a.source, a.text]) !== JSON.stringify([c.source, c.text])) failures.push(`${path}, ${w}px, Side by side: the source and the text stand at ${JSON.stringify([c.source, c.text])}; those of an ordinary page at ${JSON.stringify([a.source, a.text])}`);
       if (c.lists.length) failures.push(`${path}, ${w}px: Side by side the lists are still there: ${c.lists.join('; ')}`);
       if (c.on.join() !== 'one,three') failures.push(`${path}, ${w}px: Side by side there are links to ${c.on.join() || 'no chapter'}`);
+      if (c.arrows) failures.push(`${path}, ${w}px: Side by side the arrows stand over the page`);
       if (c.notes) failures.push(`${path}, ${w}px: Side by side the notes must stand at the end`);
       if (c.wider > 1) failures.push(`${path}, ${w}px: Side by side is ${c.wider}px wider than the screen`);
     }

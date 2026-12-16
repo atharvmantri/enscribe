@@ -41,7 +41,7 @@ const SIDE_SVG =
 const MODE_TITLES = { view: 'Show the page', edit: 'Show its source', side: 'Show the source and the page' };
 
 // #718: the one control of a page that can be edited, and beside it Save and the status. Built at rest: no
-// page is shown yet, so it is hidden; browser.js `createModeControl` shows what the page can do.
+// page is shown yet, so it is hidden; browser.js `createModeControl` shows it on a page with an editor.
 function buildModeControl() {
   const button = (mode) =>
     `<button type="button" class="enscribe-mode" data-enscribe-mode="${mode}" aria-pressed="${mode === 'view'}"` +

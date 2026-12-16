@@ -602,12 +602,14 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 - **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
   it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
 - **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
-  stands above or below the text, not at its side, and margin notes stand in the list at the end. The text has the
-  same edges and the same longest line on every page, a book's chapter included.
+  stands above or below the text, not at its side, and margin notes stand in the list at the end
+  (a single one set in the margin of a book's chapter is not shown, as on a narrow screen: #773). A book's chapter is
+  laid out by the same rule as an article with a contents list: the same edges, the same longest line.
 - **In Side by side a book's lists step aside**, the list of its chapters and the list of the chapter's sections:
   the chapter stands between them, and two halves do not fit there. View and Edit show them again, where they were.
   The links to the previous and to the next chapter stay, at the chapter's end, on every screen.
-- **Printing prints the page**, with every change in it, in every state, without the control.
+- **Printing prints the page**, with every change in it, without the control, and the same from every state: two
+  columns are for a screen.
 - **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
   editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
