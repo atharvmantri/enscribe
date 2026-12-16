@@ -591,6 +591,14 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
   default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
+- **In the source, Enscribe's marks are light grey, so that the writing stays in front; literal text is not (#776).**
+  Literal text is what stands in backticks, a fenced block, and what a long opaque element holds (`<code-block>`,
+  `<code>`, `<diagram>`, `<dataset>`, `<library>`, `<math>`). It reads at full strength, on the background the page
+  gives to code, and nothing in it is coloured as a mark. One rule says where it is, and whoever asks, asks that: the
+  colours, the background, and the help that closes a tag, which stays out of it. It is the parser's: a run of
+  backticks ends at the next run of the same length in its paragraph, a fence at a fence as long, a long element at
+  its first closer, and nothing begins inside another. What has no end yet is literal as far as the writer has come:
+  in backticks to the end of the line, else to the end of the text.
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
