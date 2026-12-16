@@ -532,7 +532,7 @@ export function run_tests() {
       // nothing is said (L4): the page prints the title from <meta>.
       `${line('latex-package')}: \`amsmath.sty\`, \`amsthm.sty\`, \`graphicx.sty\`, \`natbib.sty\`, \`hyperref.sty\`, \`cleveref.sty\` (6 in all).`,
       `${line('latex-skipped')}: \`\\centering\` (2 times, lines 56, 61).`,
-      `${line('latex-skipped')}: \`\\bibliographystyle\` (line 81).`,
+      `${line('latex-skipped')}: \`\\bibliographystyle{plainnat}\` (line 81).`,
     ];
     assert.deepEqual([...said].sort(), [...LOST].sort(), `the run reports exactly these losses: ${JSON.stringify(said)}`);
     assert.deepEqual(html.match(/\?\?[a-z]+:[^?]*\?\?/g), null, 'no mark on the page: every reference resolves');
@@ -967,10 +967,10 @@ export function run_tests() {
       `${msg('latex-skipped-preamble')}: \`\\setlength\`, \`\\geometry\` (3 in all).`,
       `${msg('latex-macro-ours')}: \`\\appendix\` (line 6).`,
       `${msg('latex-macro-twice')}: \`\\twice\` (line 8).`,
-      `${msg('latex-skipped')}: \`\\vspace\` (3 times, line 16; part.tex, line 1).`,
+      `${msg('latex-skipped')}: \`\\vspace{2em}\`, \`\\vspace{1em}\`, \`\\vspace{3em}\` (3 times, line 16; part.tex, line 1).`,
       `${msg('latex-skipped')}: \`\\noindent\` (line 16).`,
       `${msg('latex-file-missing')}: \`missing.tex\` (line 18).`,
-      `${msg('latex-skipped')}: \`\\begin{tikzpicture}\` (line 19).`,
+      `${msg('latex-skipped')}: \`\\begin{tikzpicture} \\draw (0,0); \\end{tikzpicture}\` (line 19).`,
       `${msg('latex-comment')} (2 times, lines 10, 11).`,
     ];
     assert.deepEqual([...said].sort(), [...expected].sort(), `one line for each command, file or row, with where it stood:\n${said.join('\n')}`);
@@ -988,14 +988,45 @@ export function run_tests() {
     const packages = Array.from({ length: 12 }, (_, i) => e('CouldNotLoadIncludeFile', { path: `p${i + 1}.sty`, source: 'doc.tex', line: 2 }));
     convertPandoc({ meta: {}, blocks: [], log: [...packages, ...skipped] }, { table: 'latex', source: { name: 'doc.tex', text: `\\documentclass{article}\n${'\n'.repeat(5)}\\begin{document}\n` },
       onDropped: (m) => many.push(m) });
-    assert.ok(many.includes(`${msg('latex-skipped')}: \`\\vspace\` (12 times, lines 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 2 more).`), `ten lines, then how many more:\n${many.join('\n')}`);
+    assert.ok(many.includes(`${msg('latex-skipped')}: \`\\vspace{1em}\` (12 times, lines 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 2 more).`), `ten lines, then how many more:\n${many.join('\n')}`);
     assert.ok(many.includes(`${msg('latex-package')}: ${Array.from({ length: 10 }, (_, i) => `\`p${i + 1}.sty\``).join(', ')} and 2 more (12 in all).`), `ten names, then how many more:\n${many.join('\n')}`);
+
+    // The line shows what went (#744): on one line, cut after 80 characters, a backtick as LaTeX's
+    // opening quotation mark; a command logged twice at one place counts once.
+    const shown = (...contents) => {
+      const lines = [];
+      convertPandoc({ meta: {}, blocks: [], log: contents.map(([c, line, column]) => e('SkippedContent', { contents: c, source: 'doc.tex', line, column })) },
+        { table: 'latex', source: { name: 'doc.tex', text: '\\begin{document}\n' }, onDropped: (m) => lines.push(m) });
+      for (const line of lines) assert.equal(sayingOf(line), `${msg('latex-skipped')}.`, `the guard reads the line as its row's message: ${line}`);
+      return lines.map((l) => l.slice(`${msg('latex-skipped')}: `.length));
+    };
+    assert.deepEqual(shown(['\\framebox[3cm]{these words}', 4, 30]), ['`\\framebox[3cm]{these words}` (line 4).'], 'the words it held');
+    assert.deepEqual(shown(['\\resizebox{\\textwidth}{!}{%\n\\begin{tabular}{lr}\nApple & 1\\\\\nPear & 2\\\\\n\\end{tabular}}', 10, 15]),
+      ['`\\resizebox{\\textwidth}{!}{% \\begin{tabular}{lr} Apple & 1\\\\ Pear & 2\\\\ \\end{tabu…` (line 10).'], 'a table, as far as the line goes');
+    assert.deepEqual(shown(['\\endlastfoot\n  1', 14, 4], ['\\endlastfoot\n  1', 14, 4]), ['`\\endlastfoot 1` (line 14).'], 'the cell that went with it; one place, though Pandoc logs it twice');
+    assert.deepEqual(shown(["\\todo{Say ``why'' here}", 3, 1]), ["`\\todo{Say ‘‘why'' here}` (line 3)."], 'a backtick does not end the line\'s own');
+    assert.deepEqual(shown(['\\noindent ', 3, 1], ['\\noindent ', 5, 1]), ['`\\noindent` (2 times, lines 3, 5).'], 'a command that held nothing, as it was');
+    assert.deepEqual(shown(...Array.from({ length: 12 }, (_, i) => [`\\vspace{${i + 1}em}`, i + 2, 1])).map((l) => l.replace(/\(.*/, '(…')),
+      ['`\\vspace{1em}`, `\\vspace{2em}`, `\\vspace{3em}` and 9 more (…'], 'one command that held many things: one line, three of them, then how many more');
+    assert.deepEqual(shown(['\\todo{a\u001b[31mb}', 3, 1]), ['`\\todo{a[31mb}` (line 3).'], 'no character a terminal would obey');
 
     // No log, no source: nothing more is said (a tree given by hand).
     const none = [];
     convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [S('Text.')] }] }, { table: 'latex', onDropped: (m) => none.push(m) });
     assert.deepEqual(none, [], `a tree with no log says nothing of one: ${JSON.stringify(none)}`);
     console.log('PASS: pandoc-import — LaTeX: what Pandoc\'s reader leaves out, from its log, one line for each command or file with its lines; the preamble\'s settings and the packages counted; comments counted');
+  }
+
+  // A picture in a format browsers do not show is said in one line, whatever the format it is read from (#707, #749).
+  {
+    const picture = (src) => ({ t: 'Figure', c: [A(), [null, [{ t: 'Plain', c: [S('A plot.')] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [], [src, '']] }] }]] });
+    for (const table of ['latex', 'quarto', 'pandoc']) {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks: ['figures/plot.pdf', 'b.EPS', 'c.ps', 'd.png', 'e.svg', 'f.emf', 'figures/plot.pdf'].map(picture) }, { table, onDropped: (m) => said.push(m) });
+      assert.deepEqual(said.filter((m) => /Browsers/.test(m)), ['Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`, `b.EPS`, `c.ps`, `f.emf` (4 in all).'], `${table}: ${said.join(' | ')}`);
+      assert.equal(tagged(tree, 'fig')[0].kwargs.src, 'figures/plot.pdf', 'the picture stays as the document names it');
+    }
+    console.log('PASS: pandoc-import (#749) — a picture in a format for print is said to be one browsers do not show');
   }
 
   // ── The review of slice L3 ("The LaTeX table"): an environment whose content Pandoc keeps is said by its
@@ -1014,7 +1045,7 @@ export function run_tests() {
     assert.deepEqual([...said].sort(), [
       `${msg('latex-skipped-environment')}: \`\\begin{landscape}\` (2 times, lines 3, 7).`,
       `${msg('latex-skipped-environment')}: \`\\begin{spacing}\` (line 11).`,
-      `${msg('latex-skipped')}: \`\\begin{tikzpicture}\` (line 15).`,
+      `${msg('latex-skipped')}: \`\\begin{tikzpicture} \\draw (0,0); \\end{tikzpicture}\` (line 15).`,
     ].sort(), `an environment whose content is kept, by its own row; its \\end no line of its own; one read as verbatim, left out whole:\n${said.join('\n')}`);
 
     const comments = (text) => latexSourceFacts(text).comments;
@@ -1036,7 +1067,7 @@ export function run_tests() {
       { type: 'SkippedContent', verbosity: 'INFO', contents: '\\vspace{1em}', source: 'doc.tex', line: 2, column: 41 },
     ] }, { table: 'latex', source: { name: 'doc.tex', text: '\\documentclass{article}\n\\geometry{a}\\begin{document}\\vspace{1em} Words.\n\\end{document}\n' },
       onDropped: (m) => placed.push(m) });
-    assert.deepEqual([...placed].sort(), [`${msg('latex-skipped-preamble')}: \`\\geometry\`.`, `${msg('latex-skipped')}: \`\\vspace\` (line 2).`].sort(),
+    assert.deepEqual([...placed].sort(), [`${msg('latex-skipped-preamble')}: \`\\geometry\`.`, `${msg('latex-skipped')}: \`\\vspace{1em}\` (line 2).`].sort(),
       `on the line of \\begin{document}, a command before it is in the preamble, one after it in the body:\n${placed.join('\n')}`);
 
     assert.equal(sayingOf(`${msg('latex-skipped')}: \`\\z\` (ch(1).tex, line 1).`), `${msg('latex-skipped')}.`, 'a file name holding parentheses is read');
@@ -1111,7 +1142,7 @@ export function run_tests() {
       { type: 'SkippedContent', verbosity: 'INFO', contents: '\\tableofcontents{\\small Draft}', source: 'doc.tex', line: 6, column: 31 },
     ] }, { table: 'latex', source: { name: 'doc.tex', text: '\\documentclass{article}\n\\begin{document}\n\n\\maketitle\n\n\\tableofcontents{\\small Draft}\n' },
       onDropped: (m) => said.push(m) });
-    assert.deepEqual([...said].sort(), [`${msg('latex-skipped')}: \`\\maketitle\` (line 4).`, `${msg('latex-skipped')}: \`\\tableofcontents\` (line 6).`].sort(),
+    assert.deepEqual([...said].sort(), [`${msg('latex-skipped')}: \`\\maketitle {\\let\\thefootnote\\relax\\footnotetext{Corresponding author: A.}}\` (line 4).`, `${msg('latex-skipped')}: \`\\tableofcontents{\\small Draft}\` (line 6).`].sort(),
       `a command holding more than itself is said, with what it holds: ${JSON.stringify(said)}`);
     assert.ok(!tree.children.some((c) => c.tagname === 'config' && c.kwargs?.toc), 'and \\tableofcontents{…} sets nothing');
     const proof = tagged(tree, 'proof')[0];
