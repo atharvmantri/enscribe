@@ -41,10 +41,13 @@ const SERVED = {
 const sharedStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 const noStorage = () => { const off = () => { throw new Error('storage is off'); }; return { getItem: off, setItem: off, removeItem: off }; };
 
-/** A page at `search`, `wide` or not, with the reader's `storage`; run `body` in it. */
-async function page({ search = '', wide = true, storage = sharedStorage() }, body) {
-  const dom = new JSDOM('<!DOCTYPE html><html><body><div id="root"></div></body></html>', { url: `https://example.com/doc/${search}` });
-  const keep = Object.fromEntries(['window', 'document', 'location', 'history', 'localStorage', 'fetch'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+/**
+ * A page at `search`, `wide` or not, with the reader's `storage` and what this browser `tab` keeps; run `body` in it.
+ * `at` is the folder it stands in, and `came` how the reader came to it ('reload', 'back_forward').
+ */
+async function page({ search = '', wide = true, storage = sharedStorage(), tab = sharedStorage(), at = '/doc/', came = 'navigate' }, body) {
+  const dom = new JSDOM('<!DOCTYPE html><html><body><div id="root"></div></body></html>', { url: `https://example.com${at}${search}` });
+  const keep = Object.fromEntries(['window', 'document', 'location', 'history', 'localStorage', 'sessionStorage', 'performance', 'fetch'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
   const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   const { window } = dom;
   const media = { matches: wide, listeners: [], addEventListener(_, f) { this.listeners.push(f); } };
@@ -52,9 +55,10 @@ async function page({ search = '', wide = true, storage = sharedStorage() }, bod
   window.scrollTo = () => {};
   Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
   for (const k of ['document', 'location', 'history']) set(k, window[k]);
-  set('window', window); set('localStorage', storage);
+  set('window', window); set('localStorage', storage); set('sessionStorage', tab);
+  set('performance', { getEntriesByType: (type) => (type === 'navigation' ? [{ type: came }] : []) });
   set('fetch', async (url) => {
-    const name = new URL(String(url), 'https://example.com/doc/').pathname.replace('/doc/', '');
+    const name = new URL(String(url), `https://example.com${at}`).pathname.replace(at, '');
     return name in SERVED ? { ok: true, status: 200, statusText: 'OK', text: async () => SERVED[name] } : { ok: false, status: 404, statusText: 'Not Found', text: async () => '' };
   });
   try {
@@ -179,6 +183,63 @@ export async function run() {
     for (const mode of ['side', 'edit', 'view', 'side']) { await press(mode); assert.equal(inForce(), mode, `with the browser's storage off, ${MODES[mode]} still works`); }
   });
   console.log('PASS: page-modes — an "open in the editor" link lands Side by side where it fits, until the reader picks');
+
+  // ── The state is the reader's, one for the whole site in this tab (#765) ─────────────────────────────
+  {
+    const tab = sharedStorage();
+    /** Open a page in that tab, say the state it is in and whether the address says so, then press `then`. */
+    const visit = async (where, then, { master = 'article.emd', ...options } = {}) => {
+      let state;
+      await page({ tab, ...where }, async () => {
+        await mountLiveShell('#root', master, { editorFactory: standIn().factory, editDebounceMs: 0, ...options });
+        state = [inForce() ?? 'view', pressed(), editing()];
+        if (then) await press(then);
+      });
+      return state;
+    };
+    assert.deepEqual(await visit({}, 'side'), ['view', VIEW, false], 'a reader with no state yet reads');
+    assert.deepEqual(await visit({}), ['side', SIDE, true], 'the next page opens as the reader left the last one, and its address says so');
+    assert.deepEqual(await visit({ came: 'reload' }, 'edit'), ['side', SIDE, true], 'loading the page again keeps the state');
+    assert.deepEqual(await visit({ wide: false }, 'view'), ['edit', EDIT, true], 'as Edit');
+    assert.deepEqual(await visit({ search: '?edit', came: 'back_forward' }, null, { edit: true }), ['view', VIEW, false], 'back at a page that was left in Edit, a reader in View reads, and the address says so');
+    assert.deepEqual(await visit({ came: 'reload' }, null, { edit: true }), ['view', VIEW, false], 'a page its author opens in the editor does not take a reader out of View');
+    assert.deepEqual(await visit({ search: '?edit' }, null, { edit: true }), ['edit', EDIT, true], 'a link that asks for the editor does');
+    assert.deepEqual(await visit({}), ['edit', EDIT, true], 'and that is the state from then on');
+    assert.deepEqual(await visit({ at: '/other/' }), ['view', VIEW, false], 'another site at the same host has its own');
+    assert.deepEqual(await visit({ tab: sharedStorage() }), ['view', VIEW, false], 'and so has another tab');
+
+    // A page with no editor, and one whose editor cannot be had, are shown as they are. The state waits.
+    await page({ tab }, async () => {
+      let fails = true; const s = standIn(); const said = console.error; console.error = () => {};
+      try {
+        const root = await mountLiveShell('#root', 'master-book.emd', { editDebounceMs: 0, editorFactory: async () => { if (fails) throw new Error('no network'); return s.factory(); } });
+        assert.deepEqual([offered(), frame()], [[], null], 'the cover has no editor');
+        const [, one, two] = [...new Set([...root.querySelectorAll('a[href^="?chapter="]')].map((a) => a.getAttribute('href')))];
+        const go = async (href) => { const a = document.createElement('a'); a.href = href; root.append(a); a.click(); await settle(); };
+        await go(one);
+        assert.deepEqual([frame(), pressed(), status().textContent], [null, VIEW, SAVE_STATUS.notLoaded.text], 'a chapter whose editor cannot be had is shown, and says so');
+        fails = false; await go(two);
+        assert.deepEqual([inForce(), pressed()], ['edit', EDIT], 'the next chapter opens in the reader\'s state');
+      } finally { console.error = said; }
+    });
+
+    // Back at a page the browser has kept as it stood: it takes the state the reader is in now.
+    await page({ tab }, async ({ window }) => {
+      await mountLiveShell('#root', 'article.emd', { editorFactory: standIn().factory, editDebounceMs: 0 });
+      assert.equal(inForce(), 'edit');
+      const elsewhere = new Map(); for (const mode of ['view', 'side']) { const t = sharedStorage(); await page({ tab: t }, async () => { await mountLiveShell('#root', 'article.emd', { editorFactory: standIn().factory }); await press(mode); }); elsewhere.set(mode, t); }
+      for (const mode of ['view', 'side']) {
+        globalThis.sessionStorage = elsewhere.get(mode);
+        const shown = new window.Event('pageshow'); shown.persisted = true; window.dispatchEvent(shown); await settle();
+        assert.equal(inForce(), mode, `the reader has gone to ${MODES[mode]} on another page meanwhile`);
+      }
+    });
+    await page({ tab: noStorage() }, async () => {
+      await mountLiveShell('#root', 'article.emd', { editorFactory: standIn().factory, editDebounceMs: 0 });
+      for (const mode of ['side', 'edit', 'view']) { await press(mode); assert.equal(inForce(), mode, `with the tab's storage off, ${MODES[mode]} still works`); }
+    });
+  }
+  console.log('PASS: page-modes — the state is the reader\'s, one for the site in the tab: over links, loading again, Back, a page with no editor');
 
   // ── The editor cannot be fetched ─────────────────────────────────────────────────────────────────────
   await page({}, async () => {

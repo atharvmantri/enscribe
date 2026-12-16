@@ -293,7 +293,7 @@ async function inBrowser(dir, from) {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined);
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  const until = async (p, fn, what) => { for (let i = 0; i < 100; i++) { if (await p.eval(fn)) return; await wait(50); } assert.fail(`${what}: it did not come about in 5 s`); };
+  const until = async (p, fn, what, arg) => { for (let i = 0; i < 100; i++) { if (await p.eval(fn, arg).catch(() => false)) return; await wait(50); } assert.fail(`${what}: it did not come about in 5 s`); };
   const state = (p) => p.eval(() => ({
     pressed: [...document.querySelectorAll('button[data-enscribe-mode][aria-pressed="true"]')].map((b) => b.textContent).join(),
     buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join(),
@@ -355,7 +355,36 @@ async function inBrowser(dir, from) {
     const lists = await p.eval(() => [document.querySelector('nav.enscribe-onthispage')?.getBoundingClientRect().height > 0, document.querySelector('nav.enscribe-chapter-rail a[aria-current], nav.enscribe-chapter-rail a.enscribe-toc-active') != null]);
     assert.deepEqual(lists, [true, true], 'with the lists beside it, and the chapter marked in them');
 
+    // ── #765: the state is the reader's, one for the whole site in this tab ──────────────────────────────
+    const link = async (tab, href) => { await tab.eval((h) => { const a = document.createElement('a'); a.href = h; document.body.append(a); a.click(); }, href); await until(tab, (h) => location.pathname === new URL(h, location.origin).pathname && document.readyState === 'complete', `the link to ${href} is followed`, href); };
+    const back = async (tab, to) => { await tab.eval(() => { setTimeout(() => history.back(), 0); }); await until(tab, (h) => location.pathname === h && document.readyState === 'complete', `back at ${to}`, to); };
+    const inState = async (tab, mode, what) => { await until(tab, (m) => (document.querySelector('.enscribe-edit-main')?.getAttribute('data-enscribe-mode') ?? 'view') === m && document.querySelector('[data-edit-status]').textContent === '', what, mode); const s = await state(tab); assert.deepEqual([s.pressed, s.edit], [{ view: 'View', edit: 'Edit', side: 'Side by side' }[mode], mode !== 'view'], `${what}: the button and the address`); return s; };
+    p = await open('/group/about/');
+    await press(p, 'side'); await inState(p, 'side', 'Side by side on one page');
+    await link(p, '/group/guide/first.html'); await inState(p, 'side', 'a chapter, reached by a link');
+    await link(p, '/group/guide/'); assert.equal((await state(p)).buttons, '', 'the cover has no editor');
+    await link(p, '/group/guide/second.html'); await inState(p, 'side', 'the chapter after it');
+    await press(p, 'edit'); await p.reload(); await inState(p, 'edit', 'loaded again');
+    await link(p, '/strict/'); await inState(p, 'edit', 'the next page'); await press(p, 'view');
+    await link(p, '/own/'); await wait(200);
+    assert.deepEqual([(await inState(p, 'view', 'a reader back in View')).engine], [false], 'reads on, and nothing of the editor runs');
+    await back(p, '/strict/'); await inState(p, 'view', 'back at a page left in View');
+    await back(p, '/group/guide/second.html'); await inState(p, 'view', 'back at a page left in Edit');
+    await link(p, '/own/?edit'); await inState(p, 'edit', 'a link that asks for the editor');
+    await link(p, '/lacks/'); await inState(p, 'edit', 'puts the reader in the state');
+    // Pressed, and gone before the editor has come; the words of the next page are there before it.
+    hold = 700;
+    p = await open('/group/about/'); await press(p, 'side'); await link(p, '/strict/');
+    const first = await state(p);
+    assert.deepEqual([first.pressed, first.status, first.mode, await p.eval(() => document.querySelector('article').getBoundingClientRect().height > 0)], ['Side by side', SAVE_STATUS.opening.text, null, true], 'the page is shown first, as any page is, and says what is to come');
+    await inState(p, 'side', 'then it goes into the state'); hold = 0;
+    await p.setViewport({ width: 600, height: 900 }); await link(p, '/group/about/'); assert.equal((await state(p)).pressed, 'Edit', 'on a narrow screen, as Edit'); await inState(p, 'edit', 'on a narrow screen');
+
     await besideItsSource(browser, base, out);
+
+    // Another site at the same host, in the same tab.
+    p = await open('/group/about/'); await press(p, 'edit'); await inState(p, 'edit', 'Edit on one site');
+    await link(p, '/beside/built/lists/two.html'); await inState(p, 'view', 'another site at the same host has its own state');
 
     // Files that cannot be had.
     refuse = true;
