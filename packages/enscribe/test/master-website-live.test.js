@@ -703,7 +703,7 @@ export async function run() {
       // (4) typing in the editor round-trips into THAT chapter's preview (debounce 0 → ready after a tick).
       const press = (mode) => root.querySelector(`button[data-enscribe-mode="${mode}"]`).click();
       stub.last.onChange('<section | Chapter One>\n\nUNIFY-EDIT-MARKER');
-      press('view');   // a chapter has View and Edit (#722): its text is drawn when it comes into sight
+      press('view');   // the text is drawn at once when View is pressed
       assert.ok(/UNIFY-EDIT-MARKER/.test(preview().textContent),
         'an edit to the chapter source re-renders that chapter\'s preview (round-trip), like the article edit');
       // (5) a ?chapter= change switches the EDITABLE chapter — the editor re-mounts with chapter TWO's source.

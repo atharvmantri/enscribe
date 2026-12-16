@@ -78,7 +78,7 @@ const recallMode = () => { try { return localStorage.getItem(MODE_KEY) === 'stac
 const rememberMode = (mode) => { try { localStorage.setItem(MODE_KEY, mode === 'side' ? 'split' : 'stacked'); } catch { /* storage off: the choice holds for this page */ } };
 
 /**
- * The control of one mount. Each page it shows says what it can do (`show`); the control decides the mode,
+ * The control of one mount. Each page it shows has an editor or has none (`show`); the control decides the mode,
  * fetches the editor at the first press that needs it, and draws: the buttons, the frame, the address.
  * Nothing is ever loaded again, so no press can lose a change.
  *
@@ -92,13 +92,13 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
   const group = corner?.querySelector('.enscribe-modes') ?? null;
   const wide = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(TWO_COLUMNS) : null;
   let mode = edit ? recallMode() : 'view';
-  let page = { can: 'none' };
+  let page = {};
   let open = null;      // the shown page's editor, once it stands in its frame (editInPlace)
   let loading = null;   // the editor on its way: one load, however many presses wait for it
   let place = null;     // where the reader last saw the page
 
-  // Side by side where the page and the screen allow it, else Edit.
-  const inForce = () => (mode === 'side' && !(page.can === 'side' && wide?.matches) ? 'edit' : mode);
+  // Side by side where the screen allows it, else Edit.
+  const inForce = () => (mode === 'side' && !wide?.matches ? 'edit' : mode);
   const shown = () => (open ? inForce() : 'view');
 
   // Make a `change`, and draw the mode that is then in force. The page stays where the reader sees it.
@@ -110,10 +110,10 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
     open?.frame.setAttribute('data-enscribe-mode', now);
     if (group) {
       const focused = document.activeElement;
-      group.hidden = page.can === 'none';
+      group.hidden = !page.begin;
       for (const b of group.querySelectorAll('[data-enscribe-mode]')) {
         const is = b.getAttribute('data-enscribe-mode');
-        b.hidden = is === 'side' && !(page.can === 'side' && wide?.matches);
+        b.hidden = is === 'side' && !wide?.matches;
         b.setAttribute('aria-pressed', String(is === inForce()));
       }
       if (focused?.hidden && group.contains(focused)) group.querySelector('[data-enscribe-mode="edit"]').focus();
@@ -188,9 +188,8 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
     goTo(id) { if (shown() === 'edit') place = { id }; else goToId(id); },
     /**
      * The page shown from now on, in the place of the last one: what that one put into the chrome is taken back.
-     * `can`: 'none' (nothing to edit: no buttons), 'edit', or 'side' (Side by side too). `region`: the element
-     * that holds the page. `begin(editor)` puts the editor into it (editInPlace). Resolves once the page is in
-     * its mode.
+     * `region`: the element that holds the page. `begin(editor)` puts the editor into it (editInPlace). A page that
+     * cannot be edited has neither, and no buttons. Resolves once the page is in its mode.
      */
     show(next) {
       open?.teardown();
@@ -1066,15 +1065,21 @@ function liveBook({
       text.before(around);
       around.append(text);
     }
+    // In the frame the chapter stands in a layout of its own, as an article does. Side by side it is laid out by it,
+    // and the book's own layout, around the frame, steps aside (enscribe-shell.css). Otherwise it changes nothing.
+    const own = document.createElement('div');
+    own.className = 'enscribe-layout';
+    own.append(...text.childNodes);
+    text.append(own);
     return editInPlace({
       region: text, source: textIn(src), editor, debounceMs,
       onChange: (next) => { edited.set(src, next); stale = true; status.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it).
-      draw: (pane) => {
+      draw: () => {
         refresh();
         if (!failed && !model.stemToIndex.has(current)) failed = new Error('the book has no such chapter any more');
-        if (failed) { pane.innerHTML = editError(failed); return; }
+        if (failed) { own.innerHTML = editError(failed); return; }
         const view = parsed(viewOf(current));
         const fresh = textOf(view);
         const lists = besideOf(fresh);
@@ -1086,8 +1091,8 @@ function liveBook({
           text.before(...lists.filter((el) => !after.includes(el)));
           text.after(...after);
         }
-        pane.replaceChildren(...fresh.childNodes);
-        showFiles(pane, assets);
+        own.replaceChildren(...fresh.childNodes);
+        showFiles(own, assets);
         // The lists' scripts are the view's own: they come with it, and run for all of it.
         const scripts = (el) => [...el.children].filter((child) => child.tagName === 'SCRIPT');
         for (const script of scripts(region)) script.remove();
@@ -1108,7 +1113,7 @@ function liveBook({
       // body the website router uses) — never a silent stale view, never the cover. Home = the no-chapter route.
       region.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, coverHref(pageSlug));
       current = 'not found';
-      return control?.show({ can: 'none' });
+      return control?.show({});
     }
     const stem = dest.cover ? COVER_STEM : model.parts[dest.index].stem;
     if (stem !== current) {
@@ -1116,7 +1121,7 @@ function liveBook({
       swapLiveContent(region, viewOf(stem), assets);   // #462: swap AND run the view's scripts
       if (model.bookNav.backToTop) bindBackToTop();
       const can = textIn(fileOfChapter(addresses, stem)) != null;
-      shown = control?.show(can ? { can: 'edit', region, begin } : { can: 'none' });
+      shown = control?.show(can ? { region, begin } : {});
       if (can) status?.say();
     }
     // A section anchor: scroll to it once its owning page — a chapter OR the cover (#404: front-region anchors
@@ -1124,7 +1129,7 @@ function liveBook({
     if (dest.anchor) (control?.goTo ?? goToId)(dest.anchor);
     return shown;
   };
-  return { route, edit: () => control.show({ can: 'edit', region, begin }), bookNav: model?.bookNav };
+  return { route, edit: () => control.show({ region, begin }), bookNav: model?.bookNav };
 }
 
 /**
@@ -1171,7 +1176,6 @@ export async function mountLiveArticle(target, source, options = {}) {
   const proc = getPipeline(pipelineOptions);
   const render = (edited) => renderLoaded({ proc, source: edited, masterName, loaded });
   await control.show({
-    can: 'side',
     region: root,
     begin: (adapter) => editArticle({
       region: root, source, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files },
@@ -1334,7 +1338,6 @@ function renderTree(proc, tree, data, value = '') {
  */
 function showSiteArticle({ control, region, proc, source, render, siteVariant, showOwnVariant, debounceMs, assets }) {
   return control.show({
-    can: 'side',
     region,
     begin: (editor) => {
       const open = editArticle({
@@ -1773,7 +1776,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const brand = { title: extractDocumentTitle(source) || '', icon: brandIcon, firstSlug };
   // #392 chrome corner (the live SPA): the one control (#718) when the site can be edited, the GitHub mark
   // when the master carries `<config repo=…>`, and the gear. The controls stand in the persistent chrome; each
-  // page says what it can do (control.show, below).
+  // page it shows has an editor or has none (control.show, below).
   const repoUrl = navFile.data[ENSCRIBE_CONFIG]?.get?.('repo') ?? null;
   root.innerHTML = composeWebsiteShell({
     topBar: buildWebsiteTopBar(brand, navModel.entries, buildShellActions({ modes: editable, repoUrl, settings: true })),
@@ -1819,7 +1822,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // no-config-toc article has no ToC. The shell renders only the nav bar + this content slot.
     if (!control) return undefined;
     // A page written inside the main file has no source of its own to show (#718).
-    if (pd.inline) return control.show({ can: 'none' });
+    if (pd.inline) return control.show({});
     const siteVariant = masterConfigMap?.get?.('theme-variant');
     return showSiteArticle({
       control, region: contentRegion, proc, source: pd.source, render, siteVariant, showOwnVariant: siteVariant !== undefined,
@@ -1874,11 +1877,11 @@ export async function mountLiveWebsite(target, source, options = {}) {
         contentRegion.innerHTML = dest.notFound ? renderNotFoundView(slug, { firstSlug })
           : slug == null ? ''
             : pageErrorViewHtml(slug, pd.errorReason, firstSlug ? `?page=${firstSlug}` : '');
-        shown = control?.show({ can: 'none' });
+        shown = control?.show({});
       } else {
         // Render the page NATIVELY — an article as an article, a book as a book sub-view (#314). The
-        // render helpers own executeAssets + the page's own layout (a book carries its own rail), and tell the
-        // control what the page can do, which opens the editor on it when the reader is editing.
+        // render helpers own executeAssets + the page's own layout (a book carries its own rail), and give
+        // the control the page's editor, which it opens when the reader is editing.
         shown = renderPageInto(pd);
       }
       currentSlug = slug;

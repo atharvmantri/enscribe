@@ -579,8 +579,8 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 
 - **Going from one to another loads nothing again.** A page opens in View as it opens for a reader, with no
   editor fetched. The first press of Edit or Side by side fetches the editor, once, and puts the page's own
-  content, as it stands, beside the source. In a book the chapter's text moves; the lists at its sides stay
-  where they are. From then on a press only changes what is shown. So no press can lose a change. If the
+  content, as it stands, beside the source. In a book the chapter's text moves, and the lists at its sides do
+  not. From then on a press only changes what is shown. So no press can lose a change. If the
   editor cannot be fetched, the page stays in View and says so. (One thing is loaded again, at that first
   press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
 - **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
@@ -595,15 +595,21 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
   chapter's file shows that file.
-- **What a page can do decides its buttons.** An article has all three. A book's chapter has View and Edit
+- **A page has an editor or it has none.** With one it has the control, an article and a book's chapter alike
   (#722). A page with no source of its own in hand (a book's cover, a chapter whose file is missing or
   that is written in the book's main file, a page written inside the website's main file, a page that is not there)
-  has no control.
+  has none.
 - **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
   it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
 - **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
-  stands above or below the text, not at its side, and margin notes stand in the list at the end.
-- **Printing prints the page**, with every change in it, in every state, without the control.
+  stands above or below the text, not at its side, and margin notes stand in the list at the end
+  (a single one set in the margin of a book's chapter is not shown, as on a narrow screen: #773). A book's chapter is
+  laid out by the same rule as an article with a contents list: the same edges, the same longest line.
+- **In Side by side a book's lists step aside**, the list of its chapters and the list of the chapter's sections:
+  the chapter stands between them, and two halves do not fit there. View and Edit show them again, where they were.
+  The links to the previous and to the next chapter stay, at the chapter's end, on every screen.
+- **Printing prints the page**, with every change in it, without the control, and the same from every state: two
+  columns are for a screen.
 - **The address** has `edit` in it while the page is not in View, so a reload or a shared link comes back to the
   editor. Going back or forward changes the page, not the state, and the address then says the state. Where a browser refuses to change the address, the control works without it.
 - **`?edit`, `data-enscribe-edit` and `build --edit` open the page in Side by side** where it fits, else in Edit,
