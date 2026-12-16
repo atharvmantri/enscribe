@@ -991,7 +991,7 @@ export function run_tests() {
     assert.ok(many.includes(`${msg('latex-skipped')}: \`\\vspace{1em}\` (12 times, lines 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 2 more).`), `ten lines, then how many more:\n${many.join('\n')}`);
     assert.ok(many.includes(`${msg('latex-package')}: ${Array.from({ length: 10 }, (_, i) => `\`p${i + 1}.sty\``).join(', ')} and 2 more (12 in all).`), `ten names, then how many more:\n${many.join('\n')}`);
 
-    // The line shows what went, as it was typed (#744): on one line, cut after 80 characters, a backtick as LaTeX's
+    // The line shows what went (#744): on one line, cut after 80 characters, a backtick as LaTeX's
     // opening quotation mark; a command logged twice at one place counts once.
     const shown = (...contents) => {
       const lines = [];
@@ -1007,7 +1007,8 @@ export function run_tests() {
     assert.deepEqual(shown(["\\todo{Say ``why'' here}", 3, 1]), ["`\\todo{Say ‘‘why'' here}` (line 3)."], 'a backtick does not end the line\'s own');
     assert.deepEqual(shown(['\\noindent ', 3, 1], ['\\noindent ', 5, 1]), ['`\\noindent` (2 times, lines 3, 5).'], 'a command that held nothing, as it was');
     assert.deepEqual(shown(...Array.from({ length: 12 }, (_, i) => [`\\vspace{${i + 1}em}`, i + 2, 1])).map((l) => l.replace(/\(.*/, '(…')),
-      [`${Array.from({ length: 10 }, (_, i) => `\`\\vspace{${i + 1}em}\``).join(', ')} and 2 more (…`], 'typed in many ways: one line, ten of them, then how many more');
+      ['`\\vspace{1em}`, `\\vspace{2em}`, `\\vspace{3em}` and 9 more (…'], 'one command that held many things: one line, three of them, then how many more');
+    assert.deepEqual(shown(['\\todo{a\u001b[31mb}', 3, 1]), ['`\\todo{a[31mb}` (line 3).'], 'no character a terminal would obey');
 
     // No log, no source: nothing more is said (a tree given by hand).
     const none = [];

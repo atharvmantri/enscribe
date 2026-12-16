@@ -16,7 +16,7 @@
 // filesystem-bound CLI surface.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
-import { dirname, resolve, join, basename, extname } from 'node:path';
+import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
@@ -141,8 +141,9 @@ the ones the output shows written beside the output, in a folder named after it
 (paper-media/ beside paper.emd; for standard output, after the input, in the
 current folder), each under a name made from its bytes; the run says so in one
 line. A file already there with other bytes stops the import before anything
-is written. A picture the file names by an address, or by a path outside it,
-is not fetched or copied.
+is written. A picture the file names by an address is not fetched. One it names
+by a path stays where it is; a page written into another folder takes a copy
+with it.
 
 Usage:
   enscribe import <input> [options]
@@ -1150,8 +1151,9 @@ function doExportJatsPackage(opts, diag) {
  * not there is said once; built into another folder, each file the pages link to that is not beside them
  * is said once, and a file outside the document's folder is said and not copied (it would land outside the
  * pages' folder). Built in the document's own folder, nothing is copied and every link already works.
- * An import's page does the same (#756); its own account has said each picture that is not there, and the
- * pictures its file holds inside stand beside the page already, so `saysMissing` is off for it.
+ * An import's page does the same (#756); its own account says each picture that is not there, and the
+ * pictures its file holds inside stand beside the page already, so for it `saysMissing` is off: of a file that
+ * is not there, this step says nothing.
  * (The callers copy for a page written to a plain file, not to `-o /dev/stdout`.) (A built page bakes the files
  * the engine reads — its libraries, its tables' data, its included files — into itself.)
  * @param {string[]} pages - the HTML of the pages written.
@@ -1166,7 +1168,9 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   const sourceDir = dirname(resolve(opts.input));
   const master = basename(opts.input);
   const elsewhere = resolve(outDir) !== sourceDir;
-  const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.startsWith('../');
+  // The file a page's name asks a browser for: its %-escapes read (`my%20plot.png` is `my plot.png`).
+  const fileOf = (name) => { try { return decodeURIComponent(name); } catch { return name; } };
+  const leavesFolder = (name) => { const to = relative(sourceDir, resolve(sourceDir, name)); return isAbsolute(to) || to === '..' || to.startsWith('../'); };
   const shown = [];
   const linked = [];
   for (const html of pages) {
@@ -1176,7 +1180,8 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   }
   const copied = [];
   const say = (m) => { if (!opts.quiet) console.warn(m); };
-  for (const name of shown) {
+  for (const written of shown) {
+    const name = fileOf(written);
     const from = resolve(sourceDir, name);
     if (!isFileOn(from)) { if (saysMissing) say(notThere(master, name)); continue; }
     if (!elsewhere) continue;
@@ -1186,8 +1191,10 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
     copied.push(name);
   }
   if (elsewhere) {
-    for (const name of linked) {
-      if (shown.includes(name) || existsOn(resolve(outDir, name))) continue;
+    for (const written of linked) {
+      const name = fileOf(written);
+      if (shown.includes(written) || existsOn(resolve(outDir, name))) continue;
+      if (!saysMissing && !existsOn(resolve(sourceDir, name))) continue;
       say(existsOn(resolve(sourceDir, name))
         ? `the page links to ${name}, which is not beside it: the link works where that file sits beside the page`
         : `the page links to ${name}, which is not there`);
@@ -1413,8 +1420,8 @@ export function run(argv, io = {}) {
         if (opts.help) { out.write(IMPORT_HELP); return 0; }
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
-        // The pictures are checked first, then written, then the output (#677): a run that stops leaves no picture,
-        // no folder it made and no output it made.
+        // The pictures the file holds are checked first, then written, then the output (#677): a run that stops there
+        // leaves no picture, no folder it made and no output it made. What a page shows is copied after it, as a render's.
         const made = doImport(opts, diag);
         checkPictures(made.pictures);
         const written = [];

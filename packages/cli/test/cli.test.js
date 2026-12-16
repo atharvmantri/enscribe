@@ -363,9 +363,13 @@ export function run_tests() {
       mkdirSync(join(dir, 'site'));
       writeFileSync(join(dir, 'in', 'a.png'), 'a picture');
       const fig = (name) => `<fig><caption><p>One.</p></caption><graphic xlink:href="${name}"/></fig>`;
-      writeFileSync(join(dir, 'in', 'p.xml'), `<?xml version="1.0"?><article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front><body>${fig('a.png')}${fig('gone.png')}</body></article>`);
+      writeFileSync(join(dir, 'in', 'p.xml'), `<?xml version="1.0"?><article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front><body>${fig('a.png')}${fig('gone.png')}${fig('figs/../../up.png')}</body></article>`);
+      // A path that climbs out of the folder on its way is outside it: nothing is written there.
+      mkdirSync(join(dir, 'in', 'figs'));
+      writeFileSync(join(dir, 'up.png'), 'its own');
       const r = invoke(['import-jats', join(dir, 'in', 'p.xml'), '-o', join(dir, 'site', 'p.html')]);
       assert.deepEqual([r.code, r.out, readFileSync(join(dir, 'site', 'a.png'), 'utf8')], [0, 'Copied the file the page shows beside it: a.png.\n', 'a picture'], `#756: ${r.err}`);
+      assert.deepEqual([readFileSync(join(dir, 'up.png'), 'utf8'), readdirSync(join(dir, 'site')).sort()], ['its own', ['a.png', 'p.html']], 'a file outside the page\'s folder is not touched');
       const emd = invoke(['import-jats', join(dir, 'in', 'p.xml'), '--emd', '-o', join(dir, 'in', 'p.emd')]);
       assert.deepEqual([emd.code, emd.out], [0, ''], 'a saved .emd copies nothing');
     } finally { rmSync(dir, { recursive: true, force: true }); }

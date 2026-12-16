@@ -601,10 +601,19 @@ export function run_tests() {
       assert.deepEqual(readdirSync(join(dir, 'site')).sort(), ['figs', 'notes.html']);
       assert.equal(away.err.split('figs/gone.png').length - 1, 1, `one that is not there is said once:\n${away.err}`);
       assert.deepEqual(warned, ['notes.md names ../up.png, which is outside its folder: it is not copied beside the page'], 'nor is one outside the folder copied, and it is said');
+      // A name with a space, which the page writes as `my%20plot.png`, in a figure and in a line's link to its picture.
+      writeFileSync(join(dir, 'in', 'figs', 'my plot.png'), 'a plot');
+      writeFileSync(join(dir, 'in', 'space.md'), '# S\n\n![A plot.](<figs/my plot.png>)\n\nSee ![a plot](figs/my%20plot.png) and ![gone](figs/no.png) here.\n');
+      const spaced = [];
+      console.warn = (m) => spaced.push(m);
+      let space;
+      try { space = invoke(['import', join(dir, 'in', 'space.md'), '-o', join(dir, 'site', 'space.html')]); } finally { console.warn = warn; }
+      assert.deepEqual([space.out, readFileSync(join(dir, 'site', 'figs', 'my plot.png'), 'utf8'), spaced], ['Copied the file the page shows beside it: figs/my plot.png.\n', 'a plot', []], space.err);
+      assert.equal(space.err.split('figs/no.png').length - 1, 1, `a picture in a line that is not there is said once:\n${space.err}`);
       const quiet = invoke(['import', input, '-o', join(dir, 'site', 'q.html'), '--quiet']);
       assert.deepEqual([quiet.code, quiet.out], [0, ''], 'in silence with --quiet');
       const here = invoke(['import', input, '-o', join(dir, 'in', 'notes.html')]);
-      assert.deepEqual([here.code, here.out, readdirSync(join(dir, 'in')).sort()], [0, '', ['figs', 'notes.html', 'notes.md']], 'beside its source: nothing is copied');
+      assert.deepEqual([here.code, here.out, readdirSync(join(dir, 'in')).sort()], [0, '', ['figs', 'notes.html', 'notes.md', 'space.md']], 'beside its source: nothing is copied');
       const fragment = invoke(['import', input, '--fragment', '-o', join(dir, 'in', 'f.html')]);
       assert.deepEqual([fragment.code, fragment.out], [0, '']);
       // The pictures a Word file holds are written beside the page by the import itself, and are not missing.
@@ -753,18 +762,30 @@ export function run_tests() {
   check('a Word file: a number on a heading is said, by its style or its own; none where no heading shows one', true, () => {
     const heading = (style, numbering = '') => `<w:p><w:pPr><w:pStyle w:val="${style}"/>${numbering}</w:pPr>${words('Cooling')}</w:p>`;
     const LISTS = { 1: ['%1', '%1.%2', ''], 2: ['•'], 3: ['Chapter %1:'] };
-    const said = (body, styles) => importWord(body, { links: { rNum: { type: 'numbering', target: 'numbering.xml' } }, parts: { 'numbering.xml': numberings(LISTS) },
-      styles: [paragraphStyle('Heading1', 'heading 1', styles?.one), paragraphStyle('Heading2', 'heading 2', styles?.two), paragraphStyle('Heading3', 'heading 3', styles?.three), paragraphStyle('Mine', 'My Chapter', { basedOn: 'Heading1' }), paragraphStyle('Body', 'Body', styles?.body), paragraphStyle('Titel', 'Überschrift')].join('') }).said('The numbers Word');
+    // Lists that change a level of their own (4, 5), whose format is none (6), with a level of no text before one with a number (7), and
+    // whose levels a style holds (8).
+    const own = (id, level) => `<w:num w:numId="${id}"><w:abstractNumId w:val="${id === 4 ? 10 : 20}"/><w:lvlOverride w:ilvl="0"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/><w:lvlText w:val="${level}"/></w:lvl></w:lvlOverride></w:num>`;
+    const more = ['<w:abstractNum w:abstractNumId="60"><w:lvl w:ilvl="0"><w:numFmt w:val="none"/><w:lvlText w:val="%1"/></w:lvl></w:abstractNum>', '<w:abstractNum w:abstractNumId="70"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/></w:lvl><w:lvl w:ilvl="1"><w:numFmt w:val="decimal"/><w:lvlText w:val="%2"/></w:lvl></w:abstractNum>',
+      '<w:abstractNum w:abstractNumId="80"><w:numStyleLink w:val="ListStyle"/></w:abstractNum>', own(4, ''), own(5, '%1'), ...[6, 7, 8].map((id) => `<w:num w:numId="${id}"><w:abstractNumId w:val="${id}0"/></w:num>`)].join('');
+    const numbering = { root: 'numbering', xml: numberings(LISTS).xml + more };
+    const said = (body, styles) => importWord(body, { links: { rNum: { type: 'numbering', target: 'numbering.xml' } }, parts: { 'numbering.xml': numbering },
+      styles: [paragraphStyle('Heading1', 'heading 1', styles?.one), paragraphStyle('Heading2', 'heading 2', styles?.two), paragraphStyle('Heading3', 'heading 3', styles?.three), paragraphStyle('Mine', 'My Chapter', { basedOn: 'Heading1' }), paragraphStyle('Body', 'Body', styles?.body), paragraphStyle('ListStyle', 'List style', { numbering: numbered(1) }), paragraphStyle('Titel', 'Überschrift')].join('') }).said('The numbers Word');
     const byStyle = { one: { numbering: numbered(1) }, two: { numbering: numbered(1, 1) }, three: { numbering: numbered(1, 2) }, body: { numbering: numbered(1) } };
     // As Word numbers headings: in their styles; on the paragraph; a style based on a heading's; words before the number.
     for (const [what, body, styles] of [
       ['by its style', heading('Heading1'), byStyle], ['a second level', heading('Heading2'), byStyle], ['by hand', heading('Heading1', numbered(1, 0))],
       ['a style based on it', heading('Mine'), byStyle], ['words and a number', heading('Heading1', numbered(3))], ['two of them, one line', heading('Heading1') + heading('Heading2'), byStyle],
+      ['a number the list gives', heading('Heading1', numbered(5))], ['a list whose levels are a style\'s', heading('Heading1', numbered(8))],
     ]) assert.deepEqual(said(body, styles), [NUMBERS], what);
     // No number shown: none given, turned off for the paragraph, a level with no text, a bullet, a paragraph that is no heading.
     for (const [what, body, styles] of [
       ['none', heading('Heading1')], ['turned off', heading('Heading1', numbered(0)), byStyle], ['a level with no text', heading('Heading3'), byStyle],
       ['a bullet', heading('Heading1', numbered(2))], ['a list item', `<w:p><w:pPr>${numbered(1)}</w:pPr>${words('An item.')}</w:p>`], ['a numbered body style, and a style no heading uses', heading('Body'), byStyle],
+      // What a tracked change of formatting replaced: a paragraph that was a heading, and a heading that was numbered.
+      ['was a heading', `<w:p><w:pPr><w:pPrChange w:id="1" w:author="Rae Quist"><w:pPr><w:pStyle w:val="Heading1"/>${numbered(1)}</w:pPr></w:pPrChange></w:pPr>${words('A paragraph.')}</w:p>`, byStyle],
+      ['was numbered', `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:pPrChange w:id="1" w:author="Rae Quist"><w:pPr>${numbered(1)}</w:pPr></w:pPrChange></w:pPr>${words('Cooling')}</w:p>`],
+      ['a list that takes its number away', heading('Heading1', numbered(4))], ['a format that is none', heading('Heading1', numbered(6))], ['a level with no text of its own', heading('Heading1', numbered(7))],
+      ['only a space', `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${words(' ')}</w:p>`, byStyle],
       ['deleted', `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:rPr><w:del w:id="1" w:author="Rae Quist"/></w:rPr></w:pPr>${deleted('Cooling')}</w:p>${paragraph(words('Kept.'))}`, byStyle],
     ]) assert.deepEqual(said(body, styles), [], what);
   });

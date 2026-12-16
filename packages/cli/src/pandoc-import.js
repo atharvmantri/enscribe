@@ -2947,16 +2947,18 @@ function subjectOf(entry) {
   return command ? command[0] : subject.trim();
 }
 
-/** The text of a skipped command in its line is cut after this many characters ("The LaTeX table"). */
+/** The text of a skipped command in its line is cut after this many characters, and a line shows this many texts ("The LaTeX table"). */
 const SHOWN = 80;
+const SHOWN_TEXTS = 3;
 /**
- * What a line shows of an entry: a skipped command as it was typed, with what it held, on one line, cut after
- * SHOWN characters (a backtick, LaTeX's opening quotation mark, as that mark, since the line sets the text in
- * backticks); anything else by its name.
+ * What a line shows of an entry: a skipped command with what it held, as Pandoc hands it over (the author's own
+ * commands in it already replaced), on one line, cut after SHOWN characters (a backtick, LaTeX's opening
+ * quotation mark, as that mark, since the line sets the text in backticks; no control character, which a
+ * terminal would obey); anything else by its name.
  */
 function shownOf(entry) {
   if (typeof entry.contents !== 'string') return subjectOf(entry);
-  const text = [...line(entry.contents).replace(/`/g, '‘')];
+  const text = [...line(entry.contents).replace(/`/g, '‘').replace(/\p{Cc}/gu, '')];
   return text.length > SHOWN ? `${text.slice(0, SHOWN).join('')}…` : text.join('');
 }
 
@@ -2984,16 +2986,16 @@ function whereOf(entries, main) {
   }
   return `${parts.join('; ')}${more ? ` and ${more} more` : ''}`;
 }
-/** Names in a line, at most LISTED, then how many more, and how many there are in all. */
-function listed(names, count) {
-  const more = names.length > LISTED ? ` and ${names.length - LISTED} more` : '';
-  return `${names.slice(0, LISTED).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
+/** Names in a line, at most `most` (LISTED), then how many more, and how many there are in all. */
+function listed(names, count, most = LISTED) {
+  const more = names.length > most ? ` and ${names.length - most} more` : '';
+  return `${names.slice(0, most).map((x) => `\`${x}\``).join(', ')}${more}${count > 1 ? ` (${count.toLocaleString('en-US')} in all)` : ''}`;
 }
 /**
  * The line of a group of what a reader leaves out (notes/specs/interchange.md, "Import loss accounting"):
  * a summary row's names, at most LISTED, and how many in all, or, where each entry is a kind and its count
- * (Word's tracked changes), each kind with its count; any other row's one command or file, each way it was typed
- * (shownOf), how many times and where;
+ * (Word's tracked changes), each kind with its count; any other row's one command or file, with the first
+ * SHOWN_TEXTS texts it had (shownOf), how many times and where;
  * with no name, how many times and where.
  */
 function outsideLine({ row, names, entries }, main) {
@@ -3006,7 +3008,7 @@ function outsideLine({ row, names, entries }, main) {
   const paren = [times, where].filter(Boolean).join(', ');
   if (names.length === 0) return `${message}${paren ? ` (${paren})` : ''}.`;
   if (row.report === 'summary') return `${message}: ${listed(names, count)}.`;
-  return `${message}: ${listed(names, 1)}${paren ? ` (${paren})` : ''}.`;
+  return `${message}: ${listed(names, 1, SHOWN_TEXTS)}${paren ? ` (${paren})` : ''}.`;
 }
 
 /**
@@ -3032,7 +3034,7 @@ function mapOutside(log, source) {
   const settings = [];
   const places = new Set();
   for (const n of nodes) {
-    // Pandoc logs a command twice at one place where it reads a stretch twice: one place counts once.
+    // One place of the source counts once: Pandoc logs a command twice where it reads a stretch twice.
     const { type, contents, source: file, line: at, column } = n.entry;
     if (contents !== undefined && column !== undefined) {
       const place = [type, contents, file, at, column].join('\u0000');

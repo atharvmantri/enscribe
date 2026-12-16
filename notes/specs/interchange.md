@@ -1534,8 +1534,8 @@ are kept.
   paths resolve there, and the document's citations with them. **A page written to a file
   in another folder takes the pictures it shows with it** (#756), as a rendered page does
   (`delivery-modes.md`, "What travels with a document"), by the same step: each is copied
-  to the page's folder under its one name, and the run says which; one whose path leads
-  out of the source's folder is said, and not copied. A page `import-jats` writes does the
+  to the page's folder under its one name, over a file of that name, and the run says
+  which; one whose path leads out of the source's folder is said, and not copied. A page `import-jats` writes does the
   same. What is not there is said by the import's own line (below), once. A link's address (an
   `<a>`, and an image in running text, which becomes a link) is the reader's to follow,
   not a file Enscribe reads, and is written as the document wrote it, but for a picture
@@ -1992,15 +1992,17 @@ entry of Pandoc's log (below).
   these things only in its log. Each entry is a node named by its type, and a row of
   this table takes it:
   - `SkippedContent`, in the body, is a loss: one line for each command, with its
-    count and its lines. **The line shows what went, as it was typed** (ruled
-    2026-12-16, #744): the command with what it held (`\framebox{these words}`,
+    count and its lines. **The line shows what went** (ruled 2026-12-16, #744): the
+    command with what it held (`\framebox{these words}`,
     ``\resizebox{\textwidth}{!}{% \begin{tabular}{lr} Apple & 1…``), since the name
-    alone does not say that words or a table went with it. The text is set on one line,
-    and cut after 80 characters (`…`); a backtick in it, LaTeX's opening quotation mark,
-    is shown as that mark (`‘`), since the line sets the text in backticks. A command
-    typed in several ways has one line still, which names each way, at most ten.
-    Pandoc can log one command twice at one place, where it reads a stretch twice: one
-    place counts once. An environment Pandoc does not know is one of two things
+    alone does not say that words or a table went with it. It is the text Pandoc hands
+    over: as typed, but that the author's own commands in it are already replaced by what
+    they stand for. It is set on one line, and cut after 80 characters (`…`); a backtick
+    in it, LaTeX's opening quotation mark, is shown as that mark (`‘`), since the line
+    sets the text in backticks. A command that held several things has one line still,
+    which shows the first three, then how many more. Pandoc can log one command twice at
+    one place, where it reads a stretch twice: one place of the source counts once. An
+    environment Pandoc does not know is one of two things
     (measured, Pandoc 3.10). One whose content Pandoc keeps, as a block of the
     environment's class (`landscape`, `spacing`), gives an entry for its `\begin{…}` and
     one for its `\end{…}`. It is said by its own row, named by its `\begin{…}`, with its
@@ -2185,7 +2187,7 @@ with Pandoc 3.10.
   the body, with words, shows a number: a paragraph in a heading's style (`heading 1` to `heading 9`, or a
   style based on one) whose own numbering, or else its style's, names a level of a list whose
   text holds a number (`%1.`). Turned off for a paragraph, it shows none; nor does a level
-  whose text is empty, or a bullet. Numbering the imported sections is not done here: only
+  whose text is empty, a bullet, or a number a tracked change of formatting took away. Numbering the imported sections is not done here: only
   the saying is ruled.
 - **Citations.** A citation placed by Zotero or EndNote, or by Mendeley's older plugin, is a
   field that carries the works it cites. With `+citations`, Pandoc's reader gives it as a

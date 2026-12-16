@@ -174,24 +174,46 @@ end
 -- Whether a heading of the body shows a number (#754), which Pandoc's reader gives no trace of. A paragraph is a heading by its
 -- style, one named `heading 1` to `heading 9` or based on one. Its numbering is its own, or else its style's, or the style's
 -- that one is based on: a list (`w:numId`) and a level (`w:ilvl`, the first where none is named). A level shows a number
--- where its text holds one (`%1.`); list 0 is none. A heading with no words (one the author deleted) is none.
+-- where its text holds one (`%1.`), and its format is one; list 0 is none. A list's levels are its own (`w:lvlOverride`), or
+-- else its definition's, which can be a style's (`w:numStyleLink`). A heading with no words (one the author deleted) is none.
+-- What a tracked change of formatting replaced (`w:pPrChange`) is no longer so.
 local function heading_numbers(parts, folder, xml, say)
+  local function current(markup) return replace(markup or '', 'w:pPrChange', nothing) end
   local function numbering(markup)
     local own = (markup or ''):match('<w:numPr>(.-)</w:numPr>')
     local list = own and own:match('<w:numId%s[^>]*w:val="(%d+)"')
     return list and { list = list, level = own:match('<w:ilvl%s[^>]*w:val="(%d+)"') }
   end
   local styles = {}
-  for id, style in (parts[folder .. 'styles.xml'] or ''):gmatch('<w:style%s[^>]*w:styleId="([^"]*)"[^>]*>(.-)</w:style>') do
+  for id, style in current(parts[folder .. 'styles.xml']):gmatch('<w:style%s[^>]*w:styleId="([^"]*)"[^>]*>(.-)</w:style>') do
     styles[id] = { name = (style:match('<w:name%s[^>]*w:val="([^"]*)"') or ''):lower(), base = style:match('<w:basedOn%s[^>]*w:val="([^"]*)"'), numbering = numbering(style) }
   end
-  local lists, levels = {}, {}
-  local defined = parts[folder .. 'numbering.xml'] or ''
-  for id, list in defined:gmatch('<w:abstractNum%s[^>]*w:abstractNumId="(%d+)"[^>]*>(.-)</w:abstractNum>') do
-    for level, text in list:gmatch('<w:lvl%s[^>]*w:ilvl="(%d+)".-<w:lvlText%s[^>]*w:val="([^"]*)"') do levels[id .. ' ' .. level] = text end
+  -- Whether each level of a list, or of a definition, shows a number.
+  local function levels(markup)
+    local shows = {}
+    for level, defined in markup:gmatch('<w:lvl%s[^>]*w:ilvl="(%d+)"[^>]*>(.-)</w:lvl>') do
+      shows[level] = (defined:match('<w:lvlText%s[^>]*w:val="([^"]*)"') or ''):find('%%%d') ~= nil and not defined:find('<w:numFmt%s[^>]*w:val="none"')
+    end
+    return shows
   end
-  for id, list in defined:gmatch('<w:num%s[^>]*w:numId="(%d+)"[^>]*>(.-)</w:num>') do lists[id] = list:match('<w:abstractNumId%s[^>]*w:val="(%d+)"') end
-  for properties, rest in xml:gmatch('<w:pPr>(.-)</w:pPr>(.-)</w:p>') do
+  local definitions, lists = {}, {}
+  local defined = parts[folder .. 'numbering.xml'] or ''
+  for id, markup in defined:gmatch('<w:abstractNum%s[^>]*w:abstractNumId="(%d+)"[^>]*>(.-)</w:abstractNum>') do
+    definitions[id] = { shows = levels(markup), style = markup:match('<w:numStyleLink%s[^>]*w:val="([^"]*)"') }
+  end
+  for id, markup in defined:gmatch('<w:num%s[^>]*w:numId="(%d+)"[^>]*>(.-)</w:num>') do
+    lists[id] = { own = levels(markup), definition = definitions[markup:match('<w:abstractNumId%s[^>]*w:val="(%d+)"')] }
+  end
+  local function shows_number(set)
+    local list, level = lists[set.list], set.level or '0'
+    if not list then return false end
+    if list.own[level] ~= nil then return list.own[level] end
+    local definition = list.definition
+    local linked = definition and styles[definition.style]
+    if linked and linked.numbering and lists[linked.numbering.list] then definition = lists[linked.numbering.list].definition end
+    return definition ~= nil and definition.shows[level] == true
+  end
+  for properties, rest in current(xml):gmatch('<w:pPr>(.-)</w:pPr>(.-)</w:p>') do
     local id, heading, set = properties:match('<w:pStyle%s[^>]*w:val="([^"]*)"'), false, numbering(properties)
     local seen = {}
     while styles[id] and not seen[id] do
@@ -200,7 +222,7 @@ local function heading_numbers(parts, folder, xml, say)
       set = set or styles[id].numbering
       id = styles[id].base
     end
-    if heading and set and rest:find('<w:t[%s>]') and (levels[(lists[set.list] or '') .. ' ' .. (set.level or '0')] or ''):find('%%%d') then return say('HeadingNumbers', {}) end
+    if heading and set and shows_number(set) and has_words(text_of(rest, ' ')) then return say('HeadingNumbers', {}) end
   end
 end
 

@@ -191,7 +191,8 @@ output, into a folder named after it (`paper-media/` beside `paper.emd`), each u
 name made from its bytes, and says so in one line. It writes over no file that holds
 other bytes: that stops the import before anything is written. A picture in a format
 browsers do not show (EMF, WMF, PDF, EPS, PS) is named in one line. A page written into
-another folder takes the pictures it shows with it, as `render` does.
+another folder takes the pictures its document names by a path with it, as `render` does,
+over a file of the same name.
 
 A Word file is read as if its tracked changes were accepted. A citation that Zotero or
 EndNote placed comes across as a citation, with the works it cites. The run says, once
