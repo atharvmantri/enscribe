@@ -228,6 +228,65 @@ export async function run_tests() {
       console.log('PASS: #718 one control — on a real one-file page, 360–1700px: the row never covers the title; Side by side from 960px; View after editing is laid out as before (Tier 2)');
     }
 
+    // ── #718: the page in a narrow column, in print, and under the reader's eyes ─────────────────────────
+    //   For an article with a contents list at a side, with margin notes, and with both:
+    //   (1) Side by side lays the page out as on a narrow screen: the text has the column, the notes are at the end;
+    //   (2) printing prints the page and nothing of the control, in every state;
+    //   (3) the paragraph at the top of the window stays there, from View to Side by side and back.
+    //   And the status is there for a screen reader before it has words, so that its first words are announced.
+    {
+      const failures = [];
+      for (const [name, config] of Object.entries({ 'contents left': 'toc toc-location=left', 'contents right': 'toc toc-location=right', 'margin notes': 'note-position=margin', 'contents and margin notes': 'toc toc-location=left note-position=margin' })) {
+        const source = join(dir, 'layout.emd');
+        const paragraphs = Array.from({ length: 40 }, (_, i) => `${i % 8 ? '' : `<section #sec:s${i} | Part ${i / 8}>\n\n`}Paragraph ${i}. ${'Some words that fill a line or more of the page. '.repeat(6)}${i % 8 === 1 ? `<note | A note to paragraph ${i}.>` : ''}`);
+        writeFileSync(source, `<meta type=article>\n<title | Layout>\n</meta>\n\n<config ${config} />\n\n${paragraphs.join('\n\n')}\n`, 'utf8');
+        const file = join(dir, 'layout.html');
+        writeFileSync(file, buildSingleFile({ master: source, delivery: 'inlined', warn: () => {} }).html, 'utf8');
+        for (const w of [1000, 1400]) {
+          const at = `${name}, ${w}px`;
+          const p = await browser.page(true);
+          await p.setViewport({ width: w, height: 900 });
+          await p.goto(pathToFileURL(file).href);
+          await p.waitFor('article', 8000);
+          if (!(await p.axRoles('[data-edit-status]', 0)).includes('status')) failures.push(`${at}: the empty status is not in the accessibility tree`);
+          const press = async (mode) => { await p.click(`button[data-enscribe-mode="${mode}"]`); await p.waitFor('.cm-content', 8000).catch(() => {}); await p.eval(() => new Promise((r) => setTimeout(r, 120))); };
+          const visible = (sel) => p.eval((q) => [...document.querySelectorAll(q)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').length, sel);
+          // The paragraph at the top of the window, and how far it is from the top.
+          const top = () => p.eval(() => { const el = [...document.querySelectorAll('article p')].find((x) => x.getBoundingClientRect().height && x.getBoundingClientRect().bottom > 0); return [el.textContent.slice(0, 13), Math.round(el.getBoundingClientRect().top)]; });
+          const scrollTo = (n) => p.eval((i) => { const el = [...document.querySelectorAll('article p')].find((x) => x.textContent.startsWith(`Paragraph ${i}.`)); window.scrollBy(0, el.getBoundingClientRect().top + 5); }, n);
+          const same = (a, b) => a[0] === b[0] && Math.abs(a[1] - b[1]) <= 2;
+
+          await scrollTo(17);
+          const read = await top();
+          await press('side');
+          const beside = await top();
+          if (!same(read, beside)) failures.push(`${at}: in View ${read} was at the top; in Side by side, ${beside}`);
+          const m = await p.eval(() => {
+            const width = (el) => Math.round(el.getBoundingClientRect().width);
+            return { text: width(document.querySelector('article p')), column: width(document.querySelector('[data-edit-pane="preview"]')), wider: document.documentElement.scrollWidth - window.innerWidth };
+          });
+          if (m.text < m.column * 0.75) failures.push(`${at}: Side by side leaves the text ${m.text}px of its ${m.column}px column`);
+          if (m.wider > 1) failures.push(`${at}: Side by side is ${m.wider}px wider than the screen`);
+          if (config.includes('margin') && (await visible('sidenote') || !(await visible('note-list')))) failures.push(`${at}: in Side by side the notes must stand at the end`);
+          await scrollTo(25);
+          const left = await top();
+          await press('view');
+          const back = await top();
+          if (!same(left, back)) failures.push(`${at}: in Side by side ${left} was at the top; in View, ${back}`);
+
+          for (const mode of ['view', 'edit', 'side']) {
+            await press(mode);
+            await p.emulatePrint(true);
+            const paper = [await visible('article p') > 0, await visible('.cm-editor'), await visible('.enscribe-shell-actions')];
+            if (paper.join() !== 'true,0,0') failures.push(`${at}: printed from ${mode}: the page ${paper[0] ? 'is' : 'is not'} there, ${paper[1]} editors, ${paper[2]} rows of buttons`);
+            await p.emulatePrint(false);
+          }
+        }
+      }
+      assert.equal(failures.length, 0, `#718: the page in a narrow column, in print and in its place — got:\n  ${failures.join('\n  ')}`);
+      console.log('PASS: #718 one control — with a contents list, margin notes or both: Side by side keeps the text readable, printing prints the page, and the reader\'s paragraph stays at the top (Tier 2)');
+    }
+
     // ── #718: the same on a website: nothing overflows, the bar holds the row, and the standalone page's widening
     //    (84rem) does not cap the site's chrome ────────────────────────────────────────────────────────────
     {

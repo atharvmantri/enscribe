@@ -59,6 +59,7 @@ function installDom(url = 'https://example.com/site/') {
     window: global.window, document: global.document,
     location: global.location, history: global.history, fetch: global.fetch,
   };
+  dom.window.matchMedia = () => ({ matches: true, addEventListener() {} });   // a wide screen: editing shows both, Side by side
   global.window = dom.window;
   global.document = dom.window.document;
   Object.defineProperty(global, 'location', { value: dom.window.location, configurable: true, writable: true });
@@ -699,11 +700,13 @@ export async function run() {
       assert.ok(/Chapter One/.test(preview().textContent),
         'the preview pane renders the ASSEMBLED chapter content (Chapter One), not an empty book skeleton');
       // (4) typing in the editor round-trips into THAT chapter's preview (debounce 0 → ready after a tick).
+      const press = (mode) => root.querySelector(`button[data-enscribe-mode="${mode}"]`).click();
       stub.last.onChange('<section | Chapter One>\n\nUNIFY-EDIT-MARKER');
-      await tick();
+      press('view');   // a chapter has View and Edit (#722): its text is drawn when it comes into sight
       assert.ok(/UNIFY-EDIT-MARKER/.test(preview().textContent),
         'an edit to the chapter source re-renders that chapter\'s preview (round-trip), like the article edit');
       // (5) a ?chapter= change switches the EDITABLE chapter — the editor re-mounts with chapter TWO's source.
+      press('edit');
       const priorMount = stub.last;
       popTo(dom, '?page=bookp&chapter=two');
       assert.ok(stub.last !== priorMount && /Chapter Two/.test(stub.last.value),

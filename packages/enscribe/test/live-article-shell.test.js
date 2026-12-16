@@ -94,6 +94,7 @@ function installDom() {
     url: 'https://example.com/doc/',
   });
   const orig = { window: global.window, document: global.document, location: global.location, fetch: global.fetch };
+  dom.window.matchMedia = () => ({ matches: true, addEventListener() {} });   // a wide screen: editing shows both, Side by side
   global.window = dom.window;
   global.document = dom.window.document;
   Object.defineProperty(global, 'location', { value: dom.window.location, configurable: true, writable: true });

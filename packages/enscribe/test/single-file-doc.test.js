@@ -24,6 +24,7 @@ function installDom(url = 'https://example.com/doc.html') {
   vc.on('jsdomError', (err) => { if (!/Not implemented/.test(err && err.message)) throw err; });
   const dom = new JSDOM('<!DOCTYPE html><html><body><div id="root"></div></body></html>', { url, virtualConsole: vc });
   const orig = { window: global.window, document: global.document, fetch: global.fetch };
+  dom.window.matchMedia = () => ({ matches: true, addEventListener() {} });   // a wide screen: editing shows both, Side by side
   global.window = dom.window;
   global.document = dom.window.document;
   return { dom, orig };

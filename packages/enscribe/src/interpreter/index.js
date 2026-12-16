@@ -1480,7 +1480,7 @@ export { buildLiveBook, renderLiveChapterContent, renderLiveChapterView, renderL
 // chapter via a memoized parse + clone; re-run the cheap global pass) and the chapter in the
 // editor's frame. The pure core of the authoring loop; browser.js mountLiveBook wires
 // the in-memory source map, the debounced re-render, and the CodeMirror editor adapter onto it.
-export { createIncrementalRebuilder, renderLiveChapterEditView, renderLiveChapterPreviewBody } from '../master-document/live-book.js';
+export { createIncrementalRebuilder } from '../master-document/live-book.js';
 // Live website nav helpers (#246 S2a). The nav-model flattener + the `?page=` not-found view that
 // browser.js's mountLiveWebsite still uses. The website COMPOSITION itself (number each page natively →
 // merge one registry → render per page) is the shared composeSiteRegistry below; the synthetic-<book>

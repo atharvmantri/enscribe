@@ -314,6 +314,11 @@ export function bindSettingsPanel() {
   });
 }
 
+/** The reader's own light or dark choice, as bindSettingsPanel stored it: 'light', 'dark', 'auto', or null for none. */
+export function readerVariant() {
+  try { return localStorage.getItem('enscribe:reader:variant') || null; } catch { return null; }
+}
+
 // The IIFE-string form for STATIC pages (injected as an inline <script>), derived from the one function
 // above so the bind logic has a single source — exactly as WEBSITE_DROPDOWN_JS derives from
 // bindWebsiteNavDismiss. The live paths import and call bindSettingsPanel() directly.

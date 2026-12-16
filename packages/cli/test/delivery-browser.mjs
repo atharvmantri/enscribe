@@ -73,6 +73,7 @@ export async function openBrowser(driver, executablePath) {
           // #430: emulate the visitor's OS light/dark preference so the auto-variant path is testable
           // (prefers-color-scheme). Playwright: emulateMedia({colorScheme}).
           emulateColorScheme: (scheme) => p.emulateMedia({ colorScheme: scheme }),
+          emulatePrint: (on) => p.emulateMedia({ media: on ? 'print' : 'screen' }),   // #718: the page as it is printed
           onConsole: (cb) => p.on('console', (msg) => cb(msg.type(), msg.text())), // #402: capture the recap
           // #703: the roles the browser's accessibility tree gives the nth element matching `sel` and
           // everything in it, in tree order (e.g. table, rowgroup, row, columnheader, cell, …).
@@ -102,6 +103,7 @@ export async function openBrowser(driver, executablePath) {
         // #430: emulate the visitor's OS light/dark preference (prefers-color-scheme). Puppeteer:
         // emulateMediaFeatures. Makes the auto-variant acceptance path testable rather than a no-op.
         emulateColorScheme: (scheme) => p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]),
+        emulatePrint: (on) => p.emulateMediaType(on ? 'print' : 'screen'),   // #718: the page as it is printed
         onConsole: (cb) => p.on('console', (msg) => cb(msg.type(), msg.text())), // #402: capture the recap
         // #703: the roles the browser's accessibility tree gives the nth element matching `sel` and
         // everything in it, in tree order (e.g. table, row, columnheader, cell, …).

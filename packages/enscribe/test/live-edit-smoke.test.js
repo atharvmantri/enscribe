@@ -58,7 +58,8 @@ function gotoChapter(dom, stem) {
   dom.window.history.pushState(null, '', `?chapter=${stem}`);
   dom.window.dispatchEvent(new dom.window.Event('popstate'));
 }
-const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
+// A chapter has View and Edit (#722). Its text is drawn when it comes into sight.
+const press = (mode) => document.querySelector(`button[data-enscribe-mode="${mode}"]`).click();
 
 // A fake editor adapter: records the latest mount (so the test can read the value the engine
 // handed it and call onChange to "type"), and counts destroys (to prove re-mount on navigate).
@@ -98,19 +99,17 @@ export async function run() {
       'the preview pane renders chapter 1 live (fig:transect as Figure 1.1)');
     console.log('PASS: edit-loop DOM — opening a chapter mounts the editor + renders the live preview');
 
-    // ── the layout fix: the chapter EDIT view composes through composeBookBody, so it carries BOTH
-    //    rails — the chapter rail (left) and the on-this-page rail (right) — placed exactly as read
-    //    mode, with the editor's frame in the content column. (The old hand-rolled grid dropped the
-    //    on-this-page rail and crammed the edit-main in by hand.)
+    // ── the editor's frame stands in the chapter's own layout: the chapter rail (left), the on-this-page rail
+    //    (right), and the frame in the content column (#718: the reading view itself, not a second one).
     assert.ok(root.querySelector('nav.enscribe-chapter-rail'),
       'edit view: the left chapter rail is present');
     assert.ok(root.querySelector('nav.enscribe-onthispage'),
-      'edit view: the on-this-page rail is present (restored — read mode\'s layout reused via composeBookBody)');
+      'edit view: the on-this-page rail is present ');
     assert.ok(root.querySelector('.enscribe-layout--book-3col'),
-      'edit view: the 3-col book grid (rail + content + on-this-page) — composeBookBody, both rails');
+      'edit view: the 3-col book grid (rail + content + on-this-page) — both rails');
     assert.ok(root.querySelector('main.enscribe-body .enscribe-edit-main [data-edit-pane="preview"]'),
-      'edit view: the editor\'s frame sits inside the content column (composeBookBody, no nested <main>)');
-    console.log('PASS: book chapter edit view — composes via composeBookBody (both rails restored, edit UI in content column)');
+      'edit view: the editor\'s frame sits inside the content column (no nested <main>)');
+    console.log('PASS: book chapter edit view — the chapter\'s own layout, with the editor in the content column');
 
     // ── "type" a structural edit: insert a figure before fig:transect → it renumbers to 1.2
     const editedCh1 = CHILDREN['chapter-1.emd'].replace(
@@ -118,22 +117,23 @@ export async function run() {
       '<fig #fig:newcount src=newcount.png | A newly added preliminary count.>\n\n<fig #fig:transect',
     );
     state.onChange(editedCh1);
-    await tick();                                   // let the (0ms) debounce + rebuild fire
+    press('view');
     assert.ok(preview().includes('id="fig:newcount"'),
-      'after the debounce, the preview re-renders with the inserted figure');
+      'View shows the chapter with the inserted figure');
     assert.ok(preview().includes('Figure 1.2.'),
       'the edit renumbered fig:transect to Figure 1.2 in the live preview');
     assert.strictEqual(state.mounts, 1,
       'the preview update did NOT remount the editor (cursor/focus preserved)');
-    console.log('PASS: edit-loop DOM — typing re-renders only the current chapter\'s preview (debounced)');
+    console.log('PASS: edit-loop DOM — after typing, View shows the current chapter\'s new text; the editor stays');
+    press('edit');
 
     // ── the structural edit is consistent across chapters: chapter 2\'s cross-ref follows ──
     gotoChapter(dom, 'estimating-browse-pressure');
     assert.strictEqual(state.destroys, 1, 'navigating away destroyed the chapter-1 editor');
     assert.strictEqual(state.mounts, 2, 'and mounted a fresh editor for chapter 2');
     assert.ok(state.value.includes('Browse Scoring'), 'chapter 2\'s source is handed to the editor');
-    assert.ok(preview().includes('<a href="#fig:transect" class="ref">figure 1.2</a>'),
-      'chapter 2\'s CROSS-chapter ref shows the new number (figure 1.2) — the global pass stayed consistent');
+    assert.ok(preview().includes('<a href="?chapter=counting-elephants#fig:transect" class="ref">figure 1.2</a>'),
+      'chapter 2\'s CROSS-chapter ref shows the new number (figure 1.2) and leads to the other chapter, as reading\'s does (#718)');
     console.log('PASS: edit-loop DOM — a structural edit\'s renumber shows in a referencing chapter on navigate');
   } finally {
     restoreDom(orig);
@@ -180,7 +180,7 @@ export async function run() {
       gotoChapter(dom, 'one');
       const preview = () => root.querySelector('[data-edit-pane="preview"]').innerHTML;
       for (const when of ['on opening', 'after typing']) {
-        if (when === 'after typing') { state.onChange(`${state.value}\nTyped words.\n`); await tick(); }
+        if (when === 'after typing') { state.onChange(`${state.value}\nTyped words.\n`); press('view'); }
         assert.match(preview(), /<h3>Sub<\/h3>[\s\S]*?Section words\.[\s\S]*?After the section file\.[\s\S]*?Included words\./,
           `the preview shows the section file's and the included file's text ${when}`);
         assert.ok(!/no in-memory source|enscribe-master-src-error|enscribe-include-error/.test(preview()), `no flagged box ${when}`);

@@ -104,7 +104,8 @@ export const SHELL_ACTIONS_CSS = `
 .enscribe-edit-save:hover { filter: brightness(0.94); }
 .enscribe-edit-save:disabled { opacity: 0.6; cursor: default; }
 .enscribe-edit-status { font-family: var(--enscribe-font-sans); font-size: 0.8rem; color: var(--enscribe-text-secondary, #555); }
-.enscribe-edit-status:empty { display: none; }
+/* Empty, it takes no room but stays in the accessibility tree: a status that appears with its words is not announced. */
+.enscribe-edit-status:empty { margin-inline-start: calc(-1 * var(--enscribe-space-2, 0.5rem)); }
 /* Standalone live shells (no top bar): the corner floats fixed top-right — the same pill the
    #398 settings gear will join. Sits above the reading column; the gutter chevrons are vertically
    centered, so the corner (top-anchored) shares no band with them. */

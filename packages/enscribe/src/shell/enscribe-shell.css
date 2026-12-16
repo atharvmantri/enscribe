@@ -34,8 +34,23 @@
 [data-enscribe-mode="side"].enscribe-edit-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 [data-enscribe-mode="side"] > .enscribe-edit-pane--source { max-width: none; margin-inline: 0; }
 [data-enscribe-mode="side"] > .enscribe-edit-pane--preview { border-inline-start: 1px solid var(--enscribe-border, #e1e1e1); padding-inline-start: var(--enscribe-space-8, 2rem); }
+/* A page's own layout asks for the screen's width; here it has half of it. So it is laid out as on a narrow screen
+ * (default.css, toc-config-css.js, margin-css.js): one column, the contents list in the text's column, the notes at
+ * the end. The selectors weigh more than theirs. */
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout.enscribe-layout { display: block; max-width: var(--enscribe-content-width); }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-body { max-width: none; margin-inline: 0; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc { position: static; max-height: none; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc-summary { display: revert; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout sidenote { display: none; }
+[data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list { display: block; }
 /* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen it so
    two columns fit. Scoped to a NON-website body (`:not(:has(.enscribe-site))`): a website's page already lives in a
    full-width `.content` under `body:has(.enscribe-site){max-width:none}`, and an unscoped widen here (higher
    specificity) would OVERRIDE that reset and pin the whole site chrome to 84rem left-aligned. */
 body:not(:has(.enscribe-site)):has([data-enscribe-mode="side"].enscribe-edit-main) { max-width: 84rem; }
+
+/* Printed, the page alone, in every state. */
+@media print {
+  .enscribe-edit-main[data-enscribe-mode], [data-enscribe-mode] > .enscribe-edit-pane--preview { display: contents; }
+  [data-enscribe-mode] > .enscribe-edit-pane--source, .enscribe-shell-actions.enscribe-shell-actions { display: none; }
+}

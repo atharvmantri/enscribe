@@ -31,10 +31,9 @@ import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListi
 import { harvestCrossRefRegistry } from '../interpreter/lib/cross-ref-registry.js';
 import { renderChapter, isMarginBook } from './render-chapter.js';
 import { rewriteCrossPageHrefs } from './cross-page-links.js';
-import { assembleMasterDocument } from './assemble.js';
+import { assembleMasterDocument, spliceBookInterstitial } from './assemble.js';
 import { collectFrontLoose } from './publish-pages.js';
 import { makeTag } from '../core/tag.js';
-import { buildEditFrame } from './live-edit-view.js';
 import { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
 import {
   collectBookParts,
@@ -394,9 +393,12 @@ export function resolveRoute(chapter, hash, model) {
  * @param {(src: string) => string} [opts.readFallback] - reads a file the book names that is not in
  *   `sources` (a section file or an included file, at any depth — #620), as read mode reads it: its
  *   fetched text, or the same error a failed fetch gives. Without it such a file is an error.
+ * @param {() => object} [opts.fileData] - what each run file carries besides the loaded sources: on a website, the
+ *   site's numbers and links, as its reading render has them (#718).
+ * @param {object[]} [opts.trailing] - content a website's main file adds to the last chapter (#433).
  * @returns {{ rebuild: () => { numbered: object, file: object, model: object } }}
  */
-export function createIncrementalRebuilder({ masterSource, sources, proc, loadedSources = {}, pageSlug = null, masterName = '', readFallback = null }) {
+export function createIncrementalRebuilder({ masterSource, sources, proc, loadedSources = {}, pageSlug = null, masterName = '', readFallback = null, fileData = () => ({}), trailing }) {
   // Memoize parse by source string; return a CLONE so the cached tree stays pristine while
   // runSync mutates the assembled clones. Cache-miss == a source seen for the first time
   // (the edited chapter on each edit), so exactly one re-parse per edit.
@@ -410,7 +412,7 @@ export function createIncrementalRebuilder({ masterSource, sources, proc, loaded
     // A FRESH VFile each rebuild: the numbering registry lives on file.data and must not
     // carry over from the previous pass (ensureRegistry reuses an existing one). The loaded
     // library/table sources ride along for the handlers; structure children come from `sources`.
-    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loadedSources } };
+    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loadedSources, ...fileData() } };
     const tree = assembleMasterDocument({
       source: masterSource,
       parse: parseMemo,
@@ -424,72 +426,11 @@ export function createIncrementalRebuilder({ masterSource, sources, proc, loaded
       warn: () => {},
       selfSrc: masterName,
     });
+    tree.children = spliceBookInterstitial(tree.children, trailing);
     const numbered = proc.runSync(tree, file);
     const model = buildLiveBook({ numbered, file, pageSlug });
     return { numbered, file, model };
   }
 
   return { rebuild };
-}
-
-/**
- * Render a chapter's EDIT VIEW (#203) — the editor's frame (source pane + the page's pane), the live
- * counterpart of a read chapter view. The chapter rail (+ masthead) stays left; the main
- * column holds a SOURCE pane (an empty mount the browser entry fills with the editor
- * adapter) and a PREVIEW pane (the live-rendered chapter — `renderLiveChapterContent` +
- * prev/next, the SAME render path as read mode, so it matches what the book publishes). The
- * one control says which is shown; the browser entry updates the preview on each debounced
- * edit. The edit view composes through the SAME `composeBookBody` as read
- * mode, so it carries BOTH rails — the chapter rail (left) and the on-this-page rail (right) — placed
- * identically to a read chapter, with the document in the editor's frame.
- *
- * @param {object} model - the (current) buildLiveBook result
- * @param {number} idx - the chapter's index in model.parts
- * @param {object} ctx - { proc, file }
- * @returns {string} the mounted edit-view HTML
- */
-/**
- * The PREVIEW pane body for a chapter in edit mode: the live-rendered chapter content +
- * its prev/next bar + the live-rail scripts — the SAME render path AND the SAME scripts read
- * mode ships (renderLiveChapterView), so the preview matches what the book publishes AND its
- * on-this-page / scroll-spy rail spies exactly like read mode. The scripts ride INSIDE this
- * body (not appended to the surrounding edit view) because the edit loop only ever runs
- * `executeAssets` on the PREVIEW PANE — on first mount AND on each debounced re-render — never
- * on the whole edit view; a script outside the pane would never execute. Carrying them here is
- * also what re-arms the rail after every edit: the pane is re-rendered with the scripts, then
- * re-executed (ON_THIS_PAGE_JS / SCROLL_SPY_JS have no init guard, so re-running cleanly
- * re-observes the fresh section nodes — the same re-run read mode does on a chapter swap).
- *
- * @param {object} model - the (current) buildLiveBook result
- * @param {number} idx - the chapter's index in model.parts
- * @param {object} ctx - { proc, file }
- * @returns {string} the preview pane's inner HTML
- */
-export function renderLiveChapterPreviewBody(model, idx, ctx) {
-  const navBar = chapterNavBar(model.parts, idx, (p) => chapterHref(p, model.pageSlug));
-  const prevNext = (model.bookNav.pageNavigation && navBar) ? toHtml(navBar) : '';
-  return renderLiveChapterContent(model.parts[idx], model, ctx) + prevNext + liveRailScripts(model.bookNav);
-}
-
-export function renderLiveChapterEditView(model, idx, ctx) {
-  const { parts, bookTitle, bookNav, pageSlug } = model;
-  const part = parts[idx];
-
-  const previewBody = renderLiveChapterPreviewBody(model, idx, ctx);
-
-  const home = { href: bookNav.cover ? coverHref(pageSlug) : chapterHref(parts[0], pageSlug), title: bookTitle };
-  const rail = liveRail(parts, part.id, home, bookNav, pageSlug);
-  // The on-this-page rail reflects the CHAPTER being edited — built from `[part]`, EXACTLY as read mode
-  // (renderLiveChapterView) builds it — so the editable chapter carries both rails, placed identically.
-  const onThisPageNav = (!bookNav.combined && bookNav.onThisPage) ? buildOnThisPage([part]) : null; // #248 (#459 part 2: absorbed when combined)
-  const onThisPage = onThisPageNav ? toHtml(onThisPageNav) : '';
-
-  // Compose through the SAME composeBookBody read mode uses — NOT a hand-rolled grid. The editor's frame
-  // (buildEditFrame, #718) is the `content`, so the editable chapter looks exactly like a read chapter —
-  // chapter rail + content column + on-this-page rail — with the source in the document's place, or beside
-  // it. (The preview pane already carries the chapter's prev/next bar AND the live-rail scripts via
-  // renderLiveChapterPreviewBody, so no separate prevNext and no BOOK_LIVE_RAIL_SCRIPTS is appended here: the
-  // edit loop runs executeAssets on the PREVIEW PANE only, so the rail scripts must live inside the pane —
-  // appending them out here would never run.)
-  return composeBookBody({ rail, content: buildEditFrame(previewBody), onThisPage, bookNav });   // #459 — placed identically to read mode
 }

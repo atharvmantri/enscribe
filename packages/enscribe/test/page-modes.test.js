@@ -17,10 +17,16 @@ const SERVED = {
   ...Object.fromEntries(['master-book.emd', 'preface.emd', 'chapter-1.emd', 'chapter-2.emd', 'appendix.emd'].map((n) => [n, readFileSync(join(BOOK_DIR, n), 'utf8')])),
   // A website: an article that points at another page and includes a file, the page it points at, and a page
   // written inside the main file.
-  'site.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item | Notes>\n\nWritten in the main file.\n\n</nav>\n',
+  'site.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="bk" | Book>\n\n</nav>\n',
   'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\nSee <ref @sec:far> and <a two | the other page>.\n\n<include src="part.emd" />\n\nChange me.\n',
   'one/part.emd': 'Words of an included file.\n',
   'two/index.emd': '<meta type=article slug=two>\n<title | Two>\n</meta>\n\n<section #sec:far numbered | Far away>\n\nText.\n',
+  // A book, alone and as a page of the site: its first chapter points at the second, at another page, and has a
+  // section of its own. One chapter's file is missing.
+  'bk/index.emd': '<meta type=book slug=bk>\n<title | The Book>\n</meta>\n\n<config back-to-top />\n\n<chapter src=c1.emd />\n\n<chapter src=c2.emd />\n',
+  'bk/c1.emd': '<meta title="First" />\n\nSee <ref @sec:second>, <ref @sec:far> and <a one | page one>.\n\n<section #sec:first | Alpha>\n\nChange me.\n',
+  'bk/c2.emd': '<meta title="Second" />\n\n<section #sec:second | Beta>\n\nText.\n',
+  'gap.emd': '<meta type=book>\n<title | Gap>\n</meta>\n\n<chapter src=bk/c2.emd />\n\n<chapter src=gone.emd | Gone>\n',
 };
 
 const sharedStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
@@ -73,6 +79,14 @@ const inForce = () => frame()?.getAttribute('data-enscribe-mode') ?? null;
 const press = async (mode) => { button(mode).click(); await settle(); };
 const status = () => document.querySelector('[data-edit-status]');
 const editing = () => new URLSearchParams(location.search).has('edit');
+const pane = () => document.querySelector('[data-edit-pane="preview"]');
+/** What a reader sees in `region`: its HTML without the editor's frame. */
+const seen = (region) => {
+  const copy = region.cloneNode(true);
+  const held = copy.querySelector('.enscribe-edit-main');
+  held?.replaceWith(...held.querySelector('[data-edit-pane="preview"]').childNodes);
+  return copy.innerHTML;
+};
 
 export async function run() {
   const { view: VIEW, edit: EDIT, side: SIDE } = MODES;
@@ -159,6 +173,49 @@ export async function run() {
     } finally { console.error = said; }
   });
 
+  // ── However many presses wait for the editor, it is fetched once and stands once ─────────────────────
+  for (const presses of [['edit', 'edit'], ['edit', 'view', 'side'], ['side', 'edit']]) {
+    await page({}, async () => {
+      const s = standIn();
+      await mountLiveShell('#root', 'article.emd', { editorFactory: async () => { await settle(); return s.factory(); } });
+      for (const p of presses) button(p).click();
+      await settle(); await settle(); await settle();
+      assert.deepEqual([s.loads, s.mounts, document.querySelectorAll('.enscribe-edit-main').length, inForce()], [1, 1, 1, presses.at(-1)], `pressed while it loads (${presses}): one load, one editor, one frame`);
+    });
+  }
+
+  // ── While the source stands alone nothing is rendered; View shows the change at once ────────────────
+  await page({}, async () => {
+    const s = standIn();
+    const root = await mountLiveShell('#root', 'article.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+    const read = seen(root);
+    await press('edit'); await press('view');
+    assert.equal(seen(root), read, 'with nothing changed, View is what reading shows');
+    await press('edit');
+    s.type(ARTICLE.replace('first', 'CHANGED')); await settle();
+    assert.ok(!pane().textContent.includes('CHANGED'), 'the page is out of sight, so it is not rendered');
+    button('view').click();
+    assert.ok(pane().textContent.includes('CHANGED'), 'View shows the change in its first picture');
+    await press('edit'); s.type(ARTICLE); await press('view');
+    assert.equal(seen(root), read, 'the change undone, View is what reading shows');
+
+    // Back over a link within the page changes the address, not the state; the address then says the state.
+    history.pushState(null, '', '#sec:m');
+    await press('edit');
+    history.back(); await settle();
+    assert.deepEqual([inForce(), editing(), location.hash], ['edit', true, ''], 'after Back within the page, the address still says it is being edited');
+  });
+  console.log('PASS: page-modes — one load for many presses; View is the reading render, at once; Back keeps the state in the address');
+
+  // ── The focus stays on the control when Side by side goes ────────────────────────────────────────────
+  await page({}, async ({ narrow }) => {
+    const s = standIn();
+    await mountLiveShell('#root', 'article.emd', { editorFactory: s.factory });
+    await press('side'); button('side').focus();
+    narrow();
+    assert.equal(document.activeElement, button('edit'), 'a window made narrow moves the focus to Edit, the state it is in');
+  });
+
   // ── A book: a chapter has View and Edit, the cover has no control; an edit stays with its chapter ────
   await page({}, async () => {
     const s = standIn();
@@ -179,9 +236,59 @@ export async function run() {
     assert.deepEqual(offered(), [], 'the cover again');
     await go(one);
     await press('view');
-    assert.ok(root.querySelector('[data-edit-pane="preview"]').textContent.includes('An added sentence.'), 'View shows the changed chapter, also after a visit elsewhere');
+    assert.ok(root.textContent.includes('An added sentence.'), 'View shows the changed chapter, also after a visit elsewhere');
+    assert.equal(status().textContent, 'Changed here only', 'and the bar says so');
   });
   console.log('PASS: page-modes — a book\'s chapter has View and Edit, its cover no control');
+
+  // ── View of a book's chapter is the reading render, alone and as a page of a site ───────────────────
+  for (const [master, search] of [['bk/index.emd', ''], ['site.emd', '?page=bk']]) {
+    await page({ search }, async () => {
+      const s = standIn();
+      // Alone, the book's files are beside it.
+      if (!search) { const served = fetch; globalThis.fetch = (url, o) => served(String(url).replace(/\/doc\/(c\d)/, '/doc/bk/$1'), o); }
+      const root = await mountLiveShell('#root', master, { editorFactory: s.factory, editDebounceMs: 0 });
+      const region = root.querySelector('[data-enscribe-content]') ?? root;
+      const go = async (chapter) => { const a = document.createElement('a'); a.href = `?${search ? 'page=bk&' : ''}chapter=${chapter}`; root.append(a); a.click(); a.remove(); await settle(); };
+      const where = search ? 'as a page of a site' : 'alone';
+      await go('first');
+      const read = seen(region);
+      assert.ok(read.includes('chapter=second#sec:second') && read.includes('enscribe-chapter-arrow') && read.includes('data-enscribe-bound="1"'), `${where}: reading has a live reference, the arrows and the button to the top`);
+      await press('edit'); await press('view');
+      assert.equal(seen(region), read, `${where}: with nothing changed, View of a chapter is what reading shows`);
+      await press('edit');
+      s.type(s.text.replace('Alpha', 'Gamma')); await press('view');
+      assert.equal(seen(region), read.replaceAll('Alpha', 'Gamma'), `${where}: a section renamed, its name changes in the text and in the list beside it, and nothing else does`);
+
+      // Left before the pause in typing is over, the change is not lost from the page.
+      await press('edit');
+      s.type(s.text.replace('Change me.', 'It is changed.'));
+      await go('second'); await go('first'); await press('view');
+      assert.ok(region.textContent.includes('It is changed.'), `${where}: a chapter left at once after typing comes back with the change`);
+
+      // A chapter answers to its old address after its title changed.
+      await press('edit');
+      s.type(s.text.replace('"First"', '"Renamed"')); await press('view');
+      await go('first');
+      assert.ok(region.textContent.includes('It is changed.') && region.textContent.includes('Renamed'), `${where}: a chapter whose title changed is still at the address it was opened by`);
+      await go('second');
+      assert.ok(region.querySelector('nav').textContent.includes('Renamed'), `${where}: and the next chapter's list has the new title`);
+    });
+  }
+  console.log('PASS: page-modes — View of a book\'s chapter is the reading render, alone and as a page of a site');
+
+  // ── A chapter whose file is missing cannot be edited; the others can (#692) ─────────────────────────
+  await page({ search: '?chapter=second' }, async () => {
+    const s = standIn();
+    const root = await mountLiveShell('#root', 'gap.emd', { editorFactory: s.factory, edit: true, editDebounceMs: 0 });
+    assert.deepEqual([inForce(), s.text], ['edit', SERVED['bk/c2.emd']], '#692: a missing chapter does not keep the book from being edited');
+    s.type(`${s.text}\nMore.\n`); await press('view');
+    assert.ok(root.textContent.includes('More.'));
+    const gone = [...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href')).find((h) => /chapter=/.test(h) && !h.includes('second'));
+    root.querySelector(`a[href="${gone}"]`).click(); await settle();
+    assert.deepEqual([offered(), frame()], [[], null], 'the missing chapter itself has no source, so no control');
+  });
+  console.log('PASS: page-modes — a book with a missing chapter can be edited (#692)');
 
   // ── A live website: each page says what it can do; View after a change is the reading render ─────────
   await page({ search: '?page=one' }, async ({ document: doc }) => {
@@ -212,6 +319,29 @@ export async function run() {
     assert.deepEqual([new URLSearchParams(location.search).get('page'), pressed(), editing()], ['two', VIEW, false], 'going back to a page that was open for editing keeps the state the reader chose last, and the address says it');
   });
   console.log('PASS: page-modes — on a live website, a changed page keeps its references, links and included files');
+
+  // ── A live website's bar stays while its pages change: nothing of one page is left for the next ──────
+  await page({ search: '?page=one', storage: (() => { const s = sharedStorage(); s.setItem('enscribe:reader:variant', 'dark'); return s; })() }, async ({ document: doc }) => {
+    const s = standIn();
+    const root = await mountLiveShell('#root', 'site.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+    const variant = () => doc.documentElement.getAttribute('data-theme-variant');
+    assert.equal(variant(), 'dark', 'the reader reads dark');
+    await press('side');
+    assert.equal(variant(), 'dark', 'and edits dark');
+    root.querySelector('a[href^="?page=two"]').click(); await settle();
+    assert.equal(variant(), 'dark', 'and the next page is dark too');
+  });
+  await page({ search: '?page=one' }, async () => {
+    const said = console.error; console.error = () => {};
+    try {
+      const root = await mountLiveShell('#root', 'site.emd', { editorFactory: async () => { throw new Error('no network'); } });
+      await press('edit');
+      assert.equal(status().textContent, SAVE_STATUS.notLoaded.text);
+      root.querySelector('a[href^="?page=notes"]').click(); await settle();
+      assert.equal(status().textContent, '', 'the next page does not say that the last one\'s editor did not load');
+    } finally { console.error = said; }
+  });
+  console.log('PASS: page-modes — the reader\'s light or dark choice holds, and a page\'s words go with it');
 
   // ── A one-file page: Save stands beside the buttons once the editor is open, in every state ──────────
   await page({}, async ({ document: doc }) => {

@@ -28,8 +28,7 @@ import {
   buildLiveBook,
   renderLiveChapterView,
   renderLiveCoverView,
-  renderLiveChapterEditView,
-  renderLiveChapterPreviewBody,
+  coverHref,
   buildEditFrame,
   SAVE_STATUS,
   createIncrementalRebuilder,
@@ -58,7 +57,7 @@ import {
   injectWebsiteNavStyles, buildWebsiteTopBar, buildWebsiteSidebar, composeWebsiteShell,
   setActivePage, bindWebsiteNavDismiss, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
-import { bindSettingsPanel, gearControlSpecs, booleanRowValue } from './assets/settings-panel.js';
+import { bindSettingsPanel, gearControlSpecs, booleanRowValue, readerVariant } from './assets/settings-panel.js';
 import { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 import { editConfigKwarg } from './lib/config-source-edit.js';
 import { isEnscribeTag } from '../core/tag.js';
@@ -89,21 +88,34 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
   const wide = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(TWO_COLUMNS) : null;
   let mode = edit ? recallMode() : 'view';
   let page = { can: 'none' };
-  let standing = false;   // the shown page's editor stands in its frame
-  let place = 0;          // where the reader was in View
+  let open = null;      // the shown page's editor, once it stands in its frame (editInPlace)
+  let loading = null;   // the editor on its way: one load, however many presses wait for it
+  let place = null;     // where the reader last saw the page
 
   // Side by side where the page and the screen allow it, else Edit.
   const inForce = () => (mode === 'side' && !(page.can === 'side' && wide?.matches) ? 'edit' : mode);
+  const shown = () => (open ? inForce() : 'view');
 
-  const draw = () => {
-    for (const frame of document.querySelectorAll('.enscribe-edit-main')) frame.setAttribute('data-enscribe-mode', standing ? inForce() : 'view');
+  // Make a `change`, and draw the mode that is then in force. The page stays where the reader sees it.
+  const draw = (change = () => {}) => {
+    const was = shown();
+    if (was !== 'edit') { open?.settle(); place = placeIn(page.region); }
+    change();
+    const now = shown();
+    open?.frame.setAttribute('data-enscribe-mode', now);
     if (group) {
+      const focused = document.activeElement;
       group.hidden = page.can === 'none';
       for (const b of group.querySelectorAll('[data-enscribe-mode]')) {
         const is = b.getAttribute('data-enscribe-mode');
         b.hidden = is === 'side' && !(page.can === 'side' && wide?.matches);
         b.setAttribute('aria-pressed', String(is === inForce()));
       }
+      if (focused?.hidden && group.contains(focused)) group.querySelector('[data-enscribe-mode="edit"]').focus();
+    }
+    if (now !== 'edit') {
+      open?.settle();
+      if (now !== was) returnTo(place);
     }
     // An editor laid out while hidden, or in another width, measures itself again on a resize.
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new window.Event('resize'));
@@ -117,14 +129,18 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
     } catch { /* a browser that does not let this page change its address: the buttons work without it */ }
   };
 
-  // Put the editor into the page shown now, if its mode needs one and none stands there yet; then draw again.
+  // Put the editor into the page shown now, if its mode needs one and none stands there yet.
   const begin = async () => {
     const asked = page;
-    if (mode === 'view' || standing || !asked.begin) return;
+    const wanted = () => page === asked && mode !== 'view' && !open && !!page.begin;
+    if (!wanted()) return;
     if (!editor) {
+      loading ??= (async () => editorFactory())();
       try {
-        editor = await editorFactory();
+        editor = await loading;
       } catch (err) {
+        loading = null;   // the next press tries again
+        if (!wanted()) return;
         // eslint-disable-next-line no-console
         console.error('enscribe: the editor could not be loaded:', err);
         mode = 'view';
@@ -133,48 +149,65 @@ function createModeControl({ corner, editorFactory, edit, editor = null }) {
         draw();
         return;
       }
-      if (page !== asked || mode === 'view') return;   // the reader went on while it loaded
+      if (!wanted()) return;   // the reader went on while it loaded, or another press has put it there
     }
-    const held = place;   // a book's loop shows its chapter anew; the reader's place in View is still this one
-    asked.begin(editor);
-    place = held;
-    standing = true;
-    draw();
+    draw(() => { open = page.begin(editor); });
   };
 
-  const choose = async (next) => {
-    const scroller = typeof document !== 'undefined' ? document.scrollingElement : null;
-    if (mode === 'view' && scroller) place = scroller.scrollTop;
-    mode = next;
+  const choose = (next) => {
     if (next !== 'view') rememberMode(next);
+    draw(() => { mode = next; });
     sayInAddress();
-    draw();
-    await begin();
-    if (mode === 'view' && scroller) scroller.scrollTop = place;
+    return begin();
   };
 
   corner?.addEventListener('click', (e) => {
     const b = e.target?.closest?.('button[data-enscribe-mode]');
     if (b) choose(b.getAttribute('data-enscribe-mode'));
   });
-  wide?.addEventListener?.('change', draw);
+  wide?.addEventListener?.('change', () => draw());
+  // Back and forward bring an address from before, which may say another state than the page is in.
+  if (typeof window !== 'undefined') window.addEventListener?.('popstate', sayInAddress);
 
   return {
     corner,
     /**
-     * The page shown from now on. `can`: 'none' (nothing to edit: no buttons), 'edit', or 'side' (Side by side
-     * too). `begin(editor)` puts the editor into it; left out, the editor stands there already. Resolves once
-     * the page is in its mode.
+     * The page shown from now on, in the place of the last one: what that one put into the chrome is taken back.
+     * `can`: 'none' (nothing to edit: no buttons), 'edit', or 'side' (Side by side too). `region`: the element
+     * that holds the page. `begin(editor)` puts the editor into it (editInPlace). Resolves once the page is in
+     * its mode.
      */
-    async show(next) {
+    show(next) {
+      open?.teardown();
+      open = null;
       page = next;
-      place = 0;
-      standing = next.can !== 'none' && !next.begin;
-      sayInAddress();   // an address from before (Back) may say another state than the page is in
+      sayStatus(corner, SAVE_STATUS.nothing);
       draw();
-      await begin();
+      return begin();
     },
   };
+}
+
+/**
+ * Where the reader is in the page `region` holds: the block at the top of the window, and how far down the window
+ * it begins. After a change of layout the same block stands at another height of the page; after a change of the
+ * text it may be gone, and the height is all there is.
+ */
+function placeIn(region) {
+  const scroller = typeof document !== 'undefined' ? document.scrollingElement : null;
+  if (!scroller || !region) return null;
+  const block = [...region.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, pre, table, img')].find((el) => {
+    const box = el.getBoundingClientRect();
+    return box.height > 0 && box.bottom > 0 && !el.closest('nav, [data-edit-pane="source"]');
+  });
+  return { height: scroller.scrollTop, block, top: block?.getBoundingClientRect().top };
+}
+
+function returnTo(place) {
+  const scroller = typeof document !== 'undefined' ? document.scrollingElement : null;
+  if (!scroller || !place) return;
+  if (place.height > 0 && place.block?.isConnected) scroller.scrollTop += place.block.getBoundingClientRect().top - place.top;
+  else scroller.scrollTop = place.height;
 }
 
 /** The control of a standalone article or book, in the floating corner; null for a page with no editor. */
@@ -205,6 +238,9 @@ function stampRootVariant(v) {
   if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme-variant', v);
   else document.documentElement.removeAttribute('data-theme-variant');
 }
+
+// The same while a page is edited, once the panel has applied the reader's own choice: that choice stays on top.
+const showVariant = (documentDefault) => stampRootVariant(readerVariant() ?? documentDefault);
 
 // Honor the document-tier `<config theme-variant>` default on the LIVE path (the variant-drop fix, #430):
 // stamp it on documentElement at mount BEFORE the corner's bindSettingsPanel reads it as the document
@@ -345,7 +381,7 @@ function wireDocumentTier({ proc, getSource, setSource, stampRoot = true, readMo
       // so opening an already-pinned page shows its pin. A standalone document already stamped its own
       // variant at mount, so it needs no on-wire stamp (readModeDefault is undefined there).
       if (stampRoot && readModeDefault !== undefined) {
-        stampRootVariant(pin === 'light' || pin === 'dark' ? pin : readModeDefault);
+        showVariant(pin === 'light' || pin === 'dark' ? pin : readModeDefault);
       }
       sel.addEventListener('change', () => {
         const v = sel.value;
@@ -353,7 +389,7 @@ function wireDocumentTier({ proc, getSource, setSource, stampRoot = true, readMo
         if (stampRoot) {
           // Reflect the new document default immediately (the reader switch still overrides). On a website,
           // 'auto' falls back to the site-wide default rather than the OS, so the preview stays leak-free.
-          stampRootVariant(v === 'light' || v === 'dark' ? v : (readModeDefault ?? null));
+          showVariant(v === 'light' || v === 'dark' ? v : (readModeDefault ?? null));
         }
       });
     } else {
@@ -731,11 +767,10 @@ function bindRouteNav(root, route, onNav) {
  * return-to-cover masthead (the book title) → the cover route, so a chapter round-trips to
  * the cover exactly as a P1 chapter page round-trips to `index.html`.
  *
- * EDIT LOOP (#203, the epic payoff): pass an `editorFactory` (or an `editor`) and a chapter has the one
- * control (#718). At the first press of Edit the editor's loop takes over the mount: editing a
- * chapter's source (debounced) re-parses ONLY that chapter, re-runs the cheap global pass (so
- * cross-chapter refs stay consistent), and re-renders ONLY that chapter's preview — never the
- * whole book. Edits live in memory and are lost on reload (no save). Without one, the view is
+ * EDITING (#203): pass an `editorFactory` (or an `editor`) and a chapter has the one control (#718). Editing a
+ * chapter's source re-parses ONLY that chapter, re-runs the cheap global pass (so cross-chapter refs stay
+ * consistent), and renders ONLY the chapter shown — never the whole book (liveBook). Edits live in memory and
+ * are lost on reload (no save). Without one, the view is
  * read-only and byte-identical to #209. Served over HTTP (the shell fetches; `file://` won't):
  * children resolve against `document.baseURI`, like `<library src>`.
  *
@@ -765,83 +800,23 @@ export async function mountLiveBook(target, source, options = {}) {
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
   const { numbered, file: loadedFile, named: childSrcs } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
-
-  // The cheap global pass, ONCE: numbers every target and resolves every cross-reference
-  // over the whole book without rendering. One VFile carries the registry from this pass
-  // into the harvest AND the loaded sources into each per-chapter stringify.
-  // (loadAndAssembleMaster ran the pass, reading every file the book names before any chapter compiles.)
-  const ctx = { proc, file: loadedFile };
-  const model = buildLiveBook({ numbered, file: loadedFile });
+  // (loadAndAssembleMaster ran the global pass once, over the whole book, reading every file it names before any
+  // chapter compiles: it numbers every target and resolves every cross-reference without rendering.)
+  const book = liveBook({
+    region: root, proc, source, masterName, childSrcs, numbered, file: loadedFile,
+    loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {},
+    // A book's gear holds the reader tier only: its editor edits the chapters' files, and the <config> is the master's.
+    control: standaloneControl({ editor, editorFactory, edit }, false),
+    debounceMs: editDebounceMs, assets: { files },
+  });
   // #221: inject the active book-nav CSS once (no-op at defaults — a default book adds none).
-  injectBookNavStyles(model.bookNav);
-
-  // Lazy per-view render cache: the cover (#209) and each chapter's view (content + chrome)
-  // are built on first view and reused after — the authoring payoff (render only what you
-  // navigate to). The cover is keyed 'cover'; chapters by their index.
-  const viewCache = new Map();
-  const viewFor = (key) => {
-    if (!viewCache.has(key)) {
-      viewCache.set(key, key === 'cover' ? renderLiveCoverView(model, ctx) : renderLiveChapterView(model, key, ctx));
-    }
-    return viewCache.get(key);
-  };
-
-  // #718: once the reader has pressed Edit, the editor's loop renders the book, from the sources it keeps.
-  // Until then the chapters below are the page. A book's gear holds the reader tier only: the loop edits the
-  // chapter files, and the <config> is the master's.
-  const control = standaloneControl({ editor, editorFactory, edit }, false);
-  let loop = null;
-  let shown = null;                               // the first page, in the mode it opens in
-  const edits = {
-    can: 'edit',
-    begin: (adapter) => {
-      loop = mountEditLoop({
-        root, proc, masterSource: source, childSrcs, loadedFile, editor: adapter,
-        debounceMs: editDebounceMs ?? 250, masterName, control,
-      });
-    },
-  };
-
-  let currentKey = null;                          // 'cover' | a chapter index | 'not-found' | null (unmounted)
-  const route = () => {
-    if (loop) { loop.route(); return; }
-    const { chapter, hash } = currentRoute();
-    const dest = resolveRoute(chapter, hash, model);
-    if (dest == null) {
-      // #404 routing invariant point 3: an unknown ?chapter= stem shows the graceful
-      // not-found view (the shared body the website router uses) — never a silent
-      // no-op/stale view, never a cover fallback. Home = the no-chapter route (the cover).
-      root.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, '?');
-      currentKey = 'not-found';
-      control?.show({ can: 'none' });
-      return;
-    }
-    const key = dest.cover ? 'cover' : dest.index;
-    if (key !== currentKey) {
-      // #462: swap AND activate the chapter/cover's injected scripts (rails, hover previews,
-      // mermaid) — innerHTML alone leaves them inert. Book read mode formerly bound only
-      // back-to-top here, so every other injected script was dead. bindBackToTop stays a
-      // direct binding (it wires the back-to-top button, not an injected <script>).
-      swapLiveContent(root, viewFor(key), { files });
-      currentKey = key;
-      if (model.bookNav.backToTop) bindBackToTop();
-      shown = control?.show(key === 'cover' ? { can: 'none' } : edits);
-    }
-    // A section anchor: scroll to it once its owning page — a chapter OR the cover
-    // (#404: front-region anchors live there) — is mounted.
-    if (dest.anchor && typeof document !== 'undefined') {
-      const anchorEl = document.getElementById(dest.anchor);
-      if (anchorEl && typeof anchorEl.scrollIntoView === 'function') anchorEl.scrollIntoView();
-    }
-  };
-
+  injectBookNavStyles(book.bookNav);
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('popstate', route);   // back/forward over the ?chapter= route (pushState is silent)
-    window.addEventListener('hashchange', route); // a #section anchor change → scroll within the chapter
-    bindRouteNav(root, route);                    // ?chapter= links are query nav → intercept (no reload)
+    window.addEventListener('popstate', book.route);   // back/forward over the ?chapter= route (pushState is silent)
+    window.addEventListener('hashchange', book.route); // a #section anchor change → scroll within the chapter
+    bindRouteNav(root, book.route);                    // ?chapter= links are query nav → intercept (no reload)
   }
-  route();                                        // initial render from the current ?chapter= + #section
-  await shown;
+  await book.route();                                  // initial render from the current ?chapter= + #section
   return root;
 }
 
@@ -873,7 +848,7 @@ function sayStatus(corner, { text, title }) {
  * asset-delivery mode preserved) and write it out via the File System Access API (in place, overwriting a
  * persisted handle after the first save) or a download fallback.
  *
- * The status compares the editor's text with the text last written, after each edit (`onEdit`, called from the
+ * The status compares the editor's text with the text last written, after each edit (`say`, called from the
  * editor's onChange) and each save: they differ, `unsaved`; else where that text is (SAVE_STATUS). So a cancelled
  * save picker stays unsaved, and so does an edit made while the file was being written. A page with no Save has
  * written nothing: its text differs from its own, `Changed here only`, or there is nothing to say.
@@ -884,7 +859,7 @@ function sayStatus(corner, { text, title }) {
  *
  * @param {Element|null} corner - the chrome corner (holds `[data-edit-save]` / `[data-edit-status]`)
  * @param {{getSource:() => string, pristineHtml?:string|null}} ctx - the current text, and the vessel snapshot
- * @returns {{onEdit:() => void}} the hook for the edit loop's onChange
+ * @returns {{say:() => void}} says where the text stands now
  */
 function wireEditStatus(corner, { getSource, pristineHtml = null }) {
   const btn = pristineHtml == null ? null : corner?.querySelector('[data-edit-save]') ?? null;
@@ -902,7 +877,7 @@ function wireEditStatus(corner, { getSource, pristineHtml = null }) {
     else window.removeEventListener('beforeunload', askBeforeLeaving);
   };
   setStatus();
-  if (!btn) return { onEdit: setStatus };
+  if (!btn) return { say: setStatus };
 
   btn.hidden = false;
   let fileHandle = null;   // persisted after the first File System Access save → in-place overwrite next time
@@ -928,211 +903,234 @@ function wireEditStatus(corner, { getSource, pristineHtml = null }) {
       btn.disabled = false;
     }
   });
-  return { onEdit: setStatus };
+  return { say: setStatus };
 }
 
 const paneOf = (region, name) => region.querySelector(`[data-edit-pane="${name}"]`);
 const editError = (err) => `<p class="enscribe-edit-error">live edit error: ${String((err && err.message) || err).replace(/</g, '&lt;')}</p>`;
 
 /**
- * Edit an ARTICLE that stands in `region` (#216, #718) — a standalone article, or a page of a live website:
- * one editable source, one rendered unit. The page's own nodes move into the editor's frame as they stand, so
- * nothing is drawn again and the reader's place holds; then the editor is mounted beside them. Each edit
- * (debounced) renders the whole article again by `render`, the render reading uses, into the page's pane.
+ * Put the editor beside the page that `region` holds (#718): an article, or a chapter's text. The page's own nodes
+ * move into the editor's frame as they stand, so nothing is drawn again; then the editor is mounted beside them.
+ * Each edit is `drawn` again, after a pause in typing, while the page is in sight; else when it comes into sight
+ * (`settle`, which the control calls).
  *
  * @param {object} o
  * @param {Element} o.region - the element whose content is the page
- * @param {string} o.source - the article's source
- * @param {(source: string) => string} o.render - the reading render of a source
- * @param {(pane: Element) => void} o.showAssets - show the pane's files as reading does (carried, or page-relative)
+ * @param {string} o.source - the page's source
  * @param {object} o.editor - the editor adapter
+ * @param {(source: string) => void} o.onChange - keeps the edited source
+ * @param {(pane: Element) => void} o.draw - draws the page into its pane, from the source kept
  * @param {number} o.debounceMs
- * @param {Element|null} o.corner - where Save and the status stand
- * @param {string|null} [o.pristineHtml] - a one-file page's own file, which gives it Save
- * @param {object} o.documentTier - what wireDocumentTier needs besides the source
- * @returns {{ teardown: () => void }}
+ * @returns {{ frame: Element, handle: object|undefined, settle: () => void, teardown: () => void }}
  */
-function editArticle({ region, source, render, showAssets, editor, debounceMs, corner, pristineHtml = null, documentTier }) {
-  let current = source;
+function editInPlace({ region, source, editor, onChange, draw, debounceMs }) {
   const page = [...region.childNodes];
   region.insertAdjacentHTML('beforeend', buildEditFrame());
-  paneOf(region, 'preview').append(...page);
-  const status = wireEditStatus(corner, { getSource: () => current, pristineHtml });
-  // Render into the page's pane alone, and run the scripts the page carries (innerHTML does not), so its
-  // rails spy exactly as when read. always-renders: a mid-edit error shows in the pane, never breaking the loop.
-  const updatePreview = debounce(() => {
-    const pane = paneOf(region, 'preview');
-    if (!pane) return;
-    try { pane.innerHTML = render(current); } catch (err) { pane.innerHTML = editError(err); return; }
-    showAssets(pane);
-    executeAssets(pane).catch(() => {});
-  }, debounceMs);
-  const handle = editor.mount(paneOf(region, 'source'), {
-    value: current,
-    onChange: (next) => { current = next; status.onEdit(); updatePreview(); },
+  const frame = region.lastElementChild;
+  const pane = paneOf(frame, 'preview');
+  pane.append(...page);
+  let drawn = true;
+  const settle = () => {
+    if (drawn) return;
+    drawn = true;
+    later.cancel();
+    draw(pane);
+  };
+  const later = debounce(() => { if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
+  const handle = editor.mount(paneOf(frame, 'source'), {
+    value: source,
+    onChange: (next) => { onChange(next); drawn = false; later(); },
   });
-  // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
-  // via setValue — which fires the same onChange above, so there is one source of truth. Guarded: setValue is
-  // an optional adapter capability, so a host-supplied editor without it has the reader tier only.
-  if (handle && typeof handle.setValue === 'function') {
-    wireDocumentTier({ ...documentTier, getSource: () => current, setSource: (next) => handle.setValue(next) });
-  }
   return {
-    // Cancel-first (else this page's pending render fires into the next page's pane), then destroy the adapter.
+    frame, handle, settle,
     teardown() {
-      updatePreview.cancel();
+      later.cancel();
       if (handle && typeof handle.destroy === 'function') { try { handle.destroy(); } catch { /* adapter destroy is best-effort */ } }
     },
   };
 }
 
 /**
- * The edit loop (#203). Given the fetched master + children, stand up the incremental
- * rebuilder over an in-memory source map and take over the rendering of the book: each
- * chapter view stands in the editor's frame; a debounced edit re-parses only that chapter
- * (rebuilder), re-runs the cheap global pass, and re-renders ONLY the current chapter's
- * preview pane. Other chapters re-render with fresh numbers when navigated to (each
- * navigation renders from the current model — no stale cache). The source map lives in
- * memory; nothing is written back. The router is the mount's (a standalone book's, or the website's):
- * it calls `route()` when the address changed, and `teardown()` when it leaves the book. The loop tells
- * the control what each view can do (#718).
+ * Edit an ARTICLE that stands in `region` (#216, #718) — a standalone article, or a page of a live website: one
+ * editable source, one rendered unit. Each edit renders the whole article again by `render`, the render reading uses.
  *
- * The engine owns everything except the editing surface itself: the `editor` adapter only
- * turns a mount element into an editor (`mount(el, {value, onChange}) → {destroy?()}`),
- * keeping CodeMirror (a browser-only dependency) out of the engine and out of jsdom — the
- * gate drives this loop through a fake adapter.
+ * @param {object} o
+ * @param {Element} o.region - the element whose content is the page
+ * @param {string} o.source - the article's source
+ * @param {(source: string) => string} o.render - the reading render of a source
+ * @param {object} o.assets - how the page's files are shown (swapLiveContent)
+ * @param {object} o.editor - the editor adapter
+ * @param {number} o.debounceMs
+ * @param {Element|null} o.corner - where Save and the status stand
+ * @param {string|null} [o.pristineHtml] - a one-file page's own file, which gives it Save
+ * @param {object} o.documentTier - what wireDocumentTier needs besides the source
+ * @returns {object} editInPlace's
  */
-function mountEditLoop({ root, proc, masterSource, childSrcs, loadedFile, editor, debounceMs, control, pageSlug = null, pageSrcDir = null, masterName = '' }) {
-  const loaded = loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {};
-  // The editable in-memory source map (structure children), seeded from the fetched sources.
-  const sources = new Map();
-  for (const src of childSrcs) sources.set(src, readPreloadedChild(loaded, src));
-
-  // #620: a file the book names below a chapter (a section file, an include, at any depth) is read as
-  // read mode reads it — from the fetched sources — so the preview shows its text (or the same box).
-  const rebuilder = createIncrementalRebuilder({
-    masterSource, sources, proc, loadedSources: loaded, pageSlug, masterName,
-    readFallback: (src) => readPreloadedChild(loaded, src),
+function editArticle({ region, source, render, assets, editor, debounceMs, corner, pristineHtml = null, documentTier }) {
+  let current = source;
+  const status = wireEditStatus(corner, { getSource: () => current, pristineHtml });
+  const open = editInPlace({
+    region, source, editor, debounceMs,
+    onChange: (next) => { current = next; status.say(); },
+    // always-renders: a mid-edit error shows in the pane, and the next edit draws again.
+    draw: (pane) => {
+      let html;
+      try { html = render(current); } catch (err) { pane.innerHTML = editError(err); return; }
+      swapLiveContent(pane, html, assets);
+    },
   });
-  let { model, file } = rebuilder.rebuild();   // the initial (full) build
+  // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
+  // via setValue — which fires the same onChange above, so there is one source of truth. Guarded: setValue is
+  // an optional adapter capability, so a host-supplied editor without it has the reader tier only.
+  if (open.handle && typeof open.handle.setValue === 'function') {
+    wireDocumentTier({ ...documentTier, getSource: () => current, setSource: (next) => open.handle.setValue(next) });
+  }
+  return open;
+}
+
+/**
+ * A live BOOK in `region` (#208, #203, #718): one router and one model, for reading and for editing, alone or as a
+ * page of a website. `?chapter=` and the `#section` in the address say what is shown; each view is rendered when
+ * it is first asked for, and kept.
+ *
+ * The model is a function of the book's sources. An edit changes one of them, and the next view drawn is drawn from
+ * a model built again: only the edited chapter is parsed, the global pass numbers the whole book, and only the view
+ * shown is rendered (createIncrementalRebuilder). So what View shows is the reading render, in every chapter. The
+ * sources live in memory; nothing is written back.
+ *
+ * The engine owns everything except the editing surface itself: the `editor` adapter only turns an element into an
+ * editor (`mount(el, {value, onChange}) → {destroy?()}`), which keeps CodeMirror, a browser-only dependency, out of
+ * the engine and out of jsdom.
+ *
+ * @param {object} o
+ * @param {Element} o.region - the element that holds the book
+ * @param {object} o.proc - the pipeline
+ * @param {string} o.source - the book's main file
+ * @param {string} o.masterName - its own name, which heads the include chain (#630)
+ * @param {string[]} o.childSrcs - the files it names itself: the chapters' (#633)
+ * @param {object} o.numbered - the numbered tree, and
+ * @param {object} o.file - the run file it was numbered with
+ * @param {object} o.loaded - every file the book reads, as fetched
+ * @param {object|null} o.control - the one control, where the book can be edited
+ * @param {number} [o.debounceMs]
+ * @param {object} o.assets - how a view's files are shown (swapLiveContent)
+ * @param {string|null} [o.pageSlug] - the book's page, in a website; so are the next three
+ * @param {() => object} [o.fileData] - what each run file carries besides (the site's numbers and links)
+ * @param {object[]} [o.trailing] - content the site's main file adds to the last chapter (#433)
+ * @param {(html: string) => string} [o.finish] - resolves references to other pages
+ * @returns {{ route: () => (Promise<void>|undefined), bookNav: object }}
+ */
+function liveBook({
+  region, proc, source, masterName, childSrcs, numbered, file, loaded, control, debounceMs = 250, assets,
+  pageSlug = null, fileData = () => ({}), trailing, finish = (html) => html,
+}) {
+  let model = buildLiveBook({ numbered, file, pageSlug });
   let ctx = { proc, file };
+  const views = new Map();        // 'cover' | a chapter's index → its reading view, until a source changes
+  const viewOf = (key) => {
+    if (!views.has(key)) views.set(key, finish(key === 'cover' ? renderLiveCoverView(model, ctx) : renderLiveChapterView(model, key, ctx)));
+    return views.get(key);
+  };
 
-  // Chapter index → its source filename. Document-order correlation: the master's `src`
-  // children, in order, line up 1:1 with the reading-order chapters (one chapter file per
-  // book-part). If they don't (an unusual master), the editor degrades to a read-only notice.
+  // ── The sources. The main file's `src` children line up with the chapters, one each; a book where they do not
+  //    has no source to show for a chapter, and neither has a chapter whose file could not be read.
+  const edited = new Map();       // a chapter's file → its text, once edited
   const mappable = childSrcs.length === model.parts.length;
-  const srcForIndex = (idx) => (mappable ? childSrcs[idx] : null);
-
-  let editorHandle = null;     // the live adapter handle for the mounted chapter
-  let currentKey = null;       // 'cover' | chapter index
-  let currentIndex = -1;       // chapter index when on a chapter view, else -1
-
-  const destroyEditor = () => {
-    if (editorHandle && typeof editorHandle.destroy === 'function') {
-      try { editorHandle.destroy(); } catch { /* adapter teardown is best-effort */ }
-    }
-    editorHandle = null;
+  const sourceOf = (src) => {
+    if (edited.has(src)) return edited.get(src);
+    try { return readPreloadedChild(loaded, src); } catch { return null; }
   };
-
-  // Re-render ONLY the current chapter's preview pane (leave the editor intact). Run the
-  // page-embedded interactivity (scrollspy / on-this-page) so the preview's rail spies like read mode.
-  const runPreviewAssets = () => {
-    const pane = root.querySelector('[data-edit-pane="preview"]');
-    if (pane) { resolveWebsitePageAssets(pane, pageSrcDir); executeAssets(pane).catch(() => {}); }  // #352: page-relative figures in a website book-page edit preview (pageSrcDir is null for a standalone book → no-op)
-  };
-  const updatePreview = () => {
-    if (currentKey === 'cover' || currentIndex < 0) return;
-    const pane = root.querySelector('[data-edit-pane="preview"]');
-    if (pane) { pane.innerHTML = renderLiveChapterPreviewBody(model, currentIndex, ctx); runPreviewAssets(); }
-  };
-
-  const rebuildAndPreview = () => {
+  let rebuilder = null;
+  let stale = false;              // a source changed since the model was built
+  let failed = null;              // why the last build failed; the model before it stays
+  const refresh = () => {
+    if (!stale) return;
+    stale = false;
+    failed = null;
+    rebuilder ??= createIncrementalRebuilder({
+      masterSource: source, sources: edited, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing,
+      readFallback: (src) => readPreloadedChild(loaded, src),   // #620: as reading reads it
+    });
     try {
       const next = rebuilder.rebuild();
+      // A chapter's address is made from its title. It keeps answering to the one it was opened by.
+      for (const [stem, i] of model.stemToIndex) if (!next.model.stemToIndex.has(stem)) next.model.stemToIndex.set(stem, i);
       model = next.model;
       ctx = { proc, file: next.file };
-    } catch (err) {
-      // always-renders: keep the loop alive; surface the error in the preview pane.
-      const pane = paneOf(root, 'preview');
-      if (pane) pane.innerHTML = editError(err);
-      return;
-    }
-    updatePreview();
-  };
-  const debouncedRebuild = debounce(rebuildAndPreview, debounceMs);
-
-  // The adapter calls this on every edit; swap the source in synchronously (so a fast
-  // navigation still sees the edit) and debounce the (re-parse + global pass + re-render).
-  const onEditorChange = (newSource) => {
-    const src = srcForIndex(currentIndex);
-    if (src == null) return;
-    sources.set(src, newSource);
-    status.onEdit();
-    debouncedRebuild();
-  };
-  // The book is changed when any of its files is.
-  const status = wireEditStatus(control?.corner ?? null, { getSource: () => [...sources.values()].join('\0') });
-
-  const renderChapterAt = (idx) => {
-    debouncedRebuild.cancel();
-    destroyEditor();
-    currentIndex = idx;
-    currentKey = idx;
-    root.innerHTML = renderLiveChapterEditView(model, idx, ctx);
-    runPreviewAssets();
-    const mountEl = root.querySelector('[data-edit-pane="source"]');
-    const src = srcForIndex(idx);
-    if (mountEl && src != null) {
-      editorHandle = editor.mount(mountEl, { value: sources.get(src) ?? '', onChange: onEditorChange });
-    } else if (mountEl) {
-      mountEl.textContent = 'No editable source is mapped to this chapter (the master’s src children and the chapters are not 1:1).';
-    }
-    control?.show({ can: 'edit' });
+      views.clear();
+    } catch (err) { failed = err; }
   };
 
-  const renderCover = () => {
-    debouncedRebuild.cancel();
-    destroyEditor();
-    currentIndex = -1;
-    currentKey = 'cover';
-    // #462: the cover is a read view even while editing (its front-loose figures / mermaid
-    // must activate); swap-and-execute rather than a raw innerHTML that leaves them inert.
-    swapLiveContent(root, renderLiveCoverView(model, ctx), { pageSrcDir });
-    control?.show({ can: 'none' });
+  let current = null;             // 'cover' | a chapter's index | 'not-found'
+  let status = null;
+  const parsed = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
+  const textOf = (root) => root.querySelector('main.enscribe-body');
+  // What stands beside a chapter's text: the list of chapters, the list of its sections.
+  const besideOf = (text) => [...text.parentNode.children].filter((el) => el !== text && el.tagName !== 'SCRIPT');
+  const asHtml = (els) => els.map((el) => el.outerHTML).join('');
+
+  const begin = (editor) => {
+    const src = childSrcs[current];
+    status ??= wireEditStatus(control.corner, { getSource: () => childSrcs.map(sourceOf).join('\0') });
+    let beside = asHtml(besideOf(textOf(parsed(viewOf(current)))));
+    return editInPlace({
+      region: textOf(region), source: sourceOf(src), editor, debounceMs,
+      onChange: (next) => { edited.set(src, next); stale = true; status.say(); },
+      // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
+      // it in their places when they changed (a list keeps its place and what the reader opened in it).
+      draw: (pane) => {
+        refresh();
+        if (failed) { pane.innerHTML = editError(failed); return; }
+        const fresh = textOf(parsed(viewOf(current)));
+        const lists = besideOf(fresh);
+        if (asHtml(lists) !== beside) {
+          const text = textOf(region);
+          beside = asHtml(lists);
+          for (const el of besideOf(text)) el.remove();
+          const after = lists.filter((el) => fresh.compareDocumentPosition(el) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */);
+          if (text.parentNode !== region) text.parentNode.className = fresh.parentNode.className;
+          text.before(...lists.filter((el) => !after.includes(el)));
+          text.after(...after);
+        }
+        pane.replaceChildren(...fresh.childNodes);
+        showFiles(pane, assets);
+        executeAssets(region).catch(() => {});   // the lists' scripts stand beside the text, so they run for all of it
+        if (model.bookNav.backToTop) bindBackToTop();
+      },
+    });
   };
 
   const route = () => {
     const { chapter, hash } = currentRoute();
+    refresh();
     const dest = resolveRoute(chapter, hash, model);
+    let shown;
     if (dest == null) {
-      // #404 point 3: unknown ?chapter= → the graceful not-found view (see the read router).
-      debouncedRebuild.cancel();
-      destroyEditor();
-      currentIndex = -1;
-      currentKey = 'not-found';
-      root.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, '?');
-      control?.show({ can: 'none' });
-      return;
+      // #404 routing invariant point 3: an unknown ?chapter= stem shows the graceful not-found view (the shared
+      // body the website router uses) — never a silent stale view, never the cover. Home = the no-chapter route.
+      region.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, coverHref(pageSlug));
+      current = 'not-found';
+      return control?.show({ can: 'none' });
     }
-    if (dest.cover) {
-      if (currentKey !== 'cover') renderCover();
-    } else if (currentKey !== dest.index) {
-      renderChapterAt(dest.index);
+    const key = dest.cover ? 'cover' : dest.index;
+    if (key !== current) {
+      current = key;
+      swapLiveContent(region, viewOf(key), assets);   // #462: swap AND run the view's scripts
+      if (model.bookNav.backToTop) bindBackToTop();
+      const can = key !== 'cover' && mappable && sourceOf(childSrcs[key]) != null;
+      shown = control?.show(can ? { can: 'edit', region, begin } : { can: 'none' });
+      if (can) status?.say();   // the book is changed when any of its chapters is
     }
-    // #404: cover-owned anchors (front-region content) scroll too.
+    // A section anchor: scroll to it once its owning page — a chapter OR the cover (#404: front-region anchors
+    // live there) — is mounted.
     if (dest.anchor && typeof document !== 'undefined') {
       const anchorEl = document.getElementById(dest.anchor);
       if (anchorEl && typeof anchorEl.scrollIntoView === 'function') anchorEl.scrollIntoView();
     }
+    return shown;
   };
-
-  const teardown = () => { debouncedRebuild.cancel(); destroyEditor(); };
-  // The chapter is rendered again, into the editor's frame: keep the reader's place in it.
-  const scroller = typeof document !== 'undefined' ? document.scrollingElement : null;
-  const at = scroller?.scrollTop ?? 0;
-  route();
-  if (scroller) scroller.scrollTop = at;
-  return { route, teardown };
+  return { route, bookNav: model.bookNav };
 }
 
 /**
@@ -1202,13 +1200,11 @@ export async function mountLiveArticle(target, source, options = {}) {
   };
   await control.show({
     can: 'side',
-    begin: (adapter) => {
-      editArticle({
-        region: root, source, render, editor: adapter, debounceMs: editDebounceMs ?? 250,
-        showAssets: (pane) => { if (files) showCarriedFiles(pane, files); },   // #626: a one-file page shows its carried pictures
-        corner: control.corner, pristineHtml, documentTier: { proc },
-      });
-    },
+    region: root,
+    begin: (adapter) => editArticle({
+      region: root, source, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files },
+      corner: control.corner, pristineHtml, documentTier: { proc },
+    }),
   });
   return root;
 }
@@ -1321,13 +1317,18 @@ function resolveWebsitePageAssets(container, pageSrcDir) {
  *
  * @param {Element} region  the DOM region to swap
  * @param {string}  html    rendered document HTML (may carry `<script>` nodes)
- * @param {{ pageSrcDir?: string|null }} [opts]
+ * @param {{ pageSrcDir?: string|null, files?: object|null }} [assets]  see showFiles
  */
-function swapLiveContent(region, html, { pageSrcDir = null, files = null } = {}) {
+function swapLiveContent(region, html, assets = {}) {
   region.innerHTML = html;
+  showFiles(region, assets);
+  executeAssets(region).catch(() => {});
+}
+
+/** The files a drawn page shows: beside its own source on a website (#352), or carried in a one-file page (#626). */
+function showFiles(region, { pageSrcDir = null, files = null } = {}) {
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
   if (files) showCarriedFiles(region, files);
-  executeAssets(region).catch(() => {});
 }
 
 // #626: a one-file page's display pass — the website's page-asset pass (resolveWebsitePageAssets, #352)
@@ -1714,8 +1715,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // each chapter cached. Every content swap re-activates its scripts via swapLiveContent (innerHTML
   // does not run <script>); the HTML string is cached, never the live (script-activated) DOM (#462).
   const articleCache = new Map();              // slug → rendered article HTML (hash-independent)
-  let currentBook = null;                      // { pd, model, ctx, chapterCache, currentKey } when the active READ page is a book
-  let editing = null;                          // the active page's editor: editArticle's handle, or a book's mountEditLoop
+  let currentBook = null;                      // the active page's liveBook, when it is a book
 
   // The reading render of an article page's tree: over a fresh seed, with the site's links and references.
   const renderPageTree = (pd, tree) => {
@@ -1744,101 +1744,47 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // no-config-toc article has no ToC. The shell renders only the nav bar + this content slot.
     if (!control) return undefined;
     // A page written inside the main file has no source of its own to show (#718).
+    const siteVariant = masterConfigMap?.get?.('theme-variant');
     return control.show(pd.inline ? { can: 'none' } : {
       can: 'side',
+      region: contentRegion,
       begin: (editor) => {
-        editing = editArticle({
+        const open = editArticle({
           region: contentRegion, source: pd.source, render: (source) => renderEditedPage(pd, source), editor, debounceMs, corner,
-          showAssets: (pane) => resolveWebsitePageAssets(pane, pd.resolved.sourcePath),   // #352: figures resolve page-relative here too
-          // #443: the preview reflects the page's own variant pin, else the site's default, on the root: leak-free,
-          // because leaving the page resets it (leavePage). The picker writes this page's `<config theme-variant>`;
-          // reading continues to honor the MASTER's variant site-wide.
-          documentTier: { proc, stampRoot: true, readModeDefault: masterConfigMap?.get?.('theme-variant') },
+          assets: { pageSrcDir: pd.resolved.sourcePath },   // #352: figures resolve page-relative here too
+          // #443: the preview reflects the page's own variant pin, else the site's default, on the root. The picker
+          // writes this page's `<config theme-variant>`; reading continues to honor the MASTER's variant site-wide.
+          documentTier: { proc, stampRoot: true, readModeDefault: siteVariant },
         });
+        // Leaving the page takes back what its editor put into the persistent chrome: its settings, its variant pin.
+        return { ...open, teardown() { open.teardown(); resetDocumentTier(); showVariant(siteVariant); } };
       },
     });
   };
 
-  // Render the chapter/cover the CURRENT `?chapter=` selects for the active book page; the `#hash` is the
-  // section anchor to scroll to. A new chapter swaps the content + executes its assets; the section anchor
-  // scrolls once mounted. The book carries its OWN layout (chapter rail + reading column + on-this-page)
-  // inside the content slot — the shell adds none.
-  const renderBookChapter = () => {
-    const b = currentBook;
-    let shown;
-    const { chapter, hash } = currentRoute();
-    const dest = resolveRoute(chapter, hash, b.model);
-    if (dest == null) {
-      // #404 point 3: an unknown ?chapter= stem on a book page shows the graceful not-found
-      // view — the OLD behavior silently fell back to the cover (the exact misrouting the
-      // #404 investigation named). Home = this book page's own route.
-      contentRegion.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, `?page=${b.pd.slug}`);
-      b.currentKey = 'not-found';
-      return control?.show({ can: 'none' });
-    }
-    const key = dest.cover ? 'cover' : dest.index;
-    if (key !== b.currentKey) {
-      if (!b.chapterCache.has(key)) {
-        const view = key === 'cover' ? renderLiveCoverView(b.model, b.ctx) : renderLiveChapterView(b.model, key, b.ctx);
-        b.chapterCache.set(key, resolveRefs(view, b.pd.slug));
-      }
-      // #462: this book-chapter path already swap-and-executed on every swap (the correct
-      // shape); routed through the shared helper so the rule lives in one place.
-      swapLiveContent(contentRegion, b.chapterCache.get(key), { pageSrcDir: b.pd.resolved.sourcePath });
-      b.currentKey = key;
-      shown = control?.show(key === 'cover' ? { can: 'none' } : { can: 'edit', begin: (editor) => { editing = editBook(b.pd, editor); } });
-    }
-    if (dest && dest.anchor && typeof document !== 'undefined') {
-      const el = document.getElementById(dest.anchor);
-      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView();
-    }
-    return shown;
-  };
-  // A book page edits PER-CHAPTER, by the SAME machinery the standalone book mount uses: from its first press of
-  // Edit the loop renders the book, and THIS website's router drives it (route(), below). The book's chapter
-  // sources were pre-fetched into loadedBySrc. It is rendered STANDALONE (its own registry), so a cross-page ref
-  // to ANOTHER page stays unresolved while editing (website.md).
-  const editBook = (pd, editor) => mountEditLoop({
-    root: contentRegion, proc, masterSource: pd.source,
-    childSrcs: namedBySrc.get(pd.resolved.sourcePath) || [],   // #633: as its assembly read them
-    loadedFile: { data: { [ENSCRIBE_LOADED_SOURCES]: loadedBySrc.get(pd.resolved.sourcePath) || {} } },
-    editor, debounceMs, control, pageSlug: pd.slug, pageSrcDir: pd.resolved.sourcePath,
-    masterName: pageMasterName(pd.resolved.sourcePath),   // #630
-  });
-
   const renderPageInto = (pd) => {
-    if (pd.isBook) {
-      const loaded = loadedBySrc.get(pd.resolved.sourcePath);
-      // Re-assemble + re-number the book over the read-through SEED (so its OUTBOUND cross-page `<ref>`s
-      // resolve to the target's native number) on a FRESH tree (not Phase 1's). loaded sources + the seed +
-      // the authored `<a {slug}>` resolver (#318), which the per-chapter stringify resolves in-tree.
-      const f = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded, ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(pd.slug) } };
-      // pageSlug = pd.slug → the book sub-view's rail/route hrefs are fully-qualified `?page=<slug>&chapter=…`
-      // (copyable section deep-links), and its cross-chapter refs route within the page.
-      const btree = assembleBookTree(pd.source, loaded, pd.resolved.sourcePath);
-      btree.children = spliceBookInterstitial(btree.children, pd.bookTrailing);  // #433: interstitial → last chapter (same splice Phase 1 harvested)
-      currentBook = { pd, model: buildLiveBook({ numbered: proc.runSync(btree, f), file: f, pageSlug: pd.slug }), ctx: { proc, file: f }, chapterCache: new Map(), currentKey: null };
-      // #420: the website book view composes the same body as a standalone book (arrows,
-      // rail, back-to-top markup) but this mount never injected the conditional book-nav
-      // CSS — the standalone mount's injectBookNavStyles call has a website counterpart
-      // here. Idempotent-update: navigating between books with different nav configs
-      // refreshes the one style element.
-      injectBookNavStyles(currentBook.model.bookNav);
-      return renderBookChapter();
-    }
     currentBook = null;
-    return renderArticleInto(pd);
-  };
-
-  // Leave the page shown: tear its editor down before another page (or a not-found) is shown, and take back what
-  // it put into the persistent chrome — its settings, its variant pin (#443) and its status.
-  const leavePage = () => {
-    if (!editing) return;
-    editing.teardown();
-    editing = null;
-    resetDocumentTier();
-    stampRootVariant(masterConfigMap?.get?.('theme-variant'));
-    sayStatus(corner, SAVE_STATUS.nothing);
+    if (!pd.isBook) return renderArticleInto(pd);
+    // A book page is the same live book that stands alone, with what a site adds: the numbers of its other pages
+    // (the read-through SEED, so an OUTBOUND cross-page `<ref>` resolves to the target's native number), its authored
+    // `<a {slug}>` links (#318), and the interstitial (#433) that joins the last chapter. It is assembled and
+    // numbered here on a FRESH tree, not Phase 1's. Its links are fully qualified, `?page=<slug>&chapter=…`.
+    const src = pd.resolved.sourcePath;
+    const loaded = loadedBySrc.get(src) || {};
+    const fileData = () => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(pd.slug) });
+    const file = { data: { [ENSCRIBE_LOADED_SOURCES]: loaded, ...fileData() } };
+    const tree = assembleBookTree(pd.source, loaded, src);
+    tree.children = spliceBookInterstitial(tree.children, pd.bookTrailing);   // the same splice Phase 1 harvested
+    currentBook = liveBook({
+      region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),
+      childSrcs: namedBySrc.get(src) || [], numbered: proc.runSync(tree, file), file, loaded,
+      control, debounceMs, assets: { pageSrcDir: src },
+      pageSlug: pd.slug, fileData, trailing: pd.bookTrailing, finish: (html) => resolveRefs(html, pd.slug),
+    });
+    // #420: the conditional book-nav CSS, as the standalone mount injects it. Idempotent-update: navigating between
+    // books with different nav configs refreshes the one style element.
+    injectBookNavStyles(currentBook.bookNav);
+    return currentBook.route();
   };
 
   const scrollToHash = () => {
@@ -1856,7 +1802,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
     const { slug } = dest;
     let shown;                                                     // resolves once the page is in its mode (#718)
     if (slug !== currentSlug) {
-      leavePage();
       currentBook = null;                                          // leaving any prior page (book or article)
       const pd = pageBySlug.get(slug);
       if (dest.notFound || slug == null || pd?.isError) {
@@ -1875,17 +1820,12 @@ export async function mountLiveWebsite(target, source, options = {}) {
       currentSlug = slug;
       // move aria-current to the active page in the (persistent) chrome — no rebuild.
       setActivePage(root, dest.notFound ? null : slug);
-    } else if (currentBook && editing) {
-      // SAME book page, its editor open: the `?chapter=`/`#section` changed → the edit loop renders the chapter
-      // from the sources it keeps; we just drive its router.
-      editing.route();
     } else if (currentBook) {
-      // SAME book page: the `?chapter=` and/or `#section` changed → switch chapter / scroll (the
-      // book sub-view's own routing reads both from the URL).
-      shown = renderBookChapter();
+      // SAME book page: the `?chapter=` and/or `#section` changed → the book's own router reads both from the URL.
+      shown = currentBook.route();
     }
     // An ARTICLE `?page=…#anchor` deep-link scrolls here (after mount); a BOOK page scrolls to its section
-    // anchor inside its own router (renderBookChapter / the edit loop) once the chapter mounts.
+    // anchor inside its own router once the chapter mounts.
     if (!currentBook) scrollToHash();
     return shown;
   };
