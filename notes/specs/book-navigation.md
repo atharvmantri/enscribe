@@ -121,22 +121,18 @@ Margin notes now **project on all four surfaces**. The single-scroll (`--single-
 them in the whole-document compile; the separate-pages / live / website book surfaces render each
 chapter in isolation (`renderChapter`), and #467 makes the note bodies reach that per-chapter render:
 
-- A **chapter-scope** note (the default in a book — including every note when the document sets
-  `note-position=margin`) collects into its own `<book-part>`, so `renderChapter` projects its side
-  note with no extra work and keeps the below-breakpoint fallback list in the chapter.
-- A **per-note** `<note position=margin>` (whose document default is *not* margin) routes its body to
-  the document-level residual `<note-list>` (#333). `renderChapter` reconstructs a per-chapter copy of
-  that list at the render boundary — **display-only, so the archival eHTML/JATS `<book-back>` list is
-  untouched** — and projects the side note into the chapter. (Trade-off: a residual-routed note has no
-  in-page mobile fallback on a per-chapter page, since the fallback list is document-level.)
+- A **chapter-scope** note (the default in a book, whatever its position) collects into its own
+  `<book-part>`, so `renderChapter` projects its side note, and has its list, with no extra work.
+- A note that is collected **outside the chapter** (`note-scope=document` or `section`) stands in the
+  book's own list. `renderChapter` gives the chapter's page a copy of the entries it marks, at the chapter's
+  end: **display-only, so the archival eHTML/JATS `<book-back>` list is untouched**. So a chapter that is a
+  page of its own lists every note it marks (`sidenotes.md`, "No note is hidden").
 
 The book+margin layering CSS and the `.enscribe-layout--margin` wrapper class ride each per-chapter
 shell (separate-pages `extraCss`, live `injectBookNavStyles`, website `universalHeadStyle`), since
 `extractBookPart` strips the compiler's copy. A **note-less** chapter in a margin book still reproduces
 the whole-document margin layout wrapper so it nests identically to the full render (byte-parity holds
-per chapter — see `test/margin-book-parity.test.js`). **Out of scope / documented limitation:**
-`note-scope=document` + margin on a per-chapter surface — the author's explicit single-document-list
-choice conflicts with per-page copies, so those notes stay document-level and do not project per chapter.
+per chapter, the list of notes collected outside it aside — see `test/margin-book-parity.test.js`).
 
 ## The combined expanding nav (#459 part 2)
 

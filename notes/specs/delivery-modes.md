@@ -602,9 +602,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 - **Two columns need a wide screen** (60rem). On a narrower one there is no Side by side, and a reader who was in
   it sees Edit. On a page with no top bar the control stands over the page's corner, so the page begins below it.
 - **In Side by side the page is laid out as on a narrow screen**, since its column is narrow: a contents list
-  stands above or below the text, not at its side, and margin notes stand in the list at the end
-  (a single one set in the margin of a book's chapter is not shown, as on a narrow screen: #773). A book's chapter is
-  laid out by the same rule as an article with a contents list: the same edges, the same longest line.
+  stands above or below the text, not at its side, and margin notes stand in the list at the end.
+  A book's chapter is laid out by the same rule as an article with a contents list: the same edges, the same
+  longest line.
 - **In Side by side a book's lists step aside**, the list of its chapters and the list of the chapter's sections:
   the chapter stands between them, and two halves do not fit there. View and Edit show them again, where they were.
   The links to the previous and to the next chapter stay, at the chapter's end, on every screen.

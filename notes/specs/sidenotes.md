@@ -17,6 +17,15 @@ A **document-level render option**, `note-position` — set as the `notePosition
 - The note floats into the margin near its marker via CSS.
 - **Implementation:** the compiler copies each note's rendered content from the bottom `<note-list>` into a `<sidenote>` after its marker (the mdast tree is untouched), and injects the sidenote CSS as a scoped `<style>` **only in margin mode**. Default (bottom) output is therefore byte-identical — the mode adds nothing unless selected.
 
+## No note is hidden (#773)
+
+**Every note is on the page, at every width, on paper, and on a chapter's own page.** A note may stand in two places, the margin and the list; a page hides one of them only when the other is in sight.
+
+- **Where there is room for the margin,** an entry of the list is hidden when its own copy stands in the margin, and only then. The projection marks such an entry (class `in-margin`), since it alone knows which notes it copied: not an ordinary note beside a single margin note, and not a note whose body cannot stand in the margin. A list is hidden when nothing else is in it.
+- **Where there is none** (a narrow screen, paper, Side by side in the editor) the copies are hidden and the whole list stands.
+- **A chapter's notes are listed in the chapter,** its margin notes among them, in the order of their numbers.
+- **A chapter that is a page of its own lists every note it marks.** What the book collects elsewhere (`note-scope=document` or `section`) is listed at that page's end as well. This is display only: in the book itself the notes stand where the author asked.
+
 ## Mobile
 
 Below a breakpoint, sidenotes **fall back to the existing bottom-of-document footnote rendering** — notes return to the bottom, reusing the rendering that already exists. No new mobile UI.
@@ -41,7 +50,7 @@ An **empty note apparatus renders nothing**, not an empty shell. A document (or 
 A **margin note** is a note positioned in the margin — one note type, three positions (`foot`, `end`, `margin`), not a separate element. The former `<marginnote>` element was collapsed into `<note position=margin>` (#333); numbering is independent of position.
 
 - **Construct.** `<note position=margin | body>` (equivalently `placement=margin`; `side` is a legacy alias). A margin note is a `<note>` like any other — numbered, collected, cross-referenceable.
-- **Render.** Numbered and collected like any note (a `sidenote-fallback` list item is the below-breakpoint fallback), with its content **also** projected into the margin column beside its marker as a `<sidenote>` — per-note, independent of `note-position`. Above the breakpoint the margin copy floats into the gutter; below it, the copy hides and the bottom `<note-list>` shows.
+- **Render.** Numbered and collected like any note (a `sidenote-fallback` list item is the below-breakpoint fallback), with its content **also** projected into the margin column beside its marker as a `<sidenote>` — per-note, independent of `note-position`. Above the breakpoint the margin copy floats into the gutter, and its entry in the list is hidden; below it, the copy hides and the entry shows ("No note is hidden", above).
 - **The margin copy is phrasing content — a hard requirement, not a style choice.** The `<sidenote>` is injected *inside the host paragraph* (the inline float anchors the copy at the marker's line — the Tufte pattern), and a spec-conformant HTML parser force-closes an open `<p>` on any nested block start tag (the p-in-button-scope rule), closing the `<sidenote>` with it and **ejecting the note body into the main text column**. So the projection unwraps the copied paragraph(s) to their inline children (consecutive paragraphs joined by a double `<br>`), and the number runs into the note text on one line. A note body that still carries a block element after the unwrap (not producible by the note authoring surface today) is **not relocated** — it stays in the bottom `<note-list>`, with a `sidenote:block-content` warning (never a silent skip, never knowingly-invalid HTML). String-level tests cannot see this failure mode — the serialized HTML looks right and only a real parse destroys it — so the guard (`sidenote-parser-safety.test.js`) asserts DOM containment after a JSDOM parse.
 - **JATS.** Position drives the element: `position=margin` → `<boxed-text content-type="marginnote">` at the marker position (the number rides as a `<label>`); `end`/`foot` → `<fn>`. Both round-trip (element → position; numbering is independent). See `note.md`.
 
