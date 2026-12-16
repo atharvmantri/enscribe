@@ -852,7 +852,7 @@ template's). A `MacroAlreadyDefined` has `command` too, the command it names. A 
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
 named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
-`UnreadDrawing`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
+`UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
 this view of a node (`pandocView`), and the guard imports it, so it is stated once. A value is written bare, or in double quotes when it holds a space or
 `]`. No value holds a double quote: a quoted value ends at the next one, and no row
@@ -2130,6 +2130,15 @@ with Pandoc 3.10.
   - **A chart or a diagram** is always left out, but for one whose second drawing is a picture,
     which comes across.
   Bringing their words across waits for a real file.
+- **The words beside a text box** (`word-lost-paragraph`, keyed by `LostParagraph`; #733, ruled
+  2026-12-15). A text box is attached to a paragraph. In a table's cell or a note, Pandoc's
+  reader leaves out that whole paragraph, its own words with it, where the box is one it would
+  read in the body, an empty one too (measured; in the body, and beside a chart or an oval, the
+  words stay). One line in the run names the words of each: "The words of a paragraph in a
+  table's cell or a note are left out with the text box attached to it: `Cell words.`" The same
+  reading that finds the text boxes left out finds these: each paragraph with a text box and
+  words of its own is given a number too, and a number the tree does not hold is a paragraph
+  left out.
 - **The words of a running header or footer** (`word-running-words`, keyed by `RunningWords`;
   ruled 2026-12-15). Pandoc's reader reads no header and no footer. One line in the run names
   the words of each that holds any: "The words of a running header or footer are not brought
@@ -2166,9 +2175,8 @@ with Pandoc 3.10.
   is run on a Word file, and its example can be read in the table.
 - **What no row says yet:** Word's numbered captions and the cross-references to them, which
   Pandoc's reader takes apart (#677's third part); what it leaves out of a drawn shape with no
-  words (an arrow, a line), of a header's or footer's pictures, and of a watermark; and a
-  paragraph in a table's cell or a note that a text box is attached to, which it leaves out with
-  its own words (#733).
+  words (an arrow, a line), of a text box that holds only an equation, of a header's or footer's
+  pictures, and of a watermark.
 
 ### The checks, when the tables are compiled
 
@@ -2573,8 +2581,9 @@ entries in the tree's `log`. The tree is the one Pandoc gives without the filter
 file whose citations the reader cannot tell apart ("The Word table", "Citations"), which is
 read again without them. The filter opens the file as the zip it is (Pandoc's Lua does, with
 no package). Where the file holds a tracked change, it reads it once more with Pandoc's own
-reader, its changes kept, to count them; where it holds a text box with words, once more with
-each box's words replaced by a number, to see which are read. The messages of a reading after
+reader, its changes kept, to count them; where it holds a text box, once more with each
+box's words replaced by a number, and a number beside the words of the paragraph it is attached
+to, to see which are read. The messages of a reading after
 the first are not said again.
 
 `writePandoc` is the same call turned round:
