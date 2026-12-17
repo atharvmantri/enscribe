@@ -1694,8 +1694,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
     picture; the figure round them has no picture of its own.
   - **A table** (`tbl-`) is the table the block holds, a Markdown table or a LaTeX
     `tabular` read as LaTeX ("LaTeX written in Markdown"). An Enscribe table holds
-    nothing but its cells, so a block holding more than its table keeps the rest after
-    the table, as it stands, and its row (`quarto-tbl-other-blocks`) says so. A block
+    nothing but its cells, so a block holding more than its table keeps the rest outside
+    the table, in its order, and its row (`quarto-tbl-other-blocks`) says so. A block
     holding no table (a
     code cell whose output, a table, is not run) cannot be a table: its blocks and its
     caption stand as they are, its label is not kept, and its row (`quarto-tbl-no-table`)

@@ -1647,8 +1647,8 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 8 cases, 3 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 9 cases, 3 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
@@ -1852,6 +1852,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |
 | `Figure` | with an id that is not a figure's label | `fig[numbered=false][width][id]` |
 | `Table` | with an id that is not a table's label | `table[numbered=false][parse-columns][caption]` |
+| `Div[id^=fig-]` |  | `fig[id]` |
+| `Div[id^=tbl-]` |  | `table[id]` |
 | `Cite` | each of whose keys is a label | `ref` |
 | `Cite` | some of whose keys are labels and some works | `ref` |
 | `Div[id^=thm-]` |  | `theorem[id][name]` |
@@ -1869,6 +1871,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
+| `Div[id^=tbl-]` | holding no table | its words only | A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing. (a limit of Enscribe) | each time |
+| `Div[id^=tbl-]` | holding blocks other than its table | `table` | A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells. (a limit of Enscribe) | each time |
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
 | `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
 | `CodeBlock.cell` |  | `code-block.cell[options]` | A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (a limit of Enscribe) | each time |

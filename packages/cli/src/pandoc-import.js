@@ -1056,8 +1056,8 @@ function figureImages(n) {
   walk(n.c[2]);
   return out;
 }
-/** A block a figure's body holds that is a figure of its own, whose pictures are its own. */
-const isFigureOfItsOwn = (node) => node.t === 'Figure';
+/** A block a figure's body holds that is a figure of its own, whose pictures are its own: a figure, or a block its rows make one of. */
+const isFigureOfItsOwn = (node) => node.t === 'Figure' || (node.t === 'Div' && _rows?.take(node, FLOW)?.deciding?.selectors?.to?.name === 'fig');
 /**
  * A tree with its brace groups opened: a group (`{\\small words}`) is to Pandoc a span of no id, class or attribute,
  * which keeps nothing of its own, so what it holds stands in its place, everywhere ("The table of Pandoc's tree").
@@ -1529,6 +1529,9 @@ const CASES = {
   'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'image-alone': (n, at) => imageAlone(n, at),
   // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
+  // A table's labelled block (`quarto-tbl`, #820): one that holds no table, and one that holds more than its table.
+  'quarto-tbl-no-table': (n) => holdsNoTable(n),
+  'quarto-tbl-other-blocks': (n) => holdsMoreThanItsTable(n),
   'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),
   'table-other-id': (n) => idNotItsLabel('table-other-id', n),
   // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
@@ -2122,6 +2125,64 @@ const noTarget = (what, ids) => `${what} (${ids.map((id) => `\`#${_labels ? rena
 /** The ids of `ids` that a link or a reference in the tree points at. */
 const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) => (t.tagname === 'ref' && (t.atRefs ?? []).includes(id)) || (t.tagname === 'a' && t.kwargs?.href === `#${id}`)));
 
+// ─── A float framed by a labelled block ("The Quarto table", notes/specs/interchange.md; #820) ─────────
+
+/**
+ * A labelled block's float as Quarto's filter reads it (`parse_float_div`, Quarto 1.11.9): its caption, its last block
+ * when that is a paragraph and the block holds more; else its attribute `<ref>-cap=` (`fig-cap=`, …), whose text is the
+ * caption's words as typed; else, for a listing, the attribute `lst-cap=` of a code block it holds. What remains is the
+ * float. The block's other classes and attributes are the float's. `caption` is null where none is given apart.
+ */
+function floatParts(div) {
+  const [id, classes, kv] = attrOf(div);
+  const key = `${id.slice(0, id.indexOf('-'))}-cap`;
+  let blocks = blocksOf(div);
+  let caption = null;
+  const given = kv.find(([k]) => k === key)?.[1];
+  if (blocks.length > 1 && blocks.at(-1).t === 'Para') { caption = [blocks.at(-1)]; blocks = blocks.slice(0, -1); }
+  else if (given !== undefined) caption = [{ t: 'Plain', c: [{ t: 'Str', c: given }] }];
+  else if (key === 'lst-cap') {
+    const code = blocks.find((b) => b.t === 'CodeBlock' && kvs(b).some(([k]) => k === key));
+    if (code) {
+      caption = [{ t: 'Plain', c: [{ t: 'Str', c: kvs(code).find(([k]) => k === key)[1] }] }];
+      blocks = blocks.map((b) => (b === code ? { t: 'CodeBlock', c: [[attrOf(b)[0], attrOf(b)[1], kvs(b).filter(([k]) => k !== key)], b.c[1]] } : b));
+    }
+  }
+  return { attr: [id, classes, kv.filter(([k]) => k !== key)], caption, blocks };
+}
+/** The table a table's block holds: a table, or a piece of LaTeX that is one ("LaTeX written in Markdown"); its index, or -1. */
+const framedTableAt = (blocks) => blocks.findIndex((b) => b.t === 'Table' || (isPiece(b) && b.c[1].length === 1 && b.c[1][0].t === 'Table'));
+const holdsNoTable = (div) => framedTableAt(floatParts(div).blocks) < 0;
+const holdsMoreThanItsTable = (div) => { const { blocks } = floatParts(div); return framedTableAt(blocks) >= 0 && blocks.length > 1; };
+
+/**
+ * The float a labelled block frames, as the node Pandoc's tree gives that kind written the other way
+ * (`![A cup](cup.png){#fig-cup}`, `: Stops by town {#tbl-towns}`), with the block's label, classes, attributes and
+ * caption, handed to the rows of its kind: what they build is the block's. A figure holds what remains as its body
+ * (#826); a table is the table the block holds, its caption the block's where the table has none of its own, and what
+ * else the block holds stands after it (`quarto-tbl-other-blocks`). The values the block's own row sets (a listing's
+ * `type=code`) are the float's.
+ */
+function framedFloat(div, at, attrs) {
+  const { attr, caption, blocks } = floatParts(div);
+  const own = (built) => {
+    const element = [built].flat().find((x) => x?.type === 'enscribeTag');
+    if (element) for (const [k, v] of Object.entries(attrs)) if (k !== 'id' && k !== 'classes' && element.kwargs?.[k] === undefined && VOCABULARY[element.tagname]?.enscribe_attributes?.kwargs?.[k]) element.kwargs[k] = v;
+    return built;
+  };
+  if (!attr[0].startsWith('tbl-')) return own(byRows({ t: 'Figure', c: [attr, [null, caption ?? []], blocks] }, at, BLOCKS));
+  const i = framedTableAt(blocks);
+  const withFrame = (t) => {
+    const [, ownCaption, ...rest] = t.c;
+    const keep = ownCaption[1].length > 0 || caption === null;
+    return { table: { t: 'Table', c: [attr, keep ? ownCaption : [null, caption], ...rest] }, after: keep && caption ? caption : [] };
+  };
+  const piece = isPiece(blocks[i]);
+  const { table, after } = withFrame(piece ? blocks[i].c[1][0] : blocks[i]);
+  const framed = piece ? { t: 'Div', c: [attrOf(blocks[i]), [table]] } : table;
+  return mapBlocks([...blocks.slice(0, i), framed, ...blocks.slice(i + 1), ...after], at);
+}
+
 const BUILDERS = {
   // Pandoc's `refs` block (div-refs): what it holds, then the marker where the list stands.
   bibliography: (n, at, taken, attrs) => {
@@ -2261,6 +2322,8 @@ const BUILDERS = {
   // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
   // note), and it takes in the paragraph.
   fig(n, at, taken, attrs) {
+    // A labelled block that frames a figure or a listing (`quarto-fig`, `quarto-lst`): the figure it frames, by the figure rows.
+    if (n.t === 'Div') return framedFloat(n, at, attrs);
     // A chunk that draws a figure (`bookdown-figure-chunk`): a figure with the chunk's caption, holding the chunk's
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
     if (n.t === 'CodeBlock') {
@@ -2292,6 +2355,8 @@ const BUILDERS = {
   // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
   // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.
   table(n, at, taken, attrs) {
+    // A labelled block that frames a table (`quarto-tbl`): the table it holds, by the table rows.
+    if (n.t === 'Div') return framedFloat(n, at, attrs);
     const t = tableParts(n);
     for (const row of [...t.headRows, ...t.bodyRows, ...t.footRows]) for (const cell of row[1] ?? []) cellLine(cell);
     const tag = makeOpaqueTag('table', '', { contentHandler: 'table', id: attrs.id ?? null });

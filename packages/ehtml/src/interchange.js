@@ -44991,6 +44991,124 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-fig",
+          "from": "Div[id^=fig-]",
+          "example": "::: {#fig-probe}\n![](probe.png)\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl",
+          "from": "Div[id^=tbl-]",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "table[id]",
+          "note": "The table the block holds, a Markdown table or a LaTeX one, mapped by the table rows as `: A probe caption {#tbl-probe}` under it is: its caption the block's last paragraph, where the block holds more, or else `tbl-cap=`, or else the table's own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl-no-table",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding no table",
+          "example": "::: {#tbl-probe}\nWords in the probe block.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "The commonest such block holds a code cell whose output is the table; the import does not run it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl-other-blocks",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding blocks other than its table",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nWords beside the probe table.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "ref",
           "from": "Cite",
           "variant": "each of whose keys is a label",
@@ -49835,6 +49953,128 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-fig",
+          "from": "Div[id^=fig-]",
+          "example": "::: {#fig-probe}\n![](probe.png)\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl",
+          "from": "Div[id^=tbl-]",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "table[id]",
+          "note": "The table the block holds, a Markdown table or a LaTeX one, mapped by the table rows as `: A probe caption {#tbl-probe}` under it is: its caption the block's last paragraph, where the block holds more, or else `tbl-cap=`, or else the table's own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl-no-table",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding no table",
+          "example": "::: {#tbl-probe}\nWords in the probe block.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "The commonest such block holds a code cell whose output is the table; the import does not run it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl-other-blocks",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding blocks other than its table",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nWords beside the probe table.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "table",
+          "message": "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [],
             },
           },
           "inherited": "quarto",

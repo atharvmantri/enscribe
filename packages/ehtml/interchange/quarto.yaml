@@ -864,6 +864,67 @@ import:
     to: table[numbered=false][parse-columns][caption]
     note: Not numbered, as Quarto leaves it; its id is kept. Quarto keeps `{#counts}` as words of the caption; the import reads it as the table's id, which loses nothing.
 
+  # ── A float framed by a labelled block (#820, ruled 2026-12-17) ───────────────────────────────────────
+  # Quarto reads a `:::` block by its label's prefix (its filter `parse_float_div`, Quarto 1.11.9): the block of a
+  # figure, a table or a listing frames that float, whose caption is the block's last paragraph, where it holds more,
+  # or its `<ref>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
+  # of its own kind, as Pandoc's tree gives it when it is written the other way.
+  - id: quarto-fig
+    from: Div[id^=fig-]
+    example: |-
+      ::: {#fig-probe}
+      ![](probe.png)
+
+      A probe caption
+      :::
+    disposition: maps
+    to: fig[id]
+    note: "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826)."
+  - id: quarto-tbl
+    from: Div[id^=tbl-]
+    example: |-
+      ::: {#tbl-probe}
+      | x | y |
+      |---|---|
+      | 1 | 2 |
+
+      A probe caption
+      :::
+    disposition: maps
+    to: table[id]
+    note: "The table the block holds, a Markdown table or a LaTeX one, mapped by the table rows as `: A probe caption {#tbl-probe}` under it is: its caption the block's last paragraph, where the block holds more, or else `tbl-cap=`, or else the table's own."
+  - id: quarto-tbl-no-table
+    from: Div[id^=tbl-]
+    variant: holding no table
+    example: |-
+      ::: {#tbl-probe}
+      Words in the probe block.
+
+      A probe caption
+      :::
+    disposition: degrades
+    to: text
+    message: "A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing."
+    limit: language
+    note: "The commonest such block holds a code cell whose output is the table; the import does not run it."
+  - id: quarto-tbl-other-blocks
+    from: Div[id^=tbl-]
+    variant: holding blocks other than its table
+    example: |-
+      ::: {#tbl-probe}
+      | x | y |
+      |---|---|
+      | 1 | 2 |
+
+      Words beside the probe table.
+
+      A probe caption
+      :::
+    disposition: degrades
+    to: table
+    message: "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells."
+    limit: language
+
   # ── References ─────────────────────────────────────────────────────────────
   # Quarto reads a citation whose key's prefix is a label as a cross-reference (its filter `resolveRefs`,
   # Quarto 1.8.27), and looks the key up with its first letter small (`@Fig-x` is `@fig-x`).
