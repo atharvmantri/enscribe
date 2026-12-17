@@ -256,8 +256,8 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
   // #456: the opt-in `<config sidebar>` left nav — parity with the live shell (composeWebsiteShell), which
   // wraps `${sidebar}${content}` in `.enscribe-site-withsidebar`. Absent (default) ⇒ the byte-unchanged
   // single-column body. The sidebar's `?page=` links are relativized per page by the caller's `staticize`.
-  const editor = pageEditor ? pageEditorScripts(pageEditor) : { hold: '', putBack: '', open: '' };
-  const contentBlock = `${editor.hold}<div class="content">\n${cta}${content}${editor.putBack}\n</div>`;
+  const editor = pageEditor ? pageEditorScripts(pageEditor) : { content: (html) => html, open: '' };
+  const contentBlock = `<div class="content">\n${cta}${editor.content(content)}\n</div>`;
   const body = sidebar
     ? `<div class="enscribe-site-withsidebar">\n${sidebar}\n${contentBlock}\n</div>`
     : contentBlock;

@@ -93,19 +93,26 @@ With it:
   page's address: its source as the reader has it, and the page as the engine last drew it. It is written with every
   change, and again when the page has been drawn, so whichever way the reader leaves, nothing is left to be done then. A
   change undone by hand takes its entry with it.
-- **Who comes back to a changed page finds it changed.** What the engine drew is put in the page's place before
-  anything of the published one is seen, its own scripts run as on any page, and the status says `Changed here only`,
-  before an editor is opened or the engine has run. (A page left in Edit with a change that was not drawn yet is drawn
-  when it comes into sight, so there the engine runs at once.) The editor then opens with the changed source.
+- **Who comes back to a changed page finds it changed.** The page the engine drew is read in the place of the published
+  content, as a published page is read: its scripts run, once, and its words wait for no diagram's library. Nothing of the
+  published content is shown, loaded or run. The status says `Changed here only` with it, before an editor is opened or
+  the engine has run; the editor then opens with the changed source. (A page left in Edit with a change that was not
+  drawn yet is drawn when it comes into sight, so there the engine runs at once. Until it has, the published page
+  stands there, and the status says that there is a change.)
+- **What comes back is the page as reading shows it.** A light or dark that the reader picked for the page in the gear
+  is in its source, and shows when it is picked; reading shows the site's own, and so does a page that is come back to.
+- **No older visit comes back with older text.** For the way back a browser keeps a page as it stood. One that was kept
+  before the last change of it is given up by the browser, because the visit that writes the change sends a word to it;
+  the way back then loads the page anew, and finds the change. Where nobody edits, pages are kept as ever.
 - **Loading the page again brings the published page back**, and the entry is gone; closing the tab forgets them all. A
   tab that a browser dropped to save memory and loads again by itself is not loaded again by the reader: its changes
   are there.
 - **A page that was published anew wins.** An entry holds the mark of the page it was made on: what a visitor sees there,
-  its content as built and the pictures it shows. Where the published page has another mark, the change was made on a page
-  that is gone: the published one is shown, and the status says once `Your change is gone`.
-- **A chapter's change shows on its own page only.** The other chapters, each a page of its own, keep the numbers and the
-  names they were published with. To change those, every page would have to run the engine. (A live book is one page:
-  there a change shows in every chapter.)
+  its content as built and the pictures of the site it shows. Where the published page has another mark, the change was
+  made on a page that is gone: the published one is shown, and the status says once `Your change is gone`.
+- **A page's change shows on that page only.** A book's other chapters, each a page of its own, keep the numbers and the
+  names they were published with; so does one that is written in the same file. To change those, every page would have
+  to run the engine. (A live book is one page: there a change shows in every chapter.)
 
 **The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
 libraries, its tables' data, its included files — but shows a picture by its name, so the picture must

@@ -20,10 +20,11 @@ import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs'
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 const PNG = (byte) => Buffer.concat([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'), Buffer.from([byte])]);
 const FILES = {
-  'index.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<config editable />\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item src="plain" | Plain>\n<item src="bk" | Book>\n</nav>\n',
-  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\n<!-- a remark -->\n\nWords of one, with a link to <ref @sec:b> and to <ref @tab:d>.\n\n<include src="part.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<fig #fig:p src=pic.png | A picture.>\n',
-  'one/part.emd': 'Words of an included file.\n', 'one/data.csv': 'a,b\n1,2\n', 'one/pic.png': PNG(0),
+  'index.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<config editable />\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item src="tune" | Tune>\n<item src="plain" | Plain>\n<item src="bk" | Book>\n</nav>\n',
+  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\n<!-- a remark -->\n\nWords of one, with a link to <ref @sec:b> and to <ref @tab:d>.\n\n<include src="part.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<fig #fig:p src=pic.png | A picture.>\n\n<fig #fig:q src="a%20b.png" | Another.>\n\n<svg width=9 height=9 | <image href="inside.png" width=9 height=9 />>\n',
+  'one/part.emd': 'Words of an included file.\n', 'one/data.csv': 'a,b\n1,2\n', 'one/pic.png': PNG(0), 'one/a b.png': PNG(0), 'one/inside.png': PNG(0),
   'two/index.emd': '<meta type=article slug=two>\n<title | Two>\n</meta>\n\nWords of two.\n\n<section #sec:t | Part>\n\nText.\n',
+  'tune/index.emd': '<meta type=article slug=tune>\n<title | Tune>\n</meta>\n\nWords before a tune.\n\n<diagram abc | X:1\nK:C\nCDEF|>\n',
   'plain/index.emd': '<meta type=article slug=plain>\n<title | Plain>\n</meta>\n\nNothing else.\n',
   'bk/index.emd': '<meta type=book slug=bk>\n<title | Book>\n</meta>\n\n<chapter src=a.emd />\n\n<chapter src=b.emd />\n\n<chapter src=c.emd />\n',
   'bk/a.emd': '<meta title="First" />\n\n<section #sec:a | Alpha>\n\nText of a.\n',
@@ -43,8 +44,8 @@ export async function run_tests() {
     // ── (1) the mark of a page ──────────────────────────────────────────────────────────────────────────
     const src = join(dir, 'src'); write(src, FILES);
     const first = marks(src);
-    assert.deepEqual(Object.keys(first).sort(), ['bk/first.html', 'bk/second.html', 'bk/third.html', 'index.html', 'plain/index.html', 'two/index.html'], 'each page with an editor has a mark');
-    assert.equal(new Set(Object.values(first)).size, 6, 'its own');
+    assert.deepEqual(Object.keys(first).sort(), ['bk/first.html', 'bk/second.html', 'bk/third.html', 'index.html', 'plain/index.html', 'tune/index.html', 'two/index.html'], 'each page with an editor has a mark');
+    assert.equal(new Set(Object.values(first)).size, 7, 'its own');
     assert.deepEqual(marks(src), first, 'built twice, the same');
     for (const [what, file, text, changed] of [
       ['its words', 'two/index.emd', FILES['two/index.emd'].replace('Words', 'Other words'), ['two/index.html']],
@@ -52,6 +53,8 @@ export async function run_tests() {
       ['a file it includes', 'one/part.emd', 'Other words.\n', ['index.html']],
       ['a table\'s data', 'one/data.csv', 'a,b\n1,3\n', ['index.html']],
       ['a picture, under the same name', 'one/pic.png', PNG(1), ['index.html']],
+      ['a picture whose name is written with an escape', 'one/a b.png', PNG(1), ['index.html']],
+      ['a picture inside a drawing', 'one/inside.png', PNG(1), ['index.html']],
       ['the name of a section it refers to, on another page', 'bk/b.emd', FILES['bk/b.emd'].replace('Beta', 'Gamma'), ['bk/second.html', 'index.html']],
       ['a number that moved, because another chapter has a figure more', 'bk/b.emd', FILES['bk/b.emd'].replace('Text of b.', '<fig #fig:n src=b.png | New.>'), ['bk/second.html', 'bk/third.html']],
       ['the title of another chapter, which stands in its list', 'bk/a.emd', FILES['bk/a.emd'].replace('First', 'Opening'), ['bk/first.html', 'bk/second.html', 'bk/third.html']],
@@ -86,25 +89,30 @@ async function inBrowser(dir, src) {
     var el = document.querySelector('.content'), status = document.querySelector('[data-edit-status]');
     if (el && status && el.querySelector('p') && getComputedStyle(el).visibility !== 'hidden' && !document.querySelector('.enscribe-edit-main[data-enscribe-mode="side"]')) {
       var entry = JSON.parse(sessionStorage.getItem('enscribe:change:' + location.pathname)), shows = el.textContent.includes('is added.');
-      var fault = shows && !/Changed here/.test(status.textContent) ? 'a change shown without its words: "' + status.textContent + '"' : entry && entry.html && !shows ? 'the published page seen in place of the changed one' : null;
+      var fault = shows && !/Changed here/.test(status.textContent) ? 'a change shown without its words: "' + status.textContent + '"' : entry && entry.html && !shows && !/is gone/.test(status.textContent) ? 'the published page seen in place of the changed one' : null;
       if (fault && window.fault !== fault) { window.fault = fault; fetch('/fault?' + encodeURIComponent(location.pathname + ': ' + fault)); } } } catch (err) {} requestAnimationFrame(look); })();</script>`;
-  let slow = 0;   // how long the editor's files take
+  let slow = 0;        // how long the editor's files take
+  let refuse = false;  // they cannot be had
+  const ABC = readFileSync(fileURLToPath(import.meta.resolve('abcjs/dist/abcjs-basic-min.js')), 'utf8');   // a tune's library, from here and not from the web
+  const here = (text) => text.replace(/https:\/\/[^"'`\s]+abcjs[^"'`\s]*/g, '/abc.js');
   const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
   const server = createServer(async (q, s) => {
     const url = new URL(q.url, 'http://x'); let p = decodeURIComponent(url.pathname);
     if (p === '/fault') faults.push(decodeURIComponent(url.search.slice(1)));
+    if (p === '/abc.js') { s.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'max-age=600' }); s.end(ABC); return; }
     if (p.endsWith('/')) p += 'index.html';
-    const f = join(out, p); if (!existsSync(f)) { s.writeHead(404); s.end(); return; }
+    const f = join(out, p); if (!existsSync(f) || (refuse && extname(f) !== '.html')) { s.writeHead(404); s.end(); return; }
     if (slow && extname(f) !== '.html') await wait(slow);
-    s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain', 'cache-control': 'no-store' });
-    if (extname(f) !== '.html') { s.end(readFileSync(f)); return; }
-    const html = readFileSync(f, 'utf8').replace('<head>', () => `<head>${WATCH}`);
+    s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain', 'cache-control': 'no-cache' });
+    if (extname(f) !== '.html') { s.end(extname(f) === '.js' ? here(readFileSync(f, 'utf8')) : readFileSync(f)); return; }
+    const html = here(readFileSync(f, 'utf8')).replace('<head>', () => `<head>${WATCH}`);
     const half = html.indexOf('</p>', html.indexOf('<div class="content">')) + 4;
     s.write(html.slice(0, half)); await wait(60); s.end(html.slice(half));
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined);
+  const opens = (options) => openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined, options);
+  const browser = await opens(); let keeping;
   const until = async (p, fn, what, arg) => { for (let i = 0; i < 120; i++) { if (await p.eval(fn, arg).catch(() => false)) return; await wait(50); } assert.fail(`${what}: it did not come about in 6 s`); };
   const press = (p, mode) => p.click(`button[data-enscribe-mode="${mode}"]`);
   const goes = async (p, to, act) => { await act(); await until(p, (h) => location.pathname === h && document.readyState === 'complete', `at ${to}`, to); await wait(80); };
@@ -119,15 +127,15 @@ async function inBrowser(dir, src) {
   const shown = (p) => p.eval(() => { const c = (document.querySelector('[data-edit-pane="preview"]') ?? document.querySelector('.content')).cloneNode(true); c.querySelectorAll('script').forEach((s) => s.remove()); return c.innerHTML.replace(/ (aria-expanded|aria-current|class="enscribe-toc-active")(="[^"]*")?/g, '').trim(); });
   const kept = (p) => p.eval(() => Object.keys(sessionStorage).filter((k) => k.startsWith('enscribe:change:')).length);
   /** Open the editor, add a word to the source, and wait until the page says where the change is. */
-  const change = async (p, word, mode = 'side') => {
+  const change = async (p, word, mode = 'side', more = '') => {
     await press(p, mode); await until(p, () => document.querySelector('.cm-content') && document.querySelector('[data-edit-status]').textContent !== 'Opening…', 'the editor opens');
-    await p.eval((w) => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.dispatch({ changes: { from: v.state.doc.length, insert: `\n\n${w} is added.\n` } }); }, word);
+    await p.eval((text) => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.dispatch({ changes: { from: v.state.doc.length, insert: text } }); }, `\n\n${word} is added.\n${more}`);
     if (mode === 'side') await until(p, (w) => document.querySelector('[data-edit-pane="preview"]').textContent.includes(w), 'the page follows', word);
   };
   const HERE = SAVE_STATUS.here; const is = (seen, want, what) => assert.deepEqual(Object.fromEntries(Object.keys(want).map((k) => [k, seen[k]])), want, what);
   try {
     let p = await browser.page(false); await p.setViewport({ width: 1300, height: 900 });
-    const said = []; p.onConsole((type, text) => { if (type === 'error' && !/Failed to load resource/.test(text)) said.push(text); });
+    const said = []; p.onConsole((type, text) => { if (type === 'error' && !/Failed to load resource|the editor could not be loaded/.test(text)) said.push(text); });
 
     // A link to another page, and a link back.
     await p.goto(`${base}/two/`); await change(p, 'ALPHA');
@@ -159,11 +167,25 @@ async function inBrowser(dir, src) {
     // A page's own scripts run in what is put back: a reference has its preview, on a page that was never opened in the editor here.
     await link(p, '/'); await until(p, () => !!document.querySelector('.content a.ref[href="#tab:d"]')?._tippy, 'a reference in the published page has its preview'); await change(p, 'DELTA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/');
     await until(p, () => !!document.querySelector('.content a.ref[href="#tab:d"]')?._tippy, 'a reference in the kept page has its preview'); is(await look(p, 'DELTA'), { status: HERE.text, has: true, engine: false }, 'the kept page');
+    assert.equal(await p.eval(async () => { document.querySelector('.content a.ref[href="#tab:d"]').dispatchEvent(new MouseEvent('mouseenter')); await new Promise((r) => setTimeout(r, 400)); return document.querySelectorAll('.tippy-box').length; }), 1, 'one, as on a published page: what the published content had to run was not run');
+
+    // A tune is drawn once, after the words: where the page has one, and where the change brings the first.
+    const drawing = () => p.eval(() => { const svg = document.querySelectorAll('.content [data-enscribe-dsl="abc"] svg'); return `${svg.length} drawing, ${svg[0]?.querySelectorAll('path').length} strokes`; });
+    await link(p, '/tune/'); const published = await drawing(); assert.match(published, /^1 drawing, [1-9]/);
+    await change(p, 'THETA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/tune/'); assert.equal(await drawing(), published, 'the tune of the changed page'); is(await look(p, 'THETA'), { status: HERE.text, has: true, engine: false }, 'which was put back');
+    assert.ok(await p.eval(() => { const c = document.querySelector('.content'); return c.querySelector('script[src="/abc.js"]').compareDocumentPosition(c.querySelector('p')) & Node.DOCUMENT_POSITION_PRECEDING; }), 'its words do not wait for the library');
+    await link(p, '/plain/'); await change(p, 'IOTA', 'side', '\n<diagram abc | X:1\nK:C\nCDEF|>\n'); await press(p, 'view'); await link(p, '/two/'); await link(p, '/plain/'); assert.equal(await drawing(), published, 'the first tune of a page'); await p.reload(); is(await look(p, 'IOTA'), { status: '', has: false }, 'gone again');
 
     // Left in Edit with a change that was not drawn; on another page the reader turns to View. Back, it is drawn.
     await link(p, '/two/'); await change(p, 'EPSILON', 'edit'); await link(p, '/plain/'); await until(p, () => !!document.querySelector('.cm-content'), 'still editing'); await press(p, 'view');
     await link(p, '/two/'); await until(p, () => document.querySelector('.content').textContent.includes('EPSILON is added'), 'a change that was not drawn is drawn');
     is(await look(p, 'EPSILON'), { status: HERE.text, has: true, mode: 'view' }, 'and the page says so');
+
+    // The same, and the editor's files cannot be had: the page is the published one, and the change is not passed over.
+    await press(p, 'edit'); await p.eval(() => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.dispatch({ changes: { from: v.state.doc.length, insert: '\nEPSILON twice.\n' } }); });
+    await link(p, '/plain/'); await until(p, () => !!document.querySelector('.cm-content'), 'still editing'); await press(p, 'view'); refuse = true; await link(p, '/two/');
+    await until(p, (w) => document.querySelector('[data-edit-status]').textContent === w, 'both are said', `${HERE.text} · ${SAVE_STATUS.notLoaded.text}`); is(await look(p, 'EPSILON'), { has: false, why: `${HERE.title} ${SAVE_STATUS.notLoaded.title}` }, 'where it is, and what to do'); refuse = false;
+    await press(p, 'view'); await until(p, () => document.querySelector('.content').textContent.includes('EPSILON twice'), 'pressed again, the change is drawn');
 
     // Come back to in Side by side, the changed page stands there and says so while the editor is on its way.
     await press(p, 'side'); await link(p, '/plain/'); slow = 300; await link(p, '/two/');
@@ -197,15 +219,24 @@ async function inBrowser(dir, src) {
       else { await until(p, () => document.querySelector('.content').textContent.includes('ZETA is added'), 'the page is drawn from its source'); is(await look(p, 'ZETA'), { status: HERE.text, has: true }, 'and says so'); }
     }
 
+    // For the way back a browser keeps pages as they stood. An older visit to a page never comes back with its older text.
+    keeping = await opens({ keepsPages: true }); p = await keeping.page(false); await p.setViewport({ width: 1300, height: 900 });
+    const visit = (name) => p.eval((n) => { window.visit ??= n; return window.visit; }, name);
+    await p.goto(`${base}/two/`); await visit('first'); await link(p, '/plain/'); await visit('between'); await link(p, '/two/'); await visit('second');
+    await back(p, '/plain/'); await back(p, '/two/'); assert.equal(await visit('anew'), 'first', 'where nobody edits, the way back is as quick as ever: the page is kept');
+    await link(p, '/plain/'); await link(p, '/two/'); await visit('third'); await change(p, 'KAPPA'); await press(p, 'view'); await back(p, '/plain/'); await back(p, '/two/');
+    assert.equal(await visit('anew'), 'anew', 'an older visit is not kept'); is(await look(p, 'KAPPA'), { status: HERE.text, has: true }, 'back at the visit before the change, the page is the changed one');
+    await link(p, '/plain/'); await link(p, '/two/'); await p.reload(); await back(p, '/plain/'); await back(p, '/two/'); is(await look(p, 'KAPPA'), { status: '', has: false }, 'and after the published page was brought back, the published one');
+
     // The sentence behind the status, with a finger and with the keyboard.
     p = await browser.page(false, { phone: true }); await p.goto(`${base}/two/`); await change(p, 'ETA', 'edit');
     const note = () => p.eval(() => { const d = document.querySelector('.enscribe-edit-why'); const b = d.querySelector('p').getBoundingClientRect(); return { open: d.open, read: d.open && b.width > 100 && b.left >= 0 && b.right <= document.documentElement.clientWidth }; });
     assert.deepEqual(await note(), { open: false, read: false }); await p.click('.enscribe-edit-why summary'); assert.deepEqual(await note(), { open: true, read: true }, 'a touch shows the sentence, whole, on a phone');
     await p.focus('.enscribe-edit-why summary'); await p.press('Escape'); assert.equal((await note()).open, false, 'Escape closes it'); await p.focus('.enscribe-edit-why summary'); await p.press('Enter'); assert.deepEqual(await note(), { open: true, read: true }, 'a key shows it'); await p.click('.enscribe-site-brand span, .content p'); assert.equal((await note()).open, false, 'a press elsewhere closes it');
     assert.deepEqual([faults, said], [[], []], 'at no moment was a changed page without its words, or the published one in its place; and no page reported an error');
-    console.log('PASS: change-stays — #469 in a real browser: over links, Back, chapters, a page published anew, two sites, a browser that keeps nothing; a changed page always says so, and its sentence can be read by touch and by key (Tier 2)');
+    console.log('PASS: change-stays — #469 in a real browser: over links, Back, pages the browser keeps, chapters, a tune, a page published anew, two sites, a browser that keeps nothing; a changed page always says so, and its sentence can be read by touch and by key (Tier 2)');
   } finally {
-    await browser.close();
+    await browser.close(); await keeping?.close();
     server.close();
   }
 }

@@ -53,6 +53,7 @@ import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master
 import { COVER_STEM } from '../master-document/live-book.js';
 import { fileOfChapter } from '../master-document/book-scaffold.js';
 import { TWO_COLUMNS } from '../master-document/live-edit-view.js';
+import { buildWebsiteDslHead, collectDslNames } from '../master-document/website-shell.js';
 import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
@@ -1406,7 +1407,7 @@ function showSiteArticle({ control, region, proc, file, changes, undrawn, render
  * @returns {Promise<void>} once the page is in its mode
  */
 export async function editBuiltPage({ page, source, references, mode, kept = null, gone = false, editorFactory }) {
-  const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip' });   // the page's head has them
+  const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip', dslMode: 'skip' });   // the page's head has the first two
   const targets = new Map(Object.entries(references.targets));
   const site = siteLinks({
     seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
@@ -1426,7 +1427,8 @@ export async function editBuiltPage({ page, source, references, mode, kept = nul
   const changes = pageChanges(textsIn(loaded), { tab: readersChange(page.mark), gone });
   if (kept) changes.texts.set(file, kept.text);
   const shown = { control, region, changes, undrawn: !!kept && kept.html === undefined, debounceMs: 250, assets: {} };   // the files a page shows stand beside it
-  const finish = (html) => links.finish(html, page.slug);
+  // What draws the diagrams comes after the words, as on the page as it was built (#717).
+  const finish = (html) => links.finish(html, page.slug) + buildWebsiteDslHead(collectDslNames(html));
   if (page.chapter == null) {
     // Opening the editor changes nothing of the page, so its own light or dark is not shown until the reader picks one.
     await showSiteArticle({

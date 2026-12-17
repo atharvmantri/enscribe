@@ -59,13 +59,21 @@ export function readersState(up) {
  *
  * `kept()`: the entry, or null. `keep(text, html)` is called with every change, and with `html` when it has been drawn.
  * False: the browser refuses. A refused drawing leaves the entry of the change itself; a refused change leaves none.
+ *
+ * For the way back a browser keeps a page as it stood. An earlier visit to this page, kept so, does not have what is
+ * written now, and would show and save its older text. So every visit listens, and whoever writes sends a word: a page
+ * that gets one while it is kept is given up, and the way back loads it anew.
  */
 export function readersChange(mark) {
   var key = 'enscribe:change:' + window.location.pathname;
-  function drop() { try { sessionStorage.removeItem(key); } catch (err) { /* nothing is stored, so nothing is left */ } }
+  var visits = window.BroadcastChannel && new window.BroadcastChannel(key);
+  if (visits) visits.onmessage = function () {};
+  function tell() { if (visits) visits.postMessage(0); }
+  function drop() { tell(); try { sessionStorage.removeItem(key); } catch (err) { /* nothing is stored, so nothing is left */ } }
   return {
     kept: function () { try { return JSON.parse(sessionStorage.getItem(key)); } catch (err) { return null; } },
     keep: function (text, html) {
+      tell();
       try { sessionStorage.setItem(key, JSON.stringify({ mark: mark, text: text, html: html })); return true; }
       catch (err) { if (html === undefined) drop(); return false; }
     },
@@ -90,34 +98,32 @@ export function sayStatus(corner, words, more) {
   why.parentNode.hidden = !title;
 }
 
-// Runs where the page's content ends. A change the reader comes back to takes the place of the published content: the
-// parser reads the page the engine drew as it reads a published one, so its scripts run as they do there.
+// Runs where the page's content begins. A change the reader comes back to takes its place: the parser reads the page the
+// engine drew as it reads a published one, then the published content into a `<template>`, where nothing is shown, loaded
+// or run.
 function putBack(page, change, say) {
-  var script = document.currentScript;
-  var content = script.parentNode;
-  var held = document.querySelector('style[data-enscribe-held]');
-  if (held) held.remove();
+  document.currentScript.remove();
   var came = performance.getEntriesByType('navigation')[0];
   if (came && came.type === 'reload') change.drop();   // the reader asks for the published page
   var was = change.kept();
-  var gone = was && was.mark !== page.mark;
-  var drawn = was && !gone && was.html !== undefined;
-  if (gone || drawn) say(document.querySelector('.enscribe-shell-actions'), gone ? page.words.gone : page.words.here);
-  while (drawn && content.firstChild !== script) content.firstChild.remove();
-  script.remove();
-  if (drawn) document.write(was.html);
+  if (!was) return;
+  var gone = was.mark !== page.mark;
+  say(document.querySelector('.enscribe-shell-actions'), gone ? page.words.gone : page.words.here);
+  if (!gone && was.html !== undefined) document.write(was.html + '<template data-enscribe-published>');
 }
 
 function bindPageEditor(page, readers, change, sayStatus) {
   var corner = document.querySelector('.enscribe-shell-actions');
   var group = document.querySelector('.enscribe-modes');
   if (!corner || !group) return;
+  var published = document.querySelector('[data-enscribe-published]');
+  if (published) published.remove();
   // What `putBack` found. A change that was not drawn is the engine's to draw, also for a reader in View.
   var was = change.kept();
   var gone = !!was && was.mark !== page.mark;
   if (gone) { change.drop(); was = null; }
   var undrawn = !!was && was.html === undefined;
-  var atRest = gone ? page.words.gone : was && !undrawn ? page.words.here : page.words.nothing;
+  var atRest = gone ? page.words.gone : was ? page.words.here : page.words.nothing;
   var side = group.querySelector('[data-enscribe-mode="side"]');
   var wide = window.matchMedia(page.wide);
   function fit() { side.hidden = !wide.matches; mark(last); }
@@ -237,8 +243,8 @@ const inline = (f, ...given) => `(${f.toString()})(${given.join()});`;
 const asJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 /**
- * The scripts of one page: `open` ends the page; `hold` stands before its content and `putBack` ends it. `hold` keeps
- * the published content out of sight while it comes in, on a page that has a change to put back.
+ * The scripts of one page: `content` puts the first one before the page's content, and `open` ends the page. The
+ * `</template>` behind the content closes what `putBack` opens; where it opened nothing, a browser passes over it.
  * @param {object} page - {slug, chapter, mark, up, variant, files}: which page it is (browser.js editBuiltPage), the mark
  *   of what it shows, and where its files are
  */
@@ -247,8 +253,7 @@ export function pageEditorScripts({ mark, ...page }) {
   const change = `(${readersChange.toString()})(${JSON.stringify(mark)})`;
   const told = asJson({ ...page, mark, wide: TWO_COLUMNS, words: { nothing, opening, notLoaded, fromDisk, here, gone } });
   return {
-    hold: "<script>try { if (sessionStorage.getItem('enscribe:change:' + location.pathname)) document.head.insertAdjacentHTML('beforeend', '<style data-enscribe-held>.content { visibility: hidden; }</style>'); } catch (err) { /* nothing is stored */ }</script>",
-    putBack: `<script>${inline(putBack, asJson({ mark, words: { here, gone } }), change, sayStatus)}</script>`,
+    content: (html) => `<script>${inline(putBack, asJson({ mark, words: { here, gone } }), change, sayStatus)}</script>${html}</template>`,
     open: `<script data-enscribe-page-editor>${inline(bindPageEditor, told, `(${readersState.toString()})(${JSON.stringify(page.up)})`, change, sayStatus)}</script>`,
   };
 }

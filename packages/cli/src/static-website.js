@@ -178,6 +178,8 @@ export function pageFileNames(html) {
   return { shown: found.src, linked: found.href };
 }
 
+const PICTURE = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
+
 /**
  * The mark of a page: it changes with whatever a visitor sees there (#469), so by it a change made on a page that has been
  * published anew since is known (delivery-modes.md §"An editor on a built page"). It is made from the page's content as built,
@@ -187,8 +189,10 @@ export function pageFileNames(html) {
  */
 function markOf(html, baseDir) {
   const seen = createHash('sha256').update(html);
-  for (const name of pageFileNames(html).shown) {
-    try { seen.update(name).update(readFileSync(join(baseDir, name))); } catch { /* a picture that is not there: the page shows none */ }
+  const { shown, linked } = pageFileNames(html);
+  for (const name of [...shown, ...linked.filter((n) => PICTURE.test(n))]) {   // a drawing in the page shows a picture by `href`
+    const file = [name, name.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
+    if (file) seen.update(name).update(readFileSync(file));
   }
   return seen.digest('base64url').slice(0, 16);
 }
