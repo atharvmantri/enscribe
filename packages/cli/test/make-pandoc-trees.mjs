@@ -57,7 +57,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 import { restatedFiles, restateLatex } from '../src/latex-source.js';
 
@@ -106,6 +106,19 @@ export function leftOutFilterSha256(from) {
 const filterFields = (from) => {
   const [media, leftOut] = [mediaFilterSha256(from), leftOutFilterSha256(from)];
   return { ...(media ? { 'media-filter-sha256': media } : {}), ...(leftOut ? { 'left-out-filter-sha256': leftOut } : {}) };
+};
+
+/**
+ * The hash of what the second call reads the LaTeX pieces of a file of another format with ("LaTeX written in
+ * Markdown"): its filter and the LaTeX table's macro file; for a tree that holds a piece, read or not, of a reader that
+ * is not LaTeX's, whose record the call made; null for any other.
+ */
+export function piecesSha256(from, tree) {
+  return readerName(from) !== 'latex' && holdsLatexPieces(tree) ? textSha256(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex')}`) : null;
+}
+const piecesField = (from, tree) => {
+  const hash = piecesSha256(from, tree);
+  return hash ? { 'pieces-sha256': hash } : {};
 };
 
 /** The hash of a table's macro file ("The macro file"), or null for a table with none. */
@@ -165,6 +178,7 @@ export function makeTree(source, from) {
     'source-sha256': sourceSha256(source),
     ...includedField(source, pasted),
     ...filterFields(from),
+    ...piecesField(from, tree),
     ...(media.length ? { 'media': heldPictureNames(media) } : {}),
     'tree': tree,
   };
@@ -269,7 +283,7 @@ export function makeTextTree(text, reader, table = 'pandoc') {
     writeFileSync(file, readsWord(reader) ? wordFile(text) : text);
     const tree = runPandoc(file, reader, { table });
     delete tree.media;
-    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, text)), 'source-sha256': textSha256(text), ...filterFields(reader), 'tree': tree };
+    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, text)), 'source-sha256': textSha256(text), ...filterFields(reader), ...piecesField(reader, tree), 'tree': tree };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -293,11 +307,43 @@ function makeRowTrees() {
       rmSync(dir, { recursive: true, force: true });
     }
   }
+  for (const { key, table, row, example } of piecesTripJobs()) {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-trip-'));
+    try {
+      const { tree } = exportedTree(table, framedRowExample(table, 'export', row, example), dir);
+      if (tree && holdsLatexPieces(tree)) { out[key] = makePiecesTrip(tree); trips++; }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
   writeFileSync(ROW_TREES_PATH, JSON.stringify(out, null, 1) + '\n');
   console.log(`${ROW_TREES_PATH}  (${Object.keys(out).length - trips} trees, ${trips} export round trips, pandoc ${pandocVersion()})`);
 }
 
 // ─── the export rows of LaTeX's table ─────────────────────────────────────────
+
+/**
+ * The round trips of the general table's export rows whose tree holds LaTeX ("LaTeX written in Markdown"): `{ key, table,
+ * row, example }`, as exportTripJobs gives them for a written table, for each of its own rows and the frames they
+ * stand in. Its rows run through no file; what comes back is the tree with its LaTeX read, as the import of a Markdown
+ * file reads it, stored, so that the guard needs no Pandoc.
+ */
+export function piecesTripJobs() {
+  const table = INTERCHANGE.pandoc;
+  const jobs = new Map();
+  for (const row of (table.export ?? []).filter((r) => !r.inherited)) {
+    for (const example of [row.example, '']) {
+      const key = exportTripKey(table, row, example);
+      if (!jobs.has(key)) jobs.set(key, { key, table, row, example });
+    }
+  }
+  return [...jobs.values()];
+}
+/** A stored round trip of an exported tree that holds LaTeX, made now: the tree with its LaTeX read. Needs Pandoc. */
+export function makePiecesTrip(tree) {
+  const read = readLatexPieces(structuredClone(tree));
+  return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), ...piecesField('markdown', read), 'tree': read };
+}
 
 /** The tables whose export rows also run through the file their format's writer makes (interchange.md, "The guard"). */
 export const WRITTEN_TABLES = Object.freeze(['latex', 'quarto']);
@@ -371,7 +417,8 @@ export function makeExportTrip(table, tree) {
     writeFileSync(file, written);
     const reader = detectFormat(file);
     const table = tableFor(file);
-    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, written)), 'written': written, 'tree': runPandoc(file, reader, { table, onMessage: () => {} }) };
+    const read = runPandoc(file, reader, { table, onMessage: () => {} });
+    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, written)), 'written': written, 'tree': read, ...piecesField(reader, read) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

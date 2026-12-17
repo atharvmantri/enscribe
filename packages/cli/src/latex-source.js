@@ -468,10 +468,12 @@ export function readInFiles(path, by = textOf(path)?.text ?? '') {
  * Only a file that holds a form has a copy (`main` is null without one). A file read in by a path from the root of
  * the disk is found by no folder, and has none (the spec says so).
  */
-export function restatedFiles(path) {
-  const read = textOf(path);
+export function restatedFiles(path, pieces = null) {
+  // The LaTeX written in a file of another format ("LaTeX written in Markdown"): what its pieces read in is looked for
+  // from the file's folder, and given as it would be from a `.tex`; the file itself has no copy.
+  const read = pieces === null ? textOf(path) : { text: pieces, encoding: 'utf8' };
   if (!read) return { main: null, readIn: [], entries: [] };
-  const files = readInFiles(path);
+  const files = readInFiles(path, read.text);
   const stands = standsOf(read.text, files);
   const entries = [];
   const copyOf = (file, where) => {
@@ -482,10 +484,26 @@ export function restatedFiles(path) {
     return restated.text === file.text ? null : { ...file, text: restated.text, encoding };
   };
   return {
-    main: copyOf({ name: basename(path), ...read }, 'body'),
+    main: pieces === null ? copyOf({ name: basename(path), ...read }, 'body') : null,
     readIn: files.filter((f) => !isAbsolute(f.name)).map((f) => copyOf(f, stands.get(f.name))).filter(Boolean),
     entries,
   };
+}
+
+/** The commands that define, which a header holds for the body after it: commands, environments, theorem kinds, operators. */
+const DEFINES = { newcommand: '*{[[{', renewcommand: '*{[[{', providecommand: '*{[[{', newenvironment: '*{[[{{', renewenvironment: '*{[[{{',
+  newtheorem: '*{[{[', theoremstyle: '{', DeclareMathOperator: '*{{' };
+/**
+ * What a document's header defines for its body, read by the parser ("LaTeX written in Markdown"): each definition (a
+ * command, an environment, a kind of theorem, an operator) as written, one to a line; not its settings and packages,
+ * which set nothing a piece holds.
+ */
+export function definitionsOf(text) {
+  const nodes = nodesOf(text);
+  return [...nodes.entries()].flatMap(([i, node]) => {
+    const its = isMacro(node, DEFINES) ? argumentsAfter(nodes, i, DEFINES[node.content]) : null;
+    return its ? [`${text.slice(start(node), stop(nodes[its.at]))}\n`] : [];
+  }).join('');
 }
 
 /**
