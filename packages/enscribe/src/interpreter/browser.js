@@ -50,10 +50,9 @@ import {
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
-import { COVER_STEM } from '../master-document/live-book.js';
+import { COVER_STEM, diagramScripts } from '../master-document/live-book.js';
 import { fileOfChapter } from '../master-document/book-scaffold.js';
 import { TWO_COLUMNS } from '../master-document/live-edit-view.js';
-import { buildWebsiteDslHead, collectDslNames } from '../master-document/website-shell.js';
 import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
@@ -853,7 +852,7 @@ function pageChanges(published, { tab = null, gone = false } = {}) {
   let where = SAVE_STATUS.here;
   const any = () => [...texts].some(([file, text]) => text !== published(file));
   return {
-    texts, any, published,
+    texts, any,
     textOf: (file) => texts.get(file) ?? published(file),
     set(file, text) {
       texts.set(file, text);
@@ -862,8 +861,16 @@ function pageChanges(published, { tab = null, gone = false } = {}) {
       if (!any()) tab.drop();
       else where = tab.keep(text) ? SAVE_STATUS.here : SAVE_STATUS.untilYouLeave;
     },
-    /** The page shows `file` as it is now, drawn as `html`. */
-    drawn(file, html) { if (tab && any()) tab.keep(texts.get(file), html); },
+    /**
+     * The page shows `file` as it is now, drawn as `html`. The tab keeps that as the browser reads it, every tag closed:
+     * what a half-written drawing leaves open would take in the rest of the page it is put back into.
+     */
+    drawn(file, html) {
+      if (!tab || !any()) return;
+      const read = document.createElement('template');
+      read.innerHTML = html;
+      tab.keep(texts.get(file), read.innerHTML);
+    },
     words: () => (any() ? where : atRest),
   };
 }
@@ -1427,13 +1434,13 @@ export async function editBuiltPage({ page, source, references, mode, kept = nul
   const changes = pageChanges(textsIn(loaded), { tab: readersChange(page.mark), gone });
   if (kept) changes.texts.set(file, kept.text);
   const shown = { control, region, changes, undrawn: !!kept && kept.html === undefined, debounceMs: 250, assets: {} };   // the files a page shows stand beside it
-  // What draws the diagrams comes after the words, as on the page as it was built (#717).
-  const finish = (html) => links.finish(html, page.slug) + buildWebsiteDslHead(collectDslNames(html));
+  const finish = (html) => links.finish(html, page.slug);
   if (page.chapter == null) {
     // Opening the editor changes nothing of the page, so its own light or dark is not shown until the reader picks one.
     await showSiteArticle({
       ...shown, file, proc, siteVariant: page.variant, showOwnVariant: false,
-      render: (edited) => finish(renderLoaded({ ...book, source: edited, data: links.data(page.slug) })),
+      // What draws the diagrams comes after the words (#717), as a chapter's view has it.
+      render: (edited) => { const html = finish(renderLoaded({ ...book, source: edited, data: links.data(page.slug) })); return html + diagramScripts(html); },
     });
   } else {
     await liveBook({

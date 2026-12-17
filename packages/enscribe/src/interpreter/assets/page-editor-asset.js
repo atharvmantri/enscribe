@@ -57,7 +57,7 @@ export function readersState(up) {
  * the `mark` of the page it was made on (the build gives each page one), its source, and the page as the engine last
  * drew it, when it has drawn this source.
  *
- * `kept()`: the entry, or null. `keep(text, html)` is called with every change, and with `html` when it has been drawn.
+ * `kept()`: the entry, or null; `gone` in it says that the page was published anew since. `keep(text, html)` is called with every change, and with `html` when it has been drawn.
  * False: the browser refuses. A refused drawing leaves the entry of the change itself; a refused change leaves none.
  *
  * For the way back a browser keeps a page as it stood. An earlier visit to this page, kept so, does not have what is
@@ -71,7 +71,12 @@ export function readersChange(mark) {
   function tell() { if (visits) visits.postMessage(0); }
   function drop() { tell(); try { sessionStorage.removeItem(key); } catch (err) { /* nothing is stored, so nothing is left */ } }
   return {
-    kept: function () { try { return JSON.parse(sessionStorage.getItem(key)); } catch (err) { return null; } },
+    kept: function () {
+      var was = null;
+      try { was = JSON.parse(sessionStorage.getItem(key)); } catch (err) { /* nothing is stored */ }
+      if (was) was.gone = was.mark !== mark;
+      return was;
+    },
     keep: function (text, html) {
       tell();
       try { sessionStorage.setItem(key, JSON.stringify({ mark: mark, text: text, html: html })); return true; }
@@ -99,17 +104,15 @@ export function sayStatus(corner, words, more) {
 }
 
 // Runs where the page's content begins. A change the reader comes back to takes its place: the parser reads the page the
-// engine drew as it reads a published one, then the published content into a `<template>`, where nothing is shown, loaded
-// or run.
-function putBack(page, change, say) {
+// engine drew as it reads a published one, then the published content into a `<template>`, where nothing is shown or run.
+function putBack(words, change, say) {
   document.currentScript.remove();
-  var came = performance.getEntriesByType('navigation')[0];
-  if (came && came.type === 'reload') change.drop();   // the reader asks for the published page
   var was = change.kept();
   if (!was) return;
-  var gone = was.mark !== page.mark;
-  say(document.querySelector('.enscribe-shell-actions'), gone ? page.words.gone : page.words.here);
-  if (!gone && was.html !== undefined) document.write(was.html + '<template data-enscribe-published>');
+  var came = performance.getEntriesByType('navigation')[0];
+  if (came && came.type === 'reload') { change.drop(); return; }   // the reader asks for the published page
+  say(document.querySelector('.enscribe-shell-actions'), was.gone ? words.gone : words.here);
+  if (!was.gone && was.html !== undefined) document.write(was.html + '<template data-enscribe-published>');
 }
 
 function bindPageEditor(page, readers, change, sayStatus) {
@@ -120,7 +123,7 @@ function bindPageEditor(page, readers, change, sayStatus) {
   if (published) published.remove();
   // What `putBack` found. A change that was not drawn is the engine's to draw, also for a reader in View.
   var was = change.kept();
-  var gone = !!was && was.mark !== page.mark;
+  var gone = !!was && was.gone;
   if (gone) { change.drop(); was = null; }
   var undrawn = !!was && was.html === undefined;
   var atRest = gone ? page.words.gone : was ? page.words.here : page.words.nothing;
@@ -253,7 +256,7 @@ export function pageEditorScripts({ mark, ...page }) {
   const change = `(${readersChange.toString()})(${JSON.stringify(mark)})`;
   const told = asJson({ ...page, mark, wide: TWO_COLUMNS, words: { nothing, opening, notLoaded, fromDisk, here, gone } });
   return {
-    content: (html) => `<script>${inline(putBack, asJson({ mark, words: { here, gone } }), change, sayStatus)}</script>${html}</template>`,
+    content: (html) => `<script>${inline(putBack, asJson({ here, gone }), change, sayStatus)}</script>${html}</template>`,
     open: `<script data-enscribe-page-editor>${inline(bindPageEditor, told, `(${readersState.toString()})(${JSON.stringify(page.up)})`, change, sayStatus)}</script>`,
   };
 }

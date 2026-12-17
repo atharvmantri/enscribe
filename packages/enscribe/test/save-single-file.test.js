@@ -105,7 +105,7 @@ export async function run() {
       assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: a cancelled save saved nothing, so the page still asks');
       await page.save(pickerChoosing('tea.html'));
       assert.deepStrictEqual([page.status(), page.held()], ['saved', false], '#708: a saved change is not asked about');
-      assert.ok(page.why().includes('tea.html'), `#708: the hover text names the file the reader chose; got: ${page.why()}`);
+      assert.ok(page.why().includes('tea.html'), `#708: the sentence behind the status names the file the reader chose; got: ${page.why()}`);
       page.type(SRC_A);
       assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: the next edit is unsaved again, even back to the text the page opened with');
       console.log('PASS: #708 — an unsaved change is asked about before the page is left; a saved, undone or absent one is not');
@@ -131,7 +131,7 @@ export async function run() {
       page.type(SRC_B);
       await page.save(undefined);   // Firefox and Safari have no file picker
       assert.strictEqual(page.status(), 'saved in the downloaded file', '#708: the status says where a downloaded change is');
-      assert.ok(/load this page again and it shows the old text/i.test(page.why()), `#708: the hover text says this page's own file still holds the old text; got: ${page.why()}`);
+      assert.ok(/load this page again and it shows the old text/i.test(page.why()), `#708: the sentence behind the status says this page's own file still holds the old text; got: ${page.why()}`);
       assert.strictEqual(page.held(), false, '#708: the change is in the downloaded file, so nothing is about to be lost');
       page.type(SRC_A);
       assert.deepStrictEqual([page.status(), page.held()], ['unsaved', true], '#708: an edit after the download is unsaved');

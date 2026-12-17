@@ -29,7 +29,7 @@ const FILES = {
   'bk/index.emd': '<meta type=book slug=bk>\n<title | Book>\n</meta>\n\n<chapter src=a.emd />\n\n<chapter src=b.emd />\n\n<chapter src=c.emd />\n',
   'bk/a.emd': '<meta title="First" />\n\n<section #sec:a | Alpha>\n\nText of a.\n',
   'bk/b.emd': '<meta title="Second" />\n\n<section #sec:b | Beta>\n\nText of b.\n\n<fig #fig:b src=b.png | Drawn.>\n', 'bk/b.png': PNG(0),
-  'bk/c.emd': '<meta title="Third" />\n\nText of c, with <ref @fig:b>.\n',
+  'bk/c.emd': '<meta title="Third" />\n\nText of c, with <ref @fig:b>.\n\n<diagram abc | X:1\nK:C\nCDEF|>\n',
 };
 const write = (dir, files) => { for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); } };
 
@@ -170,11 +170,18 @@ async function inBrowser(dir, src) {
     assert.equal(await p.eval(async () => { document.querySelector('.content a.ref[href="#tab:d"]').dispatchEvent(new MouseEvent('mouseenter')); await new Promise((r) => setTimeout(r, 400)); return document.querySelectorAll('.tippy-box').length; }), 1, 'one, as on a published page: what the published content had to run was not run');
 
     // A tune is drawn once, after the words: where the page has one, and where the change brings the first.
+    const libraries = () => p.eval(() => document.querySelectorAll('.content script[src="/abc.js"]').length);
     const drawing = () => p.eval(() => { const svg = document.querySelectorAll('.content [data-enscribe-dsl="abc"] svg'); return `${svg.length} drawing, ${svg[0]?.querySelectorAll('path').length} strokes`; });
     await link(p, '/tune/'); const published = await drawing(); assert.match(published, /^1 drawing, [1-9]/);
     await change(p, 'THETA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/tune/'); assert.equal(await drawing(), published, 'the tune of the changed page'); is(await look(p, 'THETA'), { status: HERE.text, has: true, engine: false }, 'which was put back');
     assert.ok(await p.eval(() => { const c = document.querySelector('.content'); return c.querySelector('script[src="/abc.js"]').compareDocumentPosition(c.querySelector('p')) & Node.DOCUMENT_POSITION_PRECEDING; }), 'its words do not wait for the library');
+    await link(p, '/bk/third.html'); assert.equal(await drawing(), published, 'a chapter has one too'); await change(p, 'THETA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/bk/third.html');
+    assert.deepEqual([await drawing(), await libraries()], [published, 1], 'and has it when it was put back, with its library, once'); is(await look(p, 'THETA'), { status: HERE.text, has: true, engine: false }, 'the chapter');
     await link(p, '/plain/'); await change(p, 'IOTA', 'side', '\n<diagram abc | X:1\nK:C\nCDEF|>\n'); await press(p, 'view'); await link(p, '/two/'); await link(p, '/plain/'); assert.equal(await drawing(), published, 'the first tune of a page'); await p.reload(); is(await look(p, 'IOTA'), { status: '', has: false }, 'gone again');
+
+    // A drawing that is written by half leaves its own tags open, and nothing of the page.
+    await link(p, '/plain/'); await change(p, 'LAMBDA', 'side', '\n<svg width=9 height=9 | <!-- half <path d="M0 0"/>>\n'); await press(p, 'view'); await link(p, '/two/'); await link(p, '/plain/');
+    is(await look(p, 'LAMBDA'), { status: HERE.text, has: true, engine: false }, 'the changed page is back'); await press(p, 'side'); await until(p, () => !!document.querySelector('.cm-content')?.textContent.includes('LAMBDA'), 'and the buttons with it'); await press(p, 'view'); await p.reload();
 
     // Left in Edit with a change that was not drawn; on another page the reader turns to View. Back, it is drawn.
     await link(p, '/two/'); await change(p, 'EPSILON', 'edit'); await link(p, '/plain/'); await until(p, () => !!document.querySelector('.cm-content'), 'still editing'); await press(p, 'view');
@@ -223,7 +230,7 @@ async function inBrowser(dir, src) {
     keeping = await opens({ keepsPages: true }); p = await keeping.page(false); await p.setViewport({ width: 1300, height: 900 });
     const visit = (name) => p.eval((n) => { window.visit ??= n; return window.visit; }, name);
     await p.goto(`${base}/two/`); await visit('first'); await link(p, '/plain/'); await visit('between'); await link(p, '/two/'); await visit('second');
-    await back(p, '/plain/'); await back(p, '/two/'); assert.equal(await visit('anew'), 'first', 'where nobody edits, the way back is as quick as ever: the page is kept');
+    await p.reload(); await back(p, '/plain/'); await back(p, '/two/'); assert.equal(await visit('anew'), 'first', 'where nobody edits, the way back is as quick as ever: the page is kept');
     await link(p, '/plain/'); await link(p, '/two/'); await visit('third'); await change(p, 'KAPPA'); await press(p, 'view'); await back(p, '/plain/'); await back(p, '/two/');
     assert.equal(await visit('anew'), 'anew', 'an older visit is not kept'); is(await look(p, 'KAPPA'), { status: HERE.text, has: true }, 'back at the visit before the change, the page is the changed one');
     await link(p, '/plain/'); await link(p, '/two/'); await p.reload(); await back(p, '/plain/'); await back(p, '/two/'); is(await look(p, 'KAPPA'), { status: '', has: false }, 'and after the published page was brought back, the published one');

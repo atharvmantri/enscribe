@@ -94,8 +94,8 @@ With it:
   change, and again when the page has been drawn, so whichever way the reader leaves, nothing is left to be done then. A
   change undone by hand takes its entry with it.
 - **Who comes back to a changed page finds it changed.** The page the engine drew is read in the place of the published
-  content, as a published page is read: its scripts run, once, and its words wait for no diagram's library. Nothing of the
-  published content is shown, loaded or run. The status says `Changed here only` with it, before an editor is opened or
+  content, as a published page is read: its scripts run, and its words wait for no diagram's library. Nothing of the
+  published content is shown or run. The status says `Changed here only` with it, before an editor is opened or
   the engine has run; the editor then opens with the changed source. (A page left in Edit with a change that was not
   drawn yet is drawn when it comes into sight, so there the engine runs at once. Until it has, the published page
   stands there, and the status says that there is a change.)
@@ -103,7 +103,8 @@ With it:
   is in its source, and shows when it is picked; reading shows the site's own, and so does a page that is come back to.
 - **No older visit comes back with older text.** For the way back a browser keeps a page as it stood. One that was kept
   before the last change of it is given up by the browser, because the visit that writes the change sends a word to it;
-  the way back then loads the page anew, and finds the change. Where nobody edits, pages are kept as ever.
+  the way back then loads the page anew, and finds the change. Where nobody edits, pages are kept as ever. (Chrome and
+  Firefox do this. Safari is not tried.)
 - **Loading the page again brings the published page back**, and the entry is gone; closing the tab forgets them all. A
   tab that a browser dropped to save memory and loads again by itself is not loaded again by the reader: its changes
   are there.
@@ -438,8 +439,8 @@ instead of fetch) and forecloses the server.
   `emitSingleFileShell` edit — the pristine HTML is snapshotted at runtime).
 - **The status beside Save says what happened (#708).** It compares the editor's text with the text last
   written: they differ, `unsaved`; they are the same, where that text is. After a save through the
-  browser's file picker, `saved`, and its hover text names the file the reader chose. After a download,
-  `saved in the downloaded file`, and its hover text says that loading this page again shows the old text,
+  browser's file picker, `saved`, and the sentence behind it names the file the reader chose. After a download,
+  `saved in the downloaded file`, and the sentence behind it says that loading this page again shows the old text,
   since that comes from the page's own file. (The page hands the file to the browser
   and is not told whether the reader then stopped the download, so it says the same in that case.) A
   download of a page with no edits holds the page's own text, so nothing is called old. The words never say
@@ -452,8 +453,8 @@ instead of fetch) and forecloses the server.
   One rule covers every way out — a reload, closing the tab, following a link — because it is held
   where the status is set (`wireSave`, `interpreter/browser.js`) and not at any of them. View is not a
   way out: it leaves nothing. A cancelled save leaves the text unsaved, so the page still asks. **Only a
-  surface with Save asks:** the others keep nothing (`Changed here only`), and a question on every exit there
-  would have no better answer to offer.
+  surface with Save asks:** on the others nothing can be saved (`Changed here only`), and a question on every exit
+  there would have no better answer to offer.
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
   engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
