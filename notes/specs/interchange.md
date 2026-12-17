@@ -2849,7 +2849,8 @@ other. A form joins by a ruling, not by a patch.
   cannot say: not at a space or a line's end, or with a command, a `#1`, a `~` or one
   quotation mark in it; an `\input` in a table whose file holds no row and no `&` (one
   cell's words, a rule, a whole table), which Pandoc reads right; a form whose arguments are
-  not all there in braces; a file the parser cannot read, and one of over a million characters, which is the data of a drawing.
+  not all there in braces; a file the parser cannot read, and one of over a million
+  characters, which is the data of a drawing.
   A file that holds none of the forms is given to Pandoc itself, never a copy of it, by the
   same call as before the rule.
 - **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
@@ -2861,20 +2862,21 @@ other. A form joins by a ruling, not by a patch.
   them.
 - **Rows that stand in a file of their own** are set on the one line of the `\input` that
   reads them in, without their comments and without what follows an `\endinput`, as LaTeX
-  reads them. A file that such a file reads in is set there too. The file can have any
-  ending (`rows.txt`), since what stands among the rows of a table is no drawing. The run's
-  lines stay the author's: a comment, and a form restated in the rows, is named in the
-  rows' own file, at its line there; a command among the rows that Pandoc skips is named at
-  the line of the `\input`. Only the tables Pandoc reads as tables have rows (`tabular`,
-  `tabular*`, `tabularx`, `longtable`).
+  reads them. A blank line within a row, which ends a paragraph of a cell, is a `\par` there,
+  and a bare `%` in a web address is `\%`, since Pandoc takes one in a table for a comment. A
+  file that such a file reads in is set there too. The file can have any ending
+  (`rows.txt`), if it holds a row. The run's lines stay the author's: a comment, and a form
+  restated in the rows, is named in the rows' own file, at its line there; a command among
+  the rows that Pandoc skips is named at the line of the `\input`. Only the tables Pandoc
+  reads as tables have rows (`tabular`, `tabular*`, `tabularx`, `longtable`).
 - **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
   that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
   the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
   Pandoc meets them first and names them as the author does. A file read in by a path from the
   root of the disk is found by no folder, and is read as it stands.
 - **What the run says.** Each form that was restated, but a short rule, a foot that holds
-  rules alone and an `\input` (of a chapter or of rows), is an entry of Pandoc's log, `Restated`, which the call adds
-  as it adds the Word filter's. Its row (`latex-restated`) says one line for all of them:
+  rules alone and an `\input` (of a chapter or of rows), is an entry of Pandoc's log,
+  `Restated`, which the call adds as it adds the Word filter's. Its row (`latex-restated`) says one line for all of them:
   how LaTeX sets the table or the picture on the paper is not kept. A short rule is a rule,
   and Pandoc's tree holds no rule of a table, so nothing more is lost with it than with
   `\hline`.
