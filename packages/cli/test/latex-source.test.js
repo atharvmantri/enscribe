@@ -29,7 +29,7 @@ import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/la
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...(RESTATED.addresses ?? [])];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -39,7 +39,7 @@ const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) 
 
 /** What a Pandoc tree holds, in order, as short lists: a table's id, caption and rows; a figure's; any other block's words. */
 function held(tree) {
-  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\)image\b/g, ')').replace(/\s+/g, ' ').trim(); // `image` is Pandoc's own text for a picture outside a figure's first level
+  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : node.t === 'Code' ? node.c[1] : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\)image\b/g, ')').replace(/\s+/g, ' ').trim(); // `image` is Pandoc's own text for a picture outside a figure's first level
   const rows = (c) => [...c[3][1], ...c[4].flatMap((b) => [...b[2], ...b[3]]), ...c[5][1]].map((r) => r[1].map((cell) => words(cell[4])).join(' | '));
   const of = (block) => {
     if (block.t === 'Table') return [['table', block.c[0][0], words(block.c[1][1]), ...rows(block.c)]];
@@ -74,7 +74,7 @@ const PROBES = {
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{rows.txt}\n\\end{tabular}'), [OTTERS]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\input{cells} \\\\\n2 & 9 & 4\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{words}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), '1 | 12 | 3', 'http://a.b/%20c | 9 | 4', 'Seal | It sleeps.It eats. | 5']]],
-    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\\input{rows}\n\\input{ref}\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4', '[Ref] | 7 | 8']]],
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\\input{rows}\n\\input{ref}\n\\addlinespace\n\\input{rows.txt}\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4', '[Ref] | 7 | 8', '1 | 12 | 3']]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 21 & 7 \\\\\n\\endlastfoot\n\\input{rows}\n\\end{longtable}\n', [[...OTTERS, '2 | 9 | 4', 'Sum | 21 | 7']]],
   ],
   '@@input among rows': [
@@ -205,19 +205,19 @@ export function run_tests() {
       'own.tex': 'x & y \\\\\n\\@@input rows\n', 'cr.tex': 'a & b \\cr\nc & d \\cr\n', 'round.tex': '\\begin{tabular}{l}\\input{round}\\end{tabular} & 1 \\\\\n', 'self.tex': 'a & b \\\\\n\\input{self}\n', 'ruled.tex': 'a & \\scalebox{.5}{b} \\\\ \\cmidrule(lr){1-2}\n',
       'words.tex': '\ufeffa & One. % why\n\n\n  Two \\parbox{1cm}{x\n\ny}.\n\n\\\\\r\n\r\n\\url{http://a.b/%20c%\\%d} & \\verb|%| 5\\%$x % no\n$ \\\\ % last',
     }).map(([name, text]) => ({ name, text }));
-    const ROWS = '1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
+    const ROWS = '{}1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
     const cases = [
-      ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '1 & 12 & 3 \\\\ '],
-      ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & 12 & 3  \\\\'],
+      ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '{}1 & 12 & 3 \\\\ '],
+      ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & {}12 & 3  \\\\'],
       ['\\input{sum}', `${ROWS} \\midrule Sum & 21 & 7 \\\\ `], ['\\input{only}', `${ROWS} `],
-      // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it.
-      ['\\midrule\\input{cells} \\\\', '\\midrule 12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
+      // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it, and a number not its argument.
+      ['\\midrule\\input{cells} \\\\', '\\midrule {}12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
       ['\\midrule \\input{ref}', '\\midrule {}[Ref] & 5 \\\\ '], ['\\input{star}', '{}* & 5 \\\\ '],
       // LaTeX's own \\@@input: the rows, and an \\input where the file holds none, or is not known.
       ['\\@@input rows', `${ROWS} `], ['\\@@input{rows}\\hline', `${ROWS} \\hline`], ['\\input{own}', `x & y \\\\ ${ROWS} `], ['1 & \\@@input cell & 3 \\\\', '1 & \\input{cell} & 3 \\\\'],
       ['\\textbf{\\@@input cell }', '\\textbf{\\input{cell} }'], ['\\@@input nowhere', '\\input{nowhere}'],
       ['\\input{self}', 'a & b \\\\ \\input{self} '], // once, and Pandoc says the loop
-      ['\\input{old}', '1 & 2 & 3 \\\\  no '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
+      ['\\input{old}', '{}1 & 2 & 3 \\\\  no '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
       // A paragraph that ends within a cell ends there still, and a `%` in a web address, which would hide the rest of the line from Pandoc, is `\%`.
       ['\\input{words}', 'a & One.  \\par Two \\parbox{1cm}{x \\par y}. \\par \\\\ \\url{http://a.b/\\%20c\\%\\%d} & \\verb|%| 5\\%$x $ \\\\ '],
     ];

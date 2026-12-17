@@ -2871,7 +2871,8 @@ other. A form joins by a ruling, not by a patch.
   LaTeX reads them. What would change its meaning on one line is written so that it does
   not: a blank line after words of a cell, which ends a paragraph there, is a `\par`; a space
   stands after a command, and a `{}` before rows that begin with a bracket or a star, which
-  would be an option of the `\\` before them. A file that such a file reads in is set there too. The file can have any ending
+  would be an option of the `\\` before them, or with a number, which Pandoc takes for the
+  argument of a command it does not know (`\addlinespace`). A file that such a file reads in is set there too. The file can have any ending
   (`rows.txt`), if it holds a row. The run's lines stay the author's: a comment, and a form
   restated in the rows, is named in the rows' own file, at its line there; a command among
   the rows that Pandoc skips is named at the line of the `\input`. Only the tables Pandoc
