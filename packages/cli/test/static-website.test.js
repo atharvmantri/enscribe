@@ -100,7 +100,7 @@ export async function run_tests() {
     assert.equal((homeHead.match(/fonts\.googleapis\.com/g) || []).length, 1, 'W12: still exactly one document-fonts link in the head');
     assert.equal((homeHead.match(new RegExp(KATEX_CDN_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 1, 'W12: still exactly one KaTeX link in the head');
   }
-  // The og:image base URL is overridable for a different deploy target (default is the CNAME domain).
+  // The og:image base URL is overridable for a different deploy target (default is the docs site's address, enscribe.org; #727).
   {
     const { pages: p2 } = buildStaticWebsite({ masterSource, masterDir: FIX, defaultCss: '/* css */', siteBaseUrl: 'https://example.test/' });
     assert.ok(p2.get('index.html').includes('<meta property="og:image" content="https://example.test/assets/icon-512.png">'),
