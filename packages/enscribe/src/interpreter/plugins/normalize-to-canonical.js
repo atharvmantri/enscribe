@@ -1292,6 +1292,7 @@ function normalizeNode(node, file, run) {
     const entry = NORMALIZATIONS.find((e) => e.predicate(current));
     if (!entry) return current;        // no rule applies → already canonical (e.g. a plain <section>)
     current = entry.normalize(current, file, run);
+    if (!Array.isArray(current)) current.position ??= node.position; // a tag made of a Markdown form stands where that stood
     if (!entry.alias) return current;  // terminal normalization → done (runs exactly once)
     // else: a tagname substitution — loop to re-dispatch on the new canonical name
   }

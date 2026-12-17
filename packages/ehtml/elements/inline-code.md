@@ -41,7 +41,7 @@ shorthand_examples:
       as a `language-X` class on the <code> (discoverable by highlighters;
       the interpreter applies no highlighting itself).
   - source: 'The code sign is <inline-code><` … `></inline-code>.'
-    ehtml: '<p>The code sign is <code>&lt;` … `&gt;</code>.</p>'
+    ehtml: '<p>The code sign is <code>&#x3C;` … `></code>.</p>'
     notes: |
       The long form, for code the sigil cannot hold: here the code holds the
       sigil's own closer. It is read as it stands up to its closing tag. (#488)

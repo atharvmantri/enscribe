@@ -1,0 +1,49 @@
+<meta type=article>
+<title | The names the code and math signs stand for (#488)>
+</meta>
+
+<!-- cell: inline-math/form:long -->
+<!-- cell: display-math/form:long -->
+
+# Inline code by its name
+
+A plain one: <inline-code>hello</inline-code>, and with a bar, <inline-code | hello>.
+
+The code sign itself: <inline-code><`x`></inline-code>, and in Markdown `` <`x`> ``.
+
+A backtick: <inline-code>`</inline-code>, and code that begins with one: <inline-code>`lead</inline-code>.
+
+With a language, an id and a class: <inline-code python #code-p .wide>`a` > b</inline-code>.
+
+# Where code that holds the sign's closer may stand
+
+In a note.<note | See <inline-code><`x`></inline-code> here.> In a note written long.<note>See <inline-code>a `> b</inline-code> here.</note>
+
+In a note of two paragraphs.<note | See <inline-code><`x`></inline-code> here.
+
+The second paragraph.> And **in bold, <inline-code>a `> b</inline-code>, too**.
+
+- In a list item, <inline-code>a `> b</inline-code>.
+
+> In a quotation, <inline-code>a `> b</inline-code>.
+
+<sub-section>In a heading, <inline-code>a `> b</inline-code></sub-section>
+
+| In a cell | |
+|---|---|
+| <inline-code>a `> b</inline-code> | plain |
+
+# Mathematics by its name
+
+In a line, <inline-math>a^2 + b^2</inline-math>, as <$a^2 + b^2$>.
+
+<display-math #eqn:named>
+e = m c^2
+</display-math>
+
+<display-math align>
+x &= a + b \\
+  &= c
+</display-math>
+
+The first is <ref @eqn:named>.

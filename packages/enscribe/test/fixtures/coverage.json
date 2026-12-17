@@ -1,19 +1,19 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 371,
-    "fixtures": 111,
+    "cells": 373,
+    "fixtures": 112,
     "annexed": 19
   },
   "byStatus": {
     "gap": 287,
-    "pass": 55,
+    "pass": 57,
     "deferred": 18,
     "divergent:?": 9,
     "needs-review": 2
   },
   "byDisposition": {
-    "specified": 322,
+    "specified": 324,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
@@ -2442,6 +2442,26 @@
       "status": "gap"
     },
     {
+      "key": "display-math/form:long",
+      "element": "display-math",
+      "behavior": "form:long",
+      "area": "RQ-MATH",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-MATH-M1",
+        "RQ-MATH-M2",
+        "RQ-MATH-M3",
+        "RQ-MATH-M4",
+        "RQ-MATH-S1",
+        "RQ-MATH-S2",
+        "RQ-MATH-S3"
+      ],
+      "coveredBy": [
+        "document-79-code-and-math-names.emd"
+      ],
+      "status": "pass"
+    },
+    {
       "key": "display-math/register:sigil",
       "element": "display-math",
       "behavior": "register:sigil",
@@ -3962,6 +3982,26 @@
       ],
       "coveredBy": [],
       "status": "gap"
+    },
+    {
+      "key": "inline-math/form:long",
+      "element": "inline-math",
+      "behavior": "form:long",
+      "area": "RQ-MATH",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-MATH-M1",
+        "RQ-MATH-M2",
+        "RQ-MATH-M3",
+        "RQ-MATH-M4",
+        "RQ-MATH-S1",
+        "RQ-MATH-S2",
+        "RQ-MATH-S3"
+      ],
+      "coveredBy": [
+        "document-79-code-and-math-names.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "inline-math/register:sigil",
@@ -7545,6 +7585,7 @@
     "document-76-math-environments.emd",
     "document-77-ref-format-number.emd",
     "document-78-content-model.emd",
+    "document-79-code-and-math-names.emd",
     "document-8-citations.emd",
     "margin-book/chapter-1.emd",
     "margin-book/chapter-2.emd",

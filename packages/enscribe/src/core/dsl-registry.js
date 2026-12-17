@@ -80,27 +80,27 @@
  */
 import { deriveDslLanguageEntries } from './dsl-registrations.js';
 import { deriveMathShorthandLanguageEntries } from './math-environments.js';
+import { SIGIL_TO_TAGNAME } from './tagname-sigil-map.js';
 
-export const LANGUAGES = new Map([
-  // ── Math and code sigils (opaque, embedded language) ─────────────────────
+const RAW_TEXT_SIGILS = [
   ['$',   'math'],
   ['$$',  'math-display'],
   ['`',   'code'],
   ['```', 'code-block'],
+];
+
+export const LANGUAGES = new Map([
+  // ── Math and code sigils (opaque, embedded language) ─────────────────────
+  // A sigil and its tag name spell one tag, so each name has its sigil's handler, taken from the map of the
+  // two (#488): `<inline-code>…</inline-code>` is read raw as `` <`…`> `` is.
+  ...RAW_TEXT_SIGILS,
+  ...RAW_TEXT_SIGILS.map(([sigil, handler]) => [SIGIL_TO_TAGNAME[sigil], handler]),
 
   // ── DSL languages and host entries ───────────────────────────────────────
   ['csv',      'csv'],
   ['tsv',      'tsv'],
   ['math',     'math'],
   ['code',     'code'],
-  // The long-form named `<code-block>` tag, mirroring `['code', 'code']` for the
-  // named `<code>` tag. Without this row getContentHandler('code-block') falls
-  // through to 'default', leaving the body non-opaque: recursive-content re-parses
-  // it into child nodes and code-block.js (which reads a string body) drops it,
-  // rendering an empty <pre>. The ``` sigil already maps to 'code-block' above; the
-  // named tag needs the same handler so `<code-block …>…</code-block>` bodies stay
-  // opaque verbatim source.
-  ['code-block', 'code-block'],
   // mermaid, abc — the external-library DSLs. Their parse-time entries are DERIVED
   // from the registration seeds (core/dsl-registrations.js), not hand-written: a
   // seed held `opaqueAtParse` yields `[name, name]` here (#341). A new external DSL

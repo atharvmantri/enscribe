@@ -294,7 +294,9 @@ Assign with <` x = 1 `> at the top of the function.
 *The single-backtick sigil. With no pipe, the whole body is opaque
 code content rendered as &lt;code&gt; (the same output as a markdown
 backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the &lt;code&gt;. (#327)*
+the pipe-form padding stays INSIDE the &lt;code&gt;. (#327) Code that holds
+the sigil's own closer, or begins with a backtick, goes in the long form,
+&lt;inline-code&gt; … &lt;/inline-code&gt;. (#488)*
 
 <code #code:sh-inline-code-2>
 Call <` python | factorial(n) `> to recurse.
@@ -307,6 +309,17 @@ Call <` python | factorial(n) `> to recurse.
 *The first positional token before the pipe is the language, emitted
 as a `language-X` class on the &lt;code&gt; (discoverable by highlighters;
 the interpreter applies no highlighting itself).*
+
+<code #code:sh-inline-code-3>
+The code sign is <inline-code><` … `></inline-code>.
+</code>
+
+<minipage #mp:sh-inline-code-3>
+The code sign is <inline-code><` … `></inline-code>.
+</minipage>
+
+*The long form, for code the sigil cannot hold: here the code holds the
+sigil's own closer. It is read as it stands up to its closing tag. (#488)*
 
 <section #sec:sh-inline-math | `<inline-math>`>
 
@@ -327,5 +340,4 @@ The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </minipage>
 
 *The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and
-wrapped in &lt;inline-math&gt; for CSS targeting. The sigil carries no
-attributes — id and classes are not supported for inline math.*
+wrapped in &lt;inline-math&gt; for CSS targeting.*

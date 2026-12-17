@@ -29,8 +29,7 @@ The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </minipage>
 
 *The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and
-wrapped in &lt;inline-math&gt; for CSS targeting. The sigil carries no
-attributes — id and classes are not supported for inline math.*
+wrapped in &lt;inline-math&gt; for CSS targeting.*
 
 <section #ag-math-environments | Environments>
 
