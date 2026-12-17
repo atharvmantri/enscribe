@@ -439,8 +439,8 @@ function contentHoldingRawHtmlTakesTheLongForm() {
 
 // ── Code and mathematics are written between delimiters they do not hold (#488; escape-rules-spec.md,
 //    "Writing text back"). The sigil where it holds them, else the long form, else the sigil with its bar;
-//    what none holds is marked and said. Text written as it stands is never pipe content
-//    (lift-lower-round-trip.md, "Pipe content or the long form").
+//    what none holds is marked and said. The tag around a text written as it stands is written so that the
+//    text stands in it (lift-lower-round-trip.md, "Text written as it stands").
 
 const text = (value) => ({ type: 'text', value });
 const paragraph = (...children) => ({ type: 'paragraph', children });
@@ -458,7 +458,11 @@ const CODE_PLACES = {
   'a quotation': (n) => documentOf({ type: 'blockquote', children: [paragraph(text('see '), n)] }),
   'a caption': (n) => documentOf(makeTag('fig', [makeTag('caption', [paragraph(text('see '), n, text(' here'))])], { kwargs: { src: 'a.png' } })),
   'a note of two paragraphs': (n) => documentOf(paragraph(text('Words'), makeTag('note', [paragraph(text('see '), n, text(' here')), paragraph(text('Two.'))]), text('.'))),
+  'a quotation in a quotation': (n) => documentOf({ type: 'blockquote', children: [{ type: 'blockquote', children: [paragraph(text('see '), n)] }] }),
 };
+// The two places where only pipe content reads: a long form does not reach past a blank line in a sentence
+// (#669), nor hold a tag of its own name. Code with a `<`, a `>` or a `\` in its long form may not stand there.
+const ONLY_PIPE_CONTENT = ['a note of two paragraphs', 'a quotation in a quotation'];
 
 /** Write `tree` in `target`: the source, and the nodes it says have no source form. */
 function writeAndListen(tree, target) {
@@ -466,8 +470,8 @@ function writeAndListen(tree, target) {
   return { written: serializeCanonical(tree, { target, onNoSourceForm: (node) => lost.push(node) }), lost };
 }
 
-// Every code of one, two or three of these pieces, in every place and every target: it reads back as it was with the
-// words around it, or it is said to have no source form. It is never written wrong.
+// Every code of one, two or three of these pieces, in every place and every target, with a paragraph after it: it reads
+// back as it was with the words around it, or it is said to have no source form. It is never written wrong.
 function codeReadsBackWhateverItHolds() {
   const pieces = ['`', '>', '|', '<', '\\', 'a', ' ', '</inline-code>', '`>'];
   const codes = new Set(['']);
@@ -476,11 +480,14 @@ function codeReadsBackWhateverItHolds() {
   for (const code of codes) for (const [place, make] of Object.entries(CODE_PLACES)) for (const target of TARGETS) {
     // Code with a backslash, in a `<# … #>` title: the reader takes the backslash for an escape (#796).
     if (place === 'a heading' && target === 'shorthand' && code.includes('\\')) continue;
-    const { written, lost } = writeAndListen(make(codeTag(code)), target);
+    const tree = make(codeTag(code));
+    tree.children.push(paragraph(text('Next.')));
+    const { written, lost } = writeAndListen(tree, target);
     const label = `code ${JSON.stringify(code)} in ${place} (target ${target}): ${JSON.stringify(written)}`;
     tried++;
     if (lost.length > 0) {
-      const hasNoForm = code.includes('`>') && (code.includes('</inline-code>') || place === 'a note of two paragraphs');
+      const longOnly = code.includes('`>') || code.startsWith('`');
+      const hasNoForm = longOnly && ((code.includes('`>') && code.includes('</inline-code>')) || (ONLY_PIPE_CONTENT.includes(place) && /[<>\\]/.test(code)));
       assert.ok(hasNoForm && lost.length === 1 && lost[0].tagname === 'inline-code', `only code that no form holds is said to have none: ${label}`);
       assert.ok(written.includes('??serializer: no source form for a "inline-code" tag??'), `…and a marker stands in its place: ${label}`);
       continue;
@@ -489,7 +496,8 @@ function codeReadsBackWhateverItHolds() {
     const wordsOf = (tree) => [...nodesOf(tree)].filter((n) => n.type === 'text').map((n) => n.value).join('');
     assert.deepEqual([...nodesOf(back)].filter((n) => n.tagname === 'inline-code').map((n) => n.content), [code], `the code reads back: ${label}`);
     assert.ok(![...nodesOf(back)].some(isError), `no error: ${label}`);
-    assert.equal(wordsOf(back), wordsOf(make(codeTag(code))), `the words around it: ${label}`);
+    assert.equal(wordsOf(back), wordsOf(tree), `the words around it: ${label}`);
+    assert.equal(back.children.at(-1).children?.[0]?.value, 'Next.', `the next paragraph stays one: ${label}`);
   }
   return tried;
 }
@@ -533,9 +541,38 @@ function rawTextAsAuthorsWriteItReadsBack() {
     'Words <code>a\nb</code> after.\n',
     // A note of two paragraphs stays pipe content, with what that holds.
     'Words<note | one `` <`x`> `` here.\n\nTwo.> after.\n', 'Words<note | one <code | a < b> here.\n\nTwo.> after.\n',
+    // …and takes lines of its own where it begins one and pipe content does not hold its code.
+    'Words.\n<note>\nfirst\n\nsecond <code>a > b</code> end\n</note>\n',
+    // The form that held it stays (the independent review's inputs): over three lines, a quotation in a quotation, a
+    // title over two lines, an error the page shows, an unknown tag.
+    'We call it here <note | the function <code>f</code>\nis described in the manual\nand in the paper> and go on.\n',
+    '**bold <code>a</code>\nsecond\nthird**\n', 'Text <b>one `a > b`\ntwo <code>a > b</code>\nthree</b> end.\n',
+    '> > Inner with <code>x</code> in it.\n', '<## The <code>g</code> function\nand its uses ##>\n\nText.\n',
+    'Alpha <note | see <code>f</code> in C:\\dir here> z.\n', 'A <mark | a <code>b</code>> c.\n',
+    '<note>\n<code>\na > 1\nb\nc\n</code>\n</note>\n',
+    // Code that shows a sigil's opener does not take the next paragraph in.
+    'A <b>see <code><`></code> x</b> c\n\nNext.\n',
+    // A backslash in pipe content is a backslash (#482, Q6).
+    'Half <inline-math | \\frac{1}{2}>, <inline-code | C:\\temp> and <code | x^{2}>.\n',
   ];
   for (const source of sources) for (const target of TARGETS) sourceHolds(source, target);
   return sources.length;
+}
+
+// Where no form holds a text written as it stands, that text alone is marked, and said: the tag around it is kept.
+function onlyWhatNoFormHoldsIsMarked() {
+  const cases = [
+    ['Words<note | x> y.\n', paragraph(text('one '), makeOpaqueTag('code', 'a > b', { contentHandler: 'code' }), text(' two')), 'one ??serializer: no source form for a "code" tag?? two'],
+    ['Words<note | x> y.\n', paragraph(text('one '), { type: 'html', value: '<!-- c -->' }, text(' two')), 'one ??serializer: no source form for a "html" node?? two'],
+    ['Words<note | x> y.\n', { type: 'code', lang: null, value: 'a > b' }, '??serializer: no source form for a "code" node??'],
+  ];
+  for (const [source, block, expected] of cases) for (const target of TARGETS) {
+    const tree = liftToCanonicalMdast(source);
+    findTag(tree, 'note').content = [block, paragraph(text('Last.'))];
+    const { written, lost } = writeAndListen(tree, target);
+    assert.equal(written, `Words<note | ${expected}\n\nLast.> y.\n`, `target ${target}`);
+    assert.equal(lost.length, 1, 'one call for the one marker');
+  }
 }
 
 // A document whose strict mode is `canonical` reads no sigils, so none is written into it (#490, F1).
@@ -982,6 +1019,8 @@ export function run_tests() {
   console.log(`PASS: code and mathematics read back in every notation and place an author writes them (${authored} inputs × 3 targets)`);
   const tried = codeReadsBackWhateverItHolds();
   console.log(`PASS: code reads back whatever it holds, or is said to have no source form (${tried} cases)`);
+  onlyWhatNoFormHoldsIsMarked();
+  console.log('PASS: a text no form holds is marked alone, and the tag around it is kept (3 cases × 3 targets)');
   aStrictDocumentIsGivenNoSigil();
   console.log('PASS: a document whose strict mode is canonical is given no sigil (3 targets)');
   const idioms = markdownIdiomsOnlyWhereTheyForm();

@@ -208,21 +208,21 @@ const noErrors = (html, what) => {
   console.log(`PASS: B — the finder and the grammar agree on where the tag ends (${contents.length} contents)`);
 }
 
-// ─── The interim reading of a raw-text tag's pipe content (#482, Q6 not ruled) ────────────
+// ─── A raw-text tag's pipe content is kept as typed (#482, Q6, ruled 2026-12-11; built with #488) ────
 //
-// What a raw-text tag's pipe content is (`<code | …>`, `<table md | …>`, `<table csv | …>`) is
-// #482's open Q6. Until it is ruled, the grammar stays the one reader of that content's escapes
-// (the option `rawTextContent`, set by from-markdown.js), so it reads as it did before #482.
-// This block pins that reading. When Q6 is ruled, whichever way, the option is deleted and THIS
-// block is what changes; nothing else should.
+// "I think `\` should be literal." The content of `<code | …>`, `<table md | …>`, `<inline-math | …>` is what
+// stands between the delimiters, as in the long form: no escape, shortcut or span in it means anything.
 {
   const pinned = [
-    ['`<code | C:\\\\dir>`: an escaped backslash is one backslash', 'Path <code | C:\\\\dir> here.', '<code>C:\\dir</code>'],
-    ['`<code | a \\| b>`: an escaped pipe is a pipe', 'Use <code | a \\| b> here.', '<code>a | b</code>'],
-    ['`<table md | …>`: `\\\\|` is a pipe in a cell, `\\|` a column boundary', '<table md |\n| A | B |\n|---|---|\n| a \\\\| b | c |\n>', '<td>a | b</td>'],
+    ['`<code | C:\\\\dir>` keeps both its backslashes', 'Path <code | C:\\\\dir> here.', '<code>C:\\\\dir</code>'],
+    ['`<code | a \\| b>` keeps its backslash', 'Use <code | a \\| b> here.', '<code>a \\| b</code>'],
+    ['`<code | C:\\temp>`: a backslash before a letter', 'Path <code | C:\\temp> here.', '<code>C:\\temp</code>'],
+    ['`<inline-code | C:\\temp>`: the same by its name', 'Path <inline-code | C:\\temp> here.', '<code>C:\\temp</code>'],
+    ['`<code | x^{2}>`: a shortcut is text', 'Use <code | x^{2}> here.', '<code>x^{2}</code>'],
+    ['`<inline-math | \\frac{1}{2}>` draws a fraction', 'Half <inline-math | \\frac{1}{2}> here.', 'class="mfrac"'],
+    ['`<table md | …>`: `\\|` is a pipe in a cell, as in the long form', '<table md |\n| A | B |\n|---|---|\n| a \\| b | c |\n>', '<td>a | b</td>'],
   ];
-  // `\>`, an escape only since #482 (Q3), ends no tag; in raw-text content it is kept as written,
-  // for the embedded language (in TeX, `\>` is a medium space).
+  // `\>` ends no tag, and keeps its backslash for the embedded language (in TeX, `\>` is a medium space).
   const math = parse('Text <math | a \\> b> end.').children[0].children.find((n) => n.type === 'enscribeTag');
   assert.equal(math.content, ' a \\> b', '`<math | a \\> b>` keeps `\\>` for TeX');
   for (const [what, src, holds] of pinned) {
@@ -230,7 +230,7 @@ const noErrors = (html, what) => {
     noErrors(html, what);
     assert.ok(html.includes(holds), `${what}: holds ${JSON.stringify(holds)} — ${html}`);
   }
-  console.log(`PASS: Q6 pin — a raw-text tag's pipe content reads as before #482 (${pinned.length} inputs)`);
+  console.log(`PASS: Q6 — a raw-text tag's pipe content is kept as typed (${pinned.length} inputs)`);
 }
 
 // ─── Inputs one step away, found by the slice's independent review ────────────────────────
