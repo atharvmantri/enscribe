@@ -3,7 +3,13 @@
 //
 //   bookdown      R Markdown's own equation numbers: a display's `(\#eq:…)` is its id, and `\@ref(eq:…)` prints its
 //                 number in parentheses. Held as they are before LaTeX in Markdown is read (reply 39): they must not
-//                 get worse.
+//                 get worse; and each label of an aligned display now reaches it;
+//   read          a piece of LaTeX comes in as from a `.tex`: bold words, a quotation, a table with its caption and its
+//                 restated box, `\appendix`, a display with its label, a theorem the header defines; no marker;
+//   labels        a label written in LaTeX is renamed as the LaTeX table renames one, unless the document's own map knows
+//                 its prefix; every reference, written in LaTeX or in Markdown, reaches its target;
+//   the run       what a piece holds is said as from a `.tex`, at the author's lines; the header is said once;
+//   unread        a piece Pandoc cannot read stays a marker, and stops nothing.
 //
 // The cases that need Pandoc are skipped with none, and each is named.
 import assert from 'node:assert';
@@ -50,6 +56,75 @@ export function run_tests() {
     assert.match(emd, /By Equation \(<ref @eqn:cooling format=number>\), and \(\(<ref @eqn:mid format=number>\)\)\./);
     assert.ok(!/\?\?import|\(\\#eq/.test(emd), `no mark and no label left as typed:\n${emd}`);
     assert.ok(!/[Rr]aw|LaTeX/.test(said), `the run says nothing of the LaTeX: ${said}`);
+  });
+
+  /** The ids a document gives, and the targets of its references. */
+  const idsOf = (emd) => new Set([...emd.matchAll(/(?:<[\w$-]+|\|) ?#([^\s|>]+)/g)].map((m) => m[1]));
+  const refsOf = (emd) => [...emd.matchAll(/<ref @([^\s>|]+)/g)].map((m) => m[1]);
+  const reached = (emd) => { const ids = idsOf(emd); return refsOf(emd).filter((r) => !ids.has(r)); };
+
+  check('Quarto: what LaTeX pieces hold comes in, with their labels, and the run names the author\'s lines', true, () => {
+    const { code, emd, said } = imported({
+      'paper.qmd': [
+        '---', 'title: "Stops"', '---', '',
+        'Words \\textbf{bold \\foo{x}} here, and \\vspace{1em} more.', '',
+        '\\begin{table}', '\\caption{Stops by night.}\\label{tab:stops}', '\\resizebox{\\textwidth}{!}{%', '\\begin{tabular}{lr}', 'Night & n \\\\ \\hline', '1 & 12 \\\\', '\\end{tabular}}', '\\end{table}', '',
+        '\\begin{table}', '\\caption{Raw.}\\label{tbl-raw}', '\\begin{tabular}{lr}', 'A & b \\\\ \\hline', '1 & 2 \\\\', '\\end{tabular}', '\\end{table}', '',
+        '| A | b |', '|---|---|', '| 1 | 2 |', '', ': Markdown. {#tbl-md}', '',
+        '\\begin{quote}', 'Quoted words.', '\\end{quote}', '',
+        'See Table \\ref{tab:stops}, \\ref{tbl-raw}, @tbl-raw, \\ref{tbl-md} and @tbl-md.', '',
+        '\\appendix', '', '# Notes', '', 'Appendix words.', '',
+      ].join('\n'),
+    }, 'paper.qmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/<lost|\?\?import/.test(emd), `no marker:\n${emd}`);
+    assert.match(emd, /Words <b \| bold> here, and +more\./);
+    assert.match(emd, /<blockquote[^]*Quoted words\./);
+    assert.match(emd, /<table #tab:stops[^>]*caption="Stops by night\."[^>]*>\nNight,n\n1,12\n<\/table>/);
+    assert.match(emd, /<table #tab:raw[^>]*caption=Raw\./);
+    assert.match(emd, /<table #tab:md[^>]*caption=Markdown\./);
+    assert.deepEqual(reached(emd), [], `every reference reaches its target:\n${emd}`);
+    assert.equal(refsOf(emd).length, 5);
+    assert.match(emd, /<book-part #notes type=appendix \| Notes>\n\nAppendix words\./);
+    assert.match(said, /left out, with all it holds: `\\foo\{x\}` \(line 5\)/);
+    assert.match(said, /`\\vspace\{1em\}` \(line 5\)/);
+    assert.match(said, /How LaTeX sets a table or a picture on the paper[^.]*\. *[^`]*`\\resizebox` \(line 9\)/);
+    assert.ok(!/Raw content/.test(said), said);
+  });
+
+  check('R Markdown: each label of an aligned display reaches it; the header defines a theorem, and is said once', true, () => {
+    const { code, emd, said } = imported({
+      'report.Rmd': [
+        '---', 'title: "Report"', 'output: bookdown::pdf_document2', 'header-includes:', '  - \\usepackage{booktabs}', '  - \\newtheorem{theorem}{Theorem}', '---', '',
+        '\\begin{align}', 'x &= 1 (\\#eq:first) \\\\', 'y &= 2 (\\#eq:second)', '\\end{align}', '',
+        '\\begin{theorem}\\label{thm:sum}', 'All is well.', '\\end{theorem}', '',
+        '\\begin{tabular}{lr}', 'A & b \\\\', '\\end{tabular}', '',
+        'By \\@ref(eq:first), \\@ref(eq:second) and Theorem \\ref{thm:sum}.', '',
+      ].join('\n'),
+    }, 'report.Rmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/<lost|\?\?import|\(\\#eq/.test(emd), `no marker and no label as typed:\n${emd}`);
+    assert.deepEqual(reached(emd), [], `every reference reaches its target:\n${emd}`);
+    assert.equal(refsOf(emd).length, 3);
+    assert.match(emd, /<theorem #thm:sum[^]*All is well\./);
+    assert.ok((said.match(/booktabs/g) ?? []).length <= 1, `the header is said once: ${said}`);
+  });
+
+  check('Markdown: a display\'s \\label and \\appendix are read; a piece Pandoc cannot read stays a marker', true, () => {
+    const { code, emd, said } = imported({
+      'notes.md': [
+        '# Start', '',
+        '\\begin{equation}\\label{eq:a}', 'a = b', '\\end{equation}', '',
+        'By Equation \\ref{eq:a}.', '',
+        '```{=latex}', '\\begin{itemize}', '\\item never ended', '```', '',
+        '\\appendix', '', '# More', '', 'Words.', '',
+      ].join('\n'),
+    }, 'notes.md');
+    assert.equal(code, 0, said);
+    assert.match(emd, /<\$\$ #eqn:a \|\s*a = b\s*\$\$>/);
+    assert.deepEqual(reached(emd), [], emd);
+    assert.equal((emd.match(/<lost what=RawBlock\(latex\)/g) ?? []).length, 1, `the piece Pandoc cannot read is a marker:\n${emd}`);
+    assert.match(emd, /<book-part #more type=appendix \| More>\n\nWords\./);
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
