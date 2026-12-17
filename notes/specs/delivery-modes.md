@@ -89,8 +89,23 @@ With it:
   changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
   So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
   differ: what is published never names a folder of the author's computer, #574.)
-- **A change is gone when the reader goes to another page**, a book's next chapter included: each is a page of its
-  own, loaded anew (#469).
+- **A change stays in the browser tab (#469).** The tab's own storage holds one entry for each changed page, under the
+  page's address: its source as the reader has it, and the page as the engine last drew it. It is written at the first
+  change, each time the page is drawn, and when the page goes out of sight (the reader follows a link, turns to
+  another tab, puts the phone away). A change undone by hand takes its entry with it.
+- **Who comes back to a changed page finds it changed.** What the engine drew is put in the page's place before
+  anything of the published one is seen, its own scripts run as on any page, and the status says `Changed here only`,
+  before an editor is opened or the engine has run. (A page left in Edit with a change that was not drawn yet is drawn
+  when it comes into sight, so there the engine runs at once.) The editor then opens with the changed source.
+- **Loading the page again brings the published page back**, and the entry is gone; closing the tab forgets them all. A
+  tab that a browser dropped to save memory and loads again by itself is not loaded again by the reader: its changes
+  are there.
+- **A page that was published anew wins.** An entry holds the mark of the page it was made on: what a visitor sees there,
+  its content as built and the pictures it shows. Where the published page has another mark, the change was made on a page
+  that is gone: the published one is shown, and the status says once `Your change is gone`.
+- **A chapter's change shows on its own page only.** The other chapters, each a page of its own, keep the numbers and the
+  names they were published with. To change those, every page would have to run the engine. (A live book is one page:
+  there a change shows in every chapter.)
 
 **The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
 libraries, its tables' data, its included files — but shows a picture by its name, so the picture must
@@ -593,7 +608,7 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
-  names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
+  names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
   chapter's file shows that file.
 - **A page has an editor or it has none.** With one it has the control, an article and a book's chapter alike
@@ -634,6 +649,13 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
   then says `Changed here only`: the change is in this browser tab, and loading the page again brings the
   published page back.
+- **A change stays when the reader goes to another page and comes back (#469).** A live page holds every change in its
+  memory, an article's and a book's alike, until it is loaded again; a built page, §"An editor on a built page". A
+  page that is shown with a change in it says so, in every state.
+- **The status never promises what the browser refused.** A browser may store nothing for a site, or have no room left.
+  A built page knows it from the first change on, and then says `Changed here, until you leave`.
+- **Every status has a sentence that explains it**, behind the ⓘ beside it: the same small note the gear's settings have,
+  opened by touch, by click or by key, and closed by Escape or a press elsewhere.
 
 ### The settings panel's two tiers (the same discriminator, applied to settings)
 
