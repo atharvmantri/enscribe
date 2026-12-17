@@ -13,7 +13,9 @@
 //                 THIS CASE FAILS WHEN PANDOC LEARNS A FORM: the form then leaves RESTATED and the spec's
 //                 table (condition 1 of the rule);
 //   read in       a file read in gets the same step, however it is named; Pandoc's words and log name the
-//                 author's files, and nothing is written beside them.
+//                 author's files, and nothing is written beside them;
+//   rows          the rows of a table that stand in a file of their own are set where they are read in (#789);
+//   a stop        when Pandoc stops, the line names the files read in, where the fault can stand too.
 //
 // The cases that need Pandoc are skipped with none, and each is named.
 import assert from 'node:assert';
@@ -27,7 +29,7 @@ import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/la
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...(RESTATED.rows ?? []).map((name) => `${name} among rows`)];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -57,13 +59,21 @@ const OTTERS = ['table', 'tab:a', 'Otters', 'Night | a | b', '1 | 12 | 3'];
 const RIVER = ['figure', 'fig:a', 'A river', '(river.png)'];
 const inTable = (body) => `\\begin{table}\n\\caption{Otters}\\label{tab:a}\n${body}\n\\end{table}\n`;
 const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rule}\n1 & 12 & 3 \\\\\n\\end{tabular}`);
+// The files beside the probes: a table, and parts of one, as a program that makes them writes them.
+const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'rows.txt': '1 & 12 & 3 \\\\\n' };
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
   rotatebox: [[inTable(`\\rotatebox{90}{${TABULAR}}`), [OTTERS]], [`\\begin{figure}\n\\rotatebox[origin=c]{90}{${PICTURE}}\n\\caption{A river}\\label{fig:a}\n\\end{figure}\n`, [RIVER]]],
   adjustbox: [[inTable(`\\adjustbox{max width=\\textwidth}{%\n${TABULAR}}`), [OTTERS]]],
-  // `otters.tex`, a file beside the probes, holds the table.
   input: [['\\input otters\n', [OTTERS]], ['\\input otters.tex % why\n\nWords.\n', [OTTERS, ['words', 'Words.']]]],
+  'input among rows': [
+    ...['tabular}{lrr}', 'tabular*}{5cm}{lrr}', 'tabularx}{5cm}{lrr}'].map((table) => [inTable(`\\begin{${table}\nNight & a & b \\\\ \\hline\n\\input{rows}\n\\end{${table.split('}')[0]}}`), [[...OTTERS, '2 | 9 | 4']]]),
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input rows\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{rows.txt}\n\\end{tabular}'), [OTTERS]],
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\input{cells} \\\\\n2 & 9 & 4\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
+    ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 21 & 7 \\\\\n\\endlastfoot\n\\input{rows}\n\\end{longtable}\n', [[...OTTERS, '2 | 9 | 4', 'Sum | 21 | 7']]],
+  ],
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
   cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
   ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
@@ -176,6 +186,31 @@ export function run_tests() {
     assert.equal(restateLatex('\\input more\n\\newcommand{\\x}{\\cline{1-2}}\n', [], 'preamble').text, '\\input{more}\n\\newcommand{\\x}{\\cline{1-2}}\n', 'a file of the preamble');
   });
 
+  check('the rows of a table that stand in a file of their own are set where they are read in, on that line', false, () => {
+    const files = Object.entries({
+      ...BESIDE, 'cell.tex': '12.5\n', 'rule.tex': '\\hline\n', 'tab.tex': TABULAR, 'sum.tex': '\\input{rows}\n\\midrule\nSum & 21 & 7 \\\\\n', 'only.tex': '  \\input{rows}\n',
+      'old.tex': '1 & 2 & 3 \\\\ \\endinput no\n9 & 9 & 9 \\\\\n', 'self.tex': 'a & b \\\\\n\\input{self}\n', 'ruled.tex': 'a & \\scalebox{.5}{b} \\\\ \\cmidrule(lr){1-2}\n',
+    }).map(([name, text]) => ({ name, text }));
+    const ROWS = '1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
+    const cases = [
+      ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '1 & 12 & 3 \\\\ '],
+      ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & 12 & 3  \\\\'],
+      ['\\input{sum}', `${ROWS}  \\midrule Sum & 21 & 7 \\\\ `], ['\\input{only}', `${ROWS}  `],
+      ['\\input{old}', '1 & 2 & 3 \\\\ '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline '],
+    ];
+    const alone = ['1 & \\input{cell} & 3 \\\\', '\\input{rule}', '\\input{tab}', '\\input{nowhere}', '\\input{self}', '1 & \\textbf{\\input{cell}} \\\\', '% \\input{rows}', '\\verb|\\input{rows}|'];
+    for (const table of ['tabular}{lrr}', 'tabular*}[t]{5cm}{lrr}', 'tabularx}{5cm}{lrr}', 'longtable}{lrr}']) {
+      const body = (x) => documentOf(`\\begin{${table}\nNight & a & b \\\\\n${x}\n\\end{${table.split('}')[0]}}\n`);
+      for (const [before, after] of cases) {
+        assert.deepEqual(restateLatex(body(before), files), { text: body(after), entries: [] }, before);
+        assert.equal(lines(after), lines(before), 'the case itself keeps its lines');
+      }
+      for (const text of alone) assert.equal(restateLatex(body(text), files).text, body(text), text);
+    }
+    // Outside a table, and in the preamble, a file is read in as it stands.
+    for (const text of [documentOf('\\input{rows}\n'), documentOf('\\begin{center}\\input{rows}\\end{center}\n'), `\\newcommand{\\t}{\\begin{tabular}{l}\\input{rows}\\end{tabular}}\n${documentOf('x\n')}`]) assert.equal(restateLatex(text, files).text, text);
+  });
+
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
     const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{\\begin{tabular}{l}x\\end{tabular}}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
     assert.deepEqual(entries, [{ type: 'Restated', name: '\\begin{table*}', line: 4 }, { type: 'Restated', name: '\\resizebox', line: 5 }, { type: 'Restated', name: '\\begin{longtable}', line: 8 }]);
@@ -219,7 +254,7 @@ export function run_tests() {
     assert.deepEqual(commented('a % one\n% two\n\n  % four\nFifty \\% of it.\n\\href{http://a.b/%20}{x} \\url|a%b| \\url{a{b}%c} % six\n\\path{a%b}\n\\mintinline{c}|%d| \\lstinline{%}\n\\begin{Verbatim}\n% no\n\\end{Verbatim} % eleven\n\\\\% twelve\n'), [1, 2, 4, 6, 11, 12]);
   });
 
-  check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder({ 'otters.tex': inTable(TABULAR) }, (dir) => {
+  check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder(BESIDE, (dir) => {
     const learnt = [];
     for (const [name, probes] of Object.entries(PROBES)) {
       let misread = 0;
@@ -292,6 +327,39 @@ export function run_tests() {
     assert.deepEqual(said, ['Could not load include file nowhere.tex at doc.tex line 7 column 16']);
     assert.deepEqual(tree.log.filter((e) => e.type === 'Restated').map(({ source, name, line }) => [source, name, line]), [['one.tex', '\\rotatebox', 3], ['two.tex', '\\rotatebox', 2]], 'the \\input is no entry');
   }));
+
+  check('rows in a file of their own: every line the run names is in the author\'s files', true, () => inFolder({
+    'paper/doc.tex': `\\documentclass{article}\n\\begin{document}\n${inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\\n\\input{made/rows}\n\\vspace{1em} 5 & 5 & 5\n\\end{tabular}')}\n\\vspace{2em}\n\\end{document}\n`,
+    'paper/made/rows.tex': '% made by a program\n1 & \\resizebox{1cm}{!}{12} & 3 \\\\\n2 & \\vspace{3em} 9 & 4 \\\\ % last\n\\input{made/sum.out}\n', 'paper/made/sum.out': 'Sum & 21 & 7 \\\\\n',
+  }, (dir) => {
+    const before = texFiles(dir).map((f) => [f, readFileSync(f, 'utf8')]);
+    const file = join(dir, 'paper/doc.tex');
+    const tree = runPandoc(file, 'latex', { table: 'latex', onMessage: () => {} });
+    assert.deepEqual(held(tree), [['table', 'tab:a', 'Otters', 'Night | a | b', '1 | 12 | 3', '2 | 9 | 4', 'Sum | 21 | 7', '5 | 5 | 5']]);
+    assert.deepEqual(tree.log.filter((e) => e.type === 'Restated').map(({ source, name, line }) => [source, name, line]), [['made/rows.tex', '\\resizebox', 2]], 'a form in the rows is named in their own file, once');
+    assert.deepEqual(tree.log.filter((e) => /vspace/.test(e.contents)).map((e) => [e.source, e.line, e.contents]), [['doc.tex', 7, '\\vspace{3em}'], ['doc.tex', 8, '\\vspace{1em}'], ['doc.tex', 12, '\\vspace{2em}']], 'a command among the rows is named at the line that reads them in');
+    const files = readInFiles(file);
+    assert.deepEqual(files.map((f) => f.name), ['made/rows.tex', 'made/sum.out']);
+    assert.deepEqual(latexSourceFacts(readFileSync(file, 'utf8'), files).comments, [{ source: 'made/rows.tex', line: 1 }, { source: 'made/rows.tex', line: 3 }]);
+    assert.deepEqual(texFiles(dir).map((f) => [f, readFileSync(f, 'utf8')]), before, 'the author\'s files are as they were');
+  }));
+
+  check('rows and a paper that are written in two encodings keep their letters', true, () => inFolder({ 'rows.tex': 'Caf\u00e9 \u2013 \u03b1 & 2 & 3 \\\\\n' }, (dir) => {
+    const file = join(dir, 'latin.tex');
+    writeFileSync(file, Buffer.from(documentOf('\\begin{tabular}{lrr}\nCaf\u00e9 & a & b \\\\ \\hline\n\\input{rows}\n\\end{tabular}\n'), 'latin1'));
+    assert.deepEqual(held(runPandoc(file, 'latex', { onMessage: () => {} })), [['table', '', '', 'Caf\u00e9 | a | b', 'Caf\u00e9 \u2013 \u03b1 | 2 | 3']]);
+  }));
+
+  // A fault in a file read in, which Pandoc notices at the end of the paper, or in the file itself.
+  const reads = (more) => ({ 'paper.tex': '\\documentclass{article}\n\\input macros\n\\begin{document}\nWe are.\n\n\\input{ch}\n\\end{document}\n', 'macros.tex': '\\newcommand{\\lab}{Seal Lab}\n', 'ch.tex': 'A chapter.\n\n\\input{deep}\n', 'deep.tex': 'Deep.\n', ...more });
+  for (const [what, more, expected] of [
+    ['a brace left open in the preamble', { 'macros.tex': '\\newcommand{\\x}[1]{#1\n' }, /^Pandoc could not read .*paper\.tex: Error at "paper\.tex" \(line \d+, column \d+\): unexpected end of input\. The fault can also stand in a file it reads in: macros\.tex, ch\.tex, deep\.tex\. Change the source there, or try a newer Pandoc\.$/],
+    ['a fault Pandoc finds in the file itself', { 'deep.tex': 'Words.\n\n\\section{A {b}\n\nMore.\n' }, /^Pandoc could not read .*paper\.tex: Error at "deep\.tex" \(line 5, column 1\): unexpected \(\)\. Change the source there, or try a newer Pandoc\.$/],
+  ]) {
+    check(`when Pandoc stops, the line names the files read in: ${what}`, true, () => inFolder(reads(more), (dir) => {
+      assert.throws(() => runPandoc(join(dir, 'paper.tex'), 'latex', { onMessage: () => {} }), (e) => { assert.match(e.message, expected); return e instanceof PandocError; });
+    }));
+  }
 
   check('a folder TEXINPUTS names is looked in, and the author\'s own value kept', true, () => inFolder({ ...PROJECT, 'paper/doc.tex': documentOf('\\input{two}\n') }, (dir) => {
     const saved = process.env.TEXINPUTS;
