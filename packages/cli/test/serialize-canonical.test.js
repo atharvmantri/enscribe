@@ -9,7 +9,7 @@ import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { defaultEnscribeTagAttrs } from '@enscribejs/enscribe/interpreter/lib/default-tag-attrs';
 import { TAGNAME_TO_SIGIL } from '@enscribejs/enscribe/core/tagname-sigil-map';
 import { parseCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
-import { makeTag } from '@enscribejs/enscribe/core/tag';
+import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 // The targets are the serializer's own list: a target added there is tested here.
 import { serializeCanonical, inlineToCanonicalSource, SERIALIZER_TARGETS as TARGETS } from '../src/serialize-canonical.js';
 // The round-trip law as the guards state it.
@@ -435,6 +435,117 @@ function contentHoldingRawHtmlTakesTheLongForm() {
   const written = serializeCanonical(tree, { target: 'canonical' });
   assert.ok(written.includes('<i>bravo <!-- charlie --> delta</i>'), `the italic is written in the long form: ${JSON.stringify(written)}`);
   return sources.length + 1;
+}
+
+// ── Code and mathematics are written between delimiters they do not hold (#488; escape-rules-spec.md,
+//    "Writing text back"). The sigil where it holds them, else the long form, else the sigil with its bar;
+//    what none holds is marked and said. Text written as it stands is never pipe content
+//    (lift-lower-round-trip.md, "Pipe content or the long form").
+
+const text = (value) => ({ type: 'text', value });
+const paragraph = (...children) => ({ type: 'paragraph', children });
+const documentOf = (...children) => ({ type: 'root', children });
+const codeTag = (code, opts = {}) => makeOpaqueTag('inline-code', code, { contentHandler: 'code', ...opts });
+
+// Where code can stand, each as the tree that holds it there.
+const CODE_PLACES = {
+  'a sentence': (n) => documentOf(paragraph(text('Words '), n, text(' after.'))),
+  'alone': (n) => documentOf(paragraph(n)),
+  'a note': (n) => documentOf(paragraph(text('Words'), makeTag('note', [paragraph(text('see '), n, text(' here'))]), text('.'))),
+  'a heading': (n) => documentOf(makeTag('section', [paragraph(text('Use '), n, text(' now'))]), paragraph(text('Text.'))),
+  'bold': (n) => documentOf(paragraph(text('A '), makeTag('b', [paragraph(text('see '), n, text(' x'))]), text(' c'))),
+  'a list item': (n) => documentOf({ type: 'list', ordered: false, spread: false, children: [{ type: 'listItem', spread: false, children: [paragraph(text('see '), n, text(' here'))] }] }),
+  'a quotation': (n) => documentOf({ type: 'blockquote', children: [paragraph(text('see '), n)] }),
+  'a caption': (n) => documentOf(makeTag('fig', [makeTag('caption', [paragraph(text('see '), n, text(' here'))])], { kwargs: { src: 'a.png' } })),
+  'a note of two paragraphs': (n) => documentOf(paragraph(text('Words'), makeTag('note', [paragraph(text('see '), n, text(' here')), paragraph(text('Two.'))]), text('.'))),
+};
+
+/** Write `tree` in `target`: the source, and the nodes it says have no source form. */
+function writeAndListen(tree, target) {
+  const lost = [];
+  return { written: serializeCanonical(tree, { target, onNoSourceForm: (node) => lost.push(node) }), lost };
+}
+
+// Every code of one, two or three of these pieces, in every place and every target: it reads back as it was with the
+// words around it, or it is said to have no source form. It is never written wrong.
+function codeReadsBackWhateverItHolds() {
+  const pieces = ['`', '>', '|', '<', '\\', 'a', ' ', '</inline-code>', '`>'];
+  const codes = new Set(['']);
+  for (const a of pieces) for (const b of ['', ...pieces]) for (const c of ['', 'x', '>']) codes.add(a + b + c);
+  let tried = 0;
+  for (const code of codes) for (const [place, make] of Object.entries(CODE_PLACES)) for (const target of TARGETS) {
+    // Code with a backslash, in a `<# … #>` title: the reader takes the backslash for an escape (#796).
+    if (place === 'a heading' && target === 'shorthand' && code.includes('\\')) continue;
+    const { written, lost } = writeAndListen(make(codeTag(code)), target);
+    const label = `code ${JSON.stringify(code)} in ${place} (target ${target}): ${JSON.stringify(written)}`;
+    tried++;
+    if (lost.length > 0) {
+      const hasNoForm = code.includes('`>') && (code.includes('</inline-code>') || place === 'a note of two paragraphs');
+      assert.ok(hasNoForm && lost.length === 1 && lost[0].tagname === 'inline-code', `only code that no form holds is said to have none: ${label}`);
+      assert.ok(written.includes('??serializer: no source form for a "inline-code" tag??'), `…and a marker stands in its place: ${label}`);
+      continue;
+    }
+    const back = liftToCanonicalMdast(written);
+    const wordsOf = (tree) => [...nodesOf(tree)].filter((n) => n.type === 'text').map((n) => n.value).join('');
+    assert.deepEqual([...nodesOf(back)].filter((n) => n.tagname === 'inline-code').map((n) => n.content), [code], `the code reads back: ${label}`);
+    assert.ok(![...nodesOf(back)].some(isError), `no error: ${label}`);
+    assert.equal(wordsOf(back), wordsOf(make(codeTag(code))), `the words around it: ${label}`);
+  }
+  return tried;
+}
+
+// Which form is written, for the hard cases and the plain ones.
+function codeIsWrittenInTheRuledForm() {
+  const cases = [
+    [codeTag('x'), '<`x`>'],                                                   // plain: the sigil, as before
+    [codeTag('a | b'), '<` |a | b`>'],
+    [codeTag('tail`'), '<`tail``>'],
+    [codeTag('<`x`>'), '<inline-code><`x`></inline-code>'],                     // holds the sigil's closer
+    [codeTag('`lead'), '<inline-code>`lead</inline-code>'],                     // begins with a backtick (ruled)
+    [codeTag('`'), '<inline-code>`</inline-code>'],
+    [codeTag(''), '<inline-code></inline-code>'],
+    [codeTag('`lead', { positional: ['r'], id: 'k' }), '<inline-code #k r>`lead</inline-code>'],
+    [codeTag('`a</inline-code>'), '<` |`a</inline-code>`>'],                    // the long form does not hold it, the bar does
+    [makeOpaqueTag('inline-math', 'a $> b', { contentHandler: 'math' }), '<inline-math>a $> b</inline-math>'],
+    [makeOpaqueTag('inline-math', '$', { contentHandler: 'math' }), '<inline-math>$</inline-math>'],
+  ];
+  for (const [node, form] of cases) for (const target of TARGETS) {
+    assert.equal(serializeCanonical(documentOf(paragraph(text('A '), node, text(' b.'))), { target }), `A ${form} b.\n`, `target ${target}`);
+  }
+  const display = makeOpaqueTag('display-math', '\na $$> b\n', { contentHandler: 'math-display', id: 'eqn:e' });
+  assert.equal(serializeCanonical(documentOf(display)), '<display-math #eqn:e>\na $$> b\n</display-math>\n');
+  return cases.length + 1;
+}
+
+// As authors write them: the notations of #488's two tables, and text of other kinds that is written as it stands.
+function rawTextAsAuthorsWriteItReadsBack() {
+  const sources = [
+    'Words `` <`x`> `` after.\n', 'Words <inline-code><`x`></inline-code> after.\n', 'Words <code><`x`></code> after.\n',
+    'Words `` `lead `` after.\n', 'Words <` |`lead`> after.\n', 'Words <inline-code>`lead</inline-code> after.\n',
+    'Words <inline-code | hello> after.\n', 'Words <inline-code>hello</inline-code> and <inline-math>a</inline-math>.\n',
+    '<display-math #eqn:e>\na = b\n</display-math>\n',
+    'Words<note | see `` <`x`> `` here> after.\n', '# Use `` <`x`> `` now\n\nText.\n', '**see `` <`x`> ``**\n', '- see `` <`x`> `` here\n',
+    '> see `` a `> b ``\n', '<fig src=a.png>\n<caption | see `` <`x`> `` here>\n</fig>\n',
+    // `<code>` has no sigil: its `>` ended the note, the bold and the title it stood in.
+    'Words <note>see <code>a > b</code> here</note> after.\n', 'Words <b>see <code>a > b</code> here</b> after.\n',
+    '<section>The <code>a > b</code> test</section>\n\nText.\n',
+    // …and one of several lines, in a sentence, was cut at its line break.
+    'Words <code>a\nb</code> after.\n',
+    // A note of two paragraphs stays pipe content, with what that holds.
+    'Words<note | one `` <`x`> `` here.\n\nTwo.> after.\n', 'Words<note | one <code | a < b> here.\n\nTwo.> after.\n',
+  ];
+  for (const source of sources) for (const target of TARGETS) sourceHolds(source, target);
+  return sources.length;
+}
+
+// A document whose strict mode is `canonical` reads no sigils, so none is written into it (#490, F1).
+function aStrictDocumentIsGivenNoSigil() {
+  const source = '<config strict-mode=canonical />\n\n<math #eqn:m>\ny = 2\n</math>\n\nWords <inline-code>x</inline-code> and <inline-math>a</inline-math>.\n\n<code-block>\ny\n</code-block>\n';
+  for (const target of TARGETS) {
+    const written = serializeCanonical(liftToCanonicalMdast(source), { target });
+    assert.ok(!/<[$`]/.test(written), `no sigil is written (target ${target}): ${JSON.stringify(written)}`);
+    sourceHolds(source, target);
+  }
 }
 
 // Inside a paragraph a tag's content is pipe content even when it holds blocks (#562): the
@@ -865,6 +976,14 @@ export function run_tests() {
     assert.ok(showsLongForm.startsWith('<``` '), `code holding the long form's closer, and not the sigil's, stays in the sigil: ${JSON.stringify(showsLongForm)}`);
     console.log('PASS: a code block whose code holds its sigil\'s closer is written in the long form (#649)');
   }
+  const forms = codeIsWrittenInTheRuledForm();
+  console.log(`PASS: code its sigil does not hold is written in the long form (#488; ${forms} codes × 3 targets)`);
+  const authored = rawTextAsAuthorsWriteItReadsBack();
+  console.log(`PASS: code and mathematics read back in every notation and place an author writes them (${authored} inputs × 3 targets)`);
+  const tried = codeReadsBackWhateverItHolds();
+  console.log(`PASS: code reads back whatever it holds, or is said to have no source form (${tried} cases)`);
+  aStrictDocumentIsGivenNoSigil();
+  console.log('PASS: a document whose strict mode is canonical is given no sigil (3 targets)');
   const idioms = markdownIdiomsOnlyWhereTheyForm();
   console.log(`PASS: a Markdown idiom is written only where it forms (${idioms} cases)`);
 }

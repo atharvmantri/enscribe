@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD v1.3 20210610//EN" "JATS-archivearticle1-3.dtd">
+<article xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.3" article-type="research-article">
+  <front><article-meta><title-group><article-title>Code that holds the sign's closer</article-title></title-group></article-meta></front>
+  <body>
+    <sec id="s1"><title>Use <monospace>a `&gt; b</monospace> now</title>
+      <p>Words <monospace>&lt;`x`&gt;</monospace> and <monospace>`lead</monospace> and <bold>bold <monospace>a `&gt; b</monospace></bold> after.</p>
+      <table-wrap id="t1"><caption><p>A table, <monospace>a `&gt; b</monospace>.</p></caption>
+        <table><thead><tr><th>code</th></tr></thead><tbody><tr><td><monospace>a `&gt; b</monospace></td></tr><tr><td><monospace>`</monospace></td></tr></tbody></table></table-wrap>
+    </sec>
+  </body>
+</article>

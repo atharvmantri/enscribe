@@ -21,15 +21,12 @@ export const CLASSES = {
   X1: { root: 'interpreter — the unknown-tag echo is rebuilt from parsed parts; the node does not carry its source', owner: 'unknown-tag-echo (#485)' },
   U1: { root: 'packages/enscribe/src/interpreter/index.js liftToCanonicalMdast() — a drifted hand copy of the render pipeline\'s opening steps', owner: 'lift-assembly (#486)' },
   U2: { root: 'gate (the markdown list path keeps remark\'s blank-line flag) and plugins/list-structuring.js (a nested list counts as a second block) — two looseness rules', owner: 'list-one-shape (#484)' },
-  U6: { root: 'sigil syntax — `inline-code` cannot hold content that contains its closer (a backtick followed by `>`), in sigil or named form; `<code>…</code>` can', owner: 'inline-code-closer (#488)' },
   U10: { root: 'language — a task-list item (`- [ ]`, `- [x]`) has no canonical form: no form of <li> carries the checkbox', owner: 'gate-rulings (#481)' },
 };
 
 // KNOWN_FAILURES: document → command → the classes that block it.
 export const KNOWN_FAILURES = {
   'packages/enscribe/test/fixtures/document-15-bare-headings.emd': { 'lift': ['S14'], 'lower': ['S14'], 'lower --markdown': ['S14'] },
-  'packages/enscribe/test/fixtures/document-30-csv-tsv-code-handlers.emd': { 'lift': ['U6'], 'lower': ['U6'], 'lower --markdown': ['U6'] },
-  'packages/enscribe/test/fixtures/document-73-code-block-indentation.emd': { 'lift': ['U6'], 'lower': ['U6'], 'lower --markdown': ['U6'] },
   'packages/cli/test/fixtures/register-roundtrip/loose-list.emd': { 'lift': ['U2'], 'lower': ['U2'], 'lower --markdown': ['U2'] },
   'packages/cli/test/fixtures/register-roundtrip/task-list.emd': { 'lift': ['U10'], 'lower': ['U10'], 'lower --markdown': ['U10'] },
   'packages/cli/test/fixtures/register-roundtrip/unknown-tag-echo.emd': { 'lift': ['X1'], 'lower': ['X1'], 'lower --markdown': ['X1'] },

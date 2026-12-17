@@ -279,6 +279,25 @@ export async function run_tests() {
     }
   }
 
+  // …and code that no spelling of inline code holds: it has the code sign's closer and the long form's own (#488).
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-rewrite-'));
+    try {
+      const both = join(dir, 'both-closers.emd');
+      writeFileSync(both, 'One.\n\nWords `` a `> </inline-code> b `` after.\n\nMore.\n', 'utf8');
+      for (const argv of REWRITE_COMMANDS) {
+        const name = argv.join(' ');
+        const { out, err } = runBothWays(argv, both, dir);
+        assert.equal(out, 'One.\n\nWords ??serializer: no source form for a "inline-code" tag?? after.\n\nMore.\n', `${name}: a marker stands where the code stood, and the rest is written`);
+        assert.ok(/both-closers\.emd/.test(err) && /3:7-3:34 warning no source form for a "inline-code" tag: a marker was written in its place, and its text is not in the output/.test(err),
+          `${name}: the line names the file, the place and the tag: ${err}`);
+      }
+      console.log('PASS: diagnostics — lift / lower: code that no form holds is named with its place (#488)');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   // Event 2 — the document's strict mode does not read the register that was asked for.
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-rewrite-'));
