@@ -1494,10 +1494,17 @@ are kept.
     it. A request that holds both asks for every work.
 - **What a figure takes in.** A figure is built from its first image, which gives it its
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
-  caption, which is the figure's
-  content: the caption's blocks take rows of their own. Its other images are lost
-  (`figure-panels`), and its other blocks are imported as they stand, after it
-  (`figure-other-blocks`).
+  caption, whose blocks take rows of their own. Its other images are lost
+  (`figure-panels`). **Its other blocks are its body, inside it** (`figure-other-blocks`;
+  ruled 2026-12-17, #826): a table, a code block, words, a figure it holds. The vocabulary's
+  figure holds a body beside its caption (`fig.md`), so the caption is then a `<caption>`
+  child, written after the body, and the body's blocks take rows of their own. A figure
+  with a body and no caption has an empty caption, so its body is not read as one. A picture
+  is the figure's nearest it: a figure's images are those of its body outside any figure it
+  holds, so a panel's picture is its panel's, and a figure that holds only panels has none
+  of its own and no `src`. This holds for every format: LaTeX's `figure` round a `tabular`
+  or a `verbatim` is a figure holding the table or the code. A figure of no body and no
+  caption is a figure alone, as before.
 - **A citation** is built from its items, each written in Pandoc's own citation syntax
   inside `<cite>`: its prefix, its key, and its suffix as Pandoc gives it, whose leading
   comma and locator Enscribe reads as Pandoc does (`packages/ehtml/elements/cite.md`, the
@@ -1627,9 +1634,10 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   theorems and proofs Enscribe has an element for (`ref-prefix-thm=Theorem`, …, `Remark`). The words are
   the default of the choice of reference words (ruled on #187, 2026-12-10; its value
   `source` since 2026-12-11), which the `quarto-choices` slice turns into a flag and a pin.
-- **Labels.** `labels` renames Quarto's prefixes `fig-`, `tbl-`, `eq-` and `sec-`, and
-  those of its theorems and proofs (below). A kind Quarto names that Enscribe gives no
-  target here yet (a callout, a listing) joins the map with the rows that make its target.
+- **Labels.** `labels` renames Quarto's prefixes `fig-`, `tbl-`, `eq-` and `sec-`, those
+  of its theorems and proofs, a listing's `lst-` (to `fig:`, a listing being a figure) and
+  a callout's `nte-`, `tip-`, `wrn-`, `cau-` and `imp-` (to `box:`, Enscribe's prefix for
+  an aside), each with the rows that make its target (below).
 - **Theorems and proofs.** Quarto marks a theorem-like block by its label's prefix
   (`::: {#thm-x}`) and a proof or a remark by its class (`.proof`, `.remark`) or its
   prefix (`prf-`, `rem-`), as Quarto 1.11.9's filter reads them. A row for each kind
@@ -1661,6 +1669,68 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   wrote them (`#thm-…`, `proof`). **Numbering differs**: Quarto counts each kind on its
   own, and Enscribe one count across theorem, lemma, corollary and proposition (#528);
   the rows' notes say so (reply 29-7).
+- **A labelled block is read by its label's prefix** (ruled 2026-12-17, #820), as Quarto
+  reads it (`crossref.categories` in its filter `main.lua`, 1.11.9), which sorts the
+  prefixes into two kinds. A theorem's, a proof's and a callout's block is the element
+  itself (above and below). A **float's** block, `::: {#fig-…}`, `::: {#tbl-…}` or
+  `::: {#lst-…}`, frames a float, and one row for each (`quarto-fig`, `quarto-tbl`,
+  `quarto-lst`) reads it as Quarto's filter does (`parse_float_div`): the block's last
+  block is its caption when it is a paragraph and the block holds more than it; else the
+  attribute `fig-cap=` (`tbl-cap=`, `lst-cap=`), whose text is the caption's words as
+  typed; else, for a listing, the attribute `lst-cap=` of the code block it holds; else,
+  for a table, the caption of the table it holds. What remains is the float. The row
+  hands it, with the block's label, its other classes and attributes, and that caption,
+  to the rows of its own kind, as Pandoc's tree gives that kind when it is written the
+  other way (`![A cup](cup.png){#fig-cup}`, `: Stops by town {#tbl-towns}`): so a framed
+  figure takes the figure rows, its body kept inside it ("What a figure takes in"), and a
+  framed table the table rows, with what they say of an id that is not a label, of
+  attributes and of cells. Nothing about a figure or a table is written a second time.
+  The block's own classes and attributes are the float's, and its rows say what they keep.
+  - **A figure** (`fig-`) is the figure the block frames: what it holds besides its
+    caption. The commonest such block in a paper holds a code cell and its caption:
+    it is a figure, labelled and captioned, that holds the cell's listing, and the line
+    the run gives of every cell says that nothing was run. Figures framed inside it
+    (`::: {#fig-a}` in `::: {#fig-pair}`) are figures of its body, each with its own
+    picture; the figure round them has no picture of its own.
+  - **A table** (`tbl-`) is the table the block holds, a Markdown table or a LaTeX
+    `tabular` read as LaTeX ("LaTeX written in Markdown"). An Enscribe table holds
+    nothing but its cells, so a block holding more than its table keeps the rest after
+    the table, as it stands, and its row (`quarto-tbl-other-blocks`) says so. A block
+    holding no table (a
+    code cell whose output, a table, is not run) cannot be a table: its blocks and its
+    caption stand as they are, its label is not kept, and its row (`quarto-tbl-no-table`)
+    says so; a reference to it shows as missing.
+  - **A listing** (`lst-`) is a figure that holds its code, `<fig type=code>`, numbered
+    among the figures (ruled 2026-12-17): Enscribe has one series for figures of every
+    type, where Quarto numbers listings on their own ("Listing 1"), and the row's note
+    says so (#827).
+  - **A block with nothing but its caption**, or with nothing, frames an empty float, as
+    Quarto makes one.
+- **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
+  its title (ruled 2026-12-17, #820): one row for each of Quarto's five kinds,
+  `callout-note`, `callout-tip`, `callout-warning` and `callout-caution` to the types of
+  the same name, and `callout-important` to `callout`, Enscribe's type for emphasis, which
+  its row's note says. Its **title** is `title=`, as typed, or else a heading that is its
+  first block, taken in with its markup (an aside's title is a `<title>` child), as Quarto
+  takes it; a heading taken in keeps no id, as for a statement. A callout with neither has
+  no title: Quarto's word ("Note") is not put in as a title the author did not write. Its
+  other blocks are its content, mapped where they stand in an aside, so a heading among
+  them is a paragraph and opens no section of the document. A **labelled** callout
+  (`#nte-…`, `#tip-…`, `#wrn-…`, `#cau-…`, `#imp-…`) is numbered, in Enscribe's one series
+  of boxes ("Box 1"), where Quarto counts each kind apart ("Note 1"), and the rows' notes
+  say so; one with no label is not numbered, as in Quarto. Its **settings for its looks**
+  (`collapse`, `icon`, `appearance`) are not kept, and its row says so, as the row of a
+  statement's attributes does (`quarto-callout-…-settings`); its other classes and
+  attributes are not kept either, in the same line.
+- **A passage written for one output** (`::: {.content-visible when-format="html"}`,
+  `[words]{.content-hidden unless-format="pdf"}`; #825) is read by the Quarto reader as
+  Quarto's page reads it ("The Quarto reader"): the import keeps what Quarto's web page
+  shows (ruled 2026-12-17). A passage the page shows is its content, and nothing is said
+  of the block round it. A passage the page does not show is left out by the reader, and
+  one row, keyed by what the reader writes of it (`QuartoPassageLeftOut`), says so, with
+  the passage's condition as the author wrote it and its line, in the file it is in:
+  "A passage written for another output is left out: `.content-visible
+  when-format="pdf"` (line 12)."
 - **References.** A citation each of whose keys is a label (its prefix is one of the
   map's; a key written with a capital, `@Fig-x`, is read with a small letter, as Quarto
   looks it up) is a reference: one row (`ref`), one `<ref>` for each key, separated by
@@ -1829,7 +1899,8 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   The import gives **one document**: the run says once which files it came from and that
   the split is not kept. **The cap**: at most 64 includes are pasted into one document (a
   file pasted twice counts twice); past that, a line stays as typed and the run says once
-  that the cap was reached. The reader reads the files and writes none. It keeps no map of
+  that the cap was reached. The reader reads the files, and writes only the entries of the
+  passages it leaves out (below). It keeps no map of
   the pasted lines, so a warning of Pandoc's names a line of the joined text, not of the
   file the line came from. A stored tree (the read-back guard's) of a file that includes
   others holds the hash of each, so an edit to an included file makes it stale. Keeping
@@ -1837,6 +1908,36 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   own (#673). R Markdown's child document, a chunk with `child=` in its header, is knitr's
   and not read here: it is a cell like any other, kept as an empty listing with its
   option (#674).
+- **A passage written for one output** (#825). Quarto shows a block, a span or a code
+  block with the class `.content-visible` where its conditions hold, and one with
+  `.content-hidden` where they do not; it drops a passage it does not show in its first
+  filters, before any reads what the passage holds (`content-hidden.lua`, Quarto 1.11.9).
+  The reader does the same for the page Quarto makes for the web, as it pastes
+  an included file: the import keeps what that page shows (ruled 2026-12-17).
+  1. **The conditions** are the attributes `when-format`, `unless-format`, `when-meta`,
+     `unless-meta`, `when-profile` and `unless-profile`; each one given must hold. A
+     format holds where Quarto's web page is that format: `html` and `html:js` do, and
+     every other name does not (`html5`, `revealjs`, `pdf`, `latex`, `docx`), as
+     `isFormat` reads it (measured with `quarto render --to html`). A key of the metadata
+     holds where the document's metadata gives it the value `true` (a dotted key, `a.b`,
+     is a key inside a map); a key that is not there, or not `true`, does not. No profile
+     is active: an import has no project, so `when-profile` never holds and
+     `unless-profile` always does.
+  2. **A passage the page shows** is its content: a block's blocks, in its place; a span or
+     a code block is itself without the two classes and the conditions, as Quarto keeps it.
+     Nothing is said of it.
+  3. **A passage the page does not show** is left out, and the reader writes an entry,
+     `QuartoPassageLeftOut`, into the file the call names (`ENSCRIBE_LEFT_OUT`, as the
+     filter of Word files does): its condition as the author wrote it (its class and its
+     conditions, in their order: `.content-visible when-format="pdf"`) and its line, in
+     the file it is in. A row of the Quarto table says it ("The Quarto table").
+  4. **The line** is found in the text, as a cell's fence is: before the files are pasted
+     together, the reader marks each attribute block (`{…}`) that holds one of the two
+     classes, outside code, with its line and its file, so a passage in an included file
+     is named at its line in that file ("(`_part.qmd`, line 3)"). The mark is the reader's
+     own and leaves the tree with the passage.
+  The rule is Quarto's, and it holds in an `.Rmd` too, since an `.Rmd` is read as Quarto
+  reads it ("The R Markdown table").
 
 It needs the Pandoc features Quarto's own reader needs (a custom reader that takes
 extensions, and `pandoc.read` given text under a name), as the project's Pandoc, 3.10, has them. What the reader
@@ -2644,6 +2745,11 @@ reader, its changes kept, to count them; where it holds a text box, once more wi
 box's words replaced by a number, and a number beside the words of the paragraph it is attached
 to, to see which are read. The messages of a reading after
 the first are not said again.
+
+**What the Quarto reader leaves out.** For a file read by the Quarto reader, the call names
+a file of its own the same way, into which the reader writes an entry for each passage
+written for another output that it leaves out ("The Quarto reader"), and the call puts them
+after Pandoc's own entries in the tree's `log`, as it does a Word file's.
 
 `writePandoc` is the same call turned round:
 
