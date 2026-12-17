@@ -2913,7 +2913,8 @@ list of #654, unless something an author wrote is lost and the run says nothing.
 **The rule** (ruled 2026-12-15 and 2026-12-16, #741). In a Quarto, R Markdown or Markdown
 file an author can write LaTeX: an environment on lines of its own, a command in a
 sentence, or a block marked `{=latex}` or `{=tex}`. Pandoc hands each over as it stands,
-a raw node of the format `tex` or `latex`. The import reads each such piece as it reads
+a raw node of the format `tex` or `latex`. The same holds for such a node in a file of any
+format but LaTeX's (`.. raw:: latex` in reStructuredText, an export block in Org). The import reads each such piece as it reads
 a LaTeX file, and the LaTeX table maps what it gives. What a piece holds comes in as it
 would from a `.tex`: a table with its caption and number, bold words, a quotation, a
 display with its label, `\appendix`, a reference. What the LaTeX table says of a `.tex`,
@@ -2923,11 +2924,16 @@ it says of a piece.
   that restates the forms Pandoc misreads ("Restated forms"), and one more call to
   Pandoc reads them all, with a filter of Enscribe's own
   (`packages/cli/src/latex-pieces.lua`): each piece by the LaTeX table's `reader`, with
-  the LaTeX table's macro file before it, and the LaTeX of the document's header
-  (`header-includes`), as LaTeX reads the body after its preamble: a kind of theorem the
-  header defines (`\newtheorem`) is known in a piece. The call runs only when the tree
-  holds a piece. A piece that the reader cannot read stays the raw node it was, and the
-  row `raw-block` or `raw-inline` says so: a marker stands in its place.
+  the LaTeX table's macro file before it, and what the document's header
+  (`header-includes`) defines, as LaTeX reads the body after its preamble: its commands,
+  environments, kinds of theorem (`\newtheorem`) and operators, read by the parser of
+  "Restated forms"; not its packages and settings, which set nothing a piece holds. The
+  call runs only when the tree holds a piece. A file a piece reads in (`\input`) is found
+  and restated as from a `.tex`. A piece that the reader cannot read stays the raw node it
+  was, and the row `raw-block` or `raw-inline` says so: a marker stands in its place. So
+  does a piece that holds an expression knitr or Jupyter runs first (`` `r n` ``, "Inline
+  expressions"), whose text is LaTeX only once that run has replaced it. A second call
+  that does not finish changes nothing: each piece stays a marker, and the run says why.
 - **A piece is a tree of its own.** The filter puts what it read in a block, or in a span
   for a piece in a sentence, of the class `enscribe-latex`: the root of the piece's tree,
   as `Pandoc` is the root of a document's. The LaTeX table maps what it holds, by its
@@ -2935,22 +2941,28 @@ it says of a piece.
   The LaTeX table's row for the document (`latex-document`) is not taken: a piece is no
   document, and numbers no sections. What a piece builds stands where the piece stood,
   in the walk of the document, so `\appendix` in a piece makes each first-level heading
-  after it an appendix, as Enscribe's own Quarto export writes it.
+  after it an appendix, as Enscribe's own Quarto export writes it. What the reader makes
+  metadata of (`\begin{abstract}`, `\nocite`, `\title`) joins the document's metadata,
+  where the document has none of it; where it has, the piece stays a marker.
 - **What the run says of a piece** is what the LaTeX table says of a `.tex`: each
   message Pandoc gave while reading it (a command it skipped), which the filter keeps
   on the piece's root (`log`), each form restated in it, and its comments, read by the
   LaTeX table's rows of the log. **The lines are the author's.** Each piece is found in
-  the author's file by its text, in the order of the document, and a line the run names
-  for what it holds is the line of the file. A piece that is not found there (one that a
-  file read in by `{{< include >}}` holds) is named with no line. What the header gives
-  each piece is not said again; the header is said once, as before.
+  the author's file by its text, where the file holds that text as often as the document
+  has such pieces (the k-th of them at the k-th place), and a line the run names for what
+  it holds is the line of the file, its column too. Where the file tells no place (a piece
+  a file read in by `{{< include >}}` holds; a command also written as inline code), it is
+  named with no line, never at another. What a file the piece reads in holds is named in
+  that file. The header is said once, as before.
 - **Labels.** A label written in LaTeX is renamed as the LaTeX table renames one, by what
   it stands on (`labels: target`), unless the map of the document's own table knows its
   prefix: in Quarto, a table's `\label{tbl-stops}` is renamed as `{#tbl-stops}` is, so
   `@tbl-stops` and `\ref{tbl-stops}` reach the one table, and `\label{tab:stops}` on it is
   `tab:stops` for `\ref{tab:stops}`. R Markdown's labels are renamed by what they stand on
   already, and Markdown's are kept as they are, but for those a piece gives, which the
-  LaTeX table's rule renames.
+  LaTeX table's rule renames. One label given both in LaTeX and in the document's own
+  markup (`# Results` and `\label{results}`) is one label to LaTeX, which a reference
+  reaches at the later of the two; the run says so.
 - **bookdown's labels.** In an R Markdown file a piece's `(\#eq:x)` is given to the
   reader as `\label{eq:x}`, as bookdown itself writes it in LaTeX (`resolve_refs_latex`,
   which writes `\label{…}` for each of its kinds of label). A display's label is then the
@@ -2973,8 +2985,12 @@ it says of a piece.
   not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
   not read for any table, Markdown's or LaTeX's: the run says that the block is not kept
   (`div`; #820). A `\label` written inside a display `$$ … $$`, which is no piece but the
-  display's own TeX, stays in it (#822). A line of the run can quote what Pandoc was
-  given, restated, not what the author wrote (#821).
+  display's own TeX, stays in it (#822). LaTeX in the document's metadata (a title or an
+  abstract written in its header) stays a marker. The files Quarto and R Markdown read
+  before the body (`include-in-header`, `in_header`) are not read before a piece. Quarto's
+  passages for one output (`.content-visible when-format="pdf"`) come in for every output,
+  so a table written for the page and again in LaTeX for the PDF comes in twice (#825). A line
+  of the run can quote what Pandoc was given, restated, not what the author wrote (#821).
 
 ## Relationship to existing subsystems
 

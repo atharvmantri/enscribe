@@ -1120,7 +1120,7 @@ One row for each construct both sides have. A cell says what the plain case does
 
 <sub-section | From Pandoc's tree to Enscribe>
 
-In a Markdown file, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
+In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 

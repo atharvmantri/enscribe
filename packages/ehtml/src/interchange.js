@@ -22823,7 +22823,7 @@ export const INTERCHANGE = deepFreeze({
       "chain": [
         "pandoc",
       ],
-      "import-note": "In a Markdown file, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.",
+      "import-note": "In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.",
       "text": [
         "Str",
         "Space",

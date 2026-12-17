@@ -131,6 +131,55 @@ export function run_tests() {
     assert.match(emd, /<book-part #more type=appendix \| More>\n\nWords\./);
   });
 
+  // What the review found (2026-12-17).
+  check('a piece the reader makes metadata of joins the document\'s metadata, or stays a marker where the document has it', true, () => {
+    const one = imported({ 'a.qmd': ['---', 'title: "Cups"', '---', '', '\\begin{abstract}', 'We study the cooling of cups.', '\\end{abstract}', '', 'Words.', ''].join('\n') }, 'a.qmd');
+    assert.match(one.emd, /<abstract[^]*We study the cooling of cups\./, one.emd);
+    const two = imported({ 'b.qmd': ['---', 'title: "Cups"', 'abstract: "Ours."', '---', '', '\\begin{abstract}', 'Theirs.', '\\end{abstract}', '', 'Words.', ''].join('\n') }, 'b.qmd');
+    assert.equal((two.emd.match(/<lost what=RawBlock\(tex\)/g) ?? []).length, 1, `the second abstract is a marker:\n${two.emd}`);
+    assert.match(two.said, /Raw content written for one output format is not imported/);
+  });
+
+  check('R Markdown: a piece that holds an expression knitr runs stays a marker', true, () => {
+    const { emd, said } = imported({ 'r.Rmd': ['---', 'title: "R"', '---', '', '\\begin{tabular}{ll}', 'Size & `r n` \\\\', '\\end{tabular}', '', 'The count is \\textbf{`r n`} cases.', ''].join('\n') }, 'r.Rmd');
+    assert.equal((emd.match(/<lost what=Raw/g) ?? []).length, 2, emd);
+    assert.ok(!/‘r n‘/.test(emd), `no expression turned to words: ${emd}`);
+    assert.match(said, /Raw content written for one output format is not imported/);
+  });
+
+  check('a file a piece reads in is restated as from a .tex, and named at its own lines', true, () => {
+    const { emd, said } = imported({
+      'paper.qmd': ['---', 'title: "In"', '---', '', 'Before.', '', '\\input{part}', '', 'See Table \\ref{tab:res}.', ''].join('\n'),
+      'part.tex': ['\\vspace{1em}', '\\begin{table}', '\\caption{Results.}\\label{tab:res}', '\\resizebox{\\textwidth}{!}{\\begin{tabular}{lr}', 'A & 1 \\\\', '\\end{tabular}}', '\\end{table}', ''].join('\n'),
+    }, 'paper.qmd');
+    assert.match(emd, /<table #tab:res[^>]*caption=Results\./, emd);
+    assert.deepEqual(reached(emd), [], emd);
+    assert.match(said, /`\\vspace\{1em\}` \(part\.tex, line 1\)/);
+    assert.match(said, /How LaTeX sets a table or a picture[^:]*: `\\resizebox`\./);
+  });
+
+  check('the header gives its definitions only: no setting of it is said for each piece', true, () => {
+    const { emd, said } = imported({
+      'h.qmd': ['---', 'title: "H"', 'header-includes: |', '  \\usepackage{booktabs}', '  \\setlength{\\parindent}{0pt}', '  \\newtheorem{lemma}{Lemma}', '---', '',
+        'A \\textbf{one}, \\textbf{two} and \\textbf{three}.', '', '\\begin{lemma}\\label{lem:a}', 'Small.', '\\end{lemma}', ''].join('\n'),
+    }, 'h.qmd');
+    assert.ok(!/setlength|booktabs\.sty|\(\d+ times/.test(said), `the header's settings are not said for each piece: ${said}`);
+    assert.match(emd, /<lemma #lem:a[^]*Small\./, emd);
+  });
+
+  check('a line is named only where the file tells it; a command written once is said once', true, () => {
+    const { said } = imported({ 'l.qmd': ['---', 'title: "L"', '---', '', 'Write `\\newpage` to begin a page.', '', 'One \\zap{c} here.', '', '\\newpage', ''].join('\n') }, 'l.qmd');
+    assert.match(said, /`\\zap\{c\}` \(line 7\)/);
+    assert.ok(!/\(2 times/.test(said), `said once: ${said}`);
+    assert.ok(!/`\\newpage` \(line 5\)/.test(said), `not at the line of the inline code: ${said}`);
+  });
+
+  check('Markdown: one label in LaTeX and in the document\'s own markup is said', true, () => {
+    const { emd, said } = imported({ 'd.md': ['# Results', '', '\\begin{table}', '\\caption{T.}\\label{results}', '\\begin{tabular}{l}', 'a \\\\', '\\end{tabular}', '\\end{table}', '', 'Read [the section](#results).', ''].join('\n') }, 'd.md');
+    assert.match(said, /The label results is given in LaTeX and in the document's own markup/, said);
+    assert.ok(emd.length > 0);
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`latex-in-markdown: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);

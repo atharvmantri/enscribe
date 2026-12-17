@@ -30,7 +30,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { latexSourceFacts, readInFiles, restateLatex, restatedFiles, writeCopies } from './latex-source.js';
+import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -522,52 +522,82 @@ const asBookdownWritesIt = (tex) => tex.replace(BOOKDOWN_LABEL, '\\label{$1}');
  * at the author's lines, as entries the LaTeX table reads (`table: 'latex'`). The tree as it was where it holds none.
  */
 function withLatexRead(tree, { inputPath, folder, own, limits, onMessage, table }) {
-  // Each piece is found in the author's file by its text, in order: where its first line is there.
+  // A piece that holds an expression knitr or Jupyter runs first (`r n`) is LaTeX only once that run has replaced it,
+  // which the import does not make: it stays the marker it was.
+  const knitted = table === 'quarto' || table === 'rmarkdown';
+  const found = [...piecesUnder(tree.blocks ?? [])]
+    .filter(({ node }) => !(knitted && [...node.c[1].matchAll(/`([^`\n]+)`/g)].some((m) => isExpression(m[1]))));
+  if (!found.length) return tree;
+  // Where each piece begins in the author's file, found by its text: where the file holds it as often as the document
+  // has such pieces, the k-th of them at the k-th place; else it is named with no line.
   let source = '';
-  try { source = readFileSync(inputPath, 'utf8').replace(/\r\n?/g, '\n'); } catch { /* a piece is then named with no line */ }
-  let [from, line, next] = [0, 1, 0]; // the last piece found, its line, and where the next is looked for
-  const pieces = [];
-  // All of them first: a piece is wrapped where it stands, and its wrapper is not walked into.
-  for (const { list, i, node } of [...piecesUnder(tree.blocks ?? [])]) {
-    const at = source.indexOf(node.c[1], next);
-    if (at >= 0) [line, from, next] = [line + source.slice(from, at).split('\n').length - 1, at, at + node.c[1].length];
-    const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
-    const restated = restateLatex(written);
-    list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], []], [{ t: node.t, c: [node.c[0], restated.text] }]] };
-    pieces.push({ line: at >= 0 ? line : undefined, written, restated: restated.entries });
+  try { source = readFileSync(inputPath, 'utf8').replace(/\r\n?/g, '\n'); } catch { /* the pieces are named with no line */ }
+  const places = new Map();
+  for (const { node } of found) {
+    if (places.has(node.c[1])) { places.get(node.c[1]).pieces += 1; continue; }
+    const at = [];
+    for (let k = source.indexOf(node.c[1]); k >= 0 && node.c[1]; k = source.indexOf(node.c[1], k + 1)) at.push(k);
+    places.set(node.c[1], { at, pieces: 1, next: 0 });
   }
-  if (!pieces.length) return tree;
-  // The preamble: the LaTeX table's macro file, and the LaTeX of the document's header, as LaTeX reads the body after it.
+  const placeOf = (text) => {
+    const p = places.get(text);
+    const k = p.at.length === p.pieces ? p.at[p.next++] : undefined;
+    return k === undefined ? {} : { line: source.slice(0, k).split('\n').length, column: k - source.lastIndexOf('\n', k - 1) };
+  };
+  // The files the pieces read in, given as from a `.tex`: each restated, in a folder of the call's met first.
+  const text = found.map(({ node }) => node.c[1]).join('\n');
+  const files = readInFiles(inputPath, text);
+  const copies = restatedFiles(inputPath, text);
+  const { env } = writeCopies(copies, own, folder);
+  // Each piece, restated, in the root of a tree of its own, which carries its number.
+  const pieces = found.map(({ list, i, node }, n) => {
+    const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
+    const restated = restateLatex(written, files);
+    list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
+    return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
+  });
+  // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it.
   const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
-    .filter(({ node }) => isTeX(node)).map(({ node }) => `${node.c[1]}\n`).join('');
+    .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
   const preamble = `${macroFileText('latex')}${header}`;
   const lines = preamble.split('\n').length - 1;
   writeFileSync(join(own, 'preamble.tex'), preamble);
   const logFile = join(own, 'pieces-log.json');
   const run = startPandoc(['-f', 'json', '-t', 'json', `--log=${logFile}`, `--lua-filter=${PIECES_FILTER}`], {
     cwd: folder, limits, input: JSON.stringify(tree),
-    env: { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader },
+    env: { ...env, ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader },
   });
   if (run.error?.code === 'ENOENT') throw new PandocMissingError();
   const end = endingOf(run);
   const said = new Set(readLog(logFile).filter((e) => rowKindsOf('latex').has(e.type)).map((e) => e.pretty));
   const { messages, error } = readStderr(run.stderr, end);
   for (const message of messages) if (!said.has(message.text)) onMessage(message);
-  if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
+  // A second call that does not finish changes nothing: each piece stays the marker it was, and the run says why.
+  if (end) {
+    for (const { list, i, node } of pieces) list[i] = node;
+    onMessage({ level: 'WARNING', text: `The LaTeX written in the document was not read as LaTeX: ${reasonOf(run, error)}; each piece of it stays a marker`, count: 1 });
+    return tree;
+  }
   const read = JSON.parse(run.stdout);
-  read.log = [...(tree.log ?? [])];
-  if (tree.media) read.media = tree.media;
-  // Each piece, in the order of the document: its root where it was read, the raw node it was where it was not.
-  const roots = [...piecesUnder(read.blocks ?? [])].map(({ node }) => node);
-  for (const [k, root] of roots.entries()) {
-    const piece = pieces[k];
-    if (!piece || !isPiece(root)) continue;
-    const at = (n) => (piece.line === undefined ? {} : { line: piece.line + n - 1 });
-    const kv = root.c[0][2];
-    const given = JSON.parse(kv.find(([key]) => key === 'log')?.[1] ?? '[]');
-    root.c[0][2] = kv.filter(([key]) => key !== 'log');
-    // What the header gave each piece is the header's, and is not said again.
-    for (const { source: _s, line: l, column: _c, ...entry } of given) if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1), table: 'latex' });
+  read.log = [...(tree.log ?? []), ...copies.entries.map((entry) => ({ ...entry, table: 'latex' }))];
+  read.meta ??= {};
+  for (const { list, i, node: root } of [...piecesUnder(read.blocks ?? [])]) {
+    if (!isPiece(root)) continue;
+    const kv = Object.fromEntries(root.c[0][2]);
+    const piece = pieces[Number(kv.n)];
+    root.c[0][2] = [];
+    // What the reader made metadata of joins the document's, where the document has none of it; else the piece stays
+    // the marker it was.
+    const meta = kv.meta ? JSON.parse(kv.meta).meta : {};
+    if (Object.keys(meta).some((key) => read.meta[key] !== undefined)) { list[i] = piece.node; continue; }
+    Object.assign(read.meta, meta);
+    // The lines are the author's: a piece's own at its place, a file it read in by its own name and lines. What the
+    // preamble gave each piece is the preamble's, and is not said.
+    const at = (l, c) => (piece.line === undefined ? {} : { line: piece.line + l - 1, ...(c === undefined ? {} : { column: l === 1 ? piece.column + c - 1 : c }) });
+    for (const { source: file, line: l, column: c, ...entry } of JSON.parse(kv.log ?? '[]')) {
+      if (file) read.log.push({ ...entry, source: file, line: l, column: c, table: 'latex' });
+      else if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1, c), table: 'latex' });
+    }
     for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
     for (const { line: l } of latexSourceFacts(piece.written).comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
   }
@@ -1167,6 +1197,8 @@ const BOOKDOWN_REF = /@ref\(([^()\s]+)\)/g;
 const bookdownRefs = (word) => [...String(word ?? '').matchAll(BOOKDOWN_REF)].map((m) => m[1]);
 /** bookdown's labels in a display's TeX, `(\#eq:label)`: each label, and its text as written. */
 const BOOKDOWN_LABEL = /\(\\#([^()\s]+)\)/g;
+/** An expression knitr or Jupyter runs and replaces by its value: inline code that starts with `r` and a space or `#`, or with a language in braces ("Inline expressions"). */
+const isExpression = (code) => /^(?:r[ #]|\{[A-Za-z]+\} )/.test(code);
 const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(BOOKDOWN_LABEL)].map((m) => ({ id: m[1], text: m[0] }));
 /** A code block's header options, as the Quarto reader keeps them (`options`), or ''. */
 const optionsOf = (n) => (attrOf(n)[2] ?? []).find(([k]) => k === 'options')?.[1] ?? '';
@@ -1354,7 +1386,7 @@ const CASES = {
   },
   // Quarto's (quarto.yaml): inline code a knitr or Jupyter run would replace with its value. Pandoc
   // reads it as ordinary inline code, so the case reads its text (interchange.md, "The Quarto table").
-  'code-expression': (n) => /^(?:r[ #]|\{[A-Za-z]+\} )/.test(n.c[1]),
+  'code-expression': (n) => isExpression(n.c[1]),
   'raw-block-comment': (n) => onlyComment(n.c[0], n.c[1]),
   // A raw TeX block holds one equation environment or only `\appendix`, never both: in each of Pandoc's two
   // formats of raw TeX, the two rows are decided together.
@@ -2964,11 +2996,15 @@ export function renameLabels(root, labels, report = () => {}, othersOf = new Map
   const all = { type: 'root', children: [root, ...cells.flat()] };
   const renamed = new Map();
   const given = new Map(); // an id given → the label of the element that took it
+  const byLatex = new Map(); // a label → whether LaTeX gave it, for the first element that has it
   for (const tag of tagsOf(all)) {
     if (!tag.id) continue;
+    // One label given in LaTeX and in the document's own markup: a reference reaches the later, as LaTeX's does.
+    if (byLatex.has(tag.id) && byLatex.get(tag.id) !== Boolean(tag[READ_BY])) report(`The label ${tag.id} is given in LaTeX and in the document's own markup; a reference or a link to it reaches the later of the two, as in LaTeX.`);
+    if (!byLatex.has(tag.id)) byLatex.set(tag.id, Boolean(tag[READ_BY]));
     const prefix = idPrefixOf(tag.tagname, tag.kwargs ?? {});
     const rule = ruleOf(tag);
-    if (!rule) continue;
+    if (!rule) { renamed.set(tag.id, tag.id); continue; }
     let id;
     if (rule === 'target') {
       if (!prefix) continue;
