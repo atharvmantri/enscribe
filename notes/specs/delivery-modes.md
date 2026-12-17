@@ -90,9 +90,9 @@ With it:
   So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
   differ: what is published never names a folder of the author's computer, #574.)
 - **A change stays in the browser tab (#469).** The tab's own storage holds one entry for each changed page, under the
-  page's address: its source as the reader has it, and the page as the engine last drew it. It is written at the first
-  change, each time the page is drawn, and when the page goes out of sight (the reader follows a link, turns to
-  another tab, puts the phone away). A change undone by hand takes its entry with it.
+  page's address: its source as the reader has it, and the page as the engine last drew it. It is written with every
+  change, and again when the page has been drawn, so whichever way the reader leaves, nothing is left to be done then. A
+  change undone by hand takes its entry with it.
 - **Who comes back to a changed page finds it changed.** What the engine drew is put in the page's place before
   anything of the published one is seen, its own scripts run as on any page, and the status says `Changed here only`,
   before an editor is opened or the engine has run. (A page left in Edit with a change that was not drawn yet is drawn
@@ -443,7 +443,7 @@ instead of fetch) and forecloses the server.
   asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's, it
   asks only after the reader has typed or clicked in the page, and a phone's browser may not ask at all).
   One rule covers every way out — a reload, closing the tab, following a link — because it is held
-  where the status is set (`wireEditStatus`, `interpreter/browser.js`) and not at any of them. View is not a
+  where the status is set (`wireSave`, `interpreter/browser.js`) and not at any of them. View is not a
   way out: it leaves nothing. A cancelled save leaves the text unsaved, so the page still asks. **Only a
   surface with Save asks:** the others keep nothing (`Changed here only`), and a question on every exit there
   would have no better answer to offer.

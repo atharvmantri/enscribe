@@ -1,11 +1,12 @@
 // What a page of a BUILT website carries when it can be edited (#719; notes/specs/delivery-modes.md, "An editor on a
 // built page"): a short script that fetches the page's editor once the page stands, and opens it at the first press,
-// or at once for a reader who is editing already. And where the reader's state is kept, for every surface (#765).
+// or at once for a reader who is editing already; and one that puts the reader's change back (#469). And what every
+// surface shares with them: where the reader's state is kept (#765), and how the status is said.
 //
 // Until the engine is there, the script can only show the buttons and say that the editor is on its way. From then on
 // the one control has them (browser.js `editBuiltPage`).
 //
-// Functions, run as an inline script by their own text, as the settings panel's and the menu's are.
+// Functions, run as inline scripts by their own text, as the settings panel's and the menu's are.
 
 import { SAVE_STATUS, TWO_COLUMNS } from '../../master-document/live-edit-view.js';
 
@@ -51,14 +52,76 @@ export function readersState(up) {
   };
 }
 
-function bindPageEditor(page, readers) {
+/**
+ * The reader's change of a built page, kept in the tab under the page's address (#469). The entry is {mark, text, html}:
+ * the `mark` of the page it was made on (the build gives each page one), its source, and the page as the engine last
+ * drew it, when it has drawn this source.
+ *
+ * `kept()`: the entry, or null. `keep(text, html)` is called with every change, and with `html` when it has been drawn.
+ * False: the browser refuses. A refused drawing leaves the entry of the change itself; a refused change leaves none.
+ */
+export function readersChange(mark) {
+  var key = 'enscribe:change:' + window.location.pathname;
+  function drop() { try { sessionStorage.removeItem(key); } catch (err) { /* nothing is stored, so nothing is left */ } }
+  return {
+    kept: function () { try { return JSON.parse(sessionStorage.getItem(key)); } catch (err) { return null; } },
+    keep: function (text, html) {
+      try { sessionStorage.setItem(key, JSON.stringify({ mark: mark, text: text, html: html })); return true; }
+      catch (err) { if (html === undefined) drop(); return false; }
+    },
+    drop: drop,
+  };
+}
+
+/**
+ * Say `words` beside the control, and the sentence that explains them in the note behind it: where the reader's change
+ * is. `more` is what else there is to say, after it: the editor is on its way, or could not be had.
+ */
+export function sayStatus(corner, words, more) {
+  var status = corner && corner.querySelector('[data-edit-status]');
+  if (!status) return;
+  var why = corner.querySelector('[data-edit-why]');
+  var text = [words.text, more && more.text].filter(Boolean).join(' · ');
+  var title = [words.title, more && more.title].filter(Boolean).join(' ');
+  if (status.textContent === text && why.textContent === title) return;   // so an open note stays open
+  status.textContent = text;
+  why.textContent = title;
+  why.parentNode.open = false;
+  why.parentNode.hidden = !title;
+}
+
+// Runs where the page's content ends. A change the reader comes back to takes the place of the published content: the
+// parser reads the page the engine drew as it reads a published one, so its scripts run as they do there.
+function putBack(page, change, say) {
+  var script = document.currentScript;
+  var content = script.parentNode;
+  var held = document.querySelector('style[data-enscribe-held]');
+  if (held) held.remove();
+  var came = performance.getEntriesByType('navigation')[0];
+  if (came && came.type === 'reload') change.drop();   // the reader asks for the published page
+  var was = change.kept();
+  var gone = was && was.mark !== page.mark;
+  var drawn = was && !gone && was.html !== undefined;
+  if (gone || drawn) say(document.querySelector('.enscribe-shell-actions'), gone ? page.words.gone : page.words.here);
+  while (drawn && content.firstChild !== script) content.firstChild.remove();
+  script.remove();
+  if (drawn) document.write(was.html);
+}
+
+function bindPageEditor(page, readers, change, sayStatus) {
+  var corner = document.querySelector('.enscribe-shell-actions');
   var group = document.querySelector('.enscribe-modes');
-  var status = document.querySelector('[data-edit-status]');
-  if (!group || !status) return;
+  if (!corner || !group) return;
+  // What `putBack` found. A change that was not drawn is the engine's to draw, also for a reader in View.
+  var was = change.kept();
+  var gone = !!was && was.mark !== page.mark;
+  if (gone) { change.drop(); was = null; }
+  var undrawn = !!was && was.html === undefined;
+  var atRest = gone ? page.words.gone : was && !undrawn ? page.words.here : page.words.nothing;
   var side = group.querySelector('[data-enscribe-mode="side"]');
   var wide = window.matchMedia(page.wide);
   function fit() { side.hidden = !wide.matches; mark(last); }
-  function say(words) { status.textContent = words.text; status.title = words.title; }
+  function say(more) { sayStatus(corner, atRest, more); }
   function mark(mode) {
     if (mode === 'side' && !wide.matches) mode = 'edit';
     group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-enscribe-mode') === mode)); });
@@ -112,7 +175,8 @@ function bindPageEditor(page, readers) {
   function choose(mode) {
     last = mode;
     mark(mode);
-    if (mode === 'view') { forget(); say({ text: '', title: '' }); return; }
+    if (mode === 'view') forget();
+    if (mode === 'view' && !undrawn) { say(); return; }
     say(page.words.opening);
     if (!onItsWay) open();   // else the last state counts when the files are there
   }
@@ -121,11 +185,13 @@ function bindPageEditor(page, readers) {
     (what ? Promise.resolve(what) : fetchAll().then(run)).then(function (got) {
       what = got;
       onItsWay = false;
-      if (last === 'view') return undefined;   // the reader went on reading; the next press opens it
+      if (last === 'view' && !undrawn) return undefined;   // the reader went on reading; the next press opens it
       group.removeEventListener('click', press);
       wide.removeEventListener('change', fit);
       window.removeEventListener('pageshow', comeBack);
       what.mode = last;
+      what.kept = was;
+      what.gone = gone;
       return window.enscribe.editBuiltPage(what);
     }).catch(function (err) {
       console.error('enscribe: the editor could not be loaded:', err);
@@ -156,7 +222,7 @@ function bindPageEditor(page, readers) {
   wide.addEventListener('change', fit);
   window.addEventListener('pageshow', comeBack);
   var mode = readers.atLoad(false);
-  if (mode !== 'view') choose(mode);
+  if (mode !== 'view' || undrawn) choose(mode);
   else {
     forget();
     window.addEventListener('load', function () {
@@ -167,12 +233,22 @@ function bindPageEditor(page, readers) {
 }
 /* eslint-enable no-var, prefer-arrow-callback */
 
+const inline = (f, ...given) => `(${f.toString()})(${given.join()});`;
+const asJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+
 /**
- * The script element for one page.
- * @param {object} page - {slug, chapter, up, variant, files}: which page it is (browser.js editBuiltPage), and where its files are
+ * The scripts of one page: `open` ends the page; `hold` stands before its content and `putBack` ends it. `hold` keeps
+ * the published content out of sight while it comes in, on a page that has a change to put back.
+ * @param {object} page - {slug, chapter, mark, up, variant, files}: which page it is (browser.js editBuiltPage), the mark
+ *   of what it shows, and where its files are
  */
-export function pageEditorScript(page) {
-  const { opening, notLoaded, fromDisk } = SAVE_STATUS;
-  const told = JSON.stringify({ ...page, wide: TWO_COLUMNS, words: { opening, notLoaded, fromDisk } }).replace(/</g, '\\u003c');
-  return `<script data-enscribe-page-editor>(${bindPageEditor.toString()})(${told},(${readersState.toString()})(${JSON.stringify(page.up)}));</script>`;
+export function pageEditorScripts({ mark, ...page }) {
+  const { nothing, opening, notLoaded, fromDisk, here, gone } = SAVE_STATUS;
+  const change = `(${readersChange.toString()})(${JSON.stringify(mark)})`;
+  const told = asJson({ ...page, mark, wide: TWO_COLUMNS, words: { nothing, opening, notLoaded, fromDisk, here, gone } });
+  return {
+    hold: "<script>try { if (sessionStorage.getItem('enscribe:change:' + location.pathname)) document.head.insertAdjacentHTML('beforeend', '<style data-enscribe-held>.content { visibility: hidden; }</style>'); } catch (err) { /* nothing is stored */ }</script>",
+    putBack: `<script>${inline(putBack, asJson({ mark, words: { here, gone } }), change, sayStatus)}</script>`,
+    open: `<script data-enscribe-page-editor>${inline(bindPageEditor, told, `(${readersState.toString()})(${JSON.stringify(page.up)})`, change, sayStatus)}</script>`,
+  };
 }

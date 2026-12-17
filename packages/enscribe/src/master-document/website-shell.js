@@ -19,7 +19,7 @@
 
 import { WEBSITE_NAV_CSS, WEBSITE_DROPDOWN_JS } from '../interpreter/assets/website-nav-asset.js';
 import { SETTINGS_PANEL_JS } from '../interpreter/assets/settings-panel.js';
-import { pageEditorScript } from '../interpreter/assets/page-editor-asset.js';
+import { pageEditorScripts } from '../interpreter/assets/page-editor-asset.js';
 import {
   BOOK_NAV_NOLEFT_CSS,
   BOOK_NAV_DEPTH_CSS,
@@ -225,7 +225,7 @@ export function buildWebsiteDslHead(dslNames) {
  * @param {string} o.content    - the page's content fragment (article or book body).
  * @param {string} [o.dslHead] - the runtime of the page's own diagrams (buildWebsiteDslHead output),
  *        put last in the body, after the shell's scripts; '' (the default) for a page with none. #298, #717.
- * @param {object} [o.pageEditor] - what the page's editor needs to know (pageEditorScript), on a site whose author
+ * @param {object} [o.pageEditor] - what the page's editor needs to know (pageEditorScripts), on a site whose author
  *        asks for one (#719); the buttons are the top bar's (`buildShellActions({ modes: true })`).
  * @param {string} [o.playgroundHref] - the page's counterpart in a live copy of the site: a link "Open in playground"
  *        at the top of the content. Only the command published as 0.5.0 passes it. 0.6.0 drops it (#730).
@@ -256,7 +256,8 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
   // #456: the opt-in `<config sidebar>` left nav — parity with the live shell (composeWebsiteShell), which
   // wraps `${sidebar}${content}` in `.enscribe-site-withsidebar`. Absent (default) ⇒ the byte-unchanged
   // single-column body. The sidebar's `?page=` links are relativized per page by the caller's `staticize`.
-  const contentBlock = `<div class="content">\n${cta}${content}\n</div>`;
+  const editor = pageEditor ? pageEditorScripts(pageEditor) : { hold: '', putBack: '', open: '' };
+  const contentBlock = `${editor.hold}<div class="content">\n${cta}${content}${editor.putBack}\n</div>`;
   const body = sidebar
     ? `<div class="enscribe-site-withsidebar">\n${sidebar}\n${contentBlock}\n</div>`
     : contentBlock;
@@ -276,7 +277,7 @@ ${universalHeadStyle(defaultCss)}${playgroundHref ? `\n${PLAYGROUND_LINK_CSS}` :
 ${topBar}
 ${body}
 </div>
-${SHELL_BODY_SCRIPTS}${pageEditor ? `\n${pageEditorScript(pageEditor)}` : ''}${dslHead ? `\n${dslHead}` : ''}
+${SHELL_BODY_SCRIPTS}${editor.open ? `\n${editor.open}` : ''}${dslHead ? `\n${dslHead}` : ''}
 </body>
 </html>
 `;

@@ -42,13 +42,17 @@ const MODE_TITLES = { view: 'Show the page', edit: 'Show its source', side: 'Sho
 
 // #718: the one control of a page that can be edited, and beside it Save and the status. Built at rest: no
 // page is shown yet, so it is hidden; browser.js `createModeControl` shows it on a page with an editor.
+// The sentence that explains the status stands in a note like the settings' own, opened and closed as they are
+// (settings-panel.js `bindSettingsPanel`). page-editor-asset.js `sayStatus` fills both.
 function buildModeControl() {
   const button = (mode) =>
     `<button type="button" class="enscribe-mode" data-enscribe-mode="${mode}" aria-pressed="${mode === 'view'}"` +
     ` title="${MODE_TITLES[mode]}">${mode === 'side' ? SIDE_SVG : ''}${MODES[mode]}</button>`;
   return `<span class="enscribe-modes" role="group" aria-label="What to show" hidden>${Object.keys(MODES).map(button).join('')}</span>` +
     '<button type="button" class="enscribe-edit-save" data-edit-save hidden>Save</button>' +
-    '<span class="enscribe-edit-status" data-edit-status role="status"></span>';
+    '<span class="enscribe-edit-says"><span class="enscribe-edit-status" data-edit-status role="status"></span>' +
+    '<details class="enscribe-settings-info enscribe-edit-why" hidden><summary aria-label="What this means">i</summary>' +
+    '<p class="enscribe-settings-info-body" data-edit-why></p></details></span>';
 }
 
 /**
@@ -99,14 +103,19 @@ export const SHELL_ACTIONS_CSS = `
 .enscribe-mode[hidden] { display: none; }
 .enscribe-mode:hover { color: var(--enscribe-text-primary, #1f2328); background: var(--enscribe-bg-subtle, #f6f8fa); }
 .enscribe-mode[aria-pressed="true"] { color: var(--enscribe-bg, #fff); background: var(--enscribe-link, #0969da); }
-@media print { .enscribe-modes.enscribe-modes, .enscribe-edit-status { display: none; } }
+@media print { .enscribe-modes.enscribe-modes, .enscribe-edit-says { display: none; } }
 .enscribe-edit-save { appearance: none; min-height: 2rem; padding: 0.25rem 0.75rem; border: 0; border-radius: 6px; background: var(--enscribe-link, #0969da); color: var(--enscribe-bg, #fff); cursor: pointer; font-family: var(--enscribe-font-sans); font-size: 0.85rem; font-weight: 600; }
 .enscribe-edit-save[hidden] { display: none; }
 .enscribe-edit-save:hover { filter: brightness(0.94); }
 .enscribe-edit-save:disabled { opacity: 0.6; cursor: default; }
 .enscribe-edit-status { font-family: var(--enscribe-font-sans); font-size: 0.8rem; color: var(--enscribe-text-secondary, #555); }
+.enscribe-edit-says { display: inline-flex; align-items: center; gap: 0.35rem; }
 /* Empty, it takes no room but stays in the accessibility tree: a status that appears with its words is not announced. */
-.enscribe-edit-status:empty { margin-inline-start: calc(-1 * var(--enscribe-space-2, 0.5rem)); }
+.enscribe-edit-says:has(> .enscribe-edit-status:empty) { margin-inline-start: calc(-1 * var(--enscribe-space-2, 0.5rem)); }
+/* Its note opens to the left, away from the edge of the window, and is large enough to a finger. */
+.enscribe-edit-why[hidden] { display: none; }
+.enscribe-edit-why > summary::after { content: ""; position: absolute; inset: -0.45rem; }
+.enscribe-edit-why > .enscribe-settings-info-body { left: auto; right: -0.5rem; }
 /* Standalone live shells (no top bar): the corner floats fixed top-right — the same pill the
    #398 settings gear will join. Sits above the reading column; the gutter chevrons are vertically
    centered, so the corner (top-anchored) shares no band with them. */
