@@ -61,7 +61,7 @@ const inTable = (body) => `\\begin{table}\n\\caption{Otters}\\label{tab:a}\n${bo
 const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rule}\n1 & 12 & 3 \\\\\n\\end{tabular}`);
 // The files beside the probes: a table, and parts of one, as a program that makes them writes them.
 const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'cell.tex': '12\n', 'rows.txt': '1 & 12 & 3 \\\\\n',
-  'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
+  'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'amp.tex': '\\url{http://a.b/?x=1&y=2} & 9 & 4 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
 const panel = (rule) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n${rule}\n\\multicolumn{3}{l}{Panel} \\\\\n${rule}\n2019 & 9 & 4\n\\end{tabular}`), [[...OTTERS, 'Panel', '2019 | 9 | 4']]];
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
@@ -75,6 +75,8 @@ const PROBES = {
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{rows.txt}\n\\end{tabular}'), [OTTERS]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\input{cells} \\\\\n2 & 9 & 4\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{words}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), '1 | 12 | 3', 'http://a.b/%20c | 9 | 4', 'Seal | It sleeps.It eats. | 5']]],
+    // Rows that hold a web address with an `&`: before the rows were set in, the first of them came in, in one cell, under the caption (#800).
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{amp}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), 'http://a.b/?x=1&y=2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\\input{rows}\n\\input{ref}\n\\addlinespace\n\\input{rows.txt}\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4', '[Ref] | 7 | 8', '1 | 12 | 3']]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 21 & 7 \\\\\n\\endlastfoot\n\\input{rows}\n\\end{longtable}\n', [[...OTTERS, '2 | 9 | 4', 'Sum | 21 | 7']]],
   ],
@@ -161,7 +163,7 @@ export function run_tests() {
         '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline  F, \\emph{f}\\itshape g \\\\ \\end{longtable}'],
       // A foot that holds no row stands, but for its mark.
       ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n\\endlastfoot\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}',
-        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\hline \n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
     ];
     for (const [before, after] of cases) {
       const body = (x) => documentOf(`${x}\n`);
@@ -224,7 +226,7 @@ export function run_tests() {
       // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it, and a number not its argument.
       ['\\midrule\\input{cells} \\\\', '\\midrule \\/12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
       ['\\midrule \\input{ref}', '\\midrule \\/[Ref] & 5 \\\\ '], ['\\input{star}', '\\/* & 5 \\\\ '],
-      ['\\addlinespace\\input{brace}', '\\addlinespace \\/{(1)} & {(2)} \\\\ '],
+      ['\\addlinespace\\input{brace}', '\\hline  \\/{(1)} & {(2)} \\\\ '],
       // LaTeX's own \\@@input: the rows, and an \\input where the file holds none.
       ['\\@@input rows', `${ROWS} `], ['\\@@input{rows}\\hline', `${ROWS} \\hline`], ['\\input{own}', `x & y \\\\ ${ROWS} `], ['1 & \\@@input cell & 3 \\\\', '1 & \\input{cell} & 3 \\\\'],
       ['\\input{self}', 'a & b \\\\ \\input{self} '], // once, and Pandoc says the loop
