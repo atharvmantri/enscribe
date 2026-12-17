@@ -30,8 +30,11 @@ export const RESTATED = Object.freeze({
   long: ['longtable'],
   // A file read in by its name with no braces, which Pandoc does not read, and stops at in the body: the name in braces (#778).
   names: ['input'],
-  // A file read in among the rows of a table, that holds rows: Pandoc reads the first of them, in one cell. The rows (#789).
-  rows: ['input'],
+  // A file read in among the rows of a table: of rows Pandoc reads the first, in one cell, and by LaTeX's own `\@@input`
+  // nothing. The rows; and for an `\@@input` of a file that holds none, an `\input` (#789).
+  rows: ['input', '@@input'],
+  // A `%` in a web address in a table, where Pandoc takes it for a comment: `\%` (#797).
+  addresses: ['url', 'href', 'nolinkurl', 'path'],
 });
 /** The marks that end a long table's parts, each part before its mark. */
 const PART_MARKS = ['endfirsthead', 'endhead', 'endfoot', 'endlastfoot'];
@@ -56,6 +59,15 @@ const stop = (node) => node.position.end.offset;
 
 // ─── The parser ─────────────────────────────────────────────────────────────
 
+/** A web address, by the command that sets it: in braces, or between two signs of one kind. */
+const address = (flag) => new RegExp(`\\\\(?:${RESTATED.addresses.join('|')})\\s*(?:\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\}|([^\\w\\s{([%])[^\\n]*?\\1)`, flag);
+/** The address that the command at `at` of a text sets, with the command; empty for one that sets none. */
+function addressAt(text, at) {
+  const here = address('y');
+  here.lastIndex = at;
+  return here.exec(text)?.[0] ?? '';
+}
+
 /**
  * A text as it is given to the parser, of the same length: its literal text made literal to a grammar that knows
  * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim` and `\Verb`, nor that a `%` in a web
@@ -65,7 +77,7 @@ const stop = (node) => node.position.end.offset;
 const asKnown = (text) => text
   .replace(/\r\n/g, ' \n')
   .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v').replace(/(\\(?:begin|end)\{)[BL]Verbatim(?=\})/g, '$1verbatim*').replace(/\\V(?=erb\*?[^A-Za-z*\s[{])/g, '\\v')
-  .replace(/\\(?:url|href|path|nolinkurl)\s*(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|([^\w\s{([])[^\n]*?\1)/g, (address) => address.replace(/%/g, '.'));
+  .replace(address('g'), (its) => its.replace(/%/g, '.'));
 
 /** The trees of the texts of this run, each parsed once: a source is read for its forms and for its facts. */
 const _trees = new Map();
@@ -82,12 +94,13 @@ function nodesOf(text) {
 /** Whether a node is mathematics: the parser's kinds, and the environments of Enscribe's own table, which it takes for text. */
 const isMathematics = (node) => ['inlinemath', 'displaymath', 'mathenv'].includes(node.type)
   || (node.type === 'environment' && (node.env === 'array' || isMathEnvironment(node.env) || starredMathEnvironment(node.env) !== null));
-/** Every node under `list`, in order, with the list it stands in, its place there, and whether it is mathematics. A listing's text has no position, and is none. */
-function* walk(list, math = false) {
+const hasRows = (node) => node.type === 'environment' && HAVE_ROWS.has(node.env);
+/** Every node under `list`, in order, with the list it stands in, its place there, and whether it is in mathematics and in the rows of a table. A listing's text has no position, and is none. */
+function* walk(list, math = false, rows = false) {
   for (const [i, node] of list.entries()) {
     if (!node.position) continue;
-    yield { node, list, i, math };
-    if (Array.isArray(node.content)) yield* walk(node.content, math || isMathematics(node));
+    yield { node, list, i, math, rows };
+    if (Array.isArray(node.content)) yield* walk(node.content, math || isMathematics(node), rows || hasRows(node));
   }
 }
 
@@ -134,7 +147,8 @@ function bodyOf(nodes) {
  * rule and the name of a file do not), as Pandoc's log has entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
  * The preamble is left alone, but for the names of files read in, and so is mathematics; and a form is left alone
  * where Pandoc would misread what it is restated as, so that an import is never the worse for it. `files`: the files
- * read in, where they are known; `stands`: where the text does, 'body', or 'preamble' for a file read in there.
+ * read in, where they are known; `stands`: where the text does, 'body', or 'preamble' for a file read in there, or
+ * 'rows' for the rows of a table.
  */
 export function restateLatex(source, files = [], stands = 'body') {
   // The rows of a table first: the other forms are then found in tables that hold their rows.
@@ -146,12 +160,15 @@ export function restateLatex(source, files = [], stands = 'body') {
   const long = [];
   const say = (name, node) => entries.push({ type: 'Restated', name, line: node.position.start.line });
   for (const { node, list, i, math } of walk(nodes)) {
-    const name = !math && node.type === 'macro' && RESTATED.names.includes(node.content) ? fileNameAfter(text, list, i) : null;
-    if (name && !name.braces) pieces.push([start(node), name.to, `\\${node.content}{${text.slice(name.from, name.to)}}`]);
+    const name = math ? null : fileNameAfter(text, list, i);
+    if (name && RESTATED.names.includes(name.by) && !name.braces) pieces.push([start(node), name.end, `\\input{${text.slice(name.from, name.to)}}`]);
   }
-  for (const { node, list, i, math } of walk(stands === 'preamble' ? [] : bodyOf(nodes).list)) {
+  for (const { node, list, i, math, rows } of walk(stands === 'preamble' ? [] : bodyOf(nodes).list, false, stands === 'rows')) {
     if (math) continue;
-    if (isMacro(node, RESTATED.rules)) {
+    if (rows && node.type === 'macro' && RESTATED.addresses.includes(node.content)) {
+      const at = start(node);
+      for (const sign of addressAt(text, at).matchAll(/(?<!\\)%/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
+    } else if (isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
       if (its) pieces.push([start(node), stop(its.group), '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
@@ -176,46 +193,49 @@ export function restateLatex(source, files = [], stands = 'body') {
 }
 
 /** What each table under `list` holds, its rows among it. */
-const tablesUnder = (list) => [...walk(list)].filter(({ node, math }) => !math && node.type === 'environment' && HAVE_ROWS.has(node.env)).map(({ node }) => node.content);
+const tablesUnder = (list) => [...walk(list)].filter(({ node, math }) => !math && hasRows(node)).map(({ node }) => node.content);
 
-/** Each `\input` that stands among the rows `list`, with the name it reads in (fileNameAfter). */
-const inputsAmong = (text, list) => list.map((node, i) => ({ node, name: node.type === 'macro' && RESTATED.rows.includes(node.content) ? fileNameAfter(text, list, i) : null }))
-  .filter(({ name }) => name);
-
-/** The pieces that set the rows a file holds in place of each `\input` among the rows `list`: a space before them where a command stands, whose name they would run into. */
-const rowsReadIn = (text, list, files) => inputsAmong(text, list).flatMap(({ node, name }) => {
-  const rows = rowsOf(files.find((file) => file.name === name.file), files);
-  return rows === null ? [] : [[start(node), name.end, `${list[list.indexOf(node) - 1]?.type === 'macro' ? ' ' : ''}${rows}`]];
+/**
+ * The pieces that set the rows a file holds in place of what reads it in among the rows `list`: a space before them where
+ * a command stands, whose name they would run into. A file that is not known is left to Pandoc, and so is one that
+ * holds no rows, by an `\input`.
+ */
+const rowsReadIn = (text, list, files) => list.flatMap((node, i) => {
+  const name = fileNameAfter(text, list, i);
+  const file = RESTATED.rows.includes(name?.by) && files.find((known) => known.name === name.file);
+  const rows = file ? rowsOf(file, files) : null;
+  if (rows !== null) return [[start(node), name.end, `${list[i - 1]?.type === 'macro' ? ' ' : ''}${rows}`]];
+  return file && name.by === '@@input' ? [[start(node), name.end, `\\input{${text.slice(name.from, name.to)}}`]] : [];
 });
 
 /**
  * The rows that a file holds, or cells of one, on one line: with the files it reads in among them, to the end of the line
- * of an `\endinput`, and with the forms in them restated (each is an entry of the file's own). Null for a file that is
- * not known; for one that holds none (one cell's words, a rule, a whole table), which Pandoc reads right; and for one
- * with a `\cr`, at which Pandoc takes the table for words. To the file itself it is not known: none reads itself in.
+ * of an `\endinput`, and with the forms in them restated (each is an entry of the file's own). Null for a file that
+ * holds none (one cell's words, a rule, a whole table), which Pandoc reads right, and for one with a `\cr`, at which
+ * Pandoc takes the table for words. To the file itself it is not known: none reads itself in.
  */
 function rowsOf(file, files) {
-  if (!file) return null;
   const others = files.filter((other) => other !== file);
   const end = nodesOf(file.text).find((node) => isMacro(node, { endinput: '' }));
   const text = end ? file.text.slice(0, start(end)) + file.text.slice(stop(end)).split('\n')[0] : file.text;
   const nodes = nodesOf(text);
   const rows = onOneLine(text, nodes, rowsReadIn(text, nodes, others), 0, text.length);
   if (!holdsRow(nodesOf(rows)) || nodes.some((node) => isMacro(node, { cr: '' }))) return null;
-  // A bracket or a star at the start would be an option of the `\\` or the rule before the rows.
-  return `${/^[[*]/.test(rows) ? '{}' : ''}${restateLatex(rows, others).text} `;
+  // At the start, a bracket or a star would be an option of the `\\` before the rows, and to Pandoc a number or a group the
+  // argument of a command it does not know: `\/`, which sets nothing, ends either.
+  return `${/^[[*=.\d{-]/.test(rows) ? '\\/' : ''}${restateLatex(rows, others, 'rows').text} `;
 }
 
 /** Whether the options of an `\adjustbox` are typesetting alone: each key before its `=`, between commas, a value in braces left out. */
 const isAdjustment = (text, options) => options.content.map((node) => (['group', 'comment'].includes(node.type) ? '' : text.slice(start(node), stop(node)))).join('')
   .split(',').map((option) => option.split('=')[0].trim()).every((key) => key === '' || ADJUSTMENTS.has(key));
 
-/** Every node under `list`, and under the files read in there; a file that is not known, or that reads itself in, is a node of the type 'unread'. */
+/** Every node under `list`, and under the files read in there; a file that is not known, or that reads itself in, is a node of the type 'unread', but for one that only an `\@@input` names, which Pandoc skips. */
 function* walkThrough(text, list, files, within = []) {
   yield* walk(list);
-  for (const name of inputsOf(text, list).keys()) {
+  for (const [name, { own }] of inputsOf(text, list)) {
     const file = within.includes(name) ? undefined : files.find((f) => f.name === name);
-    if (file) yield* walkThrough(file.text, nodesOf(file.text), files, [...within, name]); else yield { node: { type: 'unread' } };
+    if (file) yield* walkThrough(file.text, nodesOf(file.text), files, [...within, name]); else if (!own) yield { node: { type: 'unread' } };
   }
 }
 
@@ -287,7 +307,6 @@ function longTable(text, node, pieces) {
  * What a part of a table holds (`nodes`), from `a` to `b` of the text, with its pieces changed, on one line. A comment
  * goes, with its line's end, as LaTeX reads it, and is a space after a command, whose name the next word would run into.
  * A blank line after words of a cell, which ends a paragraph there, is a `\par`.
- * A `%` in a web address is `\%`: Pandoc takes it, in a table, for a comment, which would hide the rest of the line.
  */
 function onOneLine(text, nodes, pieces, a, b) {
   const its = [...walk(nodes)].flatMap(({ node, list, i }) => {
@@ -298,8 +317,6 @@ function onOneLine(text, nodes, pieces, a, b) {
     const within = node.type === 'parbreak' && lastRowOf(list.slice(0, i)).open && list.slice(i + 1).some((next) => !['whitespace', 'comment', 'parbreak'].includes(next.type));
     return within ? [[start(node), stop(node), ' \\par ']] : [];
   });
-  const known = asKnown(text);
-  for (let i = a; i < b; i += 1) if (text[i] === '%' && known[i] !== '%' && text[i - 1] !== '\\') its.push([i, i, '\\']);
   return changed(text, [...pieces, ...its], a, b, '').replace(/\s*\n\s*/g, ' ').trim();
 }
 
@@ -321,33 +338,46 @@ function changed(text, pieces, a = 0, b = text.length, lineEnd = '%\n') {
 // ─── What the importer needs of the source ("The LaTeX table") ──────────────
 
 /**
- * The name of the file that the `\input`, `\include` or `\subfile` at `i` of `list` reads in: where it stands in the
- * text (`from`, `to`), whether in braces, where the command with it ends (`end`), and the `file` as Pandoc names it
- * (with `.tex` when it has no ending). Only `\input` takes one without, which ends at a space, a line's end or the text's.
- * Null with none, and where the end cannot be told: at a command, a comment or a brace, or with a `#1`, a `~` or one
- * quotation mark in it.
+ * The name of the file that the command at `i` of `list` reads in, `by` an `input`, `@@input`, `include` or `subfile`: where
+ * it stands in the text (`from`, `to`), whether in braces, where the command with it ends (`end`), and the `file` as
+ * Pandoc names it (with `.tex` when it has no ending). Only the first two take one without, which ends at a space, a
+ * line's end or the text's. Null for any other node, with no name, and where its end cannot be told: at a command, a
+ * comment or a brace, or with a `#1`, a `~` or one quotation mark in it.
  */
-function fileNameAfter(text, list, i) {
+function fileNameAfter(text, list, command) {
+  // To the parser, `\@@input` is the command `\@` and a word.
+  const own = isMacro(list[command], { '@': '' }) && isWord(list[command + 1], '@input');
+  if (!own && !isMacro(list[command], { input: '', include: '', subfile: '' })) return null;
+  const by = own ? '@@input' : list[command].content;
+  const i = own ? command + 1 : command;
   const named = (from, to, braces) => {
     const name = text.slice(from, to).trim().replace(/^"(.*)"$/, '$1');
-    return { from, to, braces, end: to + (braces ? 1 : 0), file: /\.[A-Za-z0-9]+$/.test(name) ? name : `${name}.tex` };
+    return { by, from, to, braces, end: to + (braces ? 1 : 0), file: /\.[A-Za-z0-9]+$/.test(name) ? name : `${name}.tex` };
   };
   const group = argumentsAfter(list, i, '{')?.group;
   if (group) return named(start(group) + 1, stop(group) - 1, true);
   let end = i + 2;
   while (list[end]?.type === 'string') end += 1;
-  if (!RESTATED.names.includes(list[i].content) || list[i + 1]?.type !== 'whitespace' || end === i + 2) return null;
+  if (!RESTATED.rows.includes(by) || list[i + 1]?.type !== 'whitespace' || end === i + 2) return null;
   const [from, to] = [start(list[i + 2]), stop(list[end - 1])];
   const name = text.slice(from, to);
   return (to === text.length || /\s/.test(text[to])) && !/[#~]/.test(name) && name.split('"').length % 2 === 1 ? named(from, to, false) : null;
 }
 
-/** The files a text reads in, in all of it or under `nodes`, each as Pandoc names it, and the line that does. */
-function inputsOf(text, nodes = nodesOf(text)) {
+/**
+ * The files a text reads in, in all of it or under `nodes`, each as Pandoc names it: the `line` that does, last; whether
+ * one that does stands among the `rows` of a table, as the text itself does when `among` is true; and whether all that do
+ * are LaTeX's `own` `\@@input`, which is followed among rows alone.
+ */
+function inputsOf(text, nodes = nodesOf(text), among = false) {
+  const tables = [...tablesUnder(nodes), ...(among ? [nodes] : [])];
   const inputs = new Map();
   for (const { node, list, i } of walk(nodes)) {
-    const found = isMacro(node, { input: '', include: '', subfile: '' }) ? fileNameAfter(text, list, i) : null;
-    if (found) inputs.set(found.file, node.position.start.line);
+    const found = fileNameAfter(text, list, i);
+    const [own, rows] = [found?.by === '@@input', tables.includes(list)];
+    if (!found || (own && !rows)) continue;
+    const before = inputs.get(found.file);
+    inputs.set(found.file, { line: node.position.start.line, rows: rows || before?.rows === true, own: own && before?.own !== false });
   }
   return inputs;
 }
@@ -364,11 +394,11 @@ function standsOf(text, files) {
   const at = bodyOf(nodesOf(text)).at;
   const stands = new Map();
   const follow = (inputs, where) => {
-    for (const [name, line] of inputs) {
+    for (const [name, { line, rows }] of inputs) {
       if (stands.has(name)) continue;
       stands.set(name, where ?? (at && line < at.line ? 'preamble' : 'body'));
       const file = files.find((f) => f.name === name);
-      if (file) follow(inputsOf(file.text), stands.get(name));
+      if (file) follow(inputsOf(file.text, undefined, rows), stands.get(name));
     }
   };
   follow(inputsOf(text), null);
@@ -414,17 +444,16 @@ export function readInFiles(path, by = textOf(path)?.text ?? '') {
   const folder = dirname(resolve(path));
   const folders = (process.env.TEXINPUTS ?? '.').split(':').map((f) => resolve(folder, f || '.'));
   const files = [];
-  const follow = (text, tables) => {
-    const rows = new Set(tables.flatMap((list) => inputsAmong(text, list)).map(({ name }) => name.file));
-    for (const name of inputsOf(text).keys()) {
-      if (!(name.endsWith('.tex') || rows.has(name)) || files.some((f) => f.name === name)) continue;
+  const follow = (inputs) => {
+    for (const [name, { rows }] of inputs) {
+      if (!(name.endsWith('.tex') || rows) || files.some((f) => f.name === name)) continue;
       const found = folders.map((f) => textOf(resolve(f, name))).find(Boolean);
       if (!found || !(name.endsWith('.tex') || holdsRow(nodesOf(found.text)))) continue;
       files.push({ name, ...found });
-      follow(found.text, [...tablesUnder(nodesOf(found.text)), ...(rows.has(name) ? [nodesOf(found.text)] : [])]);
+      follow(inputsOf(found.text, undefined, rows));
     }
   };
-  follow(by, tablesUnder(nodesOf(by)));
+  follow(inputsOf(by));
   return files;
 }
 
