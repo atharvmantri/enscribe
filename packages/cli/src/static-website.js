@@ -28,6 +28,7 @@
 // its embed/dsl at the library defaults (a multi-page site does not inline KaTeX CSS into every page).
 
 import { CliError } from './lib/cli-error.js';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, extname, basename } from 'node:path';
 import { VFile } from 'vfile';
@@ -175,6 +176,25 @@ export function pageFileNames(html) {
     }
   }
   return { shown: found.src, linked: found.href };
+}
+
+const PICTURE = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
+
+/**
+ * The mark of a page: it changes with whatever a visitor sees there (#469), so by it a change made on a page that has been
+ * published anew since is known (delivery-modes.md §"An editor on a built page"). It is made from the page's content as built,
+ * which holds what came from other pages and from files the page reads, and the bytes of the pictures it shows.
+ * @param {string} html - the page's content
+ * @param {string} baseDir - the folder its pictures are named from
+ */
+function markOf(html, baseDir) {
+  const seen = createHash('sha256').update(html);
+  const { shown, linked } = pageFileNames(html);
+  for (const name of [...shown, ...linked.filter((n) => PICTURE.test(n))]) {   // a drawing in the page shows a picture by `href`
+    const file = [name, name.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
+    if (file) seen.update(name).update(readFileSync(file));
+  }
+  return seen.digest('base64url').slice(0, 16);
 }
 
 function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, label) {
@@ -661,7 +681,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             });
             // A book chapter's static file is `<stem>.html` (its cover is `index.html`).
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
-            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem } : null;
+            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem, mark: markOf(body, resolved.pageDir) } : null;
             rendered.push({ outPath, slug, title: entry.title, content: body + bookRecap, editor });
             assets.push(...auditReferencedAssets(body, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
           }
@@ -698,14 +718,13 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           ? renderArticleTreeFile(tree, renderOpts, pageData2)
           : renderArticleFile({ value: source, path: resolved.sourcePath, data: pageData2 }, renderOpts);
         diagnostics?.report(pageFile);
-        const raw = String(pageFile) + diagnosticsScript(pageFile.messages);
-        const content = rewriteCrossPageHrefs(raw, slug, {
+        const content = rewriteCrossPageHrefs(String(pageFile), slug, {
           ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
         });
         // A page written in the website's main file has no source of its own to show (#719).
-        const editor = editable && page.src != null ? { slug, chapter: null } : null;
+        const editor = editable && page.src != null ? { slug, chapter: null, mark: markOf(content, resolved.pageDir) } : null;
         if (editor) publishSource(data, sourceFiles(data, pageFile), { trailing: page.body?.length ? page.body : undefined });
-        rendered.push({ outPath, slug, title: page.title, content, editor });
+        rendered.push({ outPath, slug, title: page.title, content: content + diagnosticsScript(pageFile.messages), editor });
         assets.push(...auditReferencedAssets(content, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
       }
     } catch (err) {

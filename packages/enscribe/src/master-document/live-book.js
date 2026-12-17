@@ -68,9 +68,9 @@ const BOOK_LIVE_RAIL_SCRIPTS = `<script>${SCROLL_SPY_JS}</script><script>${ON_TH
 // on-this-page script no-ops when its rail is absorbed).
 const liveRailScripts = (bookNav) => BOOK_LIVE_RAIL_SCRIPTS + (bookNav.combined ? `<script>${COMBINED_NAV_JS}</script>` : '');
 
-// What draws the diagrams a view holds, as a built page brings it (#298, #717). The compiler puts it at the document's
+// What draws the diagrams a view holds, put after its words, as a built page brings it (#298, #717). The compiler puts it at the document's
 // root, which a chapter cut out of the book leaves behind.
-const diagramScripts = (html) => buildWebsiteDslHead(collectDslNames(html));
+export const diagramScripts = (html) => buildWebsiteDslHead(collectDslNames(html));
 
 // ─── The chapter-as-page route scheme (chapter-as-page slice) ──────────────────────────────────────
 // A chapter is an addressable PAGE, not a hash: `?[page=<slug>&]chapter=<stem>`. The hash is now PURELY
