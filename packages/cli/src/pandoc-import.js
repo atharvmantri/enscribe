@@ -30,7 +30,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { latexSourceFacts, restatedFiles, writeCopies } from './latex-source.js';
+import { latexSourceFacts, readInFiles, restatedFiles, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -211,6 +211,18 @@ function readFailure(input, end, reason, limits) {
   if (end.limit === 'memory') return `Pandoc did not finish reading ${input}: it reached its memory limit (--pandoc-memory ${limits.memory}) and was stopped. ${LIMIT_ADVICE}`;
   if (end.limit === 'time') return `Pandoc did not finish reading ${input}: it ran for its time limit (--pandoc-time ${limits.seconds}) and was stopped. ${LIMIT_ADVICE}`;
   return `Pandoc could not read ${input}: ${reason}. Change the source there, or try a newer Pandoc.`;
+}
+
+/**
+ * The end of the line for a read of LaTeX that did not succeed: the files read in, where the fault can stand too, since
+ * Pandoc often notices one (a brace left open) long after it. They are those of the file Pandoc names, and all of them
+ * when it names the main file or none. Empty with none.
+ */
+function alsoReadIn(inputPath, error) {
+  const files = readInFiles(inputPath);
+  const named = files.find((file) => error.startsWith(`Error at "${file.name}"`));
+  const its = named ? readInFiles(inputPath, named.text) : files;
+  return its.length ? ` The fault can also stand in a file that is read in: ${its.map((file) => file.name).join(', ')}.` : '';
 }
 
 /** The one line for a write that did not succeed (#536). */
@@ -464,7 +476,7 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const saidByRows = new Set(log.filter((e) => read.has(e.type)).map((e) => e.pretty));
     const { messages, error } = readStderr(asTheirs(run.stderr), end);
     for (const message of messages) if (!saidByRows.has(message.text)) onMessage(message);
-    if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
+    if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
     const tree = JSON.parse(run.stdout);
     tree.log = log;
     // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
