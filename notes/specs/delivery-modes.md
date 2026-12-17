@@ -419,9 +419,10 @@ instead of fetch) and forecloses the server.
   an `@id`, `data:` or URL `src` names no file.
 - **A page of a website, as one file (#824).** A website's build can make a one-file copy of one of its pages, from the
   same source as the page and each time the site is built, so the two cannot drift apart: `enscribe build <site.emd>
-  --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The copy carries where the site is
-  published: the address of the page and of each page of the site, from the address the site's pages give a link
-  preview. A downloaded copy has no site around it, so in it a link written by a page's name (`<a design>`) leads to
+  --site-url <address> --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The copy carries
+  where the site is published: the address of the page and of each page of the site. The build command says where
+  the site is published (`--site-url`), and every address the build writes uses it, the pages' link previews too;
+  without it a copy cannot be made, and the previews keep the address they had. A downloaded copy has no site around it, so in it a link written by a page's name (`<a design>`) leads to
   that page on the published site, and a link to a file beside the page leads to that file there; the run names no
   such file. Everything else is as in any one-file page. The docs site makes one for its "Try It!" page, which links
   to it with `<a … +download>`: a link with `+download` asks the browser to save the file, not to open it.
