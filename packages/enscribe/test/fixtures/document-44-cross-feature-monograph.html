@@ -944,16 +944,33 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1418,13 +1435,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
@@ -1753,8 +1770,8 @@ note-list li {
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-1"><sup>1</sup>
-            <p>A preface footnote — it collects at the end of the preface book-part under the book’s default note-scope=chapter.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-1">
+            <p><sup>1</sup> A preface footnote — it collects at the end of the preface book-part under the book’s default note-scope=chapter. <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1794,8 +1811,8 @@ note-list li {
       </figure>
       <note-list class="endnotes">
         <ol>
-          <li id="note-2"><sup>2</sup>
-            <p>A foundations footnote, collected at the end of chapter 1.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-2">
+            <p><sup>2</sup> A foundations footnote, collected at the end of chapter 1. <a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1855,8 +1872,8 @@ note-list li {
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-3"><sup>3</sup>
-            <p>A consonance footnote, collected at the end of chapter 2.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-3">
+            <p><sup>3</sup> A consonance footnote, collected at the end of chapter 2. <a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1891,8 +1908,8 @@ C C G G | A A G2 | F F E E | D D C2 |</pre>
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-4"><sup>4</sup>
-            <p>A structure footnote, collected at the end of chapter 3.</p><a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-4">
+            <p><sup>4</sup> A structure footnote, collected at the end of chapter 3. <a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1911,8 +1928,8 @@ C C G G | A A G2 | F F E E | D D C2 |</pre>
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-5"><sup>5</sup>
-            <p>An appendix footnote, collected at the end of the appendix book-part.</p><a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-5">
+            <p><sup>5</sup> An appendix footnote, collected at the end of the appendix book-part. <a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>

@@ -82,7 +82,7 @@ check('a footnote on lines of its own between paragraphs, holding a blank line: 
   const src = L('<meta type=article>', '<title | Probe>', '</meta>', '', 'Alpha.', '', '<note>', 'First words.', '', '<$$ x^2 + y^2 $$>', '</note>', '', 'Omega.');
   equal(body(src), `<p>Alpha.</p><p>${NOTE_MARK}</p><p>Omega.</p>`, 'the page');
   const notes = region(src, 'note-list');
-  ok(notes.includes('<p>First words.</p>') && notes.includes('<display-math>'), `the note holds its words and its equation: ${notes}`);
+  ok(notes.includes('<p><sup>1</sup> First words.</p>') && notes.includes('<display-math>'), `the note holds its words, its number in their paragraph (#816), and its equation: ${notes}`);
 });
 check('words after the closer go on with the paragraph', () => {
   equal(body(L('<note>', 'A remark.', '</note> Then more.')), `<p>${NOTE_MARK} Then more.</p>`, 'the page');
@@ -141,7 +141,7 @@ check('a tag left without its closer in a line does not hold its paragraph: a no
   const src = L('See <a https://x.org>', 'and a note<note | one', '', 'two> end.');
   equal(body(src), `<p>See <a href="https://x.org">https://x.org</a> and a note${NOTE_MARK} end.</p>`, 'the page');
   const notes = region(src, 'note-list');
-  ok(notes.includes('<p>one</p>') && notes.includes('<p>two</p>'), `the note holds both paragraphs: ${notes}`);
+  ok(/<p><sup>1<\/sup> one<\/p>/.test(notes) && /<p>two <a [^>]*>↩<\/a><\/p>/.test(notes), `the note holds both paragraphs, its number in the first and its arrow in the last (#816): ${notes}`);
 });
 check('in a line, a closer after a blank line is not reached (#669)', () => {
   equal(body(L('A <b>words', '', 'more</b> end.')), '<p>A <b></b>words</p><p>more</b> end.</p>', 'the page');

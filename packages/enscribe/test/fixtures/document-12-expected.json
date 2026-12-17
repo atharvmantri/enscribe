@@ -1578,24 +1578,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "1"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "1"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "Here is a note with a table:",

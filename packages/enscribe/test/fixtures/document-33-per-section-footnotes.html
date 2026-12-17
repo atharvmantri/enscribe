@@ -944,16 +944,33 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1401,13 +1418,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
@@ -1737,14 +1754,14 @@ note-list li {
       </sub-section>
       <note-list class="footnotes">
         <ol>
-          <li id="note-1"><sup>1</sup>
-            <p>First footnote — in the first top-level section.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-1">
+            <p><sup>1</sup> First footnote — in the first top-level section. <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
-          <li id="note-2"><sup>2</sup>
-            <p>Second footnote — also in the first section.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-2">
+            <p><sup>2</sup> Second footnote — also in the first section. <a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
-          <li id="note-3"><sup>3</sup>
-            <p>Third footnote — authored in a nested sub-section. Outermost-collection means it should appear in the FIRST SECTION’s per-section note-list, not in any nested sub-section list.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-3">
+            <p><sup>3</sup> Third footnote — authored in a nested sub-section. Outermost-collection means it should appear in the FIRST SECTION’s per-section note-list, not in any nested sub-section list. <a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1756,8 +1773,8 @@ note-list li {
       <p>A footnote in the second top-level section.<sup id="noteref-4" data-note-id="note-4"><a href="#note-4">4</a></sup> Note 4.</p>
       <note-list class="footnotes">
         <ol>
-          <li id="note-4"><sup>4</sup>
-            <p>Fourth footnote — in the second top-level section. Note 4.</p><a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-4">
+            <p><sup>4</sup> Fourth footnote — in the second top-level section. Note 4. <a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1773,8 +1790,8 @@ note-list li {
   <article-back>
     <note-list class="endnotes">
       <ol>
-        <li id="note-5"><sup>5</sup>
-          <p>Fifth note — an endnote. Goes to article-back. Note 5.</p><a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a>
+        <li id="note-5">
+          <p><sup>5</sup> Fifth note — an endnote. Goes to article-back. Note 5. <a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a></p>
         </li>
       </ol>
     </note-list>

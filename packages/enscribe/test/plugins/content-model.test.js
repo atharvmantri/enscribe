@@ -194,7 +194,7 @@ export function run() {
   {
     const r = flagsOnce('<config toc=true toc-location=body />\n\n# One\n\nA claim.<note | The note says <sub-section #sec:inl | Head h> in a sentence.> More.\n\nSee <ref @sec:inl>.\n',
       'a heading inside a note\'s sentence');
-    assert.ok(r.html.includes(`<p>The note says ${mark('sub-section', 'a heading inside a paragraph; its words stay in the paragraph')}Head h in a sentence.</p>`), r.html);
+    assert.ok(r.html.includes(`<p><sup>1</sup> The note says ${mark('sub-section', 'a heading inside a paragraph; its words stay in the paragraph')}Head h in a sentence. <a href="#noteref-1"`), r.html);   // the note's number and arrow stand in its paragraph (#816)
     assert.ok(!/<sub-section/.test(r.html), 'no section is built inside the sentence');
     assert.equal(r.warnings[0].reason, 'A paragraph may not hold a heading. "Head h" stays as words of the paragraph, with no number and no entry in the contents.');
     const toc = (r.html.match(/<nav[\s\S]*?<\/nav>/) ?? [''])[0];

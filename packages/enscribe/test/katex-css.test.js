@@ -102,7 +102,7 @@ export function run() {
     const src = 'Text.<note | A note.>';
     const html = processHtml(src);
     assert.ok(html.includes('.sidenote-fallback'), 'notes: .sidenote-fallback CSS rule bundled');
-    assert.ok(html.includes('note-list ol'), 'notes: note-list ol CSS rule bundled');
+    assert.ok(html.includes('note-list > ol'), 'notes: note-list > ol CSS rule bundled');
     console.log('PASS: katex-css: hover-preview.css rules bundled when notes present');
   }
 
