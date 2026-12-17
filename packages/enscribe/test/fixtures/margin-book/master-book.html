@@ -944,16 +944,33 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1401,13 +1418,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
@@ -2060,8 +2077,8 @@ sidenote { display: none; }
           </sub-section>
           <note-list class="endnotes">
             <ol>
-              <li id="note-2"><sup>2</sup>
-                <p>An ordinary chapter-end note, collected inside this book-part.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
+              <li id="note-2">
+                <p><sup>2</sup> An ordinary chapter-end note, collected inside this book-part. <a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a></p>
               </li>
             </ol>
           </note-list>
@@ -2088,11 +2105,11 @@ sidenote { display: none; }
       <book-back>
         <note-list class="notes">
           <ol>
-            <li id="note-1" class="sidenote-fallback in-margin"><sup>1</sup>
-              <p>This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+            <li id="note-1" class="sidenote-fallback in-margin">
+              <p><sup>1</sup> This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467). <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p>
             </li>
-            <li id="note-3" class="sidenote-fallback in-margin"><sup>3</sup>
-              <p>A second residual-routed margin note, owned by chapter two.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+            <li id="note-3" class="sidenote-fallback in-margin">
+              <p><sup>3</sup> A second residual-routed margin note, owned by chapter two. <a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a></p>
             </li>
           </ol>
         </note-list>

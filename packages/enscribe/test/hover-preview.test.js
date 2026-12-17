@@ -11,7 +11,7 @@ const SCRIPT = readFileSync(new URL('../src/interpreter/assets/hover-preview.js'
 const PAGE = `<!DOCTYPE html><body>
 <p>See <a class="ref" href="#fig:tune">Figure 1</a>, a note<sup id="noteref-1" data-note-id="note-1">1</sup> and <cite class="cite" data-keys="k1">[1]</cite>.</p>
 <figure id="fig:tune"><pre class="abc">X:1</pre><figcaption><figure-label>Figure 1. </figure-label>A tune.</figcaption></figure>
-<ol><li id="note-1"><sup>1</sup> <span>First words.</span> <a class="note-backref">back</a></li></ol>
+<ol><li id="note-1"><p><sup>1</sup> <span>First words.</span> <a class="note-backref">back</a></p></li></ol>
 <ul><li id="ref-k1">Doe, A Title.</li></ul>
 </body>`;
 
@@ -40,7 +40,7 @@ export function run() {
   assert.ok(shown('a.ref').includes('<svg'), '#717: the preview of a reference to a diagram shows the drawing, not the source text it stood as when the page started');
   assert.ok(!shown('a.ref').includes('figure-label'), 'and it still leaves the figure\'s number out');
   assert.ok(shown('sup[data-note-id]').includes('<svg'), '#717: the preview of a note that holds a diagram shows the drawing');
-  assert.ok(!shown('sup[data-note-id]').includes('note-backref'), 'and it still leaves the way back out');
+  assert.ok(!shown('sup[data-note-id]').includes('note-backref') && !shown('sup[data-note-id]').includes('<sup>'), 'and it still leaves out the number and the way back, which stand in the note\'s paragraph (#816)');
   assert.ok(shown('cite.cite').includes('Changed.'), 'a citation\'s preview is read by the same rule');
   console.log('PASS: hover-preview — a preview shows its target as it stands when the preview is shown');
 }

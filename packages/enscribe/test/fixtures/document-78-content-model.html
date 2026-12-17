@@ -944,16 +944,33 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1401,13 +1418,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
@@ -1831,25 +1848,25 @@ on to the next line</b> and stops.</p>
   <article-back>
     <note-list class="endnotes">
       <ol>
-        <li id="note-1"><sup>1</sup>
-          <p>The note begins.</p>
+        <li id="note-1">
+          <p><sup>1</sup> The note begins.</p>
           <p><tag-error>??tag: &#x3C;note> — may not hold a heading; it is shown as a line??</tag-error>A heading in a note</p>
-          <p>The note ends.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+          <p>The note ends. <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p>
         </li>
-        <li id="note-2"><sup>2</sup>
-          <p>The note begins.</p>
+        <li id="note-2">
+          <p><sup>2</sup> The note begins.</p>
           <p id="sec:in-note"><tag-error>??tag: &#x3C;note> — may not hold a heading; it is shown as a line??</tag-error>A heading in a note</p>
-          <p>The note ends.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
+          <p>The note ends. <a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a></p>
         </li>
-        <li id="note-3"><sup>3</sup>
-          <p>One.</p>
+        <li id="note-3">
+          <p><sup>3</sup> One.</p>
           <p>Two, then a list:</p>
           <ul>
             <li>three</li>
             <li>four</li>
           </ul>
           <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord mathnormal">m</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><equation-number>(1)</equation-number></display-math>
-          <p>Five.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+          <p>Five. <a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a></p>
         </li>
       </ol>
     </note-list>
