@@ -90,7 +90,7 @@ const NEW_CALL = Object.freeze({
   onNoSourceForm: undefined,
   // Whether the document reads sigils: one whose strict mode is `canonical` does not.
   readsSigils: true,
-  // Whether what is written stands in pipe content whose own tag has no other form (serializeTag).
+  // Whether what is written must stand in pipe content (aroundVerbatim).
   inPipe: false,
 });
 let CALL = NEW_CALL;
@@ -170,7 +170,7 @@ function serializeBlock(node, previousSibling, where = PROSE) {
     // back as: one rule for both, so lift is idempotent by construction.
     case 'blockquote':    return serializeTag({ tagname: 'blockquote', content: node.children ?? [] }, /* block */ true, where);
     case 'list':          return serializeList(node, previousSibling, where);
-    case 'code':          return fence(node.lang, node.value ?? '');  // native fenced code
+    case 'code':          return verbatim(node, fence(node.lang, node.value ?? ''));  // native fenced code
     case 'enscribeTag':   return serializeTag(node, /* block */ true, where);
     default:              return serializeAnywhere(node);
   }
@@ -179,7 +179,7 @@ function serializeBlock(node, previousSibling, where = PROSE) {
 /** The nodes written the same way wherever they stand: between paragraphs or inside one. */
 function serializeAnywhere(node) {
   switch (node.type) {
-    case 'html':               return !CALL.inPipe || standsInPipe(node.value) ? node.value ?? '' : noSourceForm(node); // raw HTML verbatim
+    case 'html':               return verbatim(node, node.value ?? ''); // raw HTML verbatim
     case 'enscribeTagError':
     case 'enscribeParseError': return errorSource(node);
     default:                   return noSourceForm(node);
@@ -214,8 +214,8 @@ function withMarkersHeld(write) {
 const handOn = (markers) => { for (const node of markers) CALL.onNoSourceForm?.(node); };
 
 /**
- * A node with no source form: a type this serializer has no case for, or a tag none of whose
- * forms reads back as it (firstThatReadsBack). It is never dropped and never guessed at
+ * A node with no source form: a type this serializer has no case for, or text written as it
+ * stands that no form holds where it is (rawText, verbatim). It is never dropped and never guessed at
  * (principles.md, always-renders: nothing vanishes without a trace): a visible marker is
  * written where the node stood, so the gap shows in the document and breaks the
  * round-trip guard. The node is handed to the caller's listener, which makes the message
@@ -262,7 +262,8 @@ function serializeInline(nodes, where = PROSE, before = '\n', after = '\n') {
     held[i] = markers;
     return written;
   };
-  const written = list.map((n, i) => (n.type === 'text' || emphasisMarker(n, where) ? null : writeNode(i, () => serializeInlineNode(n, where))));
+  const beginsALine = (i) => (i === 0 ? before : list[i - 1].type === 'text' ? list[i - 1].value?.at(-1) : undefined) === '\n';
+  const written = list.map((n, i) => (n.type === 'text' || emphasisMarker(n, where) ? null : writeNode(i, () => serializeInlineNode(n, where, beginsALine(i)))));
   // The character on one side of a node, as the reader will see it. A text's own character
   // stands for its escaped form: no escape turns a letter into anything else, or anything else
   // into a letter, and a letter or not is all the idiom's rule asks. A tag still to be written
@@ -296,7 +297,7 @@ function firstCharacterAfter(list, written, i) {
   return undefined;
 }
 
-function serializeInlineNode(n, where) {
+function serializeInlineNode(n, where, beginsALine) {
   switch (n.type) {
     // An importer's strong / emphasis: the same-line long form. The tag finder scans its
     // content for the closer, so its text is written as tag content is.
@@ -306,7 +307,7 @@ function serializeInlineNode(n, where) {
     // holds code with none in it; other code is written as the tag the gate makes of it.
     case 'inlineCode':  return /^[^`]+$/.test(n.value ?? '') ? `\`${n.value}\`` : serializeTag({ tagname: 'inline-code', content: n.value ?? '' }, /* block */ false, where);
     case 'break':       return '\n';
-    case 'enscribeTag': return serializeTag(n, /* block */ false, where);
+    case 'enscribeTag': return serializeTag(n, /* block */ false, where, undefined, beginsALine);
     default:            return serializeAnywhere(n);
   }
 }
@@ -318,11 +319,12 @@ const ON_ITS_OWN_LINE = Object.freeze({ before: '\n', after: '\n' });
 
 /**
  * Write a tag node. `where` is where it stands (PROSE or TAG_CONTENT); `beside` the characters
- * on either side of it, which decide whether an emphasis idiom forms there. Blocks it holds in
+ * on either side of it, which decide whether an emphasis idiom forms there; `beginsALine` whether it
+ * begins a line of its paragraph, where a long form on lines of its own is read. Blocks it holds in
  * the long form stand where it stands: inside pipe content, a nested long form's `>` would still
  * end that content.
  */
-function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE) {
+function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, beginsALine = false) {
   const tag = node.tagname;
 
   // The 'markdown' target: the inline elements that have a markdown idiom — exactly the tags
@@ -352,18 +354,18 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE) {
   // children — and no list of tag names is consulted. Raw content is written between delimiters
   // it does not hold (escape-rules-spec.md, "Writing text back"; #488, #641, #649). A tag the
   // cipher map gives a sigil is written in the sigil where that holds the content, else in the
-  // first other form that reads back. Any other tag goes in the long form, the one form whose
-  // content the grammar does not scan (pipe content is escape-processed even for raw-text tags).
+  // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
+  // the content does not end.
   if (typeof node.content === 'string') {
     const raw = node.content;
     // Raw content is not scanned, so a `|` in it is a bare one: it needs the separator
     // written ahead of it, or it would be read as the separator itself.
     if (sigilHolds(tag, raw)) return sigilForm(node, raw, raw.includes('|'));
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const withItsBar = CALL.readsSigils ? [sigilForm(node, raw, true)] : [];
-      return firstThatReadsBack(node, [rawLongForm(node, block), ...withItsBar], raw, block);
+      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, raw, true)] : [])];
+      return forms.find((form) => readsBack(form, block) && standsHere(form)) ?? noSourceForm(node);
     }
-    if (raw !== '') return rawLongForm(node, block);
+    if (raw !== '') return verbatim(node, rawLongForm(node, block));
   }
 
   // Apparatus / structural containers → multi-line long form holding blocks.
@@ -391,9 +393,9 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE) {
       }
       return sigilForm(node, ` ${serializeInline(titleContent, SIGIL_TITLE)} `);
     }
-    // A title that holds text written as it stands is written in the long form, as any content that holds it is (isPipeContent).
-    if (holdsVerbatim(titleContent)) return `${opener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`;
-    return `${opener(node)} | ${serializeInline(titleContent, TAG_CONTENT)}>`;
+    return aroundVerbatim(titleContent, block,
+      () => `${opener(node)} | ${serializeInline(titleContent, TAG_CONTENT)}>`,
+      () => `${opener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`);
   }
 
   // Self-closing / attribute-only tags (no content): cite/ref (via @refs), hr, etc.
@@ -408,34 +410,80 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE) {
   // Content-bearing tag. Pipe form for phrasing content, long form for blocks.
   const content = node.content;
   if (content === '') return `${opener(node)} |>`; // raw-text content that is empty
-  if (isPipeContent(content, block, tag)) {
-    // Pipe content that holds blocks (inside a paragraph: a note of two paragraphs, of a paragraph
-    // and a list, or of one code block, #562) is written as its blocks, a blank line between them;
-    // one paragraph, or phrasing, is one run of phrasing. Either way it stands in tag content
-    // (TAG_CONTENT), and so do the blocks it holds, so a `>` in any of their texts does not close
-    // the tag, and each block's first text is written at the start of a line. A code block's text
-    // is verbatim and is not escaped: a fence holding a `>` still ends the tag here (#480).
-    const blocks = content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph');
-    return `${opener(node)} | ${blocks ? serializeBlocks(content, TAG_CONTENT) : serializeInline(unwrapParagraph(content), TAG_CONTENT)}>`;
-  }
-  // The long form (lift-lower-round-trip.md, "Pipe content or the long form"). Inside a paragraph (here only
-  // for content that holds text written as it stands) its content follows the opener on its line and the
-  // closer follows the content; at block position, opener and closer stand on lines of their own. A long
-  // form opened in a sentence does not reach past a blank line (#669), so blocks there are pipe content,
-  // and text in them that would end it has no source form.
-  if (!block) {
-    if (content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph')) {
-      return `${opener(node)} | ${withCallState({ inPipe: true }, () => serializeBlocks(content, TAG_CONTENT))}>`;
-    }
-    const inside = serializeInline(unwrapParagraph(content), TAG_CONTENT, '>', '<');
-    return firstThatReadsBack(node, [`${opener(node)}>${inside}</${tag}>`, `${opener(node)} | ${inside}>`], inside, block);
-  }
-  // Phrasing that the long form holds only because of the text written as it stands in it is one paragraph,
-  // which the tag's content reads as its own.
-  const blocks = holdsPhrasing(content, tag) ? [{ type: 'paragraph', children: content }] : content;
-  return `${opener(node)}>\n${serializeBlocks(blocks, where)}\n</${tag}>`;
+  const asUsual = () => (isPipeContent(content, block, tag) ? pipeForm(node) : longForm(node, block, where));
+  // A tag that begins a line of its paragraph may also stand on lines of its own there, which hold blocks (#596).
+  const onItsLines = beginsALine && !where.constructs.includes(TAG_CONTENT_CONSTRUCT) ? () => longForm(node, true, where) : undefined;
+  return aroundVerbatim(content, block, asUsual, () => longForm(node, block, where), onItsLines);
 }
 
+/** A run of blocks, and not the one paragraph that a tag's content unwraps. */
+const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph');
+
+/**
+ * `<tag attrs | content>`. Pipe content that holds blocks (inside a paragraph: a note of two
+ * paragraphs, of a paragraph and a list, or of one code block, #562) is written as its blocks, a
+ * blank line between them; one paragraph, or phrasing, is one run of phrasing. Either way it stands
+ * in tag content (TAG_CONTENT), and so do the blocks it holds, so a `>` in any of their texts does
+ * not close the tag, and each block's first text is written at the start of a line.
+ */
+function pipeForm(node) {
+  const { content } = node;
+  return `${opener(node)} | ${holdsBlocks(content) ? serializeBlocks(content, TAG_CONTENT) : serializeInline(unwrapParagraph(content), TAG_CONTENT)}>`;
+}
+
+/**
+ * `<tag attrs>content</tag>` (lift-lower-round-trip.md, "Pipe content or the long form"). Inside a
+ * paragraph the content follows the opener on its line and the closer follows the content; at block
+ * position, opener and closer stand on lines of their own, and phrasing between them is one paragraph,
+ * which the tag's content reads as its own.
+ */
+function longForm(node, block, where) {
+  const { content, tagname } = node;
+  if (!block) return `${opener(node)}>${holdsBlocks(content) ? `${serializeBlocks(content, TAG_CONTENT)}\n` : serializeInline(unwrapParagraph(content), TAG_CONTENT, '>', '<')}</${tagname}>`;
+  const blocks = holdsPhrasing(content, tagname) ? [{ type: 'paragraph', children: content }] : content;
+  return `${opener(node)}>\n${serializeBlocks(blocks, where)}\n</${tagname}>`;
+}
+
+/**
+ * Write a tag around content that may hold text written as it stands (holdsVerbatim). Such a text is
+ * not escaped, so it can hold what ends the form around it: a `>` in pipe content, the tag's own closer
+ * in the long form. So the reader is asked (#488, #624): the form the tag is written in anyway,
+ * `asUsual`, where that reads back; else its long form, in the line or (`onItsLines`) on lines of its
+ * own; else, with no form that holds all of it, as usual with each text that pipe content does not hold
+ * marked in its place, and the rest kept.
+ */
+function aroundVerbatim(content, block, asUsual, long, onItsLines) {
+  if (CALL.inPipe || !holdsVerbatim(content)) return asUsual();
+  const errors = errorsIn(unwrapParagraph(content));
+  for (const write of [asUsual, long, onItsLines].filter(Boolean)) {
+    const { written, markers } = withMarkersHeld(write);
+    if (readsBack(written, block || write === onItsLines, errors)) {
+      handOn(markers);
+      return written;
+    }
+  }
+  return withCallState({ inPipe: true }, asUsual);
+}
+
+/**
+ * Is `form`, a tag's, read as one tag to its end where it stands, with no error in its content but
+ * `errors`, its own? What ends it early leaves something after it, and what leaves something open in
+ * it (code that shows a sigil's opener, in pipe content) takes the next paragraph in.
+ */
+function readsBack(form, block, errors = []) {
+  const before = block ? '' : 'a ';
+  const blocks = reader().parse(`${before}${form}\n\nz`).children;
+  const read = blocks[0].type === 'paragraph' ? blocks[0].children : blocks;
+  const tag = read[block ? 0 : 1];
+  return blocks.length === 2 && tag?.type === 'enscribeTag' && tag.position.end.offset === before.length + form.length
+    && errorsIn([tag.content].flat()).every((error) => errors.includes(error));
+}
+
+/** Does `written`, text as it stands, stand where this call writes: anywhere, or in pipe content (CALL.inPipe)? */
+const standsHere = (written) => !CALL.inPipe || readsBack(`<b | ${written}>`, /* block */ false);
+
+/** A node's text as it stands, or, where that cannot stand, its marker. */
+const verbatim = (node, written) => (standsHere(written) ? written : noSourceForm(node));
 
 /**
  * Does the tag's sigil hold this raw content? Not where the content holds the sigil's closer, and not
@@ -458,25 +506,6 @@ function rawLongForm(node, block) {
   if (!block || !raw.includes('\n')) return `${opener(node)}>${raw}</${node.tagname}>`;
   const before = raw.startsWith('\n') && node.contentHandler !== 'code-block' ? '' : '\n';
   return `${opener(node)}>${before}${raw}${raw.endsWith('\n') ? '' : '\n'}</${node.tagname}>`;
-}
-
-/**
- * The first of `forms` the reader reads back as this tag holding `content`, where the tag stands.
- * Text written as it stands may hold any form's closer, so the reader is asked (as keepsItsErrors
- * asks it). With none, the tag has no source form, and that is said (#488).
- */
-function firstThatReadsBack(node, forms, content, block) {
-  const names = [node.tagname, TAGNAME_TO_SIGIL[node.tagname]];
-  return forms.find((form) => {
-    const [first] = reader().parse(block ? form : `a ${form}`).children;
-    const read = block ? first : first?.children?.[1];
-    return names.includes(read?.tagname) && String(read.content).trim() === content.trim() && (!CALL.inPipe || standsInPipe(form));
-  }) ?? noSourceForm(node);
-}
-
-/** Is `written`, as a tag's pipe content, read to its end: does no `>` or escape in it end or change it? */
-function standsInPipe(written) {
-  return String(reader().parse(`a <b | ${written}>`).children[0]?.children?.[1]?.content).trim() === written.trim();
 }
 
 /** Reconstruct the opening `<tagname …attrs` (no closing `>`). */
@@ -724,11 +753,7 @@ function hasNonEmptyContent(node) {
  * form with each child on its own lines? Read from the content itself and from where the
  * tag sits (lift-lower-round-trip.md, "Pipe content or the long form"); no list of tag names
  * is kept here:
- *   - content that holds text written as it stands, anywhere in it (raw HTML, a comment among it;
- *     raw text in its tag's long form), is never pipe content: its `>` cannot be escaped, and would
- *     end the pipe content (#624, #488). It goes in the long form, inside a paragraph as at block
- *     position (but blocks inside a paragraph, which only pipe content holds: serializeTag);
- *   - otherwise, inside a paragraph it is always pipe content. The paragraph is held while a tag in it
+ *   - inside a paragraph it is always pipe content. The paragraph is held while a tag in it
  *     is open, across blank lines (#562; shorthand-syntax.md, "A tag holds its paragraph
  *     open"), and a multi-line long form is read at block position only, so pipe content is
  *     the one form that reads back there, whether it holds blocks or not;
@@ -742,9 +767,9 @@ function hasNonEmptyContent(node) {
  *     spelling (#596), so it is never written as a block;
  *   - what is left holds only block tags, raw HTML and tag errors, and at block position each
  *     child goes on its own line, where it reads back as that same direct child.
+ * Where the content holds text written as it stands, this is the form tried first (aroundVerbatim).
  */
 function isPipeContent(content, atBlockPosition, tag) {
-  if (holdsVerbatim(content)) return false;
   if (!atBlockPosition) return true;
   if (content.length === 0) return true;
   if (content.length === 1 && content[0].type === 'paragraph') return true;
@@ -758,12 +783,11 @@ function holdsPhrasing(content, tag) {
 }
 
 /**
- * Does this content hold text written as it stands anywhere in it, a nested tag's content included: raw
- * HTML, or raw text its tag's sigil does not hold, which is written in the long form? A nested tag that
- * holds it is written in the long form, and inside pipe content that form's own `>` would end it.
+ * Does this content hold text written as it stands, anywhere in it, a nested tag's content included: raw
+ * HTML, fenced code, or raw text its tag's sigil does not hold (a sigil is read whole wherever it stands)?
  */
 function holdsVerbatim(nodes) {
-  return (nodes ?? []).some((n) => n?.type === 'html'
+  return (nodes ?? []).some((n) => n?.type === 'html' || n?.type === 'code'
     || (n?.type === 'inlineCode' && (n.value ?? '').includes('`'))
     || (Array.isArray(n?.children) && holdsVerbatim(n.children))
     || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && !sigilHolds(n.tagname, n.content) : holdsVerbatim(n.content))));

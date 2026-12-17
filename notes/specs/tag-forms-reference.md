@@ -144,7 +144,7 @@ parsed table data, DSL diagram source, or inline SVG.
 |---|---|---|---|---|
 | `<inline-math>` | ✓ | — | ✓ | Authored as sigil `<$ ... $>` (canonical name `inline-math`), which IS the pipe form structurally. Opaque LaTeX content. Long form for mathematics the sigil does not hold. |
 | `<display-math>` | ✓ | — | ✓ | Authored as sigil `<$$ ... $$>`. Opaque LaTeX content. Long form as `<math>`, which is its alias. A leading word names its LaTeX environment: `<$$ align \| … $$>` (`format-words.md`, "The math environments"). |
-| `<math>` | — | — | ✓ | Long-form `<math>...</math>` for multi-line display math. Opaque LaTeX content. Takes the environment word too: `<math align>…</math>`. No pipe form: its content would be escaped. |
+| `<math>` | — | — | ✓ | Long-form `<math>...</math>` for multi-line display math. Opaque LaTeX content. Takes the environment word too: `<math align>…</math>`. No pipe form: a `>` in it would end the tag. |
 | `<matrix>` | — | — | ✓ | Shorthand for `<math matrix>` (`format-words.md`, "The math environments"); long form only. |
 | `<cases>` | — | — | ✓ | Shorthand for `<math cases>`; long form only. |
 | `<align>` | — | — | ✓ | Shorthand for `<math align>`; long form only. |

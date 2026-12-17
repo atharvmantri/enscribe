@@ -18,9 +18,9 @@
 // everything else reads). So the guard also checks that they agree: writing the node back and
 // reading it again gives the same node.
 //
-// THE ONE-TAG FORM `<table md | …>` is tag pipe content, so the tag layer reaches the rows
-// first (the tag ends at the first `>`; the tag's escapes run before the table's). It is equal
-// to the other two wherever the tag layer leaves the rows alone, and it is checked there.
+// THE ONE-TAG FORM `<table md | …>` is tag pipe content: its rows are kept as typed, and the tag
+// ends at the first `>` in them that closes nothing. It is equal to the other two wherever it ends
+// where it should, and it is checked there.
 // PIPE_FORM_DIFFERS names the samples where it does not, each with its reason. That list only
 // shrinks: a sample listed there that starts to agree fails the guard.
 import assert from 'node:assert';
@@ -106,13 +106,8 @@ const PLACEMENTS = {
  * stops differing must be deleted: the guard fails on it.
  */
 export const PIPE_FORM_DIFFERS = {
-  'evidence: all six rows':   'holds the row `a \\| b`: see "evidence: escaped pipe"',
-  'evidence: escaped pipe':   'the tag consumes `\\|` as its own escape, so the table sees a bare `|`: two cells',
-  'a sup and a sub shortcut': 'the tag reads `^{…}` / `_{…}` itself, so its content is no longer one string: no table is read',
   'a greater-than in a cell': 'the tag ends at the first `>`',
   'a less-than in a cell':    '`n<k` opens a nested tag for the tag finder, and the tag fails to parse',
-  'backslash escapes':        'the tag consumes `\\_` and `\\\\` as its own escapes: these cells render the same, but the rows the node holds differ',
-  'braces':                   'the tag consumes `\\{` and `\\}` as its own escapes: these cells render the same, but the rows the node holds differ',
 };
 
 // ─── the three views of one source ───────────────────────────────────────────
