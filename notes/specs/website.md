@@ -44,7 +44,9 @@ shadows), and only a **cross-page** anchor — one the page does not own — fal
 registry, which returns the target's **native** number verbatim (the read-through hands back the
 harvested number with no scope re-prefixing, so a book target keeps `2.1` and an article target keeps
 `1`). The rendered page's outbound cross-page reference hrefs are then realized to the owner page's URL
-(see *URL schemes*).
+(see *URL schemes*). So is a link the author wrote to an id on another page (`<a href="#sec:results">`). The links of
+a page's own lists and the signs beside its headings are not: they stay on their page, also when another page's author
+gave a heading the same id.
 
 > **The effect (the rebuild check).** A cross-page `<ref>` resolves to its target's **native**
 > number and links to the page (or book chapter-page) that owns it, in **all four directions**:

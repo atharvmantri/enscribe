@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:one-store-three-readers"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:one-store-three-readers",
+                        "ariaLabel": "Link to this heading: One store, three readers"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -226,7 +240,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-table-from-a-csv-dataset"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -255,6 +271,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-table-from-a-csv-dataset",
+                            "ariaLabel": "Link to this heading: A table from a CSV dataset"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -519,12 +547,17 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-diagram-from-a-mermaid-dataset"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -553,6 +586,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-diagram-from-a-mermaid-dataset",
+                            "ariaLabel": "Link to this heading: A diagram from a Mermaid dataset"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -700,12 +745,17 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-code-listing-from-a-dataset"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -734,6 +784,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-code-listing-from-a-dataset",
+                            "ariaLabel": "Link to this heading: A code listing from a dataset"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -906,9 +968,15 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

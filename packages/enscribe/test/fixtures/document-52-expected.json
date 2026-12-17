@@ -96,6 +96,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#chapter:one",
+                            "ariaLabel": "Link to this heading: First Chapter"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -213,6 +225,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:approach",
+                            "ariaLabel": "Link to this heading: Approach"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -328,6 +352,18 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:detail",
+                                "ariaLabel": "Link to this heading: Detail"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -430,6 +466,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#app:notation",
+                            "ariaLabel": "Link to this heading: Notation"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -547,6 +595,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:symbols",
+                            "ariaLabel": "Link to this heading: Symbols"
+                          },
+                          "children": []
                         }
                       ]
                     },

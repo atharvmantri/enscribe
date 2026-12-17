@@ -66,11 +66,9 @@ export async function run() {
     assert.strictEqual(file.data.enscribeCrossRefRegistry, registry, 'harvest stored on file.data');
     const transect = registry.get('fig:transect');
     const browse = registry.get('fig:browse');
-    // chapter is null here: the book-parts are anchorless in this raw runSync tree
-    // (no toc/publisher id assignment), so the owning-chapter field has no id to read.
-    assert.deepStrictEqual(transect, { number: '1.1', title: 'A standard aerial-transect grid.', type: 'figure', chapter: null },
-      'fig:transect harvested with per-chapter number, caption title, type, and (null) owning chapter');
-    assert.deepStrictEqual(browse, { number: '2.1', title: 'A browse-damage scoring rubric.', type: 'figure', chapter: null },
+    assert.deepStrictEqual(transect, { number: '1.1', title: 'A standard aerial-transect grid.', type: 'figure', chapter: 'sec:counting-elephants' },
+      'fig:transect harvested with per-chapter number, caption title, type, and the owning chapter, by its address');
+    assert.deepStrictEqual(browse, { number: '2.1', title: 'A browse-damage scoring rubric.', type: 'figure', chapter: 'sec:estimating-browse-pressure' },
       'fig:browse harvested as chapter 2 figure 2.1');
     console.log('PASS: L1 — cross-ref registry harvested (anchor -> {number, title, type}) from the numbered tree');
   }

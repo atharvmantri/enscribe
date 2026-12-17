@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1674,19 +1725,19 @@ note-list li {
   <article-body>
     <section id="sec:intro">
       <section-title>
-        <h2><section-number>1</section-number>Introduction</h2>
+        <h2><section-number>1</section-number>Introduction</h2><a class="enscribe-heading-link" href="#sec:intro" aria-label="Link to this heading: Introduction"></a>
       </section-title>
       <p>The methods are described in <a href="#sec:methods" class="ref">section 2</a>.</p>
-      <sub-section>
+      <sub-section id="sec:background">
         <sub-section-title>
-          <h3><section-number>1.1</section-number>Background</h3>
+          <h3><section-number>1.1</section-number>Background</h3><a class="enscribe-heading-link" href="#sec:background" aria-label="Link to this heading: Background"></a>
         </sub-section-title>
         <p>Some background.</p>
       </sub-section>
     </section>
     <section id="sec:methods">
       <section-title>
-        <h2><section-number>2</section-number>Methods</h2>
+        <h2><section-number>2</section-number>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
       </section-title>
       <p>The method, building on the introduction.</p>
     </section>

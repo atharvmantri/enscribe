@@ -100,7 +100,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "preface"
+                "book-part-type": "preface",
+                "id": "sec:about-this-book"
               },
               "children": [
                 {
@@ -135,6 +136,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:about-this-book",
+                            "ariaLabel": "Link to this heading: About this Book"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -296,7 +309,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },
@@ -309,7 +325,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "chapter"
+                "book-part-type": "chapter",
+                "id": "sec:introduction"
               },
               "children": [
                 {
@@ -355,6 +372,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:introduction",
+                            "ariaLabel": "Link to this heading: Introduction"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -1118,13 +1147,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "chapter"
+                "book-part-type": "chapter",
+                "id": "sec:methods"
               },
               "children": [
                 {
@@ -1170,6 +1203,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:methods",
+                            "ariaLabel": "Link to this heading: Methods"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -1731,7 +1776,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },
@@ -1744,7 +1792,8 @@
               "type": "element",
               "tagName": "book-part",
               "properties": {
-                "book-part-type": "appendix"
+                "book-part-type": "appendix",
+                "id": "sec:notation"
               },
               "children": [
                 {
@@ -1790,6 +1839,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:notation",
+                            "ariaLabel": "Link to this heading: Notation"
+                          },
+                          "children": []
                         }
                       ]
                     }
@@ -1951,7 +2012,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

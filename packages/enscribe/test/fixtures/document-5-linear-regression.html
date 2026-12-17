@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1788,9 +1839,9 @@ sidenote { display: none; }
         </meta>
       </article-front>
       <article-body>
-        <section>
+        <section id="sec:introduction">
           <section-title>
-            <h2>Introduction</h2>
+            <h2>Introduction</h2><a class="enscribe-heading-link" href="#sec:introduction" aria-label="Link to this heading: Introduction"></a>
           </section-title>
           <p>
             Linear regression is a method for predicting a continuous outcome <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span></inline-math> from
@@ -1800,9 +1851,9 @@ sidenote { display: none; }
             the outcome is approximately linear.
           </p>
         </section>
-        <section>
+        <section id="sec:the-model">
           <section-title>
-            <h2>The Model</h2>
+            <h2>The Model</h2><a class="enscribe-heading-link" href="#sec:the-model" aria-label="Link to this heading: The Model"></a>
           </section-title>
           <p>The basic linear model relates a single predictor to an outcome as:</p>
           <display-math id="eqn:model"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span><equation-number>(1)</equation-number></display-math>
@@ -1817,9 +1868,9 @@ mean zero: <inline-math><span class="katex"><span class="katex-html" aria-hidden
           <pre><code class="language-python">y = beta_0 + beta_1 * x + epsilon
 </code></pre>
         </section>
-        <section>
+        <section id="sec:least-squares-estimation">
           <section-title>
-            <h2>Least Squares Estimation</h2>
+            <h2>Least Squares Estimation</h2><a class="enscribe-heading-link" href="#sec:least-squares-estimation" aria-label="Link to this heading: Least Squares Estimation"></a>
           </section-title>
           <p>
             The ordinary least squares criterion minimizes residuals relative to the model
@@ -1835,9 +1886,9 @@ mean zero: <inline-math><span class="katex"><span class="katex-html" aria-hidden
     return ((y_true - y_pred) ** 2).sum()
 </code></pre>
         </section>
-        <section>
+        <section id="sec:closed-form-solutions">
           <section-title>
-            <h2>Closed-Form Solutions</h2>
+            <h2>Closed-Form Solutions</h2><a class="enscribe-heading-link" href="#sec:closed-form-solutions" aria-label="Link to this heading: Closed-Form Solutions"></a>
           </section-title>
           <p>
             Differentiating the objective and setting the derivatives to zero yields
@@ -1854,9 +1905,9 @@ mean zero: <inline-math><span class="katex"><span class="katex-html" aria-hidden
 model = LinearRegression().fit(X, y)
 slope, intercept = model.coef_[0], model.intercept_ </code></pre>
         </section>
-        <section>
+        <section id="sec:goodness-of-fit">
           <section-title>
-            <h2>Goodness of Fit</h2>
+            <h2>Goodness of Fit</h2><a class="enscribe-heading-link" href="#sec:goodness-of-fit" aria-label="Link to this heading: Goodness of Fit"></a>
           </section-title>
           <p>
             The coefficient of determination <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></inline-math> measures the proportion of variance in

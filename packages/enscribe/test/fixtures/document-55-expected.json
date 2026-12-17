@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-parsed-prose-column"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-parsed-prose-column",
+                        "ariaLabel": "Link to this heading: A parsed prose column"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -832,12 +846,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:parsing-every-cell"
+              },
               "children": [
                 {
                   "type": "element",
@@ -866,6 +885,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:parsing-every-cell",
+                        "ariaLabel": "Link to this heading: Parsing every cell"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1092,12 +1123,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:explicit-opt-out"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1126,6 +1162,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:explicit-opt-out",
+                        "ariaLabel": "Link to this heading: Explicit opt-out"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1280,7 +1328,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

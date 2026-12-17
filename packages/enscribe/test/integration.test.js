@@ -114,9 +114,9 @@ export function run() {
     const { html, hast } = runPipeline(src);
 
     assert.ok(html.includes('<article>'), 'doc3: has <article>');
-    assert.ok(html.includes('<section>'), 'doc3: has sections');
-    assert.ok(html.includes('<sub-section>'), 'doc3: has sub-sections');
-    assert.ok(html.includes('<sub-sub-section>'), 'doc3: has sub-sub-sections');
+    assert.match(html, /<section id="sec:/, 'doc3: has sections');
+    assert.match(html, /<sub-section id="sec:/, 'doc3: has sub-sections');
+    assert.match(html, /<sub-sub-section id="sec:/, 'doc3: has sub-sub-sections');
     assert.ok(html.includes('<em>'), 'doc3: inline em in section title');
     assert.ok(html.includes('important'), 'doc3: em content in title');
     assert.ok(html.includes('<figure'), 'doc3: figure present');
@@ -187,7 +187,7 @@ export function run() {
     assert.ok(html.includes('language-python'), 'doc5: sigil code block has language class');
 
     // Structural elements.
-    assert.ok(html.includes('<section>'), 'doc5: has sections');
+    assert.ok(/<section[ >]/.test(html), 'doc5: has sections');
     assert.ok(html.includes('Linear Regression'), 'doc5: title present');
 
     // Some representative LaTeX renders correctly — check for KaTeX-generated spans.
@@ -378,7 +378,7 @@ export function run() {
     assert.ok(html.includes('<sup>56</sup>'), 'doc10: ^{56}Fe has <sup>56</sup>');
     // No unexpected changes to structure.
     assert.ok(html.includes('<article>'), 'doc10: article structure present');
-    assert.ok(html.includes('<section>'), 'doc10: section structure present');
+    assert.ok(/<section[ >]/.test(html), 'doc10: section structure present');
 
     snapshotHast('document-10', hast);
     console.log('PASS: integration doc10 (inline TeX shortcuts)');
@@ -658,11 +658,11 @@ export function run() {
 
     // Dispatch: hash sigils produce real sections, not unknown-element spans.
     assert.ok(html.includes('<article>'), 'doc14: article structure present');
-    assert.ok(html.includes('<section>'), 'doc14: <section> element from <# … #>');
+    assert.ok(/<section[ >]/.test(html), 'doc14: <section> element from <# … #>');
     assert.ok(html.includes('<section-title>'), 'doc14: <section-title> extracted');
-    assert.ok(html.includes('<sub-section>'), 'doc14: <sub-section> from <## … ##>');
+    assert.ok(/<sub-section[ >]/.test(html), 'doc14: <sub-section> from <## … ##>');
     assert.ok(html.includes('<sub-section-title>'), 'doc14: <sub-section-title> extracted');
-    assert.ok(html.includes('<sub-sub-section>'), 'doc14: <sub-sub-section> from <### … ###>');
+    assert.ok(/<sub-sub-section[ >]/.test(html), 'doc14: <sub-sub-section> from <### … ###>');
     assert.ok(html.includes('<sub-sub-section-title>'), 'doc14: <sub-sub-section-title> extracted');
     assert.ok(!html.includes('data-enscribe-unknown'), 'doc14: no unknown-element fallback span');
 
@@ -687,10 +687,10 @@ export function run() {
     const { html, hast } = runPipeline(src);
 
     // Depths 1-3 lift to canonical sections.
-    assert.ok(html.includes('<section>'), 'doc15: bare # → <section>');
+    assert.ok(/<section[ >]/.test(html), 'doc15: bare # → <section>');
     assert.ok(html.includes('<section-title>'), 'doc15: <section-title> extracted from bare heading');
-    assert.ok(html.includes('<sub-section>'), 'doc15: bare ## → <sub-section>');
-    assert.ok(html.includes('<sub-sub-section>'), 'doc15: bare ### → <sub-sub-section>');
+    assert.ok(/<sub-section[ >]/.test(html), 'doc15: bare ## → <sub-section>');
+    assert.ok(/<sub-sub-section[ >]/.test(html), 'doc15: bare ### → <sub-sub-section>');
 
     // Recursive inline lift inside heading titles.
     assert.ok(html.includes('<i>'), 'doc15: emphasis in heading title lifts to <i>');
@@ -722,7 +722,7 @@ export function run() {
       `doc16: three sections produced (named, sigil, bare-markdown); got ${sectionMatches.length}`);
 
     // All three produce <section-title> elements with the same title text.
-    const titleMatches = html.match(/<section-title>\s*<h2>Convergence title<\/h2>\s*<\/section-title>/g) ?? [];
+    const titleMatches = html.match(/<section-title>\s*<h2>Convergence title<\/h2>\s*<a class="enscribe-heading-link"[^>]*><\/a>\s*<\/section-title>/g) ?? [];
     assert.equal(titleMatches.length, 3,
       `doc16: three identical <section-title> elements; got ${titleMatches.length}`);
 
@@ -751,7 +751,7 @@ export function run() {
     assert.ok(html.includes('<article>'), 'doc18: article structure present');
 
     // PG-11: trailing-whitespace sigil parses as a sub-section.
-    assert.ok(html.includes('<sub-section>'),
+    assert.ok(/<sub-section[ >]/.test(html),
       'doc18: sigil with trailing whitespace produces <sub-section> (PG-11)');
     assert.ok(html.includes('A sigil with trailing whitespace'),
       'doc18: sigil title text present');

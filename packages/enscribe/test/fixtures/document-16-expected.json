@@ -114,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:named",
+                        "ariaLabel": "Link to this heading: Convergence title"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -215,6 +227,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:sigil",
+                        "ariaLabel": "Link to this heading: Convergence title"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -285,7 +309,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:convergence-title"
+              },
               "children": [
                 {
                   "type": "element",
@@ -314,6 +340,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:convergence-title",
+                        "ariaLabel": "Link to this heading: Convergence title"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -441,7 +479,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

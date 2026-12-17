@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-frameable-class"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-frameable-class",
+                        "ariaLabel": "Link to this heading: The frameable class"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -361,7 +375,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:the-fig-canonical-form"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -417,6 +433,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:the-fig-canonical-form",
+                            "ariaLabel": "Link to this heading: The <fig> canonical form"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -792,12 +820,17 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:dsl-counter-assignments"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -826,6 +859,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:dsl-counter-assignments",
+                            "ariaLabel": "Link to this heading: DSL counter assignments"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -1560,12 +1605,17 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:theorem-family-label-rendering"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -1594,6 +1644,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:theorem-family-label-rendering",
+                            "ariaLabel": "Link to this heading: Theorem-family label rendering"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -1873,12 +1935,17 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:the-border-frameable-surface"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -1907,6 +1974,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:the-border-frameable-surface",
+                            "ariaLabel": "Link to this heading: The +border frameable surface"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -2165,9 +2244,15 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

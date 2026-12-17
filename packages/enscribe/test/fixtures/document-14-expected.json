@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:plain-hash-sigil-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:plain-hash-sigil-section",
+                        "ariaLabel": "Link to this heading: Plain hash-sigil section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -258,7 +272,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
@@ -294,6 +311,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:intro",
+                        "ariaLabel": "Link to this heading: Hash-sigil section with id"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -362,7 +391,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:sub-section-with-emphasis-in-the-title"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -430,6 +461,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:sub-section-with-emphasis-in-the-title",
+                            "ariaLabel": "Link to this heading: Sub-section with emphasis in the title"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -525,7 +568,9 @@
                     {
                       "type": "element",
                       "tagName": "sub-sub-section",
-                      "properties": {},
+                      "properties": {
+                        "id": "sec:sub-sub-section-with-inline-code"
+                      },
                       "children": [
                         {
                           "type": "element",
@@ -565,6 +610,18 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:sub-sub-section-with-inline-code",
+                                "ariaLabel": "Link to this heading: Sub-sub-section with inline code"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -630,9 +687,15 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "data": {
+                        "computedAddress": true
+                      }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
               ]
             }

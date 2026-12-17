@@ -14,7 +14,9 @@
             {
               "type": "element",
               "tagName": "sub-section",
-              "properties": {},
+              "properties": {
+                "id": "sec:introduction"
+              },
               "children": [
                 {
                   "type": "element",
@@ -43,6 +45,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:introduction",
+                        "ariaLabel": "Link to this heading: Introduction"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -180,12 +194,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "sub-section",
-              "properties": {},
+              "properties": {
+                "id": "sec:burnout-and-well-being"
+              },
               "children": [
                 {
                   "type": "element",
@@ -214,6 +233,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:burnout-and-well-being",
+                        "ariaLabel": "Link to this heading: Burnout and Well-Being"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -351,12 +382,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "sub-section",
-              "properties": {},
+              "properties": {
+                "id": "sec:education-and-stigma-reduction"
+              },
               "children": [
                 {
                   "type": "element",
@@ -385,6 +421,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:education-and-stigma-reduction",
+                        "ariaLabel": "Link to this heading: Education and Stigma Reduction"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -522,12 +570,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "sub-section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-missing-reference"
+              },
               "children": [
                 {
                   "type": "element",
@@ -556,6 +609,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-missing-reference",
+                        "ariaLabel": "Link to this heading: A Missing Reference"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -626,7 +691,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

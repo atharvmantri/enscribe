@@ -137,7 +137,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:introduction"
+              },
               "children": [
                 {
                   "type": "element",
@@ -166,6 +168,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:introduction",
+                        "ariaLabel": "Link to this heading: Introduction"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -204,12 +218,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:methods"
+              },
               "children": [
                 {
                   "type": "element",
@@ -238,6 +257,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:methods",
+                        "ariaLabel": "Link to this heading: Methods"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -279,7 +310,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:data"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -308,6 +341,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:data",
+                            "ariaLabel": "Link to this heading: Data"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -346,12 +391,17 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:analysis"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -380,6 +430,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:analysis",
+                            "ariaLabel": "Link to this heading: Analysis"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -421,7 +483,9 @@
                     {
                       "type": "element",
                       "tagName": "sub-sub-section",
-                      "properties": {},
+                      "properties": {
+                        "id": "sec:regression"
+                      },
                       "children": [
                         {
                           "type": "element",
@@ -450,6 +514,18 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:regression",
+                                "ariaLabel": "Link to this heading: Regression"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -488,12 +564,17 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "data": {
+                        "computedAddress": true
+                      }
                     },
                     {
                       "type": "element",
                       "tagName": "sub-sub-section",
-                      "properties": {},
+                      "properties": {
+                        "id": "sec:validation"
+                      },
                       "children": [
                         {
                           "type": "element",
@@ -522,6 +603,18 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:validation",
+                                "ariaLabel": "Link to this heading: Validation"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -560,16 +653,27 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "data": {
+                        "computedAddress": true
+                      }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:results"
+              },
               "children": [
                 {
                   "type": "element",
@@ -598,6 +702,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:results",
+                        "ariaLabel": "Link to this heading: Results"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -639,7 +755,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:findings"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -668,6 +786,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:findings",
+                            "ariaLabel": "Link to this heading: Findings"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -706,14 +836,22 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:conclusion"
+              },
               "children": [
                 {
                   "type": "element",
@@ -742,6 +880,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:conclusion",
+                        "ariaLabel": "Link to this heading: Conclusion"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -780,7 +930,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

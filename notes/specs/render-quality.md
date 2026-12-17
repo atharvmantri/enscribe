@@ -261,6 +261,15 @@ page; section titles form a visibly descending heading hierarchy.
   host-level opt-out (for hosts that materialize heading semantics
   themselves) and suppresses the wrap entirely, restoring the bare-element
   rendering.
+- **`RQ-DOC-M5`** (#643, a heading's address) — a section or book part outside
+  every box carries an `id`: the author's, or the address computed from its words
+  (`notes/specs/toc-and-numbering.md`, "A heading's address"). Its title element
+  ends with the sign, `<a class="enscribe-heading-link" href="#…" aria-label="Link
+  to this heading: …"></a>`: empty, and beside the native heading, not in it, so
+  the heading's text and accessible name are its words alone. Both are
+  DERIVED-DISPLAY artifacts, like the level and the number. Gated by
+  `heading-links`, DEFAULT ON; off leaves no sign, and an `id` only where the
+  author wrote one or a list on the page links to it.
 
 **Stylesheet predicates:**
 
@@ -296,6 +305,14 @@ page; section titles form a visibly descending heading hierarchy.
   (`notes/specs/sidenotes.md`). A box that scrolls takes no keyboard mechanism
   of its own: a keyboard reader reaches and scrolls it as the browser provides
   for any box that scrolls.
+- **`RQ-DOC-S7`** (#643) — the sign of RQ-DOC-M5 is drawn by the stylesheet, as a
+  `#` after the heading's last word, on that word's line, in the secondary text
+  colour, at least 24 by 24 pixels large. The title keeps a strip free at the end
+  of its lines for it, as wide as the sign, so showing it moves no word and it
+  stays in the column (RQ-DOC-S6); a title without a sign has no strip. It is
+  transparent until the pointer is on the title or the sign has the keyboard's
+  focus; where nothing hovers (`@media (hover: none)`) it always shows; in print
+  neither the sign nor its strip is there.
 
 **Out of spec.** Render-mode lowering of titles to `<h1>`/`<h2>` (§0.2);
 visual treatment keyed on `data-sec-type` (theme territory); depth-4+ headings
@@ -1086,8 +1103,8 @@ cross-references, and edited-volume (per-chapter) authorship.
   an id names its chapter before a type can take that name. `index` is the cover's page and never a
   chapter's: a chapter whose name comes out as `index` (from a title, an id or a type) alone moves,
   last, to the next free name (`index-2.html` when that is free), so no other chapter's name moves.
-  An anchorless untitled chapter is anchored from its type (`sec:glossary`, `sec:chapter`), after
-  titled chapters and sections, on the separate pages and the single scroll alike. Each
+  A chapter's and a section's address on its page is the one rule of `toc-and-numbering.md`, "A heading's
+  address", on the separate pages and the single scroll alike. Each
   page carries the same `RQ-BOOK-M7` chrome, but the chapter rail links to each
   chapter's PAGE (the current chapter statically marked active) and the per-chapter
   prev/next links to the adjacent chapters' pages; the on-this-page rail stays

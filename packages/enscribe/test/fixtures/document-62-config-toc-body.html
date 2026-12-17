@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1417,7 +1465,7 @@ toc-num {
     </nav>
     <section id="sec:intro">
       <section-title>
-        <h2>Introduction</h2>
+        <h2>Introduction</h2><a class="enscribe-heading-link" href="#sec:intro" aria-label="Link to this heading: Introduction"></a>
       </section-title>
       <p>
         The contents listing is config-driven (<code>&#x3C;config toc></code>), read in the shared compiler,
@@ -1426,12 +1474,12 @@ toc-num {
       </p>
       <sub-section id="sec:background">
         <sub-section-title>
-          <h3>Background</h3>
+          <h3>Background</h3><a class="enscribe-heading-link" href="#sec:background" aria-label="Link to this heading: Background"></a>
         </sub-section-title>
         <p>A second-level heading — listed, because <code>toc-depth=2</code> includes levels 1 and 2.</p>
-        <sub-sub-section>
+        <sub-sub-section id="sec:fine-detail">
           <sub-sub-section-title>
-            <h4>Fine detail</h4>
+            <h4>Fine detail</h4><a class="enscribe-heading-link" href="#sec:fine-detail" aria-label="Link to this heading: Fine detail"></a>
           </sub-sub-section-title>
           <p>
             A third-level heading. Below <code>toc-depth</code>, so it is absent from the contents listing
@@ -1442,13 +1490,13 @@ toc-num {
     </section>
     <section id="sec:methods">
       <section-title>
-        <h2>Methods</h2>
+        <h2>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
       </section-title>
       <p>A first-level heading, listed.</p>
     </section>
-    <section listed="false">
+    <section listed="false" id="sec:acknowledgements">
       <section-title>
-        <h2>Acknowledgements</h2>
+        <h2>Acknowledgements</h2><a class="enscribe-heading-link" href="#sec:acknowledgements" aria-label="Link to this heading: Acknowledgements"></a>
       </section-title>
       <p>
         A <code>-listed</code> section: present in the document, absent from the contents listing,

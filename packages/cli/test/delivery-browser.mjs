@@ -56,8 +56,9 @@ export async function openBrowser(driver, executablePath) {
     const chromium = driver.mod.chromium ?? driver.mod.default?.chromium;
     const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), args });
     return {
-      async page(offline) {
-        const context = await browser.newContext();
+      // `phone` (#643): a phone's screen, where a finger touches and nothing hovers.
+      async page(offline, { phone = false } = {}) {
+        const context = await browser.newContext(phone ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } } : {});
         if (offline) await context.setOffline(true);
         const p = await context.newPage();
         return {
@@ -70,6 +71,7 @@ export async function openBrowser(driver, executablePath) {
           type: async (sel, text) => { await p.evaluate((s) => document.querySelector(s)?.focus(), sel); await p.keyboard.type(text); },
           focus: (sel) => p.evaluate((s) => document.querySelector(s)?.focus(), sel),
           press: (key) => p.keyboard.press(key),
+          hover: (sel) => p.hover(sel),   // #643: the pointer really goes there, so :hover holds
           // #430: emulate the visitor's OS light/dark preference so the auto-variant path is testable
           // (prefers-color-scheme). Playwright: emulateMedia({colorScheme}).
           emulateColorScheme: (scheme) => p.emulateMedia({ colorScheme: scheme }),
@@ -87,8 +89,9 @@ export async function openBrowser(driver, executablePath) {
   const launch = driver.mod.launch ?? driver.mod.default?.launch;
   const browser = await launch({ headless: 'new', ...(executablePath ? { executablePath } : {}), args });
   return {
-    async page(offline) {
+    async page(offline, { phone = false } = {}) {
       const p = await browser.newPage();
+      if (phone) await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });
       if (offline) await p.setOfflineMode(true);
       return {
         goto: (url) => p.goto(url, { waitUntil: 'load' }),
@@ -100,6 +103,7 @@ export async function openBrowser(driver, executablePath) {
         type: async (sel, text) => { await p.evaluate((s) => document.querySelector(s)?.focus(), sel); await p.keyboard.type(text); },
         focus: (sel) => p.evaluate((s) => document.querySelector(s)?.focus(), sel),
         press: (key) => p.keyboard.press(key),
+        hover: (sel) => p.hover(sel),   // #643: the pointer really goes there, so :hover holds
         // #430: emulate the visitor's OS light/dark preference (prefers-color-scheme). Puppeteer:
         // emulateMediaFeatures. Makes the auto-variant acceptance path testable rather than a no-op.
         emulateColorScheme: (scheme) => p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]),

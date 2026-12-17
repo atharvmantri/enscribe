@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1863,7 +1914,7 @@ note-list li {
         <book-part book-part-type="preface" id="sec:about-this-book">
           <meta>
             <book-part-title>
-              <h2>About this Book</h2>
+              <h2>About this Book</h2><a class="enscribe-heading-link" href="#sec:about-this-book" aria-label="Link to this heading: About this Book"></a>
             </book-part-title>
           </meta>
           <p>
@@ -1877,7 +1928,7 @@ note-list li {
         <book-part book-part-type="chapter" id="sec:counting-elephants">
           <meta>
             <book-part-title>
-              <h2><section-number>1</section-number>Counting Elephants</h2>
+              <h2><section-number>1</section-number>Counting Elephants</h2><a class="enscribe-heading-link" href="#sec:counting-elephants" aria-label="Link to this heading: Counting Elephants"></a>
             </book-part-title>
           </meta>
           <p>
@@ -1886,7 +1937,7 @@ note-list li {
           </p>
           <sub-section id="sec:aerial-transects">
             <sub-section-title>
-              <h3><section-number>1.1</section-number>Aerial Transects</h3>
+              <h3><section-number>1.1</section-number>Aerial Transects</h3><a class="enscribe-heading-link" href="#sec:aerial-transects" aria-label="Link to this heading: Aerial Transects"></a>
             </sub-section-title>
             <p>
               Aerial transects remain the standard method. See <a href="#fig:transect" class="ref">figure 1.1</a> for the grid
@@ -1901,7 +1952,7 @@ note-list li {
           </sub-section>
           <sub-section id="sec:ground-counts">
             <sub-section-title>
-              <h3><section-number>1.2</section-number>Ground Counts</h3>
+              <h3><section-number>1.2</section-number>Ground Counts</h3><a class="enscribe-heading-link" href="#sec:ground-counts" aria-label="Link to this heading: Ground Counts"></a>
             </sub-section-title>
             <p>
               Ground counts complement the aerial survey at known aggregation points such as
@@ -1913,7 +1964,7 @@ note-list li {
         <book-part book-part-type="chapter" id="sec:estimating-browse-pressure">
           <meta>
             <book-part-title>
-              <h2><section-number>2</section-number>Estimating Browse Pressure</h2>
+              <h2><section-number>2</section-number>Estimating Browse Pressure</h2><a class="enscribe-heading-link" href="#sec:estimating-browse-pressure" aria-label="Link to this heading: Estimating Browse Pressure"></a>
             </book-part-title>
             <author>Guest Contributor</author>
           </meta>
@@ -1923,7 +1974,7 @@ note-list li {
           </p>
           <sub-section id="sec:browse-scoring">
             <sub-section-title>
-              <h3><section-number>2.1</section-number>Browse Scoring</h3>
+              <h3><section-number>2.1</section-number>Browse Scoring</h3><a class="enscribe-heading-link" href="#sec:browse-scoring" aria-label="Link to this heading: Browse Scoring"></a>
             </sub-section-title>
             <p>
               Its own figure is <a href="#fig:browse" class="ref">figure 2.1</a>; a cross-chapter reference to <a href="#fig:transect" class="ref">figure 1.1</a>
@@ -1938,7 +1989,7 @@ note-list li {
           </sub-section>
           <sub-section id="sec:limitations">
             <sub-section-title>
-              <h3><section-number>2.2</section-number>Limitations</h3>
+              <h3><section-number>2.2</section-number>Limitations</h3><a class="enscribe-heading-link" href="#sec:limitations" aria-label="Link to this heading: Limitations"></a>
             </sub-section-title>
             <p>
               Browse scoring is observer-dependent and should be calibrated across surveyors
@@ -1952,7 +2003,7 @@ note-list li {
         <book-part book-part-type="appendix" id="sec:field-data-sheets">
           <meta>
             <book-part-title>
-              <h2><section-number>A</section-number>Field Data Sheets</h2>
+              <h2><section-number>A</section-number>Field Data Sheets</h2><a class="enscribe-heading-link" href="#sec:field-data-sheets" aria-label="Link to this heading: Field Data Sheets"></a>
             </book-part-title>
           </meta>
           <p>Reproducible blank data sheets for transect counts, placed in the book’s back matter.</p>
