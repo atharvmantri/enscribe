@@ -2887,18 +2887,23 @@ list of #654, unless something an author wrote is lost and the run says nothing.
 - **A web address** outside a table, in a caption, a note or the text, is left as it is:
   Pandoc reads its `%` and its `&` right there. In a table, a `%` that does begin a comment
   stays one, and a sign the author wrote as `\%` or `\&` stays as it is.
+- **A rule** (`\cline`, `\cmidrule`, `\addlinespace`, `\hdashline`) is restated between the
+  rows of a table only, where LaTeX allows it. Before a row that begins with a bracket,
+  which Pandoc would take for the option of `\hline`, stands a `\/`. Pandoc takes a table's
+  first row for its heading when a rule follows it, so a table with no heading rule whose
+  first row the space or the dashed rule follows has that row as its heading.
 - **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
   that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
   the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
   Pandoc meets them first and names them as the author does. A file read in by a path from the
   root of the disk is found by no folder, and is read as it stands.
 - **What the run says.** Each form that was restated, but a short rule, a foot that holds
-  rules alone, the space between rows, an `\input` (of a chapter or of rows) and a web
-  address, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
+  rules alone, the space or the dashed rule between rows, an `\input` (of a chapter or of
+  rows) and a web address, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
   (`latex-restated`) says one line for all of them: how LaTeX sets the table or the picture
   on the paper is not kept. A short rule is a rule, and Pandoc's tree holds no rule of a
   table, so nothing more is lost with it than with `\hline`; nor with the space between two
-  rows, or a rule's dashes.
+  rows, or with a rule's dashes.
 - **What is not seen.** LaTeX lets an author name a form anew
   (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
   not followed: Pandoc reads it as it did. The page "What translates" says so.

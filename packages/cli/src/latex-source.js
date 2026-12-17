@@ -62,7 +62,7 @@ const stop = (node) => node.position.end.offset;
 // ─── The parser ─────────────────────────────────────────────────────────────
 
 /** A web address, by the command that sets it: in braces, or between two signs of one kind. */
-const address = (flag) => new RegExp(`\\\\(?:${RESTATED.addresses.join('|')})\\s*(?:\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\}|([^\\w\\s{([%])[^\\n]*?\\1)`, flag);
+const address = (flag) => new RegExp(`\\\\(?:${RESTATED.addresses.join('|')})\\s*(?:\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\}|([^\\w\\s{([%\\\\])[^\\n]*?\\1)`, flag);
 /** The address that the command at `at` of a text sets, with the command; empty for one that sets none. */
 function addressAt(text, at) {
   const here = address('y');
@@ -170,9 +170,12 @@ export function restateLatex(source, files = [], stands = 'body') {
     if (rows && node.type === 'macro' && RESTATED.addresses.includes(node.content)) {
       const at = start(node);
       for (const sign of addressAt(text, at).matchAll(/(?<!\\)[%&]/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
-    } else if (isMacro(node, RESTATED.rules)) {
+    } else if (rows && isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
-      if (its) pieces.push([start(node), stop(list[its.at]), '\\hline ']);
+      // A row that begins with a bracket would be the option of an `\\hline`: `\/`, which sets nothing, ends it.
+      if (!its) continue;
+      const next = list.slice(its.at + 1).find((after) => !['whitespace', 'comment'].includes(after.type));
+      pieces.push([start(node), stop(list[its.at]), isWord(next, '[') ? '\\hline \\/' : '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
       const its = argumentsAfter(list, i, RESTATED.boxes[node.content]);
       if (!its || (node.content === 'adjustbox' && !isAdjustment(text, argumentsAfter(list, i, '{').group)) || !isReadInABox(text, its.group.content, files)) continue;

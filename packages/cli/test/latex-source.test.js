@@ -62,7 +62,7 @@ const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rul
 // The files beside the probes: a table, and parts of one, as a program that makes them writes them.
 const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'cell.tex': '12\n', 'rows.txt': '1 & 12 & 3 \\\\\n',
   'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'amp.tex': '\\url{http://a.b/?x=1&y=2} & 9 & 4 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
-const panel = (rule) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n${rule}\n\\multicolumn{3}{l}{Panel} \\\\\n${rule}\n2019 & 9 & 4\n\\end{tabular}`), [[...OTTERS, 'Panel', '2019 | 9 | 4']]];
+const panel = (rule) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n${rule}\n\\multicolumn{3}{l}{Panel} \\\\\n${rule}\n2019 & 9 & 4 \\\\\n${rule.includes('[') ? rule : `${rule}[1pt]`}\n[0,10] & 5 & 6\n\\end{tabular}`), [[...OTTERS, 'Panel', '2019 | 9 | 4', '[0,10] | 5 | 6']]];
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
@@ -148,12 +148,15 @@ export function run_tests() {
       ['\\input "part" % why', '\\input{"part"} % why'],
       // A `%` in a web address in a table, which Pandoc takes for a comment there; one that is written already, in literal text or in a comment stays.
       ['\\begin{tabular}{l}\n\\url{a%b%%c} \\href {a%b}{50\\% x}\\footnote{\\nolinkurl{a%b}} \\path|a%b| % \\url{a%b}\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\%\\%c} \\href {a\\%b}{50\\% x}\\footnote{\\nolinkurl{a\\%b}} \\path|a\\%b| % \\url{a%b}\n\\end{tabular}'],
+      ['\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}', '\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}'],
       ['\\begin{tabular}{l}\n\\url{a?x=1&y=2\\&z} \\href{a&b}{c} & \\path|a&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}', '\\begin{tabular}{l}\n\\url{a?x=1\\&y=2\\&z} \\href{a\\&b}{c} & \\path|a\\&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}'],
       ['\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}', '\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}'],
       // A short rule: a rule.
-      ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
-      ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
-      ['a \\\\ \\addlinespace\n\\multicolumn{2}{l}{B} \\\\ \\addlinespace[4pt] 1 \\\\ \\hdashline \\hdashline[1pt/2pt]\n2', 'a \\\\ \\hline \n\\multicolumn{2}{l}{B} \\\\ \\hline  1 \\\\ \\hline  \\hline \n2'],
+      ['\\begin{tabular}{l}a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline  \\hline \nb\\end{tabular}'],
+      ['\\begin{tabular}{l}a \\\\ \\cmidrule %\n (lr) {1-2} b\\end{tabular}', '\\begin{tabular}{l}a \\\\ %\n\\hline  b\\end{tabular}'],
+      ['\\begin{tabular}{l}a \\\\ \\addlinespace\n\\multicolumn{2}{l}{B} \\\\ \\addlinespace[4pt] 1 \\\\ \\hdashline \\hdashline[1pt/2pt]\n2\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline \n\\multicolumn{2}{l}{B} \\\\ \\hline  1 \\\\ \\hline  \\hline \n2\\end{tabular}'],
+      // A row that begins with a bracket after a rule: Pandoc takes it for the rule's option, but behind a `\\/`.
+      ['\\begin{tabular}{l}a \\\\ \\addlinespace[2pt] % why\n[0,10) \\\\ \\cline{1-1}[A] \\\\ \\hdashline\\relax[B]\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline \\/ % why\n[0,10) \\\\ \\hline \\/[A] \\\\ \\hline \\relax[B]\\end{tabular}'],
       // A float: its plain kind, its placement kept.
       ['\\begin{table*}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table*}', '\\begin{table}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table}'],
       ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
@@ -197,6 +200,8 @@ export function run_tests() {
       // Pandoc reads these long tables right: one heading.
       '\\begin{longtable}{l}\nH \\\\\n\\endhead\n1 \\\\\n\\end{longtable}', '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\n1 \\\\\n\\end{longtable}',
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
+      // A rule outside a table, where LaTeX itself stops.
+      'a \\addlinespace b', 'a \\hdashline[1pt/1pt] b', 'a \\cline{1-2} b',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
     // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
