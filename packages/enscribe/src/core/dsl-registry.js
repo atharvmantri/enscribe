@@ -141,6 +141,19 @@ export const LANGUAGES = new Map([
   ['minipage', 'minipage'],
 ]);
 
+/** The languages that are math, and those whose content may be Enscribe's own writing, read in its turn. */
+const MATH = new Set(['math', 'math-display']);
+const ENSCRIBE = new Set(['table', 'minipage']);
+
+/**
+ * What the content of each tag and sigil that is read as it stands is, for a reader of the source who does not parse
+ * it (the page editor): `math`, or `code`: code, data or a diagram. A new language above is `code` with nothing more
+ * to do. Those that may hold Enscribe's own writing are not in it.
+ */
+export const VERBATIM_KINDS = new Map([...LANGUAGES]
+  .filter(([, handler]) => !ENSCRIBE.has(handler))
+  .map(([name, handler]) => [name, MATH.has(handler) ? 'math' : 'code']));
+
 /**
  * The handlers whose content is Enscribe source, read in its own pipeline run: `minipage` (#115).
  * For the commands published as 0.5.0 and 0.5.1 only, which ask it; nothing here does. 0.6.0 drops it (#730).

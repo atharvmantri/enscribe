@@ -52,7 +52,7 @@ export async function run() {
     ['math by its name', 'So <inline-math>a `b <c</inline-math> it, `d`', ['a `b <c', '`d`'], ['a `b <c']],
     ['a display on lines of its own', '<display-math #eqn:x>\na `b\n\n<c\n</display-math>\n`d`', ['a `b\n\n<c\n', '`d`'], ['a `b\n\n<c\n']],
     ['a sigil, whole', 'So <$a `b <c$> it, `d`', ['<$a `b <c$>', '`d`'], ['<$a `b <c$>']],
-    ['a display sigil with an empty line', '<$$ #eqn:x | a `b $> c\n\nd $$>\n`d`', ['<$$ #eqn:x | a `b $> c\n\nd $$>', '`d`'], ['<$$ #eqn:x | a `b $> c\n\nd $$>']],
+    ['a display sigil with an empty line', '<$$ #eqn:x | a `b $> c\n\nd $$>\n`d`', ['<$$ #eqn:x | a `b $> c\n\nd $$>\n', '`d`'], ['<$$ #eqn:x | a `b $> c\n\nd $$>\n']],
     ['with a bar, to its own >', 'So <math #x | a `b \\> <b> <$ > $> c> it, `d`', [' a `b \\> <b> <$ > $> c', '`d`'], [' a `b \\> <b> <$ > $> c']],
     ['with no end yet, to the end of the line', 'So <$a `b\nc `d`', ['<$a `b', '`d`'], ['<$a `b']],
     ['with a bar and no end yet', 'So <math | a `b\nc `d`', [' a `b', '`d`'], [' a `b']],
