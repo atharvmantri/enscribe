@@ -945,7 +945,7 @@ and its definition hoists to the note list, like any other.
   stylesheet, its copied text and a screen reader have them in one line with the words. A body
   that begins with something other than a paragraph (a list, code) has the marker before it; one
   that ends so has the backref after it. A body with no paragraph at all, a note written in a
-  table cell, is one run already (#531). A `placement=side` note adds the
+  data table's cell, is one run already (#531). A `placement=side` note adds the
   `sidenote-fallback` class to its `<li>`; a note whose copy stands in the margin
   adds `in-margin` (#773).
 

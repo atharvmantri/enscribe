@@ -944,7 +944,7 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
@@ -958,11 +958,11 @@ note-list > ol > li {
 
 /* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
    and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
-   a note that begins with something else. Only the notes' own items: a list inside a note is a list as anywhere. */
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
 note-list > ol > li > sup:first-child,
 note-list > ol > li > p:first-child > sup:first-child {
   position: absolute;
-  left: 0;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
 }
 
 note-list > ol > li > p {
@@ -1435,13 +1435,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 

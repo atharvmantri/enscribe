@@ -60,9 +60,8 @@ function containsPCloser(nodes) {
  * Make a note's copied content legal PHRASING content, so the inline clone survives a
  * real HTML parse: unwrap each direct-child <p> to its inline children, joining
  * consecutive paragraphs with a double <br> (the visual paragraph break, phrasing-legal).
- * A prose note renders as <sup>N</sup><p>inline…</p> in the bottom list, so this is a
- * total transform for a note of prose — and it also
- * restores the Tufte line (the number runs into the note text, not a block below it).
+ * A prose note renders as <p><sup>N</sup> inline… <a>↩</a></p> in the bottom list (#816), so this is a
+ * total transform for a note of prose; the arrow back is left out after it (collectNotes).
  */
 function phrasingSafe(content) {
   const out = [];

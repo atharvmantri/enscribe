@@ -6,13 +6,13 @@
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 

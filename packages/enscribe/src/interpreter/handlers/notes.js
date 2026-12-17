@@ -86,7 +86,7 @@ export function noteListHandler(state, node) {
  *
  * The number begins the note's first paragraph and the arrow ends its last, so that the note is one run, as in print
  * (#816; render-quality.md, RQ-NOTE-M3). Before a note that begins with something else, a list or code, the number
- * stands outside it; so does the arrow after one that ends so. A note with no paragraph, one written in a table cell, is
+ * stands outside it; so does the arrow after one that ends so. A note with no paragraph, one written in a data table's cell, is
  * one run already.
  *
  * When kwargs.sidenote is true, adds class="sidenote-fallback" to the <li>.
@@ -100,7 +100,7 @@ export function noteListHandler(state, node) {
 export function noteListItemHandler(state, node) {
   const { number, refId, sidenote } = node.kwargs;
   const children = convertChildren(state, node, node.content);
-  const parts = children.filter((child) => child.type === 'element');
+  const parts = children.filter((child) => !(child.type === 'text' && !child.value.trim()));   // what the note holds, but the space between its parts
   const first = parts[0]?.tagName === 'p' ? parts[0].children : children;
   const last = parts.at(-1)?.tagName === 'p' ? parts.at(-1).children : children;
   first.unshift(
