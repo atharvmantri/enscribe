@@ -27,7 +27,7 @@ import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/la
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -37,7 +37,7 @@ const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) 
 
 /** What a Pandoc tree holds, in order, as short lists: a table's id, caption and rows; a figure's; any other block's words. */
 function held(tree) {
-  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\s+/g, ' ').trim();
+  const words = (nodes) => [...pandocNodes({ blocks: nodes })].map(({ node }) => (node.t === 'Str' ? node.c : /Space|SoftBreak/.test(node.t) ? ' ' : node.t === 'Image' ? `(${node.c[2][0]})` : '')).join('').replace(/\)image\b/g, ')').replace(/\s+/g, ' ').trim(); // `image` is Pandoc's own text for a picture outside a figure's first level
   const rows = (c) => [...c[3][1], ...c[4].flatMap((b) => [...b[2], ...b[3]]), ...c[5][1]].map((r) => r[1].map((cell) => words(cell[4])).join(' | '));
   const of = (block) => {
     if (block.t === 'Table') return [['table', block.c[0][0], words(block.c[1][1]), ...rows(block.c)]];
@@ -60,6 +60,10 @@ const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rul
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
+  rotatebox: [[inTable(`\\rotatebox{90}{${TABULAR}}`), [OTTERS]], [`\\begin{figure}\n\\rotatebox[origin=c]{90}{${PICTURE}}\n\\caption{A river}\\label{fig:a}\n\\end{figure}\n`, [RIVER]]],
+  adjustbox: [[inTable(`\\adjustbox{max width=\\textwidth}{%\n${TABULAR}}`), [OTTERS]]],
+  // `otters.tex`, a file beside the probes, holds the table.
+  input: [['\\input otters\n', [OTTERS]], ['\\input otters.tex % why\n\nWords.\n', [OTTERS, ['words', 'Words.']]]],
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
   cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
   ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
@@ -105,6 +109,13 @@ export function run_tests() {
       ['\\resizebox{a}% one }\n  {!}%\n  {x \\textbf{y}} z', '%\n%\n\\mbox{}{x \\textbf{y}} z'],
       ['\\scalebox{0.5}[2]{\\scalebox{2}{x}}', '\\mbox{}{\\mbox{}{x}}'],
       ['\\scalebox{.5}{\\url{http://a.b/c%20d}} x', '\\mbox{}{\\url{http://a.b/c%20d}} x'],
+      ['\\rotatebox[origin=c]{90}{x}', '\\mbox{}{x}'],
+      ['\\adjustbox{max width=\\textwidth, trim={0 0 1 1}, center}%\n{x}', '%\n\\mbox{}{x}'],
+      ['\\resizebox{\\labelwidth}{!}{x}', '\\mbox{}{x}'],
+      // The name of a file read in: in braces, to a space or a line's end.
+      ['a \\input part.tex b', 'a \\input{part.tex} b'],
+      ['\\input\n  ../sub/a_b-1\n\nb', '%\n\\input{../sub/a_b-1}\n\nb'],
+      ['\\input "part" % why', '\\input{"part"} % why'],
       // A short rule: a rule.
       ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
       ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
@@ -136,6 +147,13 @@ export function run_tests() {
       // Not all there, or not in braces.
       '\\resizebox{a}{b}', '\\resizebox{a}{b}\\foo', '\\resizebox ab{c}', '\\let\\old\\cline', '\\renewcommand{\\cline}[1]{x}', '\\cmidrule 2', '\\scalebox{2}\n\n{x}',
       '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',
+      // An \input whose name ends where no one can say.
+      '\\input\\jobname-x b', '\\input part\\relax', '\\input a#1 b', '\\input "a b" c', '\\input a%\nb', '\\input~part', '\\input $x$', '\\include part', '\\input{part} b', '{\\input part}', '\\newcommand{\\chap}{\\input chapters/}', '% \\input part\n',
+      // What fancyvrb sets as typed.
+      '\\Verb|\\input part | \\Verb*!\\rotatebox{90}{x}!', '\\begin{BVerbatim}\n\\input part\n\\end{BVerbatim}',
+      // A box whose options hold more than typesetting.
+      '\\adjustbox{tabular=ll}{A & 1 \\\\ B & 2 \\\\}', '\\adjustbox{max width=3cm, precode={Extra words }}{x}',
+      '\\adjustbox{caption={A wide table},label={tab:w},float=table}{\\begin{tabular}{l}a\\end{tabular}}',
       // What Pandoc would misread restated: a drawing, whose commands would come in as words; a float with two captions,
       // of which it keeps one; a table's caption with no table it reads; a file that is not known.
       '\\scalebox{0.7}{\\begin{picture}(100,50)\\put(10,20){\\line(1,0){30}}\\end{picture}}', '\\resizebox{1cm}{!}{\\input{fig.pdf_tex}}', '\\scalebox{0.6}{\\tikz \\draw (0,0) -- (1,1);}',
@@ -153,6 +171,9 @@ export function run_tests() {
     // The preamble holds settings and the author's own commands.
     const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
     assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');
+    // But for an \input with no braces, which Pandoc does not read there; and in a file that the preamble reads in.
+    assert.equal(restateLatex(`\\input defs\n${own}`).text, `\\input{defs}\n${own}`, 'an \\input in the preamble');
+    assert.equal(restateLatex('\\input more\n\\newcommand{\\x}{\\cline{1-2}}\n', [], 'preamble').text, '\\input{more}\n\\newcommand{\\x}{\\cline{1-2}}\n', 'a file of the preamble');
   });
 
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
@@ -193,11 +214,12 @@ export function run_tests() {
     const facts = at(main, files);
     assert.deepEqual(Object.fromEntries(facts.stands), { 'defs.tex': 'preamble', 'more.tex': 'preamble', 'sections/one.tex': 'body', 'deep.tex': 'body', 'a b.tex': 'body', 'two.tex': 'body' });
     assert.deepEqual(facts.comments, [{ line: 3 }, { line: 5 }, { source: 'sections/one.tex', line: 2 }, { source: 'deep.tex', line: 1 }]);
+    assert.deepEqual(at('\\documentclass{a}\n\\input defs\n\\begin{document}\n\\input "one.tex"\n\\input\\x\n').stands, new Map([['defs.tex', 'preamble'], ['one.tex', 'body']]), 'names with no braces');
     const commented = (text) => at(text).comments.map((c) => c.line);
     assert.deepEqual(commented('a % one\n% two\n\n  % four\nFifty \\% of it.\n\\href{http://a.b/%20}{x} \\url|a%b| \\url{a{b}%c} % six\n\\path{a%b}\n\\mintinline{c}|%d| \\lstinline{%}\n\\begin{Verbatim}\n% no\n\\end{Verbatim} % eleven\n\\\\% twelve\n'), [1, 2, 4, 6, 11, 12]);
   });
 
-  check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder({}, (dir) => {
+  check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder({ 'otters.tex': inTable(TABULAR) }, (dir) => {
     const learnt = [];
     for (const [name, probes] of Object.entries(PROBES)) {
       let misread = 0;
@@ -260,6 +282,17 @@ export function run_tests() {
     assert.deepEqual(readInFiles(join(dir, 'paper/doc.tex')).map((f) => f.name), ['defs.tex', 'sections/one.tex', 'sections/deep.tex', '../shared/two.tex']);
   }));
 
+  check('an \\input with no braces is read wherever it stands, and a file that is not there is said', true, () => inFolder({
+    'doc.tex': '\\documentclass{article}\n\\input defs\n\\begin{document}\nMain \\half{words}.\n\n\\input one\n\\input nowhere\n\\end{document}\n',
+    'defs.tex': '\\input more.tex\n', 'more.tex': '\\newcommand{\\half}[1]{half #1}\n', 'one.tex': `${PROBES.rotatebox[0][0]}\\input two\n`, 'two.tex': PROBES.rotatebox[1][0],
+  }, (dir) => {
+    const said = [];
+    const tree = runPandoc(join(dir, 'doc.tex'), 'latex', { onMessage: (m) => said.push(m.text) });
+    assert.deepEqual(held(tree), [['words', 'Main half words.'], OTTERS, RIVER]);
+    assert.deepEqual(said, ['Could not load include file nowhere.tex at doc.tex line 7 column 16']);
+    assert.deepEqual(tree.log.filter((e) => e.type === 'Restated').map(({ source, name, line }) => [source, name, line]), [['one.tex', '\\rotatebox', 3], ['two.tex', '\\rotatebox', 2]], 'the \\input is no entry');
+  }));
+
   check('a folder TEXINPUTS names is looked in, and the author\'s own value kept', true, () => inFolder({ ...PROJECT, 'paper/doc.tex': documentOf('\\input{two}\n') }, (dir) => {
     const saved = process.env.TEXINPUTS;
     process.env.TEXINPUTS = `.:${join(dir, 'shared')}:`;
@@ -269,7 +302,7 @@ export function run_tests() {
   }));
 
   check('where Pandoc names the copy of the main file, the run names the author\'s', true, () => inFolder({
-    'doc.tex': documentOf(`${PROBES['table*'][0][0]}\\vspace{1em}\n\\input{nowhere}\n`), 'stops.tex': documentOf(`${PROBES['table*'][0][0]}\\input part\n`),
+    'doc.tex': documentOf(`${PROBES['table*'][0][0]}\\vspace{1em}\n\\input{nowhere}\n`), 'stops.tex': documentOf(`${PROBES['table*'][0][0]}\\input part\\relax\n`),
   }, (dir) => {
     const said = [];
     const tree = runPandoc(join(dir, 'doc.tex'), 'latex', { onMessage: (m) => said.push(m.text) });

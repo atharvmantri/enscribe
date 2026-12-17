@@ -36,7 +36,7 @@ import {
 } from '../interpreter/lib/toc.js';
 import { harvestCrossRefRegistry } from '../interpreter/lib/cross-ref-registry.js';
 import { rewriteCrossPageHrefs } from './cross-page-links.js';
-import { renderChapter, isMarginBook } from './render-chapter.js';
+import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { makeTag } from '../core/tag.js';
 import {
@@ -370,7 +370,7 @@ export function prepareBook(numbered, file, addresses) {
   // cover on → the masthead 'home' is the cover (index.html); cover off → the book lands
   // on the first chapter, so 'home' points there and index.html redirects to it (#221).
   const homeHref = bookNav.cover ? INDEX_PAGE : parts[0].slug;
-  return { parts, bookNav, bookTitle, registry, idToUrl, homeHref, frontLoose: collectFrontLoose(bookEl) };
+  return { parts, bookNav, bookTitle, registry, idToUrl, homeHref, frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
 }
 
 export function publishBookPages({ numbered, file, proc, defaultCss, onUnowned }) {

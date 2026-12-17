@@ -1760,8 +1760,9 @@ sidenote { display: none; }
     margin-right: var(--enscribe-space-1);
   }
 
-  /* On wide screens the bottom note-list is redundant with the relocated copies. */
-  .enscribe-layout--margin note-list { display: none; }
+  /* An entry of the list whose own copy stands in the margin; and a list with nothing else in it. */
+  .enscribe-layout--margin note-list li.in-margin,
+  .enscribe-layout--margin note-list:not(:has(li:not(.in-margin))) { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track
@@ -1855,13 +1856,13 @@ sidenote { display: none; }
       <article-back>
         <note-list class="notes">
           <ol>
-            <li id="note-1"><sup>1</sup>
+            <li id="note-1" class="in-margin"><sup>1</sup>
               <p>This numbered note renders in the margin as a side note. The note in the tree, its marker, its number, and its JATS are all unchanged — only the HTML projection moves to the margin.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-2"><sup>2</sup>
+            <li id="note-2" class="in-margin"><sup>2</sup>
               <p>A second side note. Below the margin breakpoint, side notes hide and the ordinary footnote list at the foot of the document shows instead — the mobile fallback.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-3" class="sidenote-fallback"><sup>3</sup>
+            <li id="note-3" class="sidenote-fallback in-margin"><sup>3</sup>
               <p>Whether the whole document sets note-position=margin or a single note sets position=margin, a margin note is the same numbered note, projected into the one margin column.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
             </li>
           </ol>

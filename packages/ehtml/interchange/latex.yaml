@@ -24,7 +24,7 @@ extends: pandoc
 export-note: "Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (#663)."
 
 # What is read in front of Pandoc, and what is not seen there (reply 37): said once, under the import.
-import-note: "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled table or picture (`\\resizebox`, `\\scalebox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself."
+import-note: "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (`\\resizebox`, `\\scalebox`, `\\rotatebox`, `\\adjustbox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (`\\input chapter1`) is read as one in braces. A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself."
 
 # In LaTeX, quotation marks and dashes are markup, so Pandoc's smart reading is kept; a heading has an id
 # only where the author wrote a \label (a LaTeX author cannot link to any other).
@@ -1392,7 +1392,7 @@ import:
     message: How LaTeX sets a table or a picture on the paper (its scale, its turn, its place, a heading on every page) is not kept; what it holds is imported as it stands.
     report: summary
     limit: language
-    note: 'The importer''s own entry, not Pandoc''s: a form Pandoc would misread, which it was given as another that it reads ("Restated forms"; #744, #746, #747). One line in the run, naming the forms, counted. A short rule (`\cline`, `\cmidrule`; #745) is restated too and is no entry: it is a rule, and no rule of a table is kept.'
+    note: 'The importer''s own entry, not Pandoc''s: a form Pandoc would misread, which it was given as another that it reads ("Restated forms"; #744, #746, #747). One line in the run, naming the forms, counted. A short rule (`\cline`, `\cmidrule`; #745) is restated too and is no entry: it is a rule, and no rule of a table is kept. Nor is an `\input` with no braces (#778), which loses nothing.'
   - id: latex-skipped-preamble
     from: SkippedContent
     variant: in the preamble

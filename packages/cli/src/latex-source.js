@@ -17,8 +17,8 @@ import { isMathEnvironment, starredMathEnvironment } from '@enscribejs/enscribe/
  * "Pandoc misreads each form as an author writes it" (test/latex-source.test.js) fails then.
  */
 export const RESTATED = Object.freeze({
-  // A box that scales what it holds: what it holds, in its braces (#744).
-  boxes: { resizebox: '*{{{', scalebox: '{[{' },
+  // A box that scales or turns what it holds: what it holds, in its braces (#744).
+  boxes: { resizebox: '*{{{', scalebox: '{[{', rotatebox: '[{{', adjustbox: '{{' },
   // A rule under some columns: a rule (#745).
   rules: { cline: '{', cmidrule: '[({' },
   // A table or a figure across the columns, turned, or with the text round it: its plain kind (#746).
@@ -28,6 +28,8 @@ export const RESTATED = Object.freeze({
   },
   // A table over several pages, with a heading or a foot for each: the first heading, the rows, the last foot (#747).
   long: ['longtable'],
+  // A file read in by its name with no braces, which Pandoc does not read, and stops at in the body: the name in braces (#778).
+  names: ['input'],
 });
 /** The marks that end a long table's parts, each part before its mark. */
 const PART_MARKS = ['endfirsthead', 'endhead', 'endfoot', 'endlastfoot'];
@@ -38,6 +40,9 @@ const TABLES = new Set(['tabular', 'tabular*', 'tabularx']);
  * drawing, whose commands and numbers would come in as words) is left as it stands, and said as a command left out.
  */
 const READ_IN_A_BOX = new Set([...TABLES, 'longtable', 'minipage', 'center', 'threeparttable', 'tablenotes', 'itemize', 'enumerate']);
+/** The keys of `\adjustbox` that are typesetting alone. A box with any other (`caption`, `tabular`, `precode`) is left as it stands: its words would go with it. */
+const ADJUSTMENTS = new Set(['width', 'height', 'totalheight', 'min width', 'max width', 'min height', 'max height', 'min totalheight', 'max totalheight',
+  'keepaspectratio', 'scale', 'angle', 'rotate', 'origin', 'trim', 'clip', 'margin', 'padding', 'frame', 'fbox', 'bgcolor', 'center', 'left', 'right', 'valign', 'raise', 'vspace', 'minipage', 'varwidth']);
 /** A text longer than this is the data of a drawing, not a document: its tree would take gigabytes, and it is read as none. */
 const LONGEST = 1_000_000;
 
@@ -49,13 +54,13 @@ const stop = (node) => node.position.end.offset;
 
 /**
  * A text as it is given to the parser, of the same length: its literal text made literal to a grammar that knows
- * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim`, nor that a `%` in a web address
- * begins no comment; and a line's end in two characters as one, which it reads as a blank line. LIFESPAN: until
+ * `verbatim`, `lstlisting`, `minted` and `\verb`, but not fancyvrb's `Verbatim` and `\Verb`, nor that a `%` in a web
+ * address begins no comment; and a line's end in two characters as one, which it reads as a blank line. LIFESPAN: until
  * unified-latex reads these three itself.
  */
 const asKnown = (text) => text
   .replace(/\r\n/g, ' \n')
-  .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v')
+  .replace(/(\\(?:begin|end)\{)V(?=erbatim\*?\})/g, '$1v').replace(/(\\(?:begin|end)\{)[BL]Verbatim(?=\})/g, '$1verbatim*').replace(/\\V(?=erb\*?[^A-Za-z*\s[{])/g, '\\v')
   .replace(/\\(?:url|href|path|nolinkurl)\s*(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|([^\w\s{([])[^\n]*?\1)/g, (address) => address.replace(/%/g, '.'));
 
 /** The trees of the texts of this run, each parsed once: a source is read for its forms and for its facts. */
@@ -121,24 +126,30 @@ function bodyOf(nodes) {
 // ─── The forms, restated ────────────────────────────────────────────────────
 
 /**
- * A LaTeX text with the forms Pandoc misreads restated, and an entry for each but a short rule, as Pandoc's log has
- * entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
- * The preamble is left alone, and so is mathematics; and a form is left alone where Pandoc would misread what it is
- * restated as, so that an import is never the worse for it. `files`: the files read in, where they are known.
+ * A LaTeX text with the forms Pandoc misreads restated, and an entry for each that set something on the paper (a short
+ * rule and the name of a file do not), as Pandoc's log has entries: `{ type: 'Restated', name, line }`, the form as the author wrote it. A text with none is the same text.
+ * The preamble is left alone, but for the names of files read in, and so is mathematics; and a form is left alone
+ * where Pandoc would misread what it is restated as, so that an import is never the worse for it. `files`: the files
+ * read in, where they are known; `stands`: where the text does, 'body', or 'preamble' for a file read in there.
  */
-export function restateLatex(text, files = []) {
+export function restateLatex(text, files = [], stands = 'body') {
+  const nodes = nodesOf(text);
   const pieces = []; // [start, stop, the words in its place]
   const entries = [];
   const long = [];
   const say = (name, node) => entries.push({ type: 'Restated', name, line: node.position.start.line });
-  for (const { node, list, i, math } of walk(bodyOf(nodesOf(text)).list)) {
+  for (const { node, list, i, math } of walk(nodes)) {
+    const name = !math && node.type === 'macro' && RESTATED.names.includes(node.content) ? fileNameAfter(text, list, i) : null;
+    if (name && !name.braces) pieces.push([start(node), name.to, `\\${node.content}{${text.slice(name.from, name.to)}}`]);
+  }
+  for (const { node, list, i, math } of walk(stands === 'preamble' ? [] : bodyOf(nodes).list)) {
     if (math) continue;
     if (isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
       if (its) pieces.push([start(node), stop(its.group), '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
       const its = argumentsAfter(list, i, RESTATED.boxes[node.content]);
-      if (!its || !isReadInABox(text, its.group.content, files)) continue;
+      if (!its || (node.content === 'adjustbox' && !isAdjustment(text, argumentsAfter(list, i, '{').group)) || !isReadInABox(text, its.group.content, files)) continue;
       // Its braces stay, so that nothing in them reaches the words round it; the empty box before them keeps them from
       // being an argument of the command that stands there (`\centering`).
       pieces.push([start(node), start(its.group), '\\mbox{}']);
@@ -156,6 +167,10 @@ export function restateLatex(text, files = []) {
   for (const node of long) if (longTable(text, node, pieces)) say(`\\begin{${node.env}}`, node);
   return { text: pieces.length ? changed(text, pieces) : text, entries: entries.sort((a, b) => a.line - b.line) };
 }
+
+/** Whether the options of an `\adjustbox` are typesetting alone: each key before its `=`, between commas, a value in braces left out. */
+const isAdjustment = (text, options) => options.content.map((node) => (['group', 'comment'].includes(node.type) ? '' : text.slice(start(node), stop(node)))).join('')
+  .split(',').map((option) => option.split('=')[0].trim()).every((key) => key === '' || ADJUSTMENTS.has(key));
 
 /** Every node under `list`, and under the files read in there; a file that is not known, or that reads itself in, is a node of the type 'unread'. */
 function* walkThrough(text, list, files, within = []) {
@@ -250,13 +265,30 @@ function changed(text, pieces, a = 0, b = text.length, lineEnd = '%\n') {
 
 // ─── What the importer needs of the source ("The LaTeX table") ──────────────
 
+/**
+ * The name of the file that the `\input`, `\include` or `\subfile` at `i` of `list` reads in: where it stands in the
+ * text, and whether in braces. Only `\input` takes one without, which ends at a space, a line's end or the text's.
+ * Null with none, and where the end cannot be told: at a command, a comment or a brace, or with a `#1`, a `~` or one
+ * quotation mark in it.
+ */
+function fileNameAfter(text, list, i) {
+  const group = argumentsAfter(list, i, '{')?.group;
+  if (group) return { from: start(group) + 1, to: stop(group) - 1, braces: true };
+  let end = i + 2;
+  while (list[end]?.type === 'string') end += 1;
+  if (!RESTATED.names.includes(list[i].content) || list[i + 1]?.type !== 'whitespace' || end === i + 2) return null;
+  const [from, to] = [start(list[i + 2]), stop(list[end - 1])];
+  const name = text.slice(from, to);
+  return (to === text.length || /\s/.test(text[to])) && !/[#~]/.test(name) && name.split('"').length % 2 === 1 ? { from, to, braces: false } : null;
+}
+
 /** The files a text reads in, in all of it or under `nodes`, each as Pandoc names it (with `.tex` when it has no ending), and the line that does. */
 function inputsOf(text, nodes = nodesOf(text)) {
   const inputs = new Map();
   for (const { node, list, i } of walk(nodes)) {
-    const group = isMacro(node, { input: '', include: '', subfile: '' }) ? argumentsAfter(list, i, '{')?.group : null;
-    if (!group) continue;
-    const name = text.slice(start(group) + 1, stop(group) - 1).trim().replace(/^"(.*)"$/, '$1');
+    const found = isMacro(node, { input: '', include: '', subfile: '' }) ? fileNameAfter(text, list, i) : null;
+    if (!found) continue;
+    const name = text.slice(found.from, found.to).trim().replace(/^"(.*)"$/, '$1');
     inputs.set(/\.[A-Za-z0-9]+$/.test(name) ? name : `${name}.tex`, node.position.start.line);
   }
   return inputs;
@@ -339,8 +371,8 @@ export function readInFiles(path) {
 /**
  * The copies Pandoc is to be given in place of a LaTeX file and of the files it reads in, with the forms it
  * misreads restated: `{ main, readIn, entries }`, where `main` and each of `readIn` is `{ name, text, encoding }`.
- * Only a file that holds a form has a copy (`main` is null without one). A file read in the preamble is the
- * preamble's, and one named by a path from the root of the disk is found by no folder (the spec says so).
+ * Only a file that holds a form has a copy (`main` is null without one). A file read in by a path from the root of
+ * the disk is found by no folder, and has none (the spec says so).
  */
 export function restatedFiles(path) {
   const read = textOf(path);
@@ -348,14 +380,14 @@ export function restatedFiles(path) {
   const files = readInFiles(path);
   const stands = standsOf(read.text, files);
   const entries = [];
-  const copyOf = (file) => {
-    const restated = restateLatex(file.text, files);
+  const copyOf = (file, where) => {
+    const restated = restateLatex(file.text, files, where);
     entries.push(...restated.entries.map((entry) => ({ ...entry, source: file.name })));
     return restated.text === file.text ? null : { ...file, text: restated.text };
   };
   return {
-    main: copyOf({ name: basename(path), ...read }),
-    readIn: files.filter((f) => stands.get(f.name) === 'body' && !isAbsolute(f.name)).map(copyOf).filter(Boolean),
+    main: copyOf({ name: basename(path), ...read }, 'body'),
+    readIn: files.filter((f) => !isAbsolute(f.name)).map((f) => copyOf(f, stands.get(f.name))).filter(Boolean),
     entries,
   };
 }

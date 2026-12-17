@@ -41,8 +41,9 @@ function titleOf(node) {
  * referenceable target), since the registry was built from these same nodes.
  *
  * `chapter` records the id of the enclosing `<book-part>` (the chapter that OWNS the
- * anchor), or null for an anchor outside any book-part (an article, or book front/
- * back-matter without one). This is the field the separate-pages publisher (P1) and
+ * anchor; a note's, wherever the book lists it, is the one that marks it), or null for
+ * an anchor outside any book-part (an article, or book front/back-matter without one).
+ * This is the field the separate-pages publisher (P1) and
  * the lazy live path (L2/L3) need to resolve a cross-CHAPTER reference to the page /
  * chapter that owns it: the chapter's address (addressOf).
  *
@@ -54,12 +55,14 @@ function titleOf(node) {
 export function harvestCrossRefRegistry(tree, file) {
   const registry = file?.data?.[ENSCRIBE_REGISTRY] ?? null;
   const out = new Map();
+  const noteOwner = new Map();   // a note's id → the chapter that marks it, whose page lists it (#773)
 
   if (registry) {
     const visit = (node, chapter) => {
       if (node == null) return;
       // Entering a book-part sets the owning chapter for everything inside it.
       const owner = (isEnscribeTag(node, 'book-part')) ? addressOf(node) : chapter;
+      if (isEnscribeTag(node, '__note-marker')) noteOwner.set(node.kwargs.noteId, owner);
       if (isEnscribeTag(node) && typeof node.id === 'string' && node.id.includes(':') && !out.has(node.id)) {
         const entry = registry.findByLabel(node.id);
         if (entry) {
@@ -69,7 +72,7 @@ export function harvestCrossRefRegistry(tree, file) {
             number: formatScopedNumber(entry.number, entry.data?.scope),
             title: titleOf(node),
             type: entry.type,
-            chapter: owner,
+            chapter: noteOwner.get(node.id) ?? owner,
           });
         }
       }
