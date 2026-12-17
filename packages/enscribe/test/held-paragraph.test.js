@@ -128,10 +128,10 @@ const L = (...lines) => lines.join('\n') + '\n';
   noErrors(b, 'two-paragraph note');
   assert.match(b, /^<p>A remark\.<sup[^>]*>.*<\/sup> Then more\.<\/p>$/, `the body paragraph keeps its text — ${b}`);
   const n = notes(two);
-  assert.match(n, /<p>Opening sentence\.<\/p> <p>Closing sentence\.<\/p>/, `the note holds both paragraphs — ${n}`);
+  assert.match(n, /<p><sup>1<\/sup> Opening sentence\.<\/p> <p>Closing sentence\. <a [^>]*>↩<\/a><\/p>/, `the note holds both paragraphs, its number in the first and its arrow in the last (#816) — ${n}`);
 
   const three = notes(L('Claim.<note | One.', '', 'Two.', '', 'Three.> After.'));
-  assert.match(three, /<p>One\.<\/p> <p>Two\.<\/p> <p>Three\.<\/p>/, `three paragraphs — ${three}`);
+  assert.match(three, /<p><sup>1<\/sup> One\.<\/p> <p>Two\.<\/p> <p>Three\. <a [^>]*>↩<\/a><\/p>/, `three paragraphs — ${three}`);
 
   assert.deepEqual(types(parse(L('<b | one', '', 'two> end.'))), ['paragraph'], 'at a line start too');
   console.log('PASS: an open tag crosses blank lines, at text position and at a line start');
