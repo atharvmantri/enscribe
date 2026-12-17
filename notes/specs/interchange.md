@@ -2817,6 +2817,7 @@ and what it holds. These are the forms, all of them:
 |---|---|---|
 | `\resizebox`, `\scalebox`, `\rotatebox`, `\adjustbox` | nothing: the box and all it holds are skipped (#744) | what the box holds, in its braces |
 | `\cline`, `\cmidrule` | a rule, and the numbers of its columns as words in the next cell (#745) | `\hline` |
+| `\addlinespace`, `\hdashline` between the rows of a table | a cell that begins with the command, so a heading across the columns after it (`\multicolumn`) is lost, and a number the row begins with (#803) | `\hline` |
 | `table*`, `sidewaystable`, `sidewaystable*`, `wraptable` | the table without its caption and label, and the width of a `wraptable` as words (#746) | `table` |
 | `sidewaysfigure`, `sidewaysfigure*`, `wrapfigure` | the picture without its caption and label, and the width of a `wrapfigure` as words (#746) | `figure` |
 | `longtable` with a second heading (`\endfirsthead` and `\endhead`) or a foot (`\endfoot`, `\endlastfoot`) | the second heading, and each row of a foot, as a row among the others, and a number after a foot's mark lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
@@ -2824,11 +2825,14 @@ and what it holds. These are the forms, all of them:
 | `\input{rows}` among the rows of a table, where the file holds rows or cells of it | the file's first row in one cell, each `&` a word, and none of the file's other rows (#789) | the rows themselves, in place of the `\input`, on its line |
 | `\@@input rows` in a table, which an author writes where a rule follows the rows, since LaTeX stops at a rule after `\input{rows}` | nothing of the file, and its name as a word of the cell where no braces hold it (#789) | as for `\input{rows}`: the rows themselves; for a file that holds none, `\input{rows}` |
 | a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
+| an `&` in a web address in a table, as in `?x=1&y=2` | a row with a cell too many: the whole table is loose words, without its caption (#800) | `\&` |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
 `RESTATED` (`packages/cli/src/latex-source.js`), and it names the forms of this table and no
-other. A form joins by a ruling, not by a patch.
+other. A form joins by a ruling, not by a patch. Since the forms of #800 and #803 (ruled
+2026-12-16), none joins one at a time: a new case is filed for Pandoc and waits on the
+list of #654, unless something an author wrote is lost and the run says nothing.
 
 - **The reading** is done by an outside parser, unified-latex, which knows where each piece
   of the source stands. The importer has no reading of LaTeX of its own. Two kinds of
@@ -2881,18 +2885,25 @@ other. A form joins by a ruling, not by a patch.
   thousands of rows in a file of its own takes more than twice the memory of the same rows
   written in the paper, since the parser reads them more than once (#784).
 - **A web address** outside a table, in a caption, a note or the text, is left as it is:
-  Pandoc reads its `%` right there. In a table, a `%` that does begin a comment stays one.
+  Pandoc reads its `%` and its `&` right there. In a table, a `%` that does begin a comment
+  stays one, and a sign the author wrote as `\%` or `\&` stays as it is.
+- **A rule** (`\cline`, `\cmidrule`, `\addlinespace`, `\hdashline`) is restated between the
+  rows of a table only, where LaTeX allows it. Before a row that begins with a bracket,
+  which Pandoc would take for the option of `\hline`, stands a `\/`. Pandoc takes a table's
+  first row for its heading when a rule follows it, so a table with no heading rule whose
+  first row the space or the dashed rule follows has that row as its heading.
 - **A file read in** (`\input`, `\include`, `\subfile`) gets the same step, and so does a file
   that one reads in. It is found as Pandoc finds it: in the folders `TEXINPUTS` names, else in
   the input's folder. The copies stand in a folder that the call puts first in `TEXINPUTS`, so
   Pandoc meets them first and names them as the author does. A file read in by a path from the
   root of the disk is found by no folder, and is read as it stands.
 - **What the run says.** Each form that was restated, but a short rule, a foot that holds
-  rules alone, an `\input` (of a chapter or of rows) and a web address, is an entry of
-  Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
+  rules alone, the space or the dashed rule between rows, an `\input` (of a chapter or of
+  rows) and a web address, is an entry of Pandoc's log, `Restated`, which the call adds as it adds the Word filter's. Its row
   (`latex-restated`) says one line for all of them: how LaTeX sets the table or the picture
   on the paper is not kept. A short rule is a rule, and Pandoc's tree holds no rule of a
-  table, so nothing more is lost with it than with `\hline`.
+  table, so nothing more is lost with it than with `\hline`; nor with the space between two
+  rows, or with a rule's dashes.
 - **What is not seen.** LaTeX lets an author name a form anew
   (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
   not followed: Pandoc reads it as it did. The page "What translates" says so.

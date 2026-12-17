@@ -61,7 +61,8 @@ const inTable = (body) => `\\begin{table}\n\\caption{Otters}\\label{tab:a}\n${bo
 const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rule}\n1 & 12 & 3 \\\\\n\\end{tabular}`);
 // The files beside the probes: a table, and parts of one, as a program that makes them writes them.
 const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'cell.tex': '12\n', 'rows.txt': '1 & 12 & 3 \\\\\n',
-  'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
+  'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'amp.tex': '\\url{http://a.b/?x=1&y=2} & 9 & 4 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
+const panel = (rule) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n${rule}\n\\multicolumn{3}{l}{Panel} \\\\\n${rule}\n2019 & 9 & 4 \\\\\n${rule.includes('[') ? rule : `${rule}[1pt]`}\n[0,10] & 5 & 6\n\\end{tabular}`), [[...OTTERS, 'Panel', '2019 | 9 | 4', '[0,10] | 5 | 6']]];
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
@@ -74,6 +75,8 @@ const PROBES = {
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{rows.txt}\n\\end{tabular}'), [OTTERS]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\input{cells} \\\\\n2 & 9 & 4\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{words}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), '1 | 12 | 3', 'http://a.b/%20c | 9 | 4', 'Seal | It sleeps.It eats. | 5']]],
+    // Rows that hold a web address with an `&`: before the rows were set in, the first of them came in, in one cell, under the caption (#800).
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{amp}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), 'http://a.b/?x=1&y=2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\\input{rows}\n\\input{ref}\n\\addlinespace\n\\input{rows.txt}\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4', '[Ref] | 7 | 8', '1 | 12 | 3']]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 21 & 7 \\\\\n\\endlastfoot\n\\input{rows}\n\\end{longtable}\n', [[...OTTERS, '2 | 9 | 4', 'Sum | 21 | 7']]],
   ],
@@ -81,9 +84,17 @@ const PROBES = {
     ...['\\@@input rows', '\\@@input{rows}', '\\@@input rows.tex'].map((reads) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${reads}\n\\hline\n\\end{tabular}`), [[...OTTERS, '2 | 9 | 4']]]),
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\@@input cell & 3 \\\\\n\\end{tabular}'), [OTTERS]], // one cell's words, which Pandoc reads right by an \\input
   ],
-  ...Object.fromEntries(Object.entries({ url: ['\\url{http://a.b/%20c}', 'http://a.b/%20c'], href: ['\\href{http://a.b/%20c}{Data}', 'Data'], nolinkurl: ['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], path: ['\\path{a%b}', ''] })
-    .map(([name, [address, words]]) => [name, [[inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]]]])),
+  // Each command of a web address, with each sign that Pandoc misreads in one, in a row's first cell and in a later one.
+  ...Object.fromEntries(Object.entries({
+    url: [['\\url{http://a.b/%20c}', 'http://a.b/%20c'], ['\\url{http://a.b/?x=1&y=2}', 'http://a.b/?x=1&y=2']],
+    href: [['\\href{http://a.b/%20c}{Data}', 'Data'], ['\\href{http://a.b/?x=1&y=2}{Data}', 'Data']],
+    nolinkurl: [['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], ['\\nolinkurl{a.b/?x=1&y=2}', 'a.b/?x=1&y=2']],
+    path: [['\\path{a%b}', ''], ['\\path{a&b}', '']],
+  }).map(([name, signs]) => [name, signs.map(([address, words]) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]])])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
+  // A heading across the columns, and a number a row begins with, after the space or the dashed rule.
+  addlinespace: ['\\addlinespace', '\\addlinespace[4pt]'].map(panel),
+  hdashline: ['\\hdashline', '\\hdashline[1pt/2pt]'].map(panel),
   cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
   ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
     .map(([name, args]) => [name, [[`\\begin{${name}}${args}\n\\caption{Otters}\\label{tab:a}\n${TABULAR}\n\\end{${name}}\n`, [OTTERS]]]])),
@@ -137,10 +148,15 @@ export function run_tests() {
       ['\\input "part" % why', '\\input{"part"} % why'],
       // A `%` in a web address in a table, which Pandoc takes for a comment there; one that is written already, in literal text or in a comment stays.
       ['\\begin{tabular}{l}\n\\url{a%b%%c} \\href {a%b}{50\\% x}\\footnote{\\nolinkurl{a%b}} \\path|a%b| % \\url{a%b}\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\%\\%c} \\href {a\\%b}{50\\% x}\\footnote{\\nolinkurl{a\\%b}} \\path|a\\%b| % \\url{a%b}\n\\end{tabular}'],
+      ['\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}', '\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}'],
+      ['\\begin{tabular}{l}\n\\url{a?x=1&y=2\\&z} \\href{a&b}{c} & \\path|a&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}', '\\begin{tabular}{l}\n\\url{a?x=1\\&y=2\\&z} \\href{a\\&b}{c} & \\path|a\\&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}'],
       ['\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}', '\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}'],
       // A short rule: a rule.
-      ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
-      ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
+      ['\\begin{tabular}{l}a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline  \\hline \nb\\end{tabular}'],
+      ['\\begin{tabular}{l}a \\\\ \\cmidrule %\n (lr) {1-2} b\\end{tabular}', '\\begin{tabular}{l}a \\\\ %\n\\hline  b\\end{tabular}'],
+      ['\\begin{tabular}{l}a \\\\ \\addlinespace\n\\multicolumn{2}{l}{B} \\\\ \\addlinespace[4pt] 1 \\\\ \\hdashline \\hdashline[1pt/2pt]\n2\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline \n\\multicolumn{2}{l}{B} \\\\ \\hline  1 \\\\ \\hline  \\hline \n2\\end{tabular}'],
+      // A row that begins with a bracket after a rule: Pandoc takes it for the rule's option, but behind a `\\/`.
+      ['\\begin{tabular}{l}a \\\\ \\addlinespace[2pt] % why\n[0,10) \\\\ \\cline{1-1}[A] \\\\ \\hdashline\\relax[B]\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline \\/ % why\n[0,10) \\\\ \\hline \\/[A] \\\\ \\hline \\relax[B]\\end{tabular}'],
       // A float: its plain kind, its placement kept.
       ['\\begin{table*}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table*}', '\\begin{table}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table}'],
       ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
@@ -150,7 +166,7 @@ export function run_tests() {
         '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline  F, \\emph{f}\\itshape g \\\\ \\end{longtable}'],
       // A foot that holds no row stands, but for its mark.
       ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n\\endlastfoot\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}',
-        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\hline \n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
     ];
     for (const [before, after] of cases) {
       const body = (x) => documentOf(`${x}\n`);
@@ -184,6 +200,8 @@ export function run_tests() {
       // Pandoc reads these long tables right: one heading.
       '\\begin{longtable}{l}\nH \\\\\n\\endhead\n1 \\\\\n\\end{longtable}', '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\n1 \\\\\n\\end{longtable}',
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
+      // A rule outside a table, where LaTeX itself stops.
+      'a \\addlinespace b', 'a \\hdashline[1pt/1pt] b', 'a \\cline{1-2} b',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
     // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
@@ -213,7 +231,7 @@ export function run_tests() {
       // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it, and a number not its argument.
       ['\\midrule\\input{cells} \\\\', '\\midrule \\/12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
       ['\\midrule \\input{ref}', '\\midrule \\/[Ref] & 5 \\\\ '], ['\\input{star}', '\\/* & 5 \\\\ '],
-      ['\\addlinespace\\input{brace}', '\\addlinespace \\/{(1)} & {(2)} \\\\ '],
+      ['\\addlinespace\\input{brace}', '\\hline  \\/{(1)} & {(2)} \\\\ '],
       // LaTeX's own \\@@input: the rows, and an \\input where the file holds none.
       ['\\@@input rows', `${ROWS} `], ['\\@@input{rows}\\hline', `${ROWS} \\hline`], ['\\input{own}', `x & y \\\\ ${ROWS} `], ['1 & \\@@input cell & 3 \\\\', '1 & \\input{cell} & 3 \\\\'],
       ['\\input{self}', 'a & b \\\\ \\input{self} '], // once, and Pandoc says the loop

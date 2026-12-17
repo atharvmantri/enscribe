@@ -19,8 +19,9 @@ import { isMathEnvironment, starredMathEnvironment } from '@enscribejs/enscribe/
 export const RESTATED = Object.freeze({
   // A box that scales or turns what it holds: what it holds, in its braces (#744).
   boxes: { resizebox: '*{{{', scalebox: '{[{', rotatebox: '[{{', adjustbox: '{{' },
-  // A rule under some columns: a rule (#745).
-  rules: { cline: '{', cmidrule: '[({' },
+  // A rule under some columns (#745), and the space or the dashed rule between two rows, after which Pandoc begins a
+  // cell and loses a heading across the columns (#803): a rule.
+  rules: { cline: '{', cmidrule: '[({', addlinespace: '[', hdashline: '[' },
   // A table or a figure across the columns, turned, or with the text round it: its plain kind (#746).
   floats: {
     'table*': ['table', ''], sidewaystable: ['table', ''], 'sidewaystable*': ['table', ''], wraptable: ['table', '[{[{'],
@@ -33,7 +34,8 @@ export const RESTATED = Object.freeze({
   // A file read in among the rows of a table: of rows Pandoc reads the first, in one cell, and by LaTeX's own `\@@input`
   // nothing. The rows; and for an `\@@input` of a file that holds none, an `\input` (#789).
   rows: ['input', '@@input'],
-  // A `%` in a web address in a table, where Pandoc takes it for a comment: `\%` (#797).
+  // A `%` or an `&` in a web address in a table, where Pandoc takes them for a comment and for the end of a cell: `\%`
+  // and `\&` (#797, #800).
   addresses: ['url', 'href', 'nolinkurl', 'path'],
 });
 /** The marks that end a long table's parts, each part before its mark. */
@@ -60,7 +62,7 @@ const stop = (node) => node.position.end.offset;
 // ─── The parser ─────────────────────────────────────────────────────────────
 
 /** A web address, by the command that sets it: in braces, or between two signs of one kind. */
-const address = (flag) => new RegExp(`\\\\(?:${RESTATED.addresses.join('|')})\\s*(?:\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\}|([^\\w\\s{([%])[^\\n]*?\\1)`, flag);
+const address = (flag) => new RegExp(`\\\\(?:${RESTATED.addresses.join('|')})\\s*(?:\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\}|([^\\w\\s{([%\\\\])[^\\n]*?\\1)`, flag);
 /** The address that the command at `at` of a text sets, with the command; empty for one that sets none. */
 function addressAt(text, at) {
   const here = address('y');
@@ -167,10 +169,13 @@ export function restateLatex(source, files = [], stands = 'body') {
     if (math) continue;
     if (rows && node.type === 'macro' && RESTATED.addresses.includes(node.content)) {
       const at = start(node);
-      for (const sign of addressAt(text, at).matchAll(/(?<!\\)%/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
-    } else if (isMacro(node, RESTATED.rules)) {
+      for (const sign of addressAt(text, at).matchAll(/(?<!\\)[%&]/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
+    } else if (rows && isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
-      if (its) pieces.push([start(node), stop(its.group), '\\hline ']);
+      // A row that begins with a bracket would be the option of an `\\hline`: `\/`, which sets nothing, ends it.
+      if (!its) continue;
+      const next = list.slice(its.at + 1).find((after) => !['whitespace', 'comment'].includes(after.type));
+      pieces.push([start(node), stop(list[its.at]), isWord(next, '[') ? '\\hline \\/' : '\\hline ']);
     } else if (isMacro(node, RESTATED.boxes)) {
       const its = argumentsAfter(list, i, RESTATED.boxes[node.content]);
       if (!its || (node.content === 'adjustbox' && !isAdjustment(text, argumentsAfter(list, i, '{').group)) || !isReadInABox(text, its.group.content, files)) continue;
