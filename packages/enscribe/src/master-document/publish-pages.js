@@ -43,7 +43,7 @@ import {
   collectBookParts,
   assignSlugStems,
   COVER_PAGE_STEM,
-  assignIds,
+  tellListedAddresses,
   findBook,
   bookTitleOf,
   escapeHtml,
@@ -363,7 +363,7 @@ export function prepareBook(numbered, file, addresses) {
   if (parts.length === 0) throw new Error('publishBookPages: the book has no chapters');
 
   computeSlugs(parts, addresses);
-  assignIds(parts, bookEl);                  // before harvest (owner ids) + renderChapter (emitted ids)
+  tellListedAddresses(file, parts, bookNav);
   const registry = harvestCrossRefRegistry(numbered, file);
   const idToUrl = new Map(parts.map((p) => [p.id, p.slug]));
 

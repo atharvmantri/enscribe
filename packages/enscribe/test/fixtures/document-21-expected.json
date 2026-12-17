@@ -59,7 +59,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:convergence-of-kwarg-and-child-tag-forms"
+              },
               "children": [
                 {
                   "type": "element",
@@ -110,6 +112,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:convergence-of-kwarg-and-child-tag-forms",
+                        "ariaLabel": "Link to this heading: Convergence of kwarg and child-tag forms"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -318,7 +332,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

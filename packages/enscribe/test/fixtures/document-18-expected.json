@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:trailing-whitespace-after-a-sigil-close"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:trailing-whitespace-after-a-sigil-close",
+                        "ariaLabel": "Link to this heading: Trailing whitespace after a sigil close"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -207,7 +221,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-sigil-with-trailing-whitespace"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -236,6 +252,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-sigil-with-trailing-whitespace",
+                            "ariaLabel": "Link to this heading: A sigil with trailing whitespace"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -274,14 +302,22 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:cross-reference-using-the-ref-prefix-override"
+              },
               "children": [
                 {
                   "type": "element",
@@ -310,6 +346,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:cross-reference-using-the-ref-prefix-override",
+                        "ariaLabel": "Link to this heading: Cross-reference using the ref-prefix override"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -637,12 +685,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:nested-config-block-is-now-read"
+              },
               "children": [
                 {
                   "type": "element",
@@ -671,6 +724,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:nested-config-block-is-now-read",
+                        "ariaLabel": "Link to this heading: Nested config block is now read"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -790,7 +855,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

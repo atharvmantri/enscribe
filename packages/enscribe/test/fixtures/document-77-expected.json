@@ -90,6 +90,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:model",
+                        "ariaLabel": "Link to this heading: The model"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1135,6 +1147,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:refs",
+                        "ariaLabel": "Link to this heading: References"
+                      },
+                      "children": []
                     }
                   ]
                 },

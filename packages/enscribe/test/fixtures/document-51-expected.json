@@ -90,6 +90,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:intro",
+                        "ariaLabel": "Link to this heading: Introduction"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -163,7 +175,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:background"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -203,6 +217,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:background",
+                            "ariaLabel": "Link to this heading: Background"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -241,7 +267,10 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
               ]
             },
@@ -290,6 +319,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:methods",
+                        "ariaLabel": "Link to this heading: Methods"
+                      },
+                      "children": []
                     }
                   ]
                 },

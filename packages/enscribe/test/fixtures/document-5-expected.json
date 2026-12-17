@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:introduction"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:introduction",
+                        "ariaLabel": "Link to this heading: Introduction"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -358,12 +372,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-model"
+              },
               "children": [
                 {
                   "type": "element",
@@ -392,6 +411,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-model",
+                        "ariaLabel": "Link to this heading: The Model"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2140,12 +2171,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:least-squares-estimation"
+              },
               "children": [
                 {
                   "type": "element",
@@ -2174,6 +2210,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:least-squares-estimation",
+                        "ariaLabel": "Link to this heading: Least Squares Estimation"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -3657,12 +3705,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:closed-form-solutions"
+              },
               "children": [
                 {
                   "type": "element",
@@ -3691,6 +3744,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:closed-form-solutions",
+                        "ariaLabel": "Link to this heading: Closed-Form Solutions"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -7366,12 +7431,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:goodness-of-fit"
+              },
               "children": [
                 {
                   "type": "element",
@@ -7400,6 +7470,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:goodness-of-fit",
+                        "ariaLabel": "Link to this heading: Goodness of Fit"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -11484,7 +11566,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

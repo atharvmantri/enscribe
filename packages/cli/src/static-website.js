@@ -57,6 +57,7 @@ import {
   assembleMasterDocument,
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
+import { TAGS } from '@enscribejs/enscribe/core/html-tag';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
@@ -140,9 +141,7 @@ export function pageDirAssets(pageDir, masterDir, destPrefix) {
 // referenced path. This scan closes both: every relative src attribute in a page's content
 // region either ships at its referenced dest path (so the URL-depth resolution is correct
 // by construction — the file lands exactly where the reference points) or produces a
-// visible build warning. <pre>/<code>/<script> regions are stripped first (docs pages
-// demonstrate src= syntax in escaped examples; the recap script carries JSON).
-const STRIPPABLE_RE = /<(pre|code|script)\b[\s\S]*?<\/\1>/gi;
+// visible build warning.
 // A value that names no file: a URL (any scheme, `data:` included), an absolute path, a store `@id`,
 // an in-page `#anchor`, a `?query` route.
 const NOT_A_FILE = /^(?:[a-z][a-z0-9+.-]*:|\/|@|#|\?)/i;
@@ -163,18 +162,19 @@ export function pageFileNames(html) {
   // A whole page's head (its stylesheet and icon links) is the page's, not the document's: read its body.
   const page = String(html);
   const body = page.search(/<body\b/i);
-  const scannable = (body >= 0 ? page.slice(body) : page).replace(STRIPPABLE_RE, '');
-  const names = (attr) => {
-    const out = [];
-    for (const m of scannable.matchAll(new RegExp(`\\b${attr}="([^"]+)"`, 'g'))) {
-      const value = decodeAttr(m[1]);
+  const found = { src: [], href: [] };
+  let code = 0;
+  for (const [tag, , close, element] of (body >= 0 ? page.slice(body) : page).matchAll(TAGS)) {
+    if (element === 'pre' || element === 'code') code += close ? -1 : 1;
+    if (!element || code > 0) continue;
+    for (const [, attr, written] of tag.matchAll(/ (src|href)="([^"]+)"/g)) {
+      const value = decodeAttr(written);
       if (NOT_A_FILE.test(value)) continue;
       const name = value.replace(/[?#].*$/, '');
-      if (name && !out.includes(name)) out.push(name);
+      if (name && !found[attr].includes(name)) found[attr].push(name);
     }
-    return out;
-  };
-  return { shown: names('src'), linked: names('href') };
+  }
+  return { shown: found.src, linked: found.href };
 }
 
 function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, label) {
@@ -256,10 +256,11 @@ function escAttr(s) {
  *  collapsed, and truncated at a word boundary to ~155 chars. '' when the page has no paragraph — the
  *  caller then omits the description tags rather than emitting a weak one. */
 function firstParagraphText(contentHtml) {
-  const m = String(contentHtml).match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
-  if (!m) return '';
-  let text = m[1]
-    .replace(/<[^>]+>/g, '')                                   // strip inline tags (ref/cite anchors, emphasis, …)
+  const html = String(contentHtml);
+  const edges = [...html.matchAll(TAGS)].filter((m) => m[3] === 'p');
+  if (edges.length < 2) return '';
+  let text = html.slice(edges[0].index + edges[0][0].length, edges[1].index)
+    .replace(TAGS, '')                                         // strip inline tags (ref/cite anchors, emphasis, …)
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ').trim();

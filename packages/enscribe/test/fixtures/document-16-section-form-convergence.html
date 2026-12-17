@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1355,19 +1403,19 @@ toc-num {
   <article-body>
     <section id="sec:named">
       <section-title>
-        <h2>Convergence title</h2>
+        <h2>Convergence title</h2><a class="enscribe-heading-link" href="#sec:named" aria-label="Link to this heading: Convergence title"></a>
       </section-title>
       <p>The first section is authored as a named <code>&#x3C;section></code> tag.</p>
     </section>
     <section id="sec:sigil">
       <section-title>
-        <h2>Convergence title</h2>
+        <h2>Convergence title</h2><a class="enscribe-heading-link" href="#sec:sigil" aria-label="Link to this heading: Convergence title"></a>
       </section-title>
       <p>The second section is authored as a sigil <code>&#x3C;#></code> tag with the same title.</p>
     </section>
-    <section>
+    <section id="sec:convergence-title">
       <section-title>
-        <h2>Convergence title</h2>
+        <h2>Convergence title</h2><a class="enscribe-heading-link" href="#sec:convergence-title" aria-label="Link to this heading: Convergence title"></a>
       </section-title>
       <p>
         The third section is authored as a bare markdown <code>#</code> heading with the same

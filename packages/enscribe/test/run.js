@@ -105,6 +105,7 @@ import { run as runLiveEditSmoke } from './live-edit-smoke.test.js';
 import { run as runLiveBookShell } from './live-book-shell.test.js';
 import { run as runLiveArticleShell } from './live-article-shell.test.js';
 import { run as runConfigToc } from './config-toc.test.js';
+import { run as runHeadingAddresses } from './heading-addresses.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
@@ -237,6 +238,7 @@ const suites = [
   ['live-book-shell',              runLiveBookShell],
   ['live-article-shell',           runLiveArticleShell],
   ['config-toc',                   runConfigToc],
+  ['heading-addresses',            runHeadingAddresses],
   ['config-numbering',             runConfigNumbering],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],

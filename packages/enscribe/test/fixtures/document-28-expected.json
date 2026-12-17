@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:definition-list"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:definition-list",
+                        "ariaLabel": "Link to this heading: Definition list"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -344,12 +358,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:glossary"
+              },
               "children": [
                 {
                   "type": "element",
@@ -378,6 +397,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:glossary",
+                        "ariaLabel": "Link to this heading: Glossary"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -681,12 +712,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:collapsible-disclosure"
+              },
               "children": [
                 {
                   "type": "element",
@@ -715,6 +751,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:collapsible-disclosure",
+                        "ariaLabel": "Link to this heading: Collapsible disclosure"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1368,7 +1416,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

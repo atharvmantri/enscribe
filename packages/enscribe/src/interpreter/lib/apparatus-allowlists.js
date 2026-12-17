@@ -201,6 +201,7 @@ export const CONFIG_KWARGS = new Map([
   ['theme-variant',           valued('live', { enum: ['light', 'dark', 'auto'] })],  // ⇄ index.js KNOWN_THEMES + themes/ dir (guarded by config-discovery.test.js equality, not an import — no cycle)
   ['display-style',           valued('reserved')],
   ['note-position',           valued('live', { enum: ['bottom', 'margin'] })],            // index.js compiler → sidenotes (#33, margin render mode)
+  ['heading-links',           boolean()],           // heading-levels.js, interpreter/index.js (#643; DEFAULT ON — a heading's address and the sign that links to it)
   ['heading-tags',            boolean()],           // heading-levels.js (#397; DEFAULT ON — native heading wrap on outline titles)
   ['strict-mode',             valued('live', { enum: ['off', 'sigil', 'canonical'] })],            // strict-mode.js → the strictness register switch (#36):
                                                     // off | sigil | canonical (each names the loosest register on).

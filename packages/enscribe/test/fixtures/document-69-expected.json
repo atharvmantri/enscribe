@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:private-numbering-and-inbound-references"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:private-numbering-and-inbound-references",
+                        "ariaLabel": "Link to this heading: Private numbering and inbound references"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -504,12 +518,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:cross-referencing-minipages"
+              },
               "children": [
                 {
                   "type": "element",
@@ -538,6 +557,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:cross-referencing-minipages",
+                        "ariaLabel": "Link to this heading: Cross-referencing minipages"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -821,12 +852,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:box-local-footnotes"
+              },
               "children": [
                 {
                   "type": "element",
@@ -855,6 +891,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:box-local-footnotes",
+                        "ariaLabel": "Link to this heading: Box-local footnotes"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1087,12 +1135,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:nested-minipages"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1121,6 +1174,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:nested-minipages",
+                        "ariaLabel": "Link to this heading: Nested minipages"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1380,12 +1445,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:external-pulls-are-forbidden"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1414,6 +1484,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:external-pulls-are-forbidden",
+                        "ariaLabel": "Link to this heading: External pulls are forbidden"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1592,7 +1674,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

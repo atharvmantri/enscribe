@@ -203,7 +203,7 @@ export function run_tests() {
     assert.ok(html.includes('introduction body, authored in its own child file'), 'intro.emd body loaded');
     assert.ok(html.includes('methods here, in a second child file'), 'methods.emd body loaded');
     // a child's own internal structure (## heading) nests under its section
-    assert.ok(/<sub-section>[\s\S]*Background[\s\S]*<\/sub-section>/.test(html), 'child internal heading nests as a sub-section');
+    assert.ok(/<sub-section id="sec:background">[\s\S]*Background[\s\S]*<\/sub-section>/.test(html), 'child internal heading nests as a sub-section');
     console.log('PASS: #190 — child file bodies are loaded and their structure nests');
   }
 

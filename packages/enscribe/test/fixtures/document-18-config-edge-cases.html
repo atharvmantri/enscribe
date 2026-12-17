@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1673,9 +1724,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:trailing-whitespace-after-a-sigil-close">
       <section-title>
-        <h2>Trailing whitespace after a sigil close</h2>
+        <h2>Trailing whitespace after a sigil close</h2><a class="enscribe-heading-link" href="#sec:trailing-whitespace-after-a-sigil-close" aria-label="Link to this heading: Trailing whitespace after a sigil close"></a>
       </section-title>
       <p>
         A sigil heading with trailing whitespace after the <code>#></code> (formerly PG-11)
@@ -1683,16 +1734,16 @@ note-list li {
         silently reclaimed as inline text. The line below has a space after the
         closer; the sigil heading must produce a <code>&#x3C;sub-section></code>.
       </p>
-      <sub-section>
+      <sub-section id="sec:a-sigil-with-trailing-whitespace">
         <sub-section-title>
-          <h3>A sigil with trailing whitespace</h3>
+          <h3>A sigil with trailing whitespace</h3><a class="enscribe-heading-link" href="#sec:a-sigil-with-trailing-whitespace" aria-label="Link to this heading: A sigil with trailing whitespace"></a>
         </sub-section-title>
         <p>Surrounding prose continues to render normally below the sigil heading.</p>
       </sub-section>
     </section>
-    <section>
+    <section id="sec:cross-reference-using-the-ref-prefix-override">
       <section-title>
-        <h2>Cross-reference using the ref-prefix override</h2>
+        <h2>Cross-reference using the ref-prefix override</h2><a class="enscribe-heading-link" href="#sec:cross-reference-using-the-ref-prefix-override" aria-label="Link to this heading: Cross-reference using the ref-prefix override"></a>
       </section-title>
       <p>
         The <code>&#x3C;config ref-prefix-eqn="Eq."></code> at the document top must produce
@@ -1706,9 +1757,9 @@ note-list li {
         “Eq. 1” (not “equation 1”) because of the ref-prefix override above.
       </p>
     </section>
-    <section>
+    <section id="sec:nested-config-block-is-now-read">
       <section-title>
-        <h2>Nested config block is now read</h2>
+        <h2>Nested config block is now read</h2><a class="enscribe-heading-link" href="#sec:nested-config-block-is-now-read" aria-label="Link to this heading: Nested config block is now read"></a>
       </section-title>
       <p>
         A nested <code>&#x3C;config></code> block (formerly PG-9, “deeply-nested <code>&#x3C;config></code> not

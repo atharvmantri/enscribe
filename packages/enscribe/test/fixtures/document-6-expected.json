@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:equations-with-various-numbering-states"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:equations-with-various-numbering-states",
+                        "ariaLabel": "Link to this heading: Equations with various numbering states"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1367,12 +1381,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:references-to-equations"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1401,6 +1420,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:references-to-equations",
+                        "ariaLabel": "Link to this heading: References to equations"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1672,12 +1703,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:figures"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1706,6 +1742,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:figures",
+                        "ariaLabel": "Link to this heading: Figures"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2089,12 +2137,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:notes"
+              },
               "children": [
                 {
                   "type": "element",
@@ -2123,6 +2176,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:notes",
+                        "ariaLabel": "Link to this heading: Notes"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2439,12 +2504,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:edge-cases"
+              },
               "children": [
                 {
                   "type": "element",
@@ -2473,6 +2543,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:edge-cases",
+                        "ariaLabel": "Link to this heading: Edge cases"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2880,7 +2962,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

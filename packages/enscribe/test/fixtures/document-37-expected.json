@@ -66,7 +66,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:caption-as-child-tag"
+              },
               "children": [
                 {
                   "type": "element",
@@ -95,6 +97,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:caption-as-child-tag",
+                        "ariaLabel": "Link to this heading: Caption as child tag"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -751,12 +765,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:frame-numbering"
+              },
               "children": [
                 {
                   "type": "element",
@@ -785,6 +804,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:frame-numbering",
+                        "ariaLabel": "Link to this heading: Frame numbering"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1046,12 +1077,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:title-wiring"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1080,6 +1116,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:title-wiring",
+                        "ariaLabel": "Link to this heading: Title wiring"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1268,7 +1316,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }
