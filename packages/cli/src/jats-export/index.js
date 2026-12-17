@@ -631,7 +631,13 @@ function emitBookPart(bookPart, indent) {
   out += emitBodyChildren(bodyContent, indent + 4);
   out += `${pad}  </body>\n`;
   // Per-book-part footnotes (chapter-scope note-position) → <back>.
-  out += emitBackNotes(backNoteLists, indent + 2);
+  if (backNoteLists.length > 0) {
+    out += `${pad}  <back>\n`;
+    for (const nl of backNoteLists) {
+      out += emitFnGroupJats(nl, indent + 4);
+    }
+    out += `${pad}  </back>\n`;
+  }
   out += `${pad}</book-part>\n`;
   return out;
 }
@@ -712,7 +718,13 @@ function emitNamedFrontPart(part, indent) {
     out += emitBodyChildren(bodyContent, indent + 4);
     out += `${pad}  </named-book-part-body>\n`;
   }
-  out += emitBackNotes(backNoteLists, indent + 2);
+  if (backNoteLists.length > 0) {
+    out += `${pad}  <back>\n`;
+    for (const nl of backNoteLists) {
+      out += emitFnGroupJats(nl, indent + 4);
+    }
+    out += `${pad}  </back>\n`;
+  }
   out += `${pad}</${elName}>\n`;
   return out;
 }
@@ -1750,13 +1762,6 @@ function fnGroupContentType(classes) {
   // Single class — pass through. Mixed-class `notes` also passes
   // through unchanged.
   return classes[0];
-}
-
-/** The `<back>` of a book part: its notes. None when they all stand in the margin, inline at their markers (#333). */
-function emitBackNotes(noteLists, indent) {
-  const pad = ' '.repeat(indent);
-  const groups = noteLists.map((list) => emitFnGroupJats(list, indent + 2)).join('');
-  return groups && `${pad}<back>\n${groups}${pad}</back>\n`;
 }
 
 /**

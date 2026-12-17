@@ -1,7 +1,8 @@
 // Per-chapter render entry (lazy live book rendering, L1 — #204).
 //
 // Renders a single <book-part> (chapter) to its HTML content fragment — byte-
-// identical to that chapter's fragment within the full-book render. This is the
+// identical to that chapter's fragment within the full-book render, but for the notes
+// the book lists outside the chapter, which the page adds (below). This is the
 // engine half of lazy book rendering: the GLOBAL pass (proc.runSync) is cheap —
 // it numbers every target and resolves every cross-reference WITHOUT rendering —
 // and the expensive RENDER (mdast -> hast -> HTML; images, diagrams, tables, code)
@@ -22,17 +23,17 @@
 // does NOT need it under L1 (the ref's number is already baked from the global pass)
 // — it is plumbed here so L2/L3 have it at the per-chapter boundary.
 
-import { makeTag } from '../core/tag.js';
+import { makeTag, isEnscribeTag } from '../core/tag.js';
+import { discover } from '../core/walkers/discover.js';
 import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
 
-// ── #467 / #773: the notes of a chapter that is a page of its own ─────────────────────────
+// ── #467 / #773: the notes of a page ──────────────────────────────────────────────────────
 //
-// A book collects a chapter's notes into its <book-part> (note-scope=chapter, the default), so the part has
-// its list, and applySidenotes (inside proc.stringify) projects from it what stands in the margin. With
-// note-scope=document or section the book lists notes outside the part, where a page of this chapter alone
-// does not have them. So the page gets a copy of those entries, at the chapter's end: no note is hidden
-// (notes/specs/sidenotes.md). It is display only: the book's own lists, and so eHTML and JATS, are untouched,
-// and the fragment is the full render's with that one list added.
+// A book lists some of a chapter's notes outside the chapter: those set in the margin (#333), and with
+// note-scope=document or section the others too. A page of this chapter alone does not have that list, so the
+// entries of the notes it marks are added to its own (withItsNotes): no note is hidden (notes/specs/sidenotes.md),
+// and applySidenotes, inside proc.stringify, finds there what it copies into the margin. It is display only: the
+// book's own lists, and so eHTML and JATS, are untouched.
 //
 // The layout wrapper (Problem B): when ANY note projects, the full render wraps the whole <book>
 // in <div class="enscribe-layout--margin"><main class="enscribe-body">, nesting EVERY book-part two
@@ -41,45 +42,47 @@ import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
 // spaces short of the full render. So when the document is a margin book we reproduce that wrapper
 // here, matching the in-context nesting depth for every chapter, note-bearing or not.
 
-/** The list of the notes this chapter marks and the book lists elsewhere; null when it lists them all itself. */
-function notesListedElsewhere(bookPartNode, numbered) {
-  const visit = (node, see) => {
-    if (node == null) return;
-    see(node);
-    for (const kids of [node.children, node.content]) if (Array.isArray(kids)) for (const kid of kids) visit(kid, see);
-  };
-  const wanted = new Set();
-  visit(bookPartNode, (n) => { if (n.tagname === '__note-marker') wanted.add(n.kwargs.noteId); });
-  visit(bookPartNode, (n) => { if (n.tagname === '__note-list-item') wanted.delete(n.id); });
-  if (wanted.size === 0) return null;
-  let found = null;
-  visit(numbered, (n) => {
-    if (n.tagname !== '__note-list') return;
-    const items = n.content.filter((item) => wanted.has(item.id));
-    if (items.length > 0) found = { ...n, content: [...(found?.content ?? []), ...items] };
-  });
-  return found;
+/**
+ * The content of a page (a chapter's, or the cover's) with every note it marks: those the book lists elsewhere join
+ * the list that stands in this content, in the order of their numbers; where there is none, they make one at its end.
+ *
+ * @param {object[]} content - the nodes the page shows; returned as they are when they lack no note
+ * @param {object} numbered - the full numbered tree (proc.runSync output)
+ * @returns {object[]}
+ */
+export function withItsNotes(content, numbered) {
+  const lacking = new Set();
+  discover({ children: content }, new Map([['__note-marker', (n) => lacking.add(n.kwargs.noteId)]]));
+  discover({ children: content }, new Map([['__note-list-item', (n) => lacking.delete(n.id)]]));
+  if (lacking.size === 0) return content;
+  let elsewhere = null;
+  discover(numbered, new Map([['__note-list', (list) => {
+    const items = list.content.filter((item) => lacking.has(item.id));
+    if (items.length > 0) elsewhere = { ...list, content: items };
+  }]]));
+  if (!elsewhere) return content;
+  const own = content.find((n) => isEnscribeTag(n, '__note-list'));
+  if (!own) return [...content, elsewhere];
+  const items = [...own.content, ...elsewhere.content].sort((a, b) => a.kwargs.number - b.kwargs.number);
+  return content.map((n) => (n === own ? { ...own, content: items } : n));
 }
 
 /**
  * Does the FULL render wrap this document in `.enscribe-layout--margin`? True exactly when
- * applySidenotes would relocate ≥1 note — i.e. `note-position=margin` with any note (every note
- * projects), OR any per-note margin note (a `sidenote:true` list item) regardless of the default.
+ * applySidenotes copies ≥1 note into the margin: one that is set there (a `sidenote:true` list item), or any note
+ * when the document sets them all (`note-position=margin`), whose marker stands where a margin is beside it: not
+ * in a table's cell, which this walk does not enter.
  */
 export function isMarginBook(numbered, file) {
-  const configMap = file?.data?.[ENSCRIBE_CONFIG];
-  const notePosition = configMap?.get?.('note-position') ?? 'bottom';
-  let anyItem = false;
-  let anySidenote = false;
+  const all = file?.data?.[ENSCRIBE_CONFIG]?.get?.('note-position') === 'margin';
+  const wanted = new Set();
+  const marked = [];
   (function walk(node) {
-    if (node?.type === 'enscribeTag' && node.tagname === '__note-list-item') {
-      anyItem = true;
-      if (node.kwargs?.sidenote) anySidenote = true;
-    }
-    for (const c of node?.children ?? []) walk(c);
-    for (const c of (Array.isArray(node?.content) ? node.content : [])) walk(c);
+    if (node?.tagname === '__note-list-item' && (all || node.kwargs?.sidenote)) wanted.add(node.id);
+    if (node?.tagname === '__note-marker') marked.push(node.kwargs.noteId);
+    for (const kids of [node?.children, node?.content, node?.minipageResolved]) if (Array.isArray(kids)) for (const kid of kids) walk(kid);
   })(numbered);
-  return notePosition === 'margin' ? anyItem : anySidenote;
+  return marked.some((id) => wanted.has(id));
 }
 
 /**
@@ -117,7 +120,7 @@ export function extractBookPart(html) {
 
 /**
  * Render one chapter (a <book-part> from the numbered runSync tree) to its HTML
- * content fragment, byte-identical to the in-context full-render fragment.
+ * content fragment: the in-context full-render fragment, with the notes the book lists elsewhere.
  *
  * @param {object} bookPartNode - a `<book-part>` node from the numbered tree
  * @param {Map} registry - the harvested cross-ref registry (L3 plumbing; not needed
@@ -139,8 +142,7 @@ export function renderChapter(bookPartNode, registry, opts = {}) {
     throw new Error('renderChapter: opts.proc must be a configured pipeline (buildEnscribePipeline(options))');
   }
 
-  const elsewhere = numbered ? notesListedElsewhere(bookPartNode, numbered) : null;
-  const part = elsewhere ? { ...bookPartNode, content: [...bookPartNode.content, elsewhere] } : bookPartNode;
+  const part = numbered ? { ...bookPartNode, content: withItsNotes(bookPartNode.content, numbered) } : bookPartNode;
 
   // Wrap at the in-context nesting depth so rehype-format indents identically. extractBookPart
   // strips the wrappers — only the depth matters. For a margin book (Problem B) the full render

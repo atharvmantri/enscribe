@@ -121,18 +121,19 @@ Margin notes now **project on all four surfaces**. The single-scroll (`--single-
 them in the whole-document compile; the separate-pages / live / website book surfaces render each
 chapter in isolation (`renderChapter`), and #467 makes the note bodies reach that per-chapter render:
 
-- A **chapter-scope** note (the default in a book, whatever its position) collects into its own
-  `<book-part>`, so `renderChapter` projects its side note, and has its list, with no extra work.
-- A note that is collected **outside the chapter** (`note-scope=document` or `section`) stands in the
-  book's own list. `renderChapter` gives the chapter's page a copy of the entries it marks, at the chapter's
-  end: **display-only, so the archival eHTML/JATS `<book-back>` list is untouched**. So a chapter that is a
-  page of its own lists every note it marks (`sidenotes.md`, "No note is hidden").
+- A **chapter-scope** note (the default in a book — including every note when the document sets
+  `note-position=margin`) collects into its own `<book-part>`, so `renderChapter` projects its side
+  note with no extra work and has its list.
+- A note that the book lists **outside the chapter** (a per-note `<note position=margin>`, and with
+  `note-scope=document` or `section` the others) is added to the page: `withItsNotes` gives a chapter's page,
+  and the cover, the entries of the notes it marks — **display-only, so the archival eHTML/JATS `<book-back>`
+  list is untouched**. So a page lists every note it marks (`sidenotes.md`, "No note is hidden").
 
 The book+margin layering CSS and the `.enscribe-layout--margin` wrapper class ride each per-chapter
 shell (separate-pages `extraCss`, live `injectBookNavStyles`, website `universalHeadStyle`), since
 `extractBookPart` strips the compiler's copy. A **note-less** chapter in a margin book still reproduces
 the whole-document margin layout wrapper so it nests identically to the full render (byte-parity holds
-per chapter, the list of notes collected outside it aside — see `test/margin-book-parity.test.js`).
+per chapter, its list of notes aside — see `test/margin-book-parity.test.js`).
 
 ## The combined expanding nav (#459 part 2)
 

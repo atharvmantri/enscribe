@@ -61,7 +61,7 @@ function containsPCloser(nodes) {
  * real HTML parse: unwrap each direct-child <p> to its inline children, joining
  * consecutive paragraphs with a double <br> (the visual paragraph break, phrasing-legal).
  * A prose note renders as <sup>N</sup><p>inline…</p> in the bottom list, so this is a
- * total transform for everything the note authoring surface produces today — and it also
+ * total transform for a note of prose — and it also
  * restores the Tufte line (the number runs into the note text, not a block below it).
  */
 function phrasingSafe(content) {
@@ -97,7 +97,7 @@ function collectNotes(node, entries, all, warn) {
         if (!all && !hasClass(li, 'sidenote-fallback')) continue;
         // The clone lives INSIDE the host paragraph, so it must be phrasing content: unwrap
         // the copied <p>s (see phrasingSafe). A body that STILL carries a p-closing block
-        // after the unwrap (not producible by the note authoring surface today) cannot be
+        // after the unwrap (a list, a code block) cannot be
         // projected without a real parser destroying the paragraph — skip relocating it
         // (its content stays in the bottom note-list) and say so, never silently.
         const content = phrasingSafe(
@@ -123,14 +123,17 @@ function collectNotes(node, entries, all, warn) {
 
 /**
  * Insert a margin <sidenote> right after each inline marker
- * <sup data-note-id=ID> whose id is in `entries`, and mark the entry.
+ * <sup data-note-id=ID> whose id is in `entries`, and mark the entry. Not in a table: it is
+ * a box of its own, which scrolls, so a copy would not reach the margin (the note stays in
+ * the list). Returns whether a copy was placed.
  */
 function injectSpans(node, entries) {
   const kids = node.children;
-  if (!Array.isArray(kids)) return;
+  if (!Array.isArray(kids) || node.tagName === 'table') return false;
+  let placed = false;
   for (let i = 0; i < kids.length; i++) {
     const c = kids[i];
-    injectSpans(c, entries);
+    placed = injectSpans(c, entries) || placed;
     if (
       c.type === 'element' &&
       c.tagName === 'sup' &&
@@ -141,8 +144,10 @@ function injectSpans(node, entries) {
       li.properties.className = [...(li.properties.className ?? []), 'in-margin'];
       kids.splice(i + 1, 0, el('sidenote', {}, content));
       i++; // step past the <sidenote> just inserted
+      placed = true;
     }
   }
+  return placed;
 }
 
 /**
@@ -194,7 +199,5 @@ export function markMarginLayout(hast) {
 export function applySidenotes(hast, { all = false, warn } = {}) {
   const entries = new Map();
   collectNotes(hast, entries, all, warn);
-  if (entries.size === 0) return false;
-  injectSpans(hast, entries);
-  return true;
+  return entries.size > 0 && injectSpans(hast, entries);
 }

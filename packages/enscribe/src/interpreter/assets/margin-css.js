@@ -14,7 +14,8 @@
 //
 // Below the breakpoint the relocated `sidenote` copy hides and the bottom
 // <note-list> shows (the fallback); at/above it, the copy floats into the right
-// margin gutter beside its marker, and its entry in the list hides (#773: that one only). Precise top-alignment to a marker's line, and
+// margin gutter beside its marker, and its entry in the list hides (#773: that one
+// only). Precise top-alignment to a marker's line, and
 // pixel-tuning the ToC+margin combination, need JS / further CSS work (deferred #33).
 
 export const MARGIN_CSS = `/* Margin column (#33) — margin notes relocated beside their markers; injected only when used. */

@@ -2009,9 +2009,6 @@ sidenote { display: none; }
           </sub-section>
           <note-list class="endnotes">
             <ol>
-              <li id="note-1" class="sidenote-fallback in-margin"><sup>1</sup>
-                <p>This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
-              </li>
               <li id="note-2"><sup>2</sup>
                 <p>An ordinary chapter-end note, collected inside this book-part.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
               </li>
@@ -2034,16 +2031,21 @@ sidenote { display: none; }
               filtered per chapter (this side note must appear HERE, not in chapter one).<sup id="noteref-3" data-note-id="note-3"><a href="#note-3">3</a></sup><sidenote><sup>3</sup> A second residual-routed margin note, owned by chapter two.</sidenote>
             </p>
           </sub-section>
-          <note-list class="notes">
-            <ol>
-              <li id="note-3" class="sidenote-fallback in-margin"><sup>3</sup>
-                <p>A second residual-routed margin note, owned by chapter two.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
-              </li>
-            </ol>
-          </note-list>
           <nav class="enscribe-chapter-nav" aria-label="Chapter navigation"><a class="enscribe-chapter-prev" href="#sec:first-chapter" rel="prev"><chapter-arrow>←</chapter-arrow><toc-num>1</toc-num><toc-title>First Chapter</toc-title></a></nav>
         </book-part>
       </book-body>
+      <book-back>
+        <note-list class="notes">
+          <ol>
+            <li id="note-1" class="sidenote-fallback in-margin"><sup>1</sup>
+              <p>This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+            </li>
+            <li id="note-3" class="sidenote-fallback in-margin"><sup>3</sup>
+              <p>A second residual-routed margin note, owned by chapter two.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+            </li>
+          </ol>
+        </note-list>
+      </book-back>
     </book>
   </main>
   <nav class="enscribe-onthispage" aria-label="On this page">
