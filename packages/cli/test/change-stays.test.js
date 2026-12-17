@@ -199,7 +199,7 @@ async function inBrowser(dir, src) {
 
     // The sentence behind the status, with a finger and with the keyboard.
     p = await browser.page(false, { phone: true }); await p.goto(`${base}/two/`); await change(p, 'ETA', 'edit');
-    const note = () => p.eval(() => { const d = document.querySelector('.enscribe-edit-why'); const b = d.querySelector('p').getBoundingClientRect(); return { open: d.open, read: d.open && b.width > 100 && b.left >= 0 && b.right <= innerWidth }; });
+    const note = () => p.eval(() => { const d = document.querySelector('.enscribe-edit-why'); const b = d.querySelector('p').getBoundingClientRect(); return { open: d.open, read: d.open && b.width > 100 && b.left >= 0 && b.right <= document.documentElement.clientWidth }; });
     assert.deepEqual(await note(), { open: false, read: false }); await p.click('.enscribe-edit-why summary'); assert.deepEqual(await note(), { open: true, read: true }, 'a touch shows the sentence, whole, on a phone');
     await p.focus('.enscribe-edit-why summary'); await p.press('Escape'); assert.equal((await note()).open, false, 'Escape closes it'); await p.focus('.enscribe-edit-why summary'); await p.press('Enter'); assert.deepEqual(await note(), { open: true, read: true }, 'a key shows it'); await p.click('.enscribe-site-brand span, .content p'); assert.equal((await note()).open, false, 'a press elsewhere closes it');
     assert.deepEqual([faults, said], [[], []], 'at no moment was a changed page without its words, or the published one in its place; and no page reported an error');
