@@ -1,114 +1,42 @@
 <meta type=article slug=home>
-  <title | Enscribe>
-  <author | The Enscribe Project>
+  <title .visually-hidden | Enscribe>
 </meta>
 
-<config toc toc-location=right />
+<fig -numbered .logo src="enscribe-wordmark.svg" alt="" />
 
-An academic publishing system that uses HTML+CSS+JS as its substrate and a shorthand authoring syntax on top — combining the simplicity of markdown with the expressiveness needed for scholarly work.
+Enscribe is a new concept in document authoring and publishing: auto-rendering, source-based authoring in an app everyone already has—the web browser.
 
-# Bring your own document
+It isn't another Markdown flavor or another app. Instead, Enscribe leverages HTML-style tags, Markdown, LaTeX math, and other tools, enabling them to work together seamlessly and intuitively. Authors write plain text in a simple syntax that produces Rich Documents—formal, structured, academic, and technical writing that includes features such as:
 
-If you write in Quarto, R Markdown or LaTeX, <a bring-your-document | Bring your own document> takes one of your files to an Enscribe page you can open in a browser and edit.
+* Headings
+* Text formatting
+* Lists
+* Citations
+* Footnotes
+* Numbering
+* Cross-references
+* Captions
+* Tables
+* Equations
+* Drawings<note | Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. <a what-works | What works today>.>
+* External artifacts (data, images, code files, etc.)
 
-# Motto
+# Why not just HTML or Markdown?
 
-> Not re-inventing the wheel. Re-discovering the wheel.
+HTML lets you write documents including many of these features which can render immediately in a browser. But HTML is demanding to write by hand, and doesn't natively support all important features.
 
-In this case, HTML is the wheel.
+Markdown greatly simplifies the writing process. But Markdown needs to be compiled to another format (HTML, MS Word, etc.) in order to view it as a finished document. Furthermore, to compensate for the features left out of Markdown, a myriad of Markdown "flavors" have emerged to add them back using idiosyncratic syntax that isn't shared across systems. And these documents still need to be compiled.
 
-# If you write academic documents
+# What Enscribe does differently
 
-You already have a tool for this, and you already know its cost.
+Enscribe lets you author documents in a familiar, intuitive tag-based syntax that is almost as simple as Markdown and entirely self-consistent. An Enscribe document is a "live" HTML file: double-click it, and it opens in your browser, where you can read it, edit it, and save it. The browser is the only app you need.
 
-If you write in **LaTeX**, you have power and precision — and a compile step that fails on a stray brace, an error message that points three lines from the real problem, and a syntax that a co-author who doesn't already know it cannot touch.
+If you prefer your own text editor, you can also keep the document as a plain .emd "source" file and turn it into a page with one command.
 
-If you write in **Quarto, RMarkdown, or Bookdown**, you started with markdown's ease — and then needed citations, cross-references, numbered figures, callouts, and watched the clean syntax accrete curly-brace attributes and fenced-div directives, each flavor incompatible with the next, each its own toolchain.
+# What works today, and what is coming
 
-If you write in **Word**, everything is visible and nothing is structured — equation editors fight you, numbering renumbers itself wrong, and the document has no clean path into the scholarly publishing pipeline at all.
+Enscribe supports a growing list of features and will eventually run code inside the document.<note | Running code inside a document is planned, not built yet. <a what-works | What works today>.> Most everyday Markdown works too. You can import documents you already have from MS Word, LaTeX, Quarto, R Markdown, and JATS, and Enscribe faithfully exports to major formats such as LaTeX, Quarto, JATS, BITS, and MS Word.<note | Import from Word works today. Export to Word is planned: today Enscribe exports to Quarto, LaTeX and JATS, and to BITS for a book. <a what-works | What works today>.>
 
-All three share one assumption: the rich, finished document is something you *compile to* or *export to*. But the renderer for rich, structured documents already exists, runs on every device, and needs nothing installed — the web browser. HTML is a mature, semantic document format. What's missing isn't the renderer. It's a way to *write* HTML that doesn't make you quit. That's what enscribe is.
+# Where to start
 
-# The idea in one paragraph
-
-Markdown's success comes from a simple bargain: a small set of typing conventions that map cleanly onto HTML. For academic writing, that bargain breaks down — citations, cross-references, figure numbering, theorems, and structured sections all require extensions, and every project that has tried to add them (RMarkdown, Bookdown, Quarto, Pandoc filters) has invented its own incompatible flavor. Meanwhile, HTML+CSS+JS is already a complete, universally supported typesetting system. Enscribe proposes that the right move isn't another markdown extension — it's a rigorous set of HTML conventions for academic content, plus a uniform shorthand for authoring them that's easier on the fingers than raw HTML.
-
-# Why HTML?
-
-HTML+CSS+JS already does most of what academic typesetting needs. It's universally rendered (every browser, every platform). It's exportable to nearly anything via existing tools (Pandoc going *outward* from HTML is mature and reliable). It composes — every JS library, every CSS framework, every web component slots in. The only things HTML lacks are (1) a standard vocabulary for academic semantics like citations and cross-references, and (2) an authoring syntax that doesn't make humans want to quit. Enscribe adds both.
-
-# Why no compiler?
-
-Every other document system ships a compiler you run at a command line or inside special software. Enscribe doesn't. The browser is the only document substrate that's a renderer, a compute environment, an interactive runtime, and already on every machine — all at once. LaTeX, Quarto, RMarkdown, and Typst each bolt a compiler plus a viewer onto a format; Enscribe declines to build either and rides the one everyone already has.
-
-# What enscribe is, in two layers
-
-**eHTML — Semantic HTML for academic publishing.** A defined set of HTML elements, custom elements, and `data-*` attributes that express the semantics academic documents need: numbered sections, lists, captioned figures, citations, cross-references, footnotes and margin notes, appendices, theorems, embedded DSLs (LaTeX math, ABC music, Mermaid diagrams, CSV tables). HTML supplies the real element where one exists (a list is `<ul>`/`<ol>`/`<li>`); a class plus `data-*` carries the academic semantics HTML cannot name. This layer is independently valuable — you can author it directly if you want, and any tool that produces enscribe-conformant HTML benefits from the rest of the ecosystem.
-
-**Enscribe shorthand — Authoring syntax.** A compact syntax that translates losslessly into eHTML. It comes in two registers:
-
-- *Markdown-like shorthand* for casual prose. Markdown's headings, emphasis, lists and fenced code work as you type them. A link is written `<a https://example.org | the words>`, and an address typed in the text is a link; Markdown's own `[words](address)` is not read, and prints as typed.
-
-- *Tag shorthand* for anything that needs attributes, identifiers, or academic semantics. The form is `<tag #id .class attr=value +flag | content>` — attributes first, then a pipe, then content — read as "tag with these attributes containing this content." A boolean option is a **flag**, always named for its positive (on) sense: `+name` turns it on, `-name` turns it off (`+numbered`/`-numbered`, `+listed`/`-listed`) — there is never a negative spelling to guess, and each element sets its own default independent of the name. Tags don't require explicit closing — like LaTeX's `\section{}`, a new peer-level tag implicitly ends the previous one.
-
-Both registers compile to the same eHTML.
-
-# A taste
-
-```
-## Introduction
-
-This claim is supported by recent work <cite smith2023, jones2024>.
-
-<figure #fig:elephant .wrap align=right src=elephant.jpg |
-  An adult African elephant, photographed in Tanzania.>
-
-See <ref @fig:elephant> for context.
-
-## Methods
-
-We followed the protocol described in <cite jones2024>.
-
-<data>
-<library format=bibtex |
-@article{smith2023, author={Smith, Jane}, title={Elephants and Ecosystems}, journal={Nature}, year={2023}}
-@article{jones2024, author={Jones, Kwame}, title={Megafauna and Climate}, journal={Science}, year={2024}}
->
-</data>
-```
-
-Standard markdown headings carry the prose structure; tag shorthand is reached for only where academic semantics need it — here, a citation, a captioned and identified figure, a cross-reference to that figure, and a small bibliography (the `<data>`/`<library>` block) the citations resolve against. Referenceable elements take a typed colon-id (`#fig:elephant`), so a reference names both the kind of target and the target itself. The whole example is self-contained: it compiles to standard, semantic HTML that any browser can render and any converter can process, with the citations, cross-reference, and figure all resolving from the source above.
-
-# Status
-
-**enscribe is released and usable today.** The shorthand parser, the interpreter, and the eHTML vocabulary all exist and are tested, and a set of example documents demonstrates the system end to end — sections, lists, citations (with external `<library src>` sources), cross-references, figures, math, code, tables, footnotes and margin notes, and article appendices all render to self-contained HTML, with strict mode, an authoring coverage gallery, and a full documentation site to match. It also ships bidirectional JATS conversion (export *and* import), a client-side browser library, and the `enscribe` command-line tool.
-
-The implementation is built on the <a href="https://unifiedjs.com/" | unified> ecosystem (remark/rehype), replacing earlier regex-based prototypes. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for the capability checklist (what works today), <a design | the Design article> for the design rationale, and <a href="https://github.com/enscribejs/enscribe/tree/main/notes/specs" | `notes/specs/`> for the architecture.
-
-If you tried Enscribe on a document of your own, you can say what happened in <a https://github.com/enscribejs/enscribe/discussions | the project's Discussions>.
-
-# Reading order
-
-The project has accumulated enough documentation that knowing where to start matters. See the <a href="https://github.com/enscribejs/enscribe/blob/main/CONTRIBUTING.md#reading-order-for-newcomers" | Reading order section in `CONTRIBUTING.md`> for a guided path through the spec and implementation docs.
-
-# Project goals
-
-Enscribe's purpose, in four parts:
-
-1. **Specify** a complete vocabulary of HTML conventions for academic publishing (eHTML).
-2. **Author** that vocabulary efficiently via the uniform Enscribe shorthand.
-3. **Build** the smallest possible reference implementation by leveraging existing parser infrastructure rather than reinventing it.
-4. **Demonstrate** that a working academic document — sections, citations, cross-references, figures, math, code — can round-trip from enscribe source through HTML to PDF and other formats using only off-the-shelf tools downstream.
-
-Goals 1 through 3 are achieved; goal 4 is demonstrated for HTML output and for bidirectional JATS conversion, with Pandoc handling other downstream targets. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for detail.
-
-# Non-goals
-
-- Replacing markdown for the things markdown already does well.
-- Replacing LaTeX for math typesetting (we delegate to KaTeX/MathJax).
-- Building a parser from scratch (we delegate to the unified ecosystem).
-- Inventing yet another markdown flavor with its own bespoke extensions.
-
-# License
-
-MIT License. See <a href="https://github.com/enscribejs/enscribe/blob/main/LICENSE" | `LICENSE`> for details.
+Read more details in the <a authoring-guide | authoring guide>, or <a try-it | try it now!>.

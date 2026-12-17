@@ -27,7 +27,7 @@ recording it in the spec.
 
 | Document | Role | Holds |
 |----------|------|-------|
-| `README.md` | Front door | The pitch. No tracking detail. |
+| `README.md` | Front door | The pitch. No tracking detail. Its words are made from the docs site's home page (`notes/specs/documentation.md`, "The README's words"). |
 | `DESIGN.md` | Spec | Design rationale; the layer model; design directions. |
 | `notes/decisions.md` | Spec (strategic) | Product-shape / strategic design decisions — the target default views and the cross-cutting choices that steer them. The tier above `DESIGN.md`'s engineering rationale; subsystem specs defer up to it. |
 | `notes/taxonomies/*.md` (`semantic-taxonomy.md`, `document-taxonomy.md`, `proposed-processing-taxonomy.md`) | Spec (conceptual tier) | A conceptual tier that drives the subsystem specs — the semantic / document / processing taxonomies the `notes/specs/` files conform to. Sibling to `DESIGN.md`'s conceptual framing. |

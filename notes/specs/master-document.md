@@ -362,7 +362,11 @@ structural element carries (`<section src>`, `<chapter src>`).
 Site chrome is minimal and mostly metadata:
 
 - The top-bar **brand name** is `<meta>`'s `title`; the **icon** is `<meta>`'s `icon`. There are no
-  in-header `<title>`/`<icon>` tags — the redundant chrome of the original sketch is dropped.
+  in-header `<title>`/`<icon>` tags — the redundant chrome of the original sketch is dropped. The brand
+  is the `<meta>` made visible, so the `<meta>`'s classes go on it, in the static build and the live
+  site alike: `<meta type=website icon=assets/mark.svg .logo>` marks the icon as a one-colour mark,
+  drawn light on a dark page, with the same marking as a picture on a page (`render-quality.md`,
+  `RQ-FRM-S8`; #829). One way to say "this is a one-colour mark".
 - `<footer src="footer.emd">` is the **site-wide** footer, declared once in the master (like the nav, it is
   not per-page).
 

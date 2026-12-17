@@ -16,7 +16,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 ## RQ-DOC — Document structure (article)
 
-**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-M5`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`, `RQ-DOC-S6`, `RQ-DOC-S7`
+**Predicates:** `RQ-DOC-M1`, `RQ-DOC-M2`, `RQ-DOC-M3`, `RQ-DOC-M4`, `RQ-DOC-M5`, `RQ-DOC-S1`, `RQ-DOC-S2`, `RQ-DOC-S3`, `RQ-DOC-S4`, `RQ-DOC-S5`, `RQ-DOC-S6`, `RQ-DOC-S7`, `RQ-DOC-S8`, `RQ-DOC-S9`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 ## RQ-FRM — Frameables
 
-**Predicates:** `RQ-FRM-M1`, `RQ-FRM-M2`, `RQ-FRM-M3`, `RQ-FRM-M4`, `RQ-FRM-M5`, `RQ-FRM-M6`, `RQ-FRM-M7`, `RQ-FRM-M8`, `RQ-FRM-M9`, `RQ-FRM-M10`, `RQ-FRM-S1`, `RQ-FRM-S2`, `RQ-FRM-S3`, `RQ-FRM-S4`, `RQ-FRM-S5`, `RQ-FRM-S6`, `RQ-FRM-S7`
+**Predicates:** `RQ-FRM-M1`, `RQ-FRM-M2`, `RQ-FRM-M3`, `RQ-FRM-M4`, `RQ-FRM-M5`, `RQ-FRM-M6`, `RQ-FRM-M7`, `RQ-FRM-M8`, `RQ-FRM-M9`, `RQ-FRM-M10`, `RQ-FRM-S1`, `RQ-FRM-S2`, `RQ-FRM-S3`, `RQ-FRM-S4`, `RQ-FRM-S5`, `RQ-FRM-S6`, `RQ-FRM-S7`, `RQ-FRM-S8`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|

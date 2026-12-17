@@ -195,6 +195,36 @@ author + author::before {
 /* Wrap all authors in a block display. Achieved by making article-front a
  * flex column or by wrapping the author run with a display:block pseudo. */
 
+/* RQ-DOC-S9 (#829): words hidden from the eye, and from nothing else. A one-pixel box out of the flow
+ * that clips what it holds: it takes no room and draws nothing, yet it stays in the page's text, its
+ * outline and its accessibility tree, so a screen reader reads it (display:none or visibility:hidden
+ * would hide it from those too). A page whose title shows as a picture writes
+ * `<title .visually-hidden | …>` and the picture beside it as decoration (alt=""). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
+ * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
+ * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
+ * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
+ * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
+ * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 /* ─── Book structure ────────────────────────────────────────────────────────── */
 
 /*
@@ -706,6 +736,23 @@ figure > svg {
   display: block;
   margin: 0 auto;
   max-width: 100%;
+}
+
+/* RQ-FRM-S8 (#829): a picture marked `logo` is a one-colour mark, drawn dark on a clear ground; on a
+ * dark page it is drawn light. The class is on what shows the picture, and the rule names exactly those:
+ * a <fig .logo> (its <figure>), and the top bar's brand when the website's <meta> is marked `.logo`. A
+ * `.logo` anywhere else draws nothing differently. The two scopes are those of the generated dark blocks
+ * at the end of this file: the site's switch says dark, or the reader's setting is dark and the switch
+ * does not say light. A filter is not a colour token, so the dark generator does not carry it and the
+ * scopes are restated here, as hover-preview.css restates them. One colour inverted is one colour, so
+ * the mark comes out exact; a picture in several colours is not marked. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-variant="light"]) :is(figure.logo, .enscribe-site-brand.logo) img {
+    filter: invert(1);
+  }
+}
+:root[data-theme-variant="dark"] :is(figure.logo, .enscribe-site-brand.logo) img {
+  filter: invert(1);
 }
 
 figcaption {

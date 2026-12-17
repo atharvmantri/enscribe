@@ -18,11 +18,22 @@ import { isEmptyLabel } from '../../master-document/cross-page-links.js';
 // A bare page slug: slugifyPage's output. Any `:`/`/`/`.`/`#` means a real URL/path/fragment, not a slug.
 const PAGE_SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
+/**
+ * The page a link leads to, when its address is a page's name (`<a design | …>`), or null for any other
+ * address. The one statement of the rule: this handler asks it, and so does whatever else reads a page's
+ * links, such as the README's words (#829).
+ * @param {unknown} href - the link's `href`
+ * @returns {string|null}
+ */
+export function pageSlugOf(href) {
+  return typeof href === 'string' && PAGE_SLUG_RE.test(href) ? href : null;
+}
+
 export function aHandler(state, node, vocab) {
   // The normal anchor render first — gives the label children + the mapped href/target/rel/title/id/class.
   const el = schemaDispatch(state, node, vocab);
   const href = node.kwargs?.href;
-  if (typeof href === 'string' && PAGE_SLUG_RE.test(href)) {
+  if (pageSlugOf(href) != null) {
     // Internal page-slug link: drop the literal href (the builder writes the real relative URL) and
     // record the slug as a marker; keep every other property (id, classes, …) and the label children.
     const { href: _dropped, ...rest } = el.properties || {};

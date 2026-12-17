@@ -60,10 +60,15 @@ function restore(before, after) {
 }
 
 const before = snapshot();
+// #829: the generator also writes the README's words, between its marked lines (docs-gen/readme-words.mjs). The
+// README is GitHub's Markdown, not an Enscribe page, so it is held apart from the pages' snapshot and its checks.
+const README = join(ROOT, 'README.md');
+const readmeBefore = readFileSync(README, 'utf8');
 
 const result = spawnSync(process.execPath, [GENERATOR], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
 if (result.status !== 0) {
   restore(before);
+  writeFileSync(README, readmeBefore, 'utf8');
   console.error('[docs] the docs generator failed during the freshness check:');
   console.error(result.stderr || result.stdout);
   process.exit(1);
@@ -79,12 +84,16 @@ for (const [rel, bytes] of before) {
 for (const rel of after.keys()) {
   if (!before.has(rel)) drift.push(`  page the generator emits but is not committed: ${rel}`);
 }
+if (readFileSync(README, 'utf8') !== readmeBefore) {
+  drift.push('  README.md: the words between its marked lines are not what the home page (docs-source/home/index.emd) makes');
+}
 
 restore(before, after);
+writeFileSync(README, readmeBefore, 'utf8');
 
 if (drift.length > 0) {
   console.error('');
-  console.error('[docs] STALE: the committed docs-source/ pages do not match docs-gen/generate-docs.mjs output.');
+  console.error('[docs] STALE: the committed docs-source/ pages, or the README\'s words, do not match docs-gen/generate-docs.mjs output.');
   console.error('  The generated documentation has drifted from the generator (a hand-edit, or a spec');
   console.error('  change committed without regenerating):');
   console.error('');
@@ -92,7 +101,8 @@ if (drift.length > 0) {
   console.error('');
   console.error('  To resolve: run `npm run docs:gen` from the repo root and commit the updated');
   console.error('  docs-source/ pages alongside your changes. (docs-source pages are GENERATED —');
-  console.error('  edit the generator or the element specs, not the pages.)');
+  console.error('  edit the generator or the element specs, not the pages. The README\'s words are made');
+  console.error('  from the home page, docs-source/home/index.emd: edit them there.)');
   console.error('');
   process.exit(1);
 }

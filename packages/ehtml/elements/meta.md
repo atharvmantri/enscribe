@@ -17,6 +17,11 @@ enscribe_attributes:
     maps_to: id
   classes:
     maps_to: class
+    notes: |
+      On a website's <meta>, the classes go on the top bar's brand, which shows
+      the <meta>'s title and icon: `<meta type=website icon=assets/mark.svg .logo>`
+      marks the icon as a one-colour mark, drawn light on a dark page, the same
+      marking as a picture on a page (render-quality RQ-FRM-S8, #829).
   kwargs:
     type:
       maps_to: data-document-type

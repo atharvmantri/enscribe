@@ -1668,6 +1668,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const metaNode = masterChildren.find((n) => isEnscribeTag(n, 'meta'));
   const footerNode = masterChildren.find((n) => isEnscribeTag(n, 'footer') && n.kwargs?.src);
   const brandIcon = metaNode?.kwargs?.icon ?? null;
+  const brandClasses = metaNode?.classes ?? [];   // #829: the <meta>'s classes go on the brand (`.logo`)
   const navFile = { data: {} };
   proc.runSync(masterTree, navFile);
   const navModel = navFile.data[ENSCRIBE_NAV_MODEL] ?? { entries: [] };
@@ -1861,7 +1862,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     s.textContent = WEBSITE_SHELL_CSS;
     document.head.appendChild(s);
   }
-  const brand = { title: extractDocumentTitle(source) || '', icon: brandIcon, firstSlug };
+  const brand = { title: extractDocumentTitle(source) || '', icon: brandIcon, firstSlug, classes: brandClasses };
   // #392 chrome corner (the live SPA): the one control (#718) when the site can be edited, the GitHub mark
   // when the master carries `<config repo=…>`, and the gear. The controls stand in the persistent chrome; each
   // page it shows has an editor or has none (control.show, below).

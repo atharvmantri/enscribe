@@ -41,6 +41,7 @@ import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
+import { readmeOfRepository } from './readme-words.mjs';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { VFile } from 'vfile';
@@ -1060,4 +1061,8 @@ for (const s of surfaces) {
   pageCount++; // index
 }
 
-console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, and the What translates page (${interchange.linked} issue numbers linked); ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);
+// #829: the README's words, made from the home page and written between the README's marked lines
+// (notes/specs/documentation.md, "The README's words").
+writeFileSync(join(ROOT, 'README.md'), readmeOfRepository(ROOT));
+
+console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, the What translates page (${interchange.linked} issue numbers linked) and the README's words; ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);

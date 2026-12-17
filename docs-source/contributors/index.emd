@@ -1,0 +1,49 @@
+<meta type=article slug=contributors>
+  <title | For Contributors>
+  <author | The Enscribe Project>
+</meta>
+
+# Status
+
+**enscribe is released and usable today.** The shorthand parser, the interpreter, and the eHTML vocabulary all exist and are tested, and a set of example documents demonstrates the system end to end — sections, lists, citations (with external `<library src>` sources), cross-references, figures, math, code, tables, footnotes and margin notes, and article appendices all render to self-contained HTML, with strict mode, an authoring coverage gallery, and a full documentation site to match. It also ships bidirectional JATS conversion (export *and* import), a client-side browser library, and the `enscribe` command-line tool.
+
+The implementation is built on the <a href="https://unifiedjs.com/" | unified> ecosystem (remark/rehype), replacing earlier regex-based prototypes. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for the capability checklist (what works today), <a design | the Design article> for the design rationale, and <a href="https://github.com/enscribejs/enscribe/tree/main/notes/specs" | `notes/specs/`> for the architecture.
+
+If you tried Enscribe on a document of your own, you can say what happened in <a https://github.com/enscribejs/enscribe/discussions | the project's Discussions>.
+
+# Reading order
+
+The project has accumulated enough documentation that knowing where to start matters. See the <a href="https://github.com/enscribejs/enscribe/blob/main/CONTRIBUTING.md#reading-order-for-newcomers" | Reading order section in `CONTRIBUTING.md`> for a guided path through the spec and implementation docs.
+
+# Project goals
+
+Enscribe's purpose, in four parts:
+
+1. **Specify** a complete vocabulary of HTML conventions for academic publishing (eHTML).
+2. **Author** that vocabulary efficiently via the uniform Enscribe shorthand.
+3. **Build** the smallest possible reference implementation by leveraging existing parser infrastructure rather than reinventing it.
+4. **Demonstrate** that a working academic document — sections, citations, cross-references, figures, math, code — can round-trip from enscribe source through HTML to PDF and other formats using only off-the-shelf tools downstream.
+
+Goals 1 through 3 are achieved; goal 4 is demonstrated for HTML output and for bidirectional JATS conversion, with Pandoc handling other downstream targets. See <a href="https://github.com/enscribejs/enscribe/blob/main/STATUS.md" | `STATUS.md`> for detail.
+
+# Non-goals
+
+- Replacing markdown for the things markdown already does well.
+- Replacing LaTeX for math typesetting (we delegate to KaTeX/MathJax).
+- Building a parser from scratch (we delegate to the unified ecosystem).
+- Inventing yet another markdown flavor with its own bespoke extensions.
+
+# Installing from the repository
+
+```sh
+git clone https://github.com/enscribejs/enscribe.git
+cd enscribe
+npm ci
+npm install -g ./packages/cli
+```
+
+The last line links the `enscribe` command to the clone, so the clone must stay where it is.
+
+# License
+
+MIT License. See <a href="https://github.com/enscribejs/enscribe/blob/main/LICENSE" | `LICENSE`> for details.

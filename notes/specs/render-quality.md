@@ -275,7 +275,8 @@ page; section titles form a visibly descending heading hierarchy.
 
 - **`RQ-DOC-S1`** — `article-front` carries a bottom separation rule
   (`border-bottom`) and `article-back` a top separation rule (`border-top`), so
-  the three regions are visually demarcated.
+  the three regions are visually demarcated. The front's rule stands only under a
+  head that shows something (`RQ-DOC-S8`).
 - **`RQ-DOC-S2`** — `article-title` renders `display: block`, sans-serif, at the
   largest heading size (`--enscribe-h1-size`), `font-weight: 700`; `article-subtitle`
   renders block, sans, at `--enscribe-h2-size`, lighter weight, in the secondary
@@ -313,6 +314,40 @@ page; section titles form a visibly descending heading hierarchy.
   transparent until the pointer is on the title or the sign has the keyboard's
   focus; where nothing hovers (`@media (hover: none)`) it always shows; in print
   neither the sign nor its strip is there.
+- **`RQ-DOC-S8`** (#829, a head that shows nothing) — a page's head that shows
+  nothing draws no line and takes no room. The rule under `article-front` (and
+  under `book-front`, `RQ-BOOK`) parts the head from the body; with nothing seen
+  above it, it would stand above nothing. A head shows nothing when it holds no
+  element other than its `<meta>` that the eye sees: no title, subtitle or author,
+  or only fields hidden from the eye (`.visually-hidden`, `RQ-DOC-S9`). Such a head
+  has no `border-bottom`, no `padding-bottom` and no `margin-bottom`; it is not
+  `display: none`, so what it holds stays in the page's outline and its
+  accessibility tree. The rule is the stylesheet's, for every page, and it holds
+  whether the fields stand inside `<meta>` (as the engine writes them) or beside an
+  empty `<meta>` (as a browser reads HTML, where `<meta>` holds nothing).
+- **`RQ-DOC-S9`** (#829, words hidden from the eye) — `default.css` offers the
+  class `visually-hidden`, which hides an element from the eye and from nothing
+  else: it takes no room and draws nothing (a one-pixel box that clips what it
+  holds), yet it stays in the page's text, its outline and its accessibility tree,
+  so a screen reader reads it. `display: none` or `visibility: hidden` would hide
+  it from those too. **A page whose title shows as a picture** keeps its title in
+  words and hides them from the eye, and shows the picture as decoration:
+
+  ```
+  <meta>
+    <title .visually-hidden | Enscribe>
+  </meta>
+
+  <fig -numbered src=enscribe-wordmark.svg alt="" />
+  ```
+
+  The title keeps its native heading (`RQ-DOC-M4`), so the page's outline and a
+  screen reader name the page by it, and the browser's tab takes it as for any
+  page (on a website's home page the tab shows the site's name, `website.md`). The
+  picture's empty description is HTML's mark of decoration, so a screen reader
+  says the name once, from the title. With nothing else in the head, it draws no
+  line (`RQ-DOC-S8`). The class is the stylesheet's and the document carries it as
+  written: an export to another format keeps the title, in words.
 
 **Out of spec.** Render-mode lowering of titles to `<h1>`/`<h2>` (§0.2);
 visual treatment keyed on `data-sec-type` (theme territory); depth-4+ headings
@@ -586,6 +621,22 @@ styling), and the external DSLs (§9, which share the figure counter).
   receive no admonition styling (the plain box only). Each variant is signalled
   by three cues — accent, icon, and the title — so colour is never the sole
   distinguisher.
+- **`RQ-FRM-S8`** (#829, a one-colour mark) — a picture marked `logo` is a
+  one-colour mark: drawn in one dark colour on a clear ground, as a logo usually
+  is. The class goes on the element that shows the picture: `<fig .logo src=… />`
+  (the class lands on the `<figure>`), or a website's `<meta>` for the site's icon
+  in its top bar (`master-document.md`, the website's chrome). On a dark page the
+  stylesheet draws it light (`:is(figure.logo, .enscribe-site-brand.logo) img { filter:
+  invert(1) }`: those two and no other; a `.logo` elsewhere, on a box of pictures say,
+  turns nothing), keyed to the same
+  switch as the dark palette: the root's `data-theme-variant="dark"`, or the
+  reader's dark setting (`prefers-color-scheme: dark`) when the root does not say
+  `data-theme-variant="light"`. Those are the two scopes of the generated dark
+  blocks; a filter is not a colour token, so the dark generator does not carry it,
+  and the rule restates the two scopes as `hover-preview.css` does. One colour
+  inverted is one colour, so a mark drawn so comes out exact; a picture in several
+  colours is not marked, since its colours would be inverted too. Unmarked
+  pictures are drawn as they are, in light and in dark.
 
 **Out of spec.** Visual application of `figure[data-align]` (left/right float)
 and `figure[data-width]` is theme territory — the markup carries the attributes;

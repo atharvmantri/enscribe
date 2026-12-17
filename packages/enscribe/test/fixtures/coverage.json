@@ -456,7 +456,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [
         "context/ctx-article-minimal.emd"
@@ -481,7 +483,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -504,7 +508,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -527,7 +533,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -550,7 +558,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -573,7 +583,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -596,7 +608,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -624,7 +638,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -652,7 +667,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -680,7 +696,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -708,7 +725,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -736,7 +754,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -764,7 +783,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -792,7 +812,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -820,7 +841,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1570,7 +1592,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1598,7 +1621,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1626,7 +1650,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2056,7 +2081,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2084,7 +2110,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2112,7 +2139,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2140,7 +2168,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2168,7 +2197,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2849,7 +2879,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2877,7 +2908,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2905,7 +2937,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2933,7 +2966,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2961,7 +2995,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -2989,7 +3024,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3017,7 +3053,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3045,7 +3082,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3073,7 +3111,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3101,7 +3140,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
@@ -3131,7 +3171,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3159,7 +3200,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3187,7 +3229,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3215,7 +3258,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3243,7 +3287,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3271,7 +3316,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3299,7 +3345,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3327,7 +3374,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3355,7 +3403,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3383,7 +3432,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3411,7 +3461,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3439,7 +3490,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3467,7 +3519,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3495,7 +3548,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3523,7 +3577,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3551,7 +3606,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3579,7 +3635,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3607,7 +3664,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3635,7 +3693,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3787,7 +3846,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3815,7 +3875,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3843,7 +3904,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -3871,7 +3933,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -4574,7 +4637,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -4602,7 +4666,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -4630,7 +4695,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -4658,7 +4724,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -4686,7 +4753,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5488,7 +5556,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5511,7 +5581,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5534,7 +5606,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5557,7 +5631,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd",
@@ -5583,7 +5659,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5606,7 +5684,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd",
@@ -5632,7 +5712,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5655,7 +5737,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5678,7 +5762,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5701,7 +5787,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5818,7 +5906,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5841,7 +5931,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5864,7 +5956,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5887,7 +5981,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5910,7 +6006,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5933,7 +6031,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
@@ -5958,7 +6058,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -5981,7 +6083,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6004,7 +6108,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6027,7 +6133,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6050,7 +6158,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6073,7 +6183,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6096,7 +6208,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6119,7 +6233,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6142,7 +6258,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6165,7 +6283,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
@@ -6190,7 +6310,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6213,7 +6335,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6236,7 +6360,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6259,7 +6385,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6299,7 +6427,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6322,7 +6452,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6345,7 +6477,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6368,7 +6502,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6391,7 +6527,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6453,7 +6591,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6481,7 +6620,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6509,7 +6649,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6537,7 +6678,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6565,7 +6707,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6593,7 +6736,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6621,7 +6765,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6649,7 +6794,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6677,7 +6823,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6705,7 +6852,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6733,7 +6881,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6761,7 +6910,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6789,7 +6939,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6817,7 +6968,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [
         "context/ctx-article-complete.emd"
@@ -6847,7 +6999,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6875,7 +7028,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6903,7 +7057,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6931,7 +7086,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -6959,7 +7115,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7093,7 +7250,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7116,7 +7275,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7139,7 +7300,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7162,7 +7325,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7185,7 +7350,9 @@
         "RQ-DOC-S4",
         "RQ-DOC-S5",
         "RQ-DOC-S6",
-        "RQ-DOC-S7"
+        "RQ-DOC-S7",
+        "RQ-DOC-S8",
+        "RQ-DOC-S9"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7213,7 +7380,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7241,7 +7409,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7269,7 +7438,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7297,7 +7467,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7325,7 +7496,8 @@
         "RQ-FRM-S4",
         "RQ-FRM-S5",
         "RQ-FRM-S6",
-        "RQ-FRM-S7"
+        "RQ-FRM-S7",
+        "RQ-FRM-S8"
       ],
       "coveredBy": [],
       "status": "gap"

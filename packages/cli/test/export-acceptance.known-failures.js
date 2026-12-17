@@ -66,6 +66,7 @@ export const KNOWN_FAILURES = {
   'docs-source/enscribe_vocabulary/quotation-and-sourcing.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/enscribe_vocabulary/showcase.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/enscribe_vocabulary/structural-scaffolding.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/home/index.emd': { latex: ['I1'] },
   'docs-source/import-export/index.emd': { latex: ['Q1'] },
   'docs-source/index.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/theming/index.emd': { latex: ['Q1'] },

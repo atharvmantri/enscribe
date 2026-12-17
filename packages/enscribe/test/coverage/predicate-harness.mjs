@@ -84,6 +84,10 @@ const S_CHECKS = {
   // #643: the sign is drawn, not written; hidden until pointed at or focused, always there where nothing hovers, never on paper.
   'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link:any-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
     /@media \(hover: none\) \{\s*\.enscribe-heading-link:any-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link:any-link \{\s*display: none;/.test(CSS),
+  // #829: a head that shows nothing (no element but its <meta>, or only what is hidden from the eye) draws no line.
+  'RQ-DOC-S8': () => ['article-front', 'book-front'].every((h) => cssRuleHas(`${h}:not(:has(:not(meta, .visually-hidden, .visually-hidden *)))`, /border-bottom\s*:\s*none/)),
+  // #829: words hidden from the eye only — a clipped one-pixel box, out of the flow; not display:none.
+  'RQ-DOC-S9': () => { const b = cssRuleBody('.visually-hidden'); return /position\s*:\s*absolute/.test(b) && /clip-path\s*:\s*inset\(50%\)/.test(b) && /width\s*:\s*1px/.test(b) && !/display\s*:\s*none/.test(b); },
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),
   'RQ-BLK-S1': () => cssRuleHas(/blockquote/, /border-left/),
   'RQ-BLK-S2': () => cssRuleHas(/\bp\b|paragraph/, /margin-bottom/) || cssRuleHas(/ul|ol|list/, /padding-left/),
@@ -103,6 +107,9 @@ const S_CHECKS = {
   'RQ-FRM-S5': () => cssRuleHas(/\.title/, /font-weight\s*:\s*700/),
   'RQ-FRM-S6': () => cssHasSelector(/\.caption/),
   'RQ-FRM-S7': () => cssHasSelector(/aside\[data-aside-type/) || cssHasSelector(/--enscribe-callout/),
+  // #829: a one-colour mark drawn light under both dark scopes (the site's switch; the reader's setting unless the switch says light).
+  'RQ-FRM-S8': () => cssRuleHas(':root[data-theme-variant="dark"] :is(figure.logo, .enscribe-site-brand.logo) img', /filter\s*:\s*invert\(1\)/) &&
+    /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme-variant="light"\]\) :is\(figure\.logo, \.enscribe-site-brand\.logo\) img \{\s*filter: invert\(1\);/.test(CSS),
   'RQ-DSL-S1': () => cssHasSelector(/\.mermaid|pre/),
   'RQ-DSL-SOURCE-S1': () => cssHasSelector(/enscribe-source/),
   'RQ-MATH-S1': () => cssRuleHas(/display-math/, /display\s*:\s*flex|margin/) &&
