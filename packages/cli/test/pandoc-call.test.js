@@ -1096,7 +1096,7 @@ export function run_tests() {
     assert.equal(heap.code, 1, `exits 1:\n${heap.err}`);
     const hw = warningsOf(heap);
     assert.ok(hw.length === 1 && /part\.tex at doc\.tex line 4 column 1 \(2 times\)/.test(hw[0]), `only the whole warning, counted:\n${hw.join('\n')}`);
-    assert.equal(heap.lines[heap.lines.length - 1], `${memoryLine(input, '16m')} The fault can also stand in a file that is read in: part.tex.`, 'then the memory limit\'s line, and the file main.tex reads in');
+    assert.equal(heap.lines[heap.lines.length - 1], `${memoryLine(input, '16m')} The fault can also stand in a file that is read in: sections/intro.tex.`, 'then the memory limit\'s line, and the file main.tex reads in');
     // A last line with no line ending is dropped whatever the ending: here a run that finished.
     const finished = withStandIn('cut-at-end', ['import', input, '--emd']);
     assert.equal(finished.code, 0, `exits 0:\n${finished.err}`);
