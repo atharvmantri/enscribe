@@ -31,13 +31,20 @@ shorthand_examples:
       The single-backtick sigil. With no pipe, the whole body is opaque
       code content rendered as <code> (the same output as a markdown
       backtick span). Whitespace in code is significant and preserved, so
-      the pipe-form padding stays INSIDE the <code>. (#327)
+      the pipe-form padding stays INSIDE the <code>. (#327) Code that holds
+      the sigil's own closer, or begins with a backtick, goes in the long form,
+      <inline-code> … </inline-code>. (#488)
   - source: 'Call <` python | factorial(n) `> to recurse.'
     ehtml: '<p>Call <code class="language-python">factorial(n) </code>to recurse.</p>'
     notes: |
       The first positional token before the pipe is the language, emitted
       as a `language-X` class on the <code> (discoverable by highlighters;
       the interpreter applies no highlighting itself).
+  - source: 'The code sign is <inline-code><` … `></inline-code>.'
+    ehtml: '<p>The code sign is <code>&lt;` … `&gt;</code>.</p>'
+    notes: |
+      The long form, for code the sigil cannot hold: here the code holds the
+      sigil's own closer. It is read as it stands up to its closing tag. (#488)
 interpreter_strategy: handler
 handler_module: ./handlers/inline-code.js
 jats_counterpart:
@@ -60,12 +67,18 @@ The content is verbatim code rendered as `<code>`.
 <` #my-snippet | x = 1 `>
 <` python | factorial(n) `>
 <` python #my-snippet .highlighted | factorial(n) `>
+<inline-code python><`x`></inline-code>
 ```
 
 The first positional token is the optional language (produces `language-X` class).
 The `#id` and `.class` tokens follow. The `|` pipe separates attributes from
 content. If no pipe is present, the entire sigil body is treated as opaque
 content with no language extraction.
+
+The last line is the long form. Use it for code the sigil cannot hold: code that
+holds the sigil's own closer, a backtick and then `>`, or that begins with a
+backtick. It takes the same arguments, and its content is read as it stands, up to
+`</inline-code>`.
 
 ## Relationship to `code.md`
 

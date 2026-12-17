@@ -181,7 +181,7 @@ is LaTeX math source rendered by KaTeX in display mode.
 
 The `$$` sigil is the short form. The long form is `<math>` … `</math>`, an
 alias that the gate rewrites to `<display-math>` (see `shorthand_expansions`
-above).
+above). The canonical name reads the same: `<display-math>` … `</display-math>`.
 
 ## Environments
 

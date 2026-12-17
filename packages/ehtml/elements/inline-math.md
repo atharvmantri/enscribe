@@ -22,8 +22,7 @@ shorthand_examples:
     ehtml: '<p>The identity <inline-math><span class="katex">…</span></inline-math> holds for right triangles.</p>'
     notes: |
       The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and
-      wrapped in <inline-math> for CSS targeting. The sigil carries no
-      attributes — id and classes are not supported for inline math.
+      wrapped in <inline-math> for CSS targeting.
 interpreter_strategy: handler
 handler_module: ./handlers/math.js
 jats_counterpart:
@@ -45,8 +44,9 @@ is LaTeX math source rendered by KaTeX.
 <$ x^2 + y^2 = z^2 $>
 ```
 
-The `$` sigil is the short form. No long form exists for inline math — the
-content is always a single expression on one line.
+The `$` sigil is the short form. The long form is `<inline-math>` …
+`</inline-math>`, for mathematics the sigil cannot hold: mathematics that holds
+the sigil's own closer, `$>`, or that begins with a dollar sign.
 
 ## Rendered output
 
@@ -70,6 +70,4 @@ the KaTeX error span appears inside it. Documents always render to something.
 
 - Inline math renders with `displayMode: false` (KaTeX default).
 - Display-mode math (centered, on its own line) uses `<display-math>`.
-- The `$` sigil may not carry attributes. Id and classes are not supported
-  for inline math currently; add them via a future `<inline-math>` named tag
-  if needed.
+- An id and classes stand before the separator: `<$ #m .key | x $>`.

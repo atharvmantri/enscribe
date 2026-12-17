@@ -50,7 +50,7 @@ This means:
 - `<aside>`, `<theorem>`, `<note>` (and any other tag with `contentHandler: "default"`): content is recursively parsed by this plugin.
 - `<math>`, `<mermaid>` (embedded-language DSLs): content is preserved verbatim as renderer source.
 - `<table>` — the named `'table'` handler — and the shorthands that lower to it (`table.md`): `contentHandler` is `'table'` / `'csv'` / … (NOT `'default'`) and `isOpaqueContent` is `true`, so this plugin skips the body — but the table handler parses it into headers / rows whose text-bearing cells can carry parsed inline enscribe markup (#21). A **third category**: neither the generic recursive-content path of a `"default"` tag nor the stays-a-string verbatim of an embedded-language DSL.
-- Sigil tags: hash sigils (`<#...#>`) are recursively parsed; math and code sigils are opaque.
+- Sigil tags: hash sigils (`<#...#>`) are recursively parsed; math and code sigils are opaque, and so are the names they stand for (`<inline-code>`, `<code-block>`, `<inline-math>`, `<display-math>`).
 - `<aside | text>` short-form: content is recursively parsed (named-tag content always is, when the handler is default).
 
 The `contentHandler` field already encodes this policy. Recursive parsing reads it; it doesn't introduce a new flag.
