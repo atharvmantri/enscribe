@@ -182,24 +182,28 @@ const tablesUnder = (list) => [...walk(list)].filter(({ node, math }) => !math &
 const inputsAmong = (text, list) => list.map((node, i) => ({ node, name: node.type === 'macro' && RESTATED.rows.includes(node.content) ? fileNameAfter(text, list, i) : null }))
   .filter(({ name }) => name);
 
-/** The pieces that set the rows a file holds in place of each `\input` among the rows `list`. `within`: the files they are being read for. */
-const rowsReadIn = (text, list, files, within = []) => inputsAmong(text, list).flatMap(({ node, name }) => {
-  const rows = rowsOf(within.includes(name.file) ? undefined : files.find((file) => file.name === name.file), files, within);
-  return rows === null ? [] : [[start(node), name.end, rows]];
+/** The pieces that set the rows a file holds in place of each `\input` among the rows `list`: a space before them where a command stands, whose name they would run into. */
+const rowsReadIn = (text, list, files) => inputsAmong(text, list).flatMap(({ node, name }) => {
+  const rows = rowsOf(files.find((file) => file.name === name.file), files);
+  return rows === null ? [] : [[start(node), name.end, `${list[list.indexOf(node) - 1]?.type === 'macro' ? ' ' : ''}${rows}`]];
 });
 
 /**
- * The rows that a file holds, or cells of one, on one line: with the files it reads in among them, up to an
- * `\endinput`, and with the forms in them restated (each is an entry of the file's own). Null for a file that is not
- * known, and for one that holds none (one cell's words, a rule, a whole table), which Pandoc reads right.
+ * The rows that a file holds, or cells of one, on one line: with the files it reads in among them, to the end of the line
+ * of an `\endinput`, and with the forms in them restated (each is an entry of the file's own). Null for a file that is
+ * not known; for one that holds none (one cell's words, a rule, a whole table), which Pandoc reads right; and for one
+ * with a `\cr`, at which Pandoc takes the table for words. To the file itself it is not known: none reads itself in.
  */
-function rowsOf(file, files, within) {
-  const all = nodesOf(file?.text ?? '');
-  const end = all.findIndex((node) => isMacro(node, { endinput: '' }));
-  const nodes = end < 0 ? all : all.slice(0, end);
-  if (!nodes.length) return null;
-  const rows = onOneLine(file.text, nodes, rowsReadIn(file.text, nodes, files, [...within, file.name]), 0, end < 0 ? file.text.length : start(all[end]));
-  return holdsRow(nodesOf(rows)) ? `${restateLatex(rows, files).text} ` : null;
+function rowsOf(file, files) {
+  if (!file) return null;
+  const others = files.filter((other) => other !== file);
+  const end = nodesOf(file.text).find((node) => isMacro(node, { endinput: '' }));
+  const text = end ? file.text.slice(0, start(end)) + file.text.slice(stop(end)).split('\n')[0] : file.text;
+  const nodes = nodesOf(text);
+  const rows = onOneLine(text, nodes, rowsReadIn(text, nodes, others), 0, text.length);
+  if (!holdsRow(nodesOf(rows)) || nodes.some((node) => isMacro(node, { cr: '' }))) return null;
+  // A bracket or a star at the start would be an option of the `\\` or the rule before the rows.
+  return `${/^[[*]/.test(rows) ? '{}' : ''}${restateLatex(rows, others).text} `;
 }
 
 /** Whether the options of an `\adjustbox` are typesetting alone: each key before its `=`, between commas, a value in braces left out. */
@@ -281,14 +285,15 @@ function longTable(text, node, pieces) {
 
 /**
  * What a part of a table holds (`nodes`), from `a` to `b` of the text, with its pieces changed, on one line. A comment
- * goes, with its line's end, as LaTeX reads it. A blank line within a row, which ends a paragraph of a cell, is a `\par`.
+ * goes, with its line's end, as LaTeX reads it, and is a space after a command, whose name the next word would run into.
+ * A blank line after words of a cell, which ends a paragraph there, is a `\par`.
  * A `%` in a web address is `\%`: Pandoc takes it, in a table, for a comment, which would hide the rest of the line.
  */
 function onOneLine(text, nodes, pieces, a, b) {
   const its = [...walk(nodes)].flatMap(({ node, list, i }) => {
     if (node.type === 'comment') {
       const from = text.indexOf('%', start(node));
-      return [[from, list[i + 1]?.type === 'parbreak' ? start(list[i + 1]) : text.indexOf('\n', from) + 1 || text.length, '']];
+      return [[from, list[i + 1]?.type === 'parbreak' ? start(list[i + 1]) : text.indexOf('\n', from) + 1 || text.length, list[i - 1]?.type === 'macro' ? ' ' : '']];
     }
     const within = node.type === 'parbreak' && lastRowOf(list.slice(0, i)).open && list.slice(i + 1).some((next) => !['whitespace', 'comment', 'parbreak'].includes(next.type));
     return within ? [[start(node), stop(node), ' \\par ']] : [];

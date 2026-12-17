@@ -61,7 +61,7 @@ const inTable = (body) => `\\begin{table}\n\\caption{Otters}\\label{tab:a}\n${bo
 const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rule}\n1 & 12 & 3 \\\\\n\\end{tabular}`);
 // The files beside the probes: a table, and parts of one, as a program that makes them writes them.
 const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'rows.txt': '1 & 12 & 3 \\\\\n',
-  'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
+  'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
@@ -74,6 +74,7 @@ const PROBES = {
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{rows.txt}\n\\end{tabular}'), [OTTERS]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\input{cells} \\\\\n2 & 9 & 4\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4']]],
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\input{words}\n\\end{tabular}'), [[...OTTERS.slice(0, 4), '1 | 12 | 3', 'http://a.b/%20c | 9 | 4', 'Seal | It sleeps.It eats. | 5']]],
+    [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\\input{rows}\n\\input{ref}\n\\end{tabular}'), [[...OTTERS, '2 | 9 | 4', '[Ref] | 7 | 8']]],
     ['\\begin{longtable}{lrr}\n\\caption{Otters}\\label{tab:a}\\\\\nNight & a & b \\\\ \\hline\n\\endhead\n\\hline Sum & 21 & 7 \\\\\n\\endlastfoot\n\\input{rows}\n\\end{longtable}\n', [[...OTTERS, '2 | 9 | 4', 'Sum | 21 | 7']]],
   ],
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
@@ -136,8 +137,8 @@ export function run_tests() {
       ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
       ['\\begin{table*}\\resizebox{1cm}{!}{\\begin{tabular}{l}a\\\\\\cline{1-1}\\end{tabular}}\\end{table*}', '\\begin{table}\\mbox{}{\\begin{tabular}{l}a\\\\\\hline \\end{tabular}}\\end{table}'],
       // A long table: the second heading and the page's foot go, the last foot's row moves to the end, on its line.
-      ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\np \\\\\n\\endfoot\n\\hline % why\nF, \\emph{f} \\\\\n\\endlastfoot\n1 \\\\\n2\n\\end{longtable}',
-        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline F, \\emph{f} \\\\ \\end{longtable}'],
+      ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\np \\\\\n\\endfoot\n\\hline % why\nF, \\emph{f}\\itshape%\ng \\\\\n\\endlastfoot\n1 \\\\\n2\n\\end{longtable}',
+        '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n%\n%\n%\n%\n%\n%\n\n1 \\\\\n2\n\\\\ \\hline  F, \\emph{f}\\itshape g \\\\ \\end{longtable}'],
       // A foot that holds no row stands, but for its mark.
       ['\\begin{longtable}{l}\nH \\\\\n\\endfirsthead\nH2 \\\\\n\\endhead\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n\\endlastfoot\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}',
         '\\begin{longtable}{l}\nH \\\\\n\\endfirsthead%\n%\n\n\\specialrule{1pt}{0pt}{0pt}\\addlinespace[2pt]\n{}\n1 \\\\[2pt] \\midrule[1pt]\n\\end{longtable}'],
@@ -191,7 +192,8 @@ export function run_tests() {
   check('the rows of a table that stand in a file of their own are set where they are read in, on that line', false, () => {
     const files = Object.entries({
       ...BESIDE, 'cell.tex': '12.5\n', 'rule.tex': '\\hline\n', 'tab.tex': TABULAR, 'sum.tex': '\\input{rows}\n\\midrule\nSum & 21 & 7 \\\\\n', 'only.tex': '  \\input{rows}\n',
-      'old.tex': '1 & 2 & 3 \\\\ \\endinput no\n9 & 9 & 9 \\\\\n', 'self.tex': 'a & b \\\\\n\\input{self}\n', 'ruled.tex': 'a & \\scalebox{.5}{b} \\\\ \\cmidrule(lr){1-2}\n',
+      'old.tex': '1 & 2 & 3 \\\\ \\endinput no\n9 & 9 & 9 \\\\\n', 'names.tex': 'Age & 1 \\\\ \\midrule% why\nName & \\itshape%\nx%\n\\textbf{y} \\\\\n', 'ref.tex': '[Ref] & 5 \\\\\n', 'star.tex': '* & 5 \\\\\n',
+      'cr.tex': 'a & b \\cr\nc & d \\cr\n', 'round.tex': '\\begin{tabular}{l}\\input{round}\\end{tabular} & 1 \\\\\n', 'self.tex': 'a & b \\\\\n\\input{self}\n', 'ruled.tex': 'a & \\scalebox{.5}{b} \\\\ \\cmidrule(lr){1-2}\n',
       'words.tex': '\ufeffa & One. % why\n\n\n  Two \\parbox{1cm}{x\n\ny}.\n\n\\\\\r\n\r\n\\url{http://a.b/%20c%\\%d} & \\verb|%| 5\\%$x % no\n$ \\\\ % last',
     }).map(([name, text]) => ({ name, text }));
     const ROWS = '1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
@@ -199,12 +201,15 @@ export function run_tests() {
       ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '1 & 12 & 3 \\\\ '],
       ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & 12 & 3  \\\\'],
       ['\\input{sum}', `${ROWS} \\midrule Sum & 21 & 7 \\\\ `], ['\\input{only}', `${ROWS} `],
+      // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it.
+      ['\\midrule\\input{cells} \\\\', '\\midrule 12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
+      ['\\midrule \\input{ref}', '\\midrule {}[Ref] & 5 \\\\ '], ['\\input{star}', '{}* & 5 \\\\ '],
       ['\\input{self}', 'a & b \\\\ \\input{self} '], // once, and Pandoc says the loop
-      ['\\input{old}', '1 & 2 & 3 \\\\ '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
+      ['\\input{old}', '1 & 2 & 3 \\\\  no '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
       // A paragraph that ends within a cell ends there still, and a `%` in a web address, which would hide the rest of the line from Pandoc, is `\%`.
       ['\\input{words}', 'a & One.  \\par Two \\parbox{1cm}{x \\par y}. \\par \\\\ \\url{http://a.b/\\%20c\\%\\%d} & \\verb|%| 5\\%$x $ \\\\ '],
     ];
-    const alone = ['1 & \\input{cell} & 3 \\\\', '\\input{rule}', '\\input{tab}', '\\input{nowhere}', '1 & \\textbf{\\input{cell}} \\\\', '% \\input{rows}', '\\verb|\\input{rows}|'];
+    const alone = ['1 & \\input{cell} & 3 \\\\', '\\input{rule}', '\\input{tab}', '\\input{nowhere}', '\\input{cr}', '1 & \\textbf{\\input{cell}} \\\\', '% \\input{rows}', '\\verb|\\input{rows}|'];
     for (const table of ['tabular}{lrr}', 'tabular*}[t]{5cm}{lrr}', 'tabularx}{5cm}{lrr}', 'longtable}{lrr}']) {
       const body = (x) => documentOf(`\\begin{${table}\nNight & a & b \\\\\n${x}\n\\end{${table.split('}')[0]}}\n`);
       for (const [before, after] of cases) {
@@ -213,6 +218,8 @@ export function run_tests() {
       }
       for (const text of alone) assert.equal(restateLatex(body(text), files).text, body(text), text);
     }
+    // A file that reads itself in is no loop here, through a table of its own neither.
+    assert.ok(restateLatex(documentOf('\\begin{tabular}{l}\\input{round}\\end{tabular}\n'), files).text.length < 300);
     // Outside a table, and in the preamble, a file is read in as it stands.
     for (const text of [documentOf('\\input{rows}\n'), documentOf('\\begin{center}\\input{rows}\\end{center}\n'), `\\newcommand{\\t}{\\begin{tabular}{l}\\input{rows}\\end{tabular}}\n${documentOf('x\n')}`]) assert.equal(restateLatex(text, files).text, text);
   });
@@ -359,13 +366,17 @@ export function run_tests() {
   // A fault in a file read in, which Pandoc notices at the end of the paper, or in the file itself.
   const reads = (more) => ({ 'paper.tex': '\\documentclass{article}\n\\input macros\n\\begin{document}\nWe are.\n\n\\input{ch}\n\\end{document}\n', 'macros.tex': '\\newcommand{\\lab}{Seal Lab}\n', 'ch.tex': 'A chapter.\n\n\\input{deep}\n', 'deep.tex': 'Deep.\n', ...more });
   for (const [what, more, expected] of [
-    ['a brace left open in the preamble', { 'macros.tex': '\\newcommand{\\x}[1]{#1\n' }, /^Pandoc could not read .*paper\.tex: Error at "paper\.tex" \(line \d+, column \d+\): unexpected end of input\. The fault can also stand in a file it reads in: macros\.tex, ch\.tex, deep\.tex\. Change the source there, or try a newer Pandoc\.$/],
+    ['a brace left open in the preamble', { 'macros.tex': '\\newcommand{\\x}[1]{#1\n' }, /^Pandoc could not read .*paper\.tex: Error at "paper\.tex" \(line \d+, column \d+\): unexpected end of input\. Change the source there, or try a newer Pandoc\. The fault can also stand in a file that is read in: macros\.tex, ch\.tex, deep\.tex\.$/],
     ['a fault Pandoc finds in the file itself', { 'deep.tex': 'Words.\n\n\\section{A {b}\n\nMore.\n' }, /^Pandoc could not read .*paper\.tex: Error at "deep\.tex" \(line 5, column 1\): unexpected \(\)\. Change the source there, or try a newer Pandoc\.$/],
   ]) {
     check(`when Pandoc stops, the line names the files read in: ${what}`, true, () => inFolder(reads(more), (dir) => {
       assert.throws(() => runPandoc(join(dir, 'paper.tex'), 'latex', { onMessage: () => {} }), (e) => { assert.match(e.message, expected); return e instanceof PandocError; });
     }));
   }
+
+  check('when Pandoc does not finish, the line names the files read in', true, () => inFolder(reads({ 'macros.tex': '\\def\\lab{a \\lab}\n', 'ch.tex': '\\lab\n' }), (dir) => {
+    assert.throws(() => runPandoc(join(dir, 'paper.tex'), 'latex', { onMessage: () => {}, limits: { seconds: 60, memory: '100m' } }), (e) => { assert.match(e.message, /^Pandoc did not finish reading .*paper\.tex: .* Simplify such a definition, or raise the limit\. The fault can also stand in a file that is read in: macros\.tex, ch\.tex\.$/); return e.ending === 'limit'; });
+  }));
 
   check('a folder TEXINPUTS names is looked in, and the author\'s own value kept', true, () => inFolder({ ...PROJECT, 'paper/doc.tex': documentOf('\\input{two}\n') }, (dir) => {
     const saved = process.env.TEXINPUTS;

@@ -2782,15 +2782,18 @@ Pandoc gave before it stopped:
   without the copy of the source line and the caret Pandoc prints under a parser
   error, since its first line already names the line and column. Pandoc often notices a
   fault far from where it stands: a brace that a file of macros leaves open is an
-  `unexpected end of input` at the end of the paper. So when the LaTeX file Pandoc names
-  reads others in, the line names them after Pandoc's error: `The fault can also stand in
-  a file it reads in: macros.tex, sections/one.tex.` It does not say which, since Pandoc
-  does not, and Enscribe does not try again to find out.
+  `unexpected end of input` at the end of the paper.
 - Pandoc did not finish: `enscribe: Pandoc did not finish reading <input>: it reached
   its memory limit (--pandoc-memory 2g) and was stopped. Pandoc reads some inputs
   without end; in LaTeX, a macro that names itself after \@ifnextchar is one.
   Simplify such a definition, or raise the limit.` For the time limit: "it ran for
   its time limit (--pandoc-time 120)". The flag shown carries the value in force.
+
+When the LaTeX file that Pandoc names reads others in, either line ends with their names:
+`The fault can also stand in a file that is read in: macros.tex, sections/one.tex.` When
+Pandoc names no file (it did not finish), they are all the paper reads in. The line does
+not say which of them it is, since Pandoc does not, and Enscribe does not try again to
+find out.
 
 What Pandoc cannot read is Pandoc's limit, not Enscribe's: Enscribe does not guess at
 what an author meant, and does not try again, and a feature Pandoc lacks is fixed
@@ -2848,9 +2851,10 @@ other. A form joins by a ruling, not by a patch.
   commands, but for the braces of an `\input`; an `\input` whose name ends where the parser
   cannot say: not at a space or a line's end, or with a command, a `#1`, a `~` or one
   quotation mark in it; an `\input` in a table whose file holds no row and no `&` (one
-  cell's words, a rule, a whole table), which Pandoc reads right; a form whose arguments are
+  cell's words, a rule, a whole table), which Pandoc reads right, or rows that end in
+  `\cr`, at which Pandoc takes the whole table for words; a form whose arguments are
   not all there in braces; a file the parser cannot read, and one of over a million
-  characters, which is the data of a drawing.
+  characters, with the rows set in it, which is the data of a drawing.
   A file that holds none of the forms is given to Pandoc itself, never a copy of it, by the
   same call as before the rule.
 - **Places stay.** Only the pieces of a form change, and each keeps its line ends, so every
@@ -2861,10 +2865,12 @@ other. A form joins by a ruling, not by a patch.
   table's last foot, which stands before the rows in the source, is set after the last of
   them.
 - **Rows that stand in a file of their own** are set on the one line of the `\input` that
-  reads them in, without their comments and without what follows an `\endinput`, as LaTeX
-  reads them. A blank line within a row, which ends a paragraph of a cell, is a `\par` there,
-  and a bare `%` in a web address is `\%`, since Pandoc takes one in a table for a comment. A
-  file that such a file reads in is set there too. The file can have any ending
+  reads them in, without their comments and without the lines after an `\endinput`, as
+  LaTeX reads them. What would change its meaning on one line is written so that it does
+  not: a blank line after words of a cell, which ends a paragraph there, is a `\par`; a bare
+  `%` in a web address is `\%`, since Pandoc takes one in a table for a comment; a space
+  stands after a command, and a `{}` before rows that begin with a bracket or a star, which
+  would be an option of the `\\` before them. A file that such a file reads in is set there too. The file can have any ending
   (`rows.txt`), if it holds a row. The run's lines stay the author's: a comment, and a form
   restated in the rows, is named in the rows' own file, at its line there; a command among
   the rows that Pandoc skips is named at the line of the `\input`. Only the tables Pandoc
@@ -2884,7 +2890,8 @@ other. A form joins by a ruling, not by a patch.
   (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
   not followed: Pandoc reads it as it did. The page "What translates" says so.
   Nor is `\@@input rows`, by which an author reads rows in where a rule follows them (LaTeX
-  stops at a rule after `\input{rows}`): Pandoc skips the command, and the run names it.
+  stops at a rule after `\input{rows}`): Pandoc skips the command and takes the file's name
+  for a word of the cell, and the run names the command.
 
 ## Relationship to existing subsystems
 
