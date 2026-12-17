@@ -122,7 +122,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:body-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -151,6 +153,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:body-section",
+                        "ariaLabel": "Link to this heading: Body section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -400,12 +414,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-second-body-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -434,6 +453,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-second-body-section",
+                        "ariaLabel": "Link to this heading: A second body section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -593,7 +624,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

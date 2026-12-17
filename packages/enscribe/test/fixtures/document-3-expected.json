@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-important-finding"
+              },
               "children": [
                 {
                   "type": "element",
@@ -151,6 +153,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-important-finding",
+                        "ariaLabel": "Link to this heading: The important finding"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -258,7 +272,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:sub-section-title"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -287,6 +303,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:sub-section-title",
+                            "ariaLabel": "Link to this heading: Sub-section title"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -328,7 +356,9 @@
                     {
                       "type": "element",
                       "tagName": "sub-sub-section",
-                      "properties": {},
+                      "properties": {
+                        "id": "sec:deepest-nesting"
+                      },
                       "children": [
                         {
                           "type": "element",
@@ -357,6 +387,18 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:deepest-nesting",
+                                "ariaLabel": "Link to this heading: Deepest nesting"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -395,16 +437,27 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "data": {
+                        "computedAddress": true
+                      }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:second-top-level-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -433,6 +486,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:second-top-level-section",
+                        "ariaLabel": "Link to this heading: Second top-level section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -795,7 +860,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

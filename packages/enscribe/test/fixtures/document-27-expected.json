@@ -189,7 +189,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:body"
+              },
               "children": [
                 {
                   "type": "element",
@@ -218,6 +220,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:body",
+                        "ariaLabel": "Link to this heading: Body"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1173,7 +1187,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

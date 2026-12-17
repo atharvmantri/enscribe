@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:border-looks"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:border-looks",
+                        "ariaLabel": "Link to this heading: Border looks"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -641,7 +655,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:mermaid-with-its-source-disclosed"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:mermaid-with-its-source-disclosed",
+                        "ariaLabel": "Link to this heading: Mermaid with its source disclosed"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -354,12 +368,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:abc-with-its-source-disclosed"
+              },
               "children": [
                 {
                   "type": "element",
@@ -388,6 +407,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:abc-with-its-source-disclosed",
+                        "ariaLabel": "Link to this heading: ABC with its source disclosed"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -647,7 +678,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

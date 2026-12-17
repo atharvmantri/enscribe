@@ -31,12 +31,16 @@
 //     never a thrown build.
 
 import { visit } from 'unist-util-visit';
+import { TAGS } from '../core/html-tag.js';
 
 /**
  * Rewrite a rendered fragment's CROSS-page anchor hrefs (`href="#anchor"` whose anchor is owned by
  * a DIFFERENT page) into a cross-page link; an in-page anchor (owner === the current page) and an
  * anchor with no known owner are left untouched (the page is mounted/served, so the browser scrolls
  * within it). Href-only — the link's label is never read, so this is a safe string rewrite.
+ *
+ * The links of the page's own lists and the signs beside its headings stay (#643; website.md, "Phase 2"): each means a
+ * heading of its page, also where another page's author gave a heading the same id.
  *
  * One resolver for two call sites, the difference injected:
  *   - website / live SPA: every `href="#anchor"` is a candidate; `ownerOf` maps the anchor → the
@@ -62,14 +66,16 @@ export function rewriteCrossPageHrefs(
 ) {
   // refsOnly matches the book-publish form `href="#X" class="ref"` exactly (the class follows the
   // href in the rendered <a>); the general form matches any same-document `href="#X"`.
-  const re = refsOnly ? /href="#([^"]+)" class="ref"/g : /href="#([^"]+)"/g;
-  const tail = refsOnly ? ' class="ref"' : '';
-  return String(html).replace(re, (whole, anchor) => {
-    const owner = ownerOf(anchor);
-    if (owner == null || owner === currentOwner) return whole;
-    const href = hrefFor(owner, anchor);
-    if (href == null) return whole;
-    return `href="${href}"${tail}`;
+  const link = refsOnly ? / href="#([^"]+)"(?= class="ref")/ : / href="#([^"]+)"/;
+  let lists = 0;
+  return String(html).replace(TAGS, (tag, _, close, name) => {
+    if (name === 'nav') lists += close ? -1 : 1;
+    if (name !== 'a' || lists > 0 || tag.startsWith('<a class="enscribe-heading-link"')) return tag;
+    return tag.replace(link, (whole, anchor) => {
+      const owner = ownerOf(anchor);
+      const href = owner == null || owner === currentOwner ? null : hrefFor(owner, anchor);
+      return href == null ? whole : ` href="${href}"`;
+    });
   });
 }
 

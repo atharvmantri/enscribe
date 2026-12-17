@@ -1053,6 +1053,26 @@ one mark (an `enscribeTagError` node carrying `warnedAs`) and one
 
 ---
 
+### 3.5.8 enscribeHeadingAddresses
+
+**Source:** `packages/enscribe/src/interpreter/plugins/heading-addresses.js`; the
+two rules for names made from words in `lib/slugs.js`.
+
+**Purpose:** Give each heading its address on the page, and its title the sign that
+links to it (#643). The rule is `notes/specs/toc-and-numbering.md` §"A heading's
+address".
+
+**When it runs:** Step 5.7, after the table cells are parsed (an id the author wrote
+in a cell is given to no heading) and after the content model. Render pipeline only.
+
+**Output:** `computedAddress` on a section or book part without an `id`;
+`computedSign = { href, label }` on its title, where `heading-links` is on. The
+dispatch to HTML writes them (the `id`; an empty `<a class="enscribe-heading-link">`
+after the native heading); every contents list reads the address (`addressOf`,
+`lib/section-kinds.js`).
+
+---
+
 ### 3.6 enscribeNotes
 
 **Source:** `packages/enscribe/src/interpreter/plugins/notes.js`

@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1673,9 +1724,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:top-level-bare-pipe-table">
       <section-title>
-        <h2>Top-level bare pipe table</h2>
+        <h2>Top-level bare pipe table</h2><a class="enscribe-heading-link" href="#sec:top-level-bare-pipe-table" aria-label="Link to this heading: Top-level bare pipe table"></a>
       </section-title>
       <p>A bare GFM pipe table in top-level prose, normalized to a canonical table node:</p>
       <table>
@@ -1702,9 +1753,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:aligned-columns">
       <section-title>
-        <h2>Aligned columns</h2>
+        <h2>Aligned columns</h2><a class="enscribe-heading-link" href="#sec:aligned-columns" aria-label="Link to this heading: Aligned columns"></a>
       </section-title>
       <p>A table with explicit column alignment:</p>
       <table>
@@ -1735,7 +1786,7 @@ note-list li {
     </section>
     <section id="sec:markup-cells">
       <section-title>
-        <h2>Inline markup in cells</h2>
+        <h2>Inline markup in cells</h2><a class="enscribe-heading-link" href="#sec:markup-cells" aria-label="Link to this heading: Inline markup in cells"></a>
       </section-title>
       <p>
         Bare GFM pipe-table body cells preserve inline markup — emphasis, inline code, and
@@ -1786,9 +1837,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:table-inside-named-tag-content">
       <section-title>
-        <h2>Table inside named-tag content</h2>
+        <h2>Table inside named-tag content</h2><a class="enscribe-heading-link" href="#sec:table-inside-named-tag-content" aria-label="Link to this heading: Table inside named-tag content"></a>
       </section-title>
       <p>A bare pipe table inside a named tag’s pipe-content (inner processor path):</p>
       <p>

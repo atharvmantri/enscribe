@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1353,9 +1401,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:item-registers">
       <section-title>
-        <h2>Item registers</h2>
+        <h2>Item registers</h2><a class="enscribe-heading-link" href="#sec:item-registers" aria-label="Link to this heading: Item registers"></a>
       </section-title>
       <p>
         The same list, written four ways — the canonical <code>&#x3C;li></code> marker, the <code>&#x3C;-></code> and
@@ -1378,9 +1426,9 @@ toc-num {
         <li>Another item</li>
       </ul>
     </section>
-    <section>
+    <section id="sec:multi-paragraph-items">
       <section-title>
-        <h2>Multi-paragraph items</h2>
+        <h2>Multi-paragraph items</h2><a class="enscribe-heading-link" href="#sec:multi-paragraph-items" aria-label="Link to this heading: Multi-paragraph items"></a>
       </section-title>
       <p>
         An item runs from its marker to the next one, so it can hold several paragraphs
@@ -1403,9 +1451,9 @@ toc-num {
         </li>
       </ul>
     </section>
-    <section>
+    <section id="sec:nested-lists">
       <section-title>
-        <h2>Nested lists</h2>
+        <h2>Nested lists</h2><a class="enscribe-heading-link" href="#sec:nested-lists" aria-label="Link to this heading: Nested lists"></a>
       </section-title>
       <p>
         A <code>&#x3C;list></code> inside an item nests; the outer list resumes at the next marker. A
@@ -1431,9 +1479,9 @@ toc-num {
         </li>
       </ul>
     </section>
-    <section>
+    <section id="sec:marker-schemes-start-and-reversed">
       <section-title>
-        <h2>Marker schemes, start, and reversed</h2>
+        <h2>Marker schemes, start, and reversed</h2><a class="enscribe-heading-link" href="#sec:marker-schemes-start-and-reversed" aria-label="Link to this heading: Marker schemes, start, and reversed"></a>
       </section-title>
       <p>
         <code>marker=</code> sets the CSS <code>list-style-type</code>; <code>start</code> and <code>reversed</code> control an

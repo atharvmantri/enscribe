@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:first-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:first-section",
+                        "ariaLabel": "Link to this heading: First section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -231,7 +245,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-nested-sub-section"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -260,6 +276,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-nested-sub-section",
+                            "ariaLabel": "Link to this heading: A nested sub-section"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -337,7 +365,10 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 },
                 {
                   "type": "element",
@@ -597,12 +628,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:second-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -631,6 +667,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:second-section",
+                        "ariaLabel": "Link to this heading: Second section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -806,12 +854,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:third-section-no-footnotes"
+              },
               "children": [
                 {
                   "type": "element",
@@ -840,6 +893,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:third-section-no-footnotes",
+                        "ariaLabel": "Link to this heading: Third section: no footnotes"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -952,7 +1017,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

@@ -114,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:two-spellings",
+                        "ariaLabel": "Link to this heading: The same rows, bare and tagged"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1627,7 +1639,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-parse-flags-change-nothing"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1656,6 +1670,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-parse-flags-change-nothing",
+                        "ariaLabel": "Link to this heading: The parse flags change nothing"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1942,7 +1968,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         },

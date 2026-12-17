@@ -16,18 +16,9 @@
 import { ENSCRIBE_REGISTRY, ENSCRIBE_CROSSREF_REGISTRY } from '../../core/file-data-keys.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { isEnscribeTag } from './ast-helpers.js';
-import { TITLE_TAGNAME_MAP, findTitleNode } from './section-kinds.js';   // #506: the title rule's reader
+import { TITLE_TAGNAME_MAP, addressOf, textOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
 
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
-
-/** Concatenated text of an enscribe/mdast node's content (string or inline array). */
-function nodeText(node) {
-  if (node == null) return '';
-  if (node.type === 'text') return node.value ?? '';
-  if (typeof node.content === 'string') return node.content;
-  const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
-  return kids.map(nodeText).join('');
-}
 
 /**
  * The title/caption text of a referenceable node, number-free (the section-number
@@ -37,8 +28,8 @@ function nodeText(node) {
  * (fig/table/equation/…): the caption is the node's own pipe content.
  */
 function titleOf(node) {
-  if (TITLE_TAGNAME_MAP.has(node.tagname)) return clean(nodeText(findTitleNode(node)));
-  return clean(nodeText(node));
+  if (TITLE_TAGNAME_MAP.has(node.tagname)) return titleTextOf(node);
+  return clean(textOf(node));
 }
 
 /**
@@ -53,8 +44,7 @@ function titleOf(node) {
  * anchor), or null for an anchor outside any book-part (an article, or book front/
  * back-matter without one). This is the field the separate-pages publisher (P1) and
  * the lazy live path (L2/L3) need to resolve a cross-CHAPTER reference to the page /
- * chapter that owns it. It reads `book-part.id` — anchorless book-parts give null, so
- * a publisher that needs cross-page ownership assigns book-part ids before harvesting.
+ * chapter that owns it: the chapter's address (addressOf).
  *
  * @param {object} tree - the numbered mdast tree
  * @param {object} file - the VFile carrying file.data[ENSCRIBE_REGISTRY]
@@ -69,7 +59,7 @@ export function harvestCrossRefRegistry(tree, file) {
     const visit = (node, chapter) => {
       if (node == null) return;
       // Entering a book-part sets the owning chapter for everything inside it.
-      const owner = (isEnscribeTag(node, 'book-part')) ? (node.id ?? null) : chapter;
+      const owner = (isEnscribeTag(node, 'book-part')) ? addressOf(node) : chapter;
       if (isEnscribeTag(node) && typeof node.id === 'string' && node.id.includes(':') && !out.has(node.id)) {
         const entry = registry.findByLabel(node.id);
         if (entry) {

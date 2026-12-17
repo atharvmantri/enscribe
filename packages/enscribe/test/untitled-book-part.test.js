@@ -79,7 +79,7 @@ export function run() {
 
   block('a nested chapter in a single-file book part keeps its title', () => {
     const html = render('<meta type=book-part>\n<title | Outer>\n</meta>\n\n<chapter #ch:n | Nested>\n\nNested words.\n');
-    assert.ok(html.includes('<book-part id="ch:n" book-part-type="chapter"><meta><book-part-title><h3>Nested</h3></book-part-title></meta>'),
+    assert.ok(html.includes('<book-part id="ch:n" book-part-type="chapter"><meta><book-part-title><h3>Nested</h3><a class="enscribe-heading-link" href="#ch:n" aria-label="Link to this heading: Nested"></a></book-part-title></meta>'),
       `the nested chapter's title — got:\n${html.slice(html.indexOf('<book-part'), html.indexOf('<book-part') + 500)}`);
   });
 
@@ -91,8 +91,8 @@ export function run() {
 
   block('a section is unchanged: its own content is its title, in either form, empty included', () => {
     const html = render('<section>Methods</section>\n\nText.\n\n<section />\n\nMore.\n');
-    assert.ok(html.includes('<section><section-title><h2>Methods</h2></section-title><p>Text.</p></section>'), 'long form: the title');
-    assert.ok(html.includes('<section><section-title><h2></h2></section-title><p>More.</p></section>'), 'slash form: an empty title');
+    assert.ok(html.includes('<section id="sec:methods"><section-title><h2>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a></section-title><p>Text.</p></section>'), 'long form: the title');
+    assert.ok(html.includes('<section id="sec:section"><section-title><h2></h2></section-title><p>More.</p></section>'), 'slash form: an empty title');
   });
 
   block('a glossary holds its entries: its long form encloses its body, its pipe content is its title', () => {

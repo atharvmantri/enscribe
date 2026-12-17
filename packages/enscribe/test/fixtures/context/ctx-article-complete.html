@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1689,7 +1740,7 @@ note-list li {
   <article-body>
     <section id="intro" data-sec-type="intro">
       <section-title>
-        <h2>Introduction</h2>
+        <h2>Introduction</h2><a class="enscribe-heading-link" href="#intro" aria-label="Link to this heading: Introduction"></a>
       </section-title>
       <p>
         Elephant populations have been <b>declining</b> for decades, and their role as
@@ -1703,16 +1754,16 @@ note-list li {
     </section>
     <section id="methods" data-sec-type="methods">
       <section-title>
-        <h2>Methods</h2>
+        <h2>Methods</h2><a class="enscribe-heading-link" href="#methods" aria-label="Link to this heading: Methods"></a>
       </section-title>
-      <sub-section>
+      <sub-section id="sec:data-sources">
         <sub-section-title>
-          <h3>Data sources</h3>
+          <h3>Data sources</h3><a class="enscribe-heading-link" href="#sec:data-sources" aria-label="Link to this heading: Data sources"></a>
         </sub-section-title>
         <p>We compiled census data from twelve national parks.</p>
-        <sub-sub-section>
+        <sub-sub-section id="sec:satellite-imagery">
           <sub-sub-section-title>
-            <h4>Satellite imagery</h4>
+            <h4>Satellite imagery</h4><a class="enscribe-heading-link" href="#sec:satellite-imagery" aria-label="Link to this heading: Satellite imagery"></a>
           </sub-sub-section-title>
           <p>Woody cover came from MODIS at 250 m resolution.</p>
         </sub-sub-section>
@@ -1720,7 +1771,7 @@ note-list li {
     </section>
     <section id="results" data-sec-type="results">
       <section-title>
-        <h2>Results</h2>
+        <h2>Results</h2><a class="enscribe-heading-link" href="#results" aria-label="Link to this heading: Results"></a>
       </section-title>
       <p>The relationship between density <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></inline-math> and turnover is summarised by the model</p>
       <display-math id="eq:turnover"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span></span><equation-number>(1)</equation-number></display-math>
@@ -1756,7 +1807,7 @@ note-list li {
     </section>
     <section id="discussion" data-sec-type="discussion">
       <section-title>
-        <h2>Discussion</h2>
+        <h2>Discussion</h2><a class="enscribe-heading-link" href="#discussion" aria-label="Link to this heading: Discussion"></a>
       </section-title>
       <p>Reintroduction may be a cost-effective climate intervention.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup></p>
       <note-list class="footnotes">

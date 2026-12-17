@@ -20,11 +20,12 @@ import { run } from '../src/cli.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(__dirname, 'fixtures');
-// The three stored files hold those surfaces with three approved changes applied. #578: a settings block
+// The three stored files hold those surfaces with four approved changes applied. #578: a settings block
 // renders nothing, so its `<config></config>` line, and a back region it alone filled (on the page and
 // in BITS), are gone. #496: the JATS of a book part kept as its own file (the `chapterfile-*` inputs and
 // `glossary-file`), which main stored as the empty <article> it wrote, is the <book-part-wrapper> it
-// exports now. #496 GAP-J2: every JATS root declares xmlns:xlink. Every other byte is as stored.
+// exports now. #496 GAP-J2: every JATS root declares xmlns:xlink. A fourth since: #643, on the pages alone, each
+// heading's address and its sign. Every other byte is as stored.
 const TITLED_GOLDEN = join(FIXTURES, 'untitled-book-part', 'titled-surfaces.json');
 const GLOSSARY_GOLDEN = join(FIXTURES, 'untitled-book-part', 'glossary-main-surfaces.json');
 const WRITTEN_GOLDEN = join(FIXTURES, 'untitled-book-part', 'written-titles-main-surfaces.json');
@@ -41,8 +42,8 @@ const invoke = (argv) => {
 };
 
 // Collapse the formatter's ASCII whitespace between and inside tags (never U+00A0 / U+200B, which are
-// title content in two of the cases below).
-const squash = (s) => s.replace(/>[ \t\r\n]+</g, '><').replace(/[ \t\r\n]+/g, ' ');
+// title content in two of the cases below). The sign beside a heading (#643) goes too: it is the page's, not the title's.
+const squash = (s) => s.replace(/<a class="enscribe-heading-link"(?:"[^"]*"|[^>"])*><\/a>/g, '').replace(/>[ \t\r\n]+</g, '><').replace(/[ \t\r\n]+/g, ' ');
 const decodeNbsp = (s) => s.replace(/&#xA0;|&nbsp;/gi, ' ');
 const navs = (html) => html.match(/<nav[\s\S]*?<\/nav>/g) ?? [];
 const stripAssets = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '<style/>').replace(/<script[\s\S]*?<\/script>/g, '<script/>');
@@ -424,7 +425,7 @@ export function run_tests() {
         '<chapter | Titled>\n\nThird words.\n\n<appendix />\n\nAt the back.\n');
       const body = render(src);
       assert.equal(body.code, 0, 'render exits 0');
-      assert.ok(squash(body.out).includes('<book-part book-part-type="chapter"><meta><book-part-title><h2></h2></book-part-title></meta><p>First words.</p>'),
+      assert.ok(squash(body.out).includes('<book-part book-part-type="chapter" id="sec:chapter"><meta><book-part-title><h2></h2></book-part-title></meta><p>First words.</p>'),
         'an untitled, unnumbered chapter has an empty title element, as an untitled section does');
       const toc = render(src, '--toc');
       const rail = squash(navs(toc.out).find((n) => n.includes('enscribe-chapter-rail')) ?? '');
@@ -490,7 +491,7 @@ export function run_tests() {
       const src = write('anchor.emd', HEAD + '<chapter | Two>\n\nTwo words.\n\n<section | Section>\n\nSection words.\n\n<glossary>\n<glossary-entry #term:a>\n<dt | A>\n<dd | Aye.>\n</glossary-entry>\n</glossary>\n');
       const site = build(src, 'anchor');
       assert.ok(site.pages['two.html'].includes('<section id="sec:section"'), 'separate pages: the titled section keeps sec:section, as on main');
-      assert.ok(site.pages['glossary.html'].includes('<book-part id="sec:glossary"'), 'separate pages: the untitled glossary is anchored from its type');
+      assert.ok(/<book-part [^>]*id="sec:glossary"/.test(site.pages['glossary.html']), 'separate pages: the untitled glossary is anchored from its type');
       const scroll = render(src, '--toc').out;
       assert.ok(scroll.includes('<section id="sec:section"') && /<book-part [^>]*id="sec:glossary"/.test(scroll), 'single scroll: the same anchors as the separate pages');
       console.log('PASS: #506 — names and anchors: a titled entry keeps main\'s; an id names an untitled chapter before its type does; an untitled part is anchored from its type, last');

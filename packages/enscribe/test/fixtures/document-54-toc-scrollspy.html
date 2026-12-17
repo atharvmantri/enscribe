@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1483,13 +1531,13 @@ toc-num {
         </p>
         <section id="sec:introduction">
           <section-title>
-            <h2>Introduction</h2>
+            <h2>Introduction</h2><a class="enscribe-heading-link" href="#sec:introduction" aria-label="Link to this heading: Introduction"></a>
           </section-title>
           <p>Opening prose. The ToC lists this as a top-level entry linking to the section id.</p>
         </section>
         <section id="sec:methods">
           <section-title>
-            <h2>Methods</h2>
+            <h2>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
           </section-title>
           <p>
             The Methods section has sub-sections, which have sub-sub-sections — a three-level
@@ -1497,18 +1545,18 @@ toc-num {
           </p>
           <sub-section id="sec:data">
             <sub-section-title>
-              <h3>Data</h3>
+              <h3>Data</h3><a class="enscribe-heading-link" href="#sec:data" aria-label="Link to this heading: Data"></a>
             </sub-section-title>
             <p>A sub-section under Methods.</p>
           </sub-section>
           <sub-section id="sec:analysis">
             <sub-section-title>
-              <h3>Analysis</h3>
+              <h3>Analysis</h3><a class="enscribe-heading-link" href="#sec:analysis" aria-label="Link to this heading: Analysis"></a>
             </sub-section-title>
             <p>Another sub-section, this one with its own sub-sub-sections.</p>
             <sub-sub-section id="sec:regression">
               <sub-sub-section-title>
-                <h4>Regression</h4>
+                <h4>Regression</h4><a class="enscribe-heading-link" href="#sec:regression" aria-label="Link to this heading: Regression"></a>
               </sub-sub-section-title>
               <p>
                 A sub-sub-section — the deepest level. When this is the current section, its ToC
@@ -1517,7 +1565,7 @@ toc-num {
             </sub-sub-section>
             <sub-sub-section id="sec:validation">
               <sub-sub-section-title>
-                <h4>Validation</h4>
+                <h4>Validation</h4><a class="enscribe-heading-link" href="#sec:validation" aria-label="Link to this heading: Validation"></a>
               </sub-sub-section-title>
               <p>A second sub-sub-section under Analysis.</p>
             </sub-sub-section>
@@ -1525,19 +1573,19 @@ toc-num {
         </section>
         <section id="sec:results">
           <section-title>
-            <h2>Results</h2>
+            <h2>Results</h2><a class="enscribe-heading-link" href="#sec:results" aria-label="Link to this heading: Results"></a>
           </section-title>
           <p>A top-level section with one sub-section.</p>
           <sub-section id="sec:findings">
             <sub-section-title>
-              <h3>Findings</h3>
+              <h3>Findings</h3><a class="enscribe-heading-link" href="#sec:findings" aria-label="Link to this heading: Findings"></a>
             </sub-section-title>
             <p>A sub-section under Results.</p>
           </sub-section>
         </section>
         <section id="sec:conclusion">
           <section-title>
-            <h2>Conclusion</h2>
+            <h2>Conclusion</h2><a class="enscribe-heading-link" href="#sec:conclusion" aria-label="Link to this heading: Conclusion"></a>
           </section-title>
           <p>
             The final top-level section. When the reader scrolls to the bottom, this entry

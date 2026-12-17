@@ -38,7 +38,7 @@ There are exactly two places a person changes display settings, and they are dif
 - **What:** the document-scope display options of the edited document's `<config>`. The control set
   (#445) **generates from the single source**: every `config-options-doc.js` entry carrying `gear`
   metadata renders a control, grouped into collapsible sections by the source's own families
-  (Numbering, Table of contents, Citations & bibliography, Notes, Display / DSL / strict — the
+  (Numbering, Table of contents, Citations & bibliography, Notes, Headings, Display / DSL / strict — the
   Display section, home of the original theme + variant controls, opens by default). The selection
   rule for which keys carry `gear`: a **consumed, document-scope display option representable as a
   control** (boolean or a small value set). Free-text keys (`toc-title`, `bibliography-heading`,

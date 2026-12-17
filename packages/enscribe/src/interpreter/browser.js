@@ -206,6 +206,12 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
   };
 }
 
+/** The `#…` of the page's address, as the ids of the page are written: a browser hands over `#sec:μέθοδοι` escaped. */
+function placeInAddress() {
+  const hash = (typeof location !== 'undefined' && location.hash) || '';
+  try { return decodeURIComponent(hash); } catch { return hash; /* a stray % stays as written */ }
+}
+
 function goToId(id) {
   const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
   if (typeof el?.scrollIntoView === 'function') el.scrollIntoView();
@@ -708,7 +714,7 @@ export async function renderMasterIntoAsync(target, source, options = {}) {
 /** The current route: the `?chapter=` stem (‹empty› = cover) + the `#` section hash. */
 function currentRoute() {
   const search = (typeof location !== 'undefined' && location.search) || '';
-  const hash = (typeof location !== 'undefined' && location.hash) || '';
+  const hash = placeInAddress();
   return { chapter: new URLSearchParams(search).get('chapter') || '', hash };
 }
 
@@ -1859,7 +1865,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   };
 
   const scrollToHash = () => {
-    const anchor = ((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '');
+    const anchor = placeInAddress().replace(/^#/, '');
     if (anchor && typeof document !== 'undefined') {
       if (document.getElementById(anchor)) { (control?.goTo ?? goToId)(anchor); return; }
     }

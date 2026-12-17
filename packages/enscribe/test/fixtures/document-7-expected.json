@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:inline-csv"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:inline-csv",
+                        "ariaLabel": "Link to this heading: Inline CSV"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -359,12 +373,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:tsv"
+              },
               "children": [
                 {
                   "type": "element",
@@ -393,6 +412,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:tsv",
+                        "ariaLabel": "Link to this heading: TSV"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -589,12 +620,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:json"
+              },
               "children": [
                 {
                   "type": "element",
@@ -623,6 +659,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:json",
+                        "ariaLabel": "Link to this heading: JSON"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -797,12 +845,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:yaml"
+              },
               "children": [
                 {
                   "type": "element",
@@ -831,6 +884,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:yaml",
+                        "ariaLabel": "Link to this heading: YAML"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1005,12 +1070,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:markdown-pipe-table"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1039,6 +1109,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:markdown-pipe-table",
+                        "ariaLabel": "Link to this heading: Markdown pipe table"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1207,12 +1289,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:cross-references"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1241,6 +1328,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:cross-references",
+                        "ariaLabel": "Link to this heading: Cross-references"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1375,12 +1474,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:file-source"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1409,6 +1513,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:file-source",
+                        "ariaLabel": "Link to this heading: File source"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1656,12 +1772,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:unnumbered-table"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1690,6 +1811,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:unnumbered-table",
+                        "ariaLabel": "Link to this heading: Unnumbered table"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1852,7 +1985,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }
