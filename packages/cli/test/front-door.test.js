@@ -238,6 +238,24 @@ export async function run_tests() {
     console.log('PASS: front-door — the committed README holds the home page\'s words, and says where to edit them');
   }
 
+  // ── 5a. The page "What Works Today" (notes/specs/documentation.md, its row) ────────────────────
+  // Every row says that it works or that it is planned, and a planned row links the issue that plans it. Its table
+  // carries no number: a "Table 1." with nothing after it reads as a mistake (reply 19).
+  {
+    const page = join(ROOT, 'docs-source', 'what-works', 'index.emd');
+    const rows = readFileSync(page, 'utf8').split('\n').filter((l) => l.startsWith('|') && !/^\|\s*-/.test(l)).slice(1);
+    assert.ok(rows.length > 0, 'the page has its table');
+    for (const row of rows) {
+      const [, what, today] = row.split(/(?<!\\)\|/).map((c) => c.trim());
+      assert.ok(/\bworks?\b/i.test(today) || /\bplanned\b/i.test(today), `"${what}": says that it works or that it is planned (${today})`);
+      if (/\bplanned\b/i.test(today)) assert.match(today, /issues\/\d+/, `"${what}": planned, so it links the issue that plans it`);
+    }
+    const r = invoke(['render', page]);
+    assert.equal(r.code, 0, r.err);
+    assert.ok(!r.out.includes('<table-label'), 'its table carries no number');
+    console.log(`PASS: front-door — What Works Today: ${rows.length} rows, each working or planned with its issue; the table has no number`);
+  }
+
   // ── 5. A website's <meta> classes go on the top bar's brand ────────────────────────────────────
   {
     const bar = (classes) => buildWebsiteTopBar({ title: 'Site', icon: 'm.svg', firstSlug: 'home', classes }, [], '');
