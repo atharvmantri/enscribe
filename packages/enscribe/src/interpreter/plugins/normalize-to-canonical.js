@@ -1424,9 +1424,12 @@ function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
   const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
+  // A link's first word, when it has no `href=`, is where it leads (Group A1.6), never a flag: `<a download>` is a link
+  // to the page named download, and the flag is written `+download` (#824).
+  const target = node.tagname === 'a' && node.kwargs?.href == null ? positional[0] : undefined;
   const remaining = [];
   for (const p of positional) {
-    if (typeof p === 'string' && isKnownBoolean(node.tagname, p)) {
+    if (typeof p === 'string' && p !== target && isKnownBoolean(node.tagname, p)) {
       if (isConfig) {
         node.kwargs = node.kwargs ?? {};
         if (!(p in node.kwargs)) node.kwargs[p] = 'true'; // == <config name=true>

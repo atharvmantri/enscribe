@@ -1241,6 +1241,16 @@ export:
     limit: format
     back: a
     round-trip: degrades
+  - id: a-save
+    from: a[download]
+    example: |-
+      See <a href=https://example.org/notes.pdf +download | the notes> now.
+    disposition: degrades
+    to: Link
+    message: "A link's `download`, which asks the browser to save the file, is not written."
+    limit: format
+    back: a
+    round-trip: degrades
   - id: a-title
     from: a[title]
     example: |-

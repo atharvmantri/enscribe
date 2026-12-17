@@ -515,13 +515,13 @@ export async function renderAsync(source, options = {}) {
 
 /** renderAsync, and the files it read: what an editor opened on the page renders from. */
 async function readDocument(source, options) {
-  const { loadSource, ...pipelineOptions } = options;
+  const { loadSource, data = {}, ...pipelineOptions } = options;
   const proc = getPipeline(pipelineOptions);
   const load = loadSource ?? fetchReader();
   const loaded = {};
   let parsed = null;   // parsed once; each pass runs on a copy (the global pass changes its tree in place)
   for (;;) {
-    const file = new VFile({ value: source, data: { [ENSCRIBE_LOADED_SOURCES]: loaded } });
+    const file = new VFile({ value: source, data: { ...data, [ENSCRIBE_LOADED_SOURCES]: loaded } });
     if (!parsed) parsed = proc.parse(file);
     const numbered = proc.runSync(structuredClone(parsed), file);
     const missed = missedReads(file).filter((src) => !(src in loaded));
@@ -674,14 +674,15 @@ async function readMaster(source, options) {
   // #630: `masterName` — the master's own file name — heads the include chain exactly as the command
   // line's `basename(path)` does, so a cycle through the master is caught at the same step live and
   // built. It is not a pipeline option.
-  const { masterName = '', loadSource, ...pipelineOptions } = options;
+  const { masterName = '', loadSource, data = {}, ...pipelineOptions } = options;
   const proc = getPipeline(pipelineOptions);
   // #426: structural gate — parse once, then ask the parsed tree. A fenced/inline src-form
   // is literal text, never an entry, so a page that TEACHES `<include src>` renders as the
   // plain article it is. The parsed master is the first pass's master (no second parse).
   const masterTree = proc.parse(source);
-  if (!hasMasterSrcEntries(masterTree)) return readDocument(source, { ...pipelineOptions, loadSource });
+  if (!hasMasterSrcEntries(masterTree)) return readDocument(source, { ...pipelineOptions, loadSource, data });
   const { numbered, file, loaded } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  Object.assign(file.data, data);
   // The run file carries the files read through BOTH the global pass (library-load resolves the
   // bibliographies; numbering and ref/cite resolution) AND stringify (the table handler reads the data
   // via the compiler, which has the file — handlers do not), so config set during the pass is
@@ -789,7 +790,7 @@ function bindRouteNav(root, route, onNav) {
  * @returns {Promise<Element>} the mounted element (after the initial view renders).
  */
 export async function mountLiveBook(target, source, options = {}) {
-  const { editor, editorFactory, edit, editDebounceMs, masterName = '', loadSource, files = null, ...pipelineOptions } = options;
+  const { editor, editorFactory, edit, editDebounceMs, masterName = '', loadSource, files = null, site = null, ...pipelineOptions } = options;
   const root = typeof target === 'string' ? document.querySelector(target) : target;
   if (!root) {
     throw new Error(`mountLiveBook: target not found: ${String(target)}`);
@@ -801,13 +802,15 @@ export async function mountLiveBook(target, source, options = {}) {
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
   const { numbered, file: loadedFile } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  const links = linksOfCopy(site);
+  Object.assign(loadedFile.data, links.data);
   // (loadAndAssembleMaster ran the global pass once, over the whole book, reading every file it names before any
   // chapter compiles: it numbers every target and resolves every cross-reference without rendering.)
   const book = liveBook({
     region: root, proc, source, masterName, numbered, file: loadedFile,
     loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {},
     control: standaloneControl({ editor, editorFactory, edit }),
-    debounceMs: editDebounceMs, assets: { files },
+    debounceMs: editDebounceMs, assets: { files, site }, fileData: () => links.data, finish: links.finish,
   });
   // #221: inject the active book-nav CSS once (no-op at defaults — a default book adds none).
   injectBookNavStyles(book.bookNav);
@@ -1207,25 +1210,26 @@ function liveBook({
  * @returns {Promise<Element>} the mounted element (after the article renders).
  */
 export async function mountLiveArticle(target, source, options = {}) {
-  const { editor, editorFactory, edit, editDebounceMs, pristineHtml = null, masterName = '', loadSource, files = null, ...pipelineOptions } = options;
+  const { editor, editorFactory, edit, editDebounceMs, pristineHtml = null, masterName = '', loadSource, files = null, site = null, ...pipelineOptions } = options;
   const root = typeof target === 'string' ? document.querySelector(target) : target;
   if (!root) {
     throw new Error(`mountLiveArticle: target not found: ${String(target)}`);
   }
-  const { html, loaded } = await readMaster(source, { ...pipelineOptions, masterName, loadSource });
+  const links = linksOfCopy(site);
+  const { html, loaded } = await readMaster(source, { ...pipelineOptions, masterName, loadSource, data: links.data });
   // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
   // every injected script (hover previews, mermaid) dead.
-  swapLiveContent(root, html, { files });
+  swapLiveContent(root, links.finish(html), { files, site });
 
   const control = standaloneControl({ editor, editorFactory, edit });
   if (!control) return root;
   const proc = getPipeline(pipelineOptions);
-  const render = (edited) => renderLoaded({ proc, source: edited, masterName, loaded });
+  const render = (edited) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data }));
   const changes = pageChanges(() => source);
   await control.show({
     region: root, changes,
     begin: (adapter) => editArticle({
-      region: root, file: masterName, changes, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files },
+      region: root, file: masterName, changes, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files, site },
       control, pristineHtml, documentTier: { proc },
     }),
   });
@@ -1415,16 +1419,11 @@ function showSiteArticle({ control, region, proc, file, changes, undrawn, render
  */
 export async function editBuiltPage({ page, source, references, mode, kept = null, gone = false, editorFactory }) {
   const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip', dslMode: 'skip' });   // the page's head has the first two
-  const targets = new Map(Object.entries(references.targets));
-  const site = siteLinks({
-    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
-  });
-  const addressOf = (slug, stem) => {
+  const links = builtSiteLinks(references, (slug, stem) => {
     if (slug === page.slug && page.chapter != null) return `${stem ?? 'index'}.html`;   // within this book
     const to = references.pages[slug];
     return to ? `${page.up}${to.address}${stem ? `${stem}.html` : ''}` || './' : null;
-  };
-  const links = { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
+  });
   const loaded = Object.fromEntries(Object.entries(source.files).map(([name, file]) => [name, typeof file === 'string' ? { content: file } : file]));
   const region = document.querySelector('.enscribe-site .content');
   const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, up: page.up, mode });
@@ -1511,11 +1510,47 @@ function swapLiveContent(region, html, assets = {}) {
   executeAssets(region).catch(() => {});
 }
 
-/** The files a drawn page shows: beside its own source on a website (#352), or carried in a one-file page (#626). */
-function showFiles(region, { pageSrcDir = null, files = null } = {}) {
+/**
+ * The files a drawn page shows: beside its own source on a website (#352), or carried in a one-file page (#626). In
+ * a one-file copy of a website's page, what is not carried is beside the page where it is published (#824).
+ */
+function showFiles(region, { pageSrcDir = null, files = null, site = null } = {}) {
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
   if (files) showCarriedFiles(region, files);
+  if (site) resolveWebsitePageAssets(region, publishedAt(site, site.slug));
 }
+
+/** Where a page of a site is published, for a one-file copy of one of its pages (#824): its folder, or a book's chapter. */
+const publishedAt = (site, slug, stem = null) => {
+  const page = site.references.pages[slug];
+  return page ? new URL(`${page.address}${stem ? `${stem}.html` : ''}`, site.base).href : null;
+};
+
+/**
+ * What a page of a built site refers to in the others, from the site's references (`enscribe-references.json`: each
+ * page's place and each target's): the run file's start (`data`), and `finish`, which writes each reference to another
+ * page as the address `addressOf` gives (routesToAddresses). The editor on a built page (#719) and a one-file copy of a
+ * page (#824) both read the site so.
+ */
+function builtSiteLinks(references, addressOf) {
+  const targets = new Map(Object.entries(references.targets));
+  const site = siteLinks({
+    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
+  });
+  return { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
+}
+
+/**
+ * A one-file copy of a website's page (#824; delivery-modes.md §Mode: Single-file) carries where the site is published:
+ * its references to the site's pages lead there, as they lead on the site itself. Its own routes stay its own.
+ * @returns {{data: object, finish: (html: string) => string}}
+ */
+function linksOfCopy(site) {
+  if (!site) return { data: {}, finish: (html) => html };
+  const links = builtSiteLinks(site.references, (slug, stem) => (slug === site.slug ? null : publishedAt(site, slug, stem)));
+  return { data: links.data(site.slug), finish: (html) => links.finish(html, site.slug) };
+}
+
 
 // #626: a one-file page's display pass — the website's page-asset pass (resolveWebsitePageAssets, #352)
 // with the files the page carries as its base instead of a page folder: a content `src` that names a
@@ -2017,7 +2052,7 @@ export async function mountLiveShell(target, url, options = {}) {
  * @returns {Promise<Element>} the mounted element.
  */
 export async function mountLiveDocument(target, source, options = {}) {
-  const { edit: asked, editorFactory, editDebounceMs, masterName, files = null, ...pipelineOptions } = options;
+  const { edit: asked, editorFactory, editDebounceMs, masterName, files = null, site = null, ...pipelineOptions } = options;
   const el = typeof target === 'string'
     ? (typeof document !== 'undefined' ? document.querySelector(target) : null)
     : target;
@@ -2042,17 +2077,20 @@ export async function mountLiveDocument(target, source, options = {}) {
   const mountOptions = { ...pipelineOptions, editorFactory, edit, editDebounceMs, masterName };
   // #626: a one-file page passes the files it carries; its reader reads them, and its display pass shows
   // its pictures from them (delivery-modes.md §Mode: Single-file). A website's pages are not carried.
-  const carried = files ? { files, loadSource: carriedFilesReader(files) } : {};
+  const carried = { ...(files && { files, loadSource: carriedFilesReader(files) }), ...(site && { site }) };
   // #392: standalone shells (article/book — no top bar) get the FLOATING chrome corner (the website type
   // renders the corner inside its own top bar instead). #430: first honor the document's <config
   // theme-variant> default on the root (the live variant-drop fix) so the corner's bindSettingsPanel captures
   // it as the document default the reader tier falls back to.
   if (type !== 'website') {
-    applyDocumentThemeVariant(readMasterConfig(proc, source));
+    // #824: a one-file copy of a website's page looks as the page does on the site: the site's theme and light or dark.
+    const look = site ? new Map([['theme', site.theme], ['theme-variant', site.variant]]) : null;
+    applyDocumentThemeVariant(look ?? readMasterConfig(proc, source));
     // #452: a live standalone BOOK loses its `<config theme>` at the renderChapter/extractBookPart seam, so
     // inject the token theme into the head here (the static separate-pages book does the same in pageShell).
     // Article-only surfaces keep their theme from their own render, so this is scoped to the book.
-    if (type === 'book') applyDocumentTheme(readMasterConfig(proc, source));
+    if (look) applyDocumentTheme(look);
+    else if (type === 'book') applyDocumentTheme(readMasterConfig(proc, source));
     // An article that can be edited gets its corner from its own mount, with the control (standaloneControl), and
     // so does a book; a page that cannot has the gear alone. The gear's document tier is an article's: a BOOK is
     // deliberately excluded on BOTH surfaces, and this narrowing is kept on purpose: a book's live loop edits its

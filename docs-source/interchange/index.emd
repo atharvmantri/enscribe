@@ -703,7 +703,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
@@ -834,6 +834,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `a[target]` |  | `Link[target]` | A link's `target`, the window it opens in, is not written. (a limit of Pandoc's tree) | `a` (degrades) |
+| `a[download]` |  | `Link` | A link's `download`, which asks the browser to save the file, is not written. (a limit of Pandoc's tree) | `a` (degrades) |
 | `q[cite]` |  | `Quoted[type=DoubleQuote]` | A quotation's source address is not written. (a limit of Pandoc's tree) | `q` (degrades) |
 | `blockquote[cite]` |  | `BlockQuote` | A quotation's source address is not written. (a limit of Pandoc's tree) | `blockquote` (degrades) |
 | `blockquote[type]` |  | `BlockQuote` | A quotation's type is not written. (a limit of Pandoc's tree) | `blockquote` (degrades) |
@@ -1315,7 +1316,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
@@ -1641,7 +1642,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
