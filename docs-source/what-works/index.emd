@@ -16,4 +16,4 @@ What the home page names, and where each stands today. Something that is planned
 | A document as one HTML file | Works: open it in a browser, read it, edit it and save it. In Chrome and Edge, Save writes the file again; in Firefox and Safari, Save downloads a copy. |
 | A source file and one command | Works: keep the document as a `.emd` file, and `enscribe build` turns it into a page. |
 | Import | Works from Word, LaTeX, Quarto, R Markdown and JATS. |
-| Export | Works to LaTeX, Quarto and JATS, and to BITS for a book. Export to Word is planned (<a https://github.com/enscribejs/enscribe/issues/189 \| #189>). |
+| Export | Works to LaTeX, Quarto and JATS, and to BITS for a book. Export to Word is planned (<a https://github.com/enscribejs/enscribe/issues/536 \| #536>). |

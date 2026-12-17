@@ -66,8 +66,11 @@ install lines and the license.
   its logo, whose words are "Enscribe".
 - **A picture whose description is empty** is decoration (HTML's own rule; a screen reader skips
   it too) and is not carried. Any other form the generator does not know makes it fail, naming the
-  form: a new kind of content on the home page is a decision about the README, not something the
-  generator guesses.
+  form, and so does an id, a class, a flag or an attribute the README cannot carry (a link's address
+  is carried; its `title=` is not): a new kind of content on the home page is a decision about the
+  README, not something the generator guesses or drops.
+- **A note inside a link's words** stands right after the link, where the site shows it
+  (`notes/specs/idioms.md`); GitHub does not take a footnote inside a link.
 - **Links to the site's pages are reference links.** A link to a page of the site,
   `<a try-it | try it now!>`, becomes `[try it now!][try-it]`, and the marked part ends with one
   definition for each page of the site, in the menu's order: the page's address on the published
@@ -76,7 +79,12 @@ install lines and the license.
   then the page's name; the home page is the address itself). The hand-written parts of the README
   link to the site's pages the same way (`[For contributors][contributors]`), so the site's address
   is written in one place, the build command: when it changes, `docs:gen` changes the README with
-  it. A link to an address outside the site is carried as written.
+  it. Every `[words][label]` in the README must name a page: the generator fails, naming the label,
+  when one does not (a page renamed, a label mistyped). A link to an address with a scheme
+  (`https:`, `mailto:`) is carried as written; an address relative to the home page (`paper.pdf`,
+  `#why`) is made whole against the home page's address on the site, as the one-file copy of a page
+  does (`delivery-modes.md`), since on GitHub it would be read against the repository. A link with
+  no address fails.
 
 ### Preserved hand-authored chapters (the one exception)
 

@@ -626,7 +626,9 @@ styling), and the external DSLs (§9, which share the figure counter).
   is. The class goes on the element that shows the picture: `<fig .logo src=… />`
   (the class lands on the `<figure>`), or a website's `<meta>` for the site's icon
   in its top bar (`master-document.md`, the website's chrome). On a dark page the
-  stylesheet draws it light (`.logo img { filter: invert(1) }`), keyed to the same
+  stylesheet draws it light (`:is(figure.logo, .enscribe-site-brand.logo) img { filter:
+  invert(1) }`: those two and no other; a `.logo` elsewhere, on a box of pictures say,
+  turns nothing), keyed to the same
   switch as the dark palette: the root's `data-theme-variant="dark"`, or the
   reader's dark setting (`prefers-color-scheme: dark`) when the root does not say
   `data-theme-variant="light"`. Those are the two scopes of the generated dark

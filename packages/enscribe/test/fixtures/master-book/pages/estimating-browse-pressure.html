@@ -725,22 +725,6 @@ figure {
  *     nested KaTeX glyph <svg> inside math, which must keep its own layout;
  *   - display equations — centred by KaTeX's own `.katex-display { text-align: center }`
  *     and the math-environment rules above, independent of this rule. */
-/* RQ-FRM-S8 (#829): a picture marked `logo` is a one-colour mark, drawn dark on a clear ground; on a
- * dark page it is drawn light. The class is on what shows the picture: a <fig .logo> (its <figure>), or a
- * website's <meta .logo> (the top bar's brand). The two scopes are those of the generated dark blocks
- * at the end of this file: the site's switch says dark, or the reader's setting is dark and the switch
- * does not say light. A filter is not a colour token, so the dark generator does not carry it and the
- * scopes are restated here, as hover-preview.css restates them. One colour inverted is one colour, so
- * the mark comes out exact; a picture in several colours is not marked. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme-variant="light"]) .logo img {
-    filter: invert(1);
-  }
-}
-:root[data-theme-variant="dark"] .logo img {
-  filter: invert(1);
-}
-
 figure img {
   max-width: 100%;
   height: auto;
@@ -752,6 +736,23 @@ figure > svg {
   display: block;
   margin: 0 auto;
   max-width: 100%;
+}
+
+/* RQ-FRM-S8 (#829): a picture marked `logo` is a one-colour mark, drawn dark on a clear ground; on a
+ * dark page it is drawn light. The class is on what shows the picture, and the rule names exactly those:
+ * a <fig .logo> (its <figure>), and the top bar's brand when the website's <meta> is marked `.logo`. A
+ * `.logo` anywhere else draws nothing differently. The two scopes are those of the generated dark blocks
+ * at the end of this file: the site's switch says dark, or the reader's setting is dark and the switch
+ * does not say light. A filter is not a colour token, so the dark generator does not carry it and the
+ * scopes are restated here, as hover-preview.css restates them. One colour inverted is one colour, so
+ * the mark comes out exact; a picture in several colours is not marked. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-variant="light"]) :is(figure.logo, .enscribe-site-brand.logo) img {
+    filter: invert(1);
+  }
+}
+:root[data-theme-variant="dark"] :is(figure.logo, .enscribe-site-brand.logo) img {
+  filter: invert(1);
 }
 
 figcaption {

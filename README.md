@@ -91,7 +91,7 @@ npm install -g @enscribejs/cli      # the enscribe command (Node.js 22 or later)
 npm install @enscribejs/enscribe    # the library, for a Node or browser project
 ```
 
-To import or export Quarto, R Markdown or LaTeX, the command also needs [Pandoc](https://pandoc.org/installing.html) 3.10 or later on your PATH.
+To import Word, Quarto, R Markdown or LaTeX, or to export Quarto or LaTeX, the command also needs [Pandoc](https://pandoc.org/installing.html) 3.10 or later on your PATH.
 
 In a browser, Enscribe needs Safari 16.4 or later, or a current Chrome, Edge or Firefox: a library it is built on uses a kind of text pattern (a regular-expression lookbehind) that older browsers cannot read.
 

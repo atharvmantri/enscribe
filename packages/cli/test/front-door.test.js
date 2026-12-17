@@ -135,7 +135,7 @@ function installDom(files) {
 export async function run_tests() {
   // Imported here, not above: a name that is missing fails this test, not the whole suite's loading.
   const { pageAddresses } = staticWebsite;
-  const { readmeWords, readmeRegion, spliceReadme, siteUrlOfBuild, README_BEGIN, README_END } = await import('../../../docs-gen/readme-words.mjs');
+  const { readmeWords, readmeRegion, spliceReadme, siteUrlOfBuild, checkReferenceLabels, README_BEGIN, README_END } = await import('../../../docs-gen/readme-words.mjs');
   assert.equal(typeof pageAddresses, 'function', 'static-website.js gives each page\'s address (pageAddresses)');
 
   // ── 1. The README's words ──────────────────────────────────────────────────────────────────────
@@ -149,7 +149,20 @@ export async function run_tests() {
     throwsNaming(() => words('<fig src="p.png" alt="A picture" />'), /picture.*words|description/i, 'a picture with words is not decoration: it fails');
     throwsNaming(() => words('See <a try-it>.'), /no words/i, 'a page link with no words fails');
     throwsNaming(() => words('See <a nowhere | there>.'), /nowhere/, 'a link naming no page of the site fails, naming it');
+    // An id, a class, a flag or another attribute would be lost: refused, named (the review's finding 6).
+    throwsNaming(() => words('See <a https://example.org/x title="T" | there>.'), /title=/, 'a link\'s other attribute is refused, named');
+    throwsNaming(() => words('Some <b .loud | strong> words.'), /class \.loud/, 'a class is refused, named');
+    throwsNaming(() => words('<section #why | Why>\n\nWords.'), /id #why/, 'a heading\'s id is refused, named');
+    throwsNaming(() => words('See <a #why | below>.'), /no address.*#why is its id/, 'a link with no address (its # is its id) is refused');
     console.log('PASS: front-door — the README\'s words fail on what they cannot carry, naming it');
+
+    // A heading written as a tag is a heading (finding 5); an address relative to the home page is made whole against the
+    // home page's address on the site, as the one-file copy does (finding 1); a note in a link's words stands after the
+    // link, where the site shows it (finding 7).
+    const more = words('<section | Why>\n\nSee <a paper.pdf | the paper>, <a href="#why" | below>, <a https://example.org/x | there> and <a try-it | the tour<note | A note.>>.');
+    assert.equal(more, '## Why\n\nSee [the paper](https://example.org/site/paper.pdf), [below](https://example.org/site/#why), [there](https://example.org/x) and [the tour][try-it][^1].\n\n[^1]: A note.\n\n'
+      + more.slice(more.indexOf('<!--')), 'tag headings, relative addresses made whole, a note after its link');
+    console.log('PASS: front-door — a tag heading, an address relative to the home page, a note in a link\'s words');
 
     // The marked part is written between its lines and nowhere else; with no marked lines, nothing is guessed.
     const readme = `# Logo\n\nBadges.\n\n${README_BEGIN}\n\nold words\n\n${README_END}\n\n## Install\n`;
@@ -164,7 +177,10 @@ export async function run_tests() {
   {
     const pkg = (script) => JSON.stringify({ scripts: { 'build:site': script } });
     assert.equal(siteUrlOfBuild(pkg('x && node enscribe.js build docs-source/index.emd -o site --site-url https://a.example/b/ --one-file try-it')), 'https://a.example/b/');
-    assert.equal(siteUrlOfBuild(pkg('node enscribe.js build i.emd --site-url=https://a.example/b')), 'https://a.example/b/');
+    assert.equal(siteUrlOfBuild(pkg('node enscribe.js build i.emd --site-url https://a.example/b')), 'https://a.example/b/', 'the folder\'s address ends in /');
+    // Read as the command reads it (finding 9): the command takes `--site-url <address>` only, and refuses an address with a query.
+    throwsNaming(() => siteUrlOfBuild(pkg('node enscribe.js build i.emd --site-url=https://a.example/b')), /--site-url/, 'a form the command does not read: it fails');
+    throwsNaming(() => siteUrlOfBuild(pkg('node enscribe.js build i.emd --site-url https://a.example/b/?x=1')), /--site-url needs/, 'an address the command refuses: it fails');
     throwsNaming(() => siteUrlOfBuild(pkg('node enscribe.js build i.emd -o site')), /--site-url/, 'a build with no address: it fails');
     const real = siteUrlOfBuild(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     assert.match(real, /^https:\/\/.+\/$/, `the docs build names the site's address (${real})`);
@@ -182,6 +198,23 @@ export async function run_tests() {
     assert.ok(listed.some((p) => p.path.includes('/')), 'a page in a menu group sits under the group\'s folder');
     assert.equal(listed[0].path, '', 'the home page is the site\'s address itself');
     console.log(`PASS: front-door — pageAddresses gives the build's paths (${said.join(', ')})`);
+
+    // The cases a page's name and place can take (the review's finding 8): a page written in the main file, a page whose
+    // file is missing (the build gives it an error page at its address), two pages with one title, a group.
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-front-door-a-'));
+    try {
+      const edge = '<meta type=website>\n<title | Edge>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n<item | Imprint>\n\nWritten in the main file.\n\n<nav-group title="Group">\n<item src="ghost" | Ghost>\n<item src="a" | Same>\n<item src="b" | Same>\n</nav-group>\n</nav>\n';
+      for (const f of ['home', 'a', 'b']) writeFileSync(join(dir, `${f}.emd`), `Words of ${f}.\n`);
+      const listed2 = pageAddresses({ masterSource: edge, masterDir: dir });
+      const built2 = [...buildStaticWebsite({ masterSource: edge, masterDir: dir, defaultCss: '' }).pages.keys()]
+        .filter((p) => p.endsWith('index.html') && p !== 'not-found/index.html').sort();
+      const said2 = listed2.map((p) => (p.path === '' ? 'index.html' : `${p.path}/index.html`)).sort();
+      assert.deepEqual(said2, built2, 'every page, written in the main file, missing or named twice, is where the build writes it');
+      assert.equal(new Set(listed2.map((p) => p.slug)).size, listed2.length, 'two pages with one title have two names');
+      console.log(`PASS: front-door — pageAddresses on the hard cases (${said2.join(', ')})`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 
   // ── 4. The committed README ────────────────────────────────────────────────────────────────────
@@ -197,6 +230,8 @@ export async function run_tests() {
       siteUrl: siteUrlOfBuild(readFileSync(join(ROOT, 'package.json'), 'utf8')),
     });
     assert.equal(readmeRegion(readme), made, 'between the marked lines stands what the home page makes');
+    checkReferenceLabels(readme);   // every [words][page] the README uses names a page
+    throwsNaming(() => checkReferenceLabels(`${readme}\nSee [the guide][no-such-page].\n`), /no-such-page/, 'a hand-written link to no page: it fails, naming it');
     const outside = readme.replace(readmeRegion(readme), '');
     assert.ok(!outside.includes(siteUrlOfBuild(readFileSync(join(ROOT, 'package.json'), 'utf8'))),
       'the site\'s address is not written by hand outside the marked part: the hand-written parts link through its definitions');
@@ -252,7 +287,7 @@ export async function run_tests() {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
     writeFileSync(join(dir, 'm.svg'), svg);
     const docs = {
-      hidden: '<meta>\n<title .visually-hidden | Enscribe>\n</meta>\n\n<fig -numbered .logo src="m.svg" alt="" />\n\n<fig -numbered src="m.svg" alt="" />\n\nWords.\n',
+      hidden: '<meta>\n<title .visually-hidden | Enscribe>\n</meta>\n\n<fig -numbered .logo src="m.svg" alt="" />\n\n<fig -numbered src="m.svg" alt="" />\n\n<aside .logo>\n\n<fig -numbered src="m.svg" alt="" />\n\n</aside>\n\nWords.\n',
       untitled: '<meta slug=untitled>\n</meta>\n\nWords.\n',
       titled: '<meta>\n<title | A title>\n</meta>\n\nWords.\n',
       byline: '<meta>\n<title .visually-hidden | Enscribe>\n<author | Someone>\n</meta>\n\nWords.\n',
@@ -311,15 +346,16 @@ export async function run_tests() {
     const filters = (variant) => pg.eval((v) => {
       if (v) document.documentElement.setAttribute('data-theme-variant', v); else document.documentElement.removeAttribute('data-theme-variant');
       const imgs = [...document.querySelectorAll('figure img')];
-      return { marked: getComputedStyle(imgs[0]).filter, plain: getComputedStyle(imgs[1]).filter };
+      // imgs[2]: a picture inside another element marked `.logo` (the rule names a marked figure and the brand alone).
+      return { marked: getComputedStyle(imgs[0]).filter, plain: getComputedStyle(imgs[1]).filter, inside: getComputedStyle(imgs[2]).filter };
     }, variant);
     await pg.goto(url.hidden);
     await pg.emulateColorScheme('light');
-    assert.deepEqual(await filters(null), { marked: 'none', plain: 'none' }, 'light, no switch: drawn as it is');
-    assert.deepEqual(await filters('dark'), { marked: 'invert(1)', plain: 'none' }, 'the site\'s switch says dark: the mark is drawn light, the plain picture not');
+    assert.deepEqual(await filters(null), { marked: 'none', plain: 'none', inside: 'none' }, 'light, no switch: drawn as it is');
+    assert.deepEqual(await filters('dark'), { marked: 'invert(1)', plain: 'none', inside: 'none' }, 'the site\'s switch says dark: the mark is drawn light, the plain picture not');
     await pg.emulateColorScheme('dark');
-    assert.deepEqual(await filters(null), { marked: 'invert(1)', plain: 'none' }, 'the reader\'s setting is dark and the switch says nothing: drawn light');
-    assert.deepEqual(await filters('light'), { marked: 'none', plain: 'none' }, 'the switch says light: drawn as it is, whatever the reader\'s setting');
+    assert.deepEqual(await filters(null), { marked: 'invert(1)', plain: 'none', inside: 'none' }, 'the reader\'s setting is dark and the switch says nothing: drawn light');
+    assert.deepEqual(await filters('light'), { marked: 'none', plain: 'none', inside: 'none' }, 'the switch says light: drawn as it is, whatever the reader\'s setting');
     console.log('PASS: front-door Tier 2 — a one-colour mark follows the site\'s switch, then the reader\'s setting');
 
     await pg.goto(url.site);

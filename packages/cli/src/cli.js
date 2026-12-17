@@ -949,7 +949,7 @@ function readDefaultCss() {
  * Where a website is published, as `--site-url` gives it (#824): the address of the folder its home page stands in,
  * with no query or `#…`; it ends in `/`, so the pages' addresses are made from it.
  */
-function siteAddress(given) {
+export function siteAddress(given) {
   let url;
   try { url = new URL(given ?? ''); } catch { url = null; }
   if (!url || !/^https?:$/.test(url.protocol) || url.search || url.hash || /\.[a-z0-9]+$/i.test(url.pathname)) {

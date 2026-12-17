@@ -125,37 +125,60 @@ function settlePageSlug(page, source, usedSlugs, warnings) {
 }
 
 /**
- * Each page of a website and its path on the built site, in the menu's order, without rendering a page
- * (#829): the README's links to the site's pages are made from it. The same steps as buildStaticWebsite —
- * the master's menu, each page's slug (settlePageSlug, from the page's own source), then the menu's groups
- * (buildNavPaths) — so a path here is where the build writes that page. A page whose source cannot be read
- * keeps its menu slug, as the build gives it an error page at that address. The home page's path is ''.
+ * A website's menu: its master read through the document pipeline, which builds the nav model (#246). The
+ * build's first step, shared with pageAddresses (#829).
+ * @returns {{ proc: object, file: VFile, entries: Array }}
+ */
+function readSiteMenu(masterSource, masterDir) {
+  const proc = buildDocumentPipeline({ assetsDir: masterDir });
+  const file = new VFile({ path: 'index.emd', value: masterSource });
+  proc.runSync(proc.parse(masterSource), file);
+  return { proc, file, entries: file.data?.[ENSCRIBE_NAV_MODEL]?.entries ?? [] };
+}
+
+/**
+ * Every page of a website, read and named, and the path the build writes it at (#300; shared by #829). In the
+ * menu's order, each page's source is found (a page written in the main file has none; a page whose source cannot
+ * be read is `failed` and keeps its menu slug, as the build gives it an error page at that address); then its slug
+ * is settled (settlePageSlug) and the nav model takes it; then the menu's groups give the paths (buildNavPaths),
+ * the home page, the first, at ''. The build reads its pages through this, and pageAddresses lists them through
+ * it, so the README's links to the site's pages and the built site cannot disagree. What settling a slug says is
+ * handed back per page (`slugWarnings`), for the build to say where it always has.
+ *
+ * @returns {{ pages: Array<{ page, resolved, source, failed, slug, pinned, pageTitle, slugWarnings }>, homeSlug: string, navPathOf: Map<string,string> }}
+ */
+function readSitePages(entries, masterDir) {
+  const usedSlugs = new Set([NOT_FOUND_SLUG]);   // #404: `not-found` is reserved for the not-found page
+  const named = (page, resolved, source) => {
+    const slugWarnings = [];
+    const settled = settlePageSlug(page, source, usedSlugs, slugWarnings);
+    page.slug = settled.slug;                      // remap the nav model → the unified slug is the page's identity
+    return { page, resolved, source, failed: false, ...settled, slugWarnings };
+  };
+  const pages = flattenNavPages(entries).map((page) => {
+    // #417: an inline `<item | Title>` page has no file: its body is in the main file; its slug derives from the nav title.
+    if (page.src == null) return named(page, { sourcePath: join(masterDir, `${page.slug || 'index'}.emd`), pageDir: masterDir }, '');
+    const resolved = resolvePageSource(masterDir, page.src);
+    if (!resolved) return { page, resolved: null, source: null, failed: true, slugWarnings: [] };
+    return named(page, resolved, readFileSync(resolved.sourcePath, 'utf8'));
+  });
+  const homeSlug = pages[0]?.page.slug;
+  return { pages, homeSlug, navPathOf: buildNavPaths(entries, homeSlug) };
+}
+
+/**
+ * Each page of a website and its path on the built site, in the menu's order, without rendering a page (#829):
+ * the README's links to the site's pages are made from it. It reads the site as the build does (readSiteMenu,
+ * readSitePages). The home page's path is ''.
  *
  * @param {{ masterSource: string, masterDir: string }} o
  * @returns {Array<{ slug: string, title: string, path: string }>}
  */
 export function pageAddresses({ masterSource, masterDir }) {
-  const proc = buildDocumentPipeline({ assetsDir: masterDir });
-  const file = new VFile({ path: 'index.emd', value: masterSource });
-  proc.runSync(proc.parse(masterSource), file);
-  const entries = file.data?.[ENSCRIBE_NAV_MODEL]?.entries ?? [];
-  const pages = flattenNavPages(entries);
-  if (pages.length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
-  const usedSlugs = new Set([NOT_FOUND_SLUG]);
-  const titles = new Map();
-  for (const page of pages) {
-    let source = '';
-    if (page.src != null) {
-      const resolved = resolvePageSource(masterDir, page.src);
-      if (!resolved) continue;   // the build's failed page: its menu slug, its address
-      source = readFileSync(resolved.sourcePath, 'utf8');
-    }
-    const { slug, pageTitle } = settlePageSlug(page, source, usedSlugs, []);
-    page.slug = slug;
-    titles.set(slug, pageTitle);
-  }
-  const navPathOf = buildNavPaths(entries, pages[0].slug);
-  return pages.map((p) => ({ slug: p.slug, title: titles.get(p.slug) ?? p.title ?? p.slug, path: navPathOf.get(p.slug) ?? p.slug }));
+  const { entries } = readSiteMenu(masterSource, masterDir);
+  if (flattenNavPages(entries).length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
+  const { pages, navPathOf } = readSitePages(entries, masterDir);
+  return pages.map(({ page, pageTitle }) => ({ slug: page.slug, title: pageTitle ?? page.title ?? page.slug, path: navPathOf.get(page.slug) ?? page.slug }));
 }
 
 /**
@@ -395,9 +418,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
 
   // 1. Parse the master → the S1 nav model on file.data. (Nav-model extraction, not a page render —
   //    it just needs the structuring pass; it shares the one pipeline constructor all the same.)
-  const navProc = buildDocumentPipeline({ assetsDir: masterDir });
-  const navFile = new VFile({ path: 'index.emd', value: masterSource });
-  navProc.runSync(navProc.parse(masterSource), navFile);
+  const { proc: navProc, file: navFile, entries } = readSiteMenu(masterSource, masterDir);
   // Surface the nav-parse diagnostics — website-structuring raises real ones (a duplicate page slug,
   // a pipe-label nav-group, a zero-entry nav). They live on navFile.messages. Through the
   // diagnostics seam when the caller passed one (#402 — this loop was the seam's one pre-existing
@@ -410,8 +431,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       warnings.push(m.ruleId ? `nav: ${m.ruleId}: ${m.reason}` : `nav: ${m.reason ?? m}`);
     }
   }
-  const navModel = navFile.data?.[ENSCRIBE_NAV_MODEL] ?? { entries: [] };
-  const entries = navModel.entries ?? [];
   const pages = flattenNavPages(entries);
   if (pages.length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
 
@@ -427,32 +446,30 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   const pageData = [];                 // [{ page, resolved, source, slug, isBook }] in nav order
   const failedPages = [];              // #405: [{ slug, title, reason }] — each ships an error page at its address
   const pageInfo = new Map();          // slug → { title, isDerived, src }
-  // #404: `not-found` is RESERVED — the lazy not-found page emits at `not-found/index.html`, so no author
-  // page may take that slug (else the framing pass would clobber the user's page with the not-found view).
-  // Seed it into usedSlugs so allocatePageSlug uniquifies a page titled "Not Found" to `not-found-2` etc.
-  const usedSlugs = new Set([NOT_FOUND_SLUG]);   // site-wide slug allocation (the resolver + always-render dedup)
+  // Each page read and named, and its path (readSitePages, shared with pageAddresses, #829). #404: `not-found`
+  // is RESERVED — the lazy not-found page emits at `not-found/index.html`, so no author page may take that slug
+  // (else the framing pass would clobber the user's page with the not-found view); readSitePages seeds it, so a
+  // page titled "Not Found" is uniquified to `not-found-2` etc.
+  const site = readSitePages(entries, masterDir);
   // The page's OWN document class — the shared classifier (1-C from #316) over a PARSED tree, so a
   // `<meta>` inside a code EXAMPLE is correctly skipped (it is a code node, not an enscribeTag). This
   // replaces a raw-source regex that matched the first literal `type=` and could mis-read an example.
   // One parse-only proc, reused across pages (parse ignores assetsDir).
   const classifyProc = buildDocumentPipeline({});
-  for (const page of pages) {
+  for (const { page, resolved, source, failed, slug, pinned, pageTitle, slugWarnings } of site.pages) {
     // #417: an inline `<item | Title>` page has NO `src` child file — it is the zero-length-splice
     // case of §Transclusion: its page content is the body authored in the master (captured by the
     // website structurer as `page.body`). Build it into an article tree that renders as a standalone
     // page; its assets resolve against the master dir. (Do NOT call resolvePageSource with an
     // undefined src — that is the #417 TypeError; the inline form is legal by construction.)
-    let resolved, source, tree;
+    let tree;
     let isBook = false;
     let reads = [];                   // the files its assembly read
     let assembledStrictMode = 'off';  // #460: a multi-file ARTICLE page's document-wide strict-mode (from its master's <config>)
     if (page.src == null) {
       tree = { type: 'root', children: page.body ?? [] };
-      source = '';                                   // no child file; the slug derives from the nav title
-      resolved = { sourcePath: join(masterDir, `${page.slug || 'index'}.emd`), pageDir: masterDir };
     } else {
-      resolved = resolvePageSource(masterDir, page.src);
-      if (!resolved) {
+      if (failed) {
         // #405: the page cannot be read — it degrades to an ERROR PAGE AT ITS OWN ADDRESS
         // (the decision: never a silent skip, never a chrome link into a 404). The nav
         // entry keeps its structurer slug; the stub emits after the render loop.
@@ -460,7 +477,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         failedPages.push({ slug: page.slug, title: page.title || page.slug, reason: `source "${page.src}" could not be read` });
         continue;
       }
-      source = readFileSync(resolved.sourcePath, 'utf8');
       // ONE parse serves classification, the structural assembly gate (#426), and the marker-7
       // splice base below — a parse is ~50% of a full render (measured), so it is not repeated.
       const pageTree = classifyProc.parse(source);
@@ -505,9 +521,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       // the LAST book-part (deepest-open-container) via spliceBookInterstitial. The article branch above
       // still splices its interstitial into the one page tree; only the insertion mechanism differs by type.
     }
-    const { slug, pinned, pageTitle } = settlePageSlug(page, source, usedSlugs, warnings);
+    warnings.push(...slugWarnings);    // said here, after the page's own assembly, as they always were
     pageInfo.set(slug, { title: pageTitle, isDerived: !pinned, src: page.src });
-    page.slug = slug;                  // remap the nav model → the unified slug is the page's identity
     // #433: `bookTrailing` carries a book page's trailing interstitial (page.body) to both compose phases;
     // an article page already spliced its body into `tree` above, so it carries none.
     const bookTrailing = isBook && page.body && page.body.length > 0 ? page.body : undefined;
@@ -520,9 +535,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
 
   // 3. Output location mirrors the nav TREE (slice 1): group segments (slugified group titles) + the
   //    page's slug; home (the first nav page) → the dist root. Now keyed on meta-slugs (remapped above).
-  const homeSlug = pages[0].slug;
+  const homeSlug = site.homeSlug;
   const masterTitle = extractDocumentTitle(masterSource) || 'Enscribe';
-  const navPathOf = buildNavPaths(entries, homeSlug);
+  const navPathOf = site.navPathOf;
 
   // Links are PRETTY trailing-slash path URLs, RELATIVE to the current page's depth. Two link layers:
   //   - the chrome's `?page=slug` (live-SPA router form) → the target's `<navPath>/` (staticize, PASS 2);
