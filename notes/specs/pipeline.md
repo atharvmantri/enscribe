@@ -1190,7 +1190,7 @@ Here is some text.<note | This is an endnote.> More text.
   `<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup>`
 - `__note-list` → `noteListHandler`: `<note-list class="endnotes"><ol>...</ol></note-list>`
 - `__note-list-item` → `noteListItemHandler`:
-  `<li id="note-1"><sup>1</sup> This is an endnote. <a href="#noteref-1" class="note-backref" ...>↩</a></li>`
+  `<li id="note-1"><p><sup>1</sup> This is an endnote. <a href="#noteref-1" class="note-backref" ...>↩</a></p></li>`
 
 **Stage 5 — asset injection:**
 - `hasNoteMarkers(hast)` returns true → hover preview assets injected.

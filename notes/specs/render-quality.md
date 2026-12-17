@@ -924,8 +924,8 @@ and its definition hoists to the note list, like any other.
 
 <note-list class="endnotes">
   <ol>
-    <li id="note-1"><sup>1</sup> note body
-      <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></li>
+    <li id="note-1"><p><sup>1</sup> note body
+      <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p></li>
   </ol>
 </note-list>
 ```
@@ -940,7 +940,12 @@ and its definition hoists to the note list, like any other.
   placements in one document).
 - **`RQ-NOTE-M3`** — each note renders `<li id="note-N">` containing a `<sup>N</sup>`
   marker, the note body, and a backref `<a href="#noteref-N" class="note-backref"
-  aria-label="back to text">↩</a>`. A `placement=side` note adds the
+  aria-label="back to text">↩</a>`, in one run (#816): the marker begins the body's first
+  paragraph and the backref ends its last, as in a printed footnote, so a page read without its
+  stylesheet, its copied text and a screen reader have them in one line with the words. A body
+  that begins with something other than a paragraph (a list, code) has the marker before it; one
+  that ends so has the backref after it. A body with no paragraph at all, a note written in a
+  table cell, is one run already (#531). A `placement=side` note adds the
   `sidenote-fallback` class to its `<li>`; a note whose copy stands in the margin
   adds `in-margin` (#773).
 
@@ -950,7 +955,8 @@ and its definition hoists to the note list, like any other.
   off above by a top border; its "Notes" heading is supplied by
   `note-list::before { content: "Notes" }` (no heading element is emitted); its
   `<ol>` renders `list-style: none` (visible numbering comes from the `<sup>`);
-  `note-list li` renders a hanging indent.
+  a note's marker stands in the margin of the list, every line of its words begins at one
+  edge, and a second paragraph stands under the first (#816).
 - **`RQ-NOTE-S2`** — `sup[data-note-id]` renders a small sans superscript in the
   link colour with `cursor: pointer`; `.note-backref` renders muted.
 
