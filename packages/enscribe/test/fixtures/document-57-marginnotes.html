@@ -1760,8 +1760,9 @@ sidenote { display: none; }
     margin-right: var(--enscribe-space-1);
   }
 
-  /* On wide screens the bottom note-list is redundant with the relocated copies. */
-  .enscribe-layout--margin note-list { display: none; }
+  /* An entry of the list whose own copy stands in the margin; and a list with nothing else in it. */
+  .enscribe-layout--margin note-list li.in-margin,
+  .enscribe-layout--margin note-list:not(:has(li:not(.in-margin))) { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track
@@ -1863,13 +1864,13 @@ sidenote { display: none; }
       <article-back>
         <note-list class="notes">
           <ol>
-            <li id="note-1" class="sidenote-fallback"><sup>1</sup>
+            <li id="note-1" class="sidenote-fallback in-margin"><sup>1</sup>
               <p>A margin note is numbered and collected like any note; its content is also projected into the margin beside its marker.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-2" class="sidenote-fallback"><sup>2</sup>
+            <li id="note-2" class="sidenote-fallback in-margin"><sup>2</sup>
               <p>Inline markup works here: <i>emphasis</i>, <code>code</code>, and other inline elements all interpret normally.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-4" class="sidenote-fallback"><sup>4</sup>
+            <li id="note-4" class="sidenote-fallback in-margin"><sup>4</sup>
               <p>Resize the window narrow to see this margin note fall back to the bottom list.</p><a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a>
             </li>
           </ol>

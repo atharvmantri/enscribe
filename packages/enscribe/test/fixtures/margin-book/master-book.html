@@ -1935,8 +1935,9 @@ sidenote { display: none; }
     margin-right: var(--enscribe-space-1);
   }
 
-  /* On wide screens the bottom note-list is redundant with the relocated copies. */
-  .enscribe-layout--margin note-list { display: none; }
+  /* An entry of the list whose own copy stands in the margin; and a list with nothing else in it. */
+  .enscribe-layout--margin note-list li.in-margin,
+  .enscribe-layout--margin note-list:not(:has(li:not(.in-margin))) { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track
@@ -2087,10 +2088,10 @@ sidenote { display: none; }
       <book-back>
         <note-list class="notes">
           <ol>
-            <li id="note-1" class="sidenote-fallback"><sup>1</sup>
+            <li id="note-1" class="sidenote-fallback in-margin"><sup>1</sup>
               <p>This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-3" class="sidenote-fallback"><sup>3</sup>
+            <li id="note-3" class="sidenote-fallback in-margin"><sup>3</sup>
               <p>A second residual-routed margin note, owned by chapter two.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
             </li>
           </ol>

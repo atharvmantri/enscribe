@@ -123,20 +123,17 @@ chapter in isolation (`renderChapter`), and #467 makes the note bodies reach tha
 
 - A **chapter-scope** note (the default in a book — including every note when the document sets
   `note-position=margin`) collects into its own `<book-part>`, so `renderChapter` projects its side
-  note with no extra work and keeps the below-breakpoint fallback list in the chapter.
-- A **per-note** `<note position=margin>` (whose document default is *not* margin) routes its body to
-  the document-level residual `<note-list>` (#333). `renderChapter` reconstructs a per-chapter copy of
-  that list at the render boundary — **display-only, so the archival eHTML/JATS `<book-back>` list is
-  untouched** — and projects the side note into the chapter. (Trade-off: a residual-routed note has no
-  in-page mobile fallback on a per-chapter page, since the fallback list is document-level.)
+  note with no extra work and has its list.
+- A note that the book lists **outside the chapter** (a per-note `<note position=margin>`, and with
+  `note-scope=document` or `section` the others) is added to the page: `withItsNotes` gives a chapter's page,
+  and the cover, the entries of the notes it marks — **display-only, so the archival eHTML/JATS `<book-back>`
+  list is untouched**. So a page lists every note it marks (`sidenotes.md`, "No note is hidden").
 
 The book+margin layering CSS and the `.enscribe-layout--margin` wrapper class ride each per-chapter
 shell (separate-pages `extraCss`, live `injectBookNavStyles`, website `universalHeadStyle`), since
 `extractBookPart` strips the compiler's copy. A **note-less** chapter in a margin book still reproduces
 the whole-document margin layout wrapper so it nests identically to the full render (byte-parity holds
-per chapter — see `test/margin-book-parity.test.js`). **Out of scope / documented limitation:**
-`note-scope=document` + margin on a per-chapter surface — the author's explicit single-document-list
-choice conflicts with per-page copies, so those notes stay document-level and do not project per chapter.
+per chapter, its list of notes aside — see `test/margin-book-parity.test.js`).
 
 ## The combined expanding nav (#459 part 2)
 
