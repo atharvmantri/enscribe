@@ -19,6 +19,7 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 ## Authoring — what a `.emd` document can express
 
 - [x] Three authoring registers: canonical tags, sigil shorthands, markdown idioms
+- [x] Raw text is kept as typed ([#488](https://github.com/enscribejs/enscribe/issues/488), `notes/specs/shorthand-syntax.md` §"Sigil-tag and DSL-tag verbatim content") — the content of a code, mathematics or data tag is what stands between its delimiters, in every form of the tag, and the names the signs stand for (`<inline-code>`, `<inline-math>`, `<display-math>`) are read as the signs are. `lift`, `lower` and the imports write each such text in a form that reads back, or mark it and name the place
 - [x] Tagged shorthand — `<tag #id .class attr=value +flag -flag | content>`. A **bare** attribute name that is a *known* boolean (an element's vocab boolean, or a boolean `<config>` kwarg) also means `true` — `<config toc>` ≡ `<config toc=true>`, `<details open>` ≡ `<details +open>` ([#219](https://github.com/enscribejs/enscribe/issues/219)) — the canonical HTML / eHTML spelling; a bare *unknown* name stays unrecognized (no phantom boolean), and bare resolves only for boolean kwargs (a valued kwarg like `toc-depth` still needs `=value`). Promoted in the shared gate, so static and live agree
 - [x] Sigil tags — sections `<# #>`, inline/display math `<$ $>` `<$$ $$>`, code `` <` `> `` `` <``` ```> ``
 - [x] Same-line long form — `<b>bold</b>` and `<tag>…</tag>` for every vocabulary tag
