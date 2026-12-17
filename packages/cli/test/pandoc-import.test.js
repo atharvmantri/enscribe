@@ -1577,48 +1577,49 @@ export function run_tests() {
     console.log('PASS: pandoc-import — a heading at level 4, 7, 9 or 12 (and LaTeX\'s \\subparagraph at level 7) is a third-level section, reported once, on the HTML path and with --emd');
   }
 
-  // `\appendix` (notes/specs/interchange.md, "The table of Pandoc's tree"; #187 part 4): a raw TeX block
-  // holding only the command stands nowhere, and each first-level heading after it is an appendix, with
-  // its id and what follows it, its sub-sections included. Pandoc gives the command written on a line of
-  // its own (or in a `{=tex}` block) as format `tex`, and in a `{=latex}` block as `latex`: each format
-  // has its row (ruled 2026-12-12). A heading inside a quotation stays a paragraph, after `\appendix`
-  // too: header-nested and header-appendix are decided together, and the quotation decides ("Cases
-  // decided together"). The same in the Quarto table and in Pandoc's.
+  // `\appendix` (notes/specs/interchange.md, "The table of Pandoc's tree"; #187 part 4): LaTeX written in Markdown is
+  // read as LaTeX ("LaTeX written in Markdown", #741), so the command is a piece whose root holds the LaTeX table's mark
+  // for it, as the second call gives it. It stands nowhere, and each first-level heading after it is an appendix, with
+  // its id and what follows it, its sub-sections included. A heading inside a quotation stays a paragraph, after
+  // `\appendix` too: header-nested and header-appendix are decided together, and the quotation decides ("Cases decided
+  // together"). The same in the Quarto table and in Pandoc's.
   {
-    const RAW = (tex, format = 'tex') => ({ t: 'RawBlock', c: [format, tex] });
+    const PIECE = (blocks) => ({ t: 'Div', c: [['', ['enscribe-latex'], []], blocks] });
+    // What the second call gives for `\appendix`: the mark of the LaTeX table's macro file, a paragraph of its own.
+    const APPENDIX = () => PIECE([{ t: 'Para', c: [{ t: 'Span', c: [['enscribe:appendix', [], [['label', 'enscribe:appendix']]], []] }] }]);
     const H = (level, id, words) => ({ t: 'Header', c: [level, A(id), [S(words)]] });
     const P = (words) => ({ t: 'Para', c: [S(words)] });
     const run = (blocks, table = 'quarto') => {
       const reports = [];
       const taken = [];
       const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => reports.push(m),
-        onTaken: (node, t) => { if (node.t === 'Header' || node.t === 'RawBlock') taken.push(`${node.t} ${t.deciding.id}`); } });
+        onTaken: (node, t) => { if (node.t === 'Header' || (node.t === 'Span' && node.c[0][0].startsWith('enscribe:'))) taken.push(`${node.t} ${t.deciding.id}`); } });
       const html = String(renderArticleTreeFile(structuredClone(tree), {}));
       const emd = writeImported(structuredClone(tree), new VFile({ path: 'appendix.emd' }), null);
       return { tree, reports, taken, html, emd, lost: tagged(tree, 'lost') };
     };
     const message = (id) => INTERCHANGE.pandoc.import.find((r) => r.id === id).message;
-    const shape = (format) => [H(1, 'sec-main', 'Main'), P('Body.'), RAW('\\appendix', format), H(1, 'sec-a', 'Extra'), P('Text.'),
+    const shape = () => [H(1, 'sec-main', 'Main'), P('Body.'), APPENDIX(), H(1, 'sec-a', 'Extra'), P('Text.'),
       H(2, 'sec-a-detail', 'Detail'), P('More.'), H(1, 'sec-b', 'Second'), P('Two.')];
-    for (const [table, format] of [['quarto', 'tex'], ['quarto', 'latex'], ['pandoc', 'tex'], ['pandoc', 'latex']]) {
-      const got = run(shape(format), table);
+    for (const table of ['quarto', 'pandoc']) {
+      const got = run(shape(), table);
       const ids = table === 'quarto' ? ['sec:main', 'sec:a', 'sec:a-detail', 'sec:b'] : ['sec-main', 'sec-a', 'sec-a-detail', 'sec-b'];
-      assert.deepEqual(got.taken, ['Header header', `RawBlock raw-block-appendix-${format}`, 'Header header-appendix', 'Header header-appendix-2', 'Header header-appendix'],
-        `${table}, ${format}: the command takes raw-block-appendix-${format}, each first-level heading after it header-appendix`);
+      assert.deepEqual(got.taken, ['Header header', 'Span latex-appendix', 'Header header-appendix', 'Header header-appendix-2', 'Header header-appendix'],
+        `${table}: the command takes latex-appendix, each first-level heading after it header-appendix`);
       // The Quarto table's document row writes its `<config>` first ("The Quarto table"); the rest is compared.
       assert.equal(got.emd.replace(/^<config [^\n]*\n\n/, ''), `<section #${ids[0]} | Main>\n\nBody.\n\n<book-part #${ids[1]} type=appendix | Extra>\n\nText.\n\n`
         + `<section #${ids[2]} | Detail>\n\nMore.\n\n<book-part #${ids[3]} type=appendix | Second>\n\nTwo.\n`,
-        `${table}, ${format}: the headings after \\appendix are appendices, with their ids; the command stands nowhere`);
-      assert.deepEqual([got.reports, got.lost.length], [[], 0], `${table}, ${format}: nothing is reported, and no loss mark stands for the command`);
+        `${table}: the headings after \\appendix are appendices, with their ids; the command stands nowhere`);
+      assert.deepEqual([got.reports, got.lost.length], [[], 0], `${table}: nothing is reported, and no loss mark stands for the command`);
       const appendix = new RegExp(`<book-part id="${ids[1]}" book-part-type="appendix">[\\s\\S]*<section id="${ids[2]}">[\\s\\S]*</book-part>\\s*<book-part id="${ids[3]}" book-part-type="appendix">`);
-      assert.ok(appendix.test(got.html), `${table}, ${format}: the page has two appendices, the sub-section inside the first: ${got.html.slice(got.html.indexOf('<book-part'), got.html.indexOf('<book-part') + 400)}`);
+      assert.ok(appendix.test(got.html), `${table}: the page has two appendices, the sub-section inside the first: ${got.html.slice(got.html.indexOf('<book-part'), got.html.indexOf('<book-part') + 400)}`);
     }
 
     // Both at once: a first-level heading inside a quotation, after \appendix. The quotation decides: it
     // is header-nested's paragraph, as it is before \appendix, and the heading after the quotation is
     // still an appendix.
-    const quoted = run([RAW('\\appendix'), { t: 'BlockQuote', c: [H(1, 'sec-q', 'Quoted')] }, H(1, 'sec-a', 'Extra')]);
-    assert.deepEqual(quoted.taken, ['RawBlock raw-block-appendix-tex', 'Header header-nested', 'Header header-appendix'],
+    const quoted = run([APPENDIX(), { t: 'BlockQuote', c: [H(1, 'sec-q', 'Quoted')] }, H(1, 'sec-a', 'Extra')]);
+    assert.deepEqual(quoted.taken, ['Span latex-appendix', 'Header header-nested', 'Header header-appendix'],
       'a heading inside a quotation after \\appendix takes header-nested, not header-appendix');
     const [p] = tagged(quoted.tree, 'p');
     assert.ok(p && p.id === 'sec:q', `and it is a paragraph keeping its id: ${JSON.stringify(p).slice(0, 160)}`);
@@ -1627,42 +1628,36 @@ export function run_tests() {
 
     // The headings under an appendix are read one level up (part 5b): `##` a section of the appendix, `###`
     // a sub-section, `####` a sub-sub-section, a deeper one a sub-sub-section, reported once.
-    const levels = run([H(1, 'sec-main', 'Main'), RAW('\\appendix'), H(1, 'sec-a', 'Extra'), H(2, 'sec-m', 'Methods'), P('M.'), H(3, 'sec-d', 'Detail'),
+    const levels = run([H(1, 'sec-main', 'Main'), APPENDIX(), H(1, 'sec-a', 'Extra'), H(2, 'sec-m', 'Methods'), P('M.'), H(3, 'sec-d', 'Detail'),
       H(4, 'sec-e', 'Deeper'), H(5, 'sec-f', 'Deepest'), P('F.')]);
-    assert.deepEqual(levels.taken, ['Header header', 'RawBlock raw-block-appendix-tex', 'Header header-appendix', 'Header header-appendix-2', 'Header header-appendix-3', 'Header header-appendix-4', 'Header header-appendix-deep'],
+    assert.deepEqual(levels.taken, ['Header header', 'Span latex-appendix', 'Header header-appendix', 'Header header-appendix-2', 'Header header-appendix-3', 'Header header-appendix-4', 'Header header-appendix-deep'],
       `the headings under an appendix take their rows: ${JSON.stringify(levels.taken)}`);
     assert.deepEqual(['section', 'sub-section', 'sub-sub-section'].map((t) => tagged(levels.tree, t).map((n) => n.id)), [['sec:main', 'sec:m'], ['sec:d'], ['sec:e', 'sec:f']],
       'one level up: a section, a sub-section, two sub-sub-sections');
     assert.deepEqual(levels.reports, [message('header-appendix-deep')], `the heading below the third level of an appendix is reported once: ${JSON.stringify(levels.reports)}`);
     // A level-2 heading after \appendix, before any first-level one, is a sub-section; a first-level
     // heading before \appendix is a section.
-    const early = run([H(1, 'sec-main', 'Main'), RAW('\\appendix'), H(2, 'sec-x', 'Early'), H(1, 'sec-a', 'Extra')]);
-    assert.deepEqual(early.taken, ['Header header', 'RawBlock raw-block-appendix-tex', 'Header header-2', 'Header header-appendix'],
+    const early = run([H(1, 'sec-main', 'Main'), APPENDIX(), H(2, 'sec-x', 'Early'), H(1, 'sec-a', 'Extra')]);
+    assert.deepEqual(early.taken, ['Header header', 'Span latex-appendix', 'Header header-2', 'Header header-appendix'],
       'a level-2 heading after \\appendix is a sub-section, the first-level heading after it an appendix');
 
-    // The command inside a quotation is not the command: raw content, marked and reported, and the heading
-    // after it stays a section; in either format.
-    for (const format of ['tex', 'latex']) {
-      const got = run([{ t: 'BlockQuote', c: [RAW('\\appendix', format)] }, H(1, 'sec-a', 'Extra')]);
-      assert.deepEqual(got.taken, ['RawBlock raw-block', 'Header header'], `\\appendix (${format}) inside a quotation is raw content, and the heading after it a section`);
-      assert.deepEqual([got.lost.length, got.reports], [1, [message('raw-block')]], `\\appendix (${format}) inside a quotation leaves a loss mark and is reported once`);
-    }
+    // The command inside a quotation starts the appendices too, as LaTeX's `\appendix` does, which is global.
+    const inQuote = run([{ t: 'BlockQuote', c: [APPENDIX()] }, H(1, 'sec-a', 'Extra')]);
+    assert.deepEqual(inQuote.taken, ['Span latex-appendix', 'Header header-appendix'], `\\appendix inside a quotation starts the appendices, as in LaTeX: ${JSON.stringify(inQuote.taken)}`);
 
     // The command inside a fenced block (a Div, which stays in the flow) counts for every block after it,
     // as in LaTeX: the heading after the block is an appendix.
-    const fenced = run([{ t: 'Div', c: [A(), [RAW('\\appendix')]] }, H(1, 'sec-a', 'Extra')]);
-    assert.deepEqual(fenced.taken, ['RawBlock raw-block-appendix-tex', 'Header header-appendix'], 'a command inside a fenced block counts for the blocks after the block');
+    const fenced = run([{ t: 'Div', c: [A(), [APPENDIX()]] }, H(1, 'sec-a', 'Extra')]);
+    assert.deepEqual(fenced.taken, ['Span latex-appendix', 'Header header-appendix'], 'a command inside a fenced block counts for the blocks after the block');
 
-    // A raw TeX block holding an equation environment is still a display, before and after \appendix, in
-    // either format.
-    for (const format of ['tex', 'latex']) {
-      const align = RAW('\\begin{align}\nq &= r\n\\end{align}', format);
-      const math = run([align, RAW('\\appendix', format), H(1, 'sec-a', 'Extra'), align]);
-      assert.deepEqual(math.taken, [`RawBlock raw-block-math-${format}`, `RawBlock raw-block-appendix-${format}`, 'Header header-appendix', `RawBlock raw-block-math-${format}`],
-        `a raw equation environment (${format}) takes raw-block-math-${format}, before and after \\appendix`);
-      assert.equal(tagged(math.tree, 'display-math').length, 2, `and both are displays (${format})`);
-    }
-    console.log('PASS: pandoc-import — \\appendix (on a line of its own, or in a {=latex} block): the first-level headings after it are appendices; a quoted heading stays a paragraph; the command in a quotation is raw content; a raw equation is still a display');
+    // An equation environment written in Markdown is a display, before and after \appendix: a piece in a sentence that
+    // holds display math, alone in its paragraph, which it takes in.
+    const align = () => ({ t: 'Para', c: [{ t: 'Span', c: [['', ['enscribe-latex'], []], [{ t: 'Math', c: [{ t: 'DisplayMath' }, '\\begin{align}\nq &= r\n\\end{align}'] }]] }] });
+    const math = run([align(), APPENDIX(), H(1, 'sec-a', 'Extra'), align()]);
+    assert.deepEqual(math.taken, ['Span latex-appendix', 'Header header-appendix'], 'the command and the heading after it');
+    assert.deepEqual(tagged(math.tree, 'display-math').map((d) => d.kwargs?.environment ?? d.positional?.[0] ?? 'align'), ['align', 'align'], 'both equations are displays');
+    assert.equal(tagged(math.tree, 'p').length, 0, 'each takes in the paragraph it stands alone in');
+    console.log('PASS: pandoc-import — \\appendix written in Markdown, read as LaTeX: the first-level headings after it are appendices; a quoted heading stays a paragraph; the command in a quotation starts them, as in LaTeX; an equation environment is a display');
   }
 
   // A decider that answers none of its rows (notes/specs/interchange.md, "Cases decided together") is an
@@ -1685,17 +1680,6 @@ export function run_tests() {
     for (const word of [name, 'header-2', 'header-nested', 'header-appendix']) {
       assert.ok(reports[0].includes(word), `the line names the decider, its answer and its rows (${word}): ${reports[0]}`);
     }
-    // A raw block whose decider answers wrongly is not taken as the command (raw-block maps it, with its
-    // mark), so it starts no appendices: the heading after it is a section (review of part 4, finding 1).
-    const rawWrong = loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, 'raw-block-math-tex raw-block-appendix-tex': () => 'oops' });
-    const rawSaid = [];
-    const rawTaken = [];
-    const rawTree = convertPandoc({ meta: {}, blocks: [{ t: 'RawBlock', c: ['tex', '\\appendix'] }, { t: 'Header', c: [1, A('sec-a'), [S('Extra')]] }] },
-      { tables: rawWrong, onDropped: (m) => rawSaid.push(m), onTaken: (node, t) => rawTaken.push(`${node.t} ${t.deciding.id}`) });
-    assert.deepEqual(rawTaken, ['RawBlock raw-block', 'Header header'], `a command its decider answers wrongly for starts no appendices: ${JSON.stringify(rawTaken)}`);
-    assert.deepEqual([tagged(rawTree, 'lost').length, tagged(rawTree, 'book-part').length, rawSaid.length], [2, 0, 2],
-      'it leaves the decider\'s mark and raw-block\'s, both reported, and no appendix');
-
     // A node that meets a tie at run time and a decider's wrong answer is marked for both (finding 2): a
     // span of two one-class rows, beside two rows of its kind decided together, whose decider answers
     // wrongly (rows added to a table in memory; on Span, which has no row that tests an attribute).
@@ -1767,7 +1751,8 @@ export function run_tests() {
       const P = (words) => ({ t: 'Para', c: [S(words)] });
       const CITE = { t: 'Para', c: [S('Otters'), SP, S('fish.'), SP, { t: 'Cite', c: [[{ citationId: 'otter2020', citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 }], [S('[@otter2020]')]] }] };
       const REFS = (blocks = []) => ({ t: 'Div', c: [['refs', [], []], blocks] });
-      const APPENDIX = { t: 'RawBlock', c: ['tex', '\\appendix'] };
+      // `\appendix` as the second call gives it ("LaTeX written in Markdown"): the LaTeX table's mark, in a piece's root.
+      const APPENDIX = { t: 'Div', c: [['', ['enscribe-latex'], []], [{ t: 'Para', c: [{ t: 'Span', c: [['enscribe:appendix', [], [['label', 'enscribe:appendix']]], []] }] }]] };
       const BIB = { bibliography: { t: 'MetaInlines', c: [S('refs.bib')] } };
       const FIELD = { 'reference-section-title': { t: 'MetaInlines', c: [S('Works'), SP, S('Cited')] } };
       const message = (id) => INTERCHANGE.pandoc.import.find((r) => r.id === id)?.message;
@@ -1852,7 +1837,7 @@ export function run_tests() {
       // After the review of part 5a. A title that is more than words (a note, raw content) is not taken in:
       // the heading stays a section, reported by div-refs-own-heading.
       for (const [label, inlines] of [['a note', [S('References'), { t: 'Note', c: [P('Compiled by hand.')] }]],
-        ['raw TeX', [S('References'), SP, { t: 'RawInline', c: ['tex', '\\label{sec:refs}'] }]]]) {
+        ['LaTeX', [S('References'), SP, { t: 'Span', c: [['', ['enscribe-latex'], []], [{ t: 'Span', c: [['sec:refs', [], [['label', 'sec:refs']]], []] }]] }]]]) {
         const got = run([H(1, 'introduction', 'Introduction'), CITE, H(1, 'references', inlines, ['unnumbered']), REFS()]);
         assert.deepEqual([got.taken, got.sections, got.heading], [['div-refs + div-refs-own-heading'], ['introduction', 'references'], undefined],
           `a heading holding ${label} is not taken in: ${JSON.stringify([got.taken, got.sections, got.heading])}`);
@@ -2254,15 +2239,16 @@ export function run_tests() {
   }
 
   // ── R Markdown's own cross-references: bookdown's forms, read by the R Markdown table only (notes/specs/
-  //    interchange.md, "The R Markdown table"; #187, reply 29-23). Trees as the Quarto reader gives an `.Rmd`,
-  //    written by hand.
+  //    interchange.md, "The R Markdown table"; #187, reply 29-23). Trees as the Quarto reader and the second call give
+  //    an `.Rmd` ("LaTeX written in Markdown"), written by hand: bookdown's `(\#eq:x)` is given to it as `\label{eq:x}`.
   {
+    const EQ = (tex) => ({ t: 'Para', c: [{ t: 'Span', c: [['', ['enscribe-latex'], []], [{ t: 'Math', c: [{ t: 'DisplayMath' }, tex] }]] }] });
     const rows = Object.fromEntries((INTERCHANGE.rmarkdown?.import ?? []).map((r) => [r.id, r]));
     const cellNode = (options, code) => ({ t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', options]]], code] });
     const meta = (output) => ({ title: { t: 'MetaInlines', c: [S('Cups')] }, ...(output ? { output } : {}) });
     const doc = (output) => ({ meta: meta(output), blocks: [
       { t: 'Header', c: [1, ['intro', [], []], [S('Introduction')]] },
-      { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}\na = b\n(\\#eq:cooling)\n\\end{equation}'] }] },
+      EQ('\\begin{equation}\na = b\n\\label{eq:cooling}\n\\end{equation}'),
       { t: 'Para', c: [S('Equation'), SP, S('@ref(eq:cooling)'), SP, S('and'), SP, S('Figure'), SP, S('@ref(fig:curve)'), SP,
         S('and'), SP, S('Table'), SP, S('@ref(tab:counts),'), SP, S('see'), SP, S('Section'), SP, S('@ref(intro).')] },
       cellNode('curve, echo=FALSE, fig.cap="The temperature of one cup."', 'plot(cooling)'),
@@ -2289,9 +2275,10 @@ export function run_tests() {
     assert.equal(shape(inWord('(@ref(eq:cooling),@ref(fig:curve))')), '((@eqn:cooling),@fig:curve)', 'an equation and a figure in one word');
     assert.equal(shape(inWord('@ref(eq:cooling)–@ref(tab:counts)')), '(@eqn:cooling)–@tab:counts', 'an equation beside what code makes, in one word');
     assert.equal(shape(inWord('(@ref(eq:cooling))')), '((@eqn:cooling))', 'parentheses the author typed stay, as bookdown keeps them');
-    // A label a raw block gives that is no math display's is no equation's.
+    // A label a piece gives that is no math display's is no equation's: `\begin{table}\caption{(\#tab:raw) Counts.}\end{table}`,
+    // which holds no `tabular`, and of which Pandoc gives nothing (#780).
     const rawTable = convertPandoc({ meta: {}, blocks: [
-      { t: 'RawBlock', c: ['tex', '\\begin{table}\\caption{(\\#tab:raw) Counts.}\\end{table}'] },
+      { t: 'Div', c: [['', ['enscribe-latex'], []], []] },
       { t: 'Para', c: [S('@ref(tab:raw)')] },
     ] }, { table: 'rmarkdown', onDropped: () => {} });
     assert.equal(shape(rawTable), '@tab:raw', 'a label in a raw table is no equation\'s: bare');
@@ -2349,7 +2336,7 @@ export function run_tests() {
     // the label's prefix (an equation `eq:share`, a kable chunk `share`).
     const near = [];
     convertPandoc({ meta: {}, blocks: [
-      { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}\np = 1\n(\\#eq:share)\n\\end{equation}'] }] },
+      EQ('\\begin{equation}\np = 1\n\\label{eq:share}\n\\end{equation}'),
       { t: 'Para', c: [S('Equation'), SP, S('@ref(eq:share).')] },
       cellNode('share, echo=FALSE', 'knitr::kable(shares)'),
     ] }, { table: 'rmarkdown', onDropped: (m) => near.push(String(m)) });
@@ -2364,7 +2351,7 @@ export function run_tests() {
         cellNode('', 'x <- 1'),
         cellNode('fig.cap="A *bold* | b < c."', 'plot(x)'),
         { t: 'Para', c: [S('(@ref(fig:unnamed-chunk-2),@ref(fig:heron))')] },
-        { t: 'Para', c: [{ t: 'RawInline', c: ['tex', '\\begin{equation}a = b (\\#eq:mid) \\end{equation}'] }] },
+        EQ('\\begin{equation}\na = b \\label{eq:mid}\n\\end{equation}'),
       ] }, { table: 'rmarkdown', onDropped: (m) => said2.push(String(m)) });
       const figs2 = tagged(t2, 'fig');
       assert.deepEqual(figs2.map((f) => [f.id ?? null, f.booleans?.numbered ?? null]), [['fig:heron', false], ['fig:unnamed-chunk-2', null]],

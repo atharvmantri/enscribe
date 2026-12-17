@@ -15,6 +15,9 @@ name: Quarto
 
 extends: pandoc
 
+# What no import row can say, being about the reading of the file ("`import-note`").
+import-note: "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker."
+
 # Enscribe's Quarto reader: Pandoc's Markdown reader after a pre-pass for a code cell's fence and a
 # shortcode, the two text patterns it cannot read (packages/cli/src/readers/quarto.lua; notes/specs/
 # interchange.md, "The Quarto reader"), given the extensions of `markdown-smart`. Quotation marks and

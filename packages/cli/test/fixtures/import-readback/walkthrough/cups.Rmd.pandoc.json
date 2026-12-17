@@ -3,6 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
  "source-sha256": "89b94744371ee3151bbae0fc996088346006a9ed9a09ab48ac11db99a3b015c6",
+ "pieces-sha256": "3a9fd54e35b00d33c4b5a49ea6aab0e5a57c0203f9a13c7baeea00a946c772fb",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -333,10 +334,26 @@
     "t": "Para",
     "c": [
      {
-      "t": "RawInline",
+      "t": "Span",
       "c": [
-       "tex",
-       "\\begin{equation}\nT(t) = T_{\\text{room}} + (T_0 - T_{\\text{room}})\\, e^{-k t}\n(\\#eq:cooling)\n\\end{equation}"
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Math",
+         "c": [
+          {
+           "t": "DisplayMath"
+          },
+          "\\begin{equation}\nT(t) = T_{\\text{room}} + (T_0 - T_{\\text{room}})\\, e^{-k t}\n\\label{eq:cooling}\n\\end{equation}"
+         ]
+        }
+       ]
       ]
      }
     ]

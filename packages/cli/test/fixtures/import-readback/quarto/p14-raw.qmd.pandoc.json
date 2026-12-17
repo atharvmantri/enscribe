@@ -3,6 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
  "source-sha256": "41690a7efcf26df48f7c3b658500cda68217def07157966c44fe6cdd232c9529",
+ "pieces-sha256": "3a9fd54e35b00d33c4b5a49ea6aab0e5a57c0203f9a13c7baeea00a946c772fb",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -54,10 +55,16 @@
     ]
    },
    {
-    "t": "RawBlock",
+    "t": "Div",
     "c": [
-     "latex",
-     "\\newpage"
+     [
+      "",
+      [
+       "enscribe-latex"
+      ],
+      []
+     ],
+     []
     ]
    },
    {
@@ -95,10 +102,21 @@
       "t": "Space"
      },
      {
-      "t": "RawInline",
+      "t": "Span",
       "c": [
-       "latex",
-       "\\LaTeX"
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "LaTeX"
+        }
+       ]
       ]
      },
      {
@@ -139,10 +157,16 @@
       "t": "Space"
      },
      {
-      "t": "RawInline",
+      "t": "Span",
       "c": [
-       "tex",
-       "\\newpage "
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       []
       ]
      },
      {
@@ -180,10 +204,38 @@
     ]
    },
    {
-    "t": "RawBlock",
+    "t": "Div",
     "c": [
-     "tex",
-     "\\appendix"
+     [
+      "",
+      [
+       "enscribe-latex"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "enscribe:appendix",
+           [],
+           [
+            [
+             "label",
+             "enscribe:appendix"
+            ]
+           ]
+          ],
+          []
+         ]
+        }
+       ]
+      }
+     ]
     ]
    },
    {
@@ -313,6 +365,23 @@
     ]
    }
   ],
-  "log": []
+  "log": [
+   {
+    "contents": "\\newpage",
+    "pretty": "Skipped '\\newpage' at line 5 column 9",
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "table": "latex"
+   },
+   {
+    "contents": "\\newpage ",
+    "pretty": "Skipped '\\newpage ' at line 5 column 10",
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "line": 17,
+    "column": 29,
+    "table": "latex"
+   }
+  ]
  }
 }

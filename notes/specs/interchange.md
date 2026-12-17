@@ -240,9 +240,8 @@ paper.emd
 - **An appendix** of an article (`<appendix>`, `book-part[type=appendix]` in the
   canonical tree) is a first-level heading, with its id and classes, and before the
   first of them LaTeX's `\appendix`, once, as raw LaTeX (step 2c). It is the form
-  LaTeX's own appendices take, and the line the import reads (`raw-block-appendix-latex`,
-  or `raw-block-appendix-tex` where Pandoc's Markdown writer puts it on a line of its
-  own; `header-appendix`), so in Quarto too it is written as that raw line, which
+  LaTeX's own appendices take, and the line the import reads (as LaTeX, "LaTeX written
+  in Markdown"; `header-appendix`), so in Quarto too it is written as that raw line, which
   Quarto hands to LaTeX and leaves out of HTML. What the page puts in an appendix is
   written in it: everything after it up to the next appendix, list of references or of
   notes, or the document's `<meta>` (what follows a list and is no appendix is the
@@ -1002,7 +1001,7 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   whose `from` selectors do not exclude each other, tie. Where the two cases cannot both
   hold, the converter may name the rows together in one *decider* instead: a function
   in its code, named by the ids of the rows it decides between
-  (`raw-block-math-tex raw-block-appendix-tex`), that says for a node which one of them
+  (`meta-references-works meta-references-markup`), that says for a node which one of them
   holds, or none. It is those rows' case: a row a decider names has no case of its own
   (its test was moved into the decider, not copied), and a node meets at most one of
   them, the one the decider names, where that row's `from` matches the node. So rows
@@ -1023,8 +1022,9 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   tree has one decider for the works a document holds (`meta-references-works` with
   `meta-references-markup`), and three for `\appendix` ("The table of Pandoc's tree"):
   `raw-block-math-tex` with `raw-block-appendix-tex`, `raw-block-math-latex` with
-  `raw-block-appendix-latex`, and `header-nested` with `header-appendix` and the rows of
-  the headings under an appendix (`header-appendix-2`, `-3`, `-4`, `-deep`).
+  `raw-block-appendix-latex` (both until 0.6.0, #819), and `header-nested` with
+  `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
+  `-3`, `-4`, `-deep`).
 - **What a row takes in.** The element a row decides is built from some of what its
   node holds, and holds the rest as its children. What it is built from takes no row of
   its own, and what it loses there is the row's: a figure's image, a table's cells and
@@ -1396,11 +1396,13 @@ are kept.
   `table-caption-markup`'s.
 - **`\appendix`.** LaTeX's `\appendix` in Markdown is a raw TeX block, which Pandoc
   hands over as it stands: written on a line of its own or in a `{=tex}` block, of
-  format `tex`; in a `{=latex}` block, of format `latex`. Each format has its row,
-  `raw-block-appendix-tex` and `raw-block-appendix-latex` (ruled 2026-12-12). Standing
-  in the flow of the document, the command makes each first-level heading after it an
-  appendix, as LaTeX does. Its row maps it to the appendices; the command itself stands
-  nowhere, since the headings after it build them.
+  format `tex`; in a `{=latex}` block, of format `latex`. It is read as LaTeX ("LaTeX
+  written in Markdown"), where the LaTeX table's macro file marks it (`latex-appendix`;
+  the rows of 2026-12-12, one for each format, read it only where Pandoc cannot read the
+  piece, and go with 0.6.0, #819). Standing in the flow of
+  the document, the command makes each first-level heading after it an appendix, as
+  LaTeX does. Its row maps it to the appendices; the command itself stands nowhere,
+  since the headings after it build them.
   `header-appendix` makes such a heading an `<appendix>` (a `book-part` of type
   `appendix`) with the heading's id, and what follows it is the appendix's, up to the
   next first-level heading. **The headings under an appendix** are read one level up, as
@@ -1420,15 +1422,13 @@ are kept.
   blocks, in the order of the document, sets it on every block it walks after a block
   that took a command's row, including the blocks inside a fenced block (`::: …`), which
   stays in the flow; a command inside one counts for every block after it, as in LaTeX.
-  A raw block the rows do not take as the command (inside a quotation, or one a decider
-  answers wrongly for) starts no appendices. Each new row is decided together
-  with the row its case would otherwise tie with ("Cases decided together"): a raw TeX
-  block of either format holds one equation environment (`raw-block-math-tex`,
-  `raw-block-math-latex`) or only `\appendix`; and
-  a heading inside a block quote, a list item, a definition, a note or an abstract is
+  A `\appendix` inside a quotation starts them too, as LaTeX does, whose `\appendix` is
+  global (measured with pdflatex, 2026-12-16; the rule of 2026-12-12, under which it was
+  raw content in Markdown, went with #741). `header-appendix` is decided together
+  with the row its case would otherwise tie with ("Cases decided together"): a heading
+  inside a block quote, a list item, a definition, a note or an abstract is
   `header-nested`'s paragraph even after `\appendix`, since an appendix is made only from
-  a heading in the flow of the document. For the same reason, a `\appendix` inside such a
-  container is not the command but raw content (`raw-block`) (#187, ruled 2026-12-12).
+  a heading in the flow of the document (#187, ruled 2026-12-12).
 - **The list of references.** Pandoc places the list in the block whose id is `refs`
   (`::: {#refs}`), a convention of Pandoc's own that Quarto and R Markdown inherit.
   `div-refs` maps the block to Enscribe's marker, `<bibliography />`, where it stands; what
@@ -1886,14 +1886,12 @@ stay as typed, as Quarto shows them.
   `(??)` and the import as Enscribe's missing-target mark, bare. Parentheses the author
   typed round the reference stay, as bookdown keeps them: `(\@ref(eq:a))` prints
   `((1))`.
-- **`(\#eq:x)` in a display** (the row `bookdown-math-label`). Pandoc gives a math
-  environment in Markdown as raw TeX, which the rows of Pandoc's tree make a display.
-  bookdown's label in it leaves the TeX and is the display's id, renamed by `labels`; the
-  row maps, so it stands beside those rows and combines with them. A display that holds
-  more than one such label (an aligned display, a label to each row) is not read by it:
-  its labels stay in the formula as typed, and a reference to one shows Enscribe's
-  missing-target mark. Reading it as LaTeX's `\label` is read ("The LaTeX table") needs a
-  row that degrades, which cannot stand beside rows that map: that is open work.
+- **`(\#eq:x)` in a display.** Pandoc gives a math environment in Markdown as raw TeX,
+  which is read as LaTeX ("LaTeX written in Markdown"). bookdown's label in it is given
+  to the reader as `\label{eq:x}`, as bookdown writes it in LaTeX, so it is the display's
+  id, renamed by `labels`, as a `.tex`'s is. A display that holds more than one (an
+  aligned display, a label to each row) is read as LaTeX reads such a display: each label
+  reaches its row's number.
 - **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
   options give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
   chunk's label, with that caption, its words as written, and holding the chunk's
@@ -2910,6 +2908,90 @@ list of #654, unless something an author wrote is lost and the run says nothing.
   An `\@@input` is not followed either outside a table, within a cell's own group, or where
   its file is not there: Pandoc skips it, and the run names it.
 
+### LaTeX written in Markdown
+
+**The rule** (ruled 2026-12-15 and 2026-12-16, #741). In a Quarto, R Markdown or Markdown
+file an author can write LaTeX: an environment on lines of its own, a command in a
+sentence, or a block marked `{=latex}` or `{=tex}`. Pandoc hands each over as it stands,
+a raw node of the format `tex` or `latex`. The same holds for such a node in a file of any
+format but LaTeX's (`.. raw:: latex` in reStructuredText, an export block in Org). The import reads each such piece as it reads
+a LaTeX file, and the LaTeX table maps what it gives. What a piece holds comes in as it
+would from a `.tex`: a table with its caption and number, bold words, a quotation, a
+display with its label, `\appendix`, a reference. What the LaTeX table says of a `.tex`,
+it says of a piece.
+
+- **The second call.** Once Pandoc has read the file, each piece goes through the step
+  that restates the forms Pandoc misreads ("Restated forms"), and one more call to
+  Pandoc reads them all, with a filter of Enscribe's own
+  (`packages/cli/src/latex-pieces.lua`): each piece by the LaTeX table's `reader`, with
+  the LaTeX table's macro file before it, and what the document's header
+  (`header-includes`) defines, as LaTeX reads the body after its preamble: its commands,
+  environments, kinds of theorem (`\newtheorem`) and operators, read by the parser of
+  "Restated forms"; not its packages and settings, which set nothing a piece holds. The
+  call runs only when the tree holds a piece. A file a piece reads in (`\input`) is found
+  and restated as from a `.tex`. A piece that the reader cannot read stays the raw node it
+  was, and the row `raw-block` or `raw-inline` says so: a marker stands in its place. So
+  does a piece that holds an expression knitr or Jupyter runs first (`` `r n` ``, "Inline
+  expressions"), whose text is LaTeX only once that run has replaced it. A second call
+  that does not finish changes nothing: each piece stays a marker, and the run says why.
+- **A piece is a tree of its own.** The filter puts what it read in a block, or in a span
+  for a piece in a sentence, of the class `enscribe-latex`: the root of the piece's tree,
+  as `Pandoc` is the root of a document's. The LaTeX table maps what it holds, by its
+  rows, cases and builders, as it maps a LaTeX file, and the root itself is no element.
+  The LaTeX table's row for the document (`latex-document`) is not taken: a piece is no
+  document, and numbers no sections. What a piece builds stands where the piece stood,
+  in the walk of the document, so `\appendix` in a piece makes each first-level heading
+  after it an appendix, as Enscribe's own Quarto export writes it. What the reader makes
+  metadata of (`\begin{abstract}`, `\nocite`, `\title`) joins the document's metadata,
+  where the document has none of it; where it has, the piece stays a marker.
+- **What the run says of a piece** is what the LaTeX table says of a `.tex`: each
+  message Pandoc gave while reading it (a command it skipped), which the filter keeps
+  on the piece's root (`log`), each form restated in it, and its comments, read by the
+  LaTeX table's rows of the log. **The lines are the author's.** Each piece is found in
+  the author's file by its text, where the file holds that text as often as the document
+  has such pieces (the k-th of them at the k-th place), and a line the run names for what
+  it holds is the line of the file, its column too. Where the file tells no place (a piece
+  a file read in by `{{< include >}}` holds; a command also written as inline code), it is
+  named with no line, never at another. What a file the piece reads in holds is named in
+  that file. The header is said once, as before.
+- **Labels.** A label written in LaTeX is renamed as the LaTeX table renames one, by what
+  it stands on (`labels: target`), unless the map of the document's own table knows its
+  prefix: in Quarto, a table's `\label{tbl-stops}` is renamed as `{#tbl-stops}` is, so
+  `@tbl-stops` and `\ref{tbl-stops}` reach the one table, and `\label{tab:stops}` on it is
+  `tab:stops` for `\ref{tab:stops}`. R Markdown's labels are renamed by what they stand on
+  already, and Markdown's are kept as they are, but for those a piece gives, which the
+  LaTeX table's rule renames. One label given both in LaTeX and in the document's own
+  markup (`# Results` and `\label{results}`) is one label to LaTeX, which a reference
+  reaches at the later of the two; the run says so.
+- **bookdown's labels.** In an R Markdown file a piece's `(\#eq:x)` is given to the
+  reader as `\label{eq:x}`, as bookdown itself writes it in LaTeX (`resolve_refs_latex`,
+  which writes `\label{…}` for each of its kinds of label). A display's label is then the
+  LaTeX table's: a label to each row of an `align` reaches its row's number, and
+  `\@ref(eq:x)` finds it.
+- **What goes, with 0.6.0.** The eight rows of the table of Pandoc's tree that read one
+  command out of LaTeX text, and the cases and code that tell them apart: a math
+  environment in a raw block or in a sentence (`raw-block-math-latex`, `raw-block-math-tex`,
+  `raw-inline-math-latex`, `raw-inline-math-tex`, each `-alone` where it stands alone in
+  its paragraph), and `\appendix` (`raw-block-appendix-latex`, `raw-block-appendix-tex`);
+  and R Markdown's row for bookdown's label (`bookdown-math-label`). The LaTeX table reads
+  a math environment by its rows for displays, and `\appendix` by its macro file
+  (`latex-appendix`), so these rows read only a raw node that the second call did not
+  read: LaTeX Pandoc cannot read. They stay while the version is 0.5.x: the published
+  command 0.5.0 asks for `^0.5` of the tables and names them, and stops at its start
+  without them (#730). They go with 0.6.0 (#819); the guard registers that their examples
+  no longer reach them.
+- **What stays out.** The LaTeX of the header is not imported, but read before each
+  piece: it holds settings, as a `.tex`'s preamble does. HTML written in such a file is
+  not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
+  not read for any table, Markdown's or LaTeX's: the run says that the block is not kept
+  (`div`; #820). A `\label` written inside a display `$$ … $$`, which is no piece but the
+  display's own TeX, stays in it (#822). LaTeX in the document's metadata (a title or an
+  abstract written in its header) stays a marker. The files Quarto and R Markdown read
+  before the body (`include-in-header`, `in_header`) are not read before a piece. Quarto's
+  passages for one output (`.content-visible when-format="pdf"`) come in for every output,
+  so a table written for the page and again in LaTeX for the PDF comes in twice (#825). A line
+  of the run can quote what Pandoc was given, restated, not what the author wrote (#821).
+
 ## Relationship to existing subsystems
 
 - **JATS** — the deliberate contrast: native (XML, full control, archival) vs
@@ -2924,7 +3006,8 @@ list of #654, unless something an author wrote is lost and the run says nothing.
   (IX-Q2, answered).
 - **`<html-passthrough>` (#37)** — not used on import: a raw node Pandoc hands over
   leaves a visible marker and a warning (IX-Q1, ruled on #187), unless the table of
-  Pandoc's tree gives it a form (an HTML comment; a LaTeX math environment).
+  Pandoc's tree gives it a form (an HTML comment), or it is LaTeX, which is read ("LaTeX
+  written in Markdown").
 
 ## Open design questions
 
