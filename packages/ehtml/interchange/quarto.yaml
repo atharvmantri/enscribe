@@ -29,8 +29,11 @@ reader: quarto.lua-smart
 # Quarto's label prefixes, and Enscribe's: `fig-river` is written `fig:river`. Every id the import writes,
 # every reference's target and every link to an id is renamed by it; the export reads it the other way
 # ("`labels`"). Where several of Quarto's prefixes give one of Enscribe's (a listing's and a figure's; the five
-# callouts'), Enscribe has one kind for them, and the export writes the first listed.
+# callouts'), Enscribe has one kind for them, and the export writes the last listed.
 labels:
+  # A listing is a figure that holds its code (ruled 2026-12-17, #820): its label is a figure's. Listed before `fig-`,
+  # since an export writes Enscribe's prefix as the last of Quarto's that gives it.
+  'lst-': 'fig:'
   'fig-': 'fig:'
   'tbl-': 'tab:'
   'eq-': 'eqn:'
@@ -49,14 +52,13 @@ labels:
   'exr-': ~
   'alg-': ~
   'sol-': ~
-  # A listing is a figure that holds its code (ruled 2026-12-17, #820): its label is a figure's.
-  'lst-': 'fig:'
-  # A callout is an aside, whose prefix is `box:` (ruled 2026-12-17, #820): each kind's label is one.
-  'nte-': 'box:'
+  # A callout is an aside, whose prefix is `box:` (ruled 2026-12-17, #820): each kind's label is one; a note's, the last,
+  # is the one an export writes.
   'tip-': 'box:'
   'wrn-': 'box:'
   'cau-': 'box:'
   'imp-': 'box:'
+  'nte-': 'box:'
 
 frames:
   export:
@@ -876,9 +878,12 @@ import:
   # Quarto reads a `:::` block by its label's prefix (its filter `parse_float_div`, Quarto 1.11.9): the block of a
   # figure, a table or a listing frames that float, whose caption is the block's last paragraph, where it holds more,
   # or its `<ref>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
-  # of its own kind, as Pandoc's tree gives it when it is written the other way.
+  # of its own kind, as Pandoc's tree gives it when it is written the other way. These rows and the callouts' are decided
+  # together, by one decider, Quarto's reading of its blocks; each has a case, so the published command 0.5.0, whose
+  # builders read no such block, leaves them out (#730).
   - id: quarto-fig
     from: Div[id^=fig-]
+    variant: framing a figure, as Quarto reads a block labelled `fig-`
     example: |-
       ::: {#fig-probe}
       ![](probe.png)
@@ -890,6 +895,7 @@ import:
     note: "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826)."
   - id: quarto-tbl
     from: Div[id^=tbl-]
+    variant: framing a table, and holding nothing else but its caption
     example: |-
       ::: {#tbl-probe}
       | x | y |
@@ -917,7 +923,7 @@ import:
     note: "The commonest such block holds a code cell whose output is the table; the import does not run it."
   - id: quarto-tbl-other-blocks
     from: Div[id^=tbl-]
-    variant: holding blocks other than its table
+    variant: framing a table, and holding blocks other than it and its caption (a second caption among them)
     example: |-
       ::: {#tbl-probe}
       | x | y |
@@ -929,11 +935,12 @@ import:
       A probe caption
       :::
     disposition: degrades
-    to: table
+    to: table[id]
     message: "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells."
     limit: language
   - id: quarto-lst
     from: Div[id^=lst-]
+    variant: framing a listing, as Quarto reads a block labelled `lst-`
     example: |-
       ::: {#lst-probe}
       ```python
@@ -963,9 +970,11 @@ import:
   # ── Callouts (#820, ruled 2026-12-17) ─────────────────────────────────────────────────────────────────
   # A callout is an aside with its kind and its title, labelled or not. Its title is `title=`, or else a heading that is
   # its first block, taken in; with neither it has none (Quarto's word is not put in). A labelled one is numbered by the
-  # document's `number-boxes=labeled`, in Enscribe's one series of boxes, where Quarto counts each kind apart.
+  # document's `number-boxes=labeled`, in Enscribe's one series of boxes, where Quarto counts each kind apart. The rows
+  # are decided with the floats' (above): a callout by its class, then a float by its label.
   - id: quarto-callout-note
     from: Div.callout-note
+    variant: with no settings for its looks, and no classes or attributes but its own and `title=`
     example: |-
       ::: {.callout-note #nte-probe}
       ## A probe title
@@ -979,15 +988,16 @@ import:
     from: Div.callout-note
     variant: with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`
     example: |-
-      ::: {.callout-note collapse="true"}
+      ::: {.callout-note #nte-probe collapse="true"}
       Words in the probe callout.
       :::
     disposition: degrades
-    to: aside[type=note]
+    to: aside[type=note][id]
     message: A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.
     limit: language
   - id: quarto-callout-tip
     from: Div.callout-tip
+    variant: with no settings for its looks, and no classes or attributes but its own and `title=`
     example: |-
       ::: {.callout-tip #tip-probe}
       ## A probe title
@@ -1001,15 +1011,16 @@ import:
     from: Div.callout-tip
     variant: with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`
     example: |-
-      ::: {.callout-tip collapse="true"}
+      ::: {.callout-tip #tip-probe collapse="true"}
       Words in the probe callout.
       :::
     disposition: degrades
-    to: aside[type=tip]
+    to: aside[type=tip][id]
     message: A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.
     limit: language
   - id: quarto-callout-warning
     from: Div.callout-warning
+    variant: with no settings for its looks, and no classes or attributes but its own and `title=`
     example: |-
       ::: {.callout-warning #wrn-probe}
       ## A probe title
@@ -1023,15 +1034,16 @@ import:
     from: Div.callout-warning
     variant: with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`
     example: |-
-      ::: {.callout-warning collapse="true"}
+      ::: {.callout-warning #wrn-probe collapse="true"}
       Words in the probe callout.
       :::
     disposition: degrades
-    to: aside[type=warning]
+    to: aside[type=warning][id]
     message: A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.
     limit: language
   - id: quarto-callout-caution
     from: Div.callout-caution
+    variant: with no settings for its looks, and no classes or attributes but its own and `title=`
     example: |-
       ::: {.callout-caution #cau-probe}
       ## A probe title
@@ -1045,15 +1057,16 @@ import:
     from: Div.callout-caution
     variant: with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`
     example: |-
-      ::: {.callout-caution collapse="true"}
+      ::: {.callout-caution #cau-probe collapse="true"}
       Words in the probe callout.
       :::
     disposition: degrades
-    to: aside[type=caution]
+    to: aside[type=caution][id]
     message: A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.
     limit: language
   - id: quarto-callout-important
     from: Div.callout-important
+    variant: with no settings for its looks, and no classes or attributes but its own and `title=`
     example: |-
       ::: {.callout-important #imp-probe}
       ## A probe title
@@ -1067,11 +1080,11 @@ import:
     from: Div.callout-important
     variant: with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`
     example: |-
-      ::: {.callout-important collapse="true"}
+      ::: {.callout-important #imp-probe collapse="true"}
       Words in the probe callout.
       :::
     disposition: degrades
-    to: aside[type=callout]
+    to: aside[type=callout][id]
     message: A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.
     limit: language
 

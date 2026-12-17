@@ -277,8 +277,12 @@ local function passages_written(text, origins, found)
       if mark and mark:sub(1, 1) == fence:sub(1, 1) and #mark >= #fence and line:match('^%s*[`~]+%s*$') then fence = nil end
     else
       if mark then fence = mark end
-      -- The line without its code spans, so a passage shown as code is none.
-      for block in (line:gsub('(`+).-%1', '')):gmatch('%b{}') do
+      -- Where Quarto reads a passage: a fenced block's opening line (`:::`), a code block's fence, a span's attributes
+      -- (after `]`); not a heading's, which it does not hide. The line without its code spans, so a passage shown as
+      -- code is none.
+      local bare = line:gsub('(`+).-%1', '')
+      local opens = mark or line:match('^%s*:::')
+      for block in (opens and bare:gmatch('%b{}') or bare:gmatch('%](%b{})')) do
         local condition = condition_of(attributes_of(block:sub(2, -2)))
         if condition then
           found[condition] = found[condition] or {}
@@ -307,6 +311,16 @@ local function passages(doc, written)
   -- The passages inside one left out take their places too, so that each after it keeps its own.
   local function pass(el) local c = condition_of(el.classes, el.attributes); if c then where_of(c) end end
   local inside = { traverse = 'topdown', Div = pass, Span = pass, CodeBlock = pass }
+  -- The ids a passage left out holds, its own among them, so that a link or a reference to one is said to find no target.
+  local function ids_in(el)
+    local ids = {}
+    local function add(x) if x.identifier and x.identifier ~= '' then ids[#ids + 1] = x.identifier end end
+    add(el)
+    if el.content then
+      el.content:walk { Div = add, Span = add, Header = add, CodeBlock = add, Code = add, Figure = add, Table = add, Image = add, Link = add }
+    end
+    return ids
+  end
   local function holds(key, value)
     if key:match('format$') then return WEB_PAGE[value] == true end
     if key:match('profile$') then return false end
@@ -337,7 +351,8 @@ local function passages(doc, written)
     end
     if (class == 'content-visible') ~= match then
       if el.content then el.content:walk(inside) end
-      left[#left + 1] = { type = 'QuartoPassageLeftOut', words = condition, line = at and at.line, source = at and at.file }
+      local ids = ids_in(el)
+      left[#left + 1] = { type = 'QuartoPassageLeftOut', words = condition, line = at and at.line, source = at and at.file, ids = #ids > 0 and ids or nil }
       return {}
     end
     -- Shown: itself, without the class and the conditions; a block with nothing else of its own is its blocks.

@@ -635,9 +635,9 @@ function buildInterchangeEmd() {
       if (labels.length) {
         out += `A label's prefix is renamed, on ids, on the targets of references and on links to an id: ${formatLabel(format)}'s on the left, Enscribe's on the right.\n\n`;
         out += mdTable([formatLabel(format), 'Enscribe'], labels.map(([theirs, ours]) => [code(theirs), ours === null ? 'nothing: a kind Enscribe has no element for, so a reference to it shows as missing' : code(ours)])) + '\n';
-        // Two of the format's prefixes may give one of Enscribe's ("`labels`", interchange.md): an export writes the first.
+        // Two of the format's prefixes may give one of Enscribe's ("`labels`", interchange.md): an export writes the last.
         const shared = [...new Set(labels.map(([, ours]) => ours).filter((ours, i, all) => ours !== null && all.indexOf(ours) !== i))];
-        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them, and an export writes the first of them.\n\n`;
+        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them, and an export writes the last of them.\n\n`;
       }
     }
     if (t.export?.length) {

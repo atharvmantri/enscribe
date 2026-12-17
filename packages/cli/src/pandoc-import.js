@@ -1377,9 +1377,9 @@ const QUARTO_TITLE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.v
 const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && !testsName(r));
 /**
  * The Quarto table's callouts (#820), read from its own rows by their shape, as its statements are: a row whose `to` names
- * `aside`. With a case, it says the settings for the callout's looks and its other classes and attributes.
+ * `aside`, one that maps and one that says the settings for the callout's looks, for each kind.
  */
-const QUARTO_CALLOUT_SETTINGS_ROWS = QUARTO_OWN_ROWS.filter((r) => r.selectors?.to?.name === 'aside' && r.variant !== undefined);
+const QUARTO_CALLOUT_ROWS = QUARTO_OWN_ROWS.filter((r) => r.selectors?.to?.name === 'aside' && r.variant !== undefined);
 /** A statement's own class: the class of the row that makes its element by a class (`Div.proof`, `proof`), if any. */
 const OWN_CLASS = Object.fromEntries(QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant === undefined && r.selectors.from.classes.length === 1)
   .map((r) => [r.selectors.to.name, r.selectors.from.classes[0]]));
@@ -1469,11 +1469,24 @@ const CASES = {
   // `prf-` or a `rem-` block may carry too) and `name=`.
   ...Object.fromEntries(QUARTO_ATTRIBUTE_ROWS.map((r) => [r.id,
     (n) => kvs(n).some(([k]) => k !== 'name') || classesOf(n).some((c) => c !== OWN_CLASS[r.selectors.to.name])])),
-  // A callout's attributes other than `title=` (its settings for its looks among them) and its classes other than its own:
-  // the row of its own kind, decided together, since each sets the type its kind's main row sets ("Cases decided together").
-  [QUARTO_CALLOUT_SETTINGS_ROWS.map((r) => r.id).join(' ')]: (n) => {
-    const row = QUARTO_CALLOUT_SETTINGS_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]));
-    return row && (kvs(n).some(([k]) => k !== 'title') || classesOf(n).some((c) => c !== row.selectors.from.classes[0])) ? row.id : null;
+  // Quarto's reading of its blocks (#820), one decider, so that its rows are decided together: a callout by its class
+  // (the row of its own kind, the one that says its settings where it has any: attributes other than `title=`, classes
+  // other than its own), else a float by its label's prefix (`parse_float_div`), and, for a table, whether the block holds
+  // one, and whether more. Each row has a case, so the published command 0.5.0, whose builders read no such block, leaves
+  // them out (#730). LIFESPAN: the cases are there for 0.5.0; with 0.6.0 a row that reads no more than its `from` could
+  // have none.
+  [['quarto-fig quarto-lst quarto-tbl quarto-tbl-other-blocks quarto-tbl-no-table', ...QUARTO_CALLOUT_ROWS.map((r) => r.id)].join(' ')]: (n) => {
+    const own = QUARTO_CALLOUT_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]))?.selectors.from.classes[0];
+    if (own) {
+      const settings = kvs(n).some(([k]) => k !== 'title') || classesOf(n).some((c) => c !== own);
+      return QUARTO_CALLOUT_ROWS.find((r) => r.selectors.from.classes[0] === own && (r.disposition !== 'maps') === settings)?.id ?? null;
+    }
+    const id = attrOf(n)[0];
+    if (id.startsWith('fig-')) return 'quarto-fig';
+    if (id.startsWith('lst-')) return 'quarto-lst';
+    if (!id.startsWith('tbl-')) return null;
+    const t = tableFrame(n);
+    return !t ? 'quarto-tbl-no-table' : t.extra.length ? 'quarto-tbl-other-blocks' : 'quarto-tbl';
   },
   // Its kind as the view sees it (a starred one without its `*`): a kind with a row of its own is known.
   'latex-theorem-unknown': (n) => theoremShaped(n) && !_rows.rowsOf('Div')?.some((r) => r.variant === undefined
@@ -1529,9 +1542,11 @@ const CASES = {
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
-  // The row maps since #826: the blocks are the figure's body. The published command 0.5.0 (which asks for ^0.5 of the tables)
-  // still puts them after the figure, and reads the row too, so it no longer says so (named in the hand-over of #826).
-  'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
+  // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
+  // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
+  // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
+  'figure-other-blocks': () => false,
+  'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
   'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
@@ -1541,9 +1556,6 @@ const CASES = {
   'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'image-alone': (n, at) => imageAlone(n, at),
   // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
-  // A table's labelled block (`quarto-tbl`, #820): one that holds no table, and one that holds more than its table.
-  'quarto-tbl-no-table': (n) => holdsNoTable(n),
-  'quarto-tbl-other-blocks': (n) => holdsMoreThanItsTable(n),
   'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),
   'table-other-id': (n) => idNotItsLabel('table-other-id', n),
   // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
@@ -2152,9 +2164,11 @@ function floatParts(div) {
   const key = `${id.slice(0, id.indexOf('-'))}-cap`;
   let blocks = blocksOf(div);
   let caption = null;
+  // The attribute is taken in where it is the caption; beside a caption paragraph it stays, and its float's rows say it.
   const given = kv.find(([k]) => k === key)?.[1];
+  let taken = false;
   if (blocks.length > 1 && blocks.at(-1).t === 'Para') { caption = [blocks.at(-1)]; blocks = blocks.slice(0, -1); }
-  else if (given !== undefined) caption = [{ t: 'Plain', c: [{ t: 'Str', c: given }] }];
+  else if (given !== undefined) { caption = [{ t: 'Plain', c: [{ t: 'Str', c: given }] }]; taken = true; }
   else if (key === 'lst-cap') {
     const code = blocks.find((b) => b.t === 'CodeBlock' && kvs(b).some(([k]) => k === key));
     if (code) {
@@ -2162,19 +2176,33 @@ function floatParts(div) {
       blocks = blocks.map((b) => (b === code ? { t: 'CodeBlock', c: [[attrOf(b)[0], attrOf(b)[1], kvs(b).filter(([k]) => k !== key)], b.c[1]] } : b));
     }
   }
-  return { attr: [id, classes, kv.filter(([k]) => k !== key)], caption, blocks };
+  return { attr: [id, classes, taken ? kv.filter(([k]) => k !== key) : kv], caption, blocks };
 }
-/** The table a table's block holds: a table, or a piece of LaTeX that is one ("LaTeX written in Markdown"); its index, or -1. */
-const framedTableAt = (blocks) => blocks.findIndex((b) => b.t === 'Table' || (isPiece(b) && b.c[1].length === 1 && b.c[1][0].t === 'Table'));
-const holdsNoTable = (div) => framedTableAt(floatParts(div).blocks) < 0;
-const holdsMoreThanItsTable = (div) => { const { blocks } = floatParts(div); return framedTableAt(blocks) >= 0 && blocks.length > 1; };
+/**
+ * The table a table's block frames, as Quarto reads it: the table it holds, or a piece of LaTeX that is one ("LaTeX written
+ * in Markdown"), with the block's caption, else its own. What else the block holds stands outside it, in its order
+ * (`extra`): the blocks before it and after it, and the table's own caption where the block gives one, which wins, as in
+ * Quarto. Null where the block holds no table.
+ */
+function tableFrame(div) {
+  const { attr, caption, blocks } = floatParts(div);
+  const i = blocks.findIndex((b) => b.t === 'Table' || (isPiece(b) && b.c[1].length === 1 && b.c[1][0].t === 'Table'));
+  if (i < 0) return null;
+  const piece = isPiece(blocks[i]);
+  const found = piece ? blocks[i].c[1][0] : blocks[i];
+  const [, own, ...rest] = found.c;
+  const second = caption !== null && own[1].length > 0 ? own[1] : [];
+  const table = { t: 'Table', c: [attr, caption !== null ? [null, caption] : own, ...rest] };
+  return { before: blocks.slice(0, i), framed: piece ? { t: 'Div', c: [attrOf(blocks[i]), [table]] } : table,
+    after: [...second, ...blocks.slice(i + 1)], extra: [...blocks.slice(0, i), ...second, ...blocks.slice(i + 1)] };
+}
 
 /**
  * The float a labelled block frames, as the node Pandoc's tree gives that kind written the other way
  * (`![A cup](cup.png){#fig-cup}`, `: Stops by town {#tbl-towns}`), with the block's label, classes, attributes and
  * caption, handed to the rows of its kind: what they build is the block's. A figure holds what remains as its body
- * (#826); a table is the table the block holds, its caption the block's where the table has none of its own, and what
- * else the block holds stands after it (`quarto-tbl-other-blocks`). The values the block's own row sets (a listing's
+ * (#826); a table is the table the block holds, its caption the block's where the block gives one (tableFrame), and what
+ * else the block holds stands outside it, in its order (`quarto-tbl-other-blocks`). The values the block's own row sets (a listing's
  * `type=code`) are the float's.
  */
 function framedFloat(div, at, attrs) {
@@ -2185,16 +2213,8 @@ function framedFloat(div, at, attrs) {
     return built;
   };
   if (!attr[0].startsWith('tbl-')) return own(byRows({ t: 'Figure', c: [attr, [null, caption ?? []], blocks] }, at, BLOCKS));
-  const i = framedTableAt(blocks);
-  const withFrame = (t) => {
-    const [, ownCaption, ...rest] = t.c;
-    const keep = ownCaption[1].length > 0 || caption === null;
-    return { table: { t: 'Table', c: [attr, keep ? ownCaption : [null, caption], ...rest] }, after: keep && caption ? caption : [] };
-  };
-  const piece = isPiece(blocks[i]);
-  const { table, after } = withFrame(piece ? blocks[i].c[1][0] : blocks[i]);
-  const framed = piece ? { t: 'Div', c: [attrOf(blocks[i]), [table]] } : table;
-  return mapBlocks([...blocks.slice(0, i), framed, ...blocks.slice(i + 1), ...after], at);
+  const { before, framed, after } = tableFrame(div);
+  return mapBlocks([...before, framed, ...after], at);
 }
 
 const BUILDERS = {
@@ -2332,7 +2352,7 @@ const BUILDERS = {
   // A figure: built from its first image (its `src`, a path the document names for Enscribe to read,
   // its `width`, and its description as the figure's `alt`) and its caption, whose blocks take rows of
   // their own. Its other images are lost (`figure-panels`); its other blocks are its body, inside it,
-  // and the caption is then a child of its own, after the body (`figure-other-blocks`, #826). An image
+  // and the caption is then a child of its own, after the body (`figure-body`, #826). An image
   // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
   // note), and it takes in the paragraph.
   fig(n, at, taken, attrs) {
@@ -3384,6 +3404,10 @@ export function convertPandoc(ast, opts = {}) {
     const root = { type: 'root', children: [...front.slice(0, at), ...config, ...front.slice(at), ...body, ...tail.filter((el) => !isConfig(el))] };
     // The list of references: its heading taken in, once the whole tree is mapped ("The list of references").
     takeInListHeading(root);
+    // An entry of the log may name the ids of what a reader left out (a passage written for another output): a link or a
+    // reference to one finds no target, and the run says so, as for a heading taken in as a title.
+    const leftOutIds = pointedAt(root, log.flatMap((e) => (Array.isArray(e?.ids) ? e.ids : [])));
+    if (leftOutIds.length) say('left-out-ids', noTarget('The id of what a passage left out holds', leftOutIds));
     if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels || [...tagsOf(root)].some((t) => t[READ_BY])) {

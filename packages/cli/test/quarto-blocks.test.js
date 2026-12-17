@@ -213,6 +213,28 @@ export function run_tests() {
     assert.ok(!/imported as they stand, after it/.test(said), said);
   });
 
+  check('a caption attribute beside a caption paragraph is said; the block\'s caption wins over a table\'s own; a reference into a passage left out is said', true, () => {
+    const lines = [...FRONT,
+      '::: {#fig-both fig-cap="Attribute caption words"}', '![](cup.png)', '', 'Paragraph caption.', ':::', '',
+      '::: {#tbl-two}', '| a | b |', '|---|---|', '| 1 | 2 |', '', ': Inner caption', '', 'Outer caption.', ':::', '',
+      '::: {.content-visible when-format="pdf"}', '![Print cup](cup.png){#fig-print}', ':::', '',
+      '## Kept heading {.content-hidden}', '', 'A [gone]{.content-hidden} word.', '',
+      'See @fig-both, @tbl-two and @fig-print again.', ''];
+    const { code, emd, said } = imported({ 'review.qmd': lines.join('\n'), 'cup.png': PNG }, 'review.qmd');
+    assert.equal(code, 0, said);
+    // The attribute is no caption here: it stays the figure's, and the figure's row says its attributes are not kept.
+    assert.match(emd, /<fig #fig:both src=cup\.png[^>|]*\| Paragraph caption\.>/, emd);
+    assert.match(said, /A figure's classes, and its image's title, `height` and other attributes, are not kept\./, said);
+    // The block's caption wins, as in Quarto; the table's own stands after it, and is said.
+    assert.match(emd, /<table #tab:two [^>]*caption="Outer caption\."[^]*?<\/table>\s*Inner caption/, emd);
+    assert.match(said, /blocks other than the table/, said);
+    // A reference to what a passage left out held finds no target, and the run says so.
+    assert.match(said, /The id of what a passage left out holds \(`#fig:print`\) is not kept/, said);
+    // A heading's `.content-hidden` is no passage (Quarto hides none), so the span's line is still found.
+    assert.ok(emd.includes('Kept heading') && !emd.includes('gone'), emd);
+    assert.ok(said.includes(`\`.content-hidden\` (line ${lineOf(lines, '[gone]')})`), said);
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`quarto-blocks: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);

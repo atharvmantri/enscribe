@@ -1266,7 +1266,8 @@ prefixes ends with `:`, the form of an Enscribe label (check 13). Two of the for
 prefixes may give one of Enscribe's where Enscribe has one kind for two of the format's
 (Quarto's listing is a figure, `lst-` and `fig-` both `fig:`; its five callouts are boxes,
 each `box:`; ruled 2026-12-17, #820): reading, each is renamed to it; writing, Enscribe's
-prefix is written as the first of them the map lists (`fig:` as `fig-`, `box:` as `nte-`).
+prefix is written as the last of them the map lists (`fig:` as `fig-`, `box:` as `nte-`), as
+the export has always read the map.
 So Enscribe's ids read back as themselves, and a label of the format's second kind reads
 back as the first's (`lst-a` as `fig-a`), its reference with it. The guard holds each of Enscribe's prefixes to the
 prefixes a `<ref>` knows (`ref.md`), since the compiler does not read the engine.
@@ -1500,8 +1501,9 @@ are kept.
 - **What a figure takes in.** A figure is built from its first image, which gives it its
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
   caption, whose blocks take rows of their own. Its other images are lost
-  (`figure-panels`). **Its other blocks are its body, inside it** (`figure-other-blocks`;
-  ruled 2026-12-17, #826): a table, a code block, words, a figure it holds. The vocabulary's
+  (`figure-panels`). **Its other blocks are its body, inside it** (`figure-body`;
+  ruled 2026-12-17, #826; `figure-other-blocks`, which put them after it, stays for the
+  published command 0.5.0 until 0.6.0, and the importer takes it nowhere): a table, a code block, words, a figure it holds. The vocabulary's
   figure holds a body beside its caption (`fig.md`), so the caption is then a `<caption>`
   child, written after the body, and the body's blocks take rows of their own. A figure
   with a body and no caption has an empty caption, so its body is not read as one. A picture
@@ -1681,11 +1683,16 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   prefixes into two kinds. A theorem's, a proof's and a callout's block is the element
   itself (above and below). A **float's** block, `::: {#fig-…}`, `::: {#tbl-…}` or
   `::: {#lst-…}`, frames a float, and one row for each (`quarto-fig`, `quarto-tbl`,
-  `quarto-lst`) reads it as Quarto's filter does (`parse_float_div`): the block's last
-  block is its caption when it is a paragraph and the block holds more than it; else the
-  attribute `fig-cap=` (`tbl-cap=`, `lst-cap=`), whose text is the caption's words as
-  typed; else, for a listing, the attribute `lst-cap=` of the code block it holds; else,
-  for a table, the caption of the table it holds. What remains is the float. The row
+  `quarto-lst`, with a table's two below and the callouts', decided together as Quarto's
+  reading of its blocks; each has a case, so the published command 0.5.0 leaves them out,
+  #730) reads it
+  as Quarto's filter does (`parse_float_div`): the block's last block is its caption when
+  it is a paragraph and the block holds more than it; else the attribute `fig-cap=`
+  (`tbl-cap=`, `lst-cap=`), whose text is the caption's words as typed; else, for a
+  listing, the attribute `lst-cap=` of the code block it holds; else, for a table, the
+  caption of the table it holds. What remains is the float. A caption attribute beside a
+  caption paragraph is not the caption, and stays one of the float's attributes, which its
+  rows say. The row
   hands it, with the block's label, its other classes and attributes, and that caption,
   to the rows of its own kind, as Pandoc's tree gives that kind when it is written the
   other way (`![A cup](cup.png){#fig-cup}`, `: Stops by town {#tbl-towns}`): so a framed
@@ -1702,7 +1709,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   - **A table** (`tbl-`) is the table the block holds, a Markdown table or a LaTeX
     `tabular` read as LaTeX ("LaTeX written in Markdown"). An Enscribe table holds
     nothing but its cells, so a block holding more than its table keeps the rest outside
-    the table, in its order, and its row (`quarto-tbl-other-blocks`) says so. A block
+    the table, in its order, and its row (`quarto-tbl-other-blocks`) says so; a table's own
+    caption, where the block gives one too, is such a block, after the table, as the
+    block's caption wins in Quarto. A block
     holding no table (a
     code cell whose output, a table, is not run) cannot be a table: its blocks and its
     caption stand as they are, its label is not kept, and its row (`quarto-tbl-no-table`)
@@ -1714,7 +1723,10 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   - **A block with nothing but its caption**, or with nothing, frames an empty float, as
     Quarto makes one.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
-  its title (ruled 2026-12-17, #820): one row for each of Quarto's five kinds,
+  its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
+  its settings and one without, decided with the floats' rows (a callout by its class,
+  then a float by its label; each has a case, so the published command 0.5.0 leaves them
+  out, #730),
   `callout-note`, `callout-tip`, `callout-warning` and `callout-caution` to the types of
   the same name, and `callout-important` to `callout`, Enscribe's type for emphasis, which
   its row's note says. Its **title** is `title=`, as typed, or else a heading that is its
@@ -1729,9 +1741,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   numbered, as in Quarto. (One whose id is no callout's label is numbered too, where
   Quarto leaves it.) Its **settings for its looks** (`collapse`, `icon`, `appearance`)
   are not kept, and its row says so, as the row of a statement's attributes does
-  (`quarto-callout-…-settings`, one for each kind, decided together, since each sets the
-  type its kind's row sets); its other classes and attributes are not kept either, in the
-  same line.
+  (`quarto-callout-…-settings`); its other classes and attributes are not kept either, in
+  the same line.
 - **A passage written for one output** (`::: {.content-visible when-format="html"}`,
   `[words]{.content-hidden unless-format="pdf"}`; #825) is read by the Quarto reader as
   Quarto's page reads it ("The Quarto reader"): the import keeps what Quarto's web page

@@ -1,7 +1,7 @@
 {
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
- "reader-sha256": "2e3e871988048bfbcd50691720e9dc394e894e4a8df37daed905438ddc469fc0",
+ "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
  "source-sha256": "e70635ebfb36cc482879c8b42ee1c3b7a9d9db4f82edc5609878ea4cf1b9ce1e",
  "tree": {
   "pandoc-api-version": [
