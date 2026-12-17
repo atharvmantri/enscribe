@@ -192,8 +192,11 @@ of per-page discovery/social metadata so a shared link unfurls richly rather tha
 `og:image` is the **one absolute URL** in the head — a share crawler fetches it out of page context, so
 a depth-relative href will not do. It is formed from the site's **base URL + the deployed social mark**
 (`assets/icon-512.png`). The base URL is where the build command says the site is published (`--site-url`,
-#824), which a one-file copy of a page uses too; a build not told keeps the default, the deploy domain the repo's
-Pages CNAME is to declare (`enscribe.org`).
+#824), which a one-file copy of a page uses too; a build not told keeps the default, `https://enscribe.org/`, the
+address the docs site is published at. The docs build says it too (`--site-url https://enscribe.org/` in the root
+`build:site` script), and the README's links to the site are made from it (`documentation.md`, "The README's words").
+The site's domain is set in the repository's Pages settings: a site that a workflow publishes takes its name from
+there, and needs no CNAME file, so the deploy workflow writes none.
 
 The favicon/social assets live in **`docs-source/assets/`** and ship into `site/assets/` through the
 site build's author-assets copy (the same mechanism a page's co-located figures use) — not via any
