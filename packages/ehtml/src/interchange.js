@@ -45157,6 +45157,23 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-passage-left-out",
+          "from": "QuartoPassageLeftOut",
+          "example": "::: {.content-visible when-format=\"pdf\"}\nWords of the probe for print.\n:::",
+          "disposition": "none",
+          "message": "A passage written for another output is left out.",
+          "limit": "language",
+          "note": "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoPassageLeftOut",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "example": "::: {.callout-note #nte-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
@@ -50486,6 +50503,24 @@ export const INTERCHANGE = deepFreeze({
                   "value": "code",
                 },
               ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-passage-left-out",
+          "from": "QuartoPassageLeftOut",
+          "example": "::: {.content-visible when-format=\"pdf\"}\nWords of the probe for print.\n:::",
+          "disposition": "none",
+          "message": "A passage written for another output is left out.",
+          "limit": "language",
+          "note": "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoPassageLeftOut",
+              "classes": [],
+              "attrs": [],
             },
           },
           "inherited": "quarto",

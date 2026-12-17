@@ -464,8 +464,9 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
     // A Word file: a second filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
-    const leftOut = readsWord(fromFormat) ? join(own, 'left-out.json') : null;
-    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(leftOut ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
+    // The Quarto reader writes there the passages for another output it leaves out ("What the Quarto reader leaves out").
+    const leftOut = readsWord(fromFormat) || readsQuarto(fromFormat) ? join(own, 'left-out.json') : null;
+    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(readsWord(fromFormat) ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
       { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
@@ -1699,6 +1700,8 @@ export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.m
 export const readsWord = (reader) => readerName(reader) === 'docx';
 /** The filter of Enscribe's that says what Pandoc's reader of Word files leaves out ("The Word table"); its hash is in each stored record it made. */
 export const LEFT_OUT_FILTER = fileURLToPath(new URL('./word-left-out.lua', import.meta.url));
+/** Whether a reader is the Quarto reader the importer ships, which writes the passages for another output it leaves out (#825). */
+export const readsQuarto = (reader) => shippedReader(String(reader ?? '')) !== null && readerName(reader) === 'quarto.lua';
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
   return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();

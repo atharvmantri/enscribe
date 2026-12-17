@@ -946,6 +946,20 @@ import:
     to: fig[id][type=code]
     note: "A listing is a figure that holds its code (ruled 2026-12-17), mapped by the figure rows: its caption the block's last paragraph, where the block holds more, or else `lst-cap=`, of the block or of the code block in it. It is numbered among the figures, where Quarto numbers listings on their own (\"Listing 1\"), and a reference to it prints the figure's word and number (#827)."
 
+  # ── A passage written for one output (#825, ruled 2026-12-17) ───────────────────────────────────────
+  # The Quarto reader keeps what Quarto's web page shows ("The Quarto reader"): a passage the page shows is its content,
+  # and nothing is said; one it does not show is left out, and the reader writes an entry of it, which this row says.
+  - id: quarto-passage-left-out
+    from: QuartoPassageLeftOut
+    example: |-
+      ::: {.content-visible when-format="pdf"}
+      Words of the probe for print.
+      :::
+    disposition: none
+    message: A passage written for another output is left out.
+    limit: language
+    note: "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none."
+
   # ── Callouts (#820, ruled 2026-12-17) ─────────────────────────────────────────────────────────────────
   # A callout is an aside with its kind and its title, labelled or not. Its title is `title=`, or else a heading that is
   # its first block, taken in; with neither it has none (Quarto's word is not put in). A labelled one is numbered by the

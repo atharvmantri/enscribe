@@ -1736,7 +1736,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   Quarto's page reads it ("The Quarto reader"): the import keeps what Quarto's web page
   shows (ruled 2026-12-17). A passage the page shows is its content, and nothing is said
   of the block round it. A passage the page does not show is left out by the reader, and
-  one row, keyed by what the reader writes of it (`QuartoPassageLeftOut`), says so, with
+  one row (`quarto-passage-left-out`), keyed by what the reader writes of it
+  (`QuartoPassageLeftOut`), says so, with
   the passage's condition as the author wrote it and its line, in the file it is in:
   "A passage written for another output is left out: `.content-visible
   when-format="pdf"` (line 12)."
@@ -1909,9 +1910,9 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   the split is not kept. **The cap**: at most 64 includes are pasted into one document (a
   file pasted twice counts twice); past that, a line stays as typed and the run says once
   that the cap was reached. The reader reads the files, and writes only the entries of the
-  passages it leaves out (below). It keeps no map of
-  the pasted lines, so a warning of Pandoc's names a line of the joined text, not of the
-  file the line came from. A stored tree (the read-back guard's) of a file that includes
+  passages it leaves out (below). It keeps where each pasted line came from for those
+  entries alone: a warning of Pandoc's names a line of the joined text, not of the file
+  the line came from. A stored tree (the read-back guard's) of a file that includes
   others holds the hash of each, so an edit to an included file makes it stale. Keeping
   the split (each file a `.emd` of its own, joined by `<include src>`) is an issue of its
   own (#673). R Markdown's child document, a chunk with `child=` in its header, is knitr's
@@ -1932,19 +1933,26 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      is a key inside a map); a key that is not there, or not `true`, does not. No profile
      is active: an import has no project, so `when-profile` never holds and
      `unless-profile` always does.
-  2. **A passage the page shows** is its content: a block's blocks, in its place; a span or
-     a code block is itself without the two classes and the conditions, as Quarto keeps it.
-     Nothing is said of it.
+  2. **A passage the page shows** is itself without its class and its conditions, as Quarto
+     keeps a span or a code block, and nothing is said of it; a block with nothing else of
+     its own is its blocks, in its place, as Quarto gives them. A block with an id, a class
+     or an attribute besides is kept with them, and the rows say what they say of it (Quarto
+     drops them with the block; the run says so).
   3. **A passage the page does not show** is left out, and the reader writes an entry,
      `QuartoPassageLeftOut`, into the file the call names (`ENSCRIBE_LEFT_OUT`, as the
      filter of Word files does): its condition as the author wrote it (its class and its
      conditions, in their order: `.content-visible when-format="pdf"`) and its line, in
      the file it is in. A row of the Quarto table says it ("The Quarto table").
-  4. **The line** is found in the text, as a cell's fence is: before the files are pasted
-     together, the reader marks each attribute block (`{…}`) that holds one of the two
-     classes, outside code, with its line and its file, so a passage in an included file
-     is named at its line in that file ("(`_part.qmd`, line 3)"). The mark is the reader's
-     own and leaves the tree with the passage.
+  4. **The line.** Pandoc's tree gives a passage no line, and the text is not changed to
+     carry one (a class cannot hold a placeholder). The reader finds each attribute block
+     (`{…}`) that holds one of the two classes in the text, outside code (a fenced block's
+     lines and a code span), and pairs the k-th of a condition with the k-th passage of that
+     condition in the tree, in the order of the document, where the text holds as many as
+     the tree; else it names none of them at a line, and the run names them without one, as
+     a piece of LaTeX is placed ("LaTeX written in Markdown"). The pasting of included files
+     keeps where each line came from, so a passage in an included file is named at its line
+     in that file ("(`_part.qmd`, line 3)"). A condition said at several lines is said once,
+     with them all ("(3 times, lines 22, 38, 40)").
   The rule is Quarto's, and it holds in an `.Rmd` too, since an `.Rmd` is read as Quarto
   reads it ("The R Markdown table").
 

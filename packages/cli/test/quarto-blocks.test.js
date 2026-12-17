@@ -167,7 +167,7 @@ export function run_tests() {
     for (const kept of ['Web words.', 'Script words.', 'Unless words.', 'Draft words.', 'web span']) assert.ok(emd.includes(kept), `${kept} is kept:\n${emd}`);
     for (const left of ['Print words', 'Five words', 'Final words', 'Profile words', 'print span', 'print("pdf")']) assert.ok(!emd.includes(left), `${left} is left out:\n${emd}`);
     const pdf = [lineOf(lines, 'Print words') - 1, lineOf(lines, '[print span]'), lineOf(lines, 'print("pdf")') - 1];
-    assert.ok(said.includes(`A passage written for another output is left out: \`.content-visible when-format="pdf"\` (lines ${pdf.join(', ')}).`), said);
+    assert.ok(said.includes(`A passage written for another output is left out: \`.content-visible when-format="pdf"\` (3 times, lines ${pdf.join(', ')}).`), said);
     assert.ok(said.includes(`\`.content-visible when-format="html5"\` (line ${lineOf(lines, 'Five words') - 1})`), said);
     assert.ok(said.includes(`\`.content-hidden when-meta="draft"\` (line ${lineOf(lines, 'Final words') - 1})`), said);
     assert.ok(said.includes(`\`.content-visible when-profile="book"\` (line ${lineOf(lines, 'Profile words') - 1})`), said);

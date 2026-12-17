@@ -1924,6 +1924,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div.proof` | with classes or attributes other than its own and `name=` | `proof` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.remark` | with classes or attributes other than its own and `name=` | `remark` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 
+**Not brought over (does not translate)**
+
+| Quarto | Enscribe | What is lost | Reported |
+|---|---|---|---|
+| `QuartoPassageLeftOut` | — | A passage written for another output is left out. (a limit of Enscribe) | in one line for each name, with its lines |
+
 <sub-section | Choices>
 
 The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`, `book-part`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
