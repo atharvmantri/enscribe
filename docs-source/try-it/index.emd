@@ -15,6 +15,13 @@ figures, cross-references, math — that Markdown never covered and raw HTML mak
 painful. Ten minutes from now you will have seen every feature you need to write
 a real article, exercised here in the writing of one.
 
+An Enscribe document is a single HTML file. Double-click it and it opens in your
+browser, where you can read it, edit it and save it. The browser is the only app
+you need. <a try-it.html +download | Download this page as one file>, and try it.
+
+In Chrome and Edge, Save asks where to write the file the first time, then writes
+it there again; in Firefox and Safari, Save downloads a copy.
+
 <# Your first document #>
 
 An Enscribe document opens with a metadata block. Here is the one at the top of

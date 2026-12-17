@@ -40,7 +40,8 @@ export async function run_tests() {
     const html = readFileSync(copy, 'utf8');
     const carried = /<template id="enscribe-source">([^]*?)<\/template>/.exec(html)?.[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
     assert.equal(carried, PAPER, 'it carries the page\'s source as written');
-    assert.ok(/"pic\.png"/.test(html) && !/enscribe\.browser\.global\.js"/.test(html), 'and its picture, and the engine itself: it needs no network');
+    const inside = JSON.parse(/<script type="application\/json" id="enscribe-files">([^<]*)<\/script>/.exec(html)?.[1] ?? '{}');
+    assert.deepEqual(Object.keys(inside), ['pic.png'], 'and the picture it shows (that it needs no network is a browser\'s to show, below)');
     assert.ok(!/notes\.txt/.test(r.stdout + r.stderr), `a file the page links to is on the site, so the run names none: ${r.stdout}`);
     const again = join(dir, 'again');
     assert.equal(build(src, again, '--site-url', SITE, '--one-file', 'paper').status, 0);

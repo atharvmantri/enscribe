@@ -32,6 +32,13 @@ enscribe_attributes:
       maps_to: title
       notes: |
         Tooltip text shown on hover.
+  booleans:
+    download:
+      maps_to: download
+      default: false
+      notes: |
+        The browser saves the file the link points to, instead of opening it (HTML's
+        `download`). It is about the page, not the document: an export leaves it out (#824).
   positional:
     - name: href
       notes: |

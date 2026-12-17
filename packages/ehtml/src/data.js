@@ -64,6 +64,15 @@ const _a = Object.freeze({
           "notes": "Tooltip text shown on hover.\n",
         },
       },
+      "booleans": {
+        "download": {
+          "maps_to": {
+            "html": "download",
+          },
+          "default": false,
+          "notes": "The browser saves the file the link points to, instead of opening it (HTML's\n`download`). It is about the page, not the document: an export leaves it out (#824).\n",
+        },
+      },
       "positional": [
         {
           "name": "href",

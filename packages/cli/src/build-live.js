@@ -389,12 +389,14 @@ const FILE_MIME = {
  *   (default) references the pinned jsDelivr package; `inlined` embeds engine + CSS + display assets in
  *   the file so it opens from `file://` with no network (a diagram's library still loads from the web). `siblings` is invalid for a single file
  *   (there are no siblings) and throws.
+ * @param {object|null} [opts.site] - a one-file copy of a website's page (#824): where the site is published, the page's
+ *   address and each page's (`{address, pages: {slug: {address, title}}}`); the files the page links to are the site's
  * @param {(msg:string)=>void} [opts.warn=console.warn] - warning sink (the CLI silences it under --quiet).
  * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], diagrams: boolean|null, delivery: string }}
  *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the
  *   files it names that are not there; `diagrams`: whether it draws a diagram (null for a website).
  */
-export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', warn = (m) => console.warn(m) }) {
+export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', site = null, warn = (m) => console.warn(m) }) {
   if (delivery === 'siblings') {
     throw new CliError('buildSingleFile: --assets siblings is invalid for a single file (it has no siblings); use cdn or inlined');
   }
@@ -425,8 +427,9 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
     files[name] = { mime: FILE_MIME[extname(name).toLowerCase()] ?? 'application/octet-stream', b64: readFileSync(abs).toString('base64') };
     carried.push(name);
   }
+  // In a one-file copy of a website's page, a file it links to is where the page is published (#824), the site's to hold.
   const linked = [];
-  for (const name of doc ? doc.linked : []) {
+  for (const name of doc && !site ? doc.linked : []) {
     if (existsOn(resolve(masterDir, name))) linked.push(name);
     else { missing.push(name); warn(linkNotThere(masterName, name)); }
   }
@@ -443,7 +446,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   // INLINED delivery (#364): embed the chrome + display bytes so the file needs no network (but to draw a
   // diagram, #715).
   const inline = delivery === 'inlined' ? readInlineChrome() : undefined;
-  const html = emitSingleFileShell({ source: masterSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName, files });   // #630: its name heads the include chain
+  const html = emitSingleFileShell({ source: masterSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName, files, site });   // #630: its name heads the include chain
   return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, diagrams: doc ? doc.diagrams : null, delivery };
 }
 
