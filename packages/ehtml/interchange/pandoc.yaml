@@ -33,6 +33,9 @@
 # failure ("now holds"): delete the entry in the same commit.
 
 format: pandoc
+
+# What no import row can say, being about the reading of the file ("`import-note`").
+import-note: "In a Markdown file, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker."
 name: Pandoc's tree (every format Pandoc reads and writes)
 
 # Pandoc's text: the words, which need no row (a word with no row is the words). A table that extends this one may

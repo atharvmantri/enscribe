@@ -3,6 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
  "source-sha256": "1c977f2011a0fb310101bd225615781772e8685ee7d362138898e8746bceb3fb",
+ "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -2188,10 +2189,38 @@
     ]
    },
    {
-    "t": "RawBlock",
+    "t": "Div",
     "c": [
-     "tex",
-     "\\appendix"
+     [
+      "",
+      [
+       "enscribe-latex"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "enscribe:appendix",
+           [],
+           [
+            [
+             "label",
+             "enscribe:appendix"
+            ]
+           ]
+          ],
+          []
+         ]
+        }
+       ]
+      }
+     ]
     ]
    },
    {

@@ -73,6 +73,7 @@ export function run_tests() {
         '| A | b |', '|---|---|', '| 1 | 2 |', '', ': Markdown. {#tbl-md}', '',
         '\\begin{quote}', 'Quoted words.', '\\end{quote}', '',
         'See Table \\ref{tab:stops}, \\ref{tbl-raw}, @tbl-raw, \\ref{tbl-md} and @tbl-md.', '',
+        '\\begin{tikzpicture}', '\\draw (0,0) -- (1,1);', '\\end{tikzpicture}', '',
         '\\appendix', '', '# Notes', '', 'Appendix words.', '',
       ].join('\n'),
     }, 'paper.qmd');
@@ -88,7 +89,10 @@ export function run_tests() {
     assert.match(emd, /<book-part #notes type=appendix \| Notes>\n\nAppendix words\./);
     assert.match(said, /left out, with all it holds: `\\foo\{x\}` \(line 5\)/);
     assert.match(said, /`\\vspace\{1em\}` \(line 5\)/);
-    assert.match(said, /How LaTeX sets a table or a picture on the paper[^.]*\. *[^`]*`\\resizebox` \(line 9\)/);
+    assert.match(said, /How LaTeX sets a table or a picture on the paper[^:]*: `\\resizebox`\./);
+    assert.match(said, /A comment is not kept \(line 9\)/);
+    // A drawing the LaTeX import does not read is said, at its line, as of a `.tex`.
+    assert.match(said, /`\\begin\{tikzpicture\}[^`]*` \(line 36\)/);
     assert.ok(!/Raw content/.test(said), said);
   });
 

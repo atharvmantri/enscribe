@@ -63,9 +63,9 @@ import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { VFile } from 'vfile';
 import { run, writeImported } from '../src/cli.js';
-import { convertPandoc, pandocView, pandocNodes, pandocVersion, PANDOC_KINDS, loadPandocRows, loadPandocTables, PANDOC_CASES, IMPORTER_CASES, casesFor, PANDOC_SIDE, fieldsLine, sayingOf, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tableFor } from '../src/pandoc-import.js';
+import { convertPandoc, pandocView, pandocNodes, pandocVersion, PANDOC_KINDS, loadPandocRows, loadPandocTables, PANDOC_CASES, IMPORTER_CASES, casesFor, PANDOC_SIDE, fieldsLine, sayingOf, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tableFor, holdsLatexPieces } from '../src/pandoc-import.js';
 import { enscribeView, GATE_GAPS, exportPandocTree, EXPORT_ROWS, EXPORT_CASES, EXPORT_TABLES, loadExportTables } from '../src/pandoc-export.js';
-import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, macrosSha256, restatedTextSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip } from './make-pandoc-trees.mjs';
+import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, piecesSha256, macrosSha256, restatedTextSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip, piecesTripJobs, makePiecesTrip } from './make-pandoc-trees.mjs';
 import { THREW, judgeRegistry } from './round-trip-law.js';
 import { validateFile } from './xmllint.js';
 import { HANDLED_META, HANDLED_BACK, DROPPED_METADATA } from '../src/jats-import/index.js';
@@ -271,8 +271,6 @@ const WORD_RULE_LIST = {
   'pandoc export code-block-src': { to: 'W1', back: 'W1' },
   'pandoc export diagram-src': { to: 'W1', back: 'W1' },
   'pandoc import horizontal-rule': { to: 'W1' },
-  'pandoc import raw-block-appendix-tex': { to: 'W1' },
-  'pandoc import raw-block-appendix-latex': { to: 'W1' },
   'pandoc import div-refs': { to: 'W1' },
   'pandoc import meta-nocite-all': { to: 'W1' },
   'pandoc import div-refs-moved': { to: 'W1' },
@@ -1207,6 +1205,10 @@ function pandocExportRun(table, row, example, dir) {
     read = fresh ? rec.tree : null;
     written = fresh ? rec.written : null;
     readBy = tableFor(`probe.${PANDOC_WRITERS[table.format].extension}`);
+  } else if (tree && table.format === 'pandoc' && !row.inherited && holdsLatexPieces(tree)) {
+    // The LaTeX the export writes is read as the import of a Markdown file reads it ("LaTeX written in Markdown"), stored.
+    const rec = rowTrees()[exportTripKey(table, row, example)];
+    read = rec && rec['tree-sha256'] === exportTreeSha256(tree) ? rec.tree : null;
   }
   let back = null;
   if (read) {
@@ -1329,6 +1331,7 @@ function checkPandocTrees(tables) {
     if ((rec['reader-sha256'] ?? null) !== readerSha256(job.reader)) { problems.push(`${job.key}: its tree was made by another version of the reader ${job.reader}`); continue; }
     if ((rec['media-filter-sha256'] ?? null) !== mediaFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that writes out the pictures a file holds`); continue; }
     if ((rec['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that says what Pandoc leaves out of a Word file`); continue; }
+    if ((rec['pieces-sha256'] ?? null) !== piecesSha256(job.reader, rec.tree)) { problems.push(`${job.key}: the LaTeX written in its example was read by another version of the filter or the macro file, or not read`); continue; }
     if (!Array.isArray(rec.tree?.log)) { problems.push(`${job.key}: its tree was made before Pandoc's log was kept beside it`); continue; }
     if ((rec['macros-sha256'] ?? null) !== macrosSha256(job.table)) { problems.push(`${job.key}: its tree was read with another macro file than its table's`); continue; }
     if ((rec['restated-sha256'] ?? null) !== restatedTextSha256(job.reader, job.text)) { problems.push(`${job.key}: its tree was made of other restated forms than the importer gives Pandoc now`); continue; }
@@ -1357,6 +1360,19 @@ function checkPandocTrees(tables) {
       if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
       const now = makeExportTrip(job.table, tree);
       if (now.written !== rec.written || JSON.stringify(now.tree) !== JSON.stringify(rec.tree)) problems.push(`${job.key}: Pandoc ${here} writes another file, or reads another tree back, now`);
+    }
+    for (const job of piecesTripJobs()) {
+      const dir = join(tripWork, job.key.replace(/\W+/g, '-'));
+      mkdirSync(dir, { recursive: true });
+      const { tree } = exportedTree(job.table, framed(job.table, 'export', job.row, job.example), dir);
+      const rec = trees[job.key];
+      if (!tree || !holdsLatexPieces(tree)) { if (rec) problems.push(`${job.key}: a stored round trip, and the exporter gives no LaTeX to read`); continue; }
+      keys.add(job.key);
+      if (!rec) { problems.push(`${job.key} has no stored round trip of the LaTeX its export writes`); continue; }
+      if (rec['tree-sha256'] !== exportTreeSha256(tree)) { problems.push(`${job.key}: the exporter gives another tree than the one its stored round trip was made from`); continue; }
+      if ((rec['pieces-sha256'] ?? null) !== piecesSha256('markdown', rec.tree)) { problems.push(`${job.key}: its LaTeX was read by another version of the filter or the macro file`); continue; }
+      if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
+      if (JSON.stringify(makePiecesTrip(tree).tree) !== JSON.stringify(rec.tree)) problems.push(`${job.key}: Pandoc ${here} reads its LaTeX otherwise now`);
     }
   } finally {
     rmSync(tripWork, { recursive: true, force: true });

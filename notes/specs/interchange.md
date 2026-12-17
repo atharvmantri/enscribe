@@ -1020,9 +1020,11 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   its answer and its rows; a node that also meets a tie at run time is marked for both.
   It never takes one of them quietly. The table of Pandoc's
   tree has one decider for the works a document holds (`meta-references-works` with
-  `meta-references-markup`), and one for `\appendix` ("The table of Pandoc's tree"):
-  `header-nested` with `header-appendix` and the rows of the headings under an appendix
-  (`header-appendix-2`, `-3`, `-4`, `-deep`).
+  `meta-references-markup`), and three for `\appendix` ("The table of Pandoc's tree"):
+  `raw-block-math-tex` with `raw-block-appendix-tex`, `raw-block-math-latex` with
+  `raw-block-appendix-latex` (both until 0.6.0, #819), and `header-nested` with
+  `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
+  `-3`, `-4`, `-deep`).
 - **What a row takes in.** The element a row decides is built from some of what its
   node holds, and holds the rest as its children. What it is built from takes no row of
   its own, and what it loses there is the row's: a figure's image, a table's cells and
@@ -1396,7 +1398,8 @@ are kept.
   hands over as it stands: written on a line of its own or in a `{=tex}` block, of
   format `tex`; in a `{=latex}` block, of format `latex`. It is read as LaTeX ("LaTeX
   written in Markdown"), where the LaTeX table's macro file marks it (`latex-appendix`;
-  the rows of 2026-12-12, one for each format, went with #741). Standing in the flow of
+  the rows of 2026-12-12, one for each format, read it only where Pandoc cannot read the
+  piece, and go with 0.6.0, #819). Standing in the flow of
   the document, the command makes each first-level heading after it an appendix, as
   LaTeX does. Its row maps it to the appendices; the command itself stands nowhere,
   since the headings after it build them.
@@ -1419,8 +1422,9 @@ are kept.
   blocks, in the order of the document, sets it on every block it walks after a block
   that took a command's row, including the blocks inside a fenced block (`::: …`), which
   stays in the flow; a command inside one counts for every block after it, as in LaTeX.
-  A `\appendix` the rows do not take as the command (inside a quotation) starts no
-  appendices, as in a LaTeX file. `header-appendix` is decided together
+  A `\appendix` inside a quotation starts them too, as LaTeX does, whose `\appendix` is
+  global (measured with pdflatex, 2026-12-16; the rule of 2026-12-12, under which it was
+  raw content in Markdown, went with #741). `header-appendix` is decided together
   with the row its case would otherwise tie with ("Cases decided together"): a heading
   inside a block quote, a list item, a definition, a note or an abstract is
   `header-nested`'s paragraph even after `\appendix`, since an appendix is made only from
@@ -2951,20 +2955,26 @@ it says of a piece.
   reader as `\label{eq:x}`, as bookdown itself writes it in LaTeX (`resolve_refs_latex`,
   which writes `\label{…}` for each of its kinds of label). A display's label is then the
   LaTeX table's: a label to each row of an `align` reaches its row's number, and
-  `\@ref(eq:x)` finds it. R Markdown's row for it (`bookdown-math-label`) goes, and its
-  code with it.
-- **What went.** The eight rows of the table of Pandoc's tree that read one command out
-  of LaTeX text, and the cases and code that told them apart: a math environment in a
-  raw block or in a sentence (`raw-block-math-latex`, `raw-block-math-tex`,
-  `raw-inline-math-latex`, `raw-inline-math-tex`, each `-alone` where it stood alone in
-  its paragraph), and `\appendix` (`raw-block-appendix-latex`, `raw-block-appendix-tex`).
-  The LaTeX table reads a math environment by its rows for displays, and `\appendix` by
-  its macro file (`latex-appendix`).
+  `\@ref(eq:x)` finds it.
+- **What goes, with 0.6.0.** The eight rows of the table of Pandoc's tree that read one
+  command out of LaTeX text, and the cases and code that tell them apart: a math
+  environment in a raw block or in a sentence (`raw-block-math-latex`, `raw-block-math-tex`,
+  `raw-inline-math-latex`, `raw-inline-math-tex`, each `-alone` where it stands alone in
+  its paragraph), and `\appendix` (`raw-block-appendix-latex`, `raw-block-appendix-tex`);
+  and R Markdown's row for bookdown's label (`bookdown-math-label`). The LaTeX table reads
+  a math environment by its rows for displays, and `\appendix` by its macro file
+  (`latex-appendix`), so these rows read only a raw node that the second call did not
+  read: LaTeX Pandoc cannot read. They stay while the version is 0.5.x: the published
+  command 0.5.0 asks for `^0.5` of the tables and names them, and stops at its start
+  without them (#730). They go with 0.6.0 (#819); the guard registers that their examples
+  no longer reach them.
 - **What stays out.** The LaTeX of the header is not imported, but read before each
   piece: it holds settings, as a `.tex`'s preamble does. HTML written in such a file is
   not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
   not read for any table, Markdown's or LaTeX's: the run says that the block is not kept
-  (`div`).
+  (`div`; #820). A `\label` written inside a display `$$ … $$`, which is no piece but the
+  display's own TeX, stays in it (#822). A line of the run can quote what Pandoc was
+  given, restated, not what the author wrote (#821).
 
 ## Relationship to existing subsystems
 

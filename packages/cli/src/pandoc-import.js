@@ -30,7 +30,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { latexSourceFacts, readInFiles, restatedFiles, writeCopies } from './latex-source.js';
+import { latexSourceFacts, readInFiles, restateLatex, restatedFiles, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -477,11 +477,113 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const { messages, error } = readStderr(asTheirs(run.stderr), end);
     for (const message of messages) if (!saidByRows.has(message.text)) onMessage(message);
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
-    const tree = JSON.parse(run.stdout);
+    let tree = JSON.parse(run.stdout);
     tree.log = log;
+    // The LaTeX written in a file of another format, read as LaTeX by a second call ("LaTeX written in Markdown").
+    if (readerName(fromFormat) !== 'latex') tree = withLatexRead(tree, { inputPath, folder, own, limits, onMessage, table });
     // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
     if (media) tree.media = filesUnder(media).map((path) => ({ path, bytes: readFileSync(join(media, path)) }));
     return tree;
+  } finally {
+    rmSync(own, { recursive: true, force: true });
+  }
+}
+
+// ─── LaTeX written in Markdown ("LaTeX written in Markdown", notes/specs/interchange.md; #741) ───────────
+
+/** The filter of the second call, which reads each piece of LaTeX a tree holds (latex-pieces.lua). */
+export const PIECES_FILTER = fileURLToPath(new URL('./latex-pieces.lua', import.meta.url));
+/** The class of the root of a piece's own tree: a block, or a span for a piece in a sentence. */
+export const PIECE = 'enscribe-latex';
+const isTeX = (n) => (n?.t === 'RawBlock' || n?.t === 'RawInline') && (n.c[0] === 'tex' || n.c[0] === 'latex');
+export const isPiece = (n) => (n?.t === 'Div' || n?.t === 'Span') && n.c[0][1].includes(PIECE);
+/** Whether a tree of another format than LaTeX's holds a piece of LaTeX, read or not: its second call ran. */
+export const holdsLatexPieces = (tree) => [...pandocNodes({ blocks: tree?.blocks })].some(({ node }) => isTeX(node) || isPiece(node));
+
+/**
+ * Each piece of LaTeX under a list of a tree's body, read (its root) or not (a raw node), in the order of the document:
+ * `{ list, i, node }`, where the list is the tree's own, so a piece can be put in its place. A piece is not walked into.
+ */
+function* piecesUnder(list) {
+  for (const [i, node] of list.entries()) {
+    if (isTeX(node) || isPiece(node)) yield { list, i, node };
+    else for (const [, inner] of (node && PANDOC_CONTENT[node.t]?.(node.c)) ?? []) yield* piecesUnder(inner);
+  }
+}
+
+/** bookdown's label in R Markdown, `(\#eq:x)`, as bookdown writes it in LaTeX: `\label{eq:x}` ("The R Markdown table"). */
+const asBookdownWritesIt = (tex) => tex.replace(BOOKDOWN_LABEL, '\\label{$1}');
+
+/**
+ * A tree of another format than LaTeX's with each piece of LaTeX of its body read ("LaTeX written in Markdown"): each
+ * piece, restated (latex-source.js), in the root of a tree of its own (`PIECE`), read by a second call to Pandoc with the
+ * LaTeX table's macro file and the LaTeX of the document's header before it. A piece that cannot be read stays the raw
+ * node it was. What a piece's reading said (its messages, the forms restated in it, its comments) joins the tree's log,
+ * at the author's lines, as entries the LaTeX table reads (`table: 'latex'`). The tree as it was where it holds none.
+ */
+function withLatexRead(tree, { inputPath, folder, own, limits, onMessage, table }) {
+  // Each piece is found in the author's file by its text, in order: where its first line is there.
+  let source = '';
+  try { source = readFileSync(inputPath, 'utf8').replace(/\r\n?/g, '\n'); } catch { /* a piece is then named with no line */ }
+  let [from, line, next] = [0, 1, 0]; // the last piece found, its line, and where the next is looked for
+  const pieces = [];
+  // All of them first: a piece is wrapped where it stands, and its wrapper is not walked into.
+  for (const { list, i, node } of [...piecesUnder(tree.blocks ?? [])]) {
+    const at = source.indexOf(node.c[1], next);
+    if (at >= 0) [line, from, next] = [line + source.slice(from, at).split('\n').length - 1, at, at + node.c[1].length];
+    const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
+    const restated = restateLatex(written);
+    list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], []], [{ t: node.t, c: [node.c[0], restated.text] }]] };
+    pieces.push({ line: at >= 0 ? line : undefined, written, restated: restated.entries });
+  }
+  if (!pieces.length) return tree;
+  // The preamble: the LaTeX table's macro file, and the LaTeX of the document's header, as LaTeX reads the body after it.
+  const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
+    .filter(({ node }) => isTeX(node)).map(({ node }) => `${node.c[1]}\n`).join('');
+  const preamble = `${macroFileText('latex')}${header}`;
+  const lines = preamble.split('\n').length - 1;
+  writeFileSync(join(own, 'preamble.tex'), preamble);
+  const logFile = join(own, 'pieces-log.json');
+  const run = startPandoc(['-f', 'json', '-t', 'json', `--log=${logFile}`, `--lua-filter=${PIECES_FILTER}`], {
+    cwd: folder, limits, input: JSON.stringify(tree),
+    env: { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader },
+  });
+  if (run.error?.code === 'ENOENT') throw new PandocMissingError();
+  const end = endingOf(run);
+  const said = new Set(readLog(logFile).filter((e) => rowKindsOf('latex').has(e.type)).map((e) => e.pretty));
+  const { messages, error } = readStderr(run.stderr, end);
+  for (const message of messages) if (!said.has(message.text)) onMessage(message);
+  if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits), end);
+  const read = JSON.parse(run.stdout);
+  read.log = [...(tree.log ?? [])];
+  if (tree.media) read.media = tree.media;
+  // Each piece, in the order of the document: its root where it was read, the raw node it was where it was not.
+  const roots = [...piecesUnder(read.blocks ?? [])].map(({ node }) => node);
+  for (const [k, root] of roots.entries()) {
+    const piece = pieces[k];
+    if (!piece || !isPiece(root)) continue;
+    const at = (n) => (piece.line === undefined ? {} : { line: piece.line + n - 1 });
+    const kv = root.c[0][2];
+    const given = JSON.parse(kv.find(([key]) => key === 'log')?.[1] ?? '[]');
+    root.c[0][2] = kv.filter(([key]) => key !== 'log');
+    // What the header gave each piece is the header's, and is not said again.
+    for (const { source: _s, line: l, column: _c, ...entry } of given) if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1), table: 'latex' });
+    for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
+    for (const { line: l } of latexSourceFacts(piece.written).comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+  }
+  return read;
+}
+
+/**
+ * The LaTeX pieces of a tree that comes from no file read, read as the import of a file of another format reads them:
+ * the guard's round trip of the general table's export rows, whose LaTeX a Markdown file's import reads by the second
+ * call. A piece is named with no line. Needs Pandoc.
+ */
+export function readLatexPieces(tree, { table = 'pandoc', limits = PANDOC_LIMITS } = {}) {
+  requirePandocMinimum(limits, 'import');
+  const own = mkdtempSync(join(tmpdir(), 'enscribe-pandoc-'));
+  try {
+    return withLatexRead(tree, { inputPath: join(own, 'no-file'), folder: own, own, limits, onMessage: () => {}, table });
   } finally {
     rmSync(own, { recursive: true, force: true });
   }
@@ -757,17 +859,17 @@ function numbersRows(n) {
   return Boolean(entry?.latexNumbers && entry.tex);
 }
 
+/** header-nested's test, decided together with header-appendix: a heading inside a block quote, a list item, a definition, a note, an abstract or a statement. */
+const nestedHeading = (n, at) => at.container !== null;
 /**
  * LaTeX's `\appendix`, as Pandoc's Markdown reader hands it over: a raw TeX block holding only the
  * command (format `tex` for a line of its own or a `{=tex}` block, `latex` for a `{=latex}` block),
  * standing in the flow of the document. Inside a block quote, a list or a note it is not the command
- * (notes/specs/interchange.md, "The table of Pandoc's tree").
+ * (notes/specs/interchange.md, "The table of Pandoc's tree"). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js.
  */
 const appendixCommand = (n, at) => n.t === 'RawBlock' && (n.c[0] === 'tex' || n.c[0] === 'latex') && /^\s*\\appendix\s*$/.test(n.c[1]) && at.container === null;
 /** The test of raw-block-math-tex and raw-block-math-latex, each decided together with its format's appendix row: a raw block of one LaTeX math environment. */
 const rawMathEnvironment = (n) => mathEnvironment(n.c[0], n.c[1]) !== null;
-/** header-nested's test, decided together with header-appendix: a heading inside a block quote, a list item, a definition, a note, an abstract or a statement. */
-const nestedHeading = (n, at) => at.container !== null;
 /** Inlines that are words, with or without formatting: no note, citation, link, mathematics, code or raw content. */
 const FORMATTING = new Set(['Emph', 'Strong', 'Underline', 'Strikeout', 'Superscript', 'Subscript', 'SmallCaps']);
 const wordsAndFormatting = (inlines) => (inlines ?? []).every((x) => x.t === 'Str' || x.t === 'Space' || x.t === 'SoftBreak' || (FORMATTING.has(x.t) && wordsAndFormatting(x.c)));
@@ -818,11 +920,14 @@ const buildsNothing = (b) => (b?.t === 'Para' || b?.t === 'Plain')
  */
 const isMark = (x) => _marks && x?.t === 'Span' && String(attrOf(x)[0] ?? '').startsWith('enscribe:');
 /**
- * `\appendix` as a block: Pandoc's raw block holding it (Markdown's), or the block LaTeX's macro file's mark
- * for it is (a mark ends its paragraph, `marksEndParagraphs`: a paragraph of that mark alone).
+ * `\appendix` as a block: the block LaTeX's macro file's mark for it is (a mark ends its paragraph,
+ * `marksEndParagraphs`: a paragraph of that mark alone), in a LaTeX file or in a piece of LaTeX of another format's;
+ * or a raw block holding it that no piece reading reached (appendixCommand).
  */
 function appendixBlock(n, at) {
   if (appendixCommand(n, at)) return true;
+  // A piece is read by the LaTeX table, whose macro file's mark it may hold, among its blocks.
+  if (isPiece(n) && n.t === 'Div') return withTable('latex', () => marksEndParagraphs(n.c[1]).some((b) => appendixBlock(b, at)));
   if (!(n?.t === 'Para' || n?.t === 'Plain') || n.c.length !== 1 || !isMark(n.c[0]) || at.container !== null) return false;
   return decidingRows(_rows.take(n.c[0], FLOW) ?? { deciding: null, also: [], adding: [] }).some((r) => APPENDIX_COMMAND.has(r.id));
 }
@@ -853,8 +958,12 @@ const looseItems = (items) => items.some((blocks) => blocks.some((b) => b.t === 
 /** Whether an inline list holds an image, at any depth of inline wrappers. */
 const holdsImage = (inlines) => (inlines ?? []).some((n) => n.t === 'Image'
   || (PANDOC_CONTENT[n.t]?.(n.c) ?? []).some(([family, list]) => family === INLINES && holdsImage(list)));
-/** A display equation: display math, or a raw LaTeX math environment. */
-const isDisplay = (n) => (n.t === 'Math' && n.c[0].t === 'DisplayMath') || (n.t === 'RawInline' && mathEnvironment(n.c[0], n.c[1]) !== null);
+/**
+ * A display equation: display math; a piece of LaTeX in a sentence that holds display math only ("LaTeX written in
+ * Markdown"); or a raw LaTeX math environment no piece reading reached.
+ */
+const isDisplay = (n) => (n.t === 'Math' && n.c[0].t === 'DisplayMath') || (n.t === 'Span' && isPiece(n) && onlyDisplays(n.c[1]))
+  || (n.t === 'RawInline' && mathEnvironment(n.c[0], n.c[1]) !== null);
 /** Whether a paragraph's inlines are display equations only, with the space between them. */
 const onlyDisplays = (inlines) => (inlines ?? []).some(isDisplay)
   && (inlines ?? []).every((n) => isDisplay(n) || n.t === 'Space' || n.t === 'SoftBreak' || n.t === 'LineBreak');
@@ -1057,7 +1166,8 @@ const BOOKDOWN_REF = /@ref\(([^()\s]+)\)/g;
 /** The targets of the bookdown references a word holds. */
 const bookdownRefs = (word) => [...String(word ?? '').matchAll(BOOKDOWN_REF)].map((m) => m[1]);
 /** bookdown's labels in a display's TeX, `(\#eq:label)`: each label, and its text as written. */
-const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(/\(\\#([^()\s]+)\)/g)].map((m) => ({ id: m[1], text: m[0] }));
+const BOOKDOWN_LABEL = /\(\\#([^()\s]+)\)/g;
+const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(BOOKDOWN_LABEL)].map((m) => ({ id: m[1], text: m[0] }));
 /** A code block's header options, as the Quarto reader keeps them (`options`), or ''. */
 const optionsOf = (n) => (attrOf(n)[2] ?? []).find(([k]) => k === 'options')?.[1] ?? '';
 /**
@@ -1104,17 +1214,17 @@ function rString(code) {
 let _ast = null; // per run: the tree read
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
 let _givenLabels = null; // per run, on first need: the labels the document gives
-let _displayLabels = null; // per run, on first need: the labels a display's TeX gives (`(\#…)`)
-/** The labels math displays give, as written: a reference to one is to an equation. A raw block that is no math
- *  environment (a table's caption in raw TeX) gives none. */
+let _displayLabels = null; // per run, on first need: the labels a display's TeX gives (`\label{…}`; bookdown's `(\#…)`, given as one)
+/** The labels math displays give, as written: a reference to one is to an equation. A table's caption gives none. */
 function displayLabels() {
   if (!_displayLabels) {
-    _displayLabels = new Set([...pandocNodes(_ast)]
-      .filter(({ node }) => (node.t === 'RawInline' || node.t === 'RawBlock') && mathEnvironment(node.c[0], node.c[1]) !== null)
-      .flatMap(({ node }) => bookdownLabelsIn(node.c[1]).map((l) => l.id)));
+    _displayLabels = new Set([...pandocNodes(_ast)].flatMap(({ node }) => (node.t === 'Math' && node.c[0].t === 'DisplayMath' ? labelsIn(node.c[1])
+      : (node.t === 'RawInline' || node.t === 'RawBlock') && mathEnvironment(node.c[0], node.c[1]) !== null ? bookdownLabelsIn(node.c[1]).map((l) => l.id) : [])));
   }
   return _displayLabels;
 }
+/** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js. */
+let _labelTexts = new WeakMap();
 let _unnamedChunks = null; // per run, on first need: each chunk with no label → its number among them
 /**
  * A chunk's label: its own, or the one knitr gives a chunk with none, `unnamed-chunk-` and its number among the
@@ -1149,6 +1259,7 @@ function givenLabels() {
   _givenLabels = new Set();
   for (const { node } of pandocNodes(_ast)) {
     if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
+    if (node.t === 'Math' && node.c[0].t === 'DisplayMath') for (const l of labelsIn(node.c[1])) _givenLabels.add(l);
     if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
     if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
       const label = chunkFigureLabel('bookdown-figure-chunk', node);
@@ -1175,8 +1286,6 @@ function chunkFigureLabel(rowId, n) {
   const label = chunkLabelOf(n);
   return label && prefix ? `${prefix}:${label}` : null;
 }
-/** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. */
-let _labelTexts = new WeakMap();
 /** A flag as R reads YAML (`yes`, `true` and `on`; `no`, `false` and `off`; any case), which Pandoc gives as a word: true, false, or null. */
 function rYamlFlag(word) {
   if (/^(?:yes|true|on)$/i.test(word ?? '')) return true;
@@ -1249,8 +1358,6 @@ const CASES = {
   'raw-block-comment': (n) => onlyComment(n.c[0], n.c[1]),
   // A raw TeX block holds one equation environment or only `\appendix`, never both: in each of Pandoc's two
   // formats of raw TeX, the two rows are decided together.
-  'raw-block-math-latex raw-block-appendix-latex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-latex' : rawMathEnvironment(n) ? 'raw-block-math-latex' : null),
-  'raw-block-math-tex raw-block-appendix-tex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-tex' : rawMathEnvironment(n) ? 'raw-block-math-tex' : null),
   'bullet-list-loose': (n) => looseItems(n.c),
   'ordered-list-style': (n) => ['LowerAlpha', 'UpperAlpha', 'LowerRoman', 'UpperRoman'].includes(n.c[0][1].t),
   'ordered-list-loose': (n) => looseItems(n.c[1]),
@@ -1259,6 +1366,9 @@ const CASES = {
   // heading in the flow of the document. (header-appendix's own `from` names the first level.)
   // Under an appendix (at.inAppendix), the headings below its own are read one level up, as Enscribe's export
   // writes them (`##` a section of the appendix).
+  // LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js.
+  'raw-block-math-latex raw-block-appendix-latex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-latex' : rawMathEnvironment(n) ? 'raw-block-math-latex' : null),
+  'raw-block-math-tex raw-block-appendix-tex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-tex' : rawMathEnvironment(n) ? 'raw-block-math-tex' : null),
   'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep': (n, at) => {
     if (nestedHeading(n, at)) return 'header-nested';
     if (at.afterAppendix !== true) return null;
@@ -1330,11 +1440,8 @@ const CASES = {
   'link-attributes': (n) => classesOf(n).some((c) => !AUTOLINK_CLASSES.includes(c)) || kvs(n).some(([k]) => !CROSS_REFERENCE_KVS.includes(k)),
   'link-image': (n) => holdsImage(n.c[1]),
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
-  'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
-  'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
   // bookdown's forms (the R Markdown table): an equation's one label, a chunk's figure, and its reference, decided
   // together with a reference to what a chunk that stays a listing makes.
-  'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'bookdown-figure-chunk': (n) => rString(chunkOptions(optionsOf(n)).options['fig.cap']) !== null,
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
@@ -1342,8 +1449,6 @@ const CASES = {
     if (targets.some(madeByCode)) return 'bookdown-ref-to-code';
     return targets.some((t) => displayLabels().has(t)) ? 'bookdown-ref-equation' : 'bookdown-ref';
   },
-  'raw-inline-math-latex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
-  'raw-inline-math-latex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
   // Tables.
   'table-spans': (n) => {
     const t = tableParts(n);
@@ -1370,6 +1475,12 @@ const CASES = {
   'figure-panels': (n) => figureImages(n).length > 1,
   'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
+  // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
+  'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
+  'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
+  'raw-inline-math-latex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
+  'raw-inline-math-latex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
+  'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'image-alone': (n, at) => imageAlone(n, at),
   // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
   'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),
@@ -1443,6 +1554,26 @@ let _paths = null; // per run: { source, target }, the folders of "Paths an impo
 let _rows = PANDOC_ROWS; // per run: the table the input is read by (convertPandoc's `table`)
 let _table = 'pandoc'; // per run: that table's name
 let _marks = false; // per run: the table has a macro file, so a span of the reserved prefix is a mark (isMark)
+let _tables = PANDOC_TABLES; // per run: the tables loaded, of which `_rows` is one
+/** The table whose rows built an element, where it is not the document's: a piece's ("LaTeX written in Markdown"). */
+const READ_BY = Symbol('the table that read it');
+
+/** What `map` maps, read by the table `name` while it runs: the rows, cases and macro marks of that table. */
+function withTable(name, map) {
+  const was = [_rows, _table, _marks];
+  [_rows, _table, _marks] = [_tables[name], name, macroFileText(name) !== ''];
+  try { return map(); } finally { [_rows, _table, _marks] = was; }
+}
+/**
+ * A piece of LaTeX of a document of another format, mapped where it stands ("LaTeX written in Markdown"): what its
+ * root holds, by the LaTeX table; each element it builds is marked as the LaTeX table's, so its label is renamed as
+ * that table renames one. The root builds nothing of its own, as a document's root does not.
+ */
+function readPiece(map) {
+  const built = withTable('latex', map);
+  for (const tag of tagsOf({ type: 'root', children: [built].flat() })) tag[READ_BY] ??= 'latex';
+  return built;
+}
 
 /**
  * The loss mark, `<lost what=… | words>` (packages/ehtml/elements/lost.md; #187 item 15): a tag of the
@@ -1805,12 +1936,13 @@ const TAKES_IN = {
     _texLabels.set(n, labels);
     if (labels.length > 1) _otherLabels.set(labels[0], labels.slice(1));
   },
-  // bookdown's label leaves the TeX and is the display's id (the builder); a chunk's figure takes its label.
+  // bookdown's label in a raw node leaves the TeX and is the display's id (the builder). LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
   'bookdown-math-label': (n) => {
     const [label] = bookdownLabelsIn(n.c[1]);
     _labelOf.set(n, label.id);
     _labelTexts.set(n, [label.text]);
   },
+  // A chunk's figure takes its label.
   'bookdown-figure-chunk': (n) => {
     const label = chunkFigureLabel('bookdown-figure-chunk', n);
     if (label) _labelOf.set(n, label);
@@ -1832,7 +1964,7 @@ for (const id of Object.keys(TAKES_IN)) {
  * first-level headings among them are appendices (header-appendix builds each). Only a node that takes
  * one of these rows starts the appendices.
  */
-const APPENDIX_COMMAND = new Set(['raw-block-appendix-tex', 'raw-block-appendix-latex', 'latex-appendix']);
+const APPENDIX_COMMAND = new Set(['raw-block-appendix-tex', 'raw-block-appendix-latex', 'latex-appendix']); // the first two: LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
 for (const id of APPENDIX_COMMAND) {
   if (!Object.values(INTERCHANGE).some((t) => (t.import ?? []).some((r) => r.id === id))) throw new Error(`the importer writes nowhere a row named ${id}, and no table has it`);
 }
@@ -1858,7 +1990,7 @@ function standingInlines(inlines, at) {
 }
 
 /** The rows that take in the paragraph their node stands alone in: the node stands in its place. */
-const TAKES_IN_PARAGRAPH = new Set(['math-display-alone', 'raw-inline-math-tex-alone', 'raw-inline-math-latex-alone', 'image-alone']);
+const TAKES_IN_PARAGRAPH = new Set(['math-display-alone', 'raw-inline-math-tex-alone', 'raw-inline-math-latex-alone', 'image-alone']); // the raw ones: LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
 const STANDS_ALONE = Symbol('stands alone in its paragraph');
 const TAKEN_IN = Symbol('a paragraph taken in by the node standing alone in it');
 /** Where a table's cell stands: a line of its own, in which nothing stands alone. */
@@ -2043,7 +2175,7 @@ const BUILDERS = {
     let body = n.t !== 'Math' ? displayEnvironment(n).body : attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
     if (labels) body = body.replace(/\\label\{[^}]*\}[ \t]*/g, '');
-    // bookdown's label leaves it too, with the line it stood alone on.
+    // bookdown's label in a raw node leaves it too, with the line it stood alone on. LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
     for (const t of _labelTexts.get(n) ?? []) {
       const at = body.indexOf(t);
       if (at < 0) continue;
@@ -2616,6 +2748,7 @@ function mapInlines(inlines, at = FLOW) {
       if (_rows.rowsOf('Str') && _rows.take(n, where)?.deciding) out.push(...[byRows(n, where, INLINES) ?? []].flat());
       else out.push(text(n.c));
     } else if (n.t === 'Space' || n.t === 'SoftBreak') out.push(text(' '));
+    else if (isPiece(n)) out.push(...readPiece(() => mapInlines(n.c[1], at)));
     else { const r = byRows(n, { ...at, siblings: inlines }, INLINES); if (r) out.push(...(Array.isArray(r) ? r : [r])); }
   }
   return merged(out);
@@ -2662,7 +2795,7 @@ function mapBlocks(given, at = FLOW) {
   const blocks = marksEndParagraphs(given);
   for (const b of blocks ?? []) {
     const here = { ...at, siblings: blocks, outermost: at === DOCUMENT, ...(_afterAppendix ? { afterAppendix: true } : {}), ...(_inAppendix ? { inAppendix: true } : {}) };
-    const r = byRows(b, here, BLOCKS);
+    const r = isPiece(b) ? readPiece(() => mapBlocks(b.c[1], at)) : byRows(b, here, BLOCKS);
     if (r) out.push(...(Array.isArray(r) ? r : [r]));
     // Under an appendix: once a block the walk passed became one, read from what was built.
     if ([r].flat().some((x) => x?.tagname === 'book-part' && x.kwargs?.type === 'appendix')) _inAppendix = true;
@@ -2823,7 +2956,10 @@ function* tagsOf(node) {
 const NOT_IN_AN_ID = /[\s<>|"'\[\],]/g;
 
 export function renameLabels(root, labels, report = () => {}, othersOf = new Map(), cells = []) {
-  const byTarget = labels === 'target';
+  // A label of an element another table read is renamed by that table's labels, unless the document's own map knows
+  // its prefix ("LaTeX written in Markdown"); a document's table with none keeps its own labels as they are.
+  const map = labels && typeof labels === 'object' ? labels : null;
+  const ruleOf = (tag) => (tag[READ_BY] && !(map && Object.keys(map).some((p) => tag.id.startsWith(p))) ? INTERCHANGE[tag[READ_BY]]?.labels ?? null : labels);
   // A table's cells are mapped beside the tree (cellText): the renaming reaches them too.
   const all = { type: 'root', children: [root, ...cells.flat()] };
   const renamed = new Map();
@@ -2831,8 +2967,10 @@ export function renameLabels(root, labels, report = () => {}, othersOf = new Map
   for (const tag of tagsOf(all)) {
     if (!tag.id) continue;
     const prefix = idPrefixOf(tag.tagname, tag.kwargs ?? {});
+    const rule = ruleOf(tag);
+    if (!rule) continue;
     let id;
-    if (byTarget) {
+    if (rule === 'target') {
       if (!prefix) continue;
       const colon = tag.id.indexOf(':');
       const rest = colon >= 0 ? tag.id.slice(colon + 1) : tag.id;
@@ -2858,7 +2996,7 @@ export function renameLabels(root, labels, report = () => {}, othersOf = new Map
     for (const other of othersOf.get(tag.id) ?? []) if (!renamed.has(other)) renamed.set(other, id);
     tag.id = id;
   }
-  const follow = (label) => renamed.get(label) ?? (byTarget ? label : renameLabel(label));
+  const follow = (label) => renamed.get(label) ?? (map ? renameLabel(label) : label);
   for (const tag of tagsOf(all)) {
     if (tag.tagname === 'ref') tag.atRefs = (tag.atRefs ?? []).map(follow);
     if (tag.tagname === 'a') {
@@ -3039,7 +3177,8 @@ export function convertPandoc(ast, opts = {}) {
   _unshown = new Set();
   // `table`: the name of the table that reads the tree; `tables`: the tables loaded by loadPandocTables,
   // where they are not the committed ones (a test runs a table changed in memory).
-  _rows = (opts.tables ?? PANDOC_TABLES)[opts.table ?? 'pandoc'];
+  _tables = opts.tables ?? PANDOC_TABLES;
+  _rows = _tables[opts.table ?? 'pandoc'];
   _table = opts.table ?? 'pandoc';
   _marks = macroFileText(_table) !== '';
   if (!_rows) throw new Error(`pandoc-import: no table named ${opts.table} reads Pandoc's tree`);
@@ -3075,7 +3214,10 @@ export function convertPandoc(ast, opts = {}) {
     // What the reader left out: Pandoc's log beside the tree, and the source's comments (`source`: the
     // main file's name, as Pandoc names it in its log, its text, and the files it reads in, where they are known).
     // Its rows may give a setting.
-    const outside = mapOutside(ast.log, opts.source);
+    // A piece's entries are read by the table that read the piece ("LaTeX written in Markdown").
+    const log = Array.isArray(ast.log) ? ast.log : [];
+    const outside = [...mapOutside(log.filter((e) => !e?.table), opts.source),
+      ...[...new Set(log.map((e) => e?.table).filter(Boolean))].flatMap((name) => withTable(name, () => mapOutside(log.filter((e) => e?.table === name), { name: opts.source?.name })))];
     if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: ${listed([..._unshown], _unshown.size)}.`);
     // The last heading heads the list where Pandoc puts the list under it: the document cites a work and
     // names a bibliography, and has no `refs` block and no `reference-section-title` ("The list of references").
@@ -3099,8 +3241,8 @@ export function convertPandoc(ast, opts = {}) {
     takeInListHeading(root);
     if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
-    if (INTERCHANGE[opts.table ?? 'pandoc']?.labels) {
-      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels, (m) => say(`labels:${m}`, m), _otherLabels, [..._cellLines.values()]);
+    if (INTERCHANGE[opts.table ?? 'pandoc']?.labels || [...tagsOf(root)].some((t) => t[READ_BY])) {
+      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels ?? null, (m) => say(`labels:${m}`, m), _otherLabels, [..._cellLines.values()]);
     }
     // Each table, written once its cells' labels are renamed; its id is its own, renamed with the rest.
     for (const { tag, write } of _writtenTables) {
@@ -3116,6 +3258,7 @@ export function convertPandoc(ast, opts = {}) {
     _cellLines = new Map();
     _writtenTables = [];
     _rows = PANDOC_ROWS;
+    _tables = PANDOC_TABLES;
     _marks = false;
     _labels = null;
     _ast = null;

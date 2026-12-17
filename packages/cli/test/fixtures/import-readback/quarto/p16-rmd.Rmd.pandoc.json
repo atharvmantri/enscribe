@@ -3,6 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
  "source-sha256": "e16b3ac23315485ac3745f99b5dfccf3d1475b1dcbba4a291001ff39a35f46bb",
+ "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -316,10 +317,26 @@
     "t": "Para",
     "c": [
      {
-      "t": "RawInline",
+      "t": "Span",
       "c": [
-       "tex",
-       "\\begin{equation}\n  f(k) = \\binom{n}{k} p^k (1-p)^{n-k}\n  (\\#eq:binom)\n\\end{equation}"
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Math",
+         "c": [
+          {
+           "t": "DisplayMath"
+          },
+          "\\begin{equation}\n  f(k) = \\binom{n}{k} p^k (1-p)^{n-k}\n  \\label{eq:binom}\n\\end{equation}"
+         ]
+        }
+       ]
       ]
      }
     ]

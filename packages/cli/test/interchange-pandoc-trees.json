@@ -9964,6 +9964,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "5cc429efe6b0e56bf8c2158b88935b74c9d5da24638edc59da452701502250ee",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -9990,10 +9991,31 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "latex",
-      "\\begin{align}\nq &= r\n\\end{align}"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{align}\nq &= r\n\\end{align}"
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -10020,6 +10042,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "91589643f3e63f6790b3ffc3f46d46483d4ec06d416ca8eef554c3cb2f08e676",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -10046,10 +10069,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "latex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -10109,6 +10160,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "cb200b060d61aa2fb97faa7ac1fc78fe44bc05925b1ea9f68845b5b79f96bbc0",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -10135,10 +10187,31 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\begin{gather}\nq = r\n\\end{gather}"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{gather}\nq = r\n\\end{gather}"
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -10165,6 +10238,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "831243a61c4df8dd58ebd94d87ae7de73c63ae56772f55e9f818f47fc79555c1",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -10191,10 +10265,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -11637,6 +11739,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "831243a61c4df8dd58ebd94d87ae7de73c63ae56772f55e9f818f47fc79555c1",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -11663,10 +11766,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -11726,6 +11857,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "5ffdbdbcb90e1d6160a7f36a1e99c43a4997784cda40511f9e8186697d6754d3",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -11752,10 +11884,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -11832,6 +11992,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "b4fdb6adaee492a11c697fa9278e8b66f5d7f590751eccc495da789d4111433f",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -11858,10 +12019,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -11955,6 +12144,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "6ae7a000e7cf44b95ba3ae83158e6e0d997391a44b076976801e3827685395e4",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -11981,10 +12171,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -12102,6 +12320,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "9b76bf5130b09d4f1eb2d68084ffd4c71182d2399c8698d771112423746ede02",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -12128,10 +12347,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -19020,6 +19267,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "09f910a1ecfe1cbce73ed2882816ee0e5ae94625f3f1def6f1f86625b71f4ccb",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -19056,10 +19304,26 @@
        "t": "Space"
       },
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "tex",
-        "\\begin{align}q &= r\\end{align}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{align}\nq &= r\n\\end{align}"
+          ]
+         }
+        ]
        ]
       },
       {
@@ -19095,6 +19359,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "a0a06f4c30b2f47334c2fe8cf239ea2b4a2f77bc55298e5088e2260b0dba7b26",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -19124,10 +19389,26 @@
      "t": "Para",
      "c": [
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "tex",
-        "\\begin{align}\nq &= r\n\\end{align}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{align}\nq &= r\n\\end{align}"
+          ]
+         }
+        ]
        ]
       }
      ]
@@ -19156,6 +19437,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "16e4ab03c304b43c7fcc39ee3b3b9df94defc00dd5e8df0ddb73cf140fe6715a",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -19192,10 +19474,26 @@
        "t": "Space"
       },
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "latex",
-        "\\begin{gather}q = r\\end{gather}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{gather}\nq = r\n\\end{gather}"
+          ]
+         }
+        ]
        ]
       },
       {
@@ -19231,6 +19529,7 @@
   "pandoc": "3.10",
   "from": "markdown",
   "source-sha256": "4f1dd018700f17ccbd17dea79eaa0a9d204b3559c9bfb533b29ed88d9aff5893",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -19260,10 +19559,26 @@
      "t": "Para",
      "c": [
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "latex",
-        "\\begin{gather}q = r\\end{gather}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{gather}\nq = r\n\\end{gather}"
+          ]
+         }
+        ]
        ]
       }
      ]
@@ -25009,6 +25324,7 @@
   "from": "quarto.lua-smart",
   "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
   "source-sha256": "1f86af618c8c8480f4ad4c8ef370e312d893a945cda22c2d61a3884a1ba367f7",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25038,10 +25354,26 @@
      "t": "Para",
      "c": [
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "tex",
-        "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{equation}\na = b\n\\label{eq:probe}\n\\end{equation}"
+          ]
+         }
+        ]
        ]
       }
      ]
@@ -25094,6 +25426,7 @@
   "from": "quarto.lua-smart",
   "reader-sha256": "ecd8c75cc529b7362ad90fa9e9a74fa8b5144f9c7dfae11e88dce55e8db4a714",
   "source-sha256": "0c721f7ec7377eab0a2690def77a61e0c405a3da86047626acc5793c8c205c9e",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25123,10 +25456,26 @@
      "t": "Para",
      "c": [
       {
-       "t": "RawInline",
+       "t": "Span",
        "c": [
-        "tex",
-        "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}"
+        [
+         "",
+         [
+          "enscribe-latex"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Math",
+          "c": [
+           {
+            "t": "DisplayMath"
+           },
+           "\\begin{equation}\na = b\n\\label{eq:probe}\n\\end{equation}"
+          ]
+         }
+        ]
        ]
       }
      ]
@@ -56520,10 +56869,38 @@
      ]
     },
     {
-     "t": "RawBlock",
+     "t": "Div",
      "c": [
-      "tex",
-      "\\appendix"
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -56561,7 +56938,8 @@
     }
    ],
    "log": []
-  }
+  },
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2"
  },
  "quarto export display-math-labelled": {
   "pandoc": "3.10",
@@ -58414,6 +58792,883 @@
         "c": "References"
        }
       ]
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-back": {
+  "pandoc": "3.10",
+  "tree-sha256": "5b8dbb9e1e3892f8cc6cd6aeef3b1248ee0463b7a53b5bb6a3a0b6ea90514c71",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "Book"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Origins"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Content"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "of"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "the"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "chapter."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "After"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "the"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "book."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-part-appendix": {
+  "pandoc": "3.10",
+  "tree-sha256": "10d16c54de4b2240d11dd45e4eb5df282f883cfe147809833509e88c5b883ad1",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Introduction"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "paper"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "begins"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "here."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "app:data",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Data"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "tables"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "tables."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-part-unnumbered": {
+  "pandoc": "3.10",
+  "tree-sha256": "81c7238e6461e781102f0a522fb8d5ef99f7ebcfb2d7bb18994e7838fa66960d",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Introduction"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "paper"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "begins"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "here."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [
+        "unnumbered"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "symbols."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-part-unlisted": {
+  "pandoc": "3.10",
+  "tree-sha256": "b620aa9781b884c7838770857b10f863e829b1a4d5203b1254d09e358e0286b2",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Introduction"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "paper"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "begins"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "here."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [
+        "unlisted"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "symbols."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-part-numbering-style": {
+  "pandoc": "3.10",
+  "tree-sha256": "d9c6d0e1e10f2ab72c7ad187f118f4f0760a1d4da8177eadcad840913f2b793d",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Introduction"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "paper"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "begins"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "here."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "symbols."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "pandoc export book-part-note-position": {
+  "pandoc": "3.10",
+  "tree-sha256": "d9c6d0e1e10f2ab72c7ad187f118f4f0760a1d4da8177eadcad840913f2b793d",
+  "pieces-sha256": "f71f3f612e8d0fb629f2dfe365fe9209c322d3b18bb6303969d71ad0cc0888f2",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {
+    "title": {
+     "t": "MetaInlines",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Probe"
+      }
+     ]
+    }
+   },
+   "blocks": [
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Introduction"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "paper"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "begins"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "here."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "",
+       [
+        "enscribe-latex"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "The"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "symbols."
+      }
      ]
     }
    ],

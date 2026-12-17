@@ -22823,6 +22823,7 @@ export const INTERCHANGE = deepFreeze({
       "chain": [
         "pandoc",
       ],
+      "import-note": "In a Markdown file, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.",
       "text": [
         "Str",
         "Space",
@@ -33124,6 +33125,7 @@ export const INTERCHANGE = deepFreeze({
         "pandoc",
       ],
       "reader": "quarto.lua-smart",
+      "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.",
       "labels": {
         "fig-": "fig:",
         "tbl-": "tab:",
@@ -46249,6 +46251,7 @@ export const INTERCHANGE = deepFreeze({
         "pandoc",
       ],
       "reader": "quarto.lua-smart",
+      "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, `(\\#eq:x)`, is read as the display's label, as bookdown writes it in LaTeX.",
       "labels": "target",
       "numbered-outputs": [
         "bookdown::html_document2",
