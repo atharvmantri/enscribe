@@ -3319,6 +3319,7 @@ const _fig = Object.freeze({
         "maps_to": {
           "html": "class",
         },
+        "notes": "Placed on the <figure>. A figure marked `logo` shows a one-colour mark: on a\ndark page the stylesheet draws its picture light (render-quality RQ-FRM-S8,\n#829). A picture in several colours is not marked, since its colours would\nbe inverted too.\n",
       },
       "kwargs": {
         "src": {
@@ -4370,6 +4371,7 @@ const _meta = Object.freeze({
         "maps_to": {
           "html": "class",
         },
+        "notes": "On a website's <meta>, the classes go on the top bar's brand, which shows\nthe <meta>'s title and icon: `<meta type=website icon=assets/mark.svg .logo>`\nmarks the icon as a one-colour mark, drawn light on a dark page, the same\nmarking as a picture on a page (render-quality RQ-FRM-S8, #829).\n",
       },
       "kwargs": {
         "type": {
@@ -6843,6 +6845,7 @@ const _title = Object.freeze({
         "maps_to": {
           "html": "class",
         },
+        "notes": "Placed on the title element. `visually-hidden` hides the title from the eye\nonly: a screen reader, the page's outline and the browser's tab still have\nit. For a page whose title shows as a picture (render-quality RQ-DOC-S9,\n#829).\n",
       },
     },
     "content": {

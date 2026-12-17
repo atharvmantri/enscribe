@@ -18,6 +18,11 @@ enscribe_attributes:
     maps_to: id
   classes:
     maps_to: class
+    notes: |
+      Placed on the title element. `visually-hidden` hides the title from the eye
+      only: a screen reader, the page's outline and the browser's tab still have
+      it. For a page whose title shows as a picture (render-quality RQ-DOC-S9,
+      #829).
 content:
   shape:
     contains: [inline]

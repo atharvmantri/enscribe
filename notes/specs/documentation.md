@@ -33,16 +33,50 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | **eHTML Vocabulary** (reference) | **Generated** from `elements/*.md` + taxonomy — comprehensive |
 | **Enscribe Shorthand Vocabulary** (reference) | **Generated** from `elements/*.md` + taxonomy — comprehensive |
 | **Authoring Guide** | **Generated** from the same source — *lighter*, not exhaustive |
-| Home | Sourced (single-source) from `README.md` |
-| Design | Sourced (single-source) from `DESIGN.md` |
+| Home | Custom — hand-authored, in Ariel's words. It is the one source of the README's words: the generator writes them into `README.md` (below, "The README's words", #829). Its title is "Enscribe", hidden from the eye; its head shows the wordmark (`render-quality.md`, `RQ-DOC-S9`) |
+| **What works today** | Custom — hand-authored: one row for each claim the home page makes, in a reader's words: what works today, and, for what is planned, the issue that plans it (no dates). It points to What translates for the detail of import and export, and to `STATUS.md` for the rest. The home page's notes link to it (#829) |
+| **For contributors** | Custom — hand-authored: the project's status, where to start reading, its goals and non-goals, installing from the repository, and its license; what the home page and the README held for contributors before #829 |
+| Design | Custom — a hand-kept copy of `DESIGN.md`: the two are edited together until #604 decides which one is written by hand |
 | JATS (import/export) | Custom — hand-authored, not spec-generated |
 | **Bring your own document** (the walk-through: install, import, open it as a one-file page to try editing in the browser) | Custom — hand-authored. Its listings of a document, of what `enscribe import` prints and of the `.emd` it writes, and of what the build of the one-file page prints, are held to the command line by a test (`packages/cli/test/walkthrough-page.test.js`), over three documents that are inputs of the import read-back guard (`packages/cli/test/fixtures/import-readback/walkthrough/`) |
 | How import and export work | Custom — hand-authored: what import and export do, what a round trip is, how to read a run's lines and the page What translates, which it links to and whose rows it does not restate |
 | **What translates** (reference) | **Generated** from the disposition tables, `packages/ehtml/interchange/*.yaml` (`notes/specs/interchange.md`) — every row of every format, both directions — and from the guard's registry of known failures, which marks a row that Enscribe does not do yet; the JATS page links to it instead of keeping a mapping table of its own. Each format's section opens with the files `enscribe import` reads by its table, read from the importer's map of them, and what `enscribe export --to` writes by it, read from the exporter's list of the formats it writes and of the table each is written by (a table that extends Pandoc's and reads no file, or holds export rows of its own that no `--to` writes, makes the generator fail, naming it); then a short table, "At a glance": one row for each construct both sides have, a table's inherited rows included, each construct's name a link to its entry in the Enscribe Shorthand Vocabulary (a construct with no entry there makes the generator fail, naming it), with what an import, an export and a round trip from Enscribe do, and the round trip from the other format, which the tables do not hold yet, said to be not measured yet (#646). How export works, and how to read a run's lines, are on the hand-written page "How import and export work", which this page links to. The rows of each part of a direction (a family of the vocabulary, or a part of the document) stand in up to four tables, one for each disposition, in the legend's order, each under a label that is a bold line, not a heading, so the table of contents and the anchors into the page are those of the parts: "Comes across whole (maps)", "Comes across whole, in one of several forms (maps with a choice)", "Comes across changed (degrades)", "Not brought over (does not translate)", the plain words first and the legend's word after them, so the page teaches its terms where it uses them; the legend names each label beside what it means. Rows keep their order within a table. A table shows only the columns that hold something in at least one of its rows: the disposition, which the label says, has no column, and a row's issues where Enscribe does not do it yet stand in a column of their own, "Not working yet", shown where a row of the table has one. The rule reads only a row's own fields, the same for every format and both directions. A check beside the freshness check (`docs-gen/check-interchange-page.mjs`, in `docs:check`) holds the page to it: each part's tables in the legend's order, no table with a column empty for all its rows, as many rows of each disposition for each format and direction as its table holds, and each row the registry marks standing with its mark. Every issue number the page prints (a row's "Not working yet", a construct with no vocabulary file, a row's own words) links to that issue at the site's repository address, the website master's `<config repo>`, which the generator reads as the site build reads it; a master with no `repo` makes the generator fail |
 | Try It | The in-browser editor app, not generated content |
 
-The single-source pages (Home ← README, Design ← DESIGN) are derived from their source file,
-not hand-copied, so they cannot drift either.
+The README's words are derived from the Home page, not hand-copied, so the two cannot drift
+(below). The Design page is still a hand-kept copy of `DESIGN.md` (#604).
+
+### The README's words (#829)
+
+The repository's `README.md` and the site's home page say the same words, written once, in the
+home page (`docs-source/home/index.emd`). `npm run docs:gen` writes them into `README.md` between
+two marked lines, and the freshness guard (`docs:check`) fails when the README is not what the home
+page makes. Everything outside the marked lines is the README's own and is written by hand: the
+logo (the wordmark, with its light copy for a dark page, `brand/README.md`), the badges, the
+install lines and the license.
+
+- **Where to edit.** The marked lines are HTML comments, which GitHub does not show, and which say
+  to someone editing the README by hand that the words between them are made from the home page,
+  where that file is, and which command makes them.
+- **What is carried, and how.** The home page's body: its headings one level down (a page's `#` is
+  the README's `##`, under the README's own heading, the logo), paragraphs, lists, emphasis, code
+  and links, in GitHub's Markdown. A note becomes a footnote (`[^1]`, numbered in order), whose
+  text stands at the end of the marked part; GitHub shows footnotes at the end of the README.
+  Characters stay as typed (a dash is a dash). The title is not carried: the README's heading is
+  its logo, whose words are "Enscribe".
+- **A picture whose description is empty** is decoration (HTML's own rule; a screen reader skips
+  it too) and is not carried. Any other form the generator does not know makes it fail, naming the
+  form: a new kind of content on the home page is a decision about the README, not something the
+  generator guesses.
+- **Links to the site's pages are reference links.** A link to a page of the site,
+  `<a try-it | try it now!>`, becomes `[try it now!][try-it]`, and the marked part ends with one
+  definition for each page of the site, in the menu's order: the page's address on the published
+  site. The address is the one the docs build is given (`--site-url`, in the root `build:site`
+  script) followed by the page's path, found the way the site build finds it (the menu's groups,
+  then the page's name; the home page is the address itself). The hand-written parts of the README
+  link to the site's pages the same way (`[For contributors][contributors]`), so the site's address
+  is written in one place, the build command: when it changes, `docs:gen` changes the README with
+  it. A link to an address outside the site is carried as written.
 
 ### Preserved hand-authored chapters (the one exception)
 
