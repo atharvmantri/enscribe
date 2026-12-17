@@ -32,11 +32,20 @@ export function run() {
     'p(sup) pre a',
     'p(sup a)',
     'sup a',
-  ], 'the number begins the first paragraph and the arrow ends the last; before a list and after code they stand outside; a note in a table cell has no paragraph, and is one run already (#531)');
+  ], 'the number begins the first paragraph and the arrow ends the last; before a list and after code they stand outside; a note in a data table\'s cell has no paragraph, and is one run already (#531)');
   assert.deepEqual(items.map(words), [
     '1 short note ↩', '2 Its first paragraph, with emphasis. Its second paragraph. ↩', '3 one two And words after. ↩', '4 Words first. code ↩',
     '5 A note written with its sign. ↩', '6 A cell note. ↩',
   ], 'read as text, each note is its number, its words and the arrow, in that order');
+  // Something written as it stands, such as a table with no rows of its own, is a part of the note like any other: the
+  // number stands before it when the note begins with it, the arrow after it when the note ends with it.
+  const raw = String(buildEnscribePipeline({}).processSync('Six<note | Words before the table.\n\n<table>\n<p>no rows, last</p>\n</table>\n> on. Seven<note |\n<table>\n<p>no rows, first</p>\n</table>\n\nWords after it.> on.\n'));
+  const item = (n) => /<li id="note-\d+">[^]*?<\/li>\s*(?=<li|<\/ol>)/g.exec(raw.slice(raw.indexOf(`<li id="note-${n}"`)))?.[0] ?? '';
+  const order = (html) => ['<sup>', '<table', '</table>', 'note-backref'].map((part) => html.indexOf(part));
+  const [num1, open1, close1, back1] = order(item(1));
+  assert.ok(num1 >= 0 && num1 < open1 && close1 < back1, `a note that ends with such a table: the number first, the arrow after the table: ${item(1)}`);
+  const [num2, open2, close2, back2] = order(item(2));
+  assert.ok(num2 >= 0 && num2 < open2 && close2 < back2, `a note that begins with one: the number before it, the arrow last: ${item(2)}`);
   console.log('PASS: notes-one-run — a note\'s number, words and arrow back stand in one run');
 
   // The copy of a note in the margin stands inside a sentence: it holds what may stand there, as before #816.
