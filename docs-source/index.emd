@@ -1,4 +1,4 @@
-<meta type=website>
+<meta type=website icon="assets/favicon.svg" .logo>
 	<title>Enscribe</title>
 </meta>
 
@@ -20,4 +20,8 @@
 		</nav-group>
 	<item src="theming" | Theming>
 	<item src="try-it" | Try It!>
+	<nav-group +dropdown title="About">
+		<item src="what-works" | What Works Today>
+		<item src="contributors" | For Contributors>
+		</nav-group>
 </nav>

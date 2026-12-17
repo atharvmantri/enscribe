@@ -2,6 +2,10 @@
 
 <!-- The docs site's design page, docs-source/design/index.emd, is a hand-kept copy of this file: an edit here is made there too, until #604 settles which of the two is the source. -->
 
+> Not re-inventing the wheel. Re-discovering the wheel.
+
+In this case, HTML is the wheel.
+
 This document captures the design decisions behind enscribe and the reasoning that led to them. It's intended for contributors, for future maintainers, and for the author returning after time away.
 
 ## Summary
@@ -74,6 +78,14 @@ This produces two layers, independently valuable:
 - **The Enscribe shorthand** is one possible authoring surface for eHTML. Decoupling them means the shorthand can evolve, be replaced, or coexist with alternatives without disturbing the semantic foundation.
 
 Two terms are used throughout this document and the project. *Rich text* is text embellished with the things ordinary documents have — bold, italic, links, tables, images. *Rich documents* are text documents that additionally carry the apparatus of scholarly writing — figures, captioned and numbered, citations, notes, cross-references, theorems, embedded math and diagrams. eHTML is, in essence, a vocabulary for rich documents: a set of custom HTML elements that lets a browser display the things a rich document needs and JATS, TEI, and LaTeX already name.
+
+### Why HTML?
+
+HTML+CSS+JS already does most of what academic typesetting needs. It's universally rendered (every browser, every platform). It's exportable to nearly anything via existing tools (Pandoc going *outward* from HTML is mature and reliable). It composes — every JS library, every CSS framework, every web component slots in. The only things HTML lacks are (1) a standard vocabulary for academic semantics like citations and cross-references, and (2) an authoring syntax that doesn't make humans want to quit. Enscribe adds both.
+
+### Why no compiler?
+
+Every other document system ships a compiler you run at a command line or inside special software. Enscribe doesn't. The browser is the only document substrate that's a renderer, a compute environment, an interactive runtime, and already on every machine — all at once. LaTeX, Quarto, RMarkdown, and Typst each bolt a compiler plus a viewer onto a format; Enscribe declines to build either and rides the one everyone already has.
 
 ## eHTML: Semantic HTML conventions
 
@@ -224,7 +236,7 @@ Conventions:
 - `#text` becomes `id="text"`.
 - `.text` becomes a class (multiple permitted).
 - `attribute=value` is self-explanatory.
-- `+flag` and `-flag` set boolean attributes (`flag="true"`, `flag="false"`).
+- `+flag` and `-flag` set boolean attributes (`flag="true"`, `flag="false"`). A boolean option is a **flag**, always named for its positive (on) sense: `+name` turns it on, `-name` turns it off (`+numbered`/`-numbered`, `+listed`/`-listed`) — there is never a negative spelling to guess, and each element sets its own default independent of the name.
 - `@key` is a reference: `<ref @fig:elephant>`, `<cite @smith2023>`. The `@` always means "refers to an id"; `#` always means "assigns an id."
 - Everything after `|` is the element's content, which may contain nested shorthand.
 

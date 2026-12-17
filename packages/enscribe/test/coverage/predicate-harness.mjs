@@ -85,7 +85,7 @@ const S_CHECKS = {
   'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link:any-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
     /@media \(hover: none\) \{\s*\.enscribe-heading-link:any-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link:any-link \{\s*display: none;/.test(CSS),
   // #829: a head that shows nothing (no element but its <meta>, or only what is hidden from the eye) draws no line.
-  'RQ-DOC-S8': () => ['article-front', 'book-front'].every((h) => /border-bottom\s*:\s*none/.test(cssRuleBody(`${h}:not(:has(:not(meta, .visually-hidden, .visually-hidden *)))`))),
+  'RQ-DOC-S8': () => ['article-front', 'book-front'].every((h) => cssRuleHas(`${h}:not(:has(:not(meta, .visually-hidden, .visually-hidden *)))`, /border-bottom\s*:\s*none/)),
   // #829: words hidden from the eye only — a clipped one-pixel box, out of the flow; not display:none.
   'RQ-DOC-S9': () => { const b = cssRuleBody('.visually-hidden'); return /position\s*:\s*absolute/.test(b) && /clip-path\s*:\s*inset\(50%\)/.test(b) && /width\s*:\s*1px/.test(b) && !/display\s*:\s*none/.test(b); },
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),

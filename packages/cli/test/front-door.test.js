@@ -223,7 +223,8 @@ export async function run_tests() {
       }
       console.log('PASS: front-door — the static build puts the site\'s <meta> class on every page\'s brand');
 
-      const files = { 'index.emd': master('.logo '), 'home.emd': readFileSync(join(dir, 'home.emd'), 'utf8'), 'about.emd': readFileSync(join(dir, 'about.emd'), 'utf8') };
+      // The live site asks for a page at `<src>/index.emd`, which the stand-in serves by its folder's name.
+      const files = { 'index.emd': master('.logo '), home: readFileSync(join(dir, 'home.emd'), 'utf8'), about: readFileSync(join(dir, 'about.emd'), 'utf8') };
       const restore = installDom(files);
       try {
         const root = await mountLiveWebsite('#root', files['index.emd']);
@@ -283,7 +284,8 @@ export async function run_tests() {
       const f = document.querySelector('article-front');
       const s = getComputedStyle(f);
       const h1 = document.querySelector('article-title h1');
-      const box = h1 ? h1.getBoundingClientRect() : null;
+      const hidden = document.querySelector('.visually-hidden');   // the element hidden: a clipped box clips, it does not shrink, what it holds
+      const box = hidden ? hidden.getBoundingClientRect() : null;
       return { line: s.borderBottomStyle, pad: s.paddingBottom, margin: s.marginBottom, height: f.getBoundingClientRect().height,
         h1: h1 ? h1.textContent.trim() : null, h1Size: box ? Math.max(box.width, box.height) : null };
     });
@@ -294,7 +296,7 @@ export async function run_tests() {
     assert.equal(hidden.margin, '0px', 'and no margin');
     assert.ok(hidden.height <= 1, `and takes no room (${hidden.height}px)`);
     assert.equal(hidden.h1, 'Enscribe', 'the hidden title is still the page\'s heading');
-    assert.ok(hidden.h1Size <= 1, `drawn in no more than one pixel (${hidden.h1Size})`);
+    assert.ok(hidden.h1Size <= 1, `the title is drawn in no more than one pixel (${hidden.h1Size})`);
     const roles = await pg.axRoles('article-front', 0);
     assert.ok(roles.includes('heading'), `the accessibility tree still holds the title as a heading (${roles.join(', ')})`);
     await pg.goto(url.untitled);

@@ -89,6 +89,76 @@ function buildNavPaths(entries, homeSlug) {
 }
 
 /**
+ * A page's slug, settled the one way (#300): the three-tier resolver (resolvePageSlug: `<meta slug>`, else
+ * `<meta title>`, else the menu's title), then allocatePageSlug against the slugs the site has already given
+ * out. What it says on the way (a slug normalized, a duplicate) goes to `warnings`. The build asks it for each
+ * page it renders, and pageAddresses for each page it lists (#829), so the two cannot give a page two names.
+ *
+ * @param {object} page - a nav page (flattenNavPages)
+ * @param {string} source - the page's source ('' for a page written in the main file)
+ * @param {Set<string>} usedSlugs - the slugs given out so far (this call adds the page's)
+ * @param {string[]} warnings
+ * @returns {{ slug: string, pinned: boolean, pageTitle: string }}
+ */
+function settlePageSlug(page, source, usedSlugs, warnings) {
+  const { slug: baseSlug, pinned, title, rawMetaSlug } = resolvePageSlug({
+    source, navTitle: page.title || page.slug, src: page.src,
+  });
+  const pageTitle = title || page.slug;  // display title for <a> auto-labels (resolver's title else slug)
+  if (pinned && rawMetaSlug && baseSlug !== rawMetaSlug) {
+    warnings.push(
+      `page "${page.src}": <meta slug="${rawMetaSlug}"> was normalized to "${baseSlug}" — ` +
+      `author internal links to it as <a ${baseSlug}> (slugs are lowercase letters, digits, hyphens).`,
+    );
+  }
+  // #300: a duplicate slug is said, and the build completes.
+  const slug = allocatePageSlug(baseSlug, pinned, usedSlugs, (kind, s) => {
+    warnings.push(
+      kind === 'pinned'
+        ? `duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
+          `ambiguous and won't resolve, but the build completes`
+        : `duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
+          `<meta slug=…> or title so the public URL is stable`,
+    );
+  });
+  return { slug, pinned, pageTitle };
+}
+
+/**
+ * Each page of a website and its path on the built site, in the menu's order, without rendering a page
+ * (#829): the README's links to the site's pages are made from it. The same steps as buildStaticWebsite —
+ * the master's menu, each page's slug (settlePageSlug, from the page's own source), then the menu's groups
+ * (buildNavPaths) — so a path here is where the build writes that page. A page whose source cannot be read
+ * keeps its menu slug, as the build gives it an error page at that address. The home page's path is ''.
+ *
+ * @param {{ masterSource: string, masterDir: string }} o
+ * @returns {Array<{ slug: string, title: string, path: string }>}
+ */
+export function pageAddresses({ masterSource, masterDir }) {
+  const proc = buildDocumentPipeline({ assetsDir: masterDir });
+  const file = new VFile({ path: 'index.emd', value: masterSource });
+  proc.runSync(proc.parse(masterSource), file);
+  const entries = file.data?.[ENSCRIBE_NAV_MODEL]?.entries ?? [];
+  const pages = flattenNavPages(entries);
+  if (pages.length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
+  const usedSlugs = new Set([NOT_FOUND_SLUG]);
+  const titles = new Map();
+  for (const page of pages) {
+    let source = '';
+    if (page.src != null) {
+      const resolved = resolvePageSource(masterDir, page.src);
+      if (!resolved) continue;   // the build's failed page: its menu slug, its address
+      source = readFileSync(resolved.sourcePath, 'utf8');
+    }
+    const { slug, pageTitle } = settlePageSlug(page, source, usedSlugs, []);
+    page.slug = slug;
+    titles.set(slug, pageTitle);
+  }
+  const navPathOf = buildNavPaths(entries, pages[0].slug);
+  return pages.map((p) => ({ slug: p.slug, title: titles.get(p.slug) ?? p.title ?? p.slug, path: navPathOf.get(p.slug) ?? p.slug }));
+}
+
+/**
  * Resolve a nav `<item src>` to a renderable source file — the #278 page-body model. NO
  * resolver existed before (verify-first): a bare `src="home"` pointing at the page-directory
  * `home/` (whose body is `home/index.emd`) is what makes the live copy-path throw EISDIR.
@@ -435,26 +505,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       // the LAST book-part (deepest-open-container) via spliceBookInterstitial. The article branch above
       // still splices its interstitial into the one page tree; only the insertion mechanism differs by type.
     }
-    const { slug: baseSlug, pinned, title, rawMetaSlug } = resolvePageSlug({
-      source, navTitle: page.title || page.slug, src: page.src,
-    });
-    const pageTitle = title || page.slug;  // display title for <a> auto-labels (resolver's title else slug)
-    if (pinned && rawMetaSlug && baseSlug !== rawMetaSlug) {
-      warnings.push(
-        `page "${page.src}": <meta slug="${rawMetaSlug}"> was normalized to "${baseSlug}" — ` +
-        `author internal links to it as <a ${baseSlug}> (slugs are lowercase letters, digits, hyphens).`,
-      );
-    }
-    // #300: a duplicate slug is said, and the build completes.
-    const slug = allocatePageSlug(baseSlug, pinned, usedSlugs, (kind, s) => {
-      warnings.push(
-        kind === 'pinned'
-          ? `duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
-            `ambiguous and won't resolve, but the build completes`
-          : `duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
-            `<meta slug=…> or title so the public URL is stable`,
-      );
-    });
+    const { slug, pinned, pageTitle } = settlePageSlug(page, source, usedSlugs, warnings);
     pageInfo.set(slug, { title: pageTitle, isDerived: !pinned, src: page.src });
     page.slug = slug;                  // remap the nav model → the unified slug is the page's identity
     // #433: `bookTrailing` carries a book page's trailing interstitial (page.body) to both compose phases;
@@ -542,9 +593,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //   same depth-relative `up` treatment the favicon links get (the topBar's `?page=` hrefs are
   //   already relativized per page by staticize — the icon src needs the same, so the once-built
   //   bar becomes a per-page build; buildWebsiteTopBar is a cheap string join).
+  const masterMeta = (navProc.parse(masterSource).children ?? []).find((n) => n?.type === 'enscribeTag' && n.tagname === 'meta');
+  const brandClasses = masterMeta?.classes ?? [];   // #829: the <meta>'s classes go on the brand (`.logo`)
   const brandIconRel = (() => {
-    const metaNode = (navProc.parse(masterSource).children ?? []).find((n) => n?.type === 'enscribeTag' && n.tagname === 'meta');
-    const icon = metaNode?.kwargs?.icon ?? null;
+    const icon = masterMeta?.kwargs?.icon ?? null;
     if (!icon || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(icon)) return icon; // URL/absolute: use verbatim, ship nothing
     try {
       if (statSync(join(masterDir, icon)).isFile()) { assets.push({ from: join(masterDir, icon), to: icon }); return icon; }
@@ -575,7 +627,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // the SETTINGS_PANEL_JS inline script wires it). The document tier is the editor's to put in. With the gear always
   // present, the corner renders even on a repo-less site (the empty-corner case retires).
   const topBarFor = (up, hasEditor) => buildWebsiteTopBar(
-    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
+    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug, classes: brandClasses }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
 
 
   // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-ref
