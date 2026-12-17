@@ -161,7 +161,7 @@ export async function run() {
   for (const [spelling, write] of Object.entries(SPELLINGS)) {
     const html = R(write('| H<note>in the header</note> |\n|---|\n| b<note>in the body</note> |'));
     const marker = (cell) => (cell.match(/<sup id="noteref-(\d+)" data-note-id="note-\1"><a href="#note-\1">\1<\/a><\/sup>/) ?? [])[1];
-    const numberOf = (text) => (html.match(new RegExp(`<li id="note-(\\d+)"><sup>\\1</sup><p>${text}</p>`)) ?? [])[1];
+    const numberOf = (text) => (html.match(new RegExp(`<li id="note-(\\d+)"><p><sup>\\1</sup> ${text} <a`)) ?? [])[1];   // the number in the note's paragraph (#816)
     assert.equal(marker(inner(html, 'th') ?? ''), '1', `${spelling}: the header cell holds footnote marker 1`);
     assert.equal(marker(inner(html, 'td') ?? ''), '2', `${spelling}: the body cell holds footnote marker 2`);
     assert.equal(numberOf('in the header'), '1', `${spelling}: the header's footnote is collected as note 1`);

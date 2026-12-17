@@ -950,10 +950,27 @@ note-list ol {
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  left: 0;
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1732,8 +1749,8 @@ note-list li {
       <p>This preface introduces the book.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup></p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-1"><sup>1</sup>
-            <p>A preface footnote.</p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-1">
+            <p><sup>1</sup> A preface footnote. <a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1767,11 +1784,11 @@ note-list li {
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-2"><sup>2</sup>
-            <p>An introduction footnote.</p><a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-2">
+            <p><sup>2</sup> An introduction footnote. <a href="#noteref-2" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
-          <li id="note-3"><sup>3</sup>
-            <p>Another intro footnote.</p><a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-3">
+            <p><sup>3</sup> Another intro footnote. <a href="#noteref-3" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1806,8 +1823,8 @@ note-list li {
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-4"><sup>4</sup>
-            <p>A methods footnote.</p><a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-4">
+            <p><sup>4</sup> A methods footnote. <a href="#noteref-4" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>
@@ -1826,8 +1843,8 @@ note-list li {
       </p>
       <note-list class="endnotes">
         <ol>
-          <li id="note-5"><sup>5</sup>
-            <p>An appendix footnote.</p><a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a>
+          <li id="note-5">
+            <p><sup>5</sup> An appendix footnote. <a href="#noteref-5" class="note-backref" aria-label="back to text">↩</a></p>
           </li>
         </ol>
       </note-list>

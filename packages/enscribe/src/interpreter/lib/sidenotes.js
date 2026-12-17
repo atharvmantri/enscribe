@@ -100,11 +100,9 @@ function collectNotes(node, entries, all, warn) {
         // after the unwrap (a list, a code block) cannot be
         // projected without a real parser destroying the paragraph — skip relocating it
         // (its content stays in the bottom note-list) and say so, never silently.
-        const content = phrasingSafe(
-          (li.children ?? [])
-            .filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')))
-            .map(clone),
-        );
+        // The way back ends the note's last paragraph (#816), so it is left out once the paragraphs are unwrapped.
+        const content = phrasingSafe((li.children ?? []).map(clone))
+          .filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
         if (containsPCloser(content)) {
           warn?.(
             `note "${li.properties.id}": its body carries block content that cannot be projected ` +

@@ -25,6 +25,9 @@ Three<note |
 - two
 
 And words after.> on.
+
+- alpha
+- beta
 `;
 
 export async function run_tests() {
@@ -44,16 +47,23 @@ export async function run_tests() {
     /** Where the parts of each note stand: the list, its number, each block of it and each line of a paragraph's words, the arrow. */
     const measure = () => [...document.querySelectorAll('note-list > ol > li')].map((li) => {
       const box = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top) }; };
-      const lines = (p) => {   // the left edge and the top of each line of a paragraph's words
-        const range = document.createRange(); range.selectNodeContents(p);
-        const seen = new Map();
-        for (const r of range.getClientRects()) if (r.width > 1 && !seen.has(Math.round(r.top))) seen.set(Math.round(r.top), Math.round(r.left));
-        return [...seen].map(([top, left]) => ({ top, left }));
+      const lines = (p) => {   // the left edge and the top of each line of a paragraph's own words: not its number, not the arrow
+        const found = [];
+        const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        for (let text; (text = walk.nextNode());) {
+          if (!text.data.trim() || text.parentElement.closest('sup, .note-backref')) continue;
+          const range = document.createRange(); range.selectNodeContents(text);
+          for (const r of range.getClientRects()) {
+            const line = found.find((l) => Math.abs(l.top - r.top) < 6);
+            if (!line) found.push({ top: Math.round(r.top), left: Math.round(r.left) });
+            else line.left = Math.min(line.left, Math.round(r.left));
+          }
+        }
+        return found;
       };
       const blocks = [...li.children].filter((c) => c.tagName !== 'SUP' && c.tagName !== 'A');
       const number = li.querySelector('sup');
-      // A paragraph's first line begins with the number, when it holds it: its words begin after it.
-      const words = blocks.filter((b) => b.tagName === 'P').flatMap((b) => lines(b).filter((l, k) => !(k === 0 && b.contains(number))));
+      const words = blocks.filter((b) => b.tagName === 'P').flatMap(lines);
       return { list: box(li).left, number: box(number), blocks: blocks.map((b) => ({ tag: b.tagName, ...box(b) })), words, arrow: box(li.querySelector('.note-backref')) };
     });
     for (const [where, width, paper] of [['a wide screen', 1200, false], ['a phone', 390, false], ['paper', 900, true]]) {
@@ -73,6 +83,8 @@ export async function run_tests() {
         const last = note.blocks.at(-1);
         assert.ok(last.tag === 'P' && note.arrow.top >= last.top && note.arrow.left > edge, `${what}: the arrow back ends the last line`);
       }
+      const indent = await p.eval(() => [...document.querySelectorAll('ul')].map((ul) => { const words = document.createRange(); words.selectNodeContents(ul.querySelector('li').firstChild); return Math.round(words.getClientRects()[0].left - ul.getBoundingClientRect().left); }));
+      assert.ok(indent.length === 2 && Math.abs(indent[0] - indent[1]) <= 1, `${where}: a list inside a note is a list as in the body: its words as far from its edge (${indent})`);
       assert.ok(notes[1].words.length >= 3 && notes[1].blocks.map((b) => b.tag).join() === 'P,P', `${where}: the long note has its two paragraphs, the second under the first`);
     }
     console.log('PASS: notes in one run — the number in the margin, every line of a note\'s words at one edge, the arrow at the end; on a wide screen, a phone and paper (Tier 2)');

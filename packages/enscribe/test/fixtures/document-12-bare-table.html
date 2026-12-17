@@ -950,10 +950,27 @@ note-list ol {
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  left: 0;
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1848,8 +1865,8 @@ note-list li {
       </p>
       <note-list class="footnotes">
         <ol>
-          <li id="note-1"><sup>1</sup>
-            <p>Here is a note with a table:</p>
+          <li id="note-1">
+            <p><sup>1</sup> Here is a note with a table:</p>
             <table>
               <caption><table-label>Table 5.</table-label></caption>
               <thead>

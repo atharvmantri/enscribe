@@ -22,12 +22,12 @@ const words = (li) => li.textContent.replace(/\s+/g, ' ').trim();
 
 export function run() {
   const html = String(buildEnscribePipeline({}).processSync(`${NOTES}\n\n${CELL}`));
-  const items = [...new JSDOM(html).window.document.querySelectorAll('note-list li')];
+  const items = [...new JSDOM(html).window.document.querySelectorAll('note-list > ol > li')];
   const flat = (markup) => markup.replace(/>\s+</g, '><').replace(/\s+/g, ' ');
   assert.equal(flat(items[0].outerHTML), `<li id="note-1"><p><sup>1</sup> short note ${ARROW}</p></li>`, 'a short note: the number, its words and the arrow, in its one paragraph');
   assert.deepEqual(items.map(shape), [
     'p(sup a)',
-    'p(sup em) p(a)',
+    'p(sup i) p(a)',
     'sup ul p(a)',
     'p(sup) pre a',
     'p(sup a)',
@@ -43,7 +43,7 @@ export function run() {
   const margin = String(buildEnscribePipeline({ notePosition: 'margin' }).processSync(NOTES));
   assert.deepEqual(margin.match(/<sidenote>[^]*?<\/sidenote>/g).slice(0, 2), [
     '<sidenote><sup>1</sup> short note </sidenote>',
-    '<sidenote><sup>2</sup> Its first paragraph, with <em>emphasis</em>.<br><br>Its second paragraph. </sidenote>',
+    '<sidenote><sup>2</sup> Its first paragraph, with <i>emphasis</i>.<br><br>Its second paragraph. </sidenote>',
   ], 'the margin copies are as they were: the number and the words, no paragraph, no arrow');
   console.log('PASS: notes-one-run — the copy of a note in the margin is as it was');
 }
