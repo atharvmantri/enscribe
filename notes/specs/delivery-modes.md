@@ -592,6 +592,19 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
   default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
+- **In the source, Enscribe's marks are light grey, so that the writing stays in front; literal text is not (#776).**
+  Literal text is what stands in backticks, a fenced block, a code sigil (`` <` … `> ``, and the cell an import
+  writes), and what the long form of an element holds whose content is another language: code, data, a diagram
+  (`LITERAL_ELEMENTS`, `shell/editor-codemirror.js`). Math is not among them, as the page does not show it as code.
+  It reads at full strength, on the background the page gives to code, and nothing in it is coloured as a mark. One
+  rule says where it is, `literalPlaces`, and whoever asks, asks that: the colours, the background, and the help that
+  closes a tag, which stays out of it.
+- **That rule reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
+  paragraph, a fence at a fence as long, a sigil at its mirrored closer. An element at the start of a line ends at its
+  first closer, one within a line at a closer in its paragraph. Nothing begins in another literal place, in a comment,
+  in a quoted value, or after a backslash. What has no end yet is literal as far as the writer has come: a block to
+  the end of the text, anything else to the end of its line. Two things it reads more simply: a paragraph ends at an
+  empty line or a new list item, and code by indentation has no marks to go by, so it is not literal here.
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
