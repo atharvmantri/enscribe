@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1973,7 +2024,7 @@ sidenote { display: none; }
         <book-part book-part-type="preface" id="sec:about-this-book">
           <meta>
             <book-part-title>
-              <h2>About this Book</h2>
+              <h2>About this Book</h2><a class="enscribe-heading-link" href="#sec:about-this-book" aria-label="Link to this heading: About this Book"></a>
             </book-part-title>
           </meta>
           <p>
@@ -1988,12 +2039,12 @@ sidenote { display: none; }
         <book-part book-part-type="chapter" id="sec:first-chapter">
           <meta>
             <book-part-title>
-              <h2><section-number>1</section-number>First Chapter</h2>
+              <h2><section-number>1</section-number>First Chapter</h2><a class="enscribe-heading-link" href="#sec:first-chapter" aria-label="Link to this heading: First Chapter"></a>
             </book-part-title>
           </meta>
           <sub-section id="sec:opening">
             <sub-section-title>
-              <h3><section-number>1.1</section-number>Opening</h3>
+              <h3><section-number>1.1</section-number>Opening</h3><a class="enscribe-heading-link" href="#sec:opening" aria-label="Link to this heading: Opening"></a>
             </sub-section-title>
             <p>
               The document default is the ordinary foot/end note. A single note opts into the margin
@@ -2002,7 +2053,7 @@ sidenote { display: none; }
           </sub-section>
           <sub-section id="sec:second-section">
             <sub-section-title>
-              <h3><section-number>1.2</section-number>Second Section</h3>
+              <h3><section-number>1.2</section-number>Second Section</h3><a class="enscribe-heading-link" href="#sec:second-section" aria-label="Link to this heading: Second Section"></a>
             </sub-section-title>
             <p>A plain note here collects at the chapter end as usual.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup></p>
           </sub-section>
@@ -2018,12 +2069,12 @@ sidenote { display: none; }
         <book-part book-part-type="chapter" id="sec:second-chapter">
           <meta>
             <book-part-title>
-              <h2><section-number>2</section-number>Second Chapter</h2>
+              <h2><section-number>2</section-number>Second Chapter</h2><a class="enscribe-heading-link" href="#sec:second-chapter" aria-label="Link to this heading: Second Chapter"></a>
             </book-part-title>
           </meta>
           <sub-section id="sec:later">
             <sub-section-title>
-              <h3><section-number>2.1</section-number>Later</h3>
+              <h3><section-number>2.1</section-number>Later</h3><a class="enscribe-heading-link" href="#sec:later" aria-label="Link to this heading: Later"></a>
             </sub-section-title>
             <p>
               Another per-note margin note, in a different chapter, proves the residual list is

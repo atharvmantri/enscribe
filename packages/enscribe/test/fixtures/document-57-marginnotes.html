@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1787,9 +1838,9 @@ sidenote { display: none; }
         </meta>
       </article-front>
       <article-body>
-        <section>
+        <section id="sec:notes-in-the-page-margin">
           <section-title>
-            <h2>Notes in the page margin</h2>
+            <h2>Notes in the page margin</h2><a class="enscribe-heading-link" href="#sec:notes-in-the-page-margin" aria-label="Link to this heading: Notes in the page margin"></a>
           </section-title>
           <p>A margin note is a note positioned in the page margin — <code>&#x3C;note position=margin></code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> A margin note is numbered and collected like any note; its content is also projected into the margin beside its marker. </sidenote>It renders like any other note: one note type, three positions (foot, end, margin).</p>
           <p>The body of a margin note takes normal inline interpretation.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> Inline markup works here: <i>emphasis</i>, <code>code</code>, and other inline elements all interpret normally. </sidenote>So emphasis, code, citations, and cross-references all work inside it.</p>
@@ -1802,9 +1853,9 @@ sidenote { display: none; }
             </ol>
           </note-list>
         </section>
-        <section>
+        <section id="sec:on-narrow-screens">
           <section-title>
-            <h2>On narrow screens</h2>
+            <h2>On narrow screens</h2><a class="enscribe-heading-link" href="#sec:on-narrow-screens" aria-label="Link to this heading: On narrow screens"></a>
           </section-title>
           <p>Below the margin breakpoint (a narrow window) there is no margin to float into, so the projected margin copy hides and the note shows in the bottom note-list instead.<sup id="noteref-4" data-note-id="note-4"><a href="#note-4">4</a></sup><sidenote><sup>4</sup> Resize the window narrow to see this margin note fall back to the bottom list. </sidenote>The text stays readable either way.</p>
         </section>

@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:inline-math-in-top-level-prose"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:inline-math-in-top-level-prose",
+                        "ariaLabel": "Link to this heading: Inline math in top-level prose"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1289,12 +1303,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:bare-math-inside-named-tag-content"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1323,6 +1342,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:bare-math-inside-named-tag-content",
+                        "ariaLabel": "Link to this heading: Bare math inside named-tag content"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2017,12 +2048,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:display-math-in-top-level-prose"
+              },
               "children": [
                 {
                   "type": "element",
@@ -2051,6 +2087,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:display-math-in-top-level-prose",
+                        "ariaLabel": "Link to this heading: Display math in top-level prose"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -3787,7 +3835,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

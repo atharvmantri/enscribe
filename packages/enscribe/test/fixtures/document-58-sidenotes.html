@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1787,16 +1838,16 @@ sidenote { display: none; }
         </meta>
       </article-front>
       <article-body>
-        <section>
+        <section id="sec:numbered-notes-rendered-as-side-notes">
           <section-title>
-            <h2>Numbered notes rendered as side notes</h2>
+            <h2>Numbered notes rendered as side notes</h2><a class="enscribe-heading-link" href="#sec:numbered-notes-rendered-as-side-notes" aria-label="Link to this heading: Numbered notes rendered as side notes"></a>
           </section-title>
           <p>With <code>note-position=margin</code>, a numbered note renders as a <i>side note</i>: its body appears in the margin beside the marker.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This numbered note renders in the margin as a side note. The note in the tree, its marker, its number, and its JATS are all unchanged — only the HTML projection moves to the margin. </sidenote>The numbering and back-reference machinery is untouched; only the HTML projection changes.</p>
           <p>A second numbered note shows side notes stacking down the margin column.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> A second side note. Below the margin breakpoint, side notes hide and the ordinary footnote list at the foot of the document shows instead — the mobile fallback. </sidenote>Each keeps its number.</p>
         </section>
-        <section>
+        <section id="sec:one-note-type-positioned-in-the-margin">
           <section-title>
-            <h2>One note type, positioned in the margin</h2>
+            <h2>One note type, positioned in the margin</h2><a class="enscribe-heading-link" href="#sec:one-note-type-positioned-in-the-margin" aria-label="Link to this heading: One note type, positioned in the margin"></a>
           </section-title>
           <p>Every note here is a margin note because the document sets <code>note-position=margin</code>. A single note can also opt in on its own with <code>position=margin</code>, independent of the document default.<sup id="noteref-3" data-note-id="note-3"><a href="#note-3">3</a></sup><sidenote><sup>3</sup> Whether the whole document sets note-position=margin or a single note sets position=margin, a margin note is the same numbered note, projected into the one margin column. </sidenote>There is one note type with three positions: foot, end, margin.</p>
         </section>

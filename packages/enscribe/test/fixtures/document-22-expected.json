@@ -60,7 +60,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-correctly-placed-body-section"
+              },
               "children": [
                 {
                   "type": "element",
@@ -89,6 +91,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-correctly-placed-body-section",
+                        "ariaLabel": "Link to this heading: A correctly-placed body section"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -359,12 +373,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:surrounding-content-continues"
+              },
               "children": [
                 {
                   "type": "element",
@@ -393,6 +412,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:surrounding-content-continues",
+                        "ariaLabel": "Link to this heading: Surrounding content continues"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -431,7 +462,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -23,6 +23,7 @@ import {
 } from '../src/interpreter/index.js';
 import { HEAD_ASSET_LINKS, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../src/interpreter/assets/font-loader.js';
 import { escapeHtml } from '../src/core/escape-html.js';
+import { addressOf } from '../src/interpreter/lib/section-kinds.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
@@ -114,13 +115,13 @@ export async function run() {
     const bodyOf = (html) => { const i = html.indexOf('</style>'); return i === -1 ? html : html.slice(i + '</style>'.length); };
     const slugFor = (part) => {
       for (const [name, html] of pages) {
-        if (name !== 'index.html' && bodyOf(html).includes(`id="${part.id}"`)) return name;
+        if (name !== 'index.html' && bodyOf(html).includes(`id="${addressOf(part)}"`)) return name;
       }
       return null;
     };
     for (const part of parts) {
       const slug = slugFor(part);
-      assert.ok(slug, `found the page for book-part ${part.id}`);
+      assert.ok(slug, `found the page for book-part ${addressOf(part)}`);
       const pageContent = extractBookPart(bodyOf(pages.get(slug)));
       const rc = renderChapter(part, registry, { proc, file });
       assert.strictEqual(revertCrossPage(pageContent), rc,
@@ -174,8 +175,8 @@ export async function run() {
   // returns those fragments. Proof it is the genuine body half: the full standalone page from
   // publishBookPages must CONTAIN each fragment verbatim (the full page IS pageShell(fragment, …)),
   // and the fragment is itself a fragment (no <!DOCTYPE>/<html> shell). Built from a FRESH tree
-  // (assignIds mutates the mdast, and `numbered`/`pages` above already consumed the first) — the
-  // pipeline is deterministic, so the fresh fragment's ids match the committed full pages'.
+  // (`numbered`/`pages` above already consumed the first) — the pipeline is deterministic, so the
+  // fresh fragment's ids match the committed full pages'.
   {
     const file2 = new VFile({ path: 'master-book.emd' });
     const numbered2 = proc.runSync(assembleMasterDocument({

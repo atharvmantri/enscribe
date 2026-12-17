@@ -3,7 +3,7 @@
 // The neutral, target-agnostic half of building a book's reading model off a
 // numbered mdast tree (proc.runSync output): which nodes are the book / the
 // chapters, each chapter's roster number, title, sub-sections, a deterministic
-// slug STEM, and the mdast id assignment that makes a chapter self-contained.
+// slug STEM, and each heading's address (which the pipeline computed, #643).
 //
 // It is book STRUCTURE, not a publishing concern, so both consumers depend on it
 // rather than one owning it: the static separate-pages publisher (P1, #205,
@@ -27,31 +27,15 @@
 // the wrapper in each consumer.
 
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
-import { slugify, uniqueId, readTocConfig } from '../interpreter/lib/toc.js';
-import { isSectionTagname, findTitleNode } from '../interpreter/lib/section-kinds.js';
+import { chapterListDepth, readTocConfig } from '../interpreter/lib/toc.js';
+import { slugifyPage, uniqueId } from '../interpreter/lib/slugs.js';
+import { addressOf, findTitleNode, isSectionTagname, textOf, titleTextOf } from '../interpreter/lib/section-kinds.js';
+import { readConfigBool } from '../interpreter/lib/config-helpers.js';
 import { bookPartType } from '../interpreter/plugins/book-structuring.js';
 import { BOOK_REGIONS } from '../interpreter/lib/book-regions.js';
 import { escapeHtml } from '../core/escape-html.js';
-import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES } from '../core/file-data-keys.js';
 import { KNOWN_THEMES } from '../interpreter/assets/theme-css.js';
-
-const cleanText = (s) => s.replace(/\s+/g, ' ').trim();
-
-/** Concatenated text of an enscribe/mdast node's content. */
-function nodeText(node) {
-  if (node == null) return '';
-  if (node.type === 'text') return node.value ?? '';
-  if (typeof node.content === 'string') return node.content;
-  const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
-  return kids.map(nodeText).join('');
-}
-
-/** The title text of a book-part / section node: the text of its title element (the title rule,
- *  #506 — every section and book part has one, empty when untitled), number-free (the number is a
- *  hast-render span). Never the node's body text: an untitled heading's title text is ''. */
-export function titleTextOf(node) {
-  return cleanText(nodeText(findTitleNode(node)));
-}
 
 /** A section's / book-part's number, or '' when it has none. The numbering pass stamps the
  *  number on the TITLE node and nowhere else (numbering.js stampSection, #497), so it is read
@@ -63,7 +47,7 @@ function collectSections(node) {
   const out = [];
   for (const c of (Array.isArray(node.content) ? node.content : [])) {
     if (isEnscribeTag(c) && isSectionTagname(c.tagname)) {
-      out.push({ node: c, number: numberOf(c), clean: titleTextOf(c), id: null, children: collectSections(c) });
+      out.push({ node: c, number: numberOf(c), clean: titleTextOf(c), id: addressOf(c), children: collectSections(c) });
     }
   }
   return out;
@@ -81,7 +65,7 @@ export function bookTitleOf(bookEl) {
     for (const c of (Array.isArray(region.content) ? region.content : [])) {
       if (isEnscribeTag(c, 'meta')) {
         for (const g of (Array.isArray(c.content) ? c.content : [])) {
-          if (isEnscribeTag(g, 'book-title')) return cleanText(nodeText(g));
+          if (isEnscribeTag(g, 'book-title')) return textOf(g).replace(/\s+/g, ' ').trim();
         }
       }
     }
@@ -92,7 +76,7 @@ export function bookTitleOf(bookEl) {
 /** Collect book-parts in reading order (front → body → back) with their region,
  *  roster number, title, and sub-sections. Read off the numbered mdast — no recompile.
  *  `src` is the file the part is written in, null for the master's own (assemble.js `_srcFile`).
- *  `stem` / `id` start null: assignSlugStems and assignIds fill them. */
+ *  `id` is the heading's address (#643). `stem` starts null: assignSlugStems fills it. */
 export function collectBookParts(bookEl) {
   const parts = [];
   for (const region of (bookEl.content ?? [])) {
@@ -106,7 +90,7 @@ export function collectBookParts(bookEl) {
         number: numberOf(child),
         clean: titleTextOf(child),
         src: child._srcFile ?? null,
-        id: null,
+        id: addressOf(child),
         stem: null,
         sections: collectSections(child),
       });
@@ -124,7 +108,7 @@ export const COVER_PAGE_STEM = 'index';
  *  `counting-elephants`, `field-data-sheets`, `about-this-book`. An untitled chapter's stem is its
  *  authored id (`#ch:start` → `ch-start`), or with no id its book-part type (`chapter`, `chapter-2`,
  *  `appendix`, `preface`) — RQ-BOOK-M8, #506: an author who wants a stable address gives the chapter
- *  an id or a title. Runs before assignIds, so `p.node.id` is the author's own. The stem is
+ *  an id or a title. The stem is
  *  **decoupled from chapter numbering** (#246/core): a chapter's URL must be stable whether or not
  *  section numbering is on, so the roster number is NOT part of the slug (it is a display concern — the
  *  rail/label render it). The NEUTRAL stem: P1 appends `.html` for a page URL, the live path prepends
@@ -140,9 +124,7 @@ export function assignSlugStems(parts, kept = new Map()) {
     inFile.set(p.src, (inFile.get(p.src) ?? 0) + 1);
     return [p, `${inFile.get(p.src)} ${p.src ?? ''}`];
   }));
-  // The author's id only: an id assignIds generated (`computedId`) is not a name the author gave, so a
-  // second build on the same tree names every chapter the same (the live-book parity test does that).
-  const authoredId = (p) => (p.node.computedId ? null : p.node.id);
+  const authoredId = (p) => p.node.id;
   const nameOf = (p) => p.clean || authoredId(p) || bookPartType(p.node);
   // Titled chapters are named first, then untitled ones with an id, then untitled ones named from
   // their type: a titled chapter's address never depends on its untitled siblings, and an id names
@@ -152,7 +134,7 @@ export function assignSlugStems(parts, kept = new Map()) {
     ...parts.filter((q) => !q.clean && authoredId(q)),
     ...parts.filter((q) => !q.clean && !authoredId(q)),
   ];
-  for (const p of order) p.stem = kept.get(keyOf.get(p)) ?? uniqueId(slugify(nameOf(p)).replace(/^sec:/, ''), used);
+  for (const p of order) p.stem = kept.get(keyOf.get(p)) ?? uniqueId(slugifyPage(nameOf(p)) || 'section', used);
   // `index` is the cover's page (COVER_PAGE_STEM). A chapter whose name came out as `index` — from its
   // title, its id or its type — would be overwritten by the cover and lost (#506), so it alone moves,
   // last, to the next free name; every other chapter keeps the name it was given above.
@@ -166,47 +148,25 @@ export function fileOfChapter(kept, stem) {
   return null;
 }
 
-/** Collect every colon-id already present in a tree, so generated slugs never
- *  collide with an authored anchor (mirrors C's collectIds seeding). */
-function collectExistingIds(node, set) {
-  if (isEnscribeTag(node) && typeof node.id === 'string' && node.id.includes(':')) set.add(node.id);
-  for (const c of (Array.isArray(node?.content) ? node.content : [])) collectExistingIds(c, set);
-  for (const c of (node?.children ?? [])) collectExistingIds(c, set);
-  return set;
-}
-
-/** Assign mdast ids (mutating): each book-part its `sec:`-slug id (so the harvest
- *  records it as the owning chapter), and each (anchorless) sub-section a `sec:`-slug
- *  id (so renderChapter emits it and the on-this-page rail links to it in-page). The
- *  ids mirror C's single-page toc assignment, so a chapter's CONTENT matches the
- *  single-page slice apart from the cross-page href rewrite. The `used` set is seeded
- *  with every existing colon-id so a generated slug never collides with an authored
- *  anchor (e.g. `<## #sec:intro>`) — the same safety the single-page path has.
- *
- *  Both consumers MUST run this before harvesting / rendering, in this order, so the
- *  ids in the harvested registry, the rendered fragment, and the rail all agree. */
-export function assignIds(parts, bookEl) {
-  const used = collectExistingIds(bookEl, new Set());
-  const assignSections = (sections) => {
-    for (const s of sections) {
-      if (!s.node.id) s.node.id = uniqueId(slugify(s.clean), used);
-      s.id = s.node.id;
-      assignSections(s.children);
-    }
-  };
-  // Titled parts first, then the sections, then untitled parts — anchored from their type
-  // (`sec:glossary`, `sec:chapter`), as their page is named, and last, so an untitled part never takes
-  // a titled entry's anchor (#506). toc.js assignBookIds does the same for the single-scroll book.
-  // A part's generated anchor is stamped `computedId`, so assignSlugStems never reads it as the author's id.
-  const generate = (p, name) => { p.node.id = uniqueId(slugify(name), used); p.node.computedId = true; };
-  for (const p of parts) {
-    if (!p.node.id && p.clean) generate(p, p.clean);
-  }
-  for (const p of parts) assignSections(p.sections);
-  for (const p of parts) {
-    if (!p.node.id) generate(p, bookPartType(p.node));
-    p.id = p.node.id;
-  }
+/**
+ * With `<config heading-links=false />`, a heading has an id only where a list links to it (toc-and-numbering.md, "The
+ * sign that shows it"). The lists of a book cut into pages stand outside the chapter that is rendered, so the render is
+ * told which headings they name: every chapter (the chapter list, and the page's own script, know it by its id), and
+ * each section that "On this page", a deeper chapter list or the contents on the cover shows.
+ */
+export function tellListedAddresses(file, parts, bookNav) {
+  const config = file?.data?.[ENSCRIBE_CONFIG];
+  if (readConfigBool(config, 'heading-links', true)) return;
+  const contents = readTocConfig(config ?? null);
+  const depth = Math.max(
+    bookNav.onThisPage && !bookNav.combined ? Infinity : 0,
+    chapterListDepth(bookNav) - 1,
+    contents ? contents.depth - 1 : 0,
+  );
+  const listed = new Set();
+  const add = (sections, level) => { for (const s of level <= depth ? sections : []) { listed.add(s.id); add(s.children, level + 1); } };
+  for (const p of parts) { listed.add(p.id); add(p.sections, 1); }
+  file.data[ENSCRIBE_LISTED_ADDRESSES] = listed;
 }
 
 // ─── Shared cover content (#209) ──────────────────────────────────────────────

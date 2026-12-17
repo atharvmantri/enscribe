@@ -48,7 +48,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:authored-code-renders-verbatim"
+              },
               "children": [
                 {
                   "type": "element",
@@ -77,6 +79,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:authored-code-renders-verbatim",
+                        "ariaLabel": "Link to this heading: Authored code renders verbatim"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -331,7 +345,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:a-code-block-from-a-stored-dataset"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -360,6 +376,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:a-code-block-from-a-stored-dataset",
+                            "ariaLabel": "Link to this heading: A code block from a stored dataset"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -485,9 +513,15 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

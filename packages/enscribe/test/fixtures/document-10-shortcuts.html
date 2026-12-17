@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1353,38 +1401,38 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:ordinals-in-prose">
       <section-title>
-        <h2>Ordinals in prose</h2>
+        <h2>Ordinals in prose</h2><a class="enscribe-heading-link" href="#sec:ordinals-in-prose" aria-label="Link to this heading: Ordinals in prose"></a>
       </section-title>
       <p>
         The 1<sup>st</sup> edition appeared in 1984. The 2<sup>nd</sup> printing followed in 1985,
         and the 3<sup>rd</sup> expanded edition arrived in 1990.
       </p>
     </section>
-    <section>
+    <section id="sec:chemistry-in-prose">
       <section-title>
-        <h2>Chemistry in prose</h2>
+        <h2>Chemistry in prose</h2><a class="enscribe-heading-link" href="#sec:chemistry-in-prose" aria-label="Link to this heading: Chemistry in prose"></a>
       </section-title>
       <p>Water is H<sub>2</sub>O. Carbon dioxide is CO<sub>2</sub>. Sulfuric acid is H<sub>2</sub>SO<sub>4</sub>.</p>
     </section>
-    <section>
+    <section id="sec:nested-shortcuts-in-prose">
       <section-title>
-        <h2>Nested shortcuts in prose</h2>
+        <h2>Nested shortcuts in prose</h2><a class="enscribe-heading-link" href="#sec:nested-shortcuts-in-prose" aria-label="Link to this heading: Nested shortcuts in prose"></a>
       </section-title>
       <p>The variable x<sup>y<sub>1</sub></sup> demonstrates nested super- and subscript in flowing text.</p>
     </section>
-    <section>
+    <section id="sec:shortcuts-inside-named-tags">
       <section-title>
-        <h2>Shortcuts inside named tags</h2>
+        <h2>Shortcuts inside named tags</h2><a class="enscribe-heading-link" href="#sec:shortcuts-inside-named-tags" aria-label="Link to this heading: Shortcuts inside named tags"></a>
       </section-title>
       <aside class="frameable-border">
         <p>The 1<sup>st</sup> law of thermodynamics: energy H<sub>2</sub>O is conserved.</p>
       </aside>
     </section>
-    <section>
+    <section id="sec:mixed-prose-and-tag-usage">
       <section-title>
-        <h2>Mixed prose and tag usage</h2>
+        <h2>Mixed prose and tag usage</h2><a class="enscribe-heading-link" href="#sec:mixed-prose-and-tag-usage" aria-label="Link to this heading: Mixed prose and tag usage"></a>
       </section-title>
       <p>In the body, iron-56 can be written <sup>56</sup>Fe. Inside a tag:</p>
       <aside class="frameable-border">
@@ -1392,9 +1440,9 @@ toc-num {
       </aside>
       <p>.</p>
     </section>
-    <section>
+    <section id="sec:sigil-at-a-paragraph-boundary-in-a-tag-body">
       <section-title>
-        <h2>Sigil at a paragraph boundary in a tag body</h2>
+        <h2>Sigil at a paragraph boundary in a tag body</h2><a class="enscribe-heading-link" href="#sec:sigil-at-a-paragraph-boundary-in-a-tag-body" aria-label="Link to this heading: Sigil at a paragraph boundary in a tag body"></a>
       </section-title>
       <aside class="frameable-border">
         <p>The mass-energy relation is written E=mc<sup>2</sup></p>

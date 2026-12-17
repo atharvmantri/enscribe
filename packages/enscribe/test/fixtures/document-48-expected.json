@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:inline-math-in-pipe-form-statement-bodies"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:inline-math-in-pipe-form-statement-bodies",
+                        "ariaLabel": "Link to this heading: Inline math in pipe-form statement bodies"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1755,12 +1769,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:display-math-and-code-spans-in-pipe-form-content"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1789,6 +1808,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:display-math-and-code-spans-in-pipe-form-content",
+                        "ariaLabel": "Link to this heading: Display math and code spans in pipe-form content"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -2377,7 +2408,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

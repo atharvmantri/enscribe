@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1352,9 +1400,9 @@ toc-num {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:definition-list">
       <section-title>
-        <h2>Definition list</h2>
+        <h2>Definition list</h2><a class="enscribe-heading-link" href="#sec:definition-list" aria-label="Link to this heading: Definition list"></a>
       </section-title>
       <p>A <code>&#x3C;dl></code> pairs terms with their descriptions:</p>
       <dl>
@@ -1372,9 +1420,9 @@ toc-num {
         </dd>
       </dl>
     </section>
-    <section>
+    <section id="sec:glossary">
       <section-title>
-        <h2>Glossary</h2>
+        <h2>Glossary</h2><a class="enscribe-heading-link" href="#sec:glossary" aria-label="Link to this heading: Glossary"></a>
       </section-title>
       <p>
         A <code>&#x3C;glossary></code> is a curated collection of <code>&#x3C;glossary-entry></code> items,
@@ -1395,9 +1443,9 @@ toc-num {
         </glossary-entry>
       </glossary>
     </section>
-    <section>
+    <section id="sec:collapsible-disclosure">
       <section-title>
-        <h2>Collapsible disclosure</h2>
+        <h2>Collapsible disclosure</h2><a class="enscribe-heading-link" href="#sec:collapsible-disclosure" aria-label="Link to this heading: Collapsible disclosure"></a>
       </section-title>
       <p>
         A <code>&#x3C;details></code> block carries a <code>&#x3C;summary></code> heading; the body shows

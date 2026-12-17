@@ -633,6 +633,16 @@ and so after `enscribeHeadingLevelsAndLists` (lists lowered: a `<list>` and a
 `- item` list are one node type); before numbering (a heading shown as a line is
 never numbered). Render pipeline only.
 
+#### 4.4.6.7 enscribeHeadingAddresses
+
+**What it does:** Gives each heading its address on the page, and each title the
+target and name of the sign that shows it (`toc-and-numbering.md`, "A heading's
+address"). The one step that makes an address; every contents list, rail and page
+of a book reads it.
+
+**Dependencies:** after `enscribeTableCellParse` (an id the author wrote in a cell
+is given to no heading) and `enscribeContentModel`. Render pipeline only.
+
 #### 4.4.7 enscribeAssetResolution
 
 **Source:** `packages/enscribe/src/interpreter/plugins/asset-load.js`.

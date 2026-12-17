@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1672,9 +1723,9 @@ note-list li {
     </meta>
   </article-front>
   <article-body>
-    <section>
+    <section id="sec:equations">
       <section-title>
-        <h2>Equations</h2>
+        <h2>Equations</h2><a class="enscribe-heading-link" href="#sec:equations" aria-label="Link to this heading: Equations"></a>
       </section-title>
       <p>An equation with an id is numbered.</p>
       <display-math id="eqn:energy"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord mathnormal">m</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><equation-number>(1)</equation-number></display-math>
@@ -1683,9 +1734,9 @@ note-list li {
       <p>The flag on the tag wins over the document’s setting. This equation has no id, and <code>+numbered</code> numbers it.</p>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ma</span></span></span></span></span><equation-number>(2)</equation-number></display-math>
     </section>
-    <section>
+    <section id="sec:figures">
       <section-title>
-        <h2>Figures</h2>
+        <h2>Figures</h2><a class="enscribe-heading-link" href="#sec:figures" aria-label="Link to this heading: Figures"></a>
       </section-title>
       <figure id="fig:chart">
         <img src="chart.png" alt="A figure with an id is numbered.">
@@ -1707,9 +1758,9 @@ note-list li {
         </figcaption>
       </figure>
     </section>
-    <section>
+    <section id="sec:tables">
       <section-title>
-        <h2>Tables</h2>
+        <h2>Tables</h2><a class="enscribe-heading-link" href="#sec:tables" aria-label="Link to this heading: Tables"></a>
       </section-title>
       <table id="tab:data">
         <caption><table-label>Table 1.</table-label> A table with an id is numbered.</caption>
@@ -1742,9 +1793,9 @@ note-list li {
         </tbody>
       </table>
     </section>
-    <section>
+    <section id="sec:theorems">
       <section-title>
-        <h2>Theorems</h2>
+        <h2>Theorems</h2><a class="enscribe-heading-link" href="#sec:theorems" aria-label="Link to this heading: Theorems"></a>
       </section-title>
       <theorem id="thm:main"><theorem-label>Theorem 1.</theorem-label>
         <p>A theorem with an id is numbered.</p>
@@ -1753,9 +1804,9 @@ note-list li {
         <p>A theorem with no id is not numbered.</p>
       </theorem>
     </section>
-    <section>
+    <section id="sec:boxes">
       <section-title>
-        <h2>Boxes</h2>
+        <h2>Boxes</h2><a class="enscribe-heading-link" href="#sec:boxes" aria-label="Link to this heading: Boxes"></a>
       </section-title>
       <p>A box is unnumbered by default. Under <code>labeled</code>, a box with an id is numbered and a box without one is not.</p>
       <aside id="box:key" class="frameable-border">
@@ -1768,9 +1819,9 @@ note-list li {
         <p>This box has no id.</p>
       </aside>
     </section>
-    <section>
+    <section id="sec:references">
       <section-title>
-        <h2>References</h2>
+        <h2>References</h2><a class="enscribe-heading-link" href="#sec:references" aria-label="Link to this heading: References"></a>
       </section-title>
       <p>The energy equation is <a href="#eqn:energy" class="ref">equation 1</a>. The chart is <a href="#fig:chart" class="ref">figure 1</a>, and the unnumbered sketch is <a href="#fig:sketch" class="ref">sketch</a>. The data are in <a href="#tab:data" class="ref">table 1</a>. The main result is <a href="#thm:main" class="ref">theorem 1</a>, and the key point is in <a href="#box:key" class="ref">box 1</a>.</p>
     </section>

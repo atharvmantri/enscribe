@@ -323,6 +323,54 @@ sub-sub-section-title {
   display: block;
 }
 
+/* The sign beside a heading: a link to it (#643, RQ-DOC-S7). A title with a sign keeps a strip free at the
+ * end of its lines, so showing the sign moves no word, and it is never alone on a line or past the column. */
+:has(> .enscribe-heading-link) {
+  position: relative;
+  padding-inline-end: max(1.2em, 24px);
+}
+
+:has(> .enscribe-heading-link) > :is(h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}
+
+.enscribe-heading-link:any-link {
+  position: absolute;
+  width: max(1.2em, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: none;
+  color: var(--enscribe-text-secondary);
+  opacity: 0;
+}
+
+.enscribe-heading-link::before {
+  content: "#";
+}
+
+:hover > .enscribe-heading-link:any-link,
+.enscribe-heading-link:any-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .enscribe-heading-link:any-link {
+    opacity: 1;
+  }
+}
+
+@media print {
+  :has(> .enscribe-heading-link) {
+    padding-inline-end: 0;
+  }
+
+  .enscribe-heading-link:any-link {
+    display: none;
+  }
+}
+
 /* Section numbering (#57). The build-time number is emitted as a
  * <section-number> element at the start of the section title (and the
  * book-part title of a numbered appendix) — real, copy/paste-able content. It
@@ -1543,7 +1591,10 @@ note-list li {
     if (tagName === 'figure') return getFigureContent(targetEl);
     if (tagName === 'table') return getTableContent(targetEl);
     if (tagName === 'li') return getNoteContent(targetEl);
-    return targetEl.outerHTML;
+    // A section: the sign beside its heading is the page's, not the section's (#643).
+    var clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.enscribe-heading-link').forEach(function(n) { n.remove(); });
+    return clone.outerHTML;
   }
 
   /**
@@ -1672,10 +1723,10 @@ note-list li {
       <book-subtitle>Demonstrating Phase 4 Book Structuring</book-subtitle>
       <author>The Enscribe Team</author>
     </meta>
-    <book-part book-part-type="preface">
+    <book-part book-part-type="preface" id="sec:about-this-book">
       <meta>
         <book-part-title>
-          <h2>About this Book</h2>
+          <h2>About this Book</h2><a class="enscribe-heading-link" href="#sec:about-this-book" aria-label="Link to this heading: About this Book"></a>
         </book-part-title>
       </meta>
       <p>This preface introduces the book.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup></p>
@@ -1689,10 +1740,10 @@ note-list li {
     </book-part>
   </book-front>
   <book-body>
-    <book-part book-part-type="chapter">
+    <book-part book-part-type="chapter" id="sec:introduction">
       <meta>
         <book-part-title>
-          <h2><section-number>1</section-number>Introduction</h2>
+          <h2><section-number>1</section-number>Introduction</h2><a class="enscribe-heading-link" href="#sec:introduction" aria-label="Link to this heading: Introduction"></a>
         </book-part-title>
       </meta>
       <p>
@@ -1725,10 +1776,10 @@ note-list li {
         </ol>
       </note-list>
     </book-part>
-    <book-part book-part-type="chapter">
+    <book-part book-part-type="chapter" id="sec:methods">
       <meta>
         <book-part-title>
-          <h2><section-number>2</section-number>Methods</h2>
+          <h2><section-number>2</section-number>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
         </book-part-title>
         <author>Guest Author</author>
       </meta>
@@ -1763,10 +1814,10 @@ note-list li {
     </book-part>
   </book-body>
   <book-back>
-    <book-part book-part-type="appendix">
+    <book-part book-part-type="appendix" id="sec:notation">
       <meta>
         <book-part-title>
-          <h2><section-number>A</section-number>Notation</h2>
+          <h2><section-number>A</section-number>Notation</h2><a class="enscribe-heading-link" href="#sec:notation" aria-label="Link to this heading: Notation"></a>
         </book-part-title>
       </meta>
       <p>

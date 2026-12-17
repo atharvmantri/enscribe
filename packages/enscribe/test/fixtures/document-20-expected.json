@@ -70,7 +70,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:reconciliation-kwargs-flags"
+              },
               "children": [
                 {
                   "type": "element",
@@ -115,6 +117,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:reconciliation-kwargs-flags",
+                        "ariaLabel": "Link to this heading: reconciliation — kwargs, flags"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -830,12 +844,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:apparatus-tag-misuse-kwargs-in-the-wrong-place"
+              },
               "children": [
                 {
                   "type": "element",
@@ -864,6 +883,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:apparatus-tag-misuse-kwargs-in-the-wrong-place",
+                        "ariaLabel": "Link to this heading: Apparatus-tag misuse — kwargs in the wrong place"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -978,7 +1009,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

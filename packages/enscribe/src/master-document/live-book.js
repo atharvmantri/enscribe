@@ -40,7 +40,7 @@ import { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
 import {
   collectBookParts,
   assignSlugStems,
-  assignIds,
+  tellListedAddresses,
   findBook,
   bookTitleOf,
   coverBodyHtml,
@@ -131,7 +131,6 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   if (parts.length === 0) throw new Error('buildLiveBook: the book has no chapters');
 
   assignSlugStems(parts, addresses);
-  assignIds(parts, bookEl);                  // before harvest (owner ids) + renderChapter (emitted ids)
   const registry = harvestCrossRefRegistry(numbered, file);
 
   const stemToIndex = new Map(parts.map((p, i) => [p.stem, i]));
@@ -167,6 +166,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   // + note-position config for #467 margin projection (the residual-routed sidenotes + the layout
   // wrapper); non-margin books ignore it.
   const bookNav = resolveBookNavConfig(file);
+  tellListedAddresses(file, parts, bookNav);
   bookNav.margin = isMarginBook(numbered, file);   // #467 — composeBookBody stamps --margin + injectBookNavStyles ships MARGIN_CSS
   return { parts, bookTitle, registry, numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: collectFrontLoose(bookEl) };
 }

@@ -199,7 +199,7 @@ export function run_tests() {
         '<meta type=book title="Probe Book" />\n\n<chapter | Otters>\n\nOtters swim.\n\n<config number-sections />\n\nOtters also dive.\n\n<chapter | Voles>\n\nVoles dig.\n');
       const r = squash(invoke(['render', p, '--fragment', '--no-embed', '--quiet']).out);
       const j = invoke(['export-jats', p, '--quiet']);
-      const chapter1 = (r.match(/<book-part book-part-type="chapter">.*?<\/book-part>/) ?? [''])[0];
+      const chapter1 = (r.match(/<book-part book-part-type="chapter" id="sec:otters">.*?<\/book-part>/) ?? [''])[0];
       assert.ok(chapter1.includes('Otters swim.') && chapter1.includes('Otters also dive.'), `the text after it stays in its chapter:\n${r.slice(r.indexOf('<book-body>'), r.indexOf('<book-body>') + 700)}`);
       assert.ok(!/<\/book-part>\s*<p>/.test(r), 'no paragraph outside every chapter');
       assert.ok(/<section-number>2<\/section-number>Voles/.test(r), 'and its setting acts on the whole book');

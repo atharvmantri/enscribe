@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:self-closing-dsl-registry-tag"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:self-closing-dsl-registry-tag",
+                        "ariaLabel": "Link to this heading: Self-closing DSL-registry tag"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -270,12 +284,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:visible-parse-error-rendering"
+              },
               "children": [
                 {
                   "type": "element",
@@ -304,6 +323,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:visible-parse-error-rendering",
+                        "ariaLabel": "Link to this heading: Visible parse-error rendering"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -468,7 +499,10 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

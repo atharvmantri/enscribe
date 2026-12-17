@@ -83,7 +83,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:top-level-bare-heading"
+              },
               "children": [
                 {
                   "type": "element",
@@ -112,6 +114,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:top-level-bare-heading",
+                        "ariaLabel": "Link to this heading: Top-level bare heading"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -261,7 +275,9 @@
                 {
                   "type": "element",
                   "tagName": "sub-section",
-                  "properties": {},
+                  "properties": {
+                    "id": "sec:bare-sub-heading-with-emphasis-in-the-title"
+                  },
                   "children": [
                     {
                       "type": "element",
@@ -329,6 +345,18 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "a",
+                          "properties": {
+                            "className": [
+                              "enscribe-heading-link"
+                            ],
+                            "href": "#sec:bare-sub-heading-with-emphasis-in-the-title",
+                            "ariaLabel": "Link to this heading: Bare sub-heading with emphasis in the title"
+                          },
+                          "children": []
                         }
                       ]
                     },
@@ -451,7 +479,9 @@
                     {
                       "type": "element",
                       "tagName": "sub-sub-section",
-                      "properties": {},
+                      "properties": {
+                        "id": "sec:bare-sub-sub-heading-with-inline-code"
+                      },
                       "children": [
                         {
                           "type": "element",
@@ -491,6 +521,18 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "className": [
+                                  "enscribe-heading-link"
+                                ],
+                                "href": "#sec:bare-sub-sub-heading-with-inline-code",
+                                "ariaLabel": "Link to this heading: Bare sub-sub-heading with inline code"
+                              },
+                              "children": []
                             }
                           ]
                         },
@@ -556,16 +598,27 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "data": {
+                        "computedAddress": true
+                      }
                     }
-                  ]
+                  ],
+                  "data": {
+                    "computedAddress": true
+                  }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:top-level-with-strong-text-and-strikethrough"
+              },
               "children": [
                 {
                   "type": "element",
@@ -656,6 +709,18 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:top-level-with-strong-text-and-strikethrough",
+                        "ariaLabel": "Link to this heading: Top-level with strong text and strikethrough"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1087,12 +1152,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:bare-heading-inside-named-tag-content"
+              },
               "children": [
                 {
                   "type": "element",
@@ -1121,6 +1191,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:bare-heading-inside-named-tag-content",
+                        "ariaLabel": "Link to this heading: Bare heading inside named-tag content"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -1269,7 +1351,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

@@ -60,7 +60,9 @@
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:environment-words"
+              },
               "children": [
                 {
                   "type": "element",
@@ -89,6 +91,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:environment-words",
+                        "ariaLabel": "Link to this heading: Environment words"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -3021,12 +3035,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-cases-and-matrix-families"
+              },
               "children": [
                 {
                   "type": "element",
@@ -3055,6 +3074,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-cases-and-matrix-families",
+                        "ariaLabel": "Link to this heading: The cases and matrix families"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -9097,12 +9128,17 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:the-default-and-the-star"
+              },
               "children": [
                 {
                   "type": "element",
@@ -9131,6 +9167,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:the-default-and-the-star",
+                        "ariaLabel": "Link to this heading: The default and the star"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -10441,12 +10489,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:a-word-outside-the-set"
+              },
               "children": [
                 {
                   "type": "element",
@@ -10475,6 +10528,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:a-word-outside-the-set",
+                        "ariaLabel": "Link to this heading: A word outside the set"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -10592,12 +10657,17 @@
                     }
                   }
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             },
             {
               "type": "element",
               "tagName": "section",
-              "properties": {},
+              "properties": {
+                "id": "sec:mathematics-that-holds-a-bar"
+              },
               "children": [
                 {
                   "type": "element",
@@ -10626,6 +10696,18 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:mathematics-that-holds-a-bar",
+                        "ariaLabel": "Link to this heading: Mathematics that holds a bar"
+                      },
+                      "children": []
                     }
                   ]
                 },
@@ -12194,7 +12276,10 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "data": {
+                "computedAddress": true
+              }
             }
           ]
         }

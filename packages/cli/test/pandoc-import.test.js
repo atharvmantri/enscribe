@@ -1570,7 +1570,7 @@ export function run_tests() {
     assert.deepEqual(book.reports.filter((m) => m === deep.message), [deep.message], 'the LaTeX file\'s level-7 heading is reported once');
     // The LaTeX file's tree is read with the LaTeX table's reader, so its headings carry no id Pandoc made up.
     for (const title of ['Echo Section', 'Foxtrot Detail']) {
-      assert.ok(new RegExp(`<sub-sub-section>\\s*<sub-sub-section-title>\\s*<h4>${title}</h4>`).test(book.html),
+      assert.ok(new RegExp(`<sub-sub-section id="sec:${title.toLowerCase().replace(' ', '-')}">\\s*<sub-sub-section-title>\\s*<h4>${title}</h4>`).test(book.html),
         `the HTML path renders ${title} as a sub-sub-section, inside the part and the chapter`);
     }
     assert.ok(book.emd.includes('<sub-sub-section | Foxtrot Detail>'), `--emd writes it as a sub-sub-section: ${book.emd}`);

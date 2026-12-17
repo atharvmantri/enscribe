@@ -63,7 +63,7 @@ const noErrors = (html, what) => {
   // The whole-heading form: `<# Heading #>` plus a space was a tag error, not a section.
   const head = body('<# Heading #> \n\nBody.');
   noErrors(head, '<# Heading #> + space');
-  assert.ok(/<section>.*Heading.*<p>Body\.<\/p>/.test(head), `<# Heading #> + space is a section — ${head}`);
+  assert.ok(/<section id="sec:heading">.*Heading.*<p>Body\.<\/p>/.test(head), `<# Heading #> + space is a section — ${head}`);
   console.log('PASS: C — U4: a lone tag inside a title, behind R7, and a heading with a trailing space');
 }
 
