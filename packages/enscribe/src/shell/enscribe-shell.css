@@ -45,6 +45,7 @@
   [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout .enscribe-toc-summary { display: revert; }
   [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout sidenote { display: none; }
   [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list { display: block; }
+  [data-enscribe-mode="side"].enscribe-edit-main .enscribe-layout note-list li { display: list-item; }
   /* A book's chapter stands in the frame in a layout of its own (browser.js, liveBook), so all of the above holds for it.
    * Its frame stands in the book's layout, between the lists (#722). So the lists step aside, and the book's layout draws
    * nothing, however it arranges them: the frame has the width any other page's frame has. */

@@ -1760,8 +1760,9 @@ sidenote { display: none; }
     margin-right: var(--enscribe-space-1);
   }
 
-  /* On wide screens the bottom note-list is redundant with the relocated copies. */
-  .enscribe-layout--margin note-list { display: none; }
+  /* An entry of the list whose own copy stands in the margin; and a list with nothing else in it. */
+  .enscribe-layout--margin note-list li.in-margin,
+  .enscribe-layout--margin note-list:not(:has(li:not(.in-margin))) { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track
@@ -1955,7 +1956,7 @@ score = r2_score(y_true, y_pred)
                 of parent-child height relationships.
               </p><a href="#noteref-1" class="note-backref" aria-label="back to text">↩</a>
             </li>
-            <li id="note-2" class="sidenote-fallback"><sup>2</sup>
+            <li id="note-2" class="sidenote-fallback in-margin"><sup>2</sup>
               <p>
                 The error term is typically assumed i.i.d. with
                 mean zero: <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathcal" style="margin-right:0.1474em;">N</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></inline-math>.
