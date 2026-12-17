@@ -27,9 +27,9 @@ const CASES = [
   },
   {
     source: 'b2-figure.html',
-    what: "a figure's caption of two paragraphs, its image's description, and a paragraph beside its image",
+    what: "a figure's caption of two paragraphs, its image's description, and a paragraph beside its image (its body, inside it, since #826: nothing is lost)",
     words: ['alt="tango image"', 'Victor caption one.', 'Whiskey caption two.', 'Uniform words in the figure.'],
-    rows: ['figure-other-blocks'],
+    rows: [],
   },
   {
     source: 'b3-cite-prefix.md',

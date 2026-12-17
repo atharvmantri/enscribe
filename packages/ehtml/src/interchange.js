@@ -19964,10 +19964,9 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding a block other than its images, or no image",
           "frame": "html",
           "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
+          "disposition": "maps",
           "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -31948,10 +31947,9 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding a block other than its images, or no image",
           "frame": "html",
           "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
+          "disposition": "maps",
           "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -43529,10 +43527,9 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding a block other than its images, or no image",
           "frame": "html",
           "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
+          "disposition": "maps",
           "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -48371,10 +48368,9 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding a block other than its images, or no image",
           "frame": "html",
           "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
+          "disposition": "maps",
           "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -53418,10 +53414,9 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding a block other than its images, or no image",
           "frame": "html",
           "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
+          "disposition": "maps",
           "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",

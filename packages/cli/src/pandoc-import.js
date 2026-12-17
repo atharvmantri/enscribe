@@ -1040,12 +1040,24 @@ const tableCells = (t) => tableRows(t).flatMap((row) => row[1] ?? []);
 /** A cell's content is a line: one paragraph, or nothing. */
 const isLine = (blocks) => (blocks ?? []).length === 0 || (blocks.length === 1 && (blocks[0].t === 'Plain' || blocks[0].t === 'Para'));
 
-/** The images of a figure's body, at any depth, in order (its caption is not its body). */
+/**
+ * The images of a figure's body, in order, at any depth (its caption is not its body). A picture is the figure's nearest
+ * it ("What a figure takes in"): one inside a figure the body holds is that figure's, not this one's.
+ */
 function figureImages(n) {
   const out = [];
-  for (const { node } of pandocNodes({ meta: {}, blocks: n.c[2] ?? [] })) if (node.t === 'Image') out.push(node);
+  const walk = (list) => {
+    for (const node of list ?? []) {
+      if (!node || typeof node !== 'object' || isFigureOfItsOwn(node)) continue;
+      if (node.t === 'Image') out.push(node);
+      for (const [, inner] of PANDOC_CONTENT[node.t]?.(node.c) ?? []) walk(inner);
+    }
+  };
+  walk(n.c[2]);
   return out;
 }
+/** A block a figure's body holds that is a figure of its own, whose pictures are its own. */
+const isFigureOfItsOwn = (node) => node.t === 'Figure';
 /**
  * A tree with its brace groups opened: a group (`{\\small words}`) is to Pandoc a span of no id, class or attribute,
  * which keeps nothing of its own, so what it holds stands in its place, everywhere ("The table of Pandoc's tree").
@@ -1505,6 +1517,8 @@ const CASES = {
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
+  // The row maps since #826: the blocks are the figure's body. The published command 0.5.0 (which asks for ^0.5 of the tables)
+  // still puts them after the figure, and reads the row too, so it no longer says so (named in the hand-over of #826).
   'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
@@ -2241,11 +2255,11 @@ const BUILDERS = {
     return makeTag('a', mapInlines(inlines, { ...at, wrappers: at.wrappers + 1 }), placed('a', attrs));
   },
   // A figure: built from its first image (its `src`, a path the document names for Enscribe to read,
-  // its `width`, and its description as the figure's `alt`) and its caption, the figure's content,
-  // whose blocks take rows of their own. Its
-  // other images are lost (`figure-panels`); its blocks other than its images stand after it
-  // (`figure-other-blocks`). An image alone in its paragraph is a figure built from the image: its
-  // description is its `alt` (the row's note), and it takes in the paragraph.
+  // its `width`, and its description as the figure's `alt`) and its caption, whose blocks take rows of
+  // their own. Its other images are lost (`figure-panels`); its other blocks are its body, inside it,
+  // and the caption is then a child of its own, after the body (`figure-other-blocks`, #826). An image
+  // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
+  // note), and it takes in the paragraph.
   fig(n, at, taken, attrs) {
     // A chunk that draws a figure (`bookdown-figure-chunk`): a figure with the chunk's caption, holding the chunk's
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
@@ -2269,9 +2283,11 @@ const BUILDERS = {
     const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
-    const fig = caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
-    const after = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), at);
-    return [fig, ...after];
+    const body = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
+    if (body.length === 0) return caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
+    // With a body, the caption is given apart, so the body is not read as one: an empty caption where it has none.
+    const given = caption.length ? { ...makeTag('caption', caption), form: short ? 'short' : 'long' } : { ...makeTag('caption', []), selfClosing: true };
+    return { ...makeTag('fig', [...body, given], opts), form: 'long' };
   },
   // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
   // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.

@@ -204,7 +204,7 @@ export function run_tests() {
     }, 'paper.tex');
     assert.equal(code, 0, said);
     assert.match(emd, /<fig #fig:tab>\s*<table\b[^]*?<\/table>\s*<caption \| A table in a figure\.>\s*<\/fig>/, emd);
-    assert.match(emd, /<fig #fig:code>\s*<```[^]*?x = 1\s*```>\s*<caption \| Code in a figure\.>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:code>\s*<?```[^]*?x = 1\s*```>?\s*<caption \| Code in a figure\.>\s*<\/fig>/, emd);
     assert.match(emd, /<fig #fig:pair>\s*<fig #fig:left src=left\.png[^]*?<fig #fig:right src=right\.png[^]*?<caption \| Two panels>\s*<\/fig>/, emd);
     assert.equal(emd.split('left.png').length - 1, 1, `a panel's picture stands once:\n${emd}`);
     assert.deepEqual(unreached(emd), [], emd);
