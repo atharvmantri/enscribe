@@ -87,9 +87,9 @@ enscribe export paper.emd --to latex -o paper.tex
 enscribe export paper.emd --to latex          # LaTeX to stdout
 ```
 
-`enscribe export --help` lists its options. [How import and export work](https://enscribejs.github.io/enscribe/import-and-export/import-export/)
+`enscribe export --help` lists its options. [How import and export work](https://enscribe.org/import-and-export/import-export/)
 says what an export writes and how to read what a run prints, and
-[What translates](https://enscribejs.github.io/enscribe/import-and-export/interchange/) lists every construct and what it becomes.
+[What translates](https://enscribe.org/import-and-export/interchange/) lists every construct and what it becomes.
 
 Beside the output the export writes what the output names: the document's
 libraries as one BibTeX file (`paper.bib`, which LaTeX's output cites with
@@ -180,9 +180,9 @@ enscribe import thesis.txt --from latex     # a LaTeX file by another name
 ending does.
 
 `enscribe import --help` lists its options and the conventions each format is read with.
-[Bring your own document](https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/) takes a file from import to a live
-page you can edit, [How import and export work](https://enscribejs.github.io/enscribe/import-and-export/import-export/) says how to read
-what a run prints, and [What translates](https://enscribejs.github.io/enscribe/import-and-export/interchange/) lists every construct.
+[Bring your own document](https://enscribe.org/import-and-export/bring-your-document/) takes a file from import to a live
+page you can edit, [How import and export work](https://enscribe.org/import-and-export/import-export/) says how to read
+what a run prints, and [What translates](https://enscribe.org/import-and-export/interchange/) lists every construct.
 
 A picture the document names that is not there is said, one line for each. A Word,
 OpenDocument, EPUB or RTF file holds its pictures inside it, and so does a notebook

@@ -252,7 +252,9 @@ export async function run_tests() {
     }
     const r = invoke(['render', page]);
     assert.equal(r.code, 0, r.err);
-    assert.ok(!r.out.includes('<table-label'), 'its table carries no number');
+    const body = r.out.slice(r.out.indexOf('<article-body'), r.out.indexOf('</article-body>'));   // the stylesheet inlined above names <table-label> too
+    assert.ok(body.includes('<table'), 'the body holds the table');
+    assert.ok(!body.includes('<table-label'), 'its table carries no number');
     console.log(`PASS: front-door — What Works Today: ${rows.length} rows, each working or planned with its issue; the table has no number`);
   }
 

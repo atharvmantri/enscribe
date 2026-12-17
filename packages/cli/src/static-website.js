@@ -357,9 +357,9 @@ function sourceFiles({ source, resolved }, file) {
 
 // #393/W12 — per-page head metadata (favicon links, meta description, OpenGraph/Twitter cards). The
 // site's absolute base URL is needed for the ONE head field that cannot be depth-relative: og:image,
-// which a crawler fetches out of page context. Defaults to the production domain the deploy declares
-// (.github/workflows/static.yml commits CNAME=enscribe.org → served at the domain root); a caller may
-// override via the buildStaticWebsite option if the deploy target changes. A trailing slash is assumed.
+// which a crawler fetches out of page context. Defaults to the address the docs site is published at
+// (its domain is set in the repository's Pages settings; the docs build also says it, `--site-url`); the
+// build command gives any other site's address. A trailing slash is assumed.
 const DEFAULT_SITE_BASE_URL = 'https://enscribe.org/';
 
 /** Escape a string for use inside an HTML double-quoted attribute value. */
