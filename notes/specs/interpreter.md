@@ -1945,9 +1945,15 @@ comes from the `<sup>` inside each `<li>`.
 **`noteListItemHandler`** (`__note-list-item` → individual note):
 ```html
 <li id="ID" [class="sidenote-fallback"]>
-  <sup>N</sup> [content...] <a href="#noteref-N" class="note-backref" aria-label="back to text">↩</a>
+  <p><sup>N</sup> [the first paragraph] …</p>
+  …
+  <p>[the last paragraph] <a href="#noteref-N" class="note-backref" aria-label="back to text">↩</a></p>
 </li>
 ```
+The marker begins the first paragraph and the backref ends the last (#816; `RQ-NOTE-M3`): a body that begins
+(or ends) with anything else has its marker before it (its backref after it), and a body with no paragraph is
+one run of `<sup>N</sup> [content…] <a …>↩</a>`.
+
 The `sidenote-fallback` class is present when the original note used
 `placement=side`, so that future margin-positioning themes can identify and
 reposition these items.

@@ -2429,24 +2429,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "1"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "1"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "Galton coined the term \"regression\" in 1886 while studying the heights of parents and their adult children.",
@@ -2462,6 +2462,27 @@
                                       "offset": 108
                                     }
                                   }
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "a",
+                                  "properties": {
+                                    "href": "#noteref-1",
+                                    "className": [
+                                      "note-backref"
+                                    ],
+                                    "ariaLabel": "back to text"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "↩"
+                                    }
+                                  ]
                                 }
                               ],
                               "position": {
@@ -2476,27 +2497,6 @@
                                   "offset": 108
                                 }
                               }
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "a",
-                              "properties": {
-                                "href": "#noteref-1",
-                                "className": [
-                                  "note-backref"
-                                ],
-                                "ariaLabel": "back to text"
-                              },
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "↩"
-                                }
-                              ]
                             }
                           ]
                         }
@@ -2997,24 +2997,24 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "sup",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
+                            {
+                              "type": "element",
+                              "tagName": "sup",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "2"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
                             {
                               "type": "text",
                               "value": "This note has no id and cannot be cross-referenced.",
@@ -3030,6 +3030,27 @@
                                   "offset": 52
                                 }
                               }
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "href": "#noteref-2",
+                                "className": [
+                                  "note-backref"
+                                ],
+                                "ariaLabel": "back to text"
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "↩"
+                                }
+                              ]
                             }
                           ],
                           "position": {
@@ -3044,27 +3065,6 @@
                               "offset": 52
                             }
                           }
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
-                          "tagName": "a",
-                          "properties": {
-                            "href": "#noteref-2",
-                            "className": [
-                              "note-backref"
-                            ],
-                            "ariaLabel": "back to text"
-                          },
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "↩"
-                            }
-                          ]
                         }
                       ]
                     }

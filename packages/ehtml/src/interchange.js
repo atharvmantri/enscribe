@@ -9975,7 +9975,7 @@ export const INTERCHANGE = deepFreeze({
       "reader": "latex-auto_identifiers",
       "starred": true,
       "export-note": "Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (#663).",
-      "import-note": "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (`\\resizebox`, `\\scalebox`, `\\rotatebox`, `\\adjustbox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (`\\input chapter1`) is read as one in braces. The rows of a table that stand in a file of their own are read where `\\input` reads them in. A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.",
+      "import-note": "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (`\\resizebox`, `\\scalebox`, `\\rotatebox`, `\\adjustbox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (`\\input chapter1`) is read as one in braces. The rows of a table that stand in a file of their own are read where `\\input` (or `\\@@input`) reads them in, a web address in a table may have a `%` or an `&` in it, and a heading across the columns may follow the space or the dashed rule between two rows (`\\addlinespace`, `\\hdashline`). A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.",
       "labels": "target",
       "text": [
         "Str",
@@ -10298,6 +10298,41 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
             },
             "back": {
               "name": "a",
@@ -22823,6 +22858,7 @@ export const INTERCHANGE = deepFreeze({
       "chain": [
         "pandoc",
       ],
+      "import-note": "In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.",
       "text": [
         "Str",
         "Space",
@@ -22950,6 +22986,40 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
             },
             "back": {
               "name": "a",
@@ -33124,6 +33194,7 @@ export const INTERCHANGE = deepFreeze({
         "pandoc",
       ],
       "reader": "quarto.lua-smart",
+      "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.",
       "labels": {
         "fig-": "fig:",
         "tbl-": "tab:",
@@ -33384,6 +33455,41 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
             },
             "back": {
               "name": "a",
@@ -46249,6 +46355,7 @@ export const INTERCHANGE = deepFreeze({
         "pandoc",
       ],
       "reader": "quarto.lua-smart",
+      "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, `(\\#eq:x)`, is read as the display's label, as bookdown writes it in LaTeX.",
       "labels": "target",
       "numbered-outputs": [
         "bookdown::html_document2",

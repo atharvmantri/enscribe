@@ -26,6 +26,11 @@ enscribe_attributes:
     maps_to: id
   classes:
     maps_to: class
+    notes: |
+      Placed on the <figure>. A figure marked `logo` shows a one-colour mark: on a
+      dark page the stylesheet draws its picture light (render-quality RQ-FRM-S8,
+      #829). A picture in several colours is not marked, since its colours would
+      be inverted too.
   kwargs:
     src:
       handled_by: handler

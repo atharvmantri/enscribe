@@ -191,8 +191,9 @@ of per-page discovery/social metadata so a shared link unfurls richly rather tha
 
 `og:image` is the **one absolute URL** in the head — a share crawler fetches it out of page context, so
 a depth-relative href will not do. It is formed from the site's **base URL + the deployed social mark**
-(`assets/icon-512.png`). The base URL defaults to the **deploy domain the repo's Pages CNAME declares**
-and is overridable via the build's `siteBaseUrl` option should the deploy target change.
+(`assets/icon-512.png`). The base URL is where the build command says the site is published (`--site-url`,
+#824), which a one-file copy of a page uses too; a build not told keeps the default, the deploy domain the repo's
+Pages CNAME is to declare (`enscribe.org`).
 
 The favicon/social assets live in **`docs-source/assets/`** and ship into `site/assets/` through the
 site build's author-assets copy (the same mechanism a page's co-located figures use) — not via any

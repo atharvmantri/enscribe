@@ -28,6 +28,7 @@
 // its embed/dsl at the library defaults (a multi-page site does not inline KaTeX CSS into every page).
 
 import { CliError } from './lib/cli-error.js';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, extname, basename } from 'node:path';
 import { VFile } from 'vfile';
@@ -85,6 +86,99 @@ function buildNavPaths(entries, homeSlug) {
   };
   walk(entries, []);
   return map;
+}
+
+/**
+ * A page's slug, settled the one way (#300): the three-tier resolver (resolvePageSlug: `<meta slug>`, else
+ * `<meta title>`, else the menu's title), then allocatePageSlug against the slugs the site has already given
+ * out. What it says on the way (a slug normalized, a duplicate) goes to `warnings`. The build asks it for each
+ * page it renders, and pageAddresses for each page it lists (#829), so the two cannot give a page two names.
+ *
+ * @param {object} page - a nav page (flattenNavPages)
+ * @param {string} source - the page's source ('' for a page written in the main file)
+ * @param {Set<string>} usedSlugs - the slugs given out so far (this call adds the page's)
+ * @param {string[]} warnings
+ * @returns {{ slug: string, pinned: boolean, pageTitle: string }}
+ */
+function settlePageSlug(page, source, usedSlugs, warnings) {
+  const { slug: baseSlug, pinned, title, rawMetaSlug } = resolvePageSlug({
+    source, navTitle: page.title || page.slug, src: page.src,
+  });
+  const pageTitle = title || page.slug;  // display title for <a> auto-labels (resolver's title else slug)
+  if (pinned && rawMetaSlug && baseSlug !== rawMetaSlug) {
+    warnings.push(
+      `page "${page.src}": <meta slug="${rawMetaSlug}"> was normalized to "${baseSlug}" — ` +
+      `author internal links to it as <a ${baseSlug}> (slugs are lowercase letters, digits, hyphens).`,
+    );
+  }
+  // #300: a duplicate slug is said, and the build completes.
+  const slug = allocatePageSlug(baseSlug, pinned, usedSlugs, (kind, s) => {
+    warnings.push(
+      kind === 'pinned'
+        ? `duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
+          `ambiguous and won't resolve, but the build completes`
+        : `duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
+          `<meta slug=…> or title so the public URL is stable`,
+    );
+  });
+  return { slug, pinned, pageTitle };
+}
+
+/**
+ * A website's menu: its master read through the document pipeline, which builds the nav model (#246). The
+ * build's first step, shared with pageAddresses (#829).
+ * @returns {{ proc: object, file: VFile, entries: Array }}
+ */
+function readSiteMenu(masterSource, masterDir) {
+  const proc = buildDocumentPipeline({ assetsDir: masterDir });
+  const file = new VFile({ path: 'index.emd', value: masterSource });
+  proc.runSync(proc.parse(masterSource), file);
+  return { proc, file, entries: file.data?.[ENSCRIBE_NAV_MODEL]?.entries ?? [] };
+}
+
+/**
+ * Every page of a website, read and named, and the path the build writes it at (#300; shared by #829). In the
+ * menu's order, each page's source is found (a page written in the main file has none; a page whose source cannot
+ * be read is `failed` and keeps its menu slug, as the build gives it an error page at that address); then its slug
+ * is settled (settlePageSlug) and the nav model takes it; then the menu's groups give the paths (buildNavPaths),
+ * the home page, the first, at ''. The build reads its pages through this, and pageAddresses lists them through
+ * it, so the README's links to the site's pages and the built site cannot disagree. What settling a slug says is
+ * handed back per page (`slugWarnings`), for the build to say where it always has.
+ *
+ * @returns {{ pages: Array<{ page, resolved, source, failed, slug, pinned, pageTitle, slugWarnings }>, homeSlug: string, navPathOf: Map<string,string> }}
+ */
+function readSitePages(entries, masterDir) {
+  const usedSlugs = new Set([NOT_FOUND_SLUG]);   // #404: `not-found` is reserved for the not-found page
+  const named = (page, resolved, source) => {
+    const slugWarnings = [];
+    const settled = settlePageSlug(page, source, usedSlugs, slugWarnings);
+    page.slug = settled.slug;                      // remap the nav model → the unified slug is the page's identity
+    return { page, resolved, source, failed: false, ...settled, slugWarnings };
+  };
+  const pages = flattenNavPages(entries).map((page) => {
+    // #417: an inline `<item | Title>` page has no file: its body is in the main file; its slug derives from the nav title.
+    if (page.src == null) return named(page, { sourcePath: join(masterDir, `${page.slug || 'index'}.emd`), pageDir: masterDir }, '');
+    const resolved = resolvePageSource(masterDir, page.src);
+    if (!resolved) return { page, resolved: null, source: null, failed: true, slugWarnings: [] };
+    return named(page, resolved, readFileSync(resolved.sourcePath, 'utf8'));
+  });
+  const homeSlug = pages[0]?.page.slug;
+  return { pages, homeSlug, navPathOf: buildNavPaths(entries, homeSlug) };
+}
+
+/**
+ * Each page of a website and its path on the built site, in the menu's order, without rendering a page (#829):
+ * the README's links to the site's pages are made from it. It reads the site as the build does (readSiteMenu,
+ * readSitePages). The home page's path is ''.
+ *
+ * @param {{ masterSource: string, masterDir: string }} o
+ * @returns {Array<{ slug: string, title: string, path: string }>}
+ */
+export function pageAddresses({ masterSource, masterDir }) {
+  const { entries } = readSiteMenu(masterSource, masterDir);
+  if (flattenNavPages(entries).length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
+  const { pages, navPathOf } = readSitePages(entries, masterDir);
+  return pages.map(({ page, pageTitle }) => ({ slug: page.slug, title: pageTitle ?? page.title ?? page.slug, path: navPathOf.get(page.slug) ?? page.slug }));
 }
 
 /**
@@ -177,6 +271,25 @@ export function pageFileNames(html) {
   return { shown: found.src, linked: found.href };
 }
 
+const PICTURE = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
+
+/**
+ * The mark of a page: it changes with whatever a visitor sees there (#469), so by it a change made on a page that has been
+ * published anew since is known (delivery-modes.md §"An editor on a built page"). It is made from the page's content as built,
+ * which holds what came from other pages and from files the page reads, and the bytes of the pictures it shows.
+ * @param {string} html - the page's content
+ * @param {string} baseDir - the folder its pictures are named from
+ */
+function markOf(html, baseDir) {
+  const seen = createHash('sha256').update(html);
+  const { shown, linked } = pageFileNames(html);
+  for (const name of [...shown, ...linked.filter((n) => PICTURE.test(n))]) {   // a drawing in the page shows a picture by `href`
+    const file = [name, name.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
+    if (file) seen.update(name).update(readFileSync(file));
+  }
+  return seen.digest('base64url').slice(0, 16);
+}
+
 function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, label) {
   const out = [];
   for (const src of pageFileNames(html).shown) {
@@ -205,9 +318,12 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
  * @param {string} opts.masterSource - the `<meta type=website>` master .emd source
  * @param {string} opts.masterDir    - the master's directory (page srcs resolve relative to it)
  * @param {string} opts.defaultCss   - default.css text, inlined into each page
- * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[] }}
+ * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`); the link previews name it
+ * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[], site: object }}
  *   pages: outputPath → HTML; editable: the author asks for an editor on the pages (#719), and files: what is written
- *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics.
+ *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics;
+ *   site: what a one-file copy of a page carries of the site (#824): its references (each page's place and each
+ *   target's), the source each page is written in, and its look (theme, light or dark).
  */
 // #719 (notes/specs/delivery-modes.md, "An editor on a built page"): what the pages of a site with `<config editable />`
 // load for their editor. The first three stand at the site's root; the source stands beside the page.
@@ -302,9 +418,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
 
   // 1. Parse the master → the S1 nav model on file.data. (Nav-model extraction, not a page render —
   //    it just needs the structuring pass; it shares the one pipeline constructor all the same.)
-  const navProc = buildDocumentPipeline({ assetsDir: masterDir });
-  const navFile = new VFile({ path: 'index.emd', value: masterSource });
-  navProc.runSync(navProc.parse(masterSource), navFile);
+  const { proc: navProc, file: navFile, entries } = readSiteMenu(masterSource, masterDir);
   // Surface the nav-parse diagnostics — website-structuring raises real ones (a duplicate page slug,
   // a pipe-label nav-group, a zero-entry nav). They live on navFile.messages. Through the
   // diagnostics seam when the caller passed one (#402 — this loop was the seam's one pre-existing
@@ -317,8 +431,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       warnings.push(m.ruleId ? `nav: ${m.ruleId}: ${m.reason}` : `nav: ${m.reason ?? m}`);
     }
   }
-  const navModel = navFile.data?.[ENSCRIBE_NAV_MODEL] ?? { entries: [] };
-  const entries = navModel.entries ?? [];
   const pages = flattenNavPages(entries);
   if (pages.length === 0) throw new CliError('website master has a <meta type=website> but no nav pages');
 
@@ -334,32 +446,30 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   const pageData = [];                 // [{ page, resolved, source, slug, isBook }] in nav order
   const failedPages = [];              // #405: [{ slug, title, reason }] — each ships an error page at its address
   const pageInfo = new Map();          // slug → { title, isDerived, src }
-  // #404: `not-found` is RESERVED — the lazy not-found page emits at `not-found/index.html`, so no author
-  // page may take that slug (else the framing pass would clobber the user's page with the not-found view).
-  // Seed it into usedSlugs so allocatePageSlug uniquifies a page titled "Not Found" to `not-found-2` etc.
-  const usedSlugs = new Set([NOT_FOUND_SLUG]);   // site-wide slug allocation (the resolver + always-render dedup)
+  // Each page read and named, and its path (readSitePages, shared with pageAddresses, #829). #404: `not-found`
+  // is RESERVED — the lazy not-found page emits at `not-found/index.html`, so no author page may take that slug
+  // (else the framing pass would clobber the user's page with the not-found view); readSitePages seeds it, so a
+  // page titled "Not Found" is uniquified to `not-found-2` etc.
+  const site = readSitePages(entries, masterDir);
   // The page's OWN document class — the shared classifier (1-C from #316) over a PARSED tree, so a
   // `<meta>` inside a code EXAMPLE is correctly skipped (it is a code node, not an enscribeTag). This
   // replaces a raw-source regex that matched the first literal `type=` and could mis-read an example.
   // One parse-only proc, reused across pages (parse ignores assetsDir).
   const classifyProc = buildDocumentPipeline({});
-  for (const page of pages) {
+  for (const { page, resolved, source, failed, slug, pinned, pageTitle, slugWarnings } of site.pages) {
     // #417: an inline `<item | Title>` page has NO `src` child file — it is the zero-length-splice
     // case of §Transclusion: its page content is the body authored in the master (captured by the
     // website structurer as `page.body`). Build it into an article tree that renders as a standalone
     // page; its assets resolve against the master dir. (Do NOT call resolvePageSource with an
     // undefined src — that is the #417 TypeError; the inline form is legal by construction.)
-    let resolved, source, tree;
+    let tree;
     let isBook = false;
     let reads = [];                   // the files its assembly read
     let assembledStrictMode = 'off';  // #460: a multi-file ARTICLE page's document-wide strict-mode (from its master's <config>)
     if (page.src == null) {
       tree = { type: 'root', children: page.body ?? [] };
-      source = '';                                   // no child file; the slug derives from the nav title
-      resolved = { sourcePath: join(masterDir, `${page.slug || 'index'}.emd`), pageDir: masterDir };
     } else {
-      resolved = resolvePageSource(masterDir, page.src);
-      if (!resolved) {
+      if (failed) {
         // #405: the page cannot be read — it degrades to an ERROR PAGE AT ITS OWN ADDRESS
         // (the decision: never a silent skip, never a chrome link into a 404). The nav
         // entry keeps its structurer slug; the stub emits after the render loop.
@@ -367,7 +477,6 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         failedPages.push({ slug: page.slug, title: page.title || page.slug, reason: `source "${page.src}" could not be read` });
         continue;
       }
-      source = readFileSync(resolved.sourcePath, 'utf8');
       // ONE parse serves classification, the structural assembly gate (#426), and the marker-7
       // splice base below — a parse is ~50% of a full render (measured), so it is not repeated.
       const pageTree = classifyProc.parse(source);
@@ -412,28 +521,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       // the LAST book-part (deepest-open-container) via spliceBookInterstitial. The article branch above
       // still splices its interstitial into the one page tree; only the insertion mechanism differs by type.
     }
-    const { slug: baseSlug, pinned, title, rawMetaSlug } = resolvePageSlug({
-      source, navTitle: page.title || page.slug, src: page.src,
-    });
-    const pageTitle = title || page.slug;  // display title for <a> auto-labels (resolver's title else slug)
-    if (pinned && rawMetaSlug && baseSlug !== rawMetaSlug) {
-      warnings.push(
-        `page "${page.src}": <meta slug="${rawMetaSlug}"> was normalized to "${baseSlug}" — ` +
-        `author internal links to it as <a ${baseSlug}> (slugs are lowercase letters, digits, hyphens).`,
-      );
-    }
-    // #300: a duplicate slug is said, and the build completes.
-    const slug = allocatePageSlug(baseSlug, pinned, usedSlugs, (kind, s) => {
-      warnings.push(
-        kind === 'pinned'
-          ? `duplicate pinned slug "${s}" (<meta slug>) on "${page.src}" — not renamed; links to it are ` +
-            `ambiguous and won't resolve, but the build completes`
-          : `duplicate page slug "${s}" — "${page.src}" disambiguated; give it a distinct ` +
-            `<meta slug=…> or title so the public URL is stable`,
-      );
-    });
+    warnings.push(...slugWarnings);    // said here, after the page's own assembly, as they always were
     pageInfo.set(slug, { title: pageTitle, isDerived: !pinned, src: page.src });
-    page.slug = slug;                  // remap the nav model → the unified slug is the page's identity
     // #433: `bookTrailing` carries a book page's trailing interstitial (page.body) to both compose phases;
     // an article page already spliced its body into `tree` above, so it carries none.
     const bookTrailing = isBook && page.body && page.body.length > 0 ? page.body : undefined;
@@ -446,9 +535,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
 
   // 3. Output location mirrors the nav TREE (slice 1): group segments (slugified group titles) + the
   //    page's slug; home (the first nav page) → the dist root. Now keyed on meta-slugs (remapped above).
-  const homeSlug = pages[0].slug;
+  const homeSlug = site.homeSlug;
   const masterTitle = extractDocumentTitle(masterSource) || 'Enscribe';
-  const navPathOf = buildNavPaths(entries, homeSlug);
+  const navPathOf = site.navPathOf;
 
   // Links are PRETTY trailing-slash path URLs, RELATIVE to the current page's depth. Two link layers:
   //   - the chrome's `?page=slug` (live-SPA router form) → the target's `<navPath>/` (staticize, PASS 2);
@@ -519,9 +608,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //   same depth-relative `up` treatment the favicon links get (the topBar's `?page=` hrefs are
   //   already relativized per page by staticize — the icon src needs the same, so the once-built
   //   bar becomes a per-page build; buildWebsiteTopBar is a cheap string join).
+  const masterMeta = (navProc.parse(masterSource).children ?? []).find((n) => n?.type === 'enscribeTag' && n.tagname === 'meta');
+  const brandClasses = masterMeta?.classes ?? [];   // #829: the <meta>'s classes go on the brand (`.logo`)
   const brandIconRel = (() => {
-    const metaNode = (navProc.parse(masterSource).children ?? []).find((n) => n?.type === 'enscribeTag' && n.tagname === 'meta');
-    const icon = metaNode?.kwargs?.icon ?? null;
+    const icon = masterMeta?.kwargs?.icon ?? null;
     if (!icon || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(icon)) return icon; // URL/absolute: use verbatim, ship nothing
     try {
       if (statSync(join(masterDir, icon)).isFile()) { assets.push({ from: join(masterDir, icon), to: icon }); return icon; }
@@ -552,7 +642,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // the SETTINGS_PANEL_JS inline script wires it). The document tier is the editor's to put in. With the gear always
   // present, the corner renders even on a repo-less site (the empty-corner case retires).
   const topBarFor = (up, hasEditor) => buildWebsiteTopBar(
-    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
+    { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug, classes: brandClasses }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
 
 
   // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-ref
@@ -661,7 +751,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             });
             // A book chapter's static file is `<stem>.html` (its cover is `index.html`).
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
-            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem } : null;
+            const editor = canEdit(chapterStem) ? { slug, chapter: chapterStem, mark: markOf(body, resolved.pageDir) } : null;
             rendered.push({ outPath, slug, title: entry.title, content: body + bookRecap, editor });
             assets.push(...auditReferencedAssets(body, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
           }
@@ -698,14 +788,13 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           ? renderArticleTreeFile(tree, renderOpts, pageData2)
           : renderArticleFile({ value: source, path: resolved.sourcePath, data: pageData2 }, renderOpts);
         diagnostics?.report(pageFile);
-        const raw = String(pageFile) + diagnosticsScript(pageFile.messages);
-        const content = rewriteCrossPageHrefs(raw, slug, {
+        const content = rewriteCrossPageHrefs(String(pageFile), slug, {
           ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
         });
         // A page written in the website's main file has no source of its own to show (#719).
-        const editor = editable && page.src != null ? { slug, chapter: null } : null;
+        const editor = editable && page.src != null ? { slug, chapter: null, mark: markOf(content, resolved.pageDir) } : null;
         if (editor) publishSource(data, sourceFiles(data, pageFile), { trailing: page.body?.length ? page.body : undefined });
-        rendered.push({ outPath, slug, title: page.title, content, editor });
+        rendered.push({ outPath, slug, title: page.title, content: content + diagnosticsScript(pageFile.messages), editor });
         assets.push(...auditReferencedAssets(content, resolved.pageDir, destPrefix, shippedAssetDests, warnings, slug));
       }
     } catch (err) {
@@ -777,12 +866,15 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // A broken `<a {slug}>` does NOT fail the build (always-renders, #289 → the always-render decision):
   // PHASE 2's resolveSlugLinks already degraded each one to an inert `ref-error` marker and pushed a
   // warning. The build completes; the warnings surface on the CLI (cli.js prints the returned `warnings`).
-  if (files.size > 0) {
-    // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site.
-    files.set(REFERENCES_FILE, JSON.stringify({
-      pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
-      targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
-    }));
-  }
-  return { pages: pageMap, files, editable: files.size > 0, assets, warnings };
+  // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site (#719), and
+  // a one-file copy of a page (#824), with the source each page is written in (none for one written in the main file)
+  // and the site's look.
+  const references = {
+    pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
+    targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
+  };
+  if (files.size > 0) files.set(REFERENCES_FILE, JSON.stringify(references));
+  const sourceOf = new Map(pageData.map((d) => [d.slug, d.page?.src != null ? d.resolved?.sourcePath ?? null : null]));
+  const look = { theme: KNOWN_THEMES.has(siteTheme) ? siteTheme : null, variant: themeVariant };
+  return { pages: pageMap, files, editable: files.size > 0, assets, warnings, site: { references, sourceOf, look } };
 }

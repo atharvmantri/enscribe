@@ -1032,24 +1032,24 @@
                               "children": [
                                 {
                                   "type": "element",
-                                  "tagName": "sup",
-                                  "properties": {},
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "value": "1"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "text",
-                                  "value": " "
-                                },
-                                {
-                                  "type": "element",
                                   "tagName": "p",
                                   "properties": {},
                                   "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "sup",
+                                      "properties": {},
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "1"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "value": " "
+                                    },
                                     {
                                       "type": "text",
                                       "value": "The footnote is collected at the box bottom.",
@@ -1065,6 +1065,27 @@
                                           "offset": 45
                                         }
                                       }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "value": " "
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "a",
+                                      "properties": {
+                                        "href": "#mp-notes-noteref-1",
+                                        "className": [
+                                          "note-backref"
+                                        ],
+                                        "ariaLabel": "back to text"
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "↩"
+                                        }
+                                      ]
                                     }
                                   ],
                                   "position": {
@@ -1079,27 +1100,6 @@
                                       "offset": 45
                                     }
                                   }
-                                },
-                                {
-                                  "type": "text",
-                                  "value": " "
-                                },
-                                {
-                                  "type": "element",
-                                  "tagName": "a",
-                                  "properties": {
-                                    "href": "#mp-notes-noteref-1",
-                                    "className": [
-                                      "note-backref"
-                                    ],
-                                    "ariaLabel": "back to text"
-                                  },
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "value": "↩"
-                                    }
-                                  ]
                                 }
                               ]
                             }

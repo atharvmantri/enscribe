@@ -9,7 +9,7 @@ are **frozen derivatives** generated from `enscribe-favicon.svg`.
 |------|-----------|
 | `enscribe-favicon.svg` | The favicon / app-icon mark — the source every raster below is generated from. |
 | `enscribe-mark-full.svg` | The full logo mark (icon at display size, more detail than the favicon). |
-| `enscribe-wordmark.svg` | The "Enscribe" wordmark (logotype) — for a header/lockup, not currently used on the site. |
+| `enscribe-wordmark.svg` | The "Enscribe" wordmark (logotype): the head of the site's home page and of the README. |
 
 ## Frozen raster derivatives (do not hand-edit)
 
@@ -18,6 +18,16 @@ are **frozen derivatives** generated from `enscribe-favicon.svg`.
 | `favicon.ico` | 16 / 32 / 48 (multi-res) | `enscribe-favicon.svg` |
 | `apple-touch-icon.png` | 180×180 | `enscribe-favicon.svg` |
 | `icon-512.png` | 512×512 (also the social/OpenGraph image) | `enscribe-favicon.svg` |
+
+## Frozen copies of the wordmark (do not hand-edit)
+
+| File | Made from | Shown |
+|------|-----------|-------|
+| `enscribe-wordmark-light.svg` | `enscribe-wordmark.svg`, its one colour (`#000000`) changed to `#e6edf3`, GitHub's text colour in its dark look | The README's logo on GitHub in dark (its `<picture>`); GitHub cannot run the site's stylesheet. |
+| `../docs-source/home/enscribe-wordmark.svg` | `enscribe-wordmark.svg`, byte for byte | The head of the site's home page. On the site a dark page draws it light with a stylesheet rule (the page marks it `.logo`, `notes/specs/render-quality.md` `RQ-FRM-S8`), so the site needs no light copy. |
+
+The site's top bar shows `../docs-source/assets/favicon.svg`, the copy of `enscribe-favicon.svg`
+below, marked `.logo` by the site's `<meta>` for the same rule (#829).
 
 `favicon_16.png` / `favicon_32.png` are intentionally **not** committed — those sizes
 live inside `favicon.ico`.

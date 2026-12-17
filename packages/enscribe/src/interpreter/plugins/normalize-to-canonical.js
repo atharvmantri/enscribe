@@ -1129,8 +1129,9 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => isEnscribeTag(node) && LINK_TAGNAMES.has(node.tagname),
     normalize: (node) => {
-      if (node.tagname === 'a' && (node.positional?.length ?? 0) > 0 && node.kwargs?.href == null) {
-        node.kwargs = { ...node.kwargs, href: node.positional[0] };
+      const target = linkTarget(node);
+      if (target !== undefined) {
+        node.kwargs = { ...node.kwargs, href: target };
         node.positional = node.positional.slice(1);
       }
       if (Array.isArray(node.content) && !node.isOpaqueContent) node.content = addressesAsWords(node.content);
@@ -1425,14 +1426,26 @@ function isKnownBoolean(tagname, name) {
     && kw.values.includes('true') && kw.values.includes('false');
 }
 
+/**
+ * Where a link leads, when its first word says it: an `<a>` with no `href=` leads to its first positional (Group A1.6),
+ * a URL or a page's name. The one statement of that rule, which the flags' promotion and the link's own step both ask.
+ * @returns {string|undefined}
+ */
+function linkTarget(node) {
+  return node.tagname === 'a' && node.kwargs?.href == null && (node.positional?.length ?? 0) > 0 ? node.positional[0] : undefined;
+}
+
 /** Promote a single node's bare known-boolean positionals (see header). */
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
   const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
+  // A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+  // download, and the flag is written `+download` (#824).
+  const target = linkTarget(node);
   const remaining = [];
   for (const p of positional) {
-    if (typeof p === 'string' && isKnownBoolean(node.tagname, p)) {
+    if (typeof p === 'string' && p !== target && isKnownBoolean(node.tagname, p)) {
       if (isConfig) {
         node.kwargs = node.kwargs ?? {};
         if (!(p in node.kwargs)) node.kwargs[p] = 'true'; // == <config name=true>

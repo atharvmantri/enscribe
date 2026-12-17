@@ -193,6 +193,36 @@ author + author::before {
 /* Wrap all authors in a block display. Achieved by making article-front a
  * flex column or by wrapping the author run with a display:block pseudo. */
 
+/* RQ-DOC-S9 (#829): words hidden from the eye, and from nothing else. A one-pixel box out of the flow
+ * that clips what it holds: it takes no room and draws nothing, yet it stays in the page's text, its
+ * outline and its accessibility tree, so a screen reader reads it (display:none or visibility:hidden
+ * would hide it from those too). A page whose title shows as a picture writes
+ * `<title .visually-hidden | …>` and the picture beside it as decoration (alt=""). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
+ * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
+ * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
+ * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
+ * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
+ * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 /* ─── Book structure ────────────────────────────────────────────────────────── */
 
 /*
@@ -706,6 +736,23 @@ figure > svg {
   max-width: 100%;
 }
 
+/* RQ-FRM-S8 (#829): a picture marked `logo` is a one-colour mark, drawn dark on a clear ground; on a
+ * dark page it is drawn light. The class is on what shows the picture, and the rule names exactly those:
+ * a <fig .logo> (its <figure>), and the top bar's brand when the website's <meta> is marked `.logo`. A
+ * `.logo` anywhere else draws nothing differently. The two scopes are those of the generated dark blocks
+ * at the end of this file: the site's switch says dark, or the reader's setting is dark and the switch
+ * does not say light. A filter is not a colour token, so the dark generator does not carry it and the
+ * scopes are restated here, as hover-preview.css restates them. One colour inverted is one colour, so
+ * the mark comes out exact; a picture in several colours is not marked. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-variant="light"]) :is(figure.logo, .enscribe-site-brand.logo) img {
+    filter: invert(1);
+  }
+}
+:root[data-theme-variant="dark"] :is(figure.logo, .enscribe-site-brand.logo) img {
+  filter: invert(1);
+}
+
 figcaption {
   font-size: var(--enscribe-text-sm);
   color: var(--enscribe-text-secondary);
@@ -944,16 +991,33 @@ note-list::before {
 }
 
 /* Override hover-preview.css which also sets these to 0. Both agree here. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
+  position: relative;
   margin-bottom: var(--enscribe-space-2);
   padding-left: var(--enscribe-space-6);
-  text-indent: calc(-1 * var(--enscribe-space-6));
+}
+
+/* A note's number stands in the margin of the list, beside its first line; every line of its words begins at one edge,
+   and a second paragraph stands under the first (#816). The number begins the note's first paragraph, or stands before
+   a note that begins with something else. Only the notes' own list and items: a list inside a note is a list as anywhere. */
+note-list > ol > li > sup:first-child,
+note-list > ol > li > p:first-child > sup:first-child {
+  position: absolute;
+  right: calc(100% - var(--enscribe-space-6) + var(--enscribe-space-1));   /* a wider number grows into the margin */
+}
+
+note-list > ol > li > p {
+  margin: 0 0 var(--enscribe-space-2);
+}
+
+note-list > ol > li > p:last-child {
+  margin-bottom: 0;
 }
 
 .note-backref {
@@ -1401,13 +1465,13 @@ toc-num {
 }
 
 /* Note list: suppress default <ol> numbering since <sup>N</sup> provides it. */
-note-list ol {
+note-list > ol {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-note-list li {
+note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
@@ -1848,8 +1912,8 @@ note-list li {
       </p>
       <note-list class="footnotes">
         <ol>
-          <li id="note-1"><sup>1</sup>
-            <p>Here is a note with a table:</p>
+          <li id="note-1">
+            <p><sup>1</sup> Here is a note with a table:</p>
             <table>
               <caption><table-label>Table 5.</table-label></caption>
               <thead>

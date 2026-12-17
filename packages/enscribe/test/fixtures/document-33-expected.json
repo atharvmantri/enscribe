@@ -393,24 +393,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "1"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "1"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "First footnote — in the first top-level section.",
@@ -426,6 +426,27 @@
                                       "offset": 49
                                     }
                                   }
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "a",
+                                  "properties": {
+                                    "href": "#noteref-1",
+                                    "className": [
+                                      "note-backref"
+                                    ],
+                                    "ariaLabel": "back to text"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "↩"
+                                    }
+                                  ]
                                 }
                               ],
                               "position": {
@@ -440,27 +461,6 @@
                                   "offset": 49
                                 }
                               }
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "a",
-                              "properties": {
-                                "href": "#noteref-1",
-                                "className": [
-                                  "note-backref"
-                                ],
-                                "ariaLabel": "back to text"
-                              },
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "↩"
-                                }
-                              ]
                             }
                           ]
                         },
@@ -473,24 +473,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "2"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "Second footnote — also in the first section.",
@@ -506,6 +506,27 @@
                                       "offset": 45
                                     }
                                   }
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "a",
+                                  "properties": {
+                                    "href": "#noteref-2",
+                                    "className": [
+                                      "note-backref"
+                                    ],
+                                    "ariaLabel": "back to text"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "↩"
+                                    }
+                                  ]
                                 }
                               ],
                               "position": {
@@ -520,27 +541,6 @@
                                   "offset": 45
                                 }
                               }
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "a",
-                              "properties": {
-                                "href": "#noteref-2",
-                                "className": [
-                                  "note-backref"
-                                ],
-                                "ariaLabel": "back to text"
-                              },
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "↩"
-                                }
-                              ]
                             }
                           ]
                         },
@@ -553,24 +553,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "3"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "Third footnote — authored in a nested sub-section. Outermost-collection means it should appear in the FIRST SECTION's per-section note-list, not in any nested sub-section list.",
@@ -586,6 +586,27 @@
                                       "offset": 177
                                     }
                                   }
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "a",
+                                  "properties": {
+                                    "href": "#noteref-3",
+                                    "className": [
+                                      "note-backref"
+                                    ],
+                                    "ariaLabel": "back to text"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "↩"
+                                    }
+                                  ]
                                 }
                               ],
                               "position": {
@@ -600,27 +621,6 @@
                                   "offset": 177
                                 }
                               }
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "a",
-                              "properties": {
-                                "href": "#noteref-3",
-                                "className": [
-                                  "note-backref"
-                                ],
-                                "ariaLabel": "back to text"
-                              },
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "↩"
-                                }
-                              ]
                             }
                           ]
                         }
@@ -779,24 +779,24 @@
                           "children": [
                             {
                               "type": "element",
-                              "tagName": "sup",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "4"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
                               "tagName": "p",
                               "properties": {},
                               "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "sup",
+                                  "properties": {},
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "4"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
                                 {
                                   "type": "text",
                                   "value": "Fourth footnote — in the second top-level section. Note 4.",
@@ -812,6 +812,27 @@
                                       "offset": 59
                                     }
                                   }
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "a",
+                                  "properties": {
+                                    "href": "#noteref-4",
+                                    "className": [
+                                      "note-backref"
+                                    ],
+                                    "ariaLabel": "back to text"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "↩"
+                                    }
+                                  ]
                                 }
                               ],
                               "position": {
@@ -826,27 +847,6 @@
                                   "offset": 59
                                 }
                               }
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "a",
-                              "properties": {
-                                "href": "#noteref-4",
-                                "className": [
-                                  "note-backref"
-                                ],
-                                "ariaLabel": "back to text"
-                              },
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "↩"
-                                }
-                              ]
                             }
                           ]
                         }
@@ -1052,24 +1052,24 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "sup",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "5"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
+                            {
+                              "type": "element",
+                              "tagName": "sup",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "5"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
                             {
                               "type": "text",
                               "value": "Fifth note — an endnote. Goes to article-back. Note 5.",
@@ -1085,6 +1085,27 @@
                                   "offset": 55
                                 }
                               }
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "href": "#noteref-5",
+                                "className": [
+                                  "note-backref"
+                                ],
+                                "ariaLabel": "back to text"
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "↩"
+                                }
+                              ]
                             }
                           ],
                           "position": {
@@ -1099,27 +1120,6 @@
                               "offset": 55
                             }
                           }
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
-                          "tagName": "a",
-                          "properties": {
-                            "href": "#noteref-5",
-                            "className": [
-                              "note-backref"
-                            ],
-                            "ariaLabel": "back to text"
-                          },
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "↩"
-                            }
-                          ]
                         }
                       ]
                     }

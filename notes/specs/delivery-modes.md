@@ -89,8 +89,31 @@ With it:
   changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
   So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
   differ: what is published never names a folder of the author's computer, #574.)
-- **A change is gone when the reader goes to another page**, a book's next chapter included: each is a page of its
-  own, loaded anew (#469).
+- **A change stays in the browser tab (#469).** The tab's own storage holds one entry for each changed page, under the
+  page's address: its source as the reader has it, and the page as the engine last drew it. It is written with every
+  change, and again when the page has been drawn, so whichever way the reader leaves, nothing is left to be done then. A
+  change undone by hand takes its entry with it.
+- **Who comes back to a changed page finds it changed.** The page the engine drew is read in the place of the published
+  content, as a published page is read: its scripts run, and its words wait for no diagram's library. Nothing of the
+  published content is shown or run. The status says `Changed here only` with it, before an editor is opened or
+  the engine has run; the editor then opens with the changed source. (A page left in Edit with a change that was not
+  drawn yet is drawn when it comes into sight, so there the engine runs at once. Until it has, the published page
+  stands there, and the status says that there is a change.)
+- **What comes back is the page as reading shows it.** A light or dark that the reader picked for the page in the gear
+  is in its source, and shows when it is picked; reading shows the site's own, and so does a page that is come back to.
+- **No older visit comes back with older text.** For the way back a browser keeps a page as it stood. One that was kept
+  before the last change of it is given up by the browser, because the visit that writes the change sends a word to it;
+  the way back then loads the page anew, and finds the change. Where nobody edits, pages are kept as ever. (Chrome and
+  Firefox do this. Safari is not tried.)
+- **Loading the page again brings the published page back**, and the entry is gone; closing the tab forgets them all. A
+  tab that a browser dropped to save memory and loads again by itself is not loaded again by the reader: its changes
+  are there.
+- **A page that was published anew wins.** An entry holds the mark of the page it was made on: what a visitor sees there,
+  its content as built and the pictures of the site it shows. Where the published page has another mark, the change was
+  made on a page that is gone: the published one is shown, and the status says once `Your change is gone`.
+- **A page's change shows on that page only.** A book's other chapters, each a page of its own, keep the numbers and the
+  names they were published with; so does one that is written in the same file. To change those, every page would have
+  to run the engine. (A live book is one page: there a change shows in every chapter.)
 
 **The files a static page shows travel beside it.** A built page bakes in what the engine reads — its
 libraries, its tables' data, its included files — but shows a picture by its name, so the picture must
@@ -394,6 +417,20 @@ instead of fetch) and forecloses the server.
   many megabytes in every Save); the run names it, and the link works where that file sits beside the
   page. Embedded assets (`<fig #id fmt>base64</fig>`) and `<dataset>`s travel inside the source, as ever;
   an `@id`, `data:` or URL `src` names no file.
+- **A page of a website, as one file (#824).** A website's build can make a one-file copy of one of its pages, from the
+  same source as the page and each time the site is built, so the two cannot drift apart: `enscribe build <site.emd>
+  --site-url <address> --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The build command
+  says where the site is published (`--site-url`: the folder its home page stands in), and every address the build
+  writes uses it, the pages' link previews too; without it a copy cannot be made, and the previews keep the address
+  they had. The copy carries what the site holds of the page: the site's references (each page's place and each
+  target's, as the editor on a built page reads them) and its look (its theme, its light or dark). A downloaded copy has
+  no site around it, so in it a link written by a page's name (`<a design>`) and a reference to another page lead to
+  that page on the published site, and a link to a file beside the page leads to that file there; the run names no
+  such file. Everything else is as in any one-file page, and the run says what it wrote in the same words. The docs
+  site makes one for its "Try It!" page, which links to it with `<a … +download>`: a link with `+download` asks the
+  browser to save the file, not to open it. (A bare `download` first in a link is where it leads, the page of that
+  name.) In the copy itself that link leads to the published copy, which a browser opens rather than saves: a file
+  opened from the disk may not ask another place for a download.
 - **Editable when the document is one file (the principled line).** Edit needs a single source of
   truth, and the editor edits one file: the page is editable IFF the master names no other document
   file (the structural gate `hasMasterSrcEntries`, #426) and is not a website. Then it wires the editor
@@ -416,8 +453,8 @@ instead of fetch) and forecloses the server.
   `emitSingleFileShell` edit — the pristine HTML is snapshotted at runtime).
 - **The status beside Save says what happened (#708).** It compares the editor's text with the text last
   written: they differ, `unsaved`; they are the same, where that text is. After a save through the
-  browser's file picker, `saved`, and its hover text names the file the reader chose. After a download,
-  `saved in the downloaded file`, and its hover text says that loading this page again shows the old text,
+  browser's file picker, `saved`, and the sentence behind it names the file the reader chose. After a download,
+  `saved in the downloaded file`, and the sentence behind it says that loading this page again shows the old text,
   since that comes from the page's own file. (The page hands the file to the browser
   and is not told whether the reader then stopped the download, so it says the same in that case.) A
   download of a page with no edits holds the page's own text, so nothing is called old. The words never say
@@ -428,10 +465,10 @@ instead of fetch) and forecloses the server.
   asks before it is left, with the browser's own question (`beforeunload`; its words are the browser's, it
   asks only after the reader has typed or clicked in the page, and a phone's browser may not ask at all).
   One rule covers every way out — a reload, closing the tab, following a link — because it is held
-  where the status is set (`wireEditStatus`, `interpreter/browser.js`) and not at any of them. View is not a
+  where the status is set (`wireSave`, `interpreter/browser.js`) and not at any of them. View is not a
   way out: it leaves nothing. A cancelled save leaves the text unsaved, so the page still asks. **Only a
-  surface with Save asks:** the others keep nothing (`Changed here only`), and a question on every exit there
-  would have no better answer to offer.
+  surface with Save asks:** on the others nothing can be saved (`Changed here only`), and a question on every exit
+  there would have no better answer to offer.
 - **Assets from the web.** The chrome + display assets (engine, CSS, KaTeX, fonts, CodeMirror) load
   by URL — the file is small (shell + content), no engine inlined. The default source is the
   engine's **own version** of its npm package on jsDelivr, pinned in the address: an **immutable
@@ -612,7 +649,7 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   empty line or a new list item; code by indentation has no marks to go by, so it is not literal here; and a backtick
   in math written between bare dollars, `$…$`, begins code.
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
-  names in the lists. It is kept until the reader leaves the book. A chapter keeps its address while the book is
+  names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
   chapter's file shows that file.
 - **A page has an editor or it has none.** With one it has the control, an article and a book's chapter alike
@@ -653,6 +690,13 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   one-file page has Save (above). Elsewhere the status is empty until the source differs from the page's own, and
   then says `Changed here only`: the change is in this browser tab, and loading the page again brings the
   published page back.
+- **A change stays when the reader goes to another page and comes back (#469).** A live page holds every change in its
+  memory, an article's and a book's alike, until it is loaded again; a built page, §"An editor on a built page". A
+  page that is shown with a change in it says so, in every state.
+- **The status never promises what the browser refused.** A browser may store nothing for a site, or have no room left.
+  A built page knows it from the first change on, and then says `Changed here, until you leave`.
+- **Every status has a sentence that explains it**, behind the ⓘ beside it: the same small note the gear's settings have,
+  opened by touch, by click or by key, and closed by Escape or a press elsewhere.
 
 ### The settings panel's two tiers (the same discriminator, applied to settings)
 

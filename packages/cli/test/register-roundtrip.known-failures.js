@@ -31,6 +31,5 @@ export const KNOWN_FAILURES = {
   'packages/cli/test/fixtures/register-roundtrip/task-list.emd': { 'lift': ['U10'], 'lower': ['U10'], 'lower --markdown': ['U10'] },
   'packages/cli/test/fixtures/register-roundtrip/unknown-tag-echo.emd': { 'lift': ['X1'], 'lower': ['X1'], 'lower --markdown': ['X1'] },
   'docs-source/design/index.emd': { 'lift': ['U2'], 'lower': ['U2'], 'lower --markdown': ['U2'] },
-  'docs-source/home/index.emd': { 'lift': ['U2'], 'lower': ['U2'], 'lower --markdown': ['U2'] },
   'docs-source/index.emd': { 'lift': ['U1'], 'lower': ['U1'], 'lower --markdown': ['U1'] },
 };

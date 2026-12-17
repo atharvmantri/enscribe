@@ -5,8 +5,7 @@
 //   __note-marker    → <sup id="noteref-N" data-note-id="ID"><a href="#ID">N</a></sup>
 //   __note-list      → <note-list class="..."><ol>...</ol></note-list>
 //   __note-list-item → <li id="ID" [class="sidenote-fallback"]>
-//                        <sup>N</sup> content...
-//                        <a href="#noteref-N" class="note-backref">↩</a>
+//                        <p><sup>N</sup> the first paragraph</p> … <p>the last <a href="#noteref-N" class="note-backref">↩</a></p>
 //                      </li>
 //
 // These nodes are created only by the enscribeNotes plugin (not by authors).
@@ -81,9 +80,14 @@ export function noteListHandler(state, node) {
  * Note list-item handler.
  * Produces:
  *   <li id="ID" [class="sidenote-fallback"]>
- *     <sup>N</sup> content...
- *     <a href="#noteref-N" class="note-backref" aria-label="back to text">↩</a>
+ *     <p><sup>N</sup> the first paragraph</p> …
+ *     <p>the last paragraph <a href="#noteref-N" class="note-backref" aria-label="back to text">↩</a></p>
  *   </li>
+ *
+ * The number begins the note's first paragraph and the arrow ends its last, so that the note is one run, as in print
+ * (#816; render-quality.md, RQ-NOTE-M3). Before a note that begins with something else, a list or code, the number
+ * stands outside it; so does the arrow after one that ends so. A note with no paragraph, one written in a data table's cell, is
+ * one run already.
  *
  * When kwargs.sidenote is true, adds class="sidenote-fallback" to the <li>.
  * This marks items originally authored as placement=side, allowing future
@@ -95,35 +99,25 @@ export function noteListHandler(state, node) {
  */
 export function noteListItemHandler(state, node) {
   const { number, refId, sidenote } = node.kwargs;
-  const contentChildren = convertChildren(state, node, node.content);
+  const children = convertChildren(state, node, node.content);
+  const parts = children.filter((child) => !(child.type === 'text' && !child.value.trim()));   // what the note holds, but the space between its parts
+  const first = parts[0]?.tagName === 'p' ? parts[0].children : children;
+  const last = parts.at(-1)?.tagName === 'p' ? parts.at(-1).children : children;
+  first.unshift(
+    { type: 'element', tagName: 'sup', properties: {}, children: [{ type: 'text', value: String(number) }] },
+    { type: 'text', value: ' ' },
+  );
+  last.push(
+    { type: 'text', value: ' ' },
+    {
+      type: 'element',
+      tagName: 'a',
+      properties: { href: `#${refId}`, className: ['note-backref'], ariaLabel: 'back to text' },
+      children: [{ type: 'text', value: '↩' }],
+    },
+  );
 
   const props = { id: node.id };
   if (sidenote) props.className = ['sidenote-fallback'];
-
-  return {
-    type: 'element',
-    tagName: 'li',
-    properties: props,
-    children: [
-      {
-        type: 'element',
-        tagName: 'sup',
-        properties: {},
-        children: [{ type: 'text', value: String(number) }],
-      },
-      { type: 'text', value: ' ' },
-      ...contentChildren,
-      { type: 'text', value: ' ' },
-      {
-        type: 'element',
-        tagName: 'a',
-        properties: {
-          href: `#${refId}`,
-          className: ['note-backref'],
-          ariaLabel: 'back to text',
-        },
-        children: [{ type: 'text', value: '↩' }],
-      },
-    ],
-  };
+  return { type: 'element', tagName: 'li', properties: props, children };
 }

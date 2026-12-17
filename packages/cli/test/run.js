@@ -15,6 +15,7 @@ import { run_tests as runPandocTests } from './pandoc-import.test.js';
 import { run_tests as runImportLossesTests } from './import-losses.test.js';
 import { run_tests as runPandocCallTests } from './pandoc-call.test.js';
 import { run_tests as runLatexSourceTests } from './latex-source.test.js';
+import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.js';
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
@@ -44,6 +45,10 @@ import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js'
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runPublishedCommandTests } from './published-command.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
+import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
+import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
+import { run_tests as runFrontDoorTests } from './front-door.test.js';
+import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
 import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
@@ -62,6 +67,7 @@ try {
   runImportLossesTests(); // #187 slice 3: nothing an imported document holds vanishes without a report
   runPandocCallTests(); // #538: the call to Pandoc — one place, two limits, the input's folder, its warnings on the seam
   runLatexSourceTests(); // #744–#747, #671: the reading of a LaTeX file before Pandoc's, and the forms it restates
+  runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();
@@ -86,6 +92,10 @@ try {
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
+  await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
+  await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
+  await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
+  await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
   await runLibrarySrcTests(); // #133: async (mocked URL fetch via the render command)
