@@ -14,8 +14,8 @@ export const MODES = { view: 'View', edit: 'Edit', side: 'Side by side' };
 /** Two columns need this much width. */
 export const TWO_COLUMNS = '(min-width: 60rem)';
 
-// The words of the status beside the control (#708, #718): one table, read by browser.js `wireEditStatus` after
-// each edit and each save. Each says what happened and no more. None says that a change is in this page's own
+// The words of the status beside the control (#708, #718): one table, read by browser.js `pageChanges` and
+// `wireSave` after each edit and each save. Each says what happened and no more. None says that a change is in this page's own
 // file: the page cannot know it, since the reader may have saved to another file. None names a downloaded file:
 // the browser may have given it another name than the one the page asked for.
 export const SAVE_STATUS = {
@@ -32,6 +32,15 @@ export const SAVE_STATUS = {
   here: {
     text: 'Changed here only',
     title: 'The change is in this browser tab only. Load the page again to bring the published page back.',
+  },
+  // A built page (#469): the browser stores nothing for the site, or has no room left; the page was published anew.
+  untilYouLeave: {
+    text: 'Changed here, until you leave',
+    title: 'This browser keeps nothing for this site. The change is gone when you go to another page, or load this one again.',
+  },
+  gone: {
+    text: 'Your change is gone',
+    title: 'This page was published again since you changed it.',
   },
   // A page whose editor is not there yet.
   opening: { text: 'Opening…', title: 'The editor is on its way.' },

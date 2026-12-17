@@ -50,7 +50,7 @@ import {
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
-import { COVER_STEM } from '../master-document/live-book.js';
+import { COVER_STEM, diagramScripts } from '../master-document/live-book.js';
 import { fileOfChapter } from '../master-document/book-scaffold.js';
 import { TWO_COLUMNS } from '../master-document/live-edit-view.js';
 import { missedReads } from './lib/named-files.js';
@@ -64,7 +64,7 @@ import {
   setActivePage, bindWebsiteNavDismiss, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
 import { bindSettingsPanel, buildDocumentTier, gearControlSpecs, booleanRowValue, readerVariant } from './assets/settings-panel.js';
-import { readersState } from './assets/page-editor-asset.js';
+import { readersState, readersChange, sayStatus } from './assets/page-editor-asset.js';
 import { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 import { editConfigKwarg } from './lib/config-source-edit.js';
 import { isEnscribeTag } from '../core/tag.js';
@@ -99,6 +99,8 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
   // Side by side where the screen allows it, else Edit.
   const inForce = () => (mode === 'side' && !wide?.matches ? 'edit' : mode);
   const shown = () => (open ? inForce() : 'view');
+  // Where the reader's change is, and what else there is to say.
+  const say = (more) => sayStatus(corner, page.changes?.words() ?? SAVE_STATUS.nothing, more);
 
   // Make a `change`, and draw the mode that is then in force. The page stays where the reader sees it.
   const draw = (change = () => {}) => {
@@ -136,11 +138,11 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
   // Put the editor into the page shown now, if its mode needs one and none stands there yet.
   const begin = async () => {
     const asked = page;
-    const wanted = () => page === asked && mode !== 'view' && !open && !!page.begin;
+    const wanted = () => page === asked && (mode !== 'view' || page.undrawn) && !open && !!page.begin;
     if (!wanted()) return;
     if (!editor) {
       loading ??= (async () => editorFactory())();
-      sayStatus(corner, SAVE_STATUS.opening);
+      say(SAVE_STATUS.opening);
       try {
         editor = await loading;
       } catch (err) {
@@ -150,12 +152,12 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
         console.error('enscribe: the editor could not be loaded:', err);
         mode = 'view';
         sayInAddress();
-        sayStatus(corner, SAVE_STATUS.notLoaded);
+        say(SAVE_STATUS.notLoaded);
         draw();
         return;
       }
       if (!wanted()) {   // the reader went on while it loaded, or another press has put it there
-        if (page === asked && !open) sayStatus(corner, SAVE_STATUS.nothing);
+        if (page === asked && !open) say();
         return;
       }
     }
@@ -185,13 +187,15 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
   if (typeof window !== 'undefined') window.addEventListener?.('beforeprint', () => open?.settle());
 
   return {
-    corner,
+    corner, say,
     /** Bring the element with this id into sight: now, or when the page comes into sight. */
     goTo(id) { if (shown() === 'edit') place = { id }; else goToId(id); },
     /**
      * The page shown from now on, in the place of the last one: what that one put into the chrome is taken back.
      * `region`: the element that holds the page. `begin(editor)` puts the editor into it (editInPlace). A page that
-     * cannot be edited has neither, and no buttons. Resolves once the page is in its mode.
+     * cannot be edited has neither, and no buttons. `changes`: the reader's, as `pageChanges` has them; a page that
+     * shows one says so from here on. `undrawn`: it has one it does not show yet, so it needs its editor in every mode.
+     * Resolves once the page is in its mode.
      */
     show(next) {
       open?.teardown();
@@ -199,7 +203,7 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
       page = next;
       mode = readers.kept() ?? mode;   // also after a page whose editor could not be had
       sayInAddress();
-      sayStatus(corner, SAVE_STATUS.nothing);
+      say();
       draw();
       return begin();
     },
@@ -828,52 +832,81 @@ function debounce(fn, ms) {
   return wrapped;
 }
 
-/** Put words and their hover text into the status beside the control. */
-function sayStatus(corner, { text, title }) {
-  const status = corner?.querySelector('[data-edit-status]');
-  if (!status) return;
-  status.textContent = text;
-  status.title = title;
+/** The text of each file in `loaded`, as it was read; null for one that could not be. */
+const textsIn = (loaded) => (file) => { try { return readPreloadedChild(loaded, file); } catch { return null; } };
+
+/**
+ * The reader's changes of one page (#469): the text of each file they have changed, an article's one or the files of a
+ * book's chapters. The editor writes them here, whatever draws the page reads them here, and the status says where they
+ * are. They outlast the editor: a live website has one of these for each page, as long as it is loaded, and a built
+ * page, loaded anew each time, has the tab `keep` its change.
+ *
+ * @param {(file: string) => string|null} published - the text a file was read with
+ * @param {object} [o]
+ * @param {object|null} [o.tab] - where a built page's change is kept (readersChange)
+ * @param {boolean} [o.gone] - the page was published anew, and the change the tab had kept is gone
+ */
+function pageChanges(published, { tab = null, gone = false } = {}) {
+  const texts = new Map();
+  let atRest = gone ? SAVE_STATUS.gone : SAVE_STATUS.nothing;
+  let where = SAVE_STATUS.here;
+  const any = () => [...texts].some(([file, text]) => text !== published(file));
+  return {
+    texts, any,
+    textOf: (file) => texts.get(file) ?? published(file),
+    set(file, text) {
+      texts.set(file, text);
+      atRest = SAVE_STATUS.nothing;
+      if (!tab) return;
+      if (!any()) tab.drop();
+      else where = tab.keep(text) ? SAVE_STATUS.here : SAVE_STATUS.untilYouLeave;
+    },
+    /**
+     * The page shows `file` as it is now, drawn as `html`. The tab keeps that as the browser reads it, every tag closed:
+     * what a half-written drawing leaves open would take in the rest of the page it is put back into.
+     */
+    drawn(file, html) {
+      if (!tab || !any()) return;
+      const read = document.createElement('template');
+      read.innerHTML = html;
+      tab.keep(texts.get(file), read.innerHTML);
+    },
+    words: () => (any() ? where : atRest),
+  };
 }
 
 /**
- * The status beside the control, and Save where the page has one (#351, #708, #718).
+ * Save, and the status of a page that has it (#351, #708, #718): a one-file page. `pristineHtml` is its file as it was
+ * before anything was drawn into it. On click: serialize the pristine vessel with the CURRENT edited source (reusing the
+ * exact structure — asset-delivery mode preserved) and write it out via the File System Access API (in place,
+ * overwriting a persisted handle after the first save) or a download fallback.
  *
- * Only a one-file page has Save (`pristineHtml` is its file as it was before anything was drawn into it). On
- * click: serialize the pristine vessel with the CURRENT edited source (reusing the exact structure —
- * asset-delivery mode preserved) and write it out via the File System Access API (in place, overwriting a
- * persisted handle after the first save) or a download fallback.
- *
- * The status compares the editor's text with the text last written, after each edit (`say`, called from the
- * editor's onChange) and each save: they differ, `unsaved`; else where that text is (SAVE_STATUS). So a cancelled
- * save picker stays unsaved, and so does an edit made while the file was being written. A page with no Save has
- * written nothing: its text differs from its own, `Changed here only`, or there is nothing to say.
+ * The status compares the editor's text with the text last written, after each edit (the function returned, called from
+ * the editor's onChange) and each save: they differ, `unsaved`; else where that text is (SAVE_STATUS). So a cancelled
+ * save picker stays unsaved, and so does an edit made while the file was being written.
  *
  * While it says `unsaved`, the page asks before it is left — the browser's own question, so a reload, closing
  * the tab and a link are one rule, held here and not at any of them. Only a page with Save asks: where nothing
- * can be kept there is no better answer than leaving.
+ * can be saved there is no better answer than leaving.
  *
- * @param {Element|null} corner - the chrome corner (holds `[data-edit-save]` / `[data-edit-status]`)
- * @param {{getSource:() => string, pristineHtml?:string|null}} ctx - the current text, and the vessel snapshot
- * @returns {{say:() => void}} says where the text stands now
+ * @param {Element} corner - the chrome corner (holds `[data-edit-save]` / `[data-edit-status]`)
+ * @param {{getSource:() => string, pristineHtml:string}} ctx - the current text, and the vessel snapshot
+ * @returns {() => void} says where the text stands now
  */
-function wireEditStatus(corner, { getSource, pristineHtml = null }) {
-  const btn = pristineHtml == null ? null : corner?.querySelector('[data-edit-save]') ?? null;
+function wireSave(corner, { getSource, pristineHtml }) {
+  const btn = corner.querySelector('[data-edit-save]');
   // `returnValue` is the form Chrome and Edge before 119 need; the rest read `preventDefault`.
   const askBeforeLeaving = (e) => { e.preventDefault(); e.returnValue = true; };
   const ownText = getSource();           // what this page's own file holds, unless a save replaced it
   let written = ownText;                 // the text last written: at first, the page's own
-  let whereWritten = btn ? SAVE_STATUS.unchanged : SAVE_STATUS.nothing;
+  let whereWritten = SAVE_STATUS.unchanged;
   const setStatus = () => {
     const differs = getSource() !== written;
-    if (!differs) sayStatus(corner, whereWritten);
-    else sayStatus(corner, btn ? SAVE_STATUS.unsaved : SAVE_STATUS.here);
-    if (!btn) return;
+    sayStatus(corner, differs ? SAVE_STATUS.unsaved : whereWritten);
     if (differs) window.addEventListener('beforeunload', askBeforeLeaving);
     else window.removeEventListener('beforeunload', askBeforeLeaving);
   };
   setStatus();
-  if (!btn) return { say: setStatus };
 
   btn.hidden = false;
   let fileHandle = null;   // persisted after the first File System Access save → in-place overwrite next time
@@ -899,11 +932,13 @@ function wireEditStatus(corner, { getSource, pristineHtml = null }) {
       btn.disabled = false;
     }
   });
-  return { say: setStatus };
+  return setStatus;
 }
 
 const paneOf = (region, name) => region.querySelector(`[data-edit-pane="${name}"]`);
 const editError = (err) => `<p class="enscribe-edit-error">live edit error: ${String((err && err.message) || err).replace(/</g, '&lt;')}</p>`;
+/** always-renders: what a changed source is drawn as, or the error that keeps it from being drawn; the next edit draws again. */
+const htmlOf = (render, source) => { try { return render(source); } catch (err) { return editError(err); } };
 
 /**
  * Put the editor beside the page that `region` holds (#718): an article, or a chapter's text. The page's own nodes
@@ -914,19 +949,20 @@ const editError = (err) => `<p class="enscribe-edit-error">live edit error: ${St
  * @param {object} o
  * @param {Element} o.region - the element whose content is the page
  * @param {string} o.source - the page's source
+ * @param {boolean} [o.undrawn] - the page that stands is not drawn from that source
  * @param {object} o.editor - the editor adapter
  * @param {(source: string) => void} o.onChange - keeps the edited source
  * @param {(pane: Element) => void} o.draw - draws the page into its pane, from the source kept
  * @param {number} o.debounceMs
  * @returns {{ frame: Element, handle: object|undefined, settle: () => void, teardown: () => void }}
  */
-function editInPlace({ region, source, editor, onChange, draw, debounceMs }) {
+function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs }) {
   const page = [...region.childNodes];
   region.insertAdjacentHTML('beforeend', buildEditFrame());
   const frame = region.lastElementChild;
   const pane = paneOf(frame, 'preview');
   pane.append(...page);
-  let drawn = true;
+  let drawn = !undrawn;
   const settle = () => {
     if (drawn) return;
     drawn = true;
@@ -953,34 +989,36 @@ function editInPlace({ region, source, editor, onChange, draw, debounceMs }) {
  *
  * @param {object} o
  * @param {Element} o.region - the element whose content is the page
- * @param {string} o.source - the article's source
+ * @param {string} o.file - the article's main file, and
+ * @param {object} o.changes - the reader's of it (pageChanges)
+ * @param {boolean} [o.undrawn] - they have one that the page does not show yet
  * @param {(source: string) => string} o.render - the reading render of a source
  * @param {object} o.assets - how the page's files are shown (swapLiveContent)
  * @param {object} o.editor - the editor adapter
  * @param {number} o.debounceMs
- * @param {Element|null} o.corner - where Save and the status stand
+ * @param {object} o.control - the one control
  * @param {string|null} [o.pristineHtml] - a one-file page's own file, which gives it Save
  * @param {object} o.documentTier - what wireDocumentTier needs besides the source
  * @returns {object} editInPlace's
  */
-function editArticle({ region, source, render, assets, editor, debounceMs, corner, pristineHtml = null, documentTier }) {
-  let current = source;
-  const status = wireEditStatus(corner, { getSource: () => current, pristineHtml });
+function editArticle({ region, file, changes, undrawn, render, assets, editor, debounceMs, control, pristineHtml = null, documentTier }) {
+  const getSource = () => changes.textOf(file);
+  const say = pristineHtml == null ? control.say : wireSave(control.corner, { getSource, pristineHtml });
+  say();
   const open = editInPlace({
-    region, source, editor, debounceMs,
-    onChange: (next) => { current = next; status.say(); },
-    // always-renders: a mid-edit error shows in the pane, and the next edit draws again.
+    region, source: getSource(), undrawn, editor, debounceMs,
+    onChange: (next) => { changes.set(file, next); say(); },
     draw: (pane) => {
-      let html;
-      try { html = render(current); } catch (err) { pane.innerHTML = editError(err); return; }
+      const html = htmlOf(render, getSource());
       swapLiveContent(pane, html, assets);
+      changes.drawn(file, html);
     },
   });
   // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
   // via setValue — which fires the same onChange above, so there is one source of truth. Guarded: setValue is
   // an optional adapter capability, so a host-supplied editor without it has the reader tier only.
   if (!open.handle || typeof open.handle.setValue !== 'function') return open;
-  const unwire = wireDocumentTier({ ...documentTier, getSource: () => current, setSource: (next) => open.handle.setValue(next) });
+  const unwire = wireDocumentTier({ ...documentTier, getSource, setSource: (next) => open.handle.setValue(next) });
   return { ...open, teardown() { open.teardown(); unwire(); } };
 }
 
@@ -1007,6 +1045,7 @@ function editArticle({ region, source, render, assets, editor, debounceMs, corne
  * @param {object} [o.file] - the run file it was numbered with. Without them the book is put together when it is
  *   first needed: after a change of the page that stands (`standing`)
  * @param {object} o.loaded - every file the book reads, as fetched
+ * @param {object} [o.changes] - the reader's of those files (pageChanges), where they outlast this book
  * @param {object|null} o.control - the one control, where the book can be edited
  * @param {number} [o.debounceMs]
  * @param {object} o.assets - how a view's files are shown (swapLiveContent)
@@ -1016,12 +1055,13 @@ function editArticle({ region, source, render, assets, editor, debounceMs, corne
  * @param {(html: string) => string} [o.finish] - resolves references to other pages
  * @param {Map<string, string>} [o.addresses] - the chapters' addresses, where they are given already (assignSlugStems)
  * @param {string|null} [o.standing] - the chapter `region` shows already, on a built page
+ * @param {boolean} [o.undrawn] - it has a change that `region` does not show yet
  * @returns {{ route: () => (Promise<void>|undefined), edit: () => Promise<void>, bookNav: object|undefined }} `route`:
  *   show what the address says; `edit`: show the standing chapter to the control
  */
 function liveBook({
-  region, proc, source, masterName, numbered = null, file = null, loaded, control, debounceMs = 250, assets,
-  pageSlug = null, fileData = () => ({}), trailing, finish = (html) => html, addresses = new Map(), standing = null,
+  region, proc, source, masterName, numbered = null, file = null, loaded, changes = pageChanges(textsIn(loaded)), control, debounceMs = 250,
+  assets, pageSlug = null, fileData = () => ({}), trailing, finish = (html) => html, addresses = new Map(), standing = null, undrawn = false,
 }) {
   // `addresses`, the chapters' addresses, stay while the book is edited.
   let model = numbered ? buildLiveBook({ numbered, file, pageSlug, addresses }) : null;
@@ -1034,18 +1074,16 @@ function liveBook({
 
   // ── The sources. A chapter knows the file it is written in. One written in the main file has no source to show,
   //    and neither has one whose file could not be read.
-  const edited = new Map();       // a file → its text, once edited
-  const fetchedText = (src) => { try { return readPreloadedChild(loaded, src); } catch { return null; } };
-  const textIn = (src) => (src == null ? null : edited.get(src) ?? fetchedText(src));
+  const textIn = (src) => (src == null ? null : changes.textOf(src));
   let rebuilder = null;
-  let stale = !model;             // a source changed since the model was built
+  let stale = !model || changes.any();   // a source changed since the model was built
   let failed = null;              // why the last build failed; the model before it stays
   const refresh = () => {
     if (!stale) return;
     stale = false;
     failed = null;
     rebuilder ??= createIncrementalRebuilder({
-      masterSource: source, sources: edited, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing, addresses,
+      masterSource: source, sources: changes.texts, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing, addresses,
       readFallback: (src) => readPreloadedChild(loaded, src),   // #620: as reading reads it
     });
     try {
@@ -1057,7 +1095,6 @@ function liveBook({
   };
 
   let current = standing;         // COVER_STEM | a chapter's stem | 'not found'
-  let status = null;
   const parsed = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
   const textOf = (root) => root.querySelector('main.enscribe-body');
   // What stands beside a chapter's text: the list of chapters, the list of its sections.
@@ -1066,8 +1103,7 @@ function liveBook({
 
   const begin = (editor) => {
     const src = fileOfChapter(addresses, current);
-    // The book is changed when any of its files is.
-    status ??= wireEditStatus(control.corner, { getSource: () => [...edited].filter(([name, text]) => text !== fetchedText(name)).join('\0') });
+    control.say();
     let beside = model && asHtml(besideOf(textOf(parsed(viewOf(current)))));
     const text = textOf(region);
     if (text.parentNode === region) {   // nothing stands beside the text: give it the place where a list can
@@ -1082,8 +1118,8 @@ function liveBook({
     own.append(...text.childNodes);
     text.append(own);
     return editInPlace({
-      region: text, source: textIn(src), editor, debounceMs,
-      onChange: (next) => { edited.set(src, next); stale = true; status.say(); },
+      region: text, source: textIn(src), undrawn, editor, debounceMs,
+      onChange: (next) => { changes.set(src, next); stale = true; control.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it).
       draw: () => {
@@ -1109,6 +1145,7 @@ function liveBook({
         region.append(...scripts(view));
         executeAssets(region).catch(() => {});
         if (model.bookNav.backToTop) bindBackToTop();
+        changes.drawn(src, viewOf(current));
       },
     });
   };
@@ -1131,15 +1168,14 @@ function liveBook({
       swapLiveContent(region, viewOf(stem), assets);   // #462: swap AND run the view's scripts
       if (model.bookNav.backToTop) bindBackToTop();
       const can = textIn(fileOfChapter(addresses, stem)) != null;
-      shown = control?.show(can ? { region, begin } : {});
-      if (can) status?.say();
+      shown = control?.show({ changes, ...(can && { region, begin }) });   // the book is changed when any of its files is
     }
     // A section anchor: scroll to it once its owning page — a chapter OR the cover (#404: front-region anchors
     // live there) — is mounted.
     if (dest.anchor) (control?.goTo ?? goToId)(dest.anchor);
     return shown;
   };
-  return { route, edit: () => control.show({ region, begin }), bookNav: model?.bookNav };
+  return { route, edit: () => control.show({ changes, undrawn, region, begin }), bookNav: model?.bookNav };
 }
 
 /**
@@ -1185,11 +1221,12 @@ export async function mountLiveArticle(target, source, options = {}) {
   if (!control) return root;
   const proc = getPipeline(pipelineOptions);
   const render = (edited) => renderLoaded({ proc, source: edited, masterName, loaded });
+  const changes = pageChanges(() => source);
   await control.show({
-    region: root,
+    region: root, changes,
     begin: (adapter) => editArticle({
-      region: root, source, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files },
-      corner: control.corner, pristineHtml, documentTier: { proc },
+      region: root, file: masterName, changes, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files },
+      control, pristineHtml, documentTier: { proc },
     }),
   });
   return root;
@@ -1346,12 +1383,12 @@ function renderTree(proc, tree, data, value = '') {
  * Show an article page of a website to the control. `render` is its reading render (#718). `siteVariant` is the site's
  * light or dark, which the page goes back to when the reader leaves it.
  */
-function showSiteArticle({ control, region, proc, source, render, siteVariant, showOwnVariant, debounceMs, assets }) {
+function showSiteArticle({ control, region, proc, file, changes, undrawn, render, siteVariant, showOwnVariant, debounceMs, assets }) {
   return control.show({
-    region,
+    region, changes, undrawn,
     begin: (editor) => {
       const open = editArticle({
-        region, source, render, editor, debounceMs, assets, corner: control.corner, documentTier: { proc, siteVariant, showOwnVariant },
+        region, file, changes, undrawn, render, editor, debounceMs, assets, control, documentTier: { proc, siteVariant, showOwnVariant },
       });
       return { ...open, teardown() { open.teardown(); showVariant(siteVariant); } };
     },
@@ -1364,18 +1401,20 @@ function showSiteArticle({ control, region, proc, source, render, siteVariant, s
  * site's references, and calls this at the first press, or at once for a reader who is editing. The build (the command's static-website.js) writes all three.
  *
  * @param {object} o
- * @param {{slug: string, chapter: string|null, up: string, variant: string|null}} o.page - which page this is: its slug;
- *   in a book the chapter's stem; the way up to the site's root; the site's own `theme-variant`
+ * @param {{slug: string, chapter: string|null, mark: string, up: string, variant: string|null}} o.page - which page this
+ *   is: its slug; in a book the chapter's stem; the mark of what it shows; the way up to the site's root; the site's own `theme-variant`
  * @param {{main: string, files: Record<string, string>, trailing?: object[], chapters?: Array}} o.source - the page's
  *   main file's name and every file it reads, by its one name; what the site's main file adds to the page; a book's
  *   chapters' addresses (assignSlugStems)
  * @param {{pages: Record<string, {title, address, isDerived}>, targets: Record<string, {owner, number, title, type}>}} o.references
- * @param {'edit'|'side'} o.mode - the reader's state
+ * @param {'view'|'edit'|'side'} o.mode - the reader's state; in View, to draw a change that was not drawn
+ * @param {{text: string, html?: string}|null} [o.kept] - the change the page was opened with (readersChange), drawn or not
+ * @param {boolean} [o.gone] - it had one, and was published anew
  * @param {() => (object|Promise<object>)} o.editorFactory - builds the editor adapter
  * @returns {Promise<void>} once the page is in its mode
  */
-export async function editBuiltPage({ page, source, references, mode, editorFactory }) {
-  const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip' });   // the page's head has them
+export async function editBuiltPage({ page, source, references, mode, kept = null, gone = false, editorFactory }) {
+  const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip', dslMode: 'skip' });   // the page's head has the first two
   const targets = new Map(Object.entries(references.targets));
   const site = siteLinks({
     seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
@@ -1390,17 +1429,22 @@ export async function editBuiltPage({ page, source, references, mode, editorFact
   const region = document.querySelector('.enscribe-site .content');
   const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, up: page.up, mode });
   const book = { proc, masterName: source.main, loaded, trailing: source.trailing };
-  const shown = { control, region, source: source.files[source.main], debounceMs: 250, assets: {} };   // the files a page shows stand beside it
+  const addresses = new Map(source.chapters);
+  const file = page.chapter == null ? source.main : fileOfChapter(addresses, page.chapter);   // the one whose source it shows
+  const changes = pageChanges(textsIn(loaded), { tab: readersChange(page.mark), gone });
+  if (kept) changes.texts.set(file, kept.text);
+  const shown = { control, region, changes, undrawn: !!kept && kept.html === undefined, debounceMs: 250, assets: {} };   // the files a page shows stand beside it
   const finish = (html) => links.finish(html, page.slug);
   if (page.chapter == null) {
     // Opening the editor changes nothing of the page, so its own light or dark is not shown until the reader picks one.
     await showSiteArticle({
-      ...shown, proc, siteVariant: page.variant, showOwnVariant: false,
-      render: (edited) => finish(renderLoaded({ ...book, source: edited, data: links.data(page.slug) })),
+      ...shown, file, proc, siteVariant: page.variant, showOwnVariant: false,
+      // What draws the diagrams comes after the words (#717), as a chapter's view has it.
+      render: (edited) => { const html = finish(renderLoaded({ ...book, source: edited, data: links.data(page.slug) })); return html + diagramScripts(html); },
     });
   } else {
     await liveBook({
-      ...shown, ...book, pageSlug: page.slug, fileData: () => links.data(page.slug), finish, addresses: new Map(source.chapters), standing: page.chapter,
+      ...shown, ...book, source: source.files[source.main], pageSlug: page.slug, fileData: () => links.data(page.slug), finish, addresses, standing: page.chapter,
     }).edit();
   }
 }
@@ -1808,24 +1852,35 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // book over the seed → buildLiveBook → render the chapter/cover the `?chapter=` selects (resolveRoute),
   // each chapter cached. Every content swap re-activates its scripts via swapLiveContent (innerHTML
   // does not run <script>); the HTML string is cached, never the live (script-activated) DOM (#462).
-  const articleCache = new Map();              // slug → rendered article HTML (hash-independent)
+  const articleCache = new Map();              // slug → an article's source, and what it was last rendered as (hash-independent)
+  const changesOf = new Map();                 // slug → the reader's changes of that page (#469)
   let currentBook = null;                      // the active page's liveBook, when it is a book
+
+  const changesFor = (slug, published) => {
+    if (!changesOf.has(slug)) changesOf.set(slug, pageChanges(published));
+    return changesOf.get(slug);
+  };
 
   const renderArticleInto = (pd) => {
     const src = pd.resolved.sourcePath;
     const loaded = loadedBySrc.get(src) ?? {};
-    const render = (source) => links.finish(renderLoaded({
+    // A page written inside the main file is its tree; it has no source.
+    const draw = (source) => links.finish(pd.inline ? renderTree(proc, pd.tree, links.data(pd.slug)) : renderLoaded({
       proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug),   // #404 marker 7: `trailing`
     }), pd.slug);
-    // A page written inside the main file is its tree; it has no source.
-    const read = () => (pd.inline ? links.finish(renderTree(proc, pd.tree, links.data(pd.slug)), pd.slug) : render(pd.source));
-    if (!articleCache.has(pd.slug)) articleCache.set(pd.slug, read());
+    // Read and edited alike, so the page a reader comes back to is the page they left.
+    const render = (source) => {
+      if (!articleCache.has(pd.slug) || articleCache.get(pd.slug).source !== source) articleCache.set(pd.slug, { source, html: draw(source) });
+      return articleCache.get(pd.slug).html;
+    };
+    const file = pageMasterName(src);
+    const changes = changesFor(pd.slug, () => pd.source);
     // #462: swap AND activate on EVERY visit. Formerly a per-slug `executed` Set ran
     // executeAssets only on the FIRST visit — but innerHTML re-creates fresh (inert) script
     // nodes on every revisit, so the second visit showed dead scripts (raw mermaid, no hover
     // previews). Re-activating is correct: the prior visit's DOM is gone. #352 asset rebase
     // rides inside the helper.
-    swapLiveContent(contentRegion, articleCache.get(pd.slug), { pageSrcDir: pd.resolved.sourcePath });
+    swapLiveContent(contentRegion, changes.any() ? htmlOf(render, changes.textOf(file)) : render(pd.source), { pageSrcDir: pd.resolved.sourcePath });
     // No shell on-this-page rail (maintainer decision): the article owns its layout. A `<config toc>`
     // article renders its OWN contents rail inside the content (exactly as the static site does); a
     // no-config-toc article has no ToC. The shell renders only the nav bar + this content slot.
@@ -1834,7 +1889,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     if (pd.inline) return control.show({});
     const siteVariant = masterConfigMap?.get?.('theme-variant');
     return showSiteArticle({
-      control, region: contentRegion, proc, source: pd.source, render, siteVariant, showOwnVariant: siteVariant !== undefined,
+      control, region: contentRegion, proc, file, changes, render, siteVariant, showOwnVariant: siteVariant !== undefined,
       debounceMs, assets: { pageSrcDir: src },   // #352: figures resolve page-relative here too
     });
   };
@@ -1854,7 +1909,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     tree.children = spliceBookInterstitial(tree.children, pd.bookTrailing);   // the same splice Phase 1 harvested
     currentBook = liveBook({
       region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),
-      numbered: proc.runSync(tree, file), file, loaded,
+      numbered: proc.runSync(tree, file), file, loaded, changes: changesFor(pd.slug, textsIn(loaded)),
       control, debounceMs, assets: { pageSrcDir: src },
       pageSlug: pd.slug, fileData, trailing: pd.bookTrailing, finish: (html) => links.finish(html, pd.slug),
     });

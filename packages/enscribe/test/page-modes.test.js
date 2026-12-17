@@ -91,6 +91,9 @@ const frame = () => document.querySelector('.enscribe-edit-main');
 const inForce = () => frame()?.getAttribute('data-enscribe-mode') ?? null;
 const press = async (mode) => { button(mode).click(); await settle(); };
 const status = () => document.querySelector('[data-edit-status]');
+/** The note beside the status that explains it: null when there is nothing to explain. */
+const note = () => { const n = document.querySelector('details.enscribe-edit-why'); return n.hidden ? null : n; };
+const sentence = () => note()?.querySelector('[data-edit-why]').textContent ?? null;
 /** Open the gear and give the document's settings in it, or null. */
 const documentSettings = async () => {
   const gear = document.querySelector('details.enscribe-shell-settings');
@@ -134,7 +137,7 @@ export async function run() {
     assert.ok(document.querySelector('[data-edit-pane="preview"]').contains(words), '#718: the page\'s own content, the very same nodes, stands beside the source');
     assert.equal(s.text, ARTICLE, 'the source pane holds the source');
     assert.ok(editing(), 'the address says the page is being edited');
-    assert.equal(status().textContent, '', 'nothing is changed, so nothing is said');
+    assert.deepEqual([status().textContent, note()], ['', null], 'nothing is changed, so nothing is said');
     assert.equal(document.querySelector('[data-edit-save]').hidden, true, 'a page that cannot be saved has no Save');
     assert.ok(await documentSettings(), 'the gear now holds the document\'s settings too');
     s.type(ARTICLE.replace('</meta>\n', '</meta>\n\n<config theme=tufte />\n'));
@@ -146,7 +149,13 @@ export async function run() {
     const shown = () => document.querySelector('[data-edit-pane="preview"]').textContent;
     assert.ok(shown().includes('The CHANGED words.'), 'the page beside the source follows it');
     assert.equal(status().textContent, 'Changed here only', 'the change is in this tab, and the bar says so');
-    assert.equal(status().title, 'The change is in this browser tab only. Load the page again to bring the published page back.', 'the hover text says what that means');
+    assert.equal(sentence(), 'The change is in this browser tab only. Load the page again to bring the published page back.', 'a note beside it says what that means');
+    note().open = true;
+    s.type(ARTICLE.replace('first', 'CHANGED AGAIN')); await settle();
+    assert.equal(note().open, true, 'opened, it stays open while the reader types');
+    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.equal(note().open, false, 'Escape closes it, as it closes the notes of the settings');
+    s.type(ARTICLE.replace('first', 'CHANGED')); await settle();
     await press('view');
     assert.equal(inForce(), 'view', 'View is the page alone');
     assert.ok(shown().includes('The CHANGED words.'), '#718: View shows the changed page');
@@ -457,6 +466,43 @@ export async function run() {
     assert.deepEqual([new URLSearchParams(location.search).get('page'), pressed(), editing()], ['two', VIEW, false], 'going back to a page that was open for editing keeps the state the reader chose last, and the address says it');
   });
   console.log('PASS: page-modes — on a live website, a changed page keeps its references, links and included files');
+
+  // ── A change stays when the reader goes to another page and comes back (#469) ────────────────────────
+  await page({ search: '?page=one' }, async () => {
+    const s = standIn();
+    const root = await mountLiveShell('#root', 'site.emd', { editorFactory: s.factory, editDebounceMs: 0 });
+    const region = root.querySelector('[data-enscribe-content]');
+    const go = async (search) => { const a = document.createElement('a'); a.href = search; root.append(a); a.click(); a.remove(); await settle(); };
+    const says = () => [status().textContent, frame() === null];
+    const published = { one: seen(region) };
+    await go('?page=bk&chapter=second'); published.second = seen(region); await go('?page=bk&chapter=first'); published.first = seen(region);
+
+    await go('?page=one'); await press('side');
+    const source = s.text; s.type(source.replace('Change me.', 'It is changed.')); await settle(); await press('view');
+    const changed = seen(region); const mounts = s.mounts;
+    assert.ok(changed.includes('It is changed.'));
+    await go('?page=two'); assert.deepEqual(says(), ['', true], 'another page says nothing of it');
+    await go('?page=one');
+    assert.deepEqual(says(), [SAVE_STATUS.here.text, true], '#469: the changed page says so in View, before an editor is there');
+    assert.equal(sentence(), SAVE_STATUS.here.title);
+    assert.ok(seen(region) === changed && s.mounts === mounts, 'and it is the page the reader left');
+    await press('edit'); assert.ok(s.text.includes('It is changed.'), 'the editor opens with the change in it');
+
+    // Left in Edit at once after typing: the page the reader comes back to has it all the same.
+    s.type(source.replace('Change me.', 'Changed twice.')); await go('?page=two'); await press('view'); await go('?page=one');
+    assert.deepEqual([region.textContent.includes('Changed twice.'), ...says()], [true, SAVE_STATUS.here.text, true], 'a change that was never drawn is there');
+    await press('side'); s.type(source); await settle(); assert.deepEqual(says(), ['', false], 'undone by hand, it is no change'); await press('view');
+    await go('?page=two'); await go('?page=one'); assert.deepEqual([seen(region) === published.one, ...says()], [true, '', true], 'and the page is the published one');
+
+    // A chapter's change is the book's: there when the reader comes back to the book, in every chapter that shows it.
+    await go('?page=bk&chapter=second'); await press('side'); s.type(s.text.replace('Beta', 'Gamma')); await settle(); await press('view');
+    await go('?page=two'); assert.deepEqual(says(), ['', true]);
+    await go('?page=bk&chapter=first');
+    assert.deepEqual([seen(region), ...says()], [published.first.replaceAll('Beta', 'Gamma'), SAVE_STATUS.here.text, true], 'a book the reader comes back to is changed as they left it, and says so');
+    await go('?page=bk&chapter=second'); assert.equal(seen(region), published.second.replaceAll('Beta', 'Gamma'), 'in the chapter that was changed too');
+    await go('?page=bk'); assert.deepEqual([status().textContent, offered()], [SAVE_STATUS.here.text, []], 'and on the cover, which has no editor and shows the book\'s words');
+  });
+  console.log('PASS: page-modes — on a live website a change stays over the pages of the site, and a changed page says so before an editor opens (#469)');
 
   // ── Strict mode is the main file's, for every file, read and edited alike (#460, #719) ──────────────
   for (const search of ['?page=strict', '?page=strict-book&chapter=only']) {

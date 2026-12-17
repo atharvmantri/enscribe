@@ -85,12 +85,12 @@ const READING_ERROR = /could not load library source “gone\.bib”: [^<]*/g;
 async function inPage(html, path, body) {
   const dom = new JSDOM(html, { url: `https://example.org/site/${path}` });
   const { window } = dom;
-  const stored = new Map();
-  const storage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: (k) => stored.delete(k) };
+  const storing = () => { const stored = new Map(); return { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: (k) => stored.delete(k) }; };
+  const storage = storing();
   Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
   window.matchMedia = () => ({ matches: true, addEventListener() {} });
   window.scrollTo = () => {};
-  const names = { window, document: window.document, location: window.location, history: window.history, localStorage: storage };
+  const names = { window, document: window.document, location: window.location, history: window.history, localStorage: storage, sessionStorage: storing() };
   const keep = Object.fromEntries(Object.keys(names).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
   for (const [k, value] of Object.entries(names)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   try { return await body(window.document); } finally {
@@ -166,6 +166,8 @@ export async function run_tests() {
         type(FILES[file].replaceAll('Change me.', 'It is changed.')); await press('view');
         assert.equal(asRead(document), asBuilt.replaceAll('Change me.', 'It is changed.'), `${path}: a change shows, and nothing else of the page changes`);
         assert.equal(document.querySelector('[data-edit-status]').textContent, SAVE_STATUS.here.text, `${path}: the status says where the change is`);
+        const keptAs = () => { const entry = JSON.parse(sessionStorage.getItem(`enscribe:change:/site/${path}`)); if (!entry) return null; const again = new JSDOM(html, { url: document.location.href }).window.document; again.querySelector('.content').innerHTML = entry.html; return asRead(again); };
+        assert.equal(keptAs(), asRead(document), `${path}: what the tab keeps is the page as it shows (#469)`);
         await press('edit');
         const at = path.endsWith('extra.html') ? FILES[file].lastIndexOf('Change me.') : FILES[file].indexOf('Change me.');   // that chapter's own
         type(`${FILES[file].slice(0, at)}<section #sec:new | New>\n\n${FILES[file].slice(at)}`); await press('view');
@@ -173,6 +175,7 @@ export async function run_tests() {
         await press('edit');
         type(FILES[file]); await press('view');
         assert.equal(asRead(document), asBuilt, `${path}: the change undone gives back the page as it was built`);
+        assert.equal(keptAs(), null, `${path}: and nothing of it is kept`);
         assert.equal(mounts, 1, `${path}: one editor, opened once`);
         assert.equal(document.querySelectorAll('[class*="ref-error"]').length, 0, `${path}: no reference is missing`);
       });
@@ -299,7 +302,7 @@ async function inBrowser(dir, from) {
     buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join(),
     mode: document.querySelector('.enscribe-edit-main')?.getAttribute('data-enscribe-mode') ?? null,
     frames: document.querySelectorAll('.enscribe-edit-main').length, editors: document.querySelectorAll('.cm-content').length,
-    status: document.querySelector('[data-edit-status]')?.textContent, hover: document.querySelector('[data-edit-status]')?.title,
+    status: document.querySelector('[data-edit-status]')?.textContent, why: document.querySelector('[data-edit-why]')?.textContent,
     edit: new URLSearchParams(location.search).has('edit'), engine: typeof window.enscribe !== 'undefined',
   }));
   const press = (p, mode) => p.click(`button[data-enscribe-mode="${mode}"]`);
@@ -395,7 +398,7 @@ async function inBrowser(dir, from) {
     p = await open('/group/about/?edit');
     await until(p, () => document.querySelector('[data-edit-status]').textContent.startsWith('The editor'), 'a failed load is said');
     const failed = await state(p);
-    assert.deepEqual([failed.status, failed.hover, failed.pressed, failed.edit], [SAVE_STATUS.notLoaded.text, SAVE_STATUS.notLoaded.title, 'View', false], 'the page stays as it is, in View');
+    assert.deepEqual([failed.status, failed.why, failed.pressed, failed.edit], [SAVE_STATUS.notLoaded.text, SAVE_STATUS.notLoaded.title, 'View', false], 'the page stays as it is, in View');
     refuse = false;
     await press(p, 'edit'); await until(p, editor, 'a second press tries again');
     assert.equal((await state(p)).status, '');
@@ -404,7 +407,7 @@ async function inBrowser(dir, from) {
     p = await browser.page(false); await p.goto(pathToFileURL(join(out, 'group/about/index.html')).href);
     await press(p, 'edit');
     await until(p, () => document.querySelector('[data-edit-status]').textContent !== '' && document.querySelector('[data-edit-status]').textContent !== 'Opening…', 'from the disk, it is said');
-    assert.deepEqual([(await state(p)).status, (await state(p)).hover], [SAVE_STATUS.fromDisk.text, SAVE_STATUS.fromDisk.title], 'a page opened from the disk says why it cannot be edited');
+    assert.deepEqual([(await state(p)).status, (await state(p)).why], [SAVE_STATUS.fromDisk.text, SAVE_STATUS.fromDisk.title], 'a page opened from the disk says why it cannot be edited');
     await p.goto(pathToFileURL(join(out, 'strict/index.html')).href); await wait(300);
     assert.deepEqual([(await state(p)).status, (await state(p)).pressed], ['', 'View'], 'and the next one says nothing: there no page can be edited');
 
