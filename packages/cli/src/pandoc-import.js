@@ -1374,6 +1374,11 @@ const isStatementRow = (r) => VOCABULARY[r.selectors?.to?.name]?.category === 't
 const testsName = (r) => r.selectors.to.attrs.some((a) => a.name === 'name');
 const QUARTO_TITLE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && testsName(r)).map((r) => r.id);
 const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && !testsName(r));
+/**
+ * The Quarto table's callouts (#820), read from its own rows by their shape, as its statements are: a row whose `to` names
+ * `aside`. With a case, it says the settings for the callout's looks and its other classes and attributes.
+ */
+const QUARTO_CALLOUT_SETTINGS_ROWS = QUARTO_OWN_ROWS.filter((r) => r.selectors?.to?.name === 'aside' && r.variant !== undefined);
 /** A statement's own class: the class of the row that makes its element by a class (`Div.proof`, `proof`), if any. */
 const OWN_CLASS = Object.fromEntries(QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant === undefined && r.selectors.from.classes.length === 1)
   .map((r) => [r.selectors.to.name, r.selectors.from.classes[0]]));
@@ -1463,6 +1468,12 @@ const CASES = {
   // `prf-` or a `rem-` block may carry too) and `name=`.
   ...Object.fromEntries(QUARTO_ATTRIBUTE_ROWS.map((r) => [r.id,
     (n) => kvs(n).some(([k]) => k !== 'name') || classesOf(n).some((c) => c !== OWN_CLASS[r.selectors.to.name])])),
+  // A callout's attributes other than `title=` (its settings for its looks among them) and its classes other than its own:
+  // the row of its own kind, decided together, since each sets the type its kind's main row sets ("Cases decided together").
+  [QUARTO_CALLOUT_SETTINGS_ROWS.map((r) => r.id).join(' ')]: (n) => {
+    const row = QUARTO_CALLOUT_SETTINGS_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]));
+    return row && (kvs(n).some(([k]) => k !== 'title') || classesOf(n).some((c) => c !== row.selectors.from.classes[0])) ? row.id : null;
+  },
   // Its kind as the view sees it (a starred one without its `*`): a kind with a row of its own is known.
   'latex-theorem-unknown': (n) => theoremShaped(n) && !_rows.rowsOf('Div')?.some((r) => r.variant === undefined
     && r.selectors.from.attrs.length === 0 && r.selectors.from.classes.length === 1 && r.selectors.from.classes[0] === pandocView(n).classes[0]),
@@ -2351,6 +2362,20 @@ const BUILDERS = {
     // With a body, the caption is given apart, so the body is not read as one: an empty caption where it has none.
     const given = caption.length ? { ...makeTag('caption', caption), form: short ? 'short' : 'long' } : { ...makeTag('caption', []), selfClosing: true };
     return { ...makeTag('fig', [...body, given], opts), form: 'long' };
+  },
+  // A callout (the Quarto table's `quarto-callout-…`, #820): an aside of its kind, titled by `title=`, or else by a heading
+  // that is its first block, taken in as Quarto takes it (a heading taken in keeps no id, as a statement's); with neither,
+  // it has no title. Its other blocks are its content, mapped where they stand in an aside, so a heading among them is a
+  // paragraph. The title is the aside's `<title>`, which keeps a heading's markup.
+  aside(n, at, taken, attrs) {
+    const typed = kvs(n).find(([k]) => k === 'title')?.[1];
+    const blocks = blocksOf(n);
+    const heading = !typed && blocks[0]?.t === 'Header' ? blocks[0] : null;
+    if (heading?.c[1][0]) _titleIds.push(heading.c[1][0]);
+    const title = typed ? [{ t: 'Str', c: typed }] : heading ? heading.c[2] : null;
+    const inAside = { ...FLOW, container: 'aside' };
+    const titled = title ? [{ ...makeTag('title', mapInlines(title, inAside)), paragraphUnwrapped: true }] : [];
+    return { ...makeTag('aside', [...titled, ...mapBlocks(heading ? blocks.slice(1) : blocks, inAside)], placed('aside', attrs)), form: 'long' };
   },
   // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
   // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.

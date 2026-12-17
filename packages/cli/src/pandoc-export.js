@@ -999,7 +999,9 @@ function carriesLabel(n, at) {
 function prepareLabels(canonical, doc, table) {
   const labels = INTERCHANGE[table]?.labels;
   if (!labels || typeof labels !== 'object') return null;
-  const theirs = new Map(Object.entries(labels).filter(([, ours]) => ours).map(([fmt, ours]) => [ours, fmt]));
+  // Enscribe's prefix is written as the first of the format's that gives it ("`labels`": Quarto's `fig-` and `lst-` give `fig:`).
+  const theirs = new Map();
+  for (const [fmt, ours] of Object.entries(labels)) if (ours && !theirs.has(ours)) theirs.set(ours, fmt);
   const renamed = new Map();
   const ids = new Set();
   const nodes = [];

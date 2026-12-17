@@ -1260,10 +1260,15 @@ twice. An element with no prefix of its own keeps the renamed id with a number a
 (`fig:a-2`), so that a reference can still reach it. Which citations are references is a
 row of the format's table, whose case reads this map ("The Quarto table").
 
-So that each direction undoes the other, the map is one to one: the format's prefixes
-are different from one another, and so are Enscribe's; no prefix begins with another
-prefix of the same side; and each of Enscribe's prefixes ends with `:`, the form of an
-Enscribe label (check 13). The guard holds each of Enscribe's prefixes to the
+So that each direction undoes the other, the format's prefixes are different from one
+another; no prefix begins with another prefix of the same side; and each of Enscribe's
+prefixes ends with `:`, the form of an Enscribe label (check 13). Two of the format's
+prefixes may give one of Enscribe's where Enscribe has one kind for two of the format's
+(Quarto's listing is a figure, `lst-` and `fig-` both `fig:`; its five callouts are boxes,
+each `box:`; ruled 2026-12-17, #820): reading, each is renamed to it; writing, Enscribe's
+prefix is written as the first of them the map lists (`fig:` as `fig-`, `box:` as `nte-`).
+So Enscribe's ids read back as themselves, and a label of the format's second kind reads
+back as the first's (`lst-a` as `fig-a`), its reference with it. The guard holds each of Enscribe's prefixes to the
 prefixes a `<ref>` knows (`ref.md`), since the compiler does not read the engine.
 
 A format's prefix may map to nothing (`'cnj-': ~`): a kind the format names and Enscribe
@@ -1629,7 +1634,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
 - **The document.** Quarto numbers an equation, a figure or a table only when it
   carries a label, and a reference prints Quarto's word, with its capital ("Figure 1").
   The row keyed by the document, `Pandoc`, sets both in the document's `<config>`:
-  `number-equations=labeled` and the same for figures and tables, and
+  `number-equations=labeled` and the same for figures, tables and boxes (a callout,
+  below), and
   `ref-prefix-fig=Figure` and the same for tables, equations and sections, and for the
   theorems and proofs Enscribe has an element for (`ref-prefix-thm=Theorem`, …, `Remark`). The words are
   the default of the choice of reference words (ruled on #187, 2026-12-10; its value
@@ -1716,12 +1722,15 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   no title: Quarto's word ("Note") is not put in as a title the author did not write. Its
   other blocks are its content, mapped where they stand in an aside, so a heading among
   them is a paragraph and opens no section of the document. A **labelled** callout
-  (`#nte-…`, `#tip-…`, `#wrn-…`, `#cau-…`, `#imp-…`) is numbered, in Enscribe's one series
-  of boxes ("Box 1"), where Quarto counts each kind apart ("Note 1"), and the rows' notes
-  say so; one with no label is not numbered, as in Quarto. Its **settings for its looks**
-  (`collapse`, `icon`, `appearance`) are not kept, and its row says so, as the row of a
-  statement's attributes does (`quarto-callout-…-settings`); its other classes and
-  attributes are not kept either, in the same line.
+  (`#nte-…`, `#tip-…`, `#wrn-…`, `#cau-…`, `#imp-…`) is numbered, by the document's
+  `number-boxes=labeled`, in Enscribe's one series of boxes ("Box 1"), where Quarto counts
+  each kind apart ("Note 1"), and the rows' notes say so; one with no label is not
+  numbered, as in Quarto. (One whose id is no callout's label is numbered too, where
+  Quarto leaves it.) Its **settings for its looks** (`collapse`, `icon`, `appearance`)
+  are not kept, and its row says so, as the row of a statement's attributes does
+  (`quarto-callout-…-settings`, one for each kind, decided together, since each sets the
+  type its kind's row sets); its other classes and attributes are not kept either, in the
+  same line.
 - **A passage written for one output** (`::: {.content-visible when-format="html"}`,
   `[words]{.content-hidden unless-format="pdf"}`; #825) is read by the Quarto reader as
   Quarto's page reads it ("The Quarto reader"): the import keeps what Quarto's web page
@@ -2383,9 +2392,10 @@ The generator refuses to write the module, naming the file and the row, when:
 13. `reader`, `labels`, `starred` or `numbered-outputs` is in a file that extends no other;
     `starred` is not `true`; `numbered-outputs` is not a list of words; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
-    the word `target` nor a map of strings, or, as a map, has an empty prefix, gives two of the format's prefixes or two of
-    Enscribe's the same value, has a prefix that begins with another prefix of the same
-    side, or has an Enscribe prefix that does not end with `:`.
+    the word `target` nor a map of strings, or, as a map, has an empty prefix, has two
+    different prefixes of one side of which one begins with the other, or has an Enscribe
+    prefix that does not end with `:` (two of the format's prefixes may give one of
+    Enscribe's, "`labels`").
 14. a `macro` is in a file with no `reader` (on an export row, check 1 refuses it); it is not one line,
     with no space round it and no `%`, that defines one command (`\newcommand` or
     `\renewcommand`, with its arguments and a default for the first) whose body is one

@@ -33141,6 +33141,12 @@ export const INTERCHANGE = deepFreeze({
         "exr-": null,
         "alg-": null,
         "sol-": null,
+        "lst-": "fig:",
+        "nte-": "box:",
+        "tip-": "box:",
+        "wrn-": "box:",
+        "cau-": "box:",
+        "imp-": "box:",
       },
       "text": [
         "Str",
@@ -44664,7 +44670,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -44689,6 +44695,11 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "number-tables",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-boxes",
                   "op": "=",
                   "value": "labeled",
                 },
@@ -45105,6 +45116,363 @@ export const INTERCHANGE = deepFreeze({
               "name": "table",
               "classes": [],
               "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "quarto-lst",
+          "from": "Div[id^=lst-]",
+          "example": "::: {#lst-probe}\n```python\nprint(\"probe\")\n```\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id][type=code]",
+          "note": "A listing is a figure that holds its code (ruled 2026-12-17), mapped by the figure rows: its caption the block's last paragraph, where the block holds more, or else `lst-cap=`, of the block or of the code block in it. It is numbered among the figures, where Quarto numbers listings on their own (\"Listing 1\"), and a reference to it prints the figure's word and number (#827).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lst-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "code",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-note",
+          "from": "Div.callout-note",
+          "example": "::: {.callout-note #nte-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=note][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Note 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-note-settings",
+          "from": "Div.callout-note",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-note collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=note]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-tip",
+          "from": "Div.callout-tip",
+          "example": "::: {.callout-tip #tip-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=tip][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Tip 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-tip-settings",
+          "from": "Div.callout-tip",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-tip collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=tip]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-warning",
+          "from": "Div.callout-warning",
+          "example": "::: {.callout-warning #wrn-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=warning][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Warning 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-warning-settings",
+          "from": "Div.callout-warning",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-warning collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=warning]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-caution",
+          "from": "Div.callout-caution",
+          "example": "::: {.callout-caution #cau-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=caution][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Caution 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-caution-settings",
+          "from": "Div.callout-caution",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-caution collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=caution]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-important",
+          "from": "Div.callout-important",
+          "example": "::: {.callout-important #imp-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=callout][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto's `important` is Enscribe's `callout`, its type for emphasis. Quarto numbers a labelled one as \"Important 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-important-settings",
+          "from": "Div.callout-important",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-important collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=callout]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+              ],
             },
           },
         },
@@ -49623,7 +49991,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -49648,6 +50016,11 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "number-tables",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-boxes",
                   "op": "=",
                   "value": "labeled",
                 },
@@ -50075,6 +50448,374 @@ export const INTERCHANGE = deepFreeze({
               "name": "table",
               "classes": [],
               "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-lst",
+          "from": "Div[id^=lst-]",
+          "example": "::: {#lst-probe}\n```python\nprint(\"probe\")\n```\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id][type=code]",
+          "note": "A listing is a figure that holds its code (ruled 2026-12-17), mapped by the figure rows: its caption the block's last paragraph, where the block holds more, or else `lst-cap=`, of the block or of the code block in it. It is numbered among the figures, where Quarto numbers listings on their own (\"Listing 1\"), and a reference to it prints the figure's word and number (#827).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lst-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "code",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-note",
+          "from": "Div.callout-note",
+          "example": "::: {.callout-note #nte-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=note][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Note 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-note-settings",
+          "from": "Div.callout-note",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-note collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=note]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-tip",
+          "from": "Div.callout-tip",
+          "example": "::: {.callout-tip #tip-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=tip][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Tip 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-tip-settings",
+          "from": "Div.callout-tip",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-tip collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=tip]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-warning",
+          "from": "Div.callout-warning",
+          "example": "::: {.callout-warning #wrn-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=warning][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Warning 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-warning-settings",
+          "from": "Div.callout-warning",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-warning collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=warning]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-caution",
+          "from": "Div.callout-caution",
+          "example": "::: {.callout-caution #cau-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=caution][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Caution 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-caution-settings",
+          "from": "Div.callout-caution",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-caution collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=caution]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-important",
+          "from": "Div.callout-important",
+          "example": "::: {.callout-important #imp-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=callout][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto's `important` is Enscribe's `callout`, its type for emphasis. Quarto numbers a labelled one as \"Important 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-important-settings",
+          "from": "Div.callout-important",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-important collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=callout]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+              ],
             },
           },
           "inherited": "quarto",

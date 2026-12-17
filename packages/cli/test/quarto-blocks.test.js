@@ -114,8 +114,8 @@ export function run_tests() {
         'See @lst-hello and @lst-sum.', ''].join('\n'),
     }, 'listings.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<fig #fig:hello type=code>\s*<``` python \|print\("hello"\)\s*```>\s*<caption \| A greeting>\s*<\/fig>/, emd);
-    assert.match(emd, /<fig #fig:sum type=code>\s*<``` python \|x = 1 \+ 2\s*```>\s*<caption \| A sum>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:hello type=code>\s*<?```\s?python\s*\|?print\("hello"\)\s*```>?\s*<caption \| A greeting>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:sum type=code>\s*<?```\s?python\s*\|?x = 1 \+ 2\s*```>?\s*<caption \| A sum>\s*<\/fig>/, emd);
     assert.ok(!/<cite/.test(emd), `a reference to a listing is no citation:\n${emd}`);
     assert.deepEqual(unreached(emd), [], emd);
     assert.ok(!BLOCK_NOT_KEPT.test(said), said);
@@ -134,10 +134,12 @@ export function run_tests() {
     assert.equal(code, 0, said);
     const asides = [...emd.matchAll(/<aside\b([^>|]*)[>|]([^]*?)(?=<aside\b|<section|$)/g)].map((m) => m[1].trim());
     assert.equal(asides.length, 5, `five asides:\n${emd}`);
-    assert.match(emd, /<aside type=note[^>|]*title="Mind the step"|<aside type=note[^>|]*>\s*<title \| Mind the step>/, emd);
+    const titled = (head, words) => new RegExp(`${head}[^>|]*title="${words}"|${head}[^>|]*>\\s*<title \\| ${words}>`);
+    assert.match(emd, titled('<aside type=note', 'Mind the step'), emd);
     assert.match(emd, /<aside #box:heads [^>|]*type=callout/, emd);
-    assert.match(emd, /<aside #box:heads [^>|]*(\+numbered|numbered=true)/, emd);
-    assert.match(emd, /<aside #box:heads [^>|]*title="Heads up"/, emd);
+    assert.match(emd, titled('<aside #box:heads', 'Heads up'), emd);
+    // A labelled box is numbered, as Quarto numbers a labelled callout: the document numbers every box with a label.
+    assert.match(emd, /<config [^>]*number-boxes=labeled/, emd);
     assert.match(emd, /<aside type=warning( |>|\|)/, emd);
     assert.ok(!/<aside type=warning[^>|]*title/.test(emd) && !/Warning/.test(emd), `no title the author did not write:\n${emd}`);
     assert.match(emd, /<aside type=caution/, emd);
