@@ -802,15 +802,15 @@ export async function mountLiveBook(target, source, options = {}) {
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
   const { numbered, file: loadedFile } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
-  const data = linksToSite(site);
-  Object.assign(loadedFile.data, data);
+  const links = linksOfCopy(site);
+  Object.assign(loadedFile.data, links.data);
   // (loadAndAssembleMaster ran the global pass once, over the whole book, reading every file it names before any
   // chapter compiles: it numbers every target and resolves every cross-reference without rendering.)
   const book = liveBook({
     region: root, proc, source, masterName, numbered, file: loadedFile,
     loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {},
     control: standaloneControl({ editor, editorFactory, edit }),
-    debounceMs: editDebounceMs, assets: { files, site }, fileData: () => data,
+    debounceMs: editDebounceMs, assets: { files, site }, fileData: () => links.data, finish: links.finish,
   });
   // #221: inject the active book-nav CSS once (no-op at defaults — a default book adds none).
   injectBookNavStyles(book.bookNav);
@@ -1215,16 +1215,16 @@ export async function mountLiveArticle(target, source, options = {}) {
   if (!root) {
     throw new Error(`mountLiveArticle: target not found: ${String(target)}`);
   }
-  const data = linksToSite(site);
-  const { html, loaded } = await readMaster(source, { ...pipelineOptions, masterName, loadSource, data });
+  const links = linksOfCopy(site);
+  const { html, loaded } = await readMaster(source, { ...pipelineOptions, masterName, loadSource, data: links.data });
   // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
   // every injected script (hover previews, mermaid) dead.
-  swapLiveContent(root, html, { files, site });
+  swapLiveContent(root, links.finish(html), { files, site });
 
   const control = standaloneControl({ editor, editorFactory, edit });
   if (!control) return root;
   const proc = getPipeline(pipelineOptions);
-  const render = (edited) => renderLoaded({ proc, source: edited, masterName, loaded, data });
+  const render = (edited) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data }));
   const changes = pageChanges(() => source);
   await control.show({
     region: root, changes,
@@ -1419,16 +1419,11 @@ function showSiteArticle({ control, region, proc, file, changes, undrawn, render
  */
 export async function editBuiltPage({ page, source, references, mode, kept = null, gone = false, editorFactory }) {
   const proc = getPipeline({ documentFontsCss: 'skip', katexCss: 'skip', dslMode: 'skip' });   // the page's head has the first two
-  const targets = new Map(Object.entries(references.targets));
-  const site = siteLinks({
-    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
-  });
-  const addressOf = (slug, stem) => {
+  const links = builtSiteLinks(references, (slug, stem) => {
     if (slug === page.slug && page.chapter != null) return `${stem ?? 'index'}.html`;   // within this book
     const to = references.pages[slug];
     return to ? `${page.up}${to.address}${stem ? `${stem}.html` : ''}` || './' : null;
-  };
-  const links = { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
+  });
   const loaded = Object.fromEntries(Object.entries(source.files).map(([name, file]) => [name, typeof file === 'string' ? { content: file } : file]));
   const region = document.querySelector('.enscribe-site .content');
   const control = createModeControl({ corner: document.querySelector('.enscribe-shell-actions'), editorFactory, up: page.up, mode });
@@ -1522,25 +1517,40 @@ function swapLiveContent(region, html, assets = {}) {
 function showFiles(region, { pageSrcDir = null, files = null, site = null } = {}) {
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
   if (files) showCarriedFiles(region, files);
-  if (site) resolveWebsitePageAssets(region, site.address);
+  if (site) resolveWebsitePageAssets(region, publishedAt(site, site.slug));
+}
+
+/** Where a page of a site is published, for a one-file copy of one of its pages (#824): its folder, or a book's chapter. */
+const publishedAt = (site, slug, stem = null) => {
+  const page = site.references.pages[slug];
+  return page ? new URL(`${page.address}${stem ? `${stem}.html` : ''}`, site.base).href : null;
+};
+
+/**
+ * What a page of a built site refers to in the others, from the site's references (`enscribe-references.json`: each
+ * page's place and each target's): the run file's start (`data`), and `finish`, which writes each reference to another
+ * page as the address `addressOf` gives (routesToAddresses). The editor on a built page (#719) and a one-file copy of a
+ * page (#824) both read the site so.
+ */
+function builtSiteLinks(references, addressOf) {
+  const targets = new Map(Object.entries(references.targets));
+  const site = siteLinks({
+    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
+  });
+  return { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
 }
 
 /**
- * A one-file copy of a website's page carries where the site is published (#824; delivery-modes.md §Mode:
- * Single-file): there a link written by a page's name leads to that page, as on the site itself
- * (resolvePageSlugLinksInTree, by the resolver the run file carries).
- * @param {{address: string, pages: Record<string, {address: string, title: string}>}|null} site
+ * A one-file copy of a website's page (#824; delivery-modes.md §Mode: Single-file) carries where the site is published:
+ * its references to the site's pages lead there, as they lead on the site itself. Its own routes stay its own.
+ * @returns {{data: object, finish: (html: string) => string}}
  */
-function linksToSite(site) {
-  if (!site) return {};
-  return {
-    [ENSCRIBE_PAGE_LINK_RESOLVER]: (slug, { empty }) => {
-      const page = Object.hasOwn(site.pages, slug) ? site.pages[slug] : null;
-      if (!page) return { broken: true, label: empty ? slug : undefined };
-      return { href: page.address, label: empty ? page.title : undefined };
-    },
-  };
+function linksOfCopy(site) {
+  if (!site) return { data: {}, finish: (html) => html };
+  const links = builtSiteLinks(site.references, (slug, stem) => (slug === site.slug ? null : publishedAt(site, slug, stem)));
+  return { data: links.data(site.slug), finish: (html) => links.finish(html, site.slug) };
 }
+
 
 // #626: a one-file page's display pass — the website's page-asset pass (resolveWebsitePageAssets, #352)
 // with the files the page carries as its base instead of a page folder: a content `src` that names a
@@ -2073,11 +2083,14 @@ export async function mountLiveDocument(target, source, options = {}) {
   // theme-variant> default on the root (the live variant-drop fix) so the corner's bindSettingsPanel captures
   // it as the document default the reader tier falls back to.
   if (type !== 'website') {
-    applyDocumentThemeVariant(readMasterConfig(proc, source));
+    // #824: a one-file copy of a website's page looks as the page does on the site: the site's theme and light or dark.
+    const look = site ? new Map([['theme', site.theme], ['theme-variant', site.variant]]) : null;
+    applyDocumentThemeVariant(look ?? readMasterConfig(proc, source));
     // #452: a live standalone BOOK loses its `<config theme>` at the renderChapter/extractBookPart seam, so
     // inject the token theme into the head here (the static separate-pages book does the same in pageShell).
     // Article-only surfaces keep their theme from their own render, so this is scoped to the book.
-    if (type === 'book') applyDocumentTheme(readMasterConfig(proc, source));
+    if (look) applyDocumentTheme(look);
+    else if (type === 'book') applyDocumentTheme(readMasterConfig(proc, source));
     // An article that can be edited gets its corner from its own mount, with the control (standaloneControl), and
     // so does a book; a page that cannot has the gear alone. The gear's document tier is an article's: a BOOK is
     // deliberately excluded on BOTH surfaces, and this narrowing is kept on purpose: a book's live loop edits its

@@ -389,8 +389,9 @@ const FILE_MIME = {
  *   (default) references the pinned jsDelivr package; `inlined` embeds engine + CSS + display assets in
  *   the file so it opens from `file://` with no network (a diagram's library still loads from the web). `siblings` is invalid for a single file
  *   (there are no siblings) and throws.
- * @param {object|null} [opts.site] - a one-file copy of a website's page (#824): where the site is published, the page's
- *   address and each page's (`{address, pages: {slug: {address, title}}}`); the files the page links to are the site's
+ * @param {object|null} [opts.site] - a one-file copy of a website's page (#824): `{slug, base, references, theme, variant}`,
+ *   the page's name, where the site is published, its references (each page's place and each target's) and its look; the
+ *   files the page links to are the site's
  * @param {(msg:string)=>void} [opts.warn=console.warn] - warning sink (the CLI silences it under --quiet).
  * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], diagrams: boolean|null, delivery: string }}
  *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the

@@ -399,11 +399,7 @@ function parseCommandArgs(args) {
     else if (a === '--single-page') opts.pages = 'single';
     else if (a === '--live') opts.live = true;
     else if (a === '--single-file') opts.singleFile = true;
-    else if (a === '--site-url') {
-      const v = args[++i];
-      if (!/^https?:\/\/\S+$/.test(v ?? '')) throw new CliError(`--site-url needs the address the site is published at (https://…), not "${v ?? ''}"`);
-      opts.siteUrl = v.endsWith('/') ? v : `${v}/`;
-    } else if (a === '--one-file') {
+    else if (a === '--site-url') opts.siteUrl = siteAddress(args[++i]); else if (a === '--one-file') {
       const v = args[++i];
       if (!v || v.startsWith('-')) throw new CliError('--one-file needs the name of a page of the site (its slug)');
       (opts.oneFile ??= []).push(v);
@@ -950,27 +946,40 @@ function readDefaultCss() {
 }
 
 /**
+ * Where a website is published, as `--site-url` gives it (#824): the address of the folder its home page stands in,
+ * with no query or `#…`; it ends in `/`, so the pages' addresses are made from it.
+ */
+function siteAddress(given) {
+  let url;
+  try { url = new URL(given ?? ''); } catch { url = null; }
+  if (!url || !/^https?:$/.test(url.protocol) || url.search || url.hash || /\.[a-z0-9]+$/i.test(url.pathname)) {
+    throw new CliError(`--site-url needs the address of the folder the site is published at, such as https://example.org/site/ (not "${given ?? ''}")`);
+  }
+  return url.pathname.endsWith('/') ? url.href : `${url.href}/`;
+}
+
+/**
  * The pages of a website written also as one file each (#824; delivery-modes.md §Mode: Single-file, "A page of a website,
  * as one file"): beside the page, named after it, from the same source, with everything inside. Each carries where the
  * site is published, so its links lead there from a downloaded copy.
  * @returns {Map<string, string>} outputPath → HTML
  */
-function oneFileCopies(opts, published, pages) {
+function oneFileCopies(opts, { references, sourceOf, look }, pages) {
   const copies = new Map();
   if (!opts.oneFile?.length) return copies;
   if (!opts.siteUrl) throw new CliError('--one-file needs --site-url: the copy leads to the published site, so the build must know where it is');
-  const site = { pages: Object.fromEntries([...published].map(([slug, page]) => [slug, { address: opts.siteUrl + page.address, title: page.title }])) };
   for (const slug of opts.oneFile) {
-    const page = published.get(slug);
+    const page = references.pages[slug];
     if (!page) throw new CliError(`--one-file ${slug}: the site has no page of that name`);
-    if (!page.source) throw new CliError(`--one-file ${slug}: that page is written in the site's main file, so it has no source of its own`);
+    const source = sourceOf.get(slug);
+    if (!source) throw new CliError(`--one-file ${slug}: that page is written in the site's main file, so it has no source of its own`);
     const path = `${page.address}${slug}.html`;
     if (pages.has(path)) throw new CliError(`--one-file ${slug}: the site has a page at ${path} already`);
-    const { html } = buildSingleFile({
-      master: page.source, delivery: 'inlined', site: { ...site, address: opts.siteUrl + page.address },
+    const res = buildSingleFile({
+      master: source, delivery: 'inlined', site: { slug, base: opts.siteUrl, references, ...look },
       warn: (m) => console.warn(`enscribe build (website): ${m}`),
     });
-    copies.set(path, html);
+    copies.set(path, res);
   }
   return copies;
 }
@@ -1019,7 +1028,7 @@ function doBuild(opts, diag) {
       // #402: the website builder reports each page's diagnostics through the seam as it
       // renders (channel 1 per page) and injects each page's own recap script (channel 3);
       // its warnings[] account (assembler/nav-level, site-scoped) keeps its console print.
-      const { pages, files, editable, assets, warnings, published } = buildStaticWebsite({
+      const { pages, files, editable, assets, warnings, site } = buildStaticWebsite({
         masterSource: source,
         masterDir,
         defaultCss: readDefaultCss(),
@@ -1027,7 +1036,7 @@ function doBuild(opts, diag) {
         ...(opts.siteUrl && { siteBaseUrl: opts.siteUrl }),
       });
       for (const w of warnings) console.warn(`enscribe build (website): ${w}`);
-      return { mode: 'website', pages, files, editable, assets, copies: oneFileCopies(opts, published, pages) };
+      return { mode: 'website', pages, files, editable, assets, copies: oneFileCopies(opts, site, pages) };
     }
     if (opts.siteUrl || opts.oneFile) throw new CliError('--site-url and --one-file apply to the build of a website');
     diag?.report(file);
@@ -1299,6 +1308,7 @@ export function run(argv, io = {}) {
       case 'render': {
         const opts = parseCommandArgs(rest);
         if (opts.help) { out.write(RENDER_HELP); return 0; }
+        if (opts.siteUrl || opts.oneFile) throw new CliError('--site-url and --one-file apply to `enscribe build` of a website');
         // --emit-css: print the default stylesheet and exit (audit W3 — the sheet the help
         // references must be obtainable). Needs no input document.
         if (opts.emitCss) { emit(readDefaultCss(), opts, out); return 0; }
@@ -1330,6 +1340,9 @@ export function run(argv, io = {}) {
         // A plain static build references sibling assets by construction, so the flag is rejected there.
         if (opts.assetDelivery && !opts.live && !opts.singleFile) {
           throw new CliError('--assets applies to --live or --single-file (a static build references sibling assets)');
+        }
+        if ((opts.siteUrl || opts.oneFile) && (opts.live || opts.singleFile)) {
+          throw new CliError('--site-url and --one-file apply to the build of a website, not to --live or --single-file');
         }
         if (opts.assetDelivery === 'siblings' && opts.singleFile) {
           throw new CliError('--single-file --assets siblings is invalid (a single file has no siblings); use cdn or inlined');
@@ -1378,7 +1391,7 @@ export function run(argv, io = {}) {
           if (!opts.output) {
             throw new CliError('a website build writes many pages — give an output directory with -o <dir>');
           }
-          for (const [rel, text] of [...result.pages, ...result.files, ...result.copies]) {
+          for (const [rel, text] of [...result.pages, ...result.files, ...[...result.copies].map(([path, copy]) => [path, copy.html])]) {
             const dest = join(opts.output, rel);
             mkdirGuarded(dirname(dest));
             writeFileGuarded(dest, text);
@@ -1395,7 +1408,10 @@ export function run(argv, io = {}) {
           if (existsSync(authorAssets)) cpGuarded(authorAssets, join(opts.output, 'assets'), { recursive: true });
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
-            for (const path of result.copies.keys()) out.write(`Wrote ${join(opts.output, path)}: the page as one file, with everything inside it. It needs no network, and its links lead to the published site.\n`);
+            for (const [path, copy] of result.copies) {
+              for (const line of singleFileWords(join(opts.output, path), copy)) out.write(`${line}\n`);
+              out.write(`Its links to the site lead to ${opts.siteUrl}.\n`);
+            }
             if (result.editable) out.write('The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads. Everyone can read them, comments included.\n');
           }
           diag.summary();

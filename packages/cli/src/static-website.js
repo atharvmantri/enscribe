@@ -226,10 +226,11 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
  * @param {string} opts.masterDir    - the master's directory (page srcs resolve relative to it)
  * @param {string} opts.defaultCss   - default.css text, inlined into each page
  * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`); the link previews name it
- * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[], published: Map<string,{title,address,source}> }}
+ * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[], site: object }}
  *   pages: outputPath → HTML; editable: the author asks for an editor on the pages (#719), and files: what is written
  *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics;
- *   published: slug → where the page stands in the site and the source it is written in (#824).
+ *   site: what a one-file copy of a page carries of the site (#824): its references (each page's place and each
+ *   target's), the source each page is written in, and its look (theme, light or dark).
  */
 // #719 (notes/specs/delivery-modes.md, "An editor on a built page"): what the pages of a site with `<config editable />`
 // load for their editor. The first three stand at the site's root; the source stands beside the page.
@@ -798,16 +799,15 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // A broken `<a {slug}>` does NOT fail the build (always-renders, #289 → the always-render decision):
   // PHASE 2's resolveSlugLinks already degraded each one to an inert `ref-error` marker and pushed a
   // warning. The build completes; the warnings surface on the CLI (cli.js prints the returned `warnings`).
-  if (files.size > 0) {
-    // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site.
-    files.set(REFERENCES_FILE, JSON.stringify({
-      pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
-      targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
-    }));
-  }
-  // Where each page stands in the site, and the source it is written in (none for a page written in the main file): what a
-  // one-file copy of a page carries of the site (#824).
+  // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site (#719), and
+  // a one-file copy of a page (#824), with the source each page is written in (none for one written in the main file)
+  // and the site's look.
+  const references = {
+    pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
+    targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
+  };
+  if (files.size > 0) files.set(REFERENCES_FILE, JSON.stringify(references));
   const sourceOf = new Map(pageData.map((d) => [d.slug, d.page?.src != null ? d.resolved?.sourcePath ?? null : null]));
-  const published = new Map([...pageInfo].map(([slug, { title }]) => [slug, { title, address: destPrefixOf(slug), source: sourceOf.get(slug) ?? null }]));
-  return { pages: pageMap, files, editable: files.size > 0, assets, warnings, published };
+  const look = { theme: KNOWN_THEMES.has(siteTheme) ? siteTheme : null, variant: themeVariant };
+  return { pages: pageMap, files, editable: files.size > 0, assets, warnings, site: { references, sourceOf, look } };
 }

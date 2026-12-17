@@ -39,6 +39,8 @@ enscribe_attributes:
       notes: |
         The browser saves the file the link points to, instead of opening it (HTML's
         `download`). It is about the page, not the document: an export leaves it out (#824).
+        Written `+download`: a bare `download` first in the tag is where the link leads, the
+        page named download.
   positional:
     - name: href
       notes: |

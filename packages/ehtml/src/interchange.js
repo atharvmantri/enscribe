@@ -10308,6 +10308,41 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "a-title",
           "from": "a[title]",
           "example": "See <a href=https://example.org/docs title=\"The docs\" | the documentation> now.",
@@ -22959,6 +22994,40 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "a-title",
           "from": "a[title]",
           "example": "See <a href=https://example.org/docs title=\"The docs\" | the documentation> now.",
@@ -33384,6 +33453,41 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+            "back": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "a-save",
+          "from": "a[download]",
+          "example": "See <a href=https://example.org/notes.pdf +download | the notes> now.",
+          "disposition": "degrades",
+          "to": "Link",
+          "message": "A link's `download`, which asks the browser to save the file, is not written.",
+          "limit": "format",
+          "back": "a",
+          "round-trip": "degrades",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "a",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "download",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "Link",
+              "classes": [],
+              "attrs": [],
             },
             "back": {
               "name": "a",
