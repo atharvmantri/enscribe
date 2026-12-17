@@ -93,7 +93,7 @@ writeFileSync(README, readmeBefore, 'utf8');
 
 if (drift.length > 0) {
   console.error('');
-  console.error('[docs] STALE: the committed docs-source/ pages do not match docs-gen/generate-docs.mjs output.');
+  console.error('[docs] STALE: the committed docs-source/ pages, or the README\'s words, do not match docs-gen/generate-docs.mjs output.');
   console.error('  The generated documentation has drifted from the generator (a hand-edit, or a spec');
   console.error('  change committed without regenerating):');
   console.error('');
@@ -101,7 +101,8 @@ if (drift.length > 0) {
   console.error('');
   console.error('  To resolve: run `npm run docs:gen` from the repo root and commit the updated');
   console.error('  docs-source/ pages alongside your changes. (docs-source pages are GENERATED —');
-  console.error('  edit the generator or the element specs, not the pages.)');
+  console.error('  edit the generator or the element specs, not the pages. The README\'s words are made');
+  console.error('  from the home page, docs-source/home/index.emd: edit them there.)');
   console.error('');
   process.exit(1);
 }
