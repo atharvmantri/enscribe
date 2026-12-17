@@ -14,7 +14,7 @@
 //
 // Below the breakpoint the relocated `sidenote` copy hides and the bottom
 // <note-list> shows (the fallback); at/above it, the copy floats into the right
-// margin gutter beside its marker. Precise top-alignment to a marker's line, and
+// margin gutter beside its marker, and its entry in the list hides (#773: that one only). Precise top-alignment to a marker's line, and
 // pixel-tuning the ToC+margin combination, need JS / further CSS work (deferred #33).
 
 export const MARGIN_CSS = `/* Margin column (#33) — margin notes relocated beside their markers; injected only when used. */
@@ -63,8 +63,9 @@ sidenote { display: none; }
     margin-right: var(--enscribe-space-1);
   }
 
-  /* On wide screens the bottom note-list is redundant with the relocated copies. */
-  .enscribe-layout--margin note-list { display: none; }
+  /* An entry of the list whose own copy stands in the margin; and a list with nothing else in it. */
+  .enscribe-layout--margin note-list li.in-margin,
+  .enscribe-layout--margin note-list:not(:has(li:not(.in-margin))) { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track

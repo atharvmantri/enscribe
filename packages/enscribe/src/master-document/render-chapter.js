@@ -25,28 +25,14 @@
 import { makeTag } from '../core/tag.js';
 import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
 
-// ── #467: margin-note projection on the per-chapter surfaces ──────────────────────────────
+// ── #467 / #773: the notes of a chapter that is a page of its own ─────────────────────────
 //
-// A margin note's body reaches this chapter's fragment by ONE of two routes, both already
-// present in the FULL render — renderChapter reproduces the same book-part fragment for each:
-//
-//   1. A chapter-scope end/foot note (incl. every note when the doc sets note-position=margin)
-//      collects INTO its <book-part> at note-placement (per-unit). It is already in bookPartNode,
-//      so applySidenotes (which runs inside proc.stringify) projects its <sidenote> beside the
-//      marker with no help from us. This is the headline case — it already worked.
-//   2. A per-note `<note position=margin>` (whose doc default is NOT margin) routes to the
-//      document-level residual <note-list> in <book-back> (#333), OUTSIDE this book-part. The
-//      full render's applySidenotes still projects it (it keys on the inline marker, which IS in
-//      the part). renderChapter's subtree lacks that residual list, so WITHOUT help the sidenote
-//      is missing. We reconstruct a per-chapter COPY of the residual list (Ariel's ruling:
-//      display-only at the render boundary — the archival <book-back> list is untouched, so
-//      eHTML/JATS are unchanged) and inject it as a book-part SIBLING; applySidenotes then
-//      projects the <sidenote> INTO the book-part, and extractBookPart drops the sibling copy —
-//      leaving a fragment byte-identical to the full render's (whose residual list is likewise
-//      outside the part). NOTE: a residual-routed margin note has no in-page mobile fallback on a
-//      per-chapter page (the fallback list is document-level); route 1 keeps its fallback. This
-//      is the accepted (a) trade-off; note-scope=document margin is out of scope (a documented
-//      limitation — the author's explicit one-document-list choice conflicts with per-page copies).
+// A book collects a chapter's notes into its <book-part> (note-scope=chapter, the default), so the part has
+// its list, and applySidenotes (inside proc.stringify) projects from it what stands in the margin. With
+// note-scope=document or section the book lists notes outside the part, where a page of this chapter alone
+// does not have them. So the page gets a copy of those entries, at the chapter's end: no note is hidden
+// (notes/specs/sidenotes.md). It is display only: the book's own lists, and so eHTML and JATS, are untouched,
+// and the fragment is the full render's with that one list added.
 //
 // The layout wrapper (Problem B): when ANY note projects, the full render wraps the whole <book>
 // in <div class="enscribe-layout--margin"><main class="enscribe-body">, nesting EVERY book-part two
@@ -55,26 +41,23 @@ import { ENSCRIBE_CONFIG } from '../core/file-data-keys.js';
 // spaces short of the full render. So when the document is a margin book we reproduce that wrapper
 // here, matching the in-context nesting depth for every chapter, note-bearing or not.
 
-/** Collect the note ids (`__note-marker` kwargs.noteId) referenced anywhere in a subtree. */
-function collectNoteIds(node, out = new Set()) {
-  if (node?.type === 'enscribeTag' && node.tagname === '__note-marker' && node.kwargs?.noteId != null) {
-    out.add(node.kwargs.noteId);
-  }
-  for (const c of node?.children ?? []) collectNoteIds(c, out);
-  for (const c of (Array.isArray(node?.content) ? node.content : [])) collectNoteIds(c, out);
-  return out;
-}
-
-/** The document-level residual `<note-list>` (a `__note-list` NOT inside any `<book-part>`), or null. */
-function findResidualNoteList(numbered) {
+/** The list of the notes this chapter marks and the book lists elsewhere; null when it lists them all itself. */
+function notesListedElsewhere(bookPartNode, numbered) {
+  const visit = (node, see) => {
+    if (node == null) return;
+    see(node);
+    for (const kids of [node.children, node.content]) if (Array.isArray(kids)) for (const kid of kids) visit(kid, see);
+  };
+  const wanted = new Set();
+  visit(bookPartNode, (n) => { if (n.tagname === '__note-marker') wanted.add(n.kwargs.noteId); });
+  visit(bookPartNode, (n) => { if (n.tagname === '__note-list-item') wanted.delete(n.id); });
+  if (wanted.size === 0) return null;
   let found = null;
-  (function search(node, insidePart) {
-    if (found) return;
-    if (node?.type === 'enscribeTag' && node.tagname === '__note-list' && !insidePart) { found = node; return; }
-    const nowInside = insidePart || (node?.type === 'enscribeTag' && node.tagname === 'book-part');
-    for (const c of node?.children ?? []) search(c, nowInside);
-    for (const c of (Array.isArray(node?.content) ? node.content : [])) search(c, nowInside);
-  })(numbered, false);
+  visit(numbered, (n) => {
+    if (n.tagname !== '__note-list') return;
+    const items = n.content.filter((item) => wanted.has(item.id));
+    if (items.length > 0) found = { ...n, content: [...(found?.content ?? []), ...items] };
+  });
   return found;
 }
 
@@ -145,9 +128,9 @@ export function extractBookPart(html) {
  * @param {object} [opts.file] - the VFile threading compiler config (loadedSources,
  *   <config>, …); pass the same one used for the full render
  * @param {object} [opts.numbered] - the full numbered tree (proc.runSync output). Needed only
- *   for #467 margin-note projection: it carries the document-level residual <note-list> and the
- *   note-position config. Omit it and margin books render without their residual sidenotes /
- *   wrapper (non-margin books are byte-identical either way).
+ *   for the chapter's notes (#467, #773): it carries the lists that stand outside the chapter and the
+ *   note-position config. Omit it and the chapter lacks the notes the book lists elsewhere, and a margin
+ *   book its wrapper.
  * @returns {string} the chapter's `<book-part>` HTML fragment
  */
 export function renderChapter(bookPartNode, registry, opts = {}) {
@@ -156,23 +139,15 @@ export function renderChapter(bookPartNode, registry, opts = {}) {
     throw new Error('renderChapter: opts.proc must be a configured pipeline (buildEnscribePipeline(options))');
   }
 
-  // #467: a per-chapter COPY of the residual <note-list>, filtered to THIS chapter's markers, as a
-  // book-part sibling — so applySidenotes projects the residual-routed margin notes' <sidenote> into
-  // the part (see the header). Empty when the doc has no residual list or this chapter has none of it.
-  const siblings = [bookPartNode];
-  const residual = numbered ? findResidualNoteList(numbered) : null;
-  if (residual) {
-    const ids = collectNoteIds(bookPartNode);
-    const items = (residual.content ?? []).filter((it) => ids.has(it.id));
-    if (items.length > 0) siblings.push({ ...residual, content: items });
-  }
+  const elsewhere = numbered ? notesListedElsewhere(bookPartNode, numbered) : null;
+  const part = elsewhere ? { ...bookPartNode, content: [...bookPartNode.content, elsewhere] } : bookPartNode;
 
   // Wrap at the in-context nesting depth so rehype-format indents identically. extractBookPart
   // strips the wrappers — only the depth matters. For a margin book (Problem B) the full render
   // wraps <book> in the .enscribe-layout--margin div>main, nesting book-parts two levels deeper;
   // reproduce that here so EVERY chapter (note-bearing or not) matches. markMarginLayout, running
   // in the compiler, then finds this .enscribe-layout wrapper and only re-stamps the class (no-op).
-  const book = makeTag('book', [makeTag('book-body', siblings)]);
+  const book = makeTag('book', [makeTag('book-body', [part])]);
   const rootChildren = (numbered && isMarginBook(numbered, file))
     ? [{
         type: 'element', tagName: 'div', properties: { className: ['enscribe-layout', 'enscribe-layout--margin'] },

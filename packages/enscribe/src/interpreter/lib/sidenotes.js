@@ -10,14 +10,16 @@
 //   1. reads each note's rendered content from the bottom
 //      <note-list><ol><li id=ID>…</li></ol></note-list> (dropping the backref),
 //   2. inserts a <sidenote> carrying a copy of that content
-//      right after the matching inline marker <sup data-note-id=ID>,
+//      right after the matching inline marker <sup data-note-id=ID>, and marks the
+//      <li> it was copied from (`in-margin`),
 //   3. marks the layout wrapper `.enscribe-layout--margin` (reusing
 //      enscribe's `.enscribe-layout--*` chrome; creating the wrapper if applyToc
 //      did not already make one).
 //
-// default.css (consumer-supplied) floats the span into the margin near its marker
-// on wide screens and hides the bottom list; below the breakpoint it hides the
-// spans and shows the bottom list — the existing footnote rendering. The marker
+// The margin styles (assets/margin-css.js) float the copy into the margin near its marker
+// on wide screens and hide the entry it was copied from, and no other (#773: no note is
+// hidden, notes/specs/sidenotes.md); below the breakpoint they hide the copies and the
+// whole list stands — the existing footnote rendering. The marker
 // and number are left exactly as the default footnote rendering emits them.
 //
 // Off (default 'bottom') this is never called → byte-identical output.
@@ -78,11 +80,11 @@ function phrasingSafe(content) {
 }
 
 /**
- * Collect id → [content nodes] from the bottom <note-list>. Each note's content
+ * Collect id → { content, li } from the bottom <note-list>. Each note's content
  * is the <li>'s children minus the trailing back-reference link (which has no
  * place in the margin copy).
  */
-function collectNotes(node, map, all, warn) {
+function collectNotes(node, entries, all, warn) {
   if (node.type === 'element' && node.tagName === 'note-list') {
     for (const ol of node.children ?? []) {
       if (ol.type !== 'element' || ol.tagName !== 'ol') continue;
@@ -111,32 +113,33 @@ function collectNotes(node, map, all, warn) {
           );
           continue;
         }
-        map.set(li.properties.id, content);
+        entries.set(li.properties.id, { content, li });
       }
     }
     return; // note-lists do not nest
   }
-  for (const c of node.children ?? []) collectNotes(c, map, all, warn);
+  for (const c of node.children ?? []) collectNotes(c, entries, all, warn);
 }
 
 /**
  * Insert a margin <sidenote> right after each inline marker
- * <sup data-note-id=ID> whose id is in `map`.
+ * <sup data-note-id=ID> whose id is in `entries`, and mark the entry.
  */
-function injectSpans(node, map) {
+function injectSpans(node, entries) {
   const kids = node.children;
   if (!Array.isArray(kids)) return;
   for (let i = 0; i < kids.length; i++) {
     const c = kids[i];
-    injectSpans(c, map);
+    injectSpans(c, entries);
     if (
       c.type === 'element' &&
       c.tagName === 'sup' &&
       c.properties?.dataNoteId != null &&
-      map.has(c.properties.dataNoteId)
+      entries.has(c.properties.dataNoteId)
     ) {
-      const span = el('sidenote', {}, map.get(c.properties.dataNoteId));
-      kids.splice(i + 1, 0, span);
+      const { content, li } = entries.get(c.properties.dataNoteId);
+      li.properties.className = [...(li.properties.className ?? []), 'in-margin'];
+      kids.splice(i + 1, 0, el('sidenote', {}, content));
       i++; // step past the <sidenote> just inserted
     }
   }
@@ -189,9 +192,9 @@ export function markMarginLayout(hast) {
  * @returns {boolean} true if any note was relocated (false → nothing to relocate)
  */
 export function applySidenotes(hast, { all = false, warn } = {}) {
-  const notes = new Map();
-  collectNotes(hast, notes, all, warn);
-  if (notes.size === 0) return false;
-  injectSpans(hast, notes);
+  const entries = new Map();
+  collectNotes(hast, entries, all, warn);
+  if (entries.size === 0) return false;
+  injectSpans(hast, entries);
   return true;
 }
