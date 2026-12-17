@@ -62,6 +62,7 @@ const ruled = (rule) => inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ ${rul
 // The files beside the probes: a table, and parts of one, as a program that makes them writes them.
 const BESIDE = { 'otters.tex': inTable(TABULAR), 'rows.tex': '% made by a program\n1 & 12 & 3 \\\\ % first\n\n2 & 9 & 4 \\\\\n', 'cells.tex': '12 & 3\n', 'cell.tex': '12\n', 'rows.txt': '1 & 12 & 3 \\\\\n',
   'ref.tex': '[Ref] & 7 & 8 \\\\\n', 'words.tex': '\ufeff1 & 12 & 3 \\\\\n\\url{http://a.b/%20c} & 9 & 4 \\\\\n\nSeal & It sleeps.\n\nIt eats. & 5 \\\\' };
+const panel = (rule) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & 12 & 3 \\\\\n${rule}\n\\multicolumn{3}{l}{Panel} \\\\\n${rule}\n2019 & 9 & 4\n\\end{tabular}`), [[...OTTERS, 'Panel', '2019 | 9 | 4']]];
 const PROBES = {
   resizebox: [[inTable(`\\resizebox{\\textwidth}{!}{%\n${TABULAR}}`), [OTTERS]], [inTable(`\\resizebox*{5cm}{!}{${TABULAR}}`), [OTTERS]]],
   scalebox: [[inTable(`\\scalebox{0.8}{${TABULAR}}`), [OTTERS]], [inTable(`\\scalebox{0.8}[1]{${TABULAR}}`), [OTTERS]]],
@@ -81,9 +82,17 @@ const PROBES = {
     ...['\\@@input rows', '\\@@input{rows}', '\\@@input rows.tex'].map((reads) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${reads}\n\\hline\n\\end{tabular}`), [[...OTTERS, '2 | 9 | 4']]]),
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\@@input cell & 3 \\\\\n\\end{tabular}'), [OTTERS]], // one cell's words, which Pandoc reads right by an \\input
   ],
-  ...Object.fromEntries(Object.entries({ url: ['\\url{http://a.b/%20c}', 'http://a.b/%20c'], href: ['\\href{http://a.b/%20c}{Data}', 'Data'], nolinkurl: ['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], path: ['\\path{a%b}', ''] })
-    .map(([name, [address, words]]) => [name, [[inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]]]])),
+  // Each command of a web address, with each sign that Pandoc misreads in one, in a row's first cell and in a later one.
+  ...Object.fromEntries(Object.entries({
+    url: [['\\url{http://a.b/%20c}', 'http://a.b/%20c'], ['\\url{http://a.b/?x=1&y=2}', 'http://a.b/?x=1&y=2']],
+    href: [['\\href{http://a.b/%20c}{Data}', 'Data'], ['\\href{http://a.b/?x=1&y=2}{Data}', 'Data']],
+    nolinkurl: [['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], ['\\nolinkurl{a.b/?x=1&y=2}', 'a.b/?x=1&y=2']],
+    path: [['\\path{a%b}', ''], ['\\path{a&b}', '']],
+  }).map(([name, signs]) => [name, signs.map(([address, words]) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]])])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
+  // A heading across the columns, and a number a row begins with, after the space or the dashed rule.
+  addlinespace: ['\\addlinespace', '\\addlinespace[4pt]'].map(panel),
+  hdashline: ['\\hdashline', '\\hdashline[1pt/2pt]'].map(panel),
   cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
   ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
     .map(([name, args]) => [name, [[`\\begin{${name}}${args}\n\\caption{Otters}\\label{tab:a}\n${TABULAR}\n\\end{${name}}\n`, [OTTERS]]]])),
@@ -137,10 +146,12 @@ export function run_tests() {
       ['\\input "part" % why', '\\input{"part"} % why'],
       // A `%` in a web address in a table, which Pandoc takes for a comment there; one that is written already, in literal text or in a comment stays.
       ['\\begin{tabular}{l}\n\\url{a%b%%c} \\href {a%b}{50\\% x}\\footnote{\\nolinkurl{a%b}} \\path|a%b| % \\url{a%b}\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\%\\%c} \\href {a\\%b}{50\\% x}\\footnote{\\nolinkurl{a\\%b}} \\path|a\\%b| % \\url{a%b}\n\\end{tabular}'],
+      ['\\begin{tabular}{l}\n\\url{a?x=1&y=2\\&z} \\href{a&b}{c} & \\path|a&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}', '\\begin{tabular}{l}\n\\url{a?x=1\\&y=2\\&z} \\href{a\\&b}{c} & \\path|a\\&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}'],
       ['\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}', '\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}'],
       // A short rule: a rule.
       ['a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb', 'a \\\\ \\hline  \\hline \nb'],
       ['a \\\\ \\cmidrule %\n (lr) {1-2} b', 'a \\\\ %\n\\hline  b'],
+      ['a \\\\ \\addlinespace\n\\multicolumn{2}{l}{B} \\\\ \\addlinespace[4pt] 1 \\\\ \\hdashline \\hdashline[1pt/2pt]\n2', 'a \\\\ \\hline \n\\multicolumn{2}{l}{B} \\\\ \\hline  1 \\\\ \\hline  \\hline \n2'],
       // A float: its plain kind, its placement kept.
       ['\\begin{table*}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table*}', '\\begin{table}[t]% why\n\\begin{tabular}{l}a\\end{tabular}\\end{table}'],
       ['\\begin{wrapfigure}[10]{r}[5pt]{0.4\\textwidth}\nx\n\\end{wrapfigure}', '\\begin{figure}\nx\n\\end{figure}'],
