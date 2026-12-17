@@ -434,7 +434,7 @@ export function run_tests() {
       'number-equations': 'labeled', 'number-figures': 'labeled', 'number-tables': 'labeled', 'number-boxes': 'labeled',
       'ref-prefix-fig': 'Figure', 'ref-prefix-tab': 'Table', 'ref-prefix-eqn': 'Equation', 'ref-prefix-sec': 'Section',
       'ref-prefix-thm': 'Theorem', 'ref-prefix-lem': 'Lemma', 'ref-prefix-cor': 'Corollary', 'ref-prefix-prop': 'Proposition',
-      'ref-prefix-def': 'Definition', 'ref-prefix-ex': 'Example', 'ref-prefix-prf': 'Proof', 'ref-prefix-rem': 'Remark',
+      'ref-prefix-def': 'Definition', 'ref-prefix-ex': 'Example', 'ref-prefix-prf': 'Proof', 'ref-prefix-rem': 'Remark', 'ref-prefix-box': 'Box',
       'number-sections': 'true', toc: 'false',
     }, `the document's settings, and the author's own values: ${JSON.stringify(configs[0].kwargs)}`);
     assert.deepEqual(said, [], `nothing is lost: ${JSON.stringify(said)}`);

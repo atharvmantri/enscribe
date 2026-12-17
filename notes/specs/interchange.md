@@ -1637,7 +1637,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   `number-equations=labeled` and the same for figures, tables and boxes (a callout,
   below), and
   `ref-prefix-fig=Figure` and the same for tables, equations and sections, and for the
-  theorems and proofs Enscribe has an element for (`ref-prefix-thm=Theorem`, …, `Remark`). The words are
+  theorems and proofs Enscribe has an element for (`ref-prefix-thm=Theorem`, …, `Remark`), and
+  `ref-prefix-box=Box` for a callout, which Enscribe numbers among its boxes. The words are
   the default of the choice of reference words (ruled on #187, 2026-12-10; its value
   `source` since 2026-12-11), which the `quarto-choices` slice turns into a flag and a pin.
 - **Labels.** `labels` renames Quarto's prefixes `fig-`, `tbl-`, `eq-` and `sec-`, those

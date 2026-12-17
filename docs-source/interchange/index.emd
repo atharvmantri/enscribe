@@ -1855,7 +1855,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]` |
+| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |

@@ -44670,7 +44670,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -44762,6 +44762,11 @@ export const INTERCHANGE = deepFreeze({
                   "name": "ref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
+                },
+                {
+                  "name": "ref-prefix-box",
+                  "op": "=",
+                  "value": "Box",
                 },
               ],
             },
@@ -50008,7 +50013,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -50100,6 +50105,11 @@ export const INTERCHANGE = deepFreeze({
                   "name": "ref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
+                },
+                {
+                  "name": "ref-prefix-box",
+                  "op": "=",
+                  "value": "Box",
                 },
               ],
             },
