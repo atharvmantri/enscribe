@@ -13,6 +13,7 @@ Others’ words, and pointers at sources — quotation, citation, cross-referenc
 | `target` | kwarg | `_self` `_blank` `_parent` `_top` | How the link opens. |
 | `rel` | kwarg |  | Relationship between the current document and the link target. |
 | `title` | kwarg |  | Tooltip text shown on hover. |
+| `+download` / `-download` | flag | default off | The browser saves the file the link points to, instead of opening it (HTML's `download`). |
 
 Produced by: canonical `<a>`.
 

@@ -296,6 +296,12 @@ function carriedFilesBlock(files) {
 }
 const CARRIED_FILES_LINE = "\n  { const carried = document.getElementById('enscribe-files'); if (carried) opts.files = JSON.parse(carried.textContent); }";
 
+// A one-file copy of a website's page (#824): where the site is published, the page's own address and each page's.
+function siteBlock(site) {
+  return site ? `<script type="application/json" id="enscribe-site">${JSON.stringify(site).replace(/</g, '\\u003c')}</script>\n` : '';
+}
+const siteLine = (site) => (site ? "\n  opts.site = JSON.parse(document.getElementById('enscribe-site').textContent);" : '');
+
 function masterNameLine(master) {
   return master ? `\n  opts.masterName = ${JSON.stringify(String(master)).replace(/</g, '\\u003c')};` : '';
 }
@@ -318,6 +324,8 @@ function masterNameLine(master) {
  *   therefore editable (gate C). When false the page opens read-only (no editor loaded).
  * @param {Object<string, {mime: string, b64: string}>} [opts.files] - the files the document reads and
  *   shows, by their one names (#626), carried in one JSON block.
+ * @param {{address: string, pages: Record<string, {address: string, title: string}>}|null} [opts.site] - in a one-file
+ *   copy of a website's page (#824), where the site is published: the page's own address and each page's
  * @param {string} [opts.assetBase] - a FLAT web base (e.g. a self-host) for the four chrome assets;
  *   when omitted the default is the pinned npm CDN per-asset map (SINGLE_FILE_ASSETS), since the npm
  *   package is not flat.
@@ -331,7 +339,7 @@ function masterNameLine(master) {
  *   include chain as on the command line (#630).
  * @returns {string} the single-file HTML.
  */
-export function emitSingleFileShell({ source, title, edit = false, editable = true, assetBase, assets, inline, headExtra = '', master, files = null } = {}) {
+export function emitSingleFileShell({ source, title, edit = false, editable = true, assetBase, assets, inline, headExtra = '', master, files = null, site = null } = {}) {
   if (typeof source !== 'string') {
     throw new Error('emitSingleFileShell: `source` (the document .emd text) is required');
   }
@@ -381,7 +389,7 @@ ${inlineHeadAssets(inline)}
 <body>
 <!-- The embedded document source — read at mount via .content.textContent (entities decoded on parse). -->
 <template id="enscribe-source">${embeddedSrc}</template>
-${carriedFilesBlock(files)}
+${carriedFilesBlock(files)}${siteBlock(site)}
 ${editorTemplate}${NOSCRIPT_FALLBACK}
 <div id="enscribe-book-root"${editAttrInline}></div>
 
@@ -389,7 +397,7 @@ ${editorTemplate}${NOSCRIPT_FALLBACK}
 ${inlineScriptTag(inline.engine)}
 
 <script type="module">
-${editBootstrapInline}${masterLineInline}${CARRIED_FILES_LINE}
+${editBootstrapInline}${masterLineInline}${CARRIED_FILES_LINE}${siteLine(site)}
 
   // Read the EMBEDDED source (no fetch of the document) and mount it. mountLiveDocument runs the same
   // <meta type> dispatch + edit switch as the served mountLiveShell, only without the master fetch.
@@ -448,7 +456,7 @@ ${HEAD_ASSET_LINKS}
 <body>
 <!-- The embedded document source — read at mount via .content.textContent (entities decoded on parse). -->
 <template id="enscribe-source">${embedded}</template>
-${carriedFilesBlock(files)}
+${carriedFilesBlock(files)}${siteBlock(site)}
 ${NOSCRIPT_FALLBACK}
 <div id="enscribe-book-root"${editAttr}></div>
 
@@ -456,7 +464,7 @@ ${NOSCRIPT_FALLBACK}
 <script src="${a.engine}"></script>
 
 <script type="module">
-${editBootstrap}${masterLine}${CARRIED_FILES_LINE}
+${editBootstrap}${masterLine}${CARRIED_FILES_LINE}${siteLine(site)}
 
   // Read the EMBEDDED source (no fetch of the document) and mount it. mountLiveDocument runs the same
   // <meta type> dispatch + edit switch as the served mountLiveShell, only without the master fetch.

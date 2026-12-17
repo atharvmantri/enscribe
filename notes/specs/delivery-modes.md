@@ -417,6 +417,20 @@ instead of fetch) and forecloses the server.
   many megabytes in every Save); the run names it, and the link works where that file sits beside the
   page. Embedded assets (`<fig #id fmt>base64</fig>`) and `<dataset>`s travel inside the source, as ever;
   an `@id`, `data:` or URL `src` names no file.
+- **A page of a website, as one file (#824).** A website's build can make a one-file copy of one of its pages, from the
+  same source as the page and each time the site is built, so the two cannot drift apart: `enscribe build <site.emd>
+  --site-url <address> --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The build command
+  says where the site is published (`--site-url`: the folder its home page stands in), and every address the build
+  writes uses it, the pages' link previews too; without it a copy cannot be made, and the previews keep the address
+  they had. The copy carries what the site holds of the page: the site's references (each page's place and each
+  target's, as the editor on a built page reads them) and its look (its theme, its light or dark). A downloaded copy has
+  no site around it, so in it a link written by a page's name (`<a design>`) and a reference to another page lead to
+  that page on the published site, and a link to a file beside the page leads to that file there; the run names no
+  such file. Everything else is as in any one-file page, and the run says what it wrote in the same words. The docs
+  site makes one for its "Try It!" page, which links to it with `<a … +download>`: a link with `+download` asks the
+  browser to save the file, not to open it. (A bare `download` first in a link is where it leads, the page of that
+  name.) In the copy itself that link leads to the published copy, which a browser opens rather than saves: a file
+  opened from the disk may not ask another place for a download.
 - **Editable when the document is one file (the principled line).** Edit needs a single source of
   truth, and the editor edits one file: the page is editable IFF the master names no other document
   file (the structural gate `hasMasterSrcEntries`, #426) and is not a website. Then it wires the editor

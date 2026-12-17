@@ -56,6 +56,7 @@ jobs:
         # domain that does not resolve is a latent 301-to-dead-domain landmine the moment a custom domain
         # is ever set in Settings → Pages. Re-add the CNAME line (and set the domain in Settings → Pages)
         # ONLY when DNS for enscribe.org points at Pages — Ariel's enscribe.org-at-release-time decision.
+        # With it, change the site's address the build is given (`--site-url` in package.json's build:site, #824).
         run: |
           touch site/.nojekyll
       - name: Setup Pages
