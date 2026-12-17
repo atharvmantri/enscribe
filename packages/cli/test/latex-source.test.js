@@ -82,7 +82,7 @@ const PROBES = {
     [inTable('\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n1 & \\@@input cell & 3 \\\\\n\\end{tabular}'), [OTTERS]], // one cell's words, which Pandoc reads right by an \\input
   ],
   ...Object.fromEntries(Object.entries({ url: ['\\url{http://a.b/%20c}', 'http://a.b/%20c'], href: ['\\href{http://a.b/%20c}{Data}', 'Data'], nolinkurl: ['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], path: ['\\path{a%b}', ''] })
-    .map(([name, [address, words]]) => [name, [[inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & 3\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, '1 | 12 | 3']]]]])),
+    .map(([name, [address, words]]) => [name, [[inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]]]])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
   cmidrule: [[ruled('\\cmidrule{2-3}'), [OTTERS]], [ruled('\\cmidrule(lr){1-1}\\cmidrule[1pt](l{2pt}r{2pt}){2-3}'), [OTTERS]]],
   ...Object.fromEntries(Object.entries({ 'table*': '[t]', sidewaystable: '', 'sidewaystable*': '[p]', wraptable: '[12]{r}[1pt]{0.4\\textwidth}' })
@@ -201,27 +201,27 @@ export function run_tests() {
   check('the rows of a table that stand in a file of their own are set where they are read in, on that line', false, () => {
     const files = Object.entries({
       ...BESIDE, 'cell.tex': '12.5\n', 'rule.tex': '\\hline\n', 'tab.tex': TABULAR, 'sum.tex': '\\input{rows}\n\\midrule\nSum & 21 & 7 \\\\\n', 'only.tex': '  \\input{rows}\n',
-      'old.tex': '1 & 2 & 3 \\\\ \\endinput no\n9 & 9 & 9 \\\\\n', 'names.tex': 'Age & 1 \\\\ \\midrule% why\nName & \\itshape%\nx%\n\\textbf{y} \\\\\n', 'ref.tex': '[Ref] & 5 \\\\\n', 'star.tex': '* & 5 \\\\\n',
+      'old.tex': '1 & 2 & 3 \\\\ \\endinput no\n9 & 9 & 9 \\\\\n', 'names.tex': 'Age & 1 \\\\ \\midrule% why\nName & \\itshape%\nx%\n\\textbf{y} \\\\\n', 'ref.tex': '[Ref] & 5 \\\\\n', 'brace.tex': '{(1)} & {(2)} \\\\\n', 'star.tex': '* & 5 \\\\\n',
       'own.tex': 'x & y \\\\\n\\@@input rows\n', 'cr.tex': 'a & b \\cr\nc & d \\cr\n', 'round.tex': '\\begin{tabular}{l}\\input{round}\\end{tabular} & 1 \\\\\n', 'self.tex': 'a & b \\\\\n\\input{self}\n', 'ruled.tex': 'a & \\scalebox{.5}{b} \\\\ \\cmidrule(lr){1-2}\n',
       'words.tex': '\ufeffa & One. % why\n\n\n  Two \\parbox{1cm}{x\n\ny}.\n\n\\\\\r\n\r\n\\url{http://a.b/%20c%\\%d} & \\verb|%| 5\\%$x % no\n$ \\\\ % last',
     }).map(([name, text]) => ({ name, text }));
-    const ROWS = '{}1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
+    const ROWS = '\\/1 & 12 & 3 \\\\ 2 & 9 & 4 \\\\';
     const cases = [
-      ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '{}1 & 12 & 3 \\\\ '],
-      ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & {}12 & 3  \\\\'],
+      ['\\input{rows}', `${ROWS} `], ['\\input rows', `${ROWS} `], ['\\input{rows.tex}% why', `${ROWS} % why`], ['\\input{rows.txt}', '\\/1 & 12 & 3 \\\\ '],
+      ['\\input\n  {rows} 3 & 4 & 5', `%\n${ROWS}  3 & 4 & 5`], ['1 & \\input{cells} \\\\', '1 & \\/12 & 3  \\\\'],
       ['\\input{sum}', `${ROWS} \\midrule Sum & 21 & 7 \\\\ `], ['\\input{only}', `${ROWS} `],
       // A command before the rows, or before a comment in them, does not run into a word; a bracket is no option of it, and a number not its argument.
-      ['\\midrule\\input{cells} \\\\', '\\midrule {}12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
-      ['\\midrule \\input{ref}', '\\midrule {}[Ref] & 5 \\\\ '], ['\\input{star}', '{}* & 5 \\\\ '],
-      // LaTeX's own \\@@input: the rows, and an \\input where the file holds none, or is not known.
+      ['\\midrule\\input{cells} \\\\', '\\midrule \\/12 & 3  \\\\'], ['\\input{names}', 'Age & 1 \\\\ \\midrule Name & \\itshape x\\textbf{y} \\\\ '],
+      ['\\midrule \\input{ref}', '\\midrule \\/[Ref] & 5 \\\\ '], ['\\input{star}', '\\/* & 5 \\\\ '],
+      ['\\addlinespace\\input{brace}', '\\addlinespace \\/{(1)} & {(2)} \\\\ '],
+      // LaTeX's own \\@@input: the rows, and an \\input where the file holds none.
       ['\\@@input rows', `${ROWS} `], ['\\@@input{rows}\\hline', `${ROWS} \\hline`], ['\\input{own}', `x & y \\\\ ${ROWS} `], ['1 & \\@@input cell & 3 \\\\', '1 & \\input{cell} & 3 \\\\'],
-      ['\\textbf{\\@@input cell }', '\\textbf{\\input{cell} }'], ['\\@@input nowhere', '\\input{nowhere}'],
       ['\\input{self}', 'a & b \\\\ \\input{self} '], // once, and Pandoc says the loop
-      ['\\input{old}', '{}1 & 2 & 3 \\\\  no '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
+      ['\\input{old}', '\\/1 & 2 & 3 \\\\  no '], ['\\input{ruled}', 'a & \\mbox{}{b} \\\\ \\hline  '],
       // A paragraph that ends within a cell ends there still, and a `%` in a web address, which would hide the rest of the line from Pandoc, is `\%`.
       ['\\input{words}', 'a & One.  \\par Two \\parbox{1cm}{x \\par y}. \\par \\\\ \\url{http://a.b/\\%20c\\%\\%d} & \\verb|%| 5\\%$x $ \\\\ '],
     ];
-    const alone = ['1 & \\input{cell} & 3 \\\\', '\\input{rule}', '\\input{tab}', '\\input{nowhere}', '\\input{cr}', '\\@@input\\jobname', '\\@@input rows% why', '1 & \\textbf{\\input{cell}} \\\\', '% \\input{rows}', '\\verb|\\input{rows}|'];
+    const alone = ['1 & \\input{cell} & 3 \\\\', '\\input{rule}', '\\input{tab}', '\\input{nowhere}', '\\input{cr}', '\\@@input\\jobname', '\\@@input rows% why', '\\@@input nowhere', '\\textbf{\\@@input cell }', '\\path %% why', '1 & \\textbf{\\input{cell}} \\\\', '% \\input{rows}', '\\verb|\\input{rows}|'];
     for (const table of ['tabular}{lrr}', 'tabular*}[t]{5cm}{lrr}', 'tabularx}{5cm}{lrr}', 'longtable}{lrr}']) {
       const body = (x) => documentOf(`\\begin{${table}\nNight & a & b \\\\\n${x}\n\\end{${table.split('}')[0]}}\n`);
       for (const [before, after] of cases) {
@@ -232,8 +232,12 @@ export function run_tests() {
     }
     // A file that reads itself in is no loop here, through a table of its own neither.
     assert.ok(restateLatex(documentOf('\\begin{tabular}{l}\\input{round}\\end{tabular}\n'), files).text.length < 300);
+    // A table of the author's own making, whose file is not known where it is defined; and a box round a table that reads one in that is not there.
+    const own = `\\newcommand{\\stats}[1]{\\begin{tabular}{l}\\@@input{#1}\\end{tabular}}\n`;
+    assert.equal(restateLatex(documentOf(own), files).text, documentOf(own));
+    assert.match(restateLatex(documentOf('\\resizebox{1cm}{!}{\\begin{tabular}{l}\\@@input nowhere \\end{tabular}}\n'), files).text, /\\mbox\{\}\{\\begin\{tabular\}\{l\}\\@@input nowhere /);
     // Outside a table, and in the preamble, a file is read in as it stands.
-    for (const text of [documentOf('\\@@input rows\n'), documentOf('\\input{rows}\n'), documentOf('\\begin{center}\\input{rows}\\end{center}\n'), `\\newcommand{\\t}{\\begin{tabular}{l}\\input{rows}\\end{tabular}}\n${documentOf('x\n')}`]) assert.equal(restateLatex(text, files).text, text);
+    for (const text of [documentOf('\\@@input rows\n'), documentOf('\\input{rows}\n'), documentOf('\\begin{center}\\input{rows}\\end{center}\n'), `\\newcommand{\\t}{\\begin{tabular}{l}\\input{rows}\\@@input rows \\end{tabular}}\n${documentOf('x\n')}`]) assert.equal(restateLatex(text, files).text, text);
   });
 
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
@@ -367,6 +371,18 @@ export function run_tests() {
     assert.deepEqual(files.map((f) => f.name), ['made/rows.tex', 'made/cell.tex', 'made/sum.out']);
     assert.deepEqual(latexSourceFacts(readFileSync(file, 'utf8'), files).comments, [{ source: 'made/rows.tex', line: 1 }, { source: 'made/rows.tex', line: 4 }, { source: 'made/cell.tex', line: 1 }]);
     assert.deepEqual(texFiles(dir).map((f) => [f, readFileSync(f, 'utf8')]), before, 'the author\'s files are as they were');
+  }));
+
+  check('a file of rows is found however often, and in what order, it is read in; a drawing in a box in a cell is not read', false, () => inFolder({
+    'rows.txt': '1 & 2 \\\\\n', 'more.out': '3 & 4 \\\\\n', 'outer.tex': '\\input{more.out}\n', 'plot.pgf': 'a & b \\\\\n',
+  }, (dir) => {
+    const file = join(dir, 'doc.tex');
+    const table = (x) => `\\begin{tabular}{lr}\n${x}\n\\end{tabular}\n`;
+    const elsewhere = '\\begin{tabulary}{5cm}{lr}\\input{rows.txt}\\input{outer}\\end{tabulary}\n';
+    for (const body of [`${table('\\input{rows.txt}\\input{outer}')}${elsewhere}`, `${elsewhere}${table('\\input{rows.txt}\\input{outer}')}`]) {
+      writeFileSync(file, documentOf(`${body}${table('\\resizebox{3cm}{!}{\\input{plot.pgf}} & x')}`));
+      assert.deepEqual(readInFiles(file).map((f) => f.name), ['rows.txt', 'outer.tex', 'more.out'], body);
+    }
   }));
 
   check('rows and a paper that are written in two encodings keep their letters', true, () => inFolder({ 'rows.tex': 'Caf\u00e9 \u2013 \u03b1 & 2 & 3 \\\\\n' }, (dir) => {

@@ -2822,8 +2822,8 @@ and what it holds. These are the forms, all of them:
 | `longtable` with a second heading (`\endfirsthead` and `\endhead`) or a foot (`\endfoot`, `\endlastfoot`) | the second heading, and each row of a foot, as a row among the others, and a number after a foot's mark lost (#747) | a `longtable` that holds the first heading, the rows and the last foot, each once |
 | `\input chapter1`, with no braces | in the body it stops there, and nothing is imported; in the preamble it does not read the file, and says nothing, so the words of each command the file defines are lost (#778) | `\input{chapter1}` |
 | `\input{rows}` among the rows of a table, where the file holds rows or cells of it | the file's first row in one cell, each `&` a word, and none of the file's other rows (#789) | the rows themselves, in place of the `\input`, on its line |
-| `\@@input rows` in a table, which an author writes where a rule follows the rows, since LaTeX stops at a rule after `\input{rows}` | the file's name as a word of the cell, and nothing of the file (#789) | as an `\input{rows}` there: the rows themselves, or `\input{rows}` where Pandoc reads that right |
-| a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there: the rest of the row is words in the same cell, or lost, and so is the next row's first cell (#797) | `\%` |
+| `\@@input rows` in a table, which an author writes where a rule follows the rows, since LaTeX stops at a rule after `\input{rows}` | nothing of the file, and its name as a word of the cell where no braces hold it (#789) | as for `\input{rows}`: the rows themselves; for a file that holds none, `\input{rows}` |
+| a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -2850,7 +2850,7 @@ other. A form joins by a ruling, not by a patch.
 - **What is left alone:** mathematics, which Pandoc hands on as it is typed; literal text (a
   `verbatim`, a listing, `\verb`; not what a package it does not know sets as typed, which
   the parser takes for text); the preamble, which holds settings and the author's own
-  commands, but for the braces of an `\input`; an `\input` whose name ends where the parser
+  commands, but for the braces of an `\input`; an `\input` or `\@@input` whose name ends where the parser
   cannot say: not at a space or a line's end, or with a command, a `#1`, a `~` or one
   quotation mark in it; an `\input` in a table whose file holds no row and no `&` (one
   cell's words, a rule, a whole table), which Pandoc reads right, or rows that end in
@@ -2870,9 +2870,10 @@ other. A form joins by a ruling, not by a patch.
   reads them in, without their comments and without the lines after an `\endinput`, as
   LaTeX reads them. What would change its meaning on one line is written so that it does
   not: a blank line after words of a cell, which ends a paragraph there, is a `\par`; a space
-  stands after a command, and a `{}` before rows that begin with a bracket or a star, which
-  would be an option of the `\\` before them, or with a number, which Pandoc takes for the
-  argument of a command it does not know (`\addlinespace`). A file that such a file reads in is set there too. The file can have any ending
+  stands after a command; and a `\/`, which sets nothing, before rows that begin with a
+  bracket or a star, which would be an option of the `\\` before them, or with a number or a
+  group, which Pandoc takes for the argument of a command it does not know
+  (`\addlinespace`). A file that such a file reads in is set there too. The file can have any ending
   (`rows.txt`), if it holds a row. The run's lines stay the author's: a comment, and a form
   restated in the rows, is named in the rows' own file, at its line there; a command among
   the rows that Pandoc skips is named at the line of the `\input`. Only the tables Pandoc
@@ -2895,7 +2896,8 @@ other. A form joins by a ruling, not by a patch.
 - **What is not seen.** LaTeX lets an author name a form anew
   (`\newenvironment{wide}{\begin{table*}}{\end{table*}}`). Such a name of the author's own is
   not followed: Pandoc reads it as it did. The page "What translates" says so.
-  `\@@input` outside a table is not followed either: Pandoc skips it, and the run names it.
+  An `\@@input` is not followed either outside a table, within a cell's own group, or where
+  its file is not there: Pandoc skips it, and the run names it.
 
 ## Relationship to existing subsystems
 
