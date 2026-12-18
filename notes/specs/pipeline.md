@@ -1016,8 +1016,7 @@ These are processed by `enscribeConfigDiscovery` and stored in
 | *(other `ref-prefix-*` keys)* | string | `enscribeRefResolution` | Override any prefix word |
 
 Config values are strings; a bare boolean flag (`<config toc />`) is stored as
-`'true'`. How the `number-*` values are read is specified in `interpreter.md` §3.7
-(the word `labeled` is still accepted there, meaning what no setting means).
+`'true'`. How the `number-*` values are read is specified in `interpreter.md` §3.7.
 
 ---
 

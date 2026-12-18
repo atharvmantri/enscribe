@@ -426,9 +426,10 @@ where the hast handler renders them as null/hidden).
 **Value validation (#401 — warned-default, family-wide):** as each kwarg is
 copied into the map, its VALUE is validated against the spec carried by its own
 allowlist entry (`apparatus-allowlists.js` — enum sets, integer minimums,
-booleans' implicit true/false plus any word a boolean entry admits (the numbering
-keys' `labeled`, §3.7); one source for key-allowlisting and
-value-validation, so no second table can drift). A recognized key with an
+booleans' implicit true/false; one source for key-allowlisting and
+value-validation, so no second table can drift). A word a key has **retired**
+(the numbering keys' `labeled`, §3.7) is accepted, says nothing, and does not
+enter the map, so it is no setting to every reader. A recognized key with an
 unusable value (`strict-mode=tue`, `toc-depth=three`, `number-sections=yes`)
 emits one `config:invalid-value` warning through the #402 diagnostics seam —
 naming the key, the offending value, and the accepted values, anchored at the
@@ -1209,10 +1210,13 @@ drawings, diagrams and frames with `fig`) share it among the elements that are n
 each element decides for itself, and the count advances only for the numbered ones.
 Where the count starts again (`counter-reset-scope`) is unchanged.
 
-**The value `labeled`** (#499) names what the third step does with no setting: it is
-still accepted, with its spelling `labelled`, and means exactly what no setting means,
-so a document that carries it keeps working and says nothing. The docs do not teach it
-and no importer writes it.
+**The value `labeled`** (#499) named what the third step now does with no setting. It is
+retired: still accepted, with its spelling `labelled`, and it means exactly what no
+setting means, so a document that carries it keeps working and says nothing. The docs do
+not teach it and no importer writes it. It is declared as a retired word of each numbering
+key in `CONFIG_KWARGS` (`lib/apparatus-allowlists.js`), and config discovery, where config
+enters the system (§3.2), leaves it out of the settings map: no reader, docs page or
+settings gear sees it. The author's source keeps it (`lift` and `lower` write it back).
 
 **What "labelled" means.** An element is labelled when it carries an id
 (`node.id`) at the moment numbering runs. Any id counts, not only a colon label:
@@ -1243,28 +1247,12 @@ document's note style says), an ordered list's items (the list's form), code lis
 (registered for references by label, never numbered), lines of code, the numbers of a
 citation style, and the pages of a print export.
 
-**Where the word lives.** Each numbering key is declared in `CONFIG_KWARGS`
-(`lib/apparatus-allowlists.js`) as a `boolean()` that also admits the word
-`labeled`: one value spec that takes two forms, the shape `toc-expand` has. It
-stays a boolean, so the bare form `<config number-boxes />` keeps meaning `true`.
-Every key in `CONFIG_KEY` admits exactly the words whose meaning `numbering.js`
-defines, today `labeled`, and `numbering.js` asserts this at load in both
-directions. `readBoolKwarg` reads a config word only when its caller passes what
-the word means for the node (`configWords`). The meaning, "this node has an id",
-is stated once, in `numbering.js` (`numberingConfigWords`), and `bool-kwarg.js`
-does not know it. The same declaration carries the word's standard spelling
-`labelled`, as a spelling of `labeled` and not a second value: config discovery,
-where config enters the system (§3.2), reads it as `labeled`, so the settings
-map, the numbering visitor, the warning, the docs page and the gear see only
-`labeled`, while the author's source keeps the spelling written (`lift` and
-`lower` write it back as it was).
-
 **An invalid value** (`<config number-equations=label />`) gets one
 `config:invalid-value` warning at config discovery (§3.2): `expected true or
-false (or the bare flag form), or labeled; the default applies`. And the default
-applies: the value is read as no setting, so the element's label decides. (For the
-other boolean settings an unrecognized word still reads as `true`, contrary to the same
-warning: #529.)
+false (or the bare flag form); the default applies`. The boolean read, shared by every
+boolean setting, treats a word it does not know as `true`, so every element of the kind is
+numbered, contrary to the warning: #529, open for every boolean setting alike. The numbering
+keys have no read of their own that would answer otherwise.
 
 A `<minipage>`'s contents are numbered by the box's own numbering settings, not
 the document's (`minipage.md`, "The seal policy").

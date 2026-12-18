@@ -1315,8 +1315,9 @@ nor adds one it does not:
   What LaTeX leaves without a number carries `-numbered`: a display with no environment
   or a starred one, a row ending `\nonumber`, a starred statement, and a figure or a
   table with no `\caption`. A remark, which has no setting, carries `+numbered` where
-  LaTeX numbers it; a proof, which LaTeX never numbers, carries `-numbered` where it has a
-  label ("The LaTeX table").
+  LaTeX numbers it. A proof LaTeX never numbers, and it never has a label of its own: a
+  `\label` inside it stands at a point in its text, as Pandoc reads it, so the rule leaves
+  it unnumbered ("The LaTeX table").
 - **Quarto** numbers only what is labelled, which is the rule itself: the import writes
   no numbering setting. A proof or a remark Quarto does not number even with a label
   (`::: {.proof #prf-x}` prints "Proof."), so a labelled one carries `-numbered` ("The
@@ -1791,8 +1792,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   no title: Quarto's word ("Note") is not put in as a title the author did not write. Its
   other blocks are its content, mapped where they stand in an aside, so a heading among
   them is a paragraph and opens no section of the document. A **labelled** callout
-  (`#nte-…`, `#tip-…`, `#wrn-…`, `#cau-…`, `#imp-…`) is numbered, by the document's
-  `number-boxes=labeled`, in Enscribe's one series of boxes ("Box 1"), where Quarto counts
+  (`#nte-…`, `#tip-…`, `#wrn-…`, `#cau-…`, `#imp-…`) is numbered, as every labelled
+  element is (`interpreter.md` §3.7), in Enscribe's one series of boxes ("Box 1"), where Quarto counts
   each kind apart ("Note 1"), and the rows' notes say so; one with no label is not
   numbered, as in Quarto. (One whose id is no callout's label is numbered too, where
   Quarto leaves it.) Its **settings for its looks** (`collapse`, `icon`, `appearance`)
@@ -1844,8 +1845,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   label (measured, Quarto 1.11.9): two rows (`figure-other-id`, `table-other-id`), whose
   case reads the table's `labels` (the node has an id, and none of the format's prefixes
   that map to the prefix of the element the row makes begins it), so the code names no
-  kind. The id is kept, so a link to it still reaches it. Without them, the document's
-  `number-figures=labeled` numbers any figure with an id, and every figure after it bears
+  kind. The id is kept, so a link to it still reaches it. Without them, the numbering rule
+  (a label numbers, `interpreter.md` §3.7) numbers any figure with an id, and every figure after it bears
   a number one higher than Quarto prints. (Quarto keeps `{#counts}` after a table's caption
   as words of the caption; the import reads it as the table's id, which loses nothing.)
 - **A label written as words.** `{#eq-x}` after display mathematics, with only space
@@ -2200,8 +2201,8 @@ entry of Pandoc's log (below).
   An environment of a name with no star is numbered, as LaTeX numbers it and Pandoc
   prints it (ruled 2026-12-11: LaTeX's numbering comes from Pandoc), by the document's
   line; `remark`, which has no setting, says so on the element (`numbered=true`). A proof
-  LaTeX never numbers: one with a label says so (`numbered=false`,
-  `latex-proof-labelled`), since a label would number it ("Numbering on import"). Pandoc prints
+  LaTeX never numbers, and Pandoc gives it no label of its own (a `\label` inside it is a
+  point in its text), so the rule leaves it unnumbered. Pandoc prints
   a number for an author's `\newtheorem*{remark}` too, and gives the same tree as for
   `\newtheorem{remark}` (measured), so such a remark comes back numbered.
   A starred environment (`theorem*`) is one LaTeX does not number; the export writes one
