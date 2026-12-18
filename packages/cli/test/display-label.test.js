@@ -131,6 +131,65 @@ export function run_tests() {
     assert.ok(!INTERCHANGE.latex.import.some((r) => /^latex-math-labels?$/.test(r.id)), 'the LaTeX table has no rows of its own for a display\'s label');
   });
 
+  // ── What the review found (spec commit 828aa106).
+  check('a labelled display with a \\tag or with \\nonumber on each row is not numbered, in Markdown; a \\tag says what it loses', () => {
+    const { code, emd, html, said } = imported({ 't.md': doc(
+      '$$', 'E = mc^2 \\tag{E1} \\label{eq:e1}', '$$', '',
+      '$$\\begin{equation}', 'a = b \\nonumber \\label{eq:n}', '\\end{equation}$$', '',
+      '$$', 'c = d \\notag \\label{eq:m}', '$$', '',
+      'See \\eqref{eq:e1}.') }, 't.md');
+    assert.equal(code, 0, said);
+    for (const id of ['e1', 'n', 'm']) assert.match(emd, new RegExp(`#eqn:${id}[^|]*-numbered`), `eqn:${id} is not numbered:\n${emd}`);
+    assert.deepEqual(numbers(html), [], 'no number of Enscribe\'s beside the tag');
+    const loss = message('pandoc', 'math-display-tex-label-tag');
+    assert.ok(loss && loss === message('latex', 'latex-math-tag'), 'the row of a labelled \\tag says what LaTeX\'s says');
+    assert.ok(said.includes(loss), said);
+  });
+
+  check('a display with a \\tag and no label: nothing changes in Markdown, and nothing is said', () => {
+    const { code, emd, said } = imported({ 'u.md': doc('$$', 'E = mc^2 \\tag{1}', '$$') }, 'u.md');
+    assert.equal(code, 0, said);
+    assert.match(emd, /<\$\$\nE = mc\^2 \\tag\{1\}\n\$\$>/, emd);
+    assert.ok(!/tag/i.test(said), said);
+  });
+
+  check('a comment holds no command: a \\label after an unescaped % is no label, and stays in the comment', () => {
+    const md = imported({ 'c.md': doc(
+      '$$', 'a = b % \\label{eq:old}', '$$', '',
+      '$$', 'c = 50\\% \\label{eq:c}', '$$', '', 'See \\ref{eq:c}.') }, 'c.md');
+    assert.equal(md.code, 0, md.said);
+    assert.match(md.emd, /<\$\$\na = b % \\label\{eq:old\}\n\$\$>/, `the commented label stays, and gives no id:\n${md.emd}`);
+    assert.match(md.emd, /<\$\$ #eqn:c \|\nc = 50\\%\n\$\$>/, `an escaped % is no comment:\n${md.emd}`);
+    assert.match(md.emd, /See <ref @eqn:c format=number>\./, md.emd);
+    assert.deepEqual(numbers(md.html), ['(1)'], 'one number, the labelled display\'s');
+    const tex = imported({ 'c.tex': ['\\documentclass{article}', '\\begin{document}', '\\begin{equation}', 'a = b % \\label{eq:old}',
+      '\\label{eq:new}', '\\end{equation}', 'See \\ref{eq:new}.', '\\end{document}', ''].join('\n') }, 'c.tex');
+    assert.equal(tex.code, 0, tex.said);
+    assert.match(tex.emd, /#eqn:new/, tex.emd);
+    assert.match(tex.emd, /% \\label\{eq:old\}/, tex.emd);
+  });
+
+  check('a \\label right after a command joins nothing: \\alpha\\label{x} b is \\alpha b', () => {
+    const { code, emd, said } = imported({ 'j.md': doc('$$', '\\alpha\\label{eq:j} b + c', '$$') }, 'j.md');
+    assert.equal(code, 0, said);
+    assert.match(emd, /\n\\alpha b \+ c\n/, JSON.stringify(emd));
+  });
+
+  check('a reference to a display\'s other label reaches that display, not an element that has its first label', () => {
+    const heading = imported({ 'h.qmd': doc('# Results {#results}', '',
+      '$$\\begin{gather}', 'a \\label{results}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '', 'See \\ref{eq:b}.') }, 'h.qmd');
+    assert.equal(heading.code, 0, heading.said);
+    assert.match(heading.emd, /<\$\$ #eqn:results /, heading.emd);
+    assert.match(heading.emd, /See <ref @eqn:results format=number>\./, heading.emd);
+    const twice = imported({ 'd.md': doc(
+      '$$\\begin{gather}', 'a \\label{eq:a}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '',
+      '$$\\begin{gather}', 'c \\label{eq:a}\\\\', 'd \\label{eq:c}', '\\end{gather}$$', '', 'See \\ref{eq:b} and \\ref{eq:c}.') }, 'd.md');
+    assert.equal(twice.code, 0, twice.said);
+    assert.match(twice.emd, /<\$\$ #eqn:a /, twice.emd);
+    assert.match(twice.emd, /<\$\$ #eqn:eq:a /, twice.emd);
+    assert.match(twice.emd, /See <ref @eqn:a format=number> and <ref @eqn:eq:a format=number>\./, twice.emd);
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`display-label: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);
