@@ -1940,6 +1940,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | Quarto | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `QuartoPassageLeftOut` | — | A passage written for another output is left out. (a limit of Enscribe) | in one line for each name, with its lines |
+| `QuartoCellOptionsUnread` | — | A cell's option lines could not be read as YAML, and stay in its code. | in one line for each name, with its lines |
 
 <sub-section | Choices>
 

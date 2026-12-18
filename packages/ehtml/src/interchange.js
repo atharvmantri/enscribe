@@ -44814,6 +44814,22 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-cell-options-unread",
+          "from": "QuartoCellOptionsUnread",
+          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"unclosed\nprint(1)\n```",
+          "disposition": "none",
+          "message": "A cell's option lines could not be read as YAML, and stay in its code.",
+          "note": "One line for each thing YAML said, with the lines it named: \"A cell's option lines could not be read as YAML, and stay in its code: unexpected end of the stream within a double quoted scalar (line 9).\" Quarto stops there, naming the same line; the import keeps the cell as a listing of its lines and reads none of its options.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoCellOptionsUnread",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
@@ -50144,6 +50160,23 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "QuartoPassageLeftOut",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cell-options-unread",
+          "from": "QuartoCellOptionsUnread",
+          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"unclosed\nprint(1)\n```",
+          "disposition": "none",
+          "message": "A cell's option lines could not be read as YAML, and stay in its code.",
+          "note": "One line for each thing YAML said, with the lines it named: \"A cell's option lines could not be read as YAML, and stay in its code: unexpected end of the stream within a double quoted scalar (line 9).\" Quarto stops there, naming the same line; the import keeps the cell as a listing of its lines and reads none of its options.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoCellOptionsUnread",
               "classes": [],
               "attrs": [],
             },

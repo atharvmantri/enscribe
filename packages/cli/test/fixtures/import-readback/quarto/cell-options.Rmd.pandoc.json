@@ -1,8 +1,9 @@
 {
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
- "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+ "reader-sha256": "6fb599c2952f455404b6eb5f8c7e56b0e983eaefc0555466762bde8d75a0458b",
  "source-sha256": "0b767ef947e83c20c2403c4c6d9dc514932c2363ba323c7b2275a32fccaddbdd",
+ "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -130,6 +131,69 @@
     ]
    }
   ],
-  "log": []
+  "log": [],
+  "markdown": {
+   "A curve from the option lines.": [
+    {
+     "t": "Str",
+     "c": "A"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "curve"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "from"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "the"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "option"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "lines."
+    }
+   ],
+   "The line wins.": [
+    {
+     "t": "Str",
+     "c": "The"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "line"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "wins."
+    }
+   ]
+  }
  }
 }

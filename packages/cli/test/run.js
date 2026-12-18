@@ -21,6 +21,7 @@ import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
+import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -79,6 +80,7 @@ try {
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
+  runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();

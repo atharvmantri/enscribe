@@ -1336,7 +1336,7 @@ function checkPandocTrees(tables) {
     if ((rec['reader-sha256'] ?? null) !== readerSha256(job.reader)) { problems.push(`${job.key}: its tree was made by another version of the reader ${job.reader}`); continue; }
     if ((rec['media-filter-sha256'] ?? null) !== mediaFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that writes out the pictures a file holds`); continue; }
     if ((rec['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that says what Pandoc leaves out of a Word file`); continue; }
-    if ((rec['pieces-sha256'] ?? null) !== piecesSha256(job.reader, rec.tree)) { problems.push(`${job.key}: the LaTeX written in its example was read by another version of the filter or the macro file, or not read`); continue; }
+    if ((rec['pieces-sha256'] ?? null) !== piecesSha256(job.reader, rec.tree)) { problems.push(`${job.key}: the LaTeX or the attributes' Markdown written in its example was read by another version of the filters or the macro file, or not read`); continue; }
     if (!Array.isArray(rec.tree?.log)) { problems.push(`${job.key}: its tree was made before Pandoc's log was kept beside it`); continue; }
     if ((rec['macros-sha256'] ?? null) !== macrosSha256(job.table)) { problems.push(`${job.key}: its tree was read with another macro file than its table's`); continue; }
     if ((rec['restated-sha256'] ?? null) !== restatedTextSha256(job.reader, job.text)) { problems.push(`${job.key}: its tree was made of other restated forms than the importer gives Pandoc now`); continue; }
@@ -1375,7 +1375,7 @@ function checkPandocTrees(tables) {
       keys.add(job.key);
       if (!rec) { problems.push(`${job.key} has no stored round trip of the LaTeX its export writes`); continue; }
       if (rec['tree-sha256'] !== exportTreeSha256(tree)) { problems.push(`${job.key}: the exporter gives another tree than the one its stored round trip was made from`); continue; }
-      if ((rec['pieces-sha256'] ?? null) !== piecesSha256('markdown', rec.tree)) { problems.push(`${job.key}: its LaTeX was read by another version of the filter or the macro file`); continue; }
+      if ((rec['pieces-sha256'] ?? null) !== piecesSha256('markdown', rec.tree)) { problems.push(`${job.key}: its LaTeX or its attributes' Markdown was read by another version of the filters or the macro file`); continue; }
       if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
       if (JSON.stringify(makePiecesTrip(tree).tree) !== JSON.stringify(rec.tree)) problems.push(`${job.key}: Pandoc ${here} reads its LaTeX otherwise now`);
     }
