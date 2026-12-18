@@ -450,20 +450,18 @@ console.log('\nAll IdentifierCont `=` fix tests passed.')
 
 // ─── Escape rules: named-tag content ──────────────────────────────────────
 //
-// An escape is read once (#482, Q4): in prose content the grammar keeps a punctuation escape as
-// written, for the prose parse of the content to read; in a raw-text tag's pipe content (the
-// option `rawTextContent`, set by from-markdown.js) the grammar is its one reader.
+// An escape is read once (#482, Q4): the grammar keeps a punctuation escape as written, for the prose
+// parse of the content to read. It hands the content over as typed too, for a tag whose content is not
+// prose (from-markdown.js; #482, Q6).
 
-const raw = (src) => parse(src, { rawTextContent: true })
-
-for (const [escape, kept, read] of [['\\<', ' a \\< b', ' a < b'], ['\\>', ' a \\> b', ' a \\> b'], ['\\|', ' a \\| b', ' a | b'], ['\\\\', ' a \\\\ b', ' a \\ b'], ['\\^', ' a \\^ b', ' a ^ b'], ['\\{', ' a \\{ b', ' a { b']]) {
+for (const [escape, kept] of [['\\<', ' a \\< b'], ['\\>', ' a \\> b'], ['\\|', ' a \\| b'], ['\\\\', ' a \\\\ b'], ['\\^', ' a \\^ b'], ['\\{', ' a \\{ b']]) {
   const n = p(`<aside | a ${escape} b>`)
   assert.equal(typeof n.content, 'string')
   assert.equal(n.content, kept, `${escape} in prose content is kept as written`)
-  // `\\>` (an escape only since #482) is kept as written in raw-text content too (interim, Q6).
-  assert.equal(raw(`<code | a ${escape} b>`).content, read, `${escape} in raw-text pipe content: the pre-#482 reading`)
+  assert.equal(n.typedContent, kept, `${escape} is as typed`)
 }
-console.log('PASS grammar: an escape in tag content is kept for the prose parse, read in raw-text content')
+assert.equal(p('<code | C:\\temp x^{2}>').typedContent, ' C:\\temp x^{2}', 'an unknown escape and a shortcut are as typed')
+console.log('PASS grammar: an escape in tag content is kept for the prose parse; the content is handed over as typed')
 
 {
   // Markdown pass-through: \* is not an enscribe escape — passed unchanged

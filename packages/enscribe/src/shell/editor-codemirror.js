@@ -29,10 +29,12 @@
 //   4. `<ref @…` cross-reference autocomplete (#376) — offering the document's labeled targets (`#id`s),
 //      filtered by the prefix the author typed (`<ref @fig:` → figures, `<ref @sec:` → sections). Mirrors
 //      the `<cite @` source — one id-scraping pattern, not two.
-//   5. Auto-close wrapping tag pairs (#376) — typing `<b>` / `<i>` / `<$>` / `` <`> `` inserts the matching
+//   5. Auto-close wrapping tag pairs (#376) — typing `<b>` / `<i>` inserts the matching
 //      close and puts the cursor between, not in literal text, via an input handler.
 // The completion sources compose through the one `autocompletion({override:[…]})` array; each returns null
 // out of context. The `mount(el,{value,onChange}) → {destroy()}` adapter seam (#211) is unchanged.
+
+import { VERBATIM_KINDS } from '../core/dsl-registry.js';
 
 // ── The tag names offered by helper 3 (a curated common set — a demonstration, not the full vocab) ──
 const COMMON_TAGS = [
@@ -127,8 +129,9 @@ function tagCompletionSource(context) {
 // One rule, asked by the colours, the background and the closing of tags. It reads the text once, as the parser does
 // (notes/specs/delivery-modes.md, "In the source …"; test/editor-literal.test.js compares the two).
 
-/** The elements that hold another language: code, data, a diagram. Math is not shown as code, so it is not among them. */
-export const LITERAL_ELEMENTS = ['code-block', 'code', 'diagram', 'mermaid', 'abc', 'svg', 'dataset', 'csv', 'tsv', 'library'];
+/** The elements and the sigils whose content the parser reads as it stands: its own table names them, code and math. */
+export const LITERAL_ELEMENTS = [...VERBATIM_KINDS.keys()].filter((name) => /^[a-z]/.test(name));
+const SIGILS = [...VERBATIM_KINDS.keys()].filter((name) => !LITERAL_ELEMENTS.includes(name)).sort((a, b) => b.length - a.length);
 
 const PARAGRAPH_ENDS = String.raw`\n[ \t]*(?:\n|[-*+][ \t]|\d+[.)][ \t])`;
 // What begins literal text, or is read whole so that nothing begins inside it.
@@ -136,17 +139,20 @@ const OPENS = new RegExp([
   String.raw`\\[^]`,                                                                  // an escaped character
   String.raw`<!--[^]*?-->`,                                                           // a comment
   String.raw`^(?:[ \t>]|[-*+][ \t]|\d+[.)][ \t])*(?<fence>${'`{3,}'}|~{3,})[^${'`'}\n]*$`,   // a fence, in a list or a quotation too
-  '<(?<sigil>```|`)',                                                                 // a code sigil
+  `<(?<sigil>${SIGILS.map((sigil) => sigil.replaceAll('$', '\\$')).join('|')})`,            // a sigil of code or math
   '(?<ticks>`+)',
   String.raw`<(?<name>[A-Za-z][\w-]*)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^"'${'`'}<>|\n]|\n(?![ \t]*\n))*(?<edge>[|>])`,   // a tag, to its | or >
 ].join('|'), 'gm');
+// What a tag with a bar holds, to its own `>`: past an escaped one, and past those of the sigils and tags in it.
+const BAR_HOLDS = /(?:\\[^]|<(\$\$?|`(?:``)?)[^]*?\1>|<[A-Za-z][^<>]*>|<|[^<>\\]+)*/y;
 
 /**
- * The places where `text` is literal, in order, none inside another: `code` in backticks, a fenced block, a code sigil,
- * and what a long element of LITERAL_ELEMENTS holds. Marks of code belong to it; tags do not. A block is whole lines.
- * What has no end yet: a block goes on to the end of the text, anything else to the end of its line.
+ * The places where `text` is literal, in order, none inside another: `code` in backticks, a fenced block, a sigil of
+ * code or math, and what a long element of LITERAL_ELEMENTS holds, or a math one with a bar. Marks of code belong to
+ * it; tags do not. A block is whole lines. What has no end yet: a block goes on to the end of the text, anything else
+ * to the end of its line. Math is marked: nothing begins in it, but the page does not show it as code.
  * @param {string} text
- * @returns {{from: number, to: number}[]}
+ * @returns {{from: number, to: number, math: boolean}[]}
  */
 export function literalPlaces(text) {
   const places = [];
@@ -157,6 +163,7 @@ export function literalPlaces(text) {
     const find = (what) => { const closes = new RegExp(what, 'gm'); closes.lastIndex = after; return closes.exec(text); };
     const lineEnd = text.indexOf('\n', after) === -1 ? text.length : text.indexOf('\n', after);
     const beginsLine = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*$/.test(text.slice(text.lastIndexOf('\n', opens.index - 1) + 1, opens.index));
+    const math = VERBATIM_KINDS.get(sigil ?? name) === 'math';
     let from = opens.index;
     let to;
     if (fence) {
@@ -181,8 +188,12 @@ export function literalPlaces(text) {
         const line = text.lastIndexOf('\n', end.index) + 1;         // the closer's own line is not literal
         to = text.slice(line, end.index).trim() ? end.index : Math.max(line, from);
       }
+    } else if (edge === '|' && math) {
+      BAR_HOLDS.lastIndex = from = after;
+      to = after + BAR_HOLDS.exec(text)[0].length;
+      if (text[to] !== '>') to = lineEnd;
     } else continue;
-    if (to > from) places.push({ from, to });
+    if (to > from) places.push({ from, to, math });
     OPENS.lastIndex = Math.max(to, after);
   }
   return places;
@@ -244,8 +255,8 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
     while (i < n) {
       while (places[place]?.to <= i) place++;
       if (places[place]?.from <= i) {
-        const { from, to } = places[place];
-        for (let at = from; at < to;) {                 // a whole line of it, or the piece that stands in this line
+        const { from, to, math } = places[place];
+        for (let at = from; at < to && !math;) {        // a whole line of it, or the piece that stands in this line
           const end = text.indexOf('\n', at);
           const whole = (at === 0 || text[at - 1] === '\n') && end !== -1 && end < to;
           if (whole) b.add(at, at, marks.literalLine);
@@ -326,13 +337,12 @@ function makeTagHighlighter({ Decoration, ViewPlugin, RangeSetBuilder, EditorVie
 }
 
 // ── Helper 5 (#376): auto-close a few wrapping tags, cursor between ──────────────────────────────────
-// The wrap tags that auto-close: `<b>`, `<i>`, `<$>`, `` <`> `` → `<b>|</b>`, `<i>|</i>`, `<$>|</$>`,
-// `` <`>|</`> `` (`|` = cursor). Everything else is left to the author.
-const AUTO_WRAP = ['b', 'i', '$', '`'];
+// The wrap tags that auto-close: `<b>`, `<i>` → `<b>|</b>`, `<i>|</i>` (`|` = cursor). Everything else is left to the author.
+const AUTO_WRAP = ['b', 'i'];
 
 /**
  * Build the auto-close input handler (helper 5): when the author types the `>` that completes one of the
- * wrapping tags (`<b>` / `<i>` / `<$>` / `` <`> ``), insert the matching close and put the cursor between.
+ * wrapping tags (`<b>` / `<i>`), insert the matching close and put the cursor between.
  * Unobtrusive — it fires only when the two chars before the `>` are exactly `<X`, only at a natural
  * boundary (end-of-line / whitespace / another tag, so it never splits mid-text), never in literal text,
  * and never when a close already follows (so it can't double one).

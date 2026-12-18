@@ -1473,12 +1473,17 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
         if (multiLine) return content(code)
         // In a line, a line break inside the paragraph means nothing (#596, reply 35-2): the content goes
         // on past the line ending to a closer anywhere in the paragraph's words, which hold exactly the
-        // paragraph. The line ending stays inside the content token. The line-by-line reading that
-        // decides the paragraph's extent (held-paragraph.js) does not wait on it: there the opener is a
-        // tag with no content, so the paragraph ends where it would without the long form.
+        // paragraph. The line ending is a token of its own, as micromark asks of every one (a token that
+        // holds two makes it throw), and the next line's content is entered at its first character. The
+        // line-by-line reading that decides the paragraph's extent (held-paragraph.js) does not wait on
+        // it: there the opener is a tag with no content, so the paragraph ends where it would without the
+        // long form.
         if (code !== null && !self._enscribeReadingLines) {
+          effects.exit('enscribeLongFormContent')
+          effects.enter('lineEnding')
           effects.consume(code)
-          return sameLineContent
+          effects.exit('lineEnding')
+          return nextLineContent
         }
         // In a line: not a long form. Reject so the named-tag tokenizer can claim the opener as a tag
         // with no content. (nok rewinds the entered-but-unbalanced LongFormContent.)
@@ -1496,6 +1501,12 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       }
       effects.consume(code)
       return sameLineContent
+    }
+
+    /** @param {Code} code — the first char of a later line of same-line content */
+    function nextLineContent(code) {
+      effects.enter('enscribeLongFormContent')
+      return sameLineContent(code)
     }
 
     /** @param {Code} code — the char AFTER the same-line `</tagname>` */

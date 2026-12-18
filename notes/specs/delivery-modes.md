@@ -256,12 +256,12 @@ call ends, also when the call throws.
 
 | Rule | The serializer's callback | When | In the written source | Position |
 |------|------|------|------|------|
-| `serializer:no-source-form` | `onNoSourceForm(node)` | the tree holds a node the serializer has no case for in the place where it stands: a type it has no case for at all, or a block where only inline content is written (a second paragraph in a section's title) | a marker stands where the node stood, `??serializer: no source form for a "<type>" node??`, and the node's own text is not written (always-renders: a visible marker, never a silent drop) | the node's own |
+| `serializer:no-source-form` | `onNoSourceForm(node)` | the tree holds a node the serializer has no case for in the place where it stands: a type it has no case for at all, or a block where only inline content is written (a second paragraph in a section's title); or text written as it stands (code, mathematics, data, raw HTML, fenced code) that no form holds there (code with both its sigil's closer and `</inline-code>` in it; `escape-rules-spec.md`, "Writing text back", #488) | a marker stands where the node stood, `??serializer: no source form for a "<type>" node??`, or `… a "<name>" tag??` for a tag, and the node's own text is not written (always-renders: a visible marker, never a silent drop) | the node's own |
 | `serializer:register-not-read` | `onRegisterNotRead({ asked, written, strictMode })` | the document's strict mode does not read the register that was asked for, so the shortest one it does read is written (`lower` on a `strict-mode=canonical` document; `lower --markdown` on `sigil` or `canonical`) | nothing is lost and nothing is flagged: the output is only longer than asked | none; the message names the file and the strict mode |
 
 The message texts, with the event's facts filled in:
 
-- `no source form for a "<type>" node: a marker was written in its place, and the node's text is not in the output`
+- `no source form for a "<type>" node: a marker was written in its place, and its text is not in the output` (for a tag, `a "<name>" tag`)
 - `strict-mode=<mode>: this document does not read the "<asked>" register, so the output is written in the "<written>" register (a shorter form would be literal text here)`
 
 `import --emd` and `import-jats --emd` write the canonical register through the same writer, so
@@ -631,17 +631,23 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
 - **In the source, Enscribe's marks are light grey, so that the writing stays in front; literal text is not (#776).**
   Literal text is what stands in backticks, a fenced block, a code sigil (`` <` … `> ``, and the cell an import
-  writes), and what the long form of an element holds whose content is another language: code, data, a diagram
-  (`LITERAL_ELEMENTS`, `shell/editor-codemirror.js`). Math is not among them, as the page does not show it as code.
+  writes), and what the long form of an element holds whose content is another language: code, data, a diagram.
   It reads at full strength, on the background the page gives to code, and nothing in it is coloured as a mark. One
-  rule says where it is, `literalPlaces`, and whoever asks, asks that: the colours, the background, and the help that
-  closes a tag, which stays out of it.
+  rule says where it is, `literalPlaces` (`shell/editor-codemirror.js`), and whoever asks, asks that: the colours,
+  the background, and the help that closes a tag, which stays out of it.
+- **Math has no background, as the page does not show it as code, but nothing begins in it either.** The parser reads
+  it as it stands, so a backtick or a `<b>` in it is math: in a sigil (`<$ … $>`, `<$$ … $$>`) and in a tag named for
+  it, long (`<inline-math>…</inline-math>`) or with a bar (`<inline-math | …>`).
+- **Which tags and sigils these are, the parser's own table says** (`LANGUAGES`, `core/dsl-registry.js`). The editor
+  keeps no list of names, so a name cannot be literal to the one and not to the other (#488). Of the tags in that
+  table, `<table>` and `<minipage>` are left out: what they hold may be Enscribe's own writing.
 - **That rule reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
   paragraph, a fence at a fence as long, a sigil at its mirrored closer. An element at the start of a line ends at its
   first closer, one within a line at a closer in its paragraph. Nothing begins in another literal place, in a comment,
   in a quoted value, or after a backslash. What has no end yet is literal as far as the writer has come: a block to
-  the end of the text, anything else to the end of its line. Two things it reads more simply: a paragraph ends at an
-  empty line or a new list item, and code by indentation has no marks to go by, so it is not literal here.
+  the end of the text, anything else to the end of its line. Three things it reads more simply: a paragraph ends at an
+  empty line or a new list item; code by indentation has no marks to go by, so it is not literal here; and a backtick
+  in math written between bare dollars, `$…$`, begins code.
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another

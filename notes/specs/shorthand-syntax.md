@@ -259,7 +259,7 @@ A short-form construct ends at the first `>` that closes no nested construct. It
                                                        ↑ this > closes figure
 ```
 
-**Opaque content with a bare `>` must use the long form.** Because the short form ends at the first depth-0 `>` (above), it cannot carry an *opaque-content* tag — a DSL/host tag whose body is preserved verbatim (`<diagram>`, `<math>`, `<mermaid>`, `<csv>`, …) — when that body contains an unbalanced (bare) `>`: a mermaid arrow `-->`, a math comparison `a > b`. In `<diagram mermaid | graph TD; A-->B>` the `>` in `-->` sits at depth 0 (no preceding tag-like `<` opened a pair), so it closes the construct early and the body truncates to `graph TD; A--`. Such content uses the **long form** `<diagram mermaid>…</diagram>` instead — its `</tagname>` closer is a distinct token that cannot be mistaken for a content `>`. The **sigil forms** (`<$ … $>` and `` <` … `> ``) are unambiguous for the same reason: their mirrored closer is a distinct sequence, not a bare `>`. This is a permanent boundary of the short form — an opaque body cannot distinguish a content `>` from the closer, and redefining the closer would only trade one breakage for another (#269).
+**Opaque content with a bare `>` must use the long form.** Because the short form ends at the first depth-0 `>` (above), it cannot carry an *opaque-content* tag — a DSL/host tag whose body is preserved verbatim (`<diagram>`, `<math>`, `<mermaid>`, `<csv>`, …) — when that body contains an unbalanced (bare) `>`: a mermaid arrow `-->`, a math comparison `a > b`. In `<diagram mermaid | graph TD; A-->B>` the `>` in `-->` sits at depth 0 (no preceding tag-like `<` opened a pair), so it closes the construct early and the body truncates to `graph TD; A--`. Such content uses the **long form** `<diagram mermaid>…</diagram>` instead — its `</tagname>` closer is a distinct token that cannot be mistaken for a content `>`. The **sigil forms** (`<$ … $>` and `` <` … `> ``) are unambiguous for the same reason: their mirrored closer is a distinct sequence, not a bare `>`. This is a permanent boundary of the short form — an opaque body cannot distinguish a content `>` from the closer, and redefining the closer would only trade one breakage for another (#269). The long form of such a tag is not itself safe inside pipe content: in `<note | see <code>a > b</code> here>` the note ends at the `>` of the code. Either the code is written in its sigil, which is read whole there, or the outer tag takes the long form too: `<note>see <code>a > b</code> here</note>`.
 
 ### Sigil tags (mirrored closers)
 
@@ -275,7 +275,7 @@ Sigil tags close with the sigil sequence repeated immediately before `>`.
 | `` <` ``   | `` `> ``   | Inline code                      |
 | `` <``` `` | `` ```> `` | Code block                       |
 
-The closing sigil must match the opening sigil exactly (same character, same count). Inside the content, the sigil character may appear freely except as a contiguous run matching the opener immediately before `>`.
+The closing sigil must match the opening sigil exactly (same character, same count). Inside the content, the sigil character may appear freely except as a contiguous run matching the opener immediately before `>`. Content that holds that run, or begins with the sigil's own character, is written in the tag's long form: `` <inline-code><`x`></inline-code> `` (#488).
 
 Sigil tag content is **opaque** — no nested-tag parsing happens inside. The whole content from after `|` to before the closing sigil is a literal string. This is what makes sigil tags suitable for math (which contains `<`, `>`, `\`, etc.) and code (which contains anything).
 
@@ -378,10 +378,11 @@ The mechanism is the Markdown library's own (`packages/enscribe/src/parser/held-
 
 ## Sigil-tag and DSL-tag verbatim content
 
-Two groups of sigil tags and the registered DSL tags treat their content as opaque text:
+Two groups of sigil tags, the names they stand for and the registered DSL tags treat their content as opaque text:
 
 - The **math sigils** `<$ … $>` and `<$$ … $$>`.
 - The **code sigils** `` <` … `> `` and `` <``` … ``` > ``.
+- **The names those four sigils stand for**, `<inline-math>`, `<display-math>`, `<inline-code>` and `<code-block>`. A sigil and its name spell one tag, so their content is read alike (#488).
 - **Registered DSL tags** whose `contentHandler` is not `"default"` (e.g. `<csv>`, `<math>`, `<mermaid>`, `<library>`).
 
 Inside opaque content:
@@ -414,7 +415,7 @@ This span-level opacity does **not** apply to the super/subscript brace shortcut
 
 The DSL registry (`packages/enscribe/src/core/dsl-registry.js`) assigns a **content handler** to every DSL tag — a tag whose content is a foreign language interpreted by an external processor (LaTeX math via KaTeX, Mermaid source via Mermaid renderer, CSV via the table data parser, BibTeX via citation-js, etc.). The registry's role is **handler dispatch** for these foreign-language tags. It does not gate long-form parsing — every named tag is long-form-eligible at the parser level, regardless of registry membership (see the three-form grammar above).
 
-The `contentHandler` field on a node names which handler the interpreter should dispatch to. DSL-handler entries (`csv → "csv"`, `math → "math"`, `library → "library"`, etc.) name a specific embedded-language handler. The math and code sigils (`$ → "math"`, `$$ → "math-display"`, `` ` `` → `"code"`, ``` ``` ``` → `"code-block"`) are in the registry for the same content-handler lookup, even though sigils don't go through the long-form tokenizer.
+The `contentHandler` field on a node names which handler the interpreter should dispatch to. DSL-handler entries (`csv → "csv"`, `math → "math"`, `library → "library"`, etc.) name a specific embedded-language handler. The math and code sigils (`$ → "math"`, `$$ → "math-display"`, `` ` `` → `"code"`, ``` ``` ``` → `"code-block"`) are in the registry for the same content-handler lookup, even though sigils don't go through the long-form tokenizer. The name each sigil stands for has its sigil's handler; those rows are derived from the sigil ↔ name map (`core/tagname-sigil-map.js`), not typed beside it, so a name cannot be left out (#488).
 
 For any tag *not* in the registry, `getContentHandler()` returns `"default"` (the fallback). The default handler means "recursively parse as enscribe" — content is re-fed through the regular remark pipeline by the recursive-content plugin. This is what regular eHTML vocabulary tags (`<aside>`, `<note>`, `<dl>`, the theorem family, etc.) use; they don't need to be in the registry because their default-handler value matches the fallback.
 
@@ -428,6 +429,7 @@ Current registry contents (all are DSLs):
 | `$$`             | `"math-display"`       | Display math sigil (KaTeX)                       |
 | `` ` ``          | `"code"`               | Inline code sigil (highlighter)                  |
 | `` ``` ``        | `"code-block"`         | Code-block sigil (highlighter)                   |
+| `inline-math`, `display-math`, `inline-code`, `code-block` | its sigil's | The four names those sigils stand for; rows derived from `core/tagname-sigil-map.js` |
 | `csv`            | `"csv"`                | Comma-separated values (table.js)                |
 | `tsv`            | `"tsv"`                | Tab-separated values (table.js)                  |
 | `math`           | `"math"`               | LaTeX math (KaTeX)                               |

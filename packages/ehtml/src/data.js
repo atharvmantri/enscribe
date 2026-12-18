@@ -3810,12 +3810,17 @@ const _inline_code = Object.freeze({
       {
         "source": "Assign with <` x = 1 `> at the top of the function.",
         "ehtml": "<p>Assign with <code>x = 1 </code>at the top of the function.</p>",
-        "notes": "The single-backtick sigil. With no pipe, the whole body is opaque\ncode content rendered as <code> (the same output as a markdown\nbacktick span). Whitespace in code is significant and preserved, so\nthe pipe-form padding stays INSIDE the <code>. (#327)\n",
+        "notes": "The single-backtick sigil. With no pipe, the whole body is opaque\ncode content rendered as <code> (the same output as a markdown\nbacktick span). Whitespace in code is significant and preserved, so\nthe pipe-form padding stays INSIDE the <code>. (#327) Code that holds\nthe sigil's own closer, or begins with a backtick, goes in the long form,\n<inline-code> … </inline-code>. (#488)\n",
       },
       {
         "source": "Call <` python | factorial(n) `> to recurse.",
         "ehtml": "<p>Call <code class=\"language-python\">factorial(n) </code>to recurse.</p>",
         "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters;\nthe interpreter applies no highlighting itself).\n",
+      },
+      {
+        "source": "The code sign is <inline-code><` … `></inline-code>.",
+        "ehtml": "<p>The code sign is <code>&#x3C;` … `></code>.</p>",
+        "notes": "The long form, for code the sigil cannot hold: here the code holds the\nsigil's own closer. It is read as it stands up to its closing tag. (#488)\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -3856,7 +3861,7 @@ const _inline_math = Object.freeze({
       {
         "source": "The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.",
         "ehtml": "<p>The identity <inline-math><span class=\"katex\">…</span></inline-math> holds for right triangles.</p>",
-        "notes": "The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and\nwrapped in <inline-math> for CSS targeting. The sigil carries no\nattributes — id and classes are not supported for inline math.\n",
+        "notes": "The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and\nwrapped in <inline-math> for CSS targeting.\n",
       },
     ],
     "interpreter_strategy": "handler",

@@ -617,9 +617,15 @@ function liftDelete(node) {
 function liftInlineCode(node) {
   // inline-code is opaque (the code text is the verbatim content); its
   // contentHandler comes from getContentHandler (dsl-registry).
-  return makeOpaqueTag('inline-code', node.value ?? '', {
+  return standingWhere(node, makeOpaqueTag('inline-code', node.value ?? '', {
     contentHandler: getContentHandler('inline-code'),
-  });
+  }));
+}
+
+// Code and mathematics keep their place: `lift` and `lower` name it where no form holds them (#488).
+function standingWhere(node, tag) {
+  if (node.position) tag.position = node.position;
+  return tag;
 }
 
 // The tags whose words are a link's words: `<a>`, and `<email>`, which shows its address as a
@@ -1037,7 +1043,7 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => node.type === 'inlineMath',
     normalize: (node) =>
-      makeOpaqueTag('inline-math', node.value, { contentHandler: _mathHandler }),
+      standingWhere(node, makeOpaqueTag('inline-math', node.value, { contentHandler: _mathHandler })),
   },
 
   // remark-math: display math
@@ -1047,7 +1053,7 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => node.type === 'math',
     normalize: (node) =>
-      makeOpaqueTag('display-math', node.value, { contentHandler: _mathDisplayHandler }),
+      standingWhere(node, makeOpaqueTag('display-math', node.value, { contentHandler: _mathDisplayHandler })),
   },
 
   // remark-gfm: pipe table

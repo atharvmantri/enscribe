@@ -922,6 +922,17 @@ function validateWithXmllint(fixtureName, jatsXml) {
   validateWithXmllint('doc75', jats);
 }
 
+// ─── Integration: doc-79 the names the code and math signs stand for → JATS (#488) ──
+{
+  const src = readFileSync(join(FIXTURES_DIR, '..', '..', '..', 'enscribe', 'test', 'fixtures', 'document-79-code-and-math-names.emd'), 'utf8');
+  const proc = buildEnscribePipeline({ assetsDir: FIXTURES_DIR });
+  const jats = enscribeToJats(proc.runSync(proc.parse(src)));
+  check('doc79: no formula and no code is empty', !/CDATA\[\s*\]\]>|<monospace>\s*<\/monospace>/.test(jats));
+  check('doc79: <display-math> exports its mathematics', /<disp-formula id="eqn:named">\s*<label>\(1\)<\/label>\s*<tex-math><!\[CDATA\[e = m c\^2\]\]>/.test(jats));
+  check('doc79: the code sign, as code', jats.includes('<monospace>&lt;`x`&gt;</monospace>'));
+  validateWithXmllint('doc79', jats);
+}
+
 // ─── Integration: doc-77 the number alone, <ref format=number> → JATS (#540) ──
 
 {

@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **Behavior cells:** 371  ·  **fixtures:** 111  ·  **annexed (generated) elements:** 19
-- **Covered:** 55 (15%)
-- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 55
-- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 322
+- **Behavior cells:** 373  ·  **fixtures:** 112  ·  **annexed (generated) elements:** 19
+- **Covered:** 57 (15%)
+- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 287 · `needs-review` 2 · `pass` 57
+- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 324
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
@@ -293,6 +293,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `display-math` | id | specified | — | 🔴 gap |
 | `display-math` | class | specified | — | 🔴 gap |
 | `display-math` | form:pipe | specified | — | 🔴 gap |
+| `display-math` | form:long | specified | `document-79-code-and-math-names.emd` | 🟢 pass |
 | `display-math` | register:sigil | specified | `context/ctx-article-complete.emd` `sweep/swp-math.emd` | 🟢 pass |
 | `display-math` | register:markdown | specified | — | 🔴 gap |
 | `eqnarray` | base | specified | — | 🔴 gap |
@@ -303,6 +304,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `inline-math` | id | specified | — | 🔴 gap |
 | `inline-math` | class | specified | — | 🔴 gap |
 | `inline-math` | form:pipe | specified | — | 🔴 gap |
+| `inline-math` | form:long | specified | `document-79-code-and-math-names.emd` | 🟢 pass |
 | `inline-math` | register:sigil | specified | `sweep/swp-math.emd` | 🟢 pass |
 | `inline-math` | register:markdown | specified | — | 🔴 gap |
 | `math` | base | specified | — | 🔴 gap |

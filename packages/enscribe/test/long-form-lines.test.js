@@ -125,6 +125,12 @@ check('a bold opened in a line closes on the next line of its paragraph', () => 
   equal(body(L('before <b>some bold words', 'that wrap to the next line</b> and after.')),
     '<p>before <b>some bold words that wrap to the next line</b> and after.</p>', 'the page');
 });
+check('a long form opened in a line may run over any number of lines (three made the parser throw)', () => {
+  equal(body(L('Text <b>one', 'two', 'three', 'four</b> end, <i>a', 'b', 'c</i> too.')), '<p>Text <b>one two three four</b> end, <i>a b c</i> too.</p>', 'the page');
+  equal(body(L('> q <b>one', '> two', '> three</b> end')), '<blockquote><p>q <b>one two three</b> end</p></blockquote>', 'in a quotation');
+  equal(body(L('a <code>x', '  y', 'z</code> b')), '<p>a <code>x y z</code> b</p>', 'raw text');
+  ok(/one two three/.test(region(L('A<note>one', 'two', 'three</note> b.'), 'note-list')), 'a note');
+});
 check('in a quotation, an italic opened in a line closes on its next line', () => {
   equal(body(L('> A quoted <i>paragraph whose italic', '> wraps</i> and ends.')),
     '<blockquote><p>A quoted <i>paragraph whose italic wraps</i> and ends.</p></blockquote>', 'the page');

@@ -32,8 +32,7 @@
 // below).
 // Escape rules per notes/specs/escape-rules-spec.md (#482, Q4: an escape is read once):
 //   - \X for ASCII punctuation (incl. \< \> \| \\ \^ \_ \{ \}) → one unit, kept as written; the
-//     prose parse of the content reads it (in a raw-text tag's pipe content, under the option
-//     `rawTextContent`, the grammar reads the enscribe-significant ones itself — see ContentItem)
+//     prose parse of the content reads it
 //   - \X otherwise → enscribeParseError node
 
 {{
@@ -281,10 +280,11 @@ SelfClosingNamedTag
     }
 
 NamedTag
-  = "<" name:TagName attrs:Attributes "|" content:ContentItem* ">" {
+  = "<" name:TagName attrs:Attributes "|" content:PipeContent ">" {
       const node = makeNode(name, { isOpaqueContent: true })
       Object.assign(node, attrs)
-      node.content = processContentItems(content)
+      node.content = processContentItems(content.items)
+      node.typedContent = content.typed
       return node
     }
   / "<" name:TagName attrs:Attributes ">" {
@@ -310,17 +310,14 @@ TagName = $([a-zA-Z][a-zA-Z0-9_-]*)
 //
 // An escape is read ONCE (#482, Q4; #553). In prose content the parse that reads the content as
 // prose (the recursive-content pass: remark + Enscribe's extension) reads it, so the grammar keeps
-// `\X` as written; it flags an X that is not ASCII punctuation. In a raw-text tag's pipe content
-// (`<code | …>`, `<table md | …>`) nothing reads the content as prose afterwards, so the grammar
-// is its one reader and turns the escapes it read before #482 (`\<`, `\|`, `\\`, `\^`, `\_`, `\{`,
-// `\}`) into their characters; `\>`, an escape only since #482 (Q3), is kept as written there for
-// the embedded language. from-markdown.js parses such a tag with the option `rawTextContent`. INTERIM: that option is
-// deleted when #482's open Q6 (what a raw-text tag's pipe content is) is ruled, whichever way it is
-// ruled; tag-boundaries.test.js pins what such content reads as until then.
+// `\X` as written; it flags an X that is not ASCII punctuation. The content is handed over as typed
+// too (`typedContent`): that is what a tag whose content is not prose keeps (`<code | …>`,
+// `<table md | …>`; from-markdown.js), where a `\` is a `\` (#482, Q6).
+
+PipeContent = items:ContentItem* { return { items, typed: text() } }
 
 ContentItem
-  = "\\" c:[<|\\^_{}]                  { return options.rawTextContent ? c : "\\" + c }
-  / "\\" c:[!-/:-@\[\\\]`|~]          { return "\\" + c }
+  = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
   / "\\" c:[^\n]                       { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c } }
   / "\\"                               { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" } }
   / SuperscriptShortcut
@@ -435,8 +432,7 @@ SubscriptShortcut
 // SuperscriptShortcut / SubscriptShortcut for nested shortcuts.
 
 BraceContentItem
-  = "\\" c:[<|\\^_{}]                  { return options.rawTextContent ? c : "\\" + c }
-  / "\\" c:[!-/:-@\[\\\]`|~]          { return "\\" + c }
+  = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
   / "\\" c:[^\n}]                      { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c } }
   / "\\"                               { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" } }
   / SuperscriptShortcut

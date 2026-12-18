@@ -80,27 +80,27 @@
  */
 import { deriveDslLanguageEntries } from './dsl-registrations.js';
 import { deriveMathShorthandLanguageEntries } from './math-environments.js';
+import { SIGIL_TO_TAGNAME } from './tagname-sigil-map.js';
 
-export const LANGUAGES = new Map([
-  // ── Math and code sigils (opaque, embedded language) ─────────────────────
+const RAW_TEXT_SIGILS = [
   ['$',   'math'],
   ['$$',  'math-display'],
   ['`',   'code'],
   ['```', 'code-block'],
+];
+
+export const LANGUAGES = new Map([
+  // ── Math and code sigils (opaque, embedded language) ─────────────────────
+  // A sigil and its tag name spell one tag, so each name has its sigil's handler, taken from the map of the
+  // two (#488): `<inline-code>…</inline-code>` is read raw as `` <`…`> `` is.
+  ...RAW_TEXT_SIGILS,
+  ...RAW_TEXT_SIGILS.map(([sigil, handler]) => [SIGIL_TO_TAGNAME[sigil], handler]),
 
   // ── DSL languages and host entries ───────────────────────────────────────
   ['csv',      'csv'],
   ['tsv',      'tsv'],
   ['math',     'math'],
   ['code',     'code'],
-  // The long-form named `<code-block>` tag, mirroring `['code', 'code']` for the
-  // named `<code>` tag. Without this row getContentHandler('code-block') falls
-  // through to 'default', leaving the body non-opaque: recursive-content re-parses
-  // it into child nodes and code-block.js (which reads a string body) drops it,
-  // rendering an empty <pre>. The ``` sigil already maps to 'code-block' above; the
-  // named tag needs the same handler so `<code-block …>…</code-block>` bodies stay
-  // opaque verbatim source.
-  ['code-block', 'code-block'],
   // mermaid, abc — the external-library DSLs. Their parse-time entries are DERIVED
   // from the registration seeds (core/dsl-registrations.js), not hand-written: a
   // seed held `opaqueAtParse` yields `[name, name]` here (#341). A new external DSL
@@ -141,11 +141,22 @@ export const LANGUAGES = new Map([
   ['minipage', 'minipage'],
 ]);
 
+/** The languages that are math, and those whose content may be Enscribe's own writing, read in its turn. */
+const MATH = new Set(['math', 'math-display']);
+const ENSCRIBE = new Set(['table', 'minipage']);
+
 /**
- * The handlers whose content is Enscribe source, read as prose in its own pipeline run rather
- * than by an embedded language: `minipage` (#115, a sealed sub-document). Their escapes are read
- * like any prose tag's — once, by the parse that reads the content as prose (#482, Q4) — so the
- * parser does not give them the raw-text reading (src/parser/from-markdown.js).
+ * What the content of each tag and sigil that is read as it stands is, for a reader of the source who does not parse
+ * it (the page editor): `math`, or `code`: code, data or a diagram. A new language above is `code` with nothing more
+ * to do. Those that may hold Enscribe's own writing are not in it.
+ */
+export const VERBATIM_KINDS = new Map([...LANGUAGES]
+  .filter(([, handler]) => !ENSCRIBE.has(handler))
+  .map(([name, handler]) => [name, MATH.has(handler) ? 'math' : 'code']));
+
+/**
+ * The handlers whose content is Enscribe source, read in its own pipeline run: `minipage` (#115).
+ * For the commands published as 0.5.0 and 0.5.1 only, which ask it; nothing here does. 0.6.0 drops it (#730).
  */
 export const ENSCRIBE_SOURCE_HANDLERS = new Set(['minipage'])
 

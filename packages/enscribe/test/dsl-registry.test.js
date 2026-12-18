@@ -15,19 +15,21 @@ import { LANGUAGES, getContentHandler } from '../src/core/dsl-registry.js';
 // The flat map, frozen here as the byte-identity oracle: identifier → handler,
 // in insertion order. LANGUAGES and getContentHandler() must match. Entries are
 // the pre-reshape (#175) map preserved entry-for-entry, plus deliberate additions
-// (each a new opaque-content host) — including `['code-block','code-block']`,
-// inserted next to its named-tag sibling `['code','code']` so the long-form
-// `<code-block>` tag keeps its body opaque like the ``` sigil.
+// (each a new opaque-content host), and the names the four code and math sigils
+// stand for, each with its sigil's handler (#488).
 const EXPECTED = [
   ['$',        'math'],
   ['$$',       'math-display'],
   ['`',        'code'],
   ['```',      'code-block'],
+  ['inline-math',  'math'],
+  ['display-math', 'math-display'],
+  ['inline-code',  'code'],
+  ['code-block',   'code-block'],
   ['csv',      'csv'],
   ['tsv',      'tsv'],
   ['math',     'math'],
   ['code',     'code'],
-  ['code-block', 'code-block'],
   ['mermaid',  'mermaid'],
   ['abc',      'abc'],
   ['diagram',  'diagram'],

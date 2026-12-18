@@ -613,6 +613,19 @@ export function run() {
     console.log('PASS: integration doc78 (a tag holding what it may not is flagged; a heading where no section may stand is a line)');
   }
 
+  // ── Document 79: the names the code and math signs stand for (#488) ──────
+  // `<inline-code>`, `<inline-math>` and `<display-math>` are read as their signs are: no place is empty.
+  {
+    const src = readFileSync(join(FIXTURES_DIR, 'document-79-code-and-math-names.emd'), 'utf8');
+    const { html, hast } = runPipeline(src);
+    assert.ok(!/<code[^>]*><\/code>|katex-html" aria-hidden="true"><\/span>/.test(html), 'doc79: no code and no mathematics is empty');
+    assert.ok(!/<(?:tag|parse)-error>/.test(html), 'doc79: no error');
+    assert.equal(html.split('<code>&#x3C;`x`></code>').length - 1, 4, 'doc79: the code sign, as code, in four places');
+    assert.ok(html.includes('<code class="language-python wide" id="code-p">`a` > b</code>'), 'doc79: the language, the id and the class');
+    snapshotHast('document-79', hast);
+    console.log('PASS: integration doc79 (the names the code and math signs stand for are read as the signs are)');
+  }
+
   // ── Document 13: Code-block cross-references (G4, PG-6) ──────────────────
   // Exercises code-block sigil nodes with colon-ids:
   //   - <``` python #code:hello | ... ```> registers in the label index

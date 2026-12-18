@@ -366,12 +366,11 @@ table give the same `content`, the same `_parsedCells`, the same attributes,
 the same eHTML, the same JATS and the same lift output. `form`, `rawArgs` and
 `position` record how the node was spelled and are not part of the comparison,
 as for every other idiom (`*x*` and `<i>x</i>` differ in the same three
-fields). The one-tag form `<table md | …>` is equal on every row the tag layer
-leaves alone. Its content is tag pipe content, so the tag's own rules reach
-the rows first: the tag ends at the first `>`, and its escapes are consumed
-before the table reads the row (`shorthand-syntax.md`, "Opaque content with a
-bare `>` must use the long form"; `escape-rules-spec.md`). The serializer
-writes the long form.
+fields). The one-tag form `<table md | …>` is equal wherever it ends where its
+author meant: its rows are kept as typed, and the tag ends at the first `>`
+in them that closes nothing (`shorthand-syntax.md`, "Opaque content with a bare
+`>` must use the long form"; `escape-rules-spec.md`). The serializer writes
+the long form.
 
 **A header cell is an ordinary cell.** The gate reads the header row with the
 function that reads a body row, so a header cell holds whatever a body cell

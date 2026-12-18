@@ -31,7 +31,7 @@ import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liv
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
-import { serializeCanonical } from './serialize-canonical.js';
+import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
 import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
 import { readInFiles } from './latex-source.js';
@@ -620,7 +620,7 @@ function writeSource(tree, file, diag, target) {
     return serializeCanonical(tree, {
       target,
       onNoSourceForm: (node) => file.message(
-        `no source form for a "${node.type}" node: a marker was written in its place, and the node's text is not in the output`,
+        `no source form for a ${nameOfNode(node)}: a marker was written in its place, and its text is not in the output`,
         node.position, 'serializer:no-source-form'),
       // No position: the serializer knows the document's strict mode, not the <config> node
       // that set it. The message names the file and the mode.

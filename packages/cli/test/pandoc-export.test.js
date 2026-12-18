@@ -240,6 +240,11 @@ function theReviewsCases() {
   const failures = [];
   const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
 
+  check('code and mathematics written by their names are exported with what they hold (#488)', () => {
+    const { tree } = exportOf('A <inline-code><`x`></inline-code>, <inline-math>a^2</inline-math>.\n\n<display-math #eqn:e>\ne = f\n</display-math>\n', 'names.emd');
+    const held = [...nodesOf(tree.blocks)].filter((n) => n.t === 'Code' || n.t === 'Math').map((n) => n.c[1].trim());
+    assert.deepEqual(held, ['<`x`>', 'a^2', 'e = f']);
+  });
   check('the space between two inline elements is kept', () => {
     const { tree } = exportOf(ARTICLE('Say <em | alpha> <strong | bravo> now.'), 'probe.emd');
     const para = tree.blocks.find((b) => b.t === 'Para');

@@ -48,7 +48,9 @@ Assign with <` x = 1 `> at the top of the function.
 *The single-backtick sigil. With no pipe, the whole body is opaque
 code content rendered as &lt;code&gt; (the same output as a markdown
 backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the &lt;code&gt;. (#327)*
+the pipe-form padding stays INSIDE the &lt;code&gt;. (#327) Code that holds
+the sigil's own closer, or begins with a backtick, goes in the long form,
+&lt;inline-code&gt; … &lt;/inline-code&gt;. (#488)*
 
 <section #ag-footnote-sigil | The `<^ …>` footnote sigil>
 

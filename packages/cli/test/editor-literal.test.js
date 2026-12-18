@@ -36,9 +36,12 @@ x <- 1
 
 if (x<b) y
 \`\`\`>
+
+By name: <inline-code>a \`b <b | c></inline-code>, and <inline-math>x \`y <b</inline-math> or <$z \`w <b$>.
 `;
 // What is coloured as a mark, in order: the tags that are tags.
-const MARKS = ['<meta', 'type', '=', '>', '<title', '|', '>', '</meta', '>', '<b', '|', '>', '<code-block', '#code:one', '>', '</code-block', '>', '<aside', 'type', '=', '|', '>'];
+const MARKS = ['<meta', 'type', '=', '>', '<title', '|', '>', '</meta', '>', '<b', '|', '>', '<code-block', '#code:one', '>', '</code-block', '>', '<aside', 'type', '=', '|', '>',
+  '<inline-code', '>', '</inline-code', '>', '<inline-math', '>', '</inline-math', '>'];
 
 export async function run_tests() {
   const driver = await detectDriver();
@@ -73,8 +76,8 @@ export async function run_tests() {
         const layer = editor.querySelector('.cm-esc-literal-layer');
         return {
           marks: [...editor.querySelectorAll('.cm-content [class*="cm-esc-"]:not(.cm-esc-literal)')].map((el) => el.textContent.trim()).filter(Boolean),
-          on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`', 'if (x<b) y', '```>'].map(behind),
-          off: ['The ', ' element, named', 'code-block', 'A real one'].map(behind),
+          on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`', 'if (x<b) y', '```>', 'a `b <b | c>'].map(behind),
+          off: ['The ', ' element, named', 'code-block', 'A real one', 'inline-code', 'x `y <b', '<$z `w <b$>'].map(behind),
           full: literal && colour(literal) === colour(editor.querySelector('.cm-content')),
           // Every line of a block, the empty one too, over the whole width of the text.
           block: (() => { const lines = [...editor.querySelectorAll('.cm-line')]; const at = lines.findIndex((l) => l.textContent.startsWith('<aside type=note | A side')); return lines.slice(at, at + 3).every((l) => { const b = l.getBoundingClientRect(); return boxes.some((x) => x.top <= b.top + b.height / 2 && x.bottom >= b.top + b.height / 2 && x.width > b.width * 0.95); }); })(),
@@ -93,6 +96,8 @@ export async function run_tests() {
     const typed = async (text) => { await p.eval(() => { const c = document.querySelector('.cm-content'); c.focus(); getSelection().selectAllChildren(c); getSelection().collapseToEnd(); }); await p.press('Enter'); await p.type('.cm-content', text); return p.eval(() => [...document.querySelectorAll('.cm-line')].at(-1).textContent); };
     assert.equal(await typed('Now <b>'), 'Now <b></b>', 'a tag typed in the text is closed, also after a tag that was only named');
     assert.equal(await typed('Now `<b>'), 'Now `<b>', 'in backticks it is not');
+    assert.equal(await typed('Now <$x <b>'), 'Now <$x <b>', 'in math it is not');
+    assert.equal(await typed('Now <$>'), 'Now <$>', 'a sigil is not closed as a tag is: to the parser, <$></$> is math that holds "></"');
     console.log('PASS: editor-literal — #776: in the real editor, light and dark: only marks are coloured as marks; literal text stands on the page\'s background for code, under the selection (Tier 2)');
   } finally {
     if (browser) await browser.close();
