@@ -4,7 +4,7 @@
 
 <section | Statements>
 The propositional family shares one counter; definition and example each own a
-counter; remark and proof are unnumbered by default.
+counter; each statement is numbered when it has a label (#836), and these have none.
 
 <!-- cell: theorem/form:pipe -->
 <theorem | For every prime $p$ there are infinitely many primes congruent to $1 \pmod p$.>

@@ -20,6 +20,7 @@ import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.j
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
+import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -46,7 +47,6 @@ import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
-import { run_tests as runPublishedCommandTests } from './published-command.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
@@ -77,6 +77,7 @@ try {
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runCellOptionsTests(); // #740: a cell labelled by its own options
+  runNumberingImportTests(); // #836: no import loses a number its source showed
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();
@@ -89,7 +90,6 @@ try {
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
-  await runPublishedCommandTests(); // #730: the published command 0.5.0 works with the engine and the vocabulary of this tree
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
   await runEditorLiteralTests(); // #776: in the editor, literal text reads as literal (Tier 2)
   await runHeadingLinksTests(); // #643: a heading's address and its sign — in no source and no export; hover, keyboard, phone, paper

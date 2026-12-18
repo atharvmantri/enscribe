@@ -1674,7 +1674,7 @@ const THEOREM_LABEL_PREFIXES = {
 /**
  * Emit a JATS `<statement content-type="...">` for theorem-family
  * elements. Contains:
- *   - <label>Theorem 1.</label> (or just "Theorem." for unnumbered)
+ *   - <label>Theorem 1.</label> (or "Theorem." with no number, for every kind)
  *   - <title>Pythagoras</title> (optional, from name kwarg)
  *   - body content as <p>s
  */
@@ -1687,13 +1687,12 @@ function emitStatementJats(node, indent) {
   const name = node.kwargs?.name ?? null;
 
   let out = `${pad}<statement content-type="${contentType}"${id}>\n`;
-  // Label: "Theorem N." for numbered, "Remark." / "Proof." for
-  // unnumbered (per amsthm convention). Same shape as the HTML
-  // formatLabel primitive produces.
+  // Label: "Theorem N." numbered, "Theorem." not, for every kind: a statement prints its word, with its
+  // number when it has one (ruled 2026-12-17, #836), as the page's head does.
   if (number != null) {
     // chapter-prefixed in books (RQ-BOOK-M4), bare in articles.
     out += `${pad}  <label>${escapeXmlText(`${labelPrefix} ${formatScopedNumber(number, node._scope)}.`)}</label>\n`;
-  } else if (contentType === 'remark' || contentType === 'proof') {
+  } else {
     out += `${pad}  <label>${escapeXmlText(`${labelPrefix}.`)}</label>\n`;
   }
   if (name) {

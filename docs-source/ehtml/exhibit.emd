@@ -82,7 +82,7 @@ CDEFGABc
 | `width` | kwarg |  | The picture's width, as a share of the column or as a length. |
 | `type` | kwarg | `image` `table` `code` `equation` `diagram` `multi-part` `other` | Optional classification of the figure's content. |
 | `caption` | kwarg |  | Optional caption text. |
-| `+numbered` / `-numbered` | flag | default on | Whether this figure participates in the document-wide figure sequence. |
+| `+numbered` / `-numbered` | flag |  | Whether this figure is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
 Produced by: canonical `<fig>`.
@@ -90,11 +90,11 @@ Produced by: canonical `<fig>`.
 <sub-section | Examples>
 
 <code #code:eh-fig-1>
-<fig src=elephant.jpg | An adult African elephant.>
+<fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
 <minipage #mp:eh-fig-1>
-<fig src=elephant.jpg | An adult African elephant.>
+<fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
 *The simplest case. The src kwarg generates the &lt;img&gt;; the pipe
@@ -105,11 +105,11 @@ because the HTML rendering surface is the HTML5 native element
 while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
 
 <code #code:eh-fig-2>
-<figure src=elephant.jpg | An adult African elephant.>
+<figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
 <minipage #mp:eh-fig-2>
-<figure src=elephant.jpg | An adult African elephant.>
+<figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
 *`<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the
@@ -124,8 +124,8 @@ tagname to `fig` early; the rendered output is the same.*
 </minipage>
 
 *The `id` enables cross-referencing with `<ref @elephant>` (or the
-canonical `<ref @fig:elephant>` colon-prefix form). Numbered by
-default; the figcaption gets a "Figure N." label span prepended.*
+canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
+label; the figcaption gets a "Figure N." label span prepended.*
 
 <code-block #code:eh-fig-4>
 <fig #revenue-table type=table |
@@ -178,7 +178,7 @@ be the caption.*
 | `title` | kwarg |  | Optional title rendered at the top of the frame (the frameable title-top convention), as a title= kwarg or a &lt;title&gt; child tag. |
 | `caption` | kwarg |  | Optional caption text rendered at the bottom of the frame (the frameable caption-bottom convention). |
 | `type` | kwarg |  | Optional classification of what the frame contains (note, warning, tip, theorem-block, etc.), preserved as the data-frame-type attribute. |
-| `+numbered` / `-numbered` | flag | default on | Whether this frame participates in the document-wide figure sequence. |
+| `+numbered` / `-numbered` | flag |  | Whether this frame is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
 Produced by: canonical `<frame>`.
@@ -228,8 +228,8 @@ Make sure to read this carefully.
 >
 </minipage>
 
-*Numbered by default (#272). Shares the figure counter with
-&lt;fig&gt;/&lt;svg&gt;/&lt;mermaid&gt;/&lt;abc&gt;; use -numbered for a frame that is not numbered.*
+*Numbered by its label, sharing the figure counter with
+&lt;fig&gt;/&lt;svg&gt;/&lt;mermaid&gt;/&lt;abc&gt;; a frame with no label is not numbered.*
 
 <section #eh-minipage | `<minipage>`>
 
@@ -241,7 +241,7 @@ Make sure to read this carefully.
 |---|---|---|---|
 | `title` | kwarg |  | Optional title rendered at the top of the minipage (the frameable title-top convention). |
 | `caption` | kwarg |  | Optional caption rendered at the bottom of the minipage (the frameable caption-bottom convention), with the "Minipage N." label folded in when numbered. |
-| `+numbered` / `-numbered` | flag | default on | Whether this minipage is numbered. |
+| `+numbered` / `-numbered` | flag |  | Whether this minipage is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
 Produced by: canonical `<minipage>`.
@@ -280,7 +280,7 @@ A figure here counts privately.
 >
 </minipage>
 
-*Numbered by default (#272). It counts in its own
+*Numbered by its label. It counts in its own
 "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
 inner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT
 the document's: a document &lt;fig&gt; elsewhere is unaffected, and an outside
@@ -289,7 +289,7 @@ references to the body).*
 
 <code-block #code:eh-minipage-3>
 <minipage |
-<config number-figures=false />
+<config number-figures />
 
 <fig src="left.png" | A panel.>
 >
@@ -297,7 +297,7 @@ references to the body).*
 
 <minipage #mp:eh-minipage-3>
 <minipage |
-<config number-figures=false />
+<config number-figures />
 
 <fig src="left.png" | A panel.>
 >
@@ -306,8 +306,8 @@ references to the body).*
 *A minipage numbers its contents by its own numbering settings. The
 document's numbering settings (`number-figures`, `number-equations`, …) do
 not reach the contents of a box; a `<config>` written inside the box sets
-them for its contents alone. Here the figure in the box is not numbered,
-though figures are numbered by default.*
+them for its contents alone. Here the figure in the box is numbered, by the
+box's own setting, though it has no label.*
 
 <section #eh-svg | `<svg>`>
 
@@ -321,7 +321,7 @@ though figures are numbered by default.*
 | `height` | kwarg |  | SVG height attribute. |
 | `viewBox` | kwarg |  | SVG viewBox attribute. |
 | `caption` | kwarg |  | Optional caption text rendered in a &lt;figcaption&gt;. |
-| `+numbered` / `-numbered` | flag | default on | Whether this SVG participates in the document-wide figure sequence (shares the `figure` counter with &lt;fig&gt;, &lt;mermaid&gt;, &lt;abc&gt;). |
+| `+numbered` / `-numbered` | flag |  | Whether this SVG is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
 Produced by: canonical `<svg>`.
@@ -329,20 +329,19 @@ Produced by: canonical `<svg>`.
 <sub-section | Examples>
 
 <code-block #code:eh-svg-1>
-<svg -numbered viewBox="0 0 100 100" width=200 height=200 |
+<svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
 </code-block>
 
 <minipage #mp:eh-svg-1>
-<svg -numbered viewBox="0 0 100 100" width=200 height=200 |
+<svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
 </minipage>
 
-*A lone inline SVG. `<svg>` is numbered by default (it shares the
-figure counter), so `-numbered` is what opts out of framing for a
-purely inline graphic. The source is opaque pipe content; the
+*A lone inline SVG: with no label, no caption and no number, it is not
+framed, a purely inline graphic. The source is opaque pipe content; the
 attributes pass through to the rendered &lt;svg&gt; element.*
 
 <code-block #code:eh-svg-2>
@@ -377,7 +376,7 @@ to "Figure N".*
 | `src` | kwarg |  | Where the table's data comes from. |
 | `type` | kwarg | `data` `layout` `comparison` `schedule` `results` `other` | Optional semantic classification. |
 | `+headers` / `-headers` | flag | default on | Whether the first row of the data is a header row. |
-| `+numbered` / `-numbered` | flag | default on | Whether this table is counted in the numbered table sequence and receives a "Table N." label prefix in its caption. |
+| `+numbered` / `-numbered` | flag |  | Whether this table is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+parse-text` / `-parse-text` | flag | default off | #21: |
 
 Produced by: canonical `<table>`.

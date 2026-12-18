@@ -21,10 +21,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this corollary participates in the propositional
-        theorem-family shared counter. Default true.
+        Whether this corollary is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-theorems />`, or
+        `number-theorems=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It shares one count with
+        theorem, lemma and proposition.
 content:
   shape:
     contains: [block]
@@ -37,8 +41,8 @@ jats_counterpart:
     JATS <statement content-type="corollary">.
 shorthand_examples:
   - source: |
-      <corollary | Every prime greater than 2 is odd.>
-    ehtml: '<corollary><corollary-label>Corollary 1.</corollary-label><p>Every prime greater than 2 is odd.</p></corollary>'
+      <corollary #cor:odd | Every prime greater than 2 is odd.>
+    ehtml: '<corollary id="cor:odd"><corollary-label>Corollary 1.</corollary-label><p>Every prime greater than 2 is odd.</p></corollary>'
   - source: |
       <corollary #cor:bounded>
       Any continuous function on a closed interval is bounded.

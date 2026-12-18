@@ -5,16 +5,16 @@ Mathematical content a DSL owns — inline and displayed math, multi-line alignm
 Compiles to eHTML `<display-math>`.
 
 <code #code:ag-display-math-1>
-<$$ \sum_{i=1}^{n} x_i = X $$>
+<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
 <minipage #mp:ag-display-math-1>
-<$$ \sum_{i=1}^{n} x_i = X $$>
+<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
 *The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
-numbered by default (the equation number is appended after the KaTeX
-output).*
+numbered by its label (the equation number is appended after the KaTeX
+output). A display with no label has no number.*
 
 <section #ag-inline-math | `<inline-math>`>
 

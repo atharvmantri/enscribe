@@ -36,12 +36,13 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this frame participates in the document-wide figure
-        sequence. **On by default** (#272: captioned floats and frames are
-        numbered by default, consistent with <fig>/<table>/<svg>). Use
-        -numbered to opt out for a one-off sidebar / callout / annotation.
+        Whether this frame is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-figures />`, or
+        `number-figures=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It shares the figure count.
     border:
       handled_by: handler
       default: true
@@ -72,7 +73,7 @@ jats_counterpart:
     export.
 shorthand_examples:
   - source: '<frame | A short callout.>'
-    ehtml: '<figure class="frameable-border"><p>A short callout.</p><figcaption><figure-label>Figure 1.</figure-label></figcaption></figure>'
+    ehtml: '<figure class="frameable-border"><p>A short callout.</p></figure>'
     notes: |
       The simplest case. The handler emits a <figure> wrapper (the vocab
       html_output.element `frame` is only the lookup key for handler-strategy
@@ -82,7 +83,7 @@ shorthand_examples:
       <frame type=note title="Important" |
       Make sure to read this carefully.
       >
-    ehtml: '<figure class="frameable-border" data-frame-type="note"><figcaption class="title">Important</figcaption><p>Make sure to read this carefully.</p><figcaption><figure-label>Figure 1.</figure-label></figcaption></figure>'
+    ehtml: '<figure class="frameable-border" data-frame-type="note"><figcaption class="title">Important</figcaption><p>Make sure to read this carefully.</p></figure>'
     notes: |
       With a title rendered at the top.
   - source: |
@@ -93,8 +94,8 @@ shorthand_examples:
       >
     ehtml: '<figure class="frameable-border" id="fig:method-box"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label><p>Workflow steps</p></figcaption></figure>'
     notes: |
-      Numbered by default (#272). Shares the figure counter with
-      <fig>/<svg>/<mermaid>/<abc>; use -numbered for a frame that is not numbered.
+      Numbered by its label, sharing the figure counter with
+      <fig>/<svg>/<mermaid>/<abc>; a frame with no label is not numbered.
 interpreter_strategy: handler
 handler_module: ./handlers/frame.js
 handler_responsibilities:
@@ -115,10 +116,7 @@ A generic frameable container — an outline-box wrapper around arbitrary conten
 
 ## Frameable membership
 
-`<frame>` is the generic member of the frameable class. It is **bordered and numbered by default** — border default-true (the box is the point), and numbered default-true (#272: floats are numbered by default, consistent with `<fig>`/`<table>`/`<svg>`). The reasoning:
-
-- A generic `<frame>` is most often used as a visual callout where the frame IS the point — so border defaults on.
-- #272: rather than split frames from the other captioned floats, everything is numbered by default. An author who wants a one-off annotation that doesn't need cross-referencing opts out per-frame with `-numbered` (or document-wide via `<config>`).
+`<frame>` is the generic member of the frameable class. It is **bordered by default** — the box is the point, as a generic `<frame>` is most often a visual callout. It is numbered by the one rule of every counted kind (`notes/specs/interpreter.md` §3.7): its flag, then the document's `number-figures`, then its label; a frame with no label is a one-off annotation with no number.
 
 ## Authoring patterns
 
@@ -148,7 +146,7 @@ The title renders at the top of the frame; the `type` is preserved as a data att
 >
 ```
 
-Frames are numbered by default and share the figure counter; `<ref @fig:setup>` resolves to "Figure N". Add `-numbered` for a callout that is not numbered.
+A labelled frame is numbered and shares the figure counter; `<ref @fig:setup>` resolves to "Figure N". A frame with no label is not numbered.
 
 ## Attributes
 
@@ -157,7 +155,7 @@ Frames are numbered by default and share the figure counter; `<ref @fig:setup>` 
 - `type` — classification (note / warning / tip / methodology / etc.). Renders as `data-frame-type` for CSS targeting.
 - `+border` / `-border` — the frameable surface. **Default: on.**
 - `border=<name>` — select a named border look — `accent`, `thick`, `dashed`, or `subtle` (the default theme's starter menu); implies the border on. The document names the look; the theme defines how it renders (#58). Emitted as a `frameable-border-<name>` modifier class. See `frameable.md`.
-- `+numbered` / `-numbered` — the frameable surface. **Default: on** (#272). Use `-numbered` for a callout that is not numbered.
+- `+numbered` / `-numbered` — whether the frame is numbered; with neither, it is numbered when it has a label (`notes/specs/interpreter.md` §3.7).
 
 ## JATS mapping
 

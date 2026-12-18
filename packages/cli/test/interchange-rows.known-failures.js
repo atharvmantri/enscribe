@@ -52,31 +52,10 @@ export const CLASSES = {
     root: 'packages/cli/src/jats-import — a footnote in <back> that no marker points at is not imported',
     owner: '#119',
   },
-  // LaTeX's export rows write LaTeX's own forms (#536, step 2b); LaTeX's import rows read them back (#188, L4).
-  K2: {
-    root: 'packages/cli/src/pandoc-import.js — a figure\'s blocks are its body, inside it, since #826 (`figure-body`); the row that put them after it keeps its meaning for the published command 0.5.0, which asks for ^0.5 of the tables and names it, and the importer takes it nowhere',
-    owner: 'remove with 0.6.0 (#819)',
-  },
-  K1: {
-    root: 'packages/cli/src/pandoc-import.js — the second call reads the LaTeX a Quarto, R Markdown or Markdown file holds as LaTeX ("LaTeX written in Markdown", #741), so no raw node of LaTeX reaches these rows; they stay while the published command 0.5.0, which asks for ^0.5 of the tables, names them',
-    owner: 'remove with 0.6.0 (#819)',
-  },
 };
 
 // KNOWN_FAILURES: "<format> <list> <row id>" → check → the classes that block it.
 export const KNOWN_FAILURES = {
-  // Rows kept for the published command 0.5.0, whose examples are read as LaTeX now (#741).
-  'pandoc import raw-block-math-latex': { from: ['K1'] },
-  'pandoc import raw-block-appendix-latex': { from: ['K1'] },
-  'pandoc import raw-block-math-tex': { from: ['K1'] },
-  'pandoc import raw-block-appendix-tex': { from: ['K1'] },
-  'pandoc import raw-inline-math-tex': { from: ['K1'] },
-  'pandoc import raw-inline-math-tex-alone': { from: ['K1'] },
-  'pandoc import raw-inline-math-latex': { from: ['K1'] },
-  'pandoc import raw-inline-math-latex-alone': { from: ['K1'] },
-  'rmarkdown import bookdown-math-label': { from: ['K1'] },
-  // The row a figure's body took before #826, kept for the published command 0.5.0.
-  'pandoc import figure-other-blocks': { from: ['K2'] },
   // The export rows of Pandoc's tree (#536).
   // LaTeX's own rows, run through the file Pandoc's LaTeX writer makes and the tree its reader reads back.
   'pandoc export code-block-src': { 'round trip': ['D1'] },
@@ -90,7 +69,7 @@ export const KNOWN_FAILURES = {
   'jats export abstract-body': { to: ['X2'], back: ['X2'] },
   'jats export abstract-structured': { to: ['X2'], back: ['X2'] },
   'jats export aside-caption': { 'round trip': ['X2'] },
-  'jats export aside-numbered': { 'round trip': ['X2'], back: ['X2'] },
+  'jats export aside-numbered': { 'round trip': ['X2'] },
   'jats export aside-title': { 'round trip': ['M1'] },
   'jats export author-corresponding': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export blockquote-md': { to: ['G1'], 'round trip': ['G1'], back: ['G1'] },
@@ -118,7 +97,7 @@ export const KNOWN_FAILURES = {
   'jats export code-block-fence': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export code-block-sigil': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export date-type': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
-  'jats export display-math-unnumbered': { 'round trip': ['M1'], back: ['M1'] },
+  'jats export display-math-unnumbered': { back: ['M1'] },
   'jats export dl-two-definitions': { 'round trip': ['X2'] },
   'jats export dd-holding-list': { 'round trip': ['M1'] },
   'jats export doi': { valid: ['X1'], 'round trip': ['X1', 'M1'], back: ['X1', 'M1'] },
@@ -126,7 +105,7 @@ export const KNOWN_FAILURES = {
   'jats export fig-alt': { 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export fig-table': { 'round trip': ['M1'], back: ['M1'] },
   'jats export fig-title': { 'round trip': ['M1'] },
-  'jats export fig-unnumbered': { 'round trip': ['M1'], back: ['M1'] },
+  'jats export fig-unnumbered': { back: ['M1'] },
   'jats export frame': { to: ['X2'], back: ['X2'] },
   'jats export frame-type-title': { to: ['X2'], back: ['X2'] },
   'jats export glossary': { valid: ['X1'], to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
@@ -155,9 +134,9 @@ export const KNOWN_FAILURES = {
   'jats export subject': { valid: ['X1'], 'round trip': ['X1', 'M1'], back: ['X1', 'M1'] },
   'jats export table': { to: ['X2'], 'round trip': ['X2', 'M1'] },
   'jats export table-csv': { 'round trip': ['M1'] },
-  'jats export table-unnumbered': { 'round trip': ['M1'], back: ['M1'] },
+  'jats export table-unnumbered': { back: ['M1'] },
   'jats export term': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
-  'jats export theorem-unnumbered': { 'round trip': ['M1'], back: ['M1'] },
+  'jats export theorem-unnumbered': { back: ['M1'] },
   'jats export version': { valid: ['X1'], to: ['X1'], 'round trip': ['X1', 'M1'] },
   'jats import abbrev': { to: ['M1'] },
   'jats import abstract-second': { to: ['M1'] },

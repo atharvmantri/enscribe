@@ -715,12 +715,12 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 8 cases, 5 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 7 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 11 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 5 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -732,7 +732,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
@@ -876,12 +876,12 @@ One row for each construct both sides have. A cell says what the plain case does
 | `frame` |  | `Div.frame` |  | Pandoc's tree has no frame: it is written as a block marked `frame`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `minipage` |  | `Div.minipage` | <a href="https://github.com/enscribejs/enscribe/issues/536" \| #536> | Pandoc's tree has no minipage: it is written as a block marked `minipage`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `fig` | numbered by the render, with no caption | `Figure` |  | A figure with no caption is written with none, and the format's tool numbers only a figure with a caption: its number is not written. (a limit of Pandoc's tree) | `fig` (maps) |
-| `fig` | not numbered by the render | `Figure` |  | A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (degrades) |
+| `fig` | not numbered by the render, with a caption | `Figure` |  | A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (maps) |
 | `fig[align]` |  | `Figure` |  | A figure's alignment is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `fig[type]` |  | `Figure` |  | A figure's type is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `fig[border]` |  | `Figure` |  | A figure's border is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `caption` |  | its words only |  | A box's caption is written as a paragraph; a figure's or a table's is its own. (a limit of Pandoc's tree) | its words only (degrades) |
-| `table` | not numbered by the render | `Table` |  | A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number. (a limit of Pandoc's tree) | `table` (degrades) |
+| `table` | not numbered by the render, with a caption | `Table` |  | A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number. (a limit of Pandoc's tree) | `table` (maps) |
 | `table` | numbered by the render, with no caption | `Table` |  | A table with no caption is written with none, and the format's tool numbers only a table with a caption: its number is not written. (a limit of Pandoc's tree) | `table` (maps) |
 | `svg` | not numbered by the render, with a caption | `Figure` |  | A drawing the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `svg` | numbered by the render, with no caption | `Figure` |  | A drawing with no caption is written as a figure with none, and the format's tool numbers only a figure with a caption: its number is not written. (a limit of Pandoc's tree) | `fig` (degrades) |
@@ -941,14 +941,14 @@ One row for each construct both sides have. A cell says what the plain case does
 | `code-block.cell[options]` | `CodeBlock.cell[options]` | `code-block` (degrades) |
 | `code-block` | `CodeBlock` | `code-block` (maps) |
 | `inline-math` | `Math[type=InlineMath]` | `inline-math` (maps) |
-| `display-math` | `Math[type=DisplayMath]` | `display-math` (degrades) |
-| `math` | `Math[type=DisplayMath]` | `display-math` (degrades) |
+| `display-math` | `Math[type=DisplayMath]` | `display-math` (maps) |
+| `math` | `Math[type=DisplayMath]` | `display-math` (maps) |
 
 **Comes across changed (degrades)**
 
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
-| `display-math` | numbered by the render | `Math[type=DisplayMath]` | An equation's number is not written: Pandoc's tree has no numbered equation. (a limit of Pandoc's tree) | `display-math` (maps) |
+| `display-math` | numbered by the render | `Math[type=DisplayMath]` | An equation's number is not written: Pandoc's tree has no numbered equation. (a limit of Pandoc's tree) | `display-math` (degrades) |
 | `display-math[environment]` |  | `Math[type=DisplayMath]` | A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`). (a limit of Pandoc's tree) | `display-math` (degrades) |
 
 <sub-sub-section | Stores>
@@ -1177,108 +1177,99 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 
 **Comes across whole (maps)**
 
-| Pandoc's tree | Case | Enscribe | Not working yet |
-|---|---|---|---|
-| `Para` |  | `p` |  |
-| `Plain` |  | `p` |  |
-| `CodeBlock` |  | `code-block[id]` |  |
-| `RawBlock[format=html]` | holding only an HTML comment | `comment` |  |
-| `RawBlock[format=latex]` | holding one LaTeX math environment | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=latex]` | holding only `\appendix`, in the flow of the document | `book-part[type=appendix]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=tex]` | holding one LaTeX math environment | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=tex]` | holding only `\appendix`, in the flow of the document | `book-part[type=appendix]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `BlockQuote` |  | `blockquote` |  |
-| `BulletList` |  | `list` |  |
-| `OrderedList` |  | `list[ordered=true][start]` |  |
-| `OrderedList` | numbered with letters or Roman numerals | `list[ordered=true][marker]` |  |
-| `DefinitionList` |  | `dl` |  |
-| `Header` |  | `section[id]` |  |
-| `Header[level=2]` |  | `sub-section` |  |
-| `Header[level=3]` |  | `sub-sub-section` |  |
-| `Header[level=1]` | after `\appendix`, in the flow of the document | `book-part[type=appendix]` |  |
-| `Header[level=2]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `section` |  |
-| `Header[level=3]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-section` |  |
-| `Header[level=4]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |  |
-| `Header.unnumbered` |  | `section[numbered=false]` |  |
-| `Header.unlisted` |  | `section[listed=false]` |  |
-| `HorizontalRule` |  | `hr` |  |
-| `Table` |  | `table[parse-columns][caption]` |  |
-| `Table` | with a cell spanning rows or columns, more than one head row, or markup in a head cell | `table` |  |
-| `Figure` |  | `fig[width][id]` |  |
-| `Figure` | with a body, a block other than its pictures, or no picture | `fig` |  |
-| `Div[id=refs]` |  | `bibliography` |  |
-| `Emph` |  | `i` |  |
-| `Strong` |  | `b` |  |
-| `Underline` |  | `u` |  |
-| `Strikeout` |  | `s` |  |
-| `Superscript` |  | `sup` |  |
-| `Subscript` |  | `sub` |  |
-| `Quoted` |  | `q` |  |
-| `Code` |  | `inline-code` |  |
-| `Code` | with an id or a class | `code[language]` |  |
-| `Math` |  | `inline-math` |  |
-| `Math[type=DisplayMath]` |  | `display-math` |  |
-| `Math[type=DisplayMath]` | alone in a paragraph or a tight block, or beside other display equations only | `display-math` |  |
-| `Math[type=DisplayMath]` | inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing) | `display-math` |  |
-| `Math[type=DisplayMath]` | holding one LaTeX math environment that Enscribe has a word for (`\begin{align} … \end{align}`) | `display-math[environment]` |  |
-| `Link` |  | `a[href][title]` |  |
-| `Link.uri` |  | `a` |  |
-| `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |  |
-| `Cite` |  | `cite` |  |
-| `Cite[mode=AuthorInText]` |  | `cite[style=narrative]` |  |
-| `Cite[mode=SuppressAuthor]` |  | `cite[style=suppress-author]` |  |
-| `Note` |  | `note` |  |
-| `RawInline[format=html]` | holding only an HTML comment | `comment` |  |
-| `RawInline[format=tex]` | holding one LaTeX math environment, not alone in a paragraph or a tight block | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=tex]` | holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=latex]` | holding one LaTeX math environment, not alone in a paragraph or a tight block | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=latex]` | holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
+| Pandoc's tree | Case | Enscribe |
+|---|---|---|
+| `Para` |  | `p` |
+| `Plain` |  | `p` |
+| `CodeBlock` |  | `code-block[id]` |
+| `RawBlock[format=html]` | holding only an HTML comment | `comment` |
+| `BlockQuote` |  | `blockquote` |
+| `BulletList` |  | `list` |
+| `OrderedList` |  | `list[ordered=true][start]` |
+| `OrderedList` | numbered with letters or Roman numerals | `list[ordered=true][marker]` |
+| `DefinitionList` |  | `dl` |
+| `Header` |  | `section[id]` |
+| `Header[level=2]` |  | `sub-section` |
+| `Header[level=3]` |  | `sub-sub-section` |
+| `Header[level=1]` | after `\appendix`, in the flow of the document | `book-part[type=appendix]` |
+| `Header[level=2]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `section` |
+| `Header[level=3]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-section` |
+| `Header[level=4]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |
+| `Header.unnumbered` |  | `section[numbered=false]` |
+| `Header.unlisted` |  | `section[listed=false]` |
+| `HorizontalRule` |  | `hr` |
+| `Table` |  | `table[parse-columns][caption]` |
+| `Table` | with a cell spanning rows or columns, more than one head row, or markup in a head cell | `table` |
+| `Figure` |  | `fig[width][id]` |
+| `Figure` | with a body, a block other than its pictures, or no picture | `fig` |
+| `Div[id=refs]` |  | `bibliography` |
+| `Emph` |  | `i` |
+| `Strong` |  | `b` |
+| `Underline` |  | `u` |
+| `Strikeout` |  | `s` |
+| `Superscript` |  | `sup` |
+| `Subscript` |  | `sub` |
+| `Quoted` |  | `q` |
+| `Code` |  | `inline-code` |
+| `Code` | with an id or a class | `code[language]` |
+| `Math` |  | `inline-math` |
+| `Math[type=DisplayMath]` |  | `display-math` |
+| `Math[type=DisplayMath]` | alone in a paragraph or a tight block, or beside other display equations only | `display-math` |
+| `Math[type=DisplayMath]` | inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing) | `display-math` |
+| `Math[type=DisplayMath]` | holding one LaTeX math environment that Enscribe has a word for (`\begin{align} … \end{align}`) | `display-math[environment]` |
+| `Link` |  | `a[href][title]` |
+| `Link.uri` |  | `a` |
+| `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
+| `Cite` |  | `cite` |
+| `Cite[mode=AuthorInText]` |  | `cite[style=narrative]` |
+| `Cite[mode=SuppressAuthor]` |  | `cite[style=suppress-author]` |
+| `Note` |  | `note` |
+| `RawInline[format=html]` | holding only an HTML comment | `comment` |
 
 **Comes across changed (degrades)**
 
-| Pandoc's tree | Case | Enscribe | Not working yet | What is lost | Reported |
-|---|---|---|---|---|---|
-| `LineBlock` |  | `p` |  | A line block's line breaks are not kept; its lines join into one paragraph. (a limit of Enscribe) | each time |
-| `CodeBlock` | with a key-value attribute that no row it meets keeps | `code-block` |  | A code block's key-value attributes are not kept; its classes are. (a limit of Enscribe) | each time |
-| `BulletList` | loose, with blank lines between its items | `list` |  | The space between a list's items is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[delim=OneParen]` |  | `list[ordered=true]` |  | A list's number delimiter, `1)`, is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[delim=TwoParens]` |  | `list[ordered=true]` |  | A list's number delimiter, `(1)`, is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[style=Example]` |  | `list[ordered=true]` |  | An example list's numbering across the document is not kept; the list counts from its own start. (a limit of Enscribe) | each time |
-| `OrderedList` | loose, with blank lines between its items | `list[ordered=true]` |  | The space between a list's items is not kept. (a limit of Enscribe) | each time |
-| `DefinitionList` | loose, its definitions paragraphs | `dl` |  | The space between a definition list's items is not kept. (a limit of Enscribe) | each time |
-| `Header[level>=4]` |  | `sub-sub-section` |  | A heading below the third level is imported as a third-level section. (a limit of Enscribe) | each time |
-| `Header` | inside a block quote, a list item, a definition, a note, an abstract or a statement | `p` |  | A heading inside a block quote, a list, a note, an abstract or a statement is imported as a paragraph; an imported document has sections only in the flow of the document. (a limit of Enscribe) | each time |
-| `Header[level>=5]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |  | A heading below the third level of an appendix is imported as a third-level section. (a limit of Enscribe) | each time |
-| `Header` | with classes other than `unnumbered` and `unlisted`, or key-value attributes | `section` |  | A heading's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
-| `Table` | of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph) | `table` |  | A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept. (a limit of Enscribe) | each time |
-| `Table` | of one cell, whose content is not a single paragraph of text | its words only |  | A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table. (a limit of Enscribe) | each time |
-| `Table` | with markup in its caption | `table` |  | The markup in a table's caption is not kept, nor raw content written for another format; its words are. (a limit of Enscribe) | each time |
-| `Table` | with aligned columns or cells | `table` |  | The alignment of a table's columns and cells is not kept. (a limit of Enscribe) | each time |
-| `Table` | with column widths | `table` |  | A table's column widths are not kept. (a limit of Enscribe) | each time |
-| `Table` | with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell | `table` |  | The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept. (a limit of Enscribe) | each time |
-| `Table` | with cells that head their row | `table` |  | A cell that heads its row is imported as an ordinary cell. (a limit of Enscribe) | each time |
-| `Table` | with more than one body, or head rows inside a body | `table` |  | A table's bodies are imported as one, and head rows inside a body as its rows. (a limit of Enscribe) | each time |
-| `Table` | with foot rows | `table` |  | A table's foot rows are imported as rows of its body. (a limit of Enscribe) | each time |
-| `Figure` | whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title | `fig` |  | A figure's classes, and its image's title, `height` and other attributes, are not kept. (a limit of Enscribe) | each time |
-| `Figure` | whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `fig[id]` |  | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
-| `Figure` | holding more than one image | `fig` |  | Only the first image of a figure is kept; Enscribe has no figure of several panels. (a limit of Enscribe) | each time |
-| `Figure` | holding a block other than its images, or no image | `fig` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> | A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept. (a limit of Enscribe) | each time |
-| `Div` |  | its words only |  | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` |  | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` |  | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with classes or attributes | `bibliography` |  | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
-| `SmallCaps` |  | its words only |  | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
-| `Quoted[type=SingleQuote]` |  | `q` |  | Single quotation marks become double; Enscribe's `<q>` sets its own marks. (a limit of Enscribe) | each time |
-| `Code` | with more than one class, or key-value attributes | `inline-code` |  | Inline code's classes after its language, and its key-value attributes, are not kept. (a limit of Enscribe) | each time |
-| `Math[type=DisplayMath]` | holding one `multline` environment, which the mathematics engine cannot draw | `display-math[environment=gather]` |  | A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right. (a limit of Enscribe) | each time |
-| `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` |  | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
-| `Link` | holding an image | `a` |  | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
-| `Image` |  | `a` |  | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
-| `Image` | whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `a` |  | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
-| `Image` | with a title, or attributes other than an id and `width` | `a` |  | An image's title, and its attributes other than `width`, are not kept. (a limit of Enscribe) | each time |
-| `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` |  | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
-| `Cite` | whose items have different forms | `cite` |  | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
-| `Span` |  | its words only |  | An inline span is not kept, nor its id, classes and attributes; its words are. (a limit of Enscribe) | each time |
+| Pandoc's tree | Case | Enscribe | What is lost | Reported |
+|---|---|---|---|---|
+| `LineBlock` |  | `p` | A line block's line breaks are not kept; its lines join into one paragraph. (a limit of Enscribe) | each time |
+| `CodeBlock` | with a key-value attribute that no row it meets keeps | `code-block` | A code block's key-value attributes are not kept; its classes are. (a limit of Enscribe) | each time |
+| `BulletList` | loose, with blank lines between its items | `list` | The space between a list's items is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[delim=OneParen]` |  | `list[ordered=true]` | A list's number delimiter, `1)`, is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[delim=TwoParens]` |  | `list[ordered=true]` | A list's number delimiter, `(1)`, is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[style=Example]` |  | `list[ordered=true]` | An example list's numbering across the document is not kept; the list counts from its own start. (a limit of Enscribe) | each time |
+| `OrderedList` | loose, with blank lines between its items | `list[ordered=true]` | The space between a list's items is not kept. (a limit of Enscribe) | each time |
+| `DefinitionList` | loose, its definitions paragraphs | `dl` | The space between a definition list's items is not kept. (a limit of Enscribe) | each time |
+| `Header[level>=4]` |  | `sub-sub-section` | A heading below the third level is imported as a third-level section. (a limit of Enscribe) | each time |
+| `Header` | inside a block quote, a list item, a definition, a note, an abstract or a statement | `p` | A heading inside a block quote, a list, a note, an abstract or a statement is imported as a paragraph; an imported document has sections only in the flow of the document. (a limit of Enscribe) | each time |
+| `Header[level>=5]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` | A heading below the third level of an appendix is imported as a third-level section. (a limit of Enscribe) | each time |
+| `Header` | with classes other than `unnumbered` and `unlisted`, or key-value attributes | `section` | A heading's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
+| `Table` | of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph) | `table` | A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept. (a limit of Enscribe) | each time |
+| `Table` | of one cell, whose content is not a single paragraph of text | its words only | A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table. (a limit of Enscribe) | each time |
+| `Table` | with markup in its caption | `table` | The markup in a table's caption is not kept, nor raw content written for another format; its words are. (a limit of Enscribe) | each time |
+| `Table` | with aligned columns or cells | `table` | The alignment of a table's columns and cells is not kept. (a limit of Enscribe) | each time |
+| `Table` | with column widths | `table` | A table's column widths are not kept. (a limit of Enscribe) | each time |
+| `Table` | with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell | `table` | The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept. (a limit of Enscribe) | each time |
+| `Table` | with cells that head their row | `table` | A cell that heads its row is imported as an ordinary cell. (a limit of Enscribe) | each time |
+| `Table` | with more than one body, or head rows inside a body | `table` | A table's bodies are imported as one, and head rows inside a body as its rows. (a limit of Enscribe) | each time |
+| `Table` | with foot rows | `table` | A table's foot rows are imported as rows of its body. (a limit of Enscribe) | each time |
+| `Figure` | whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title | `fig` | A figure's classes, and its image's title, `height` and other attributes, are not kept. (a limit of Enscribe) | each time |
+| `Figure` | whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `fig[id]` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
+| `Figure` | holding more than one image | `fig` | Only the first image of a figure is kept; Enscribe has no figure of several panels. (a limit of Enscribe) | each time |
+| `Div` |  | its words only | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | with classes or attributes | `bibliography` | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
+| `SmallCaps` |  | its words only | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
+| `Quoted[type=SingleQuote]` |  | `q` | Single quotation marks become double; Enscribe's `<q>` sets its own marks. (a limit of Enscribe) | each time |
+| `Code` | with more than one class, or key-value attributes | `inline-code` | Inline code's classes after its language, and its key-value attributes, are not kept. (a limit of Enscribe) | each time |
+| `Math[type=DisplayMath]` | holding one `multline` environment, which the mathematics engine cannot draw | `display-math[environment=gather]` | A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right. (a limit of Enscribe) | each time |
+| `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
+| `Link` | holding an image | `a` | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
+| `Image` |  | `a` | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
+| `Image` | whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `a` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
+| `Image` | with a title, or attributes other than an id and `width` | `a` | An image's title, and its attributes other than `width`, are not kept. (a limit of Enscribe) | each time |
+| `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
+| `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
+| `Span` |  | its words only | An inline span is not kept, nor its id, classes and attributes; its words are. (a limit of Enscribe) | each time |
 
 **Not brought over (does not translate)**
 
@@ -1332,8 +1323,8 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 10 cases, 5 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 10 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
@@ -1345,7 +1336,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 17 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 11 cases, 4 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1357,7 +1348,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
@@ -1546,7 +1537,9 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 
 | LaTeX | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-sections=true]` |
+| `Pandoc` |  | `config[number-sections=true][number-equations=true][number-figures=true][number-tables=true][number-theorems=true][number-definitions=true][number-examples=true]` |
+| `Figure` | with no caption, which LaTeX does not number | `fig[numbered=false]` |
+| `Table` | with no caption, which LaTeX does not number | `table[numbered=false]` |
 | `Math[type=DisplayMath]` | that LaTeX does not number (no environment, `\[ … \]`; a starred one, `equation*`; or one that numbers nothing by itself, `pmatrix`) | `display-math[numbered=false]` |
 | `Math[type=DisplayMath]` | whose TeX holds a `\label{…}` | `display-math[id]` |
 | `Math[type=DisplayMath]` | in an environment LaTeX numbers, each of whose rows carries `\nonumber` or `\notag` | `display-math[numbered=false]` |
@@ -1660,20 +1653,20 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 13 cases, 5 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 12 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-example> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-lemma> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-proof> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-proposition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-remark> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 12 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 6 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1685,7 +1678,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
@@ -1748,10 +1741,10 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `fig` | numbered by the render, with no caption | `Figure` | `fig` (maps) |
-| `fig` | not numbered by the render | `Figure` | `fig` (maps) |
+| `fig` | not numbered by the render, with a caption | `Figure` | `fig` (maps) |
 | `svg` | numbered by the render, with no caption | `Figure` | `fig` (degrades) |
 | `svg` | not numbered by the render, with a caption | `Figure` | `fig` (degrades) |
-| `table` | not numbered by the render | `Table` | `table` (maps) |
+| `table` | not numbered by the render, with a caption | `Table` | `table` (maps) |
 
 **Comes across changed (degrades)**
 
@@ -1867,7 +1860,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
+| `Pandoc` |  | `config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |
@@ -1891,9 +1884,13 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div[id^=def-]` |  | `definition[id][name]` |
 | `Div[id^=exm-]` |  | `example[id][name]` |
 | `Div[id^=rem-]` |  | `remark[id][name]` |
+| `Div[id^=rem-]` | with its label, which Quarto does not number | `remark[numbered=false]` |
 | `Div[id^=prf-]` |  | `proof[id][name]` |
+| `Div[id^=prf-]` | with its label, which Quarto does not number | `proof[numbered=false]` |
 | `Div.proof` |  | `proof[name]` |
 | `Div.remark` |  | `remark[name]` |
+| `Div.proof` | with an id, which Quarto does not number | `proof[numbered=false]` |
+| `Div.remark` | with an id, which Quarto does not number | `remark[numbered=false]` |
 
 **Comes across changed (degrades)**
 
@@ -1990,13 +1987,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 **Comes across whole (maps)**
 
-| R Markdown | Case | Enscribe | Not working yet |
-|---|---|---|---|
-| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |  |
-| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |  |
-| `RawInline[format=tex]` | holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)` | `display-math[id]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |  |
-| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |  |
+| R Markdown | Case | Enscribe |
+|---|---|---|
+| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
+| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
+| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |
 
 **Comes across changed (degrades)**
 

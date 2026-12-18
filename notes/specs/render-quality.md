@@ -558,20 +558,19 @@ styling), and the external DSLs (§9, which share the figure counter).
   `<figure>` (the figure / bordered box is the construct itself). **`table` /
   `csv` / `tsv` always render** as `<table>`. **`svg`, `mermaid`, `abc` wrap only
   when captioned, titled, or numbered** — bare, they emit the lone `<svg>` /
-  pass-through contract. Because `svg` / `mermaid` / `abc` are **numbered by
-  default** (they share the figure counter), a bare `<svg>` / `<mermaid>` /
-  `<abc>` *is* numbered and therefore frames; `-numbered` (with no caption or
-  title) is what yields the truly lone form. (`frame` is numbered by default
-  (#272) and always wraps regardless of its number, because its border/box — not
-  a number — is the point; `-numbered` drops the number but still wraps.)
+  pass-through contract. Whether one is numbered is the one rule of the counted
+  kinds (`interpreter.md` §3.7): a bare `<svg>` / `<mermaid>` / `<abc>` with no
+  label is not numbered, so it is the lone form; a label or `+numbered` numbers it
+  (sharing the figure counter), and it frames. (`frame` always wraps regardless of
+  its number, because its border/box — not a number — is the point.)
 - **`RQ-FRM-M10`** (aside / boxed prose) — an `<aside>` keeps the semantic
   `<aside>` element (it is **not** wrapped in `<figure>`, since `<figcaption>` is
   invalid outside `<figure>`); its title renders `<p class="title">` (first
   child) and its caption `<p class="caption">` (last child), using the same
   `.title`/`.caption` hooks (`RQ-FRM-S5`/`S6`). `+border` (default **on** for
   `<aside>`) adds `frameable-border`. A numbered `<aside>` joins its **own** `Box`
-  counter (`<box-label>Box N.</box-label>`), not the figure counter, and
-  is unnumbered by default. The `type` kwarg is preserved as `data-aside-type`.
+  counter (`<box-label>Box N.</box-label>`), not the figure counter, numbered by
+  the one rule (`interpreter.md` §3.7). The `type` kwarg is preserved as `data-aside-type`.
 - **`RQ-FRM-M11`** (#832, a picture's width) — a `<fig>` with a picture (`src`) and a
   `width` keeps `data-width` on its `<figure>` (the document's word, as before), and its
   `<img>` carries the width as one custom property,
@@ -895,7 +894,8 @@ specified (#541); a display renders as a single numbered or unnumbered block.
 
 **What it is.** The amsthm-style statement family: `theorem`, `lemma`,
 `corollary`, `proposition` (one shared counter), `definition` and `example`
-(each its own counter), `remark` and `proof` (unnumbered by default). Each
+(each its own counter), `remark` and `proof` (each its own counter). Each is
+numbered by the one rule of the counted kinds (`interpreter.md` §3.7), and each
 renders as a labelled, set-off block.
 
 **Intended rendering.** A theorem reads as a distinct block, set off from the
@@ -918,10 +918,10 @@ conventional theorem-environment look from mathematical typesetting.
   `<remark>`, `<proof>`), whose first child is a `<span class="{kind}-label">`
   (e.g. `theorem-label`, `proof-label`), followed by a space, then the body.
 - **`RQ-THM-M2`** — the label text is `Kind N.` when numbered, `Kind N (Name).`
-  when a `name` kwarg is present, and `Kind.` when unnumbered (the default for
-  `remark`/`proof`). The propositional family shares one counter;
-  `definition`/`example` each have their own; `remark`/`proof` are unnumbered
-  unless `+numbered`.
+  when a `name` kwarg is present, and `Kind.` (or `Kind (Name).`) when unnumbered,
+  for every kind alike: a statement prints its word, with its number when it has
+  one (ruled 2026-12-17, #836). The propositional family shares one counter;
+  `definition`/`example`/`remark`/`proof` each have their own.
 
 **Stylesheet predicates:**
 

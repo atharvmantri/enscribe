@@ -5,11 +5,11 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 Compiles to eHTML `<corollary>`.
 
 <code #code:ag-corollary-1>
-<corollary | Every prime greater than 2 is odd.>
+<corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
 <minipage #mp:ag-corollary-1>
-<corollary | Every prime greater than 2 is odd.>
+<corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
 <section #ag-dd | `<dd>`>
@@ -32,11 +32,11 @@ following the term it defines.*
 Compiles to eHTML `<definition>`.
 
 <code #code:ag-definition-1>
-<definition | A *group* is a set with an associative binary operation, identity, and inverses.>
+<definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
 <minipage #mp:ag-definition-1>
-<definition | A *group* is a set with an associative binary operation, identity, and inverses.>
+<definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
 <section #ag-dl | `<dl>`>
@@ -87,11 +87,11 @@ Compiles to eHTML `<dt>`.
 Compiles to eHTML `<example>`.
 
 <code #code:ag-example-1>
-<example | The integers under addition form a group.>
+<example #ex:addition | The integers under addition form a group.>
 </code>
 
 <minipage #mp:ag-example-1>
-<example | The integers under addition form a group.>
+<example #ex:addition | The integers under addition form a group.>
 </minipage>
 
 <section #ag-glossary | `<glossary>`>
@@ -155,11 +155,11 @@ resolve into the entry.*
 Compiles to eHTML `<lemma>`.
 
 <code #code:ag-lemma-1>
-<lemma | Every continuous function on a compact set attains its maximum.>
+<lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
 <minipage #mp:ag-lemma-1>
-<lemma | Every continuous function on a compact set attains its maximum.>
+<lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
 <section #ag-proof | `<proof>`>
@@ -192,11 +192,11 @@ The proof is NOT nested inside the theorem.*
 Compiles to eHTML `<proposition>`.
 
 <code #code:ag-proposition-1>
-<proposition | The sum of two even integers is even.>
+<proposition #prop:even | The sum of two even integers is even.>
 </code>
 
 <minipage #mp:ag-proposition-1>
-<proposition | The sum of two even integers is even.>
+<proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
 <section #ag-remark | `<remark>`>

@@ -469,9 +469,10 @@ where the hast handler renders them as null/hidden).
 **Value validation (#401 — warned-default, family-wide):** as each kwarg is
 copied into the map, its VALUE is validated against the spec carried by its own
 allowlist entry (`apparatus-allowlists.js` — enum sets, integer minimums,
-booleans' implicit true/false plus any word a boolean entry admits (the numbering
-keys' `labeled`, §3.7); one source for key-allowlisting and
-value-validation, so no second table can drift). A recognized key with an
+booleans' implicit true/false; one source for key-allowlisting and
+value-validation, so no second table can drift). A word a key has **retired**
+(the numbering keys' `labeled`, §3.7) is accepted, says nothing, and does not
+enter the map, so it is no setting to every reader. A recognized key with an
 unusable value (`strict-mode=tue`, `toc-depth=three`, `number-sections=yes`)
 emits one `config:invalid-value` warning through the #402 diagnostics seam —
 naming the key, the offending value, and the accepted values, anchored at the
@@ -492,7 +493,7 @@ differs, so no `<config>` value silently becomes a wrong default.
 | Key | Consumed by | Effect |
 |-----|-------------|--------|
 | `citation-style` | `buildCitationIndex` | CSL style for citation formatting (default: `chicago-author-date`) |
-| `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, `false` or `labeled` (§3.7) |
+| `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, every one; `false`, none; with no setting, those with a label (§3.7, the one rule) |
 | `number-sections` | `numberSections` | Turn section numbering on/off (#57; its default: `toc-and-numbering.md`, "Defaults") |
 | `bibliography-heading` | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
 | `ref-prefix-{prefix}` | `enscribeRefResolution` | Custom display word for cross-reference labels (e.g., `ref-prefix-eqn=Eq.`) |
@@ -1175,7 +1176,8 @@ tagname to its registry type, and `CONFIG_KEY` maps each registry type to its
 document setting (`number-equations`, `number-figures`, …). Tagnames that share a
 registry type share its counter and its setting: `lemma`, `corollary` and
 `proposition` follow `number-theorems`. (Every display is `display-math`, whatever
-its environment word, so all follow `number-equations`.) `remark` and `proof` have no setting.
+its environment word, so all follow `number-equations`.) `remark` and `proof` have no
+setting: the element's flag and its label decide them.
 
 **Section registration (AUD-09 fix):** `section`, `sub-section`, and
 `sub-sub-section` nodes are registered with `numbered: false`. This makes them
@@ -1210,25 +1212,56 @@ not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
 
-**The numbering decision.** Whether an element of a numbered kind gets a number
-is decided once, in this plugin's visitor, by `readBoolKwarg()`
-(`lib/bool-kwarg.js`). It reads four steps in order, and the first step that
-answers decides:
+**The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
+an element of a counted kind gets a number; every other page that speaks of numbering
+points here. In Ariel's words: "Nothing gets numbered unless at least one of the
+following is true: Numbering is turned on for it globally. It has a label. Numbering is
+turned on for it locally. And, locally always wins. That way it has nothing to do with
+what kind of object it is, or whether or not it has or doesn't have a caption."
 
-1. The flag on the tag: `+numbered` / `-numbered` (`node.booleans.numbered`).
-2. The kwarg on the tag: `numbered=true` / `numbered=false` (`node.kwargs.numbered`).
-3. The document's setting for the kind, `<config number-<kind>=…>`:
-   - `true`, or the bare flag: numbered;
-   - `false`: not numbered;
-   - `labeled`: numbered when the element is labelled (below), not numbered otherwise.
-4. The kind's default: the vocabulary's `numbered.default` (on for most kinds; off
-   for `<aside>`, the "Box N" kind, and for `<remark>` and `<proof>`, which have no
-   setting, so only steps 1, 2 and 4 apply to them).
+It is decided once, in this plugin's visitor, by `readBoolKwarg()`
+(`lib/bool-kwarg.js`), for every counted kind alike. Three steps, in order; the first
+that answers decides:
 
-**Local still wins.** The tag's own flag or kwarg (steps 1 and 2) wins over the
-document's setting (step 3), in both directions. Under `labeled`, `+numbered`
-numbers an element that has no id, and `-numbered` leaves a labelled element
-unnumbered.
+1. **The element's own flag**: `+numbered` / `-numbered` (`node.booleans.numbered`), or
+   the same written as a value, `numbered=true` / `numbered=false`.
+2. **The document's setting for its kind**, `<config number-<kind>=…>`: `true` (or the
+   bare flag) numbers every element of the kind; `false` numbers none.
+3. **Its label**: an element that is labelled (below) is numbered; one that is not, is not.
+
+So the order is the element, then the document, then the label. **Locally always
+wins**, in both directions: `+numbered` numbers an element with no label in a document
+whose setting is `false`, and `-numbered` leaves a labelled element unnumbered. A
+document's `false` wins over a label (ruled 2026-12-17): an author who labels figures
+only to link to them writes `<config number-figures=false />` once.
+
+**No kind has a rule of its own**, and a caption plays no part. Whatever the kind, a
+figure, a table, a display, a theorem, a box, a remark, a proof, a minipage: with no
+flag and no setting, it is numbered exactly when it has a label.
+
+```
+<fig src=pot.png | A pot.>                →  A pot.                (no label: no number)
+<fig #fig:cup src=cup.png | A cup.>       →  Figure 1.  A cup.     (a label)
+<fig src=jug.png +numbered | A jug.>      →  Figure 2.  A jug.     (its own flag)
+<proof #prf:x | Take two points.>         →  Proof 1.  Take two points.
+<config number-theorems />                   every theorem, lemma, corollary and proposition is numbered
+```
+
+**Kinds that share a count** (`lemma`, `corollary` and `proposition` with `theorem`; the
+drawings, diagrams and frames with `fig`) share it among the elements that are numbered:
+each element decides for itself, and the count advances only for the numbered ones.
+Where the count starts again (`counter-reset-scope`) is unchanged.
+
+**The value `labeled`** (#499) named what the third step now does with no setting. It is
+retired: still accepted, with its spelling `labelled`, and it means exactly what no
+setting means, so a document that carries it keeps working and says nothing. The docs do
+not teach it and no importer writes it. It is declared as a retired word of each numbering
+key in `CONFIG_KWARGS` (`lib/apparatus-allowlists.js`), and config discovery, where config
+enters the system (§3.2), leaves it out of the settings map: no reader, docs page or
+settings gear sees it. Like any later setting of the same key it replaces an earlier one,
+with no setting: `<config number-figures=false />` and then `<config number-figures=labeled />`
+leave the figures to their labels. The author's source keeps it (`lift` and `lower` write
+it back).
 
 **What "labelled" means.** An element is labelled when it carries an id
 (`node.id`) at the moment numbering runs. Any id counts, not only a colon label:
@@ -1237,37 +1270,34 @@ and an asset id that `<fig src=@id>` adopts (asset resolution runs before
 numbering, and the figure answers to that id). The ids the registry makes up for
 its own entries (`equation-3`) are never written onto the node and do not count.
 
-`labeled` is the same rule for every kind, whatever the kind's default:
+**A statement prints its word, with its number when it has one** (ruled 2026-12-17).
+"Theorem 2." when numbered; "Theorem." when not, as LaTeX prints `theorem*`; the same for
+every kind of statement. The head says what the element is; it is not a rule about
+numbering, and no kind has a list of its own for it.
 
-- **A kind whose default is on** (equations, figures, tables, …): an element
-  with no id is not numbered. It is still registered, unnumbered, as `-numbered`
-  leaves it.
-- **A kind whose default is off** (`<aside>`): an aside with an id is numbered
-  ("Box 1"). An aside with no id stays as it is with no setting: unnumbered, and
-  not registered (below).
+**Headings are another machine.** A heading is numbered only when the document asks
+for numbered sections (`<config number-sections />`, to `number-depth`); `-numbered`
+takes one heading out of the sequence and the count does not advance; `+numbered` does
+not number one heading alone, since a heading's number is its place in the outline. **A
+label does not number a heading**: `<section #sec:methods | Methods>` in an unnumbered
+document is "Methods", and a reference to it prints "Methods". What the two machines
+share: the one list of labels (a reference resolves either), the words a reference prints
+(`ref-prefix-…`), and the chapter and section boundaries at which the counted kinds'
+counts start again (`counter-reset-scope`). What each keeps: headings nest and number by
+their place in the outline, for the whole document; the counted kinds count flat within
+their chapter or section, each element deciding by the rule above.
 
-**Where the word lives.** Each numbering key is declared in `CONFIG_KWARGS`
-(`lib/apparatus-allowlists.js`) as a `boolean()` that also admits the word
-`labeled`: one value spec that takes two forms, the shape `toc-expand` has. It
-stays a boolean, so the bare form `<config number-boxes />` keeps meaning `true`.
-Every key in `CONFIG_KEY` admits exactly the words whose meaning `numbering.js`
-defines, today `labeled`, and `numbering.js` asserts this at load in both
-directions. `readBoolKwarg` reads a config word only when its caller passes what
-the word means for the node (`configWords`). The meaning, "this node has an id",
-is stated once, in `numbering.js` (`numberingConfigWords`), and `bool-kwarg.js`
-does not know it. The same declaration carries the word's standard spelling
-`labelled`, as a spelling of `labeled` and not a second value: config discovery,
-where config enters the system (§3.2), reads it as `labeled`, so the settings
-map, the numbering visitor, the warning, the docs page and the gear see only
-`labeled`, while the author's source keeps the spelling written (`lift` and
-`lower` write it back as it was).
+**Not counted kinds**: footnotes (numbered by their own count, or marked, as the
+document's note style says), an ordered list's items (the list's form), code listings
+(registered for references by label, never numbered), lines of code, the numbers of a
+citation style, and the pages of a print export.
 
 **An invalid value** (`<config number-equations=label />`) gets one
 `config:invalid-value` warning at config discovery (§3.2): `expected true or
-false (or the bare flag form), or labeled; the default applies`. For a key
-whose default is on, every element is numbered, as the warning says. For
-`number-boxes`, the boolean read treats an unrecognized word as `true` and
-numbers every box, contrary to the warning: #529.
+false (or the bare flag form); the default applies`. The boolean read, shared by every
+boolean setting, treats a word it does not know as `true`, so every element of the kind is
+numbered, contrary to the warning: #529, open for every boolean setting alike. The numbering
+keys have no read of their own that would answer otherwise.
 
 A `<minipage>`'s contents are numbered by the box's own numbering settings, not
 the document's (`minipage.md`, "The seal policy").
@@ -1282,10 +1312,9 @@ all (#475), so no setting reaches it.
 - `file.data.enscribeNumberingPending.push({ node, entry })` (deferred;
   `node.computedNumber` is set by `enscribeApplyNumbers` in step 8)
 
-Unnumbered nodes are still registered (so they appear in the type map for
-potential lookup), but receive `number: null` and `numbered: false`. The one
-exception: an unnumbered element of a kind whose default is off, with no id, is
-not registered at all. Nothing could refer to it.
+An unnumbered element with an id is still registered (a reference by its label finds
+it), with `number: null` and `numbered: false`. An unnumbered element with no id is
+not registered at all, whatever its kind: nothing could refer to it.
 
 Entries whose id contains `:` are indexed in the cross-type label index for
 cross-reference lookup.

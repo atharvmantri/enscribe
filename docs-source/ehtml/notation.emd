@@ -130,23 +130,23 @@ extraction.*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `environment` | format-word | `equation` `align` `gather` `alignat` `eqnarray` `cases` `dcases` `rcases` `matrix` `pmatrix` `bmatrix` `Bmatrix` `vmatrix` `Vmatrix` `smallmatrix` | The LaTeX environment whose body the display's content is; no word means `equation`. |
-| `+numbered` / `-numbered` | flag | default on | Whether this equation participates in the document-wide numbered sequence. |
+| `+numbered` / `-numbered` | flag |  | Whether this equation is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<display-math>`.
 
 <sub-section | Examples>
 
 <code #code:eh-display-math-1>
-<$$ \sum_{i=1}^{n} x_i = X $$>
+<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
 <minipage #mp:eh-display-math-1>
-<$$ \sum_{i=1}^{n} x_i = X $$>
+<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
 *The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
-numbered by default (the equation number is appended after the KaTeX
-output).*
+numbered by its label (the equation number is appended after the KaTeX
+output). A display with no label has no number.*
 
 <code-block #code:eh-display-math-2>
 <math>
@@ -165,11 +165,11 @@ sigil, rewritten to canonical `<display-math>` at the gate. Use the long
 form for multi-line source or explicit tag bounds; the sigil for brevity.*
 
 <code #code:eh-display-math-3>
-<$$ align | x &= a + b \\ &= c $$>
+<$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </code>
 
 <minipage #mp:eh-display-math-3>
-<$$ align | x &= a + b \\ &= c $$>
+<$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </minipage>
 
 *A leading word names the LaTeX environment: here two rows of `align`,

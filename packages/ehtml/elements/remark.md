@@ -22,13 +22,13 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: false
       notes: |
-        Whether this remark is numbered. Default false — <remark> is
-        conventionally not numbered (the "remark" theorem-style family
-        in amsthm carries no number). An author who wants numbering can
-        opt-in per instance with +numbered, but most usage relies on
-        the default.
+        Whether this remark is numbered; with no flag, it is numbered when it
+        has a label. Its own flag decides first (+numbered / -numbered, or
+        numbered=true / numbered=false), then its label: the one rule of every
+        counted kind (notes/specs/interpreter.md §3.7); no document setting
+        counts it. It runs on its own count. Unnumbered, it still prints its
+        word, "Remark.".
 content:
   shape:
     contains: [block]
@@ -56,7 +56,7 @@ handler_module: ./handlers/theorem.js
 
 # `<remark>`
 
-A remark — a tangential observation accompanying a definition, theorem, or proof. A theorem-family element that is conventionally not numbered.
+A remark — a tangential observation accompanying a definition, theorem, or proof. A theorem-family element, numbered when it has a label.
 
 ## Semantic intent
 
@@ -66,7 +66,7 @@ The element is block-level; its content is body content directly.
 
 ## Numbering
 
-`<remark>` is **not numbered by default**, matching amsthm's conventional remark family. An author who wants numbering can opt-in with `+numbered`, but most usage relies on the default. The Phase-2 handler will render the label as "Remark:" (no number) or "Remark (Name):" when the optional `name` kwarg is set.
+`<remark>` is numbered by the one rule of every counted kind (`notes/specs/interpreter.md` §3.7): its flag, then its label (a remark has no document setting). A remark with no label is not numbered, as amsthm's remark family is not, and its head reads "Remark." (or "Remark (Name)." with the optional `name` kwarg); a labelled one reads "Remark 1.".
 
 ## JATS mapping
 

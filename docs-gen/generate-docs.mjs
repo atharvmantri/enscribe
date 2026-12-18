@@ -35,7 +35,7 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 // The <config> options reference is generated FROM the config-doc source (like the element pages
 // generate from the vocabulary) — so it can't drift. config-options-doc.js is held in lockstep with
 // CONFIG_KWARGS by config-options-doc.test.js; this consumes it and check-docs-fresh guards the page.
-import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC, booleanValuesOf, configValueSpellings } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
+import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
@@ -761,8 +761,7 @@ function guideSection(name) {
 // so check-docs-fresh guards it against drift from the source.
 function buildConfigOptionsEmd() {
   const cell = (s) => esc(String(s ?? '—'));   // esc <> for prose (mdTable escapes a value's pipes)
-  // A boolean's values come from its declaration: true, false, and any word it admits (#499: labeled).
-  const valuesOf = (e) => e.type === 'boolean' ? booleanValuesOf(e.key).join(' | ') : (e.values ? cell(e.values) : '—');
+  const valuesOf = (e) => e.type === 'boolean' ? 'true | false' : (e.values ? cell(e.values) : '—');
   const rowOf = (e, name = e.key) => [code(name), valuesOf(e), cell(e.default), e.scope, cell(e.description)];
 
   const live = CONFIG_OPTIONS_DOC.filter((e) => !e.reserved && !e.replacedBy);
@@ -777,12 +776,6 @@ function buildConfigOptionsEmd() {
     if (rows.length === 0) continue;
     out += `**${fam}**\n\n`;
     out += mdTable(['Option', 'Values', 'Default', 'Scope', 'Description'], rows) + '\n';
-  }
-  // A declared standard spelling (#499: labelled → labeled) is read as its word. It is not a second
-  // value, so it is in no values cell; the page says so once, generated from the declarations.
-  const spellings = configValueSpellings();
-  if (spellings.length) {
-    out += `*Standard spellings are also read: ${spellings.map(([s, w]) => `${code(s)} is read as ${code(w)}`).join('; ')}.*\n\n`;
   }
   if (replaced.length) {
     out += `*Not used any more: ${replaced.map((e) => `${code(e.key)} (write ${code(e.replacedBy)})`).join(', ')}.*\n\n`;

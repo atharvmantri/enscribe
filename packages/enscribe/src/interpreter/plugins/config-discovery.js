@@ -25,7 +25,7 @@
 import { isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
-import { validateConfigValue, canonicalConfigValue } from '../lib/apparatus-allowlists.js';
+import { validateConfigValue, isRetiredConfigValue } from '../lib/apparatus-allowlists.js';
 
 // #251: "is this a <config>?" derives from the vocab `configuration` category —
 // the single source the #232 capstone established (normalize-to-canonical.js's
@@ -63,12 +63,12 @@ export function enscribeConfigDiscovery() {
 
     visitConfigs(tree.children ?? [], (node) => {
       const kwargs = node.kwargs ?? {};
-      for (const [key, written] of Object.entries(kwargs)) {
-        // #499 (Ariel's ruling, "Accept standard spellings"): a spelling the key's declaration
-        // carries is read as its word HERE, where config enters the system — the map holds the
-        // one word, so nothing after this point learns that a second spelling exists. The tree
-        // is not touched, so lift / lower write back the spelling the author wrote.
-        const value = canonicalConfigValue(key, written);
+      for (const [key, value] of Object.entries(kwargs)) {
+        // #836: a word the key once took and no longer means anything by (the numbering keys'
+        // `labeled` and its spelling `labelled`) is accepted, says nothing, and is no setting:
+        // like any later entry it replaces an earlier one, leaving the key unset. The tree is not
+        // touched, so lift / lower write it back.
+        if (isRetiredConfigValue(key, value)) { config.delete(key); continue; }
         // #401: value validation, at the one place config enters the system. A recognized
         // key with an unusable value is a WARNED default — the message rides the #402
         // seam with the authored position; the reader's existing default still applies

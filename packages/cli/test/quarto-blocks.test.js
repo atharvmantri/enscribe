@@ -138,8 +138,8 @@ export function run_tests() {
     assert.match(emd, titled('<aside type=note', 'Mind the step'), emd);
     assert.match(emd, /<aside #box:heads [^>|]*type=callout/, emd);
     assert.match(emd, titled('<aside #box:heads', 'Heads up'), emd);
-    // A labelled box is numbered, as Quarto numbers a labelled callout: the document numbers every box with a label.
-    assert.match(emd, /<config [^>]*number-boxes=labeled/, emd);
+    // A labelled box is numbered, as Quarto numbers a labelled callout: by the one rule, with no setting (#836).
+    assert.doesNotMatch(emd, /<config [^>]*number-boxes/, emd);
     assert.match(emd, /<aside type=warning( |>|\|)/, emd);
     assert.ok(!/<aside type=warning[^>|]*title/.test(emd) && !/Warning/.test(emd), `no title the author did not write:\n${emd}`);
     assert.match(emd, /<aside type=caution/, emd);

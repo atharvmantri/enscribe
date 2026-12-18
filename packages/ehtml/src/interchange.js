@@ -3201,7 +3201,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "disp-formula",
           "back": "display-math[numbered=false]",
           "round-trip": "maps",
-          "note": "JATS writes an unnumbered equation with no `<label>`.",
+          "note": "JATS writes an unnumbered equation with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -5753,7 +5753,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "statement",
           "back": "theorem[numbered=false]",
           "round-trip": "maps",
-          "note": "JATS writes an unnumbered statement with no `<label>`.",
+          "note": "JATS writes an unnumbered statement with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -6734,7 +6734,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "back": "fig[numbered=false]",
           "round-trip": "maps",
-          "note": "JATS writes an unnumbered figure with no `<label>`.",
+          "note": "JATS writes an unnumbered figure with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -7312,7 +7312,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table-wrap",
           "back": "table[numbered=false]",
           "round-trip": "maps",
-          "note": "JATS writes an unnumbered table with no `<label>`.",
+          "note": "JATS writes an unnumbered table with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -14388,12 +14388,12 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math",
           "from": "display-math",
-          "example": "Alpha.\n\n<$$ -numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
-          "note": "Pandoc's tree holds no number for an equation, nor that it has none: an import numbers it as Enscribe numbers display math.",
+          "round-trip": "maps",
+          "note": "Pandoc's tree holds no number for an equation, nor a label: an import numbers it by the one rule, and with no label it has none, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -14423,11 +14423,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "math",
           "from": "math",
-          "example": "Alpha.\n\n<math -numbered>\na = b\n</math>\n\nBravo.",
+          "example": "Alpha.\n\n<math>\na = b\n</math>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
+          "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
@@ -14759,7 +14759,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig",
           "from": "fig",
-          "example": "<fig src=elephant.png | An adult African elephant.>",
+          "example": "<fig #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -14787,7 +14787,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure",
           "from": "figure",
-          "example": "<figure src=elephant.png | An adult African elephant.>",
+          "example": "<figure #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -14816,14 +14816,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "fig-uncaptioned",
           "from": "fig",
           "variant": "numbered by the render, with no caption",
-          "example": "<fig src=elephant.png />",
+          "example": "<fig #fig:elephant src=elephant.png />",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A figure with no caption is written with none, and the format's tool numbers only a figure with a caption: its number is not written.",
           "limit": "format",
           "back": "fig",
           "round-trip": "maps",
-          "note": "The import numbers the figure again, as the render does.",
+          "note": "The import numbers the figure by its label, as the render does.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -14847,14 +14847,15 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig-unnumbered",
           "from": "fig",
-          "variant": "not numbered by the render",
-          "example": "<fig -numbered src=elephant.png | An adult African elephant.>",
+          "variant": "not numbered by the render, with a caption",
+          "example": "<fig src=elephant.png | An adult African elephant.>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number.",
           "limit": "format",
           "back": "fig",
-          "round-trip": "degrades",
+          "round-trip": "maps",
+          "note": "An import numbers a figure by its label, and this one has none: it comes back with no number, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -15051,14 +15052,15 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "table-unnumbered",
           "from": "table",
-          "variant": "not numbered by the render",
-          "example": "<table csv -numbered caption=\"Prices\">\nname,price\nfoo,1\n</table>",
+          "variant": "not numbered by the render, with a caption",
+          "example": "<table csv caption=\"Prices\">\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number.",
           "limit": "format",
           "back": "table",
-          "round-trip": "degrades",
+          "round-trip": "maps",
+          "note": "An import numbers a table by its label, and this one has none: it comes back with no number, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -15083,14 +15085,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "table-uncaptioned",
           "from": "table",
           "variant": "numbered by the render, with no caption",
-          "example": "<table csv>\nname,price\nfoo,1\n</table>",
+          "example": "<table #tbl:prices csv>\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table with no caption is written with none, and the format's tool numbers only a table with a caption: its number is not written.",
           "limit": "format",
           "back": "table",
           "round-trip": "maps",
-          "note": "The import numbers the table again, as the render does.",
+          "note": "The import numbers the table by its label, as the render does.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -15146,7 +15148,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "svg-uncaptioned",
           "from": "svg",
           "variant": "numbered by the render, with no caption",
-          "example": "<svg viewBox=\"0 0 100 100\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
+          "example": "<svg #fig:circle viewBox=\"0 0 100 100\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A drawing with no caption is written as a figure with none, and the format's tool numbers only a figure with a caption: its number is not written.",
@@ -15378,7 +15380,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "RawBlock[format=latex]",
           "back": "book-part[type=appendix]",
           "round-trip": "maps",
-          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back (`raw-block-appendix-latex`, or `raw-block-appendix-tex` on a line of its own). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
+          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back, as LaTeX written in Markdown (`latex-appendix`). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -17956,7 +17958,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "fig-svg",
           "from": "fig",
           "variant": "whose picture is an SVG file",
-          "example": "<fig src=drawing.svg | A drawing.>",
+          "example": "<fig #fig:drawing src=drawing.svg | A drawing.>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "An SVG picture is written as LaTeX's `\\includesvg`, which needs Inkscape where the .tex is compiled.",
@@ -18843,144 +18845,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "comment",
               "classes": [],
               "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "Decided together with `raw-block-appendix-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
             },
           },
           "inherited": "pandoc",
@@ -20093,31 +19957,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -21193,140 +21032,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "raw-inline-math-tex",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text \\begin{align}q &= r\\end{align} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-tex-alone",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "\\begin{align}\nq &= r\n\\end{align}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex-alone",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "line-break",
           "from": "LineBreak",
           "example": "Line one\\\nline two.",
@@ -21366,8 +21071,8 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "\\section{Methods}",
           "disposition": "maps",
-          "to": "config[number-sections=true]",
-          "note": "LaTeX's article class numbers its sections. A book's class is the later slice that reads a book (L8).",
+          "to": "config[number-sections=true][number-equations=true][number-figures=true][number-tables=true][number-theorems=true][number-definitions=true][number-examples=true]",
+          "note": "LaTeX's article class numbers its sections, and LaTeX numbers its displays, its figures and tables that have a caption, and its statements, by their environments: one line for the document says so (\"Numbering on import\"; ruled 2026-12-17), and what LaTeX leaves unnumbered carries `-numbered`. A book's class is the later slice that reads a book (L8).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -21383,6 +21088,92 @@ export const INTERCHANGE = deepFreeze({
                   "name": "number-sections",
                   "op": "=",
                   "value": "true",
+                },
+                {
+                  "name": "number-equations",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "number-figures",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "number-tables",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "number-theorems",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "number-definitions",
+                  "op": "=",
+                  "value": "true",
+                },
+                {
+                  "name": "number-examples",
+                  "op": "=",
+                  "value": "true",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "latex-figure-uncaptioned",
+          "from": "Figure",
+          "variant": "with no caption, which LaTeX does not number",
+          "example": "\\begin{figure}\n\\includegraphics{probe.png}\n\\end{figure}",
+          "disposition": "maps",
+          "to": "fig[numbered=false]",
+          "note": "LaTeX numbers a figure by its `\\caption`; the document's line numbers every figure, so one with none says it is not numbered.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "latex-table-uncaptioned",
+          "from": "Table",
+          "variant": "with no caption, which LaTeX does not number",
+          "example": "\\begin{tabular}{l}\nx \\\\\n\\end{tabular}",
+          "disposition": "maps",
+          "to": "table[numbered=false]",
+          "note": "LaTeX numbers a table by its `\\caption`; the document's line numbers every table, so one with none says it is not numbered.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -27894,12 +27685,12 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math",
           "from": "display-math",
-          "example": "Alpha.\n\n<$$ -numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
-          "note": "Pandoc's tree holds no number for an equation, nor that it has none: an import numbers it as Enscribe numbers display math.",
+          "round-trip": "maps",
+          "note": "Pandoc's tree holds no number for an equation, nor a label: an import numbers it by the one rule, and with no label it has none, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -27929,14 +27720,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-numbered",
           "from": "display-math",
           "variant": "numbered by the render",
-          "example": "Alpha.\n\n<$$ \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ +numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "degrades",
           "to": "Math[type=DisplayMath]",
           "message": "An equation's number is not written: Pandoc's tree has no numbered equation.",
           "limit": "format",
           "back": "display-math",
-          "round-trip": "maps",
-          "note": "The import numbers the equation again, as the render does: the round trip gives the same document.",
+          "round-trip": "degrades",
+          "note": "It comes back with no number: Pandoc's display math holds no label, and an import numbers an equation by its label.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28006,11 +27797,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "math",
           "from": "math",
-          "example": "Alpha.\n\n<math -numbered>\na = b\n</math>\n\nBravo.",
+          "example": "Alpha.\n\n<math>\na = b\n</math>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
+          "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28576,7 +28367,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig",
           "from": "fig",
-          "example": "<fig src=elephant.png | An adult African elephant.>",
+          "example": "<fig #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -28603,7 +28394,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure",
           "from": "figure",
-          "example": "<figure src=elephant.png | An adult African elephant.>",
+          "example": "<figure #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -28631,14 +28422,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "fig-uncaptioned",
           "from": "fig",
           "variant": "numbered by the render, with no caption",
-          "example": "<fig src=elephant.png />",
+          "example": "<fig #fig:elephant src=elephant.png />",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A figure with no caption is written with none, and the format's tool numbers only a figure with a caption: its number is not written.",
           "limit": "format",
           "back": "fig",
           "round-trip": "maps",
-          "note": "The import numbers the figure again, as the render does.",
+          "note": "The import numbers the figure by its label, as the render does.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28661,14 +28452,15 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig-unnumbered",
           "from": "fig",
-          "variant": "not numbered by the render",
-          "example": "<fig -numbered src=elephant.png | An adult African elephant.>",
+          "variant": "not numbered by the render, with a caption",
+          "example": "<fig src=elephant.png | An adult African elephant.>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number.",
           "limit": "format",
           "back": "fig",
-          "round-trip": "degrades",
+          "round-trip": "maps",
+          "note": "An import numbers a figure by its label, and this one has none: it comes back with no number, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28858,14 +28650,15 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "table-unnumbered",
           "from": "table",
-          "variant": "not numbered by the render",
-          "example": "<table csv -numbered caption=\"Prices\">\nname,price\nfoo,1\n</table>",
+          "variant": "not numbered by the render, with a caption",
+          "example": "<table csv caption=\"Prices\">\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number.",
           "limit": "format",
           "back": "table",
-          "round-trip": "degrades",
+          "round-trip": "maps",
+          "note": "An import numbers a table by its label, and this one has none: it comes back with no number, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28889,14 +28682,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "table-uncaptioned",
           "from": "table",
           "variant": "numbered by the render, with no caption",
-          "example": "<table csv>\nname,price\nfoo,1\n</table>",
+          "example": "<table #tbl:prices csv>\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table with no caption is written with none, and the format's tool numbers only a table with a caption: its number is not written.",
           "limit": "format",
           "back": "table",
           "round-trip": "maps",
-          "note": "The import numbers the table again, as the render does.",
+          "note": "The import numbers the table by its label, as the render does.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -29036,7 +28829,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "svg-uncaptioned",
           "from": "svg",
           "variant": "numbered by the render, with no caption",
-          "example": "<svg viewBox=\"0 0 100 100\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
+          "example": "<svg #fig:circle viewBox=\"0 0 100 100\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A drawing with no caption is written as a figure with none, and the format's tool numbers only a figure with a caption: its number is not written.",
@@ -29812,7 +29605,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "RawBlock[format=latex]",
           "back": "book-part[type=appendix]",
           "round-trip": "maps",
-          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back (`raw-block-appendix-latex`, or `raw-block-appendix-tex` on a line of its own). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
+          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back, as LaTeX written in Markdown (`latex-appendix`). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31019,140 +30812,6 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "raw-block-math-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-block-appendix-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-block-math-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "Decided together with `raw-block-appendix-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-block-appendix-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-        },
-        {
           "id": "block-quote",
           "from": "BlockQuote",
           "example": "> A quoted line of the probe.",
@@ -32219,30 +31878,6 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -33271,136 +32906,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "comment",
               "classes": [],
               "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "raw-inline-math-tex",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text \\begin{align}q &= r\\end{align} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-inline-math-tex-alone",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "\\begin{align}\nq &= r\n\\end{align}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-inline-math-latex",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "raw-inline-math-latex-alone",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
             },
           },
         },
@@ -37991,12 +37496,12 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math",
           "from": "display-math",
-          "example": "Alpha.\n\n<$$ -numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
-          "note": "Pandoc's tree holds no number for an equation, nor that it has none: an import numbers it as Enscribe numbers display math.",
+          "round-trip": "maps",
+          "note": "Pandoc's tree holds no number for an equation, nor a label: an import numbers it by the one rule, and with no label it has none, as on the page.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -38068,11 +37573,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "math",
           "from": "math",
-          "example": "Alpha.\n\n<math -numbered>\na = b\n</math>\n\nBravo.",
+          "example": "Alpha.\n\n<math>\na = b\n</math>\n\nBravo.",
           "disposition": "maps",
           "to": "Math[type=DisplayMath]",
           "back": "display-math",
-          "round-trip": "degrades",
+          "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
@@ -38542,7 +38047,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig",
           "from": "fig",
-          "example": "<fig src=elephant.png | An adult African elephant.>",
+          "example": "<fig #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -38570,7 +38075,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure",
           "from": "figure",
-          "example": "<figure src=elephant.png | An adult African elephant.>",
+          "example": "<figure #fig:elephant src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
           "back": "fig",
@@ -38772,14 +38277,14 @@ export const INTERCHANGE = deepFreeze({
           "id": "table-uncaptioned",
           "from": "table",
           "variant": "numbered by the render, with no caption",
-          "example": "<table csv>\nname,price\nfoo,1\n</table>",
+          "example": "<table #tbl:prices csv>\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table with no caption is written with none, and the format's tool numbers only a table with a caption: its number is not written.",
           "limit": "format",
           "back": "table",
           "round-trip": "maps",
-          "note": "The import numbers the table again, as the render does.",
+          "note": "The import numbers the table by its label, as the render does.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39596,7 +39101,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "RawBlock[format=latex]",
           "back": "book-part[type=appendix]",
           "round-trip": "maps",
-          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back (`raw-block-appendix-latex`, or `raw-block-appendix-tex` on a line of its own). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
+          "note": "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back, as LaTeX written in Markdown (`latex-appendix`). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40160,7 +39665,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "theorem-unlabelled",
           "from": "theorem",
           "variant": "with no id",
-          "example": "<theorem | The sum of two even integers is even.>",
+          "example": "<theorem +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A theorem with no id is given a label of its kind, which Quarto needs to know it as a theorem: the label comes back as its id.",
@@ -40288,7 +39793,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "lemma-unlabelled",
           "from": "lemma",
           "variant": "with no id",
-          "example": "<lemma | The sum of two even integers is even.>",
+          "example": "<lemma +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A lemma with no id is given a label of its kind, which Quarto needs to know it as a lemma: the label comes back as its id.",
@@ -40416,7 +39921,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "corollary-unlabelled",
           "from": "corollary",
           "variant": "with no id",
-          "example": "<corollary | The sum of two even integers is even.>",
+          "example": "<corollary +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A corollary with no id is given a label of its kind, which Quarto needs to know it as a corollary: the label comes back as its id.",
@@ -40544,7 +40049,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "proposition-unlabelled",
           "from": "proposition",
           "variant": "with no id",
-          "example": "<proposition | The sum of two even integers is even.>",
+          "example": "<proposition +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A proposition with no id is given a label of its kind, which Quarto needs to know it as a proposition: the label comes back as its id.",
@@ -40672,7 +40177,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "definition-unlabelled",
           "from": "definition",
           "variant": "with no id",
-          "example": "<definition | The sum of two even integers is even.>",
+          "example": "<definition +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A definition with no id is given a label of its kind, which Quarto needs to know it as a definition: the label comes back as its id.",
@@ -40800,7 +40305,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "example-unlabelled",
           "from": "example",
           "variant": "with no id",
-          "example": "<example | The sum of two even integers is even.>",
+          "example": "<example +numbered | The sum of two even integers is even.>",
           "disposition": "degrades",
           "to": "Div",
           "message": "A example with no id is given a label of its kind, which Quarto needs to know it as a example: the label comes back as its id.",
@@ -41259,7 +40764,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-unlabelled",
           "from": "display-math",
           "variant": "numbered by the render, with no id",
-          "example": "Alpha.\n\n<$$ \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ +numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "degrades",
           "to": "RawInline[format=markdown]",
           "message": "An equation with no id is given a label, which Quarto needs to number it: the label comes back as its id.",
@@ -41331,7 +40836,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-unlabelled-classes",
           "from": "display-math",
           "variant": "numbered by the render, with no id and with classes",
-          "example": "Alpha.\n\n<$$ .boxed | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<$$ +numbered .boxed | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
           "disposition": "degrades",
           "to": "RawInline[format=markdown]",
           "message": "An equation with no id is given a label, which Quarto needs to number it, and its classes are not written: Quarto's numbered equation carries its label alone.",
@@ -41403,7 +40908,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "fig-unlabelled",
           "from": "fig",
           "variant": "numbered by the render, with no id",
-          "example": "<fig src=elephant.png | An adult African elephant.>",
+          "example": "<fig +numbered src=elephant.png | An adult African elephant.>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A figure with no id is given a label, which Quarto needs to number it: the label comes back as its id.",
@@ -41461,7 +40966,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "fig-unnumbered",
           "from": "fig",
-          "variant": "not numbered by the render",
+          "variant": "not numbered by the render, with a caption",
           "example": "<fig -numbered src=elephant.png | An adult African elephant.>",
           "disposition": "maps",
           "to": "Figure",
@@ -41491,7 +40996,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "svg-unlabelled",
           "from": "svg",
           "variant": "numbered by the render, with no id",
-          "example": "<svg viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
+          "example": "<svg +numbered viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>",
           "disposition": "degrades",
           "to": "Figure",
           "message": "A drawing with no id is given a label, which Quarto needs to number it: the label comes back as its id.",
@@ -41579,7 +41084,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "table-unlabelled",
           "from": "table",
           "variant": "numbered by the render, with a caption and no id",
-          "example": "<table csv caption=\"Prices\">\nname,price\nfoo,1\n</table>",
+          "example": "<table csv +numbered caption=\"Prices\">\nname,price\nfoo,1\n</table>",
           "disposition": "degrades",
           "to": "Table",
           "message": "A table with no id is given a label, which Quarto needs to number it: the label comes back as its id.",
@@ -41608,7 +41113,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "table-unnumbered",
           "from": "table",
-          "variant": "not numbered by the render",
+          "variant": "not numbered by the render, with a caption",
           "example": "<table csv -numbered caption=\"Prices\">\nname,price\nfoo,1\n</table>",
           "disposition": "maps",
           "to": "Table",
@@ -42667,144 +42172,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "comment",
               "classes": [],
               "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "Decided together with `raw-block-appendix-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
             },
           },
           "inherited": "pandoc",
@@ -43917,31 +43284,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -44936,140 +44278,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "raw-inline-math-tex",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text \\begin{align}q &= r\\end{align} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-tex-alone",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "\\begin{align}\nq &= r\n\\end{align}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex-alone",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "line-break",
           "from": "LineBreak",
           "example": "Line one\\\nline two.",
@@ -45109,7 +44317,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
+          "to": "config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -45122,26 +44330,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "config",
               "classes": [],
               "attrs": [
-                {
-                  "name": "number-equations",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-figures",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-tables",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-boxes",
-                  "op": "=",
-                  "value": "labeled",
-                },
                 {
                   "name": "ref-prefix-fig",
                   "op": "=",
@@ -46447,6 +45635,40 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-rem-labelled",
+          "from": "Div[id^=rem-]",
+          "variant": "with its label, which Quarto does not number",
+          "example": "::: {#rem-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "rem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "quarto-prf",
           "from": "Div[id^=prf-]",
           "example": "::: {#prf-main name=\"Of the theorem\"}\nA proof with a label.\n:::",
@@ -46477,6 +45699,40 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-prf-labelled",
+          "from": "Div[id^=prf-]",
+          "variant": "with its label, which Quarto does not number",
+          "example": "::: {#prf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prf-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -46533,6 +45789,66 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-proof-labelled",
+          "from": "Div.proof",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.proof #pf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof labelled in either form, by its prefix or by its class with any id; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-remark-labelled",
+          "from": "Div.remark",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.remark #note-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark labelled in either form, nor bookdown for `::: {.remark #my-remark}`; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -48184,144 +47500,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "raw-block-math-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "Decided together with `raw-block-appendix-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "block-quote",
           "from": "BlockQuote",
           "example": "> A quoted line of the probe.",
@@ -49429,31 +48607,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -50448,140 +49601,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "raw-inline-math-tex",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text \\begin{align}q &= r\\end{align} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-tex-alone",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "\\begin{align}\nq &= r\n\\end{align}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex-alone",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "line-break",
           "from": "LineBreak",
           "example": "Line one\\\nline two.",
@@ -50621,7 +49640,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
+          "to": "config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -50634,26 +49653,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "config",
               "classes": [],
               "attrs": [
-                {
-                  "name": "number-equations",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-figures",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-tables",
-                  "op": "=",
-                  "value": "labeled",
-                },
-                {
-                  "name": "number-boxes",
-                  "op": "=",
-                  "value": "labeled",
-                },
                 {
                   "name": "ref-prefix-fig",
                   "op": "=",
@@ -51969,6 +50968,41 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
+          "id": "quarto-rem-labelled",
+          "from": "Div[id^=rem-]",
+          "variant": "with its label, which Quarto does not number",
+          "example": "::: {#rem-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "rem-",
+                },
+              ],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
           "id": "quarto-prf",
           "from": "Div[id^=prf-]",
           "example": "::: {#prf-main name=\"Of the theorem\"}\nA proof with a label.\n:::",
@@ -51999,6 +51033,41 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-prf-labelled",
+          "from": "Div[id^=prf-]",
+          "variant": "with its label, which Quarto does not number",
+          "example": "::: {#prf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "prf-",
+                },
+              ],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -52057,6 +51126,68 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-proof-labelled",
+          "from": "Div.proof",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.proof #pf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof labelled in either form, by its prefix or by its class with any id; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-remark-labelled",
+          "from": "Div.remark",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.remark #note-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark labelled in either form, nor bookdown for `::: {.remark #my-remark}`; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -52904,39 +52035,6 @@ export const INTERCHANGE = deepFreeze({
                   "name": "format",
                   "op": "=",
                   "value": "number",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "bookdown-math-label",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\\#eq:…)`",
-          "example": "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}",
-          "disposition": "maps",
-          "to": "display-math[id]",
-          "note": "The label leaves the TeX and is the display's id, renamed by `labels`. A display with more than one such label is not read by this row; its labels stay in the formula as typed (notes/specs/interchange.md, \"The R Markdown table\").",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "present",
                 },
               ],
             },
@@ -53910,144 +53008,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "comment",
               "classes": [],
               "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=latex}\n\\begin{align}\nq &= r\n\\end{align}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-latex",
-          "from": "RawBlock[format=latex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "```{=latex}\n\\appendix\n```\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-math-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding one LaTeX math environment",
-          "example": "```{=tex}\n\\begin{gather}\nq = r\n\\end{gather}\n```",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "Decided together with `raw-block-appendix-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-block-appendix-tex",
-          "from": "RawBlock[format=tex]",
-          "variant": "holding only `\\appendix`, in the flow of the document",
-          "example": "\\appendix\n\n# Notation\n\nAppendix text.",
-          "disposition": "maps",
-          "to": "book-part[type=appendix]",
-          "note": "The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawBlock",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "book-part",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "appendix",
-                },
-              ],
             },
           },
           "inherited": "pandoc",
@@ -55160,31 +54120,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -56233,140 +55168,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "comment",
               "classes": [],
               "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-tex",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text \\begin{align}q &= r\\end{align} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-tex-alone",
-          "from": "RawInline[format=tex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "\\begin{align}\nq &= r\n\\end{align}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "tex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, not alone in a paragraph or a tight block",
-          "example": "Text `\\begin{gather}q = r\\end{gather}`{=latex} more.",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "raw-inline-math-latex-alone",
-          "from": "RawInline[format=latex]",
-          "variant": "holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only",
-          "example": "`\\begin{gather}q = r\\end{gather}`{=latex}",
-          "disposition": "maps",
-          "to": "display-math[environment]",
-          "note": "It takes in the paragraph it is alone in, as `math-display-alone` does.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "RawInline",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "format",
-                  "op": "=",
-                  "value": "latex",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "environment",
-                  "op": "present",
-                },
-              ],
             },
           },
           "inherited": "pandoc",

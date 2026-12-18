@@ -951,7 +951,7 @@ export:
     from: fig
     variant: "whose picture is an SVG file"
     example: |-
-      <fig src=drawing.svg | A drawing.>
+      <fig #fig:drawing src=drawing.svg | A drawing.>
     disposition: degrades
     to: Figure
     message: "An SVG picture is written as LaTeX's `\\includesvg`, which needs Inkscape where the .tex is compiled."
@@ -967,8 +967,28 @@ import:
     from: Pandoc
     example: \section{Methods}
     disposition: maps
-    to: config[number-sections=true]
-    note: LaTeX's article class numbers its sections. A book's class is the later slice that reads a book (L8).
+    to: config[number-sections=true][number-equations=true][number-figures=true][number-tables=true][number-theorems=true][number-definitions=true][number-examples=true]
+    note: "LaTeX's article class numbers its sections, and LaTeX numbers its displays, its figures and tables that have a caption, and its statements, by their environments: one line for the document says so (\"Numbering on import\"; ruled 2026-12-17), and what LaTeX leaves unnumbered carries `-numbered`. A book's class is the later slice that reads a book (L8)."
+  - id: latex-figure-uncaptioned
+    from: Figure
+    variant: "with no caption, which LaTeX does not number"
+    example: |-
+      \begin{figure}
+      \includegraphics{probe.png}
+      \end{figure}
+    disposition: maps
+    to: fig[numbered=false]
+    note: "LaTeX numbers a figure by its `\\caption`; the document's line numbers every figure, so one with none says it is not numbered."
+  - id: latex-table-uncaptioned
+    from: Table
+    variant: "with no caption, which LaTeX does not number"
+    example: |-
+      \begin{tabular}{l}
+      x \\
+      \end{tabular}
+    disposition: maps
+    to: table[numbered=false]
+    note: "LaTeX numbers a table by its `\\caption`; the document's line numbers every table, so one with none says it is not numbered."
 
   # ── Displays: LaTeX numbers a display by its environment ───────────────────────────────────────────
   - id: latex-math-unnumbered

@@ -16,14 +16,14 @@
 // `numbering.js` extension):
 //   - theorem / lemma / corollary / proposition → shared 'theorem'
 //     counter (amsthm "plain" style; all four share one sequence)
-//   - definition → own 'definition' counter
-//   - example → own 'example' counter
-//   - remark / proof → unnumbered (NOT in NUMBERED_TAGNAMES, so
-//     `computedNumber` is undefined and the label is suppressed)
+//   - definition / example / remark / proof → a counter each
+//   Whether one is numbered is the one rule of the counted kinds
+//   (notes/specs/interpreter.md §3.7; #836): its flag, the document's setting, its label.
 //
 // LABEL FORMAT (amsthm convention):
 //   "Theorem N." with no name, or "Theorem N (Pythagoras)." with the
-//   optional `name=` kwarg. The kwarg lifts to `data-name` per the vocab
+//   optional `name=` kwarg; with no number, the word alone, "Theorem." or
+//   "Theorem (Pythagoras).", for every kind (ruled 2026-12-17). The kwarg lifts to `data-name` per the vocab
 //   schema (for accessibility / CSS targeting / JATS export); the handler
 //   reads `node.kwargs.name` directly for the label rendering. Same
 //   primitive `formatLabel` used by figure / table handlers — see
@@ -54,11 +54,6 @@ export const THEOREM_PREFIXES = new Map([
   ['proof',       'Proof'],
 ]);
 
-// The theorem-family tagnames that are unnumbered by default — their label renders
-// as a numberless "Remark." / "Proof." (kept in sync with the unnumbered set; these
-// are deliberately absent from numbering.js's NUMBERED_TAGNAMES).
-const UNNUMBERED_THEOREM_TAGNAMES = new Set(['remark', 'proof']);
-
 /**
  * Convert the theorem's pipe content (the body) to hast children. The
  * theorem family is FLOW (#326): a single-paragraph body keeps its <p>, so
@@ -87,8 +82,7 @@ export function theoremFamilyHandler(state, node, vocab) {
   const prefix = THEOREM_PREFIXES.get(node.tagname) ?? node.tagname;
   const properties = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
-  // For numbered tags, prepend a label span; for unnumbered
-  // (remark/proof), formatLabel returns null and no label appears.
+  // A statement prints its word, with its number when it has one (ruled 2026-12-17, #836).
   const name = node.kwargs?.name ?? null;
   // Slice B (RQ-BOOK-M4): chapter-prefix the theorem number in books so
   // the label ("Theorem 2.1.") matches cross-references ("theorem 2.1").
@@ -98,17 +92,16 @@ export function theoremFamilyHandler(state, node, vocab) {
   // below are both preserved unchanged.
   const labelSpan = formatLabel(prefix, formatScopedNumber(node.computedNumber, node._scope), name);
 
-  // For unnumbered remark/proof, still render the unboxed-label form
-  // common in academic typography: "Remark." / "Proof." (no number).
-  // The shared formatLabel helper requires a number; build the
-  // numberless label inline here. Same <${prefix}-label> element shape for consistency.
+  // With no number, the word alone, as amsthm prints a starred statement: "Theorem." / "Theorem (Name).".
+  // The shared formatLabel helper requires a number; build the numberless label here, the same
+  // <${prefix}-label> element shape.
   const fallbackLabel =
-    labelSpan == null && UNNUMBERED_THEOREM_TAGNAMES.has(node.tagname)
+    labelSpan == null
       ? {
           type: 'element',
           tagName: `${prefix.toLowerCase()}-label`,
           properties: {},
-          children: [{ type: 'text', value: `${prefix}.` }],
+          children: [{ type: 'text', value: name ? `${prefix} (${name}).` : `${prefix}.` }],
         }
       : null;
 

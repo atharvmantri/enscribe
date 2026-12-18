@@ -19,7 +19,7 @@ that rewrites to `<fig>` at the normalize-to-canonical gate.
 
 The alias form:
 
-<figure src=zebra.jpg | A zebra in the savanna.>
+<figure #fig:zebra src=zebra.jpg | A zebra in the savanna.>
 
 Both render as HTML-native `<figure>` elements. The handler decides the
 output tagname; the vocab key (and the AST tagname after the gate
@@ -67,7 +67,7 @@ Every integer greater than 1 either is prime itself or is the product
 of prime numbers, and that this product is unique up to ordering.
 </theorem>
 
-<lemma>
+<lemma #lem:subset>
 Every nonempty subset of the natural numbers has a least element.
 </lemma>
 

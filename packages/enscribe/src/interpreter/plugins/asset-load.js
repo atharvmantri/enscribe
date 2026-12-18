@@ -319,8 +319,9 @@ function resolveFig(node, assets, adopted) {
   }
 
   // Adopt the asset id onto the FIRST placement that has no id of its own; each
-  // subsequent placement renders + numbers as its own figure but is NOT the
-  // cross-reference anchor — so there is exactly one id="<id>" in the output.
+  // subsequent placement renders as its own figure but is NOT the cross-reference
+  // anchor — so there is exactly one id="<id>" in the output — and, having no label,
+  // is not numbered unless it says so (the one rule, interpreter.md §3.7, #836).
   // Re-placing an asset (the same image twice) is legitimate, not an error; an
   // author who wants to cross-reference a later placement gives it its own #id.
   if (node.id == null && !adopted.has(id)) {

@@ -123,7 +123,7 @@ const KIND_META = new Map([
   // element's own wrapper (<aside>). NOT <figcaption> (invalid outside <figure>);
   // the .title / .caption classes are the same styling hooks the figure family
   // uses. `prefix: 'Box'` is the own "Box N" counter label (config key
-  // number-boxes, ref-prefix box); <aside> is unnumbered by default.
+  // number-boxes, ref-prefix box), numbered by the one rule (interpreter.md §3.7).
   ['aside',   { prefix: 'Box',    captionEl: 'p',          layout: 'boxed-prose' }],
   // minipage (#115) — a sealed sub-document in a <figure> wrapper. Its own
   // outward identity is the "Minipage N" series (own counter / ref-prefix,

@@ -1887,7 +1887,7 @@ note-list > ol > li {
       <theorem id="thm:main"><theorem-label>Theorem 1.</theorem-label>
         <p>A theorem with an id is numbered.</p>
       </theorem>
-      <theorem>
+      <theorem><theorem-label>Theorem.</theorem-label>
         <p>A theorem with no id is not numbered.</p>
       </theorem>
     </section>
@@ -1895,7 +1895,7 @@ note-list > ol > li {
       <section-title>
         <h2>Boxes</h2><a class="enscribe-heading-link" href="#sec:boxes" aria-label="Link to this heading: Boxes"></a>
       </section-title>
-      <p>A box is unnumbered by default. Under <code>labeled</code>, a box with an id is numbered and a box without one is not.</p>
+      <p>A box with an id is numbered and a box without one is not, as for every counted kind (#836); <code>labeled</code> says the same.</p>
       <aside id="box:key" class="frameable-border">
         <p class="title">A labelled box</p>
         <p>This box has an id.</p>

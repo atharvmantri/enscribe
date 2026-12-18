@@ -74,12 +74,15 @@ shorthand_examples:
       More operational options, all from the live kwarg allowlist
       (citation-style, number-sections, number-figures, number-tables,
       number-equations, show-source, parse-data-tables, ref-prefix-*).
-  - source: '<config number-equations=labeled number-figures=labeled />'
+  - source: '<config number-theorems number-figures=false />'
     ehtml: ''
     notes: |
-      Number only what carries an id: an equation or figure written with an
-      id (`<$$ #eqn:x | … $$>`) is numbered, one with no id is not. Every
-      numbering key takes `labeled`; the rule is in notes/specs/interpreter.md §3.7.
+      With no setting, an element is numbered when it carries a label
+      (`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every
+      element of the kind, labelled or not: here every theorem, lemma, corollary
+      and proposition. `false` numbers none, even one with a label, which a
+      reference still reaches. A flag on the element (`+numbered`, `-numbered`)
+      wins over both; the rule is in notes/specs/interpreter.md §3.7.
 interpreter_strategy: schema
 related_plugins:
   - name: enscribeConfigDiscovery

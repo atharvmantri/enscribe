@@ -155,12 +155,6 @@ export const VERBATIM_KINDS = new Map([...LANGUAGES]
   .map(([name, handler]) => [name, MATH.has(handler) ? 'math' : 'code']));
 
 /**
- * The handlers whose content is Enscribe source, read in its own pipeline run: `minipage` (#115).
- * For the commands published as 0.5.0 and 0.5.1 only, which ask it; nothing here does. 0.6.0 drops it (#730).
- */
-export const ENSCRIBE_SOURCE_HANDLERS = new Set(['minipage'])
-
-/**
  * Look up the content handler for a tag name.
  * Returns the registered handler name for a DSL tag, or `'default'` for
  * any other tag (regular vocabulary, structured-data-containers, or

@@ -416,28 +416,6 @@
                           }
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "figcaption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 1."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
                     }
                   ]
                 },

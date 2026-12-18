@@ -172,8 +172,8 @@ another host. (The per-language `(purpose, host)` bindings this once referred to
 were removed by #85 as inert data; see the registry note above.)
 - **`<svg>` framing is the ordinary frameable rule.** A captioned or numbered
   `<svg>` is wrapped in a `<figure>` with its `<figcaption>` inside; a bare
-  `<svg -numbered>` with no caption is a lone inline `<svg>`. (`<svg>` is numbered
-  by default, sharing the figure counter — `-numbered` is the opt-out.)
+  `<svg>` with no caption and no number is a lone inline `<svg>`. (`<svg>` is numbered
+  by the one rule of the counted kinds, `interpreter.md` §3.7, sharing the figure counter.)
 
 > **`<fig svg>` is retired (#81).** An earlier design sketched a qualified
 > `<fig svg | …>` form — the `fig` host carrying the apparatus, the `svg`

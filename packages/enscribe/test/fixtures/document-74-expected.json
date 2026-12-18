@@ -171,28 +171,6 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 1."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
                       "tagName": "thead",
                       "properties": {},
                       "children": [
@@ -915,7 +893,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Table 2."
+                              "value": "Table 1."
                             }
                           ]
                         },
@@ -1731,21 +1709,6 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 3."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
                           "type": "text",
                           "value": "With -parse-text"
                         }
@@ -1854,21 +1817,6 @@
                       "tagName": "caption",
                       "properties": {},
                       "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 4."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
                         {
                           "type": "text",
                           "value": "With +parse-text"
