@@ -260,9 +260,10 @@ function nestedSignEnd(text, i, end, marker, count) {
  * finder's rule (syntax.js `tagContent`; shorthand-syntax.md, "Closing rules"): a backslash makes the next character one
  * with it; a span of code or math is read whole; a nested sign of math or code is read to its mirrored closer; any
  * other `<` that begins a construct opens one, which a `>` closes; a shortcut's braces at the top hold no span. In a
- * quotation, the `>` marks that begin a line are the quotation's.
+ * quotation, the `>` marks that begin a line are the quotation's. `closer`: a heading sign's own closer (`#>`), which
+ * ends its title at the top in the place of the `>`, a `>` there being a word (#796, `tagContent`'s `closer`).
  */
-function wordsEnd(text, i, end, quote = 0) {
+function wordsEnd(text, i, end, quote = 0, closer = null) {
   let depth = 0;
   let braces = 0;
   while (i < end) {
@@ -277,7 +278,8 @@ function wordsEnd(text, i, end, quote = 0) {
     }
     if (SHORTCUT_CHARS.has(c) && depth === 0) { i += 1; if (text[i] === OPEN_BRACE) { braces++; i += 1; } continue; }
     if (c === CLOSE_BRACE && depth === 0 && braces > 0) { braces--; i += 1; continue; }
-    if (c === '>') { if (depth === 0) return i; depth--; i += 1; continue; }
+    if (closer && depth === 0 && text.startsWith(closer, i)) return i;
+    if (c === '>') { if (depth === 0 && !closer) return i; if (depth > 0) depth--; i += 1; continue; }
     if (c === '<') {
       const next = text[i + 1];
       if (next === '$' || next === '`') {
@@ -391,13 +393,21 @@ function readPlaces(text, start, end, places, cell = false) {
       add(at.index, next, fence ? 'code' : 'math');
     } else if (sign) {
       const kind = VERBATIM_KINDS.get(sign);
-      const close = source.indexOf(`${sign}>`, after);
       const cellLine = sign.length > 1 && beginsLine;
       if (kind === 'code') {                       // a sign of code is code, its signs with it
+        const close = source.indexOf(`${sign}>`, after);
         next = close === -1 ? (cellLine ? end : lineEnd) : close + sign.length + 1 + (cellLine && source[close + sign.length + 1] === '\n' ? 1 : 0);
         add(at.index, next, 'code');
       } else {
-        const opening = signOpeningEnd(source, at.index, after, sign, close);
+        // A math sign's words end at its mirrored closer; a heading sign's title by the rule of a tag's words, to the
+        // sign's own closer (#796), after the settings the grammar reads.
+        let close = source.indexOf(`${sign}>`, after);
+        let opening = signOpeningEnd(source, at.index, after, sign, close);
+        if (kind !== 'math') {
+          close = wordsEnd(source, after, end, quote, `${sign}>`);
+          opening = signOpeningEnd(source, at.index, after, sign, close);
+          if (opening > after) close = wordsEnd(source, opening, end, quote, `${sign}>`);
+        }
         const to = close === -1 ? (kind === 'math' && !cellLine ? lineEnd : end) : close;
         add(at.index, opening, 'mark');
         if (kind === 'math') add(opening, to, 'math'); else words(opening, to);
