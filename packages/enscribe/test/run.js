@@ -108,6 +108,7 @@ import { run as runConfigToc } from './config-toc.test.js';
 import { run as runHeadingAddresses } from './heading-addresses.test.js';
 import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
+import { run as runNumberingRule } from './numbering-rule.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
@@ -243,6 +244,7 @@ const suites = [
   ['heading-addresses',            runHeadingAddresses],
   ['raw-text-names',               runRawTextNames],
   ['config-numbering',             runConfigNumbering],
+  ['numbering-rule',               runNumberingRule],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],
