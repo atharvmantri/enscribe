@@ -1,8 +1,9 @@
 {
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
- "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+ "reader-sha256": "1214b979f40771e04cea0b813a11bc86591f93d5d151435f71d8de7fd4da0736",
  "source-sha256": "50711f351672efaa944bdad4a24271d0431a62ffbb7065fffbcff2008b9c0035",
+ "pieces-sha256": "ad4f15695e64248db7f37b6dba830427add35bdd3c7fbcd0ab44caa607052bc9",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -172,6 +173,103 @@
     ]
    }
   ],
-  "log": []
+  "log": [],
+  "markdown": {
+   "How fast a cup cools.": [
+    {
+     "t": "Str",
+     "c": "How"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "fast"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "a"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "cup"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "cools."
+    }
+   ],
+   "A caption written over two lines.": [
+    {
+     "t": "Str",
+     "c": "A"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "caption"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "written"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "over"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "two"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "lines."
+    }
+   ],
+   "The first cars.": [
+    {
+     "t": "Str",
+     "c": "The"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "first"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "cars."
+    }
+   ]
+  }
  }
 }
