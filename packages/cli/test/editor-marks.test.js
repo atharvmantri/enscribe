@@ -93,7 +93,9 @@ export async function run_tests() {
       assert.equal(seen.text, MARKS.join(''), `${scheme}: every mark of Enscribe is a mark, in every form, and nothing else is`);
       assert.equal(seen.colours.length, 1, `${scheme}: one colour for every mark: ${JSON.stringify(seen.colours)}`);
       const [grey] = seen.colours;
-      assert.ok(Math.max(...grey) - Math.min(...grey) <= 8, `${scheme}: and it is a grey, no blue: ${grey}`);
+      // The tags' own grey (#8a8f98, #7d828b in dark: a cool grey, its channels within 14 of each other), not the faint
+      // blue ids, classes, references and flags had (#6f8fb0: 65 apart).
+      assert.ok(Math.max(...grey) - Math.min(...grey) <= 20, `${scheme}: and it is a grey, no blue: ${grey}`);
       assert.notDeepEqual(grey, seen.prose, `${scheme}: lighter than the words`);
       assert.deepEqual(seen.wordsInMarks, WORDS.map(() => false), `${scheme}: the words are not marks`);
       assert.deepEqual(seen.words, WORDS.map(() => seen.prose), `${scheme}: the words read at full strength`);

@@ -60,7 +60,7 @@ export async function run() {
     ['Markdown\'s math, a run of dollars, as backticks are read (#815)', 'So $a `b <c$ and $$d`$$ it, `e`', ['$a `b <c$', '$$d`$$', '`e`'], ['$a `b <c$', '$$d`$$']],
     ['a dollar with no closer is a word', 'Costs $5 and `e`', ['`e`'], []],
     ['with a bar, to its own >', 'So <math #x | a `b \\> <b> <$ > $> c> it, `d`', [' a `b \\> <b> <$ > $> c', '`d`'], [' a `b \\> <b> <$ > $> c']],
-    ['with no end yet, to the end of the line', 'So <$a `b\nc `d`', ['<$a `b', '`d`'], ['<$a `b']],
+    ['with no end yet, to the end of the line; its sign is a mark', 'So <$a `b\nc `d`', ['a `b', '`d`'], ['a `b']],
     ['with a bar and no end yet', 'So <math | a `b\nc `d`', [' a `b', '`d`'], [' a `b']],
   ]) { assert.deepEqual(found(text), places, what); assert.deepEqual(math(text), maths, `${what}: which of it is math`); }
 

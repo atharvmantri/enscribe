@@ -62,38 +62,72 @@ export async function run() {
   console.log('PASS: editor-marks — every mark, in every form, is a mark; the words are not; nor are Markdown\'s marks, code or math');
 
   // ── The parser's word, on every stored document ───────────────────────────────────────────────────
-  // A tag's marks are its source less its words: its opening and its closer. Its words are read again where they
-  // begin, as the parser reads them again, unless they are code or math. A code sigil is code, its signs with it.
-  // Compared: every character that is not white space.
+  // A tag's marks are its source less its words: its opening (`<`, its name or sign, its arguments as written, its bar,
+  // which a table's cell writes `\|`) and its closer; an unclosed tag's opening, its words going on as words. Its words
+  // are read again as the parser reads them again, from its content (a long form's without the indentation its lines
+  // share), unless they are code or math; each character is placed back in the source by lining up the characters
+  // that are not white space. A code sigil is code, its signs with it. Compared: every character that is not white space.
   const proc = buildEnscribePipeline({});
+  // A tag's words are read again with no code by indentation, as the engine's inner reading does (interpreter/index.js,
+  // `disableCodeIndented`: an indented body re-parses its inner constructs).
+  const inner = buildEnscribePipeline({}).use(function () { (this.data().micromarkExtensions ??= []).push({ disable: { null: ['codeIndented'] } }); });
   const signOf = (tagname) => (Object.hasOwn(SIGIL_TO_TAGNAME, tagname) ? tagname : null);
-  const parserMarks = (text, at, into, odd) => {
+  const lineUp = (content, raw) => {                    // where each character of `content` stands in `raw`, or null
+    const at = []; let j = 0;
+    for (const c of content) {
+      if (/\s/.test(c)) { at.push(-1); continue; }
+      while (j < raw.length && raw[j] !== c) j++;
+      if (j >= raw.length) return null;
+      at.push(j++);
+    }
+    return at;
+  };
+  const parserMarks = (words, place, into, odd, reader = proc) => {   // place(i): where words[i] stands in the document, or -1
     (function walk(node) {
-      if (node.type === 'enscribeTag' && node.position) {
-        const start = at + node.position.start.offset; const end = at + node.position.end.offset;
-        const src = text.slice(start, end);
+      if ((node.type === 'enscribeTag' || node.type === 'enscribeTagError') && node.position) {
+        const start = node.position.start.offset; const end = node.position.end.offset;
+        const src = words.slice(start, end);
+        const mark = (from, to) => { for (let i = from; i < to; i++) if (/\S/.test(words[i]) && place(i) !== -1) into.add(place(i)); };
         if (src.startsWith('<`')) return;                                       // code, signs and all
-        if (node.form === 'item-marker') { const m = /^<(?:-|\*|li\b[^>]*)>/.exec(src); if (m) for (let i = start; i < start + m[0].length; i++) into.add(i); return; }
-        const words = String(node.content ?? '');
+        if (node.form === 'item-marker') { const m = /^<(?:-|\*|li\b[^>]*)>/.exec(src); if (m) mark(start, start + m[0].length); return; }
         const sign = signOf(node.tagname);
-        const closer = node.form === 'long' ? `</${node.tagname}>` : node.form === 'shortcut' ? '}' : sign ? `${sign}>` : '>';
-        let wordsEnd = end - (src.endsWith(closer) ? closer.length : 0);
-        let wordsStart = wordsEnd - words.length;
-        if (!words) wordsStart = wordsEnd = end;                                // no words: all of it is the tag
-        else if (text.slice(wordsStart, wordsEnd) !== words) { odd.push(src.slice(0, 40)); return; }
-        for (let i = start; i < end; i++) if ((i < wordsStart || i >= wordsEnd) && /\S/.test(text[i])) into.add(i);
-        if (words && !VERBATIM_KINDS.has(node.tagname) && !VERBATIM_KINDS.has(sign ?? '')) parserMarks(text.slice(0, wordsEnd), wordsStart, into, odd);
+        const args = node.rawArgs ?? '';
+        const content = typeof node.content === 'string' ? node.content : '';
+        let opening; let closer;
+        if (node.type === 'enscribeTagError') { opening = content && src.endsWith(content) ? src.length - content.length : src.length; closer = ''; }
+        else if (node.form === 'shortcut') { opening = 2; closer = '}'; }
+        else if (src.startsWith('<^')) { opening = 2; closer = '>'; }
+        else if (sign) { opening = 1 + sign.length + (node.rawArgs == null ? 0 : args.length + 1); closer = `${sign}>`; }
+        else if (node.form === 'long') { opening = 1 + node.tagname.length + args.length + 1; closer = `</${node.tagname}>`; }
+        else if (src.startsWith(`<${node.tagname}${args}|`)) { opening = 1 + node.tagname.length + args.length + 1; closer = '>'; }
+        else if (src.startsWith(`<${node.tagname}${args}\\|`)) { opening = 2 + node.tagname.length + args.length + 1; closer = '>'; }
+        else { opening = src.length; closer = ''; }                             // no words: all of it is the tag
+        const wordsStart = start + opening;
+        const wordsEnd = closer && src.endsWith(closer) ? end - closer.length : end;
+        if (wordsStart > wordsEnd) { odd.push(src.slice(0, 40)); return; }
+        mark(start, wordsStart); mark(wordsEnd, end);
+        if (wordsEnd > wordsStart && !VERBATIM_KINDS.has(node.tagname) && !VERBATIM_KINDS.has(sign ?? '')) {
+          const raw = words.slice(wordsStart, wordsEnd);
+          const at = content ? lineUp(content, raw) : null;
+          if (at) parserMarks(content, (i) => (at[i] === -1 || at[i] === undefined ? -1 : place(wordsStart + at[i])), into, odd, inner);
+          else parserMarks(raw, (i) => place(wordsStart + i), into, odd, inner);
+        }
+        return;
+      }
+      // A shortcut whose brace is not closed yet: its opening, as an unclosed tag's.
+      if (node.type === 'enscribeParseError' && node.subtype === 'unterminated-shortcut' && node.position) {
+        for (let i = node.position.start.offset; i < node.position.start.offset + 2; i++) if (place(i) !== -1) into.add(place(i));
         return;
       }
       for (const child of node.children ?? []) walk(child);
-    })(proc.parse(text.slice(at)));
+    })(reader.parse(words));
   };
   const under = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((n) => n.endsWith('.emd')).map((n) => join(dir, n));
   const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
   const differ = []; const odd = []; let compared = 0;
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
-    const want = new Set(); parserMarks(text, 0, want, odd);
+    const want = new Set(); parserMarks(text, (i) => i, want, odd);
     const got = new Set();
     for (const p of editor.sourcePlaces(text)) if (p.kind === 'mark') for (let i = p.from; i < p.to; i++) if (/\S/.test(text[i])) got.add(i);
     compared += want.size;
