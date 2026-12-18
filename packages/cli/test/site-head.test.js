@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync, lstatSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync, lstatSync, symlinkSync, existsSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 
@@ -134,6 +134,65 @@ export async function run_tests() {
       assert.deepEqual(linked, ['assets/favicon.svg', 'assets/apple-touch-icon.png'], 'the icons that are files; not the folder');
       for (const href of linked) assert.ok(lstatSync(join(dir, 'odd-out', href)).isFile(), `${href}: a file in the built site, not a link`);
       console.log('PASS: site-head — a page links only files the built site holds: not a folder; a link is copied as its file');
+    }
+
+    // ── What the copy of assets/ cannot copy, it says, one line each, naming it and what it is (reply 22: "Just report
+    //    what actually happened"); --quiet silences the lines; a folder it may not read is a clean error ──
+    {
+      const src = site(join(dir, 'gone'), ['favicon.svg']);
+      const A = join(dir, 'gone', 'assets');
+      symlinkSync(join(dir, 'nowhere.png'), join(A, 'old-logo.png'));        // a link to nothing
+      mkdirSync(join(A, 'sub'));
+      symlinkSync(join(dir, 'nowhere-either.png'), join(A, 'sub', 'gone.png'));
+      symlinkSync(join(A, 'loop'), join(A, 'loop'));                         // a link round in a loop
+      symlinkSync('..', join(A, 'sub', 'up'));                               // a link to a folder that holds it
+      mkdirSync(join(A, 'icons'));
+      writeFileSync(join(A, 'icons', 'a.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+      symlinkSync(join(A, 'icons'), join(A, 'aa-icons'));                    // a link to a folder beside it, read first
+      const build = (...more) => spawnSync(process.execPath, [CLI, 'build', src, '-o', join(dir, 'gone-out'), ...more], { encoding: 'utf8' });
+      const r = build();
+      assert.equal(r.status, 0, r.stderr);
+      const said = (r.stdout + r.stderr).split('\n').filter((l) => /so it was not copied/.test(l));
+      const expected = [
+        ['assets/old-logo.png', 'is a link that points to nothing'],
+        ['assets/sub/gone.png', 'is a link that points to nothing'],
+        ['assets/loop', 'is a link that leads round in a loop'],
+        ['assets/sub/up', 'is a link to a folder that holds it'],
+      ];
+      assert.equal(said.length, expected.length, `one line for each thing not copied (${said.join(' | ')})`);
+      for (const [name, why] of expected) {
+        assert.ok(said.some((l) => l.includes(`${name} ${why}, so it was not copied`)), `"${name} ${why}" (${said.join(' | ')})`);
+        assert.throws(() => lstatSync(join(dir, 'gone-out', name)), `${name}: not in the built site, not even as a link`);
+      }
+      assert.ok(lstatSync(join(dir, 'gone-out', 'assets', 'icons', 'a.svg')).isFile(), 'a folder is copied though a link to it was copied first');
+      assert.ok(lstatSync(join(dir, 'gone-out', 'assets', 'aa-icons', 'a.svg')).isFile(), 'and the link to it, as that folder');
+      assert.ok(lstatSync(join(dir, 'gone-out', 'assets', 'favicon.svg')).isFile(), 'the rest of the folder is copied');
+      const quiet = build('--quiet');
+      assert.equal(quiet.status, 0, quiet.stderr);
+      assert.ok(!/not copied/.test(quiet.stdout + quiet.stderr), '--quiet silences these lines, as it does the build\'s other warnings');
+
+      // assets itself a link to nothing: said once.
+      const src2 = site(join(dir, 'gone2'), []);
+      symlinkSync(join(dir, 'no-folder'), join(dir, 'gone2', 'assets'));
+      const r2 = spawnSync(process.execPath, [CLI, 'build', src2, '-o', join(dir, 'gone2-out')], { encoding: 'utf8' });
+      assert.equal(r2.status, 0, r2.stderr);
+      assert.match(r2.stdout + r2.stderr, /assets is a link that points to nothing, so it was not copied/, 'a link to nothing in place of the folder is said');
+
+      // A folder the build may not read: a clean error naming it, never a stack of Node's.
+      if (process.getuid?.() !== 0) {
+        const src3 = site(join(dir, 'locked'), ['favicon.svg']);
+        mkdirSync(join(dir, 'locked', 'assets', 'shut'));
+        chmodSync(join(dir, 'locked', 'assets', 'shut'), 0o000);
+        try {
+          const r3 = spawnSync(process.execPath, [CLI, 'build', src3, '-o', join(dir, 'locked-out')], { encoding: 'utf8' });
+          assert.notEqual(r3.status, 0, 'a folder that cannot be read stops the build');
+          assert.match(r3.stderr, /cannot read .*shut: permission denied/, `it says which, in one clean line (${r3.stderr})`);
+          assert.ok(!/\n\s+at /.test(r3.stderr), `and no stack (${r3.stderr})`);
+        } finally {
+          chmodSync(join(dir, 'locked', 'assets', 'shut'), 0o755);
+        }
+      }
+      console.log('PASS: site-head — what the copy of assets/ cannot copy is said, one line each; --quiet silences it; an unreadable folder is a clean error');
     }
 
     // ── The help of --site-url says what the address gives ──

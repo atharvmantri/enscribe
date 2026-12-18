@@ -1,6 +1,6 @@
 # Why Enscribe reads other formats the way it does, and the tools it does not use
 
-Written 2026-12-13. Status: a first draft for Ariel to correct.
+Written 2026-12-13; Stencila added 2026-12-17. Status: a first draft for Ariel to correct.
 
 **Read this first.** This note is an assessment made today, not a record of a comparison made at the time. The choice to read LaTeX, Quarto and Word through Pandoc was made for version 0.1.0, in mid-2026. I can find no record that any of the tools below was weighed then. Two of them were not usable then and are still not released. So for each tool this note says what it is, what Enscribe does in its place, and why switching now would or would not help. Where I have not run a tool, it says so.
 
@@ -75,6 +75,21 @@ ISOS uses Tauri to turn its web page into a desktop program. Tauri is a toolkit 
 - **What it could be for Enscribe.** A format to export to and import from, as JATS is. And a place to take the list Enscribe is building of what no shared model carries (#654): theorems, numbered displays, cross-references and their words. At version 0.0.1 the listed node types include none of those, which is the gap Ariel noted on 2026-12-12.
 - **Verdict today.** Not a replacement for Enscribe's vocabulary; too early and too small. Worth watching, and worth a contribution once Enscribe's list exists.
 
+## A system an author might choose instead
+
+### 7. Stencila
+
+- **What kind of entry this is.** Stencila is not a tool Enscribe might use inside itself, as the six above are: it is a whole system an author might choose instead of Enscribe, and it is here to be compared with, not adopted. I have not run it; everything below is from its README and the pages listed under Sources.
+- **What it is, by its README.** "a platform for creating and publishing, dynamic, data-driven content", whose "roots are in scientific communication". Its current version, v2, is "a rewrite in Rust", reusing much of v1. Its documents are structured data on the Stencila Schema, "an implementation of, and extensions to, schema.org, for programmable documents". The README says CRDTs "will now be the foundational synchronization and storage layer". It runs code inside documents through "kernels". Apache-2.0 licence.
+- **How far along it is, by its README's own marks** (read 2026-12-17). Its command line, desktop application and VS Code extension are marked alpha; the command line's row reads "Manage documents from the command line and read and edit them using a web browser". Reading, writing, importing and exporting documents are marked alpha; forking, merging and diffing documents, and a relay server, are planned. Of its formats, JSON, YAML and CBOR are marked stable; Markdown alpha; HTML and JATS under development (reading HTML is only planned); MyST Markdown in progress; R Markdown, Jupyter notebooks, Word, LaTeX, ODT, PDF and Pandoc's tree are planned: Word, LaTeX and ODT through Pandoc, PDF through HTML, R Markdown and Jupyter notebooks through Markdown. Its kernels for Python, Bash and JavaScript are marked beta, R alpha, and Jupyter kernels in progress. The README's roadmap aims at a 2.0.0 release "by the end of Q3 2024" and marks its audits planned for 2023, while its releases page lists v2.19.0 of 27 October as the latest: the README's marks are older than the code.
+- **Its funding.** The Alfred P. Sloan Foundation lists a 2018 grant of $609,500 to Code for Science and Society, with Nokome Bentley as investigator, "to support better use of spreadsheets in research" through the development of Stencila, which the grant describes as "a spreadsheet tool that enables researchers to execute Python, R, or SQL code from within individual cells": an earlier form of the project than the one its README describes now. The README's supporters are shown as logos, linking among others to the Sloan Foundation and to Code for Science and Society. Stencila is also among the listed supporters of OXA (entries 5 and 6).
+- **Where it differs from Enscribe.**
+  - *The document.* In Stencila a document is structured data on its schema; formats are ways in and out of it. In Enscribe a document is text an author writes (the shorthand), and its canonical form is HTML a browser shows as it is.
+  - *Running code.* Stencila runs code in a document; that is its centre. Enscribe runs none yet: it is planned (#39, #353).
+  - *Other formats.* Stencila's README marks Word, LaTeX and R Markdown as planned. Enscribe imports Word, LaTeX, Quarto, R Markdown and JATS today, and exports Quarto, LaTeX and JATS.
+  - *What an author needs.* Stencila is a program to install, whose command line also lets a document be read and edited in a browser. An Enscribe document can be a single HTML file that a browser opens, edits and saves, with nothing installed.
+- **Verdict today.** Nothing to adopt: it is a different answer to a neighbouring question, with code at its centre where Enscribe has the written document. Worth naming on a page that compares Enscribe with other systems, and worth reading again when its formats leave "planned".
+
 ## What would change these verdicts
 
 - `quarto-markdown` has a release and can be called from JavaScript: use it for the step before Pandoc.
@@ -89,4 +104,6 @@ ISOS uses Tauri to turn its web page into a desktop program. Tauri is a toolkit 
 - OXA: https://github.com/oxa-dev/oxa (a copy stored 2026-10-26). https://oxa.dev/articles/documentation could not be opened.
 - ISOS: the text of https://isos.tools/ as Ariel pasted it on 2026-12-13, and https://github.com/isos-tools/isos (read 2026-12-13).
 - Tauri: https://v2.tauri.app/ (a copy stored 2026-12-12).
+- Stencila: its README, https://github.com/stencila/stencila and https://raw.githubusercontent.com/stencila/stencila/main/README.md, and its releases page, https://github.com/stencila/stencila/releases (read 2026-12-17).
+- The Sloan Foundation's grant G-2018-11247 to Code for Science and Society: https://sloan.org/grant-detail/G-2018-11247 (read 2026-12-17).
 - Enscribe's own record: the design text of mid-2026 on the Pandoc bridge; issues #546, #647, #652, #654, #659, #661.
