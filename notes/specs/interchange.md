@@ -1020,10 +1020,8 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   its answer and its rows; a node that also meets a tie at run time is marked for both.
   It never takes one of them quietly. The table of Pandoc's
   tree has one decider for the works a document holds (`meta-references-works` with
-  `meta-references-markup`), and three for `\appendix` ("The table of Pandoc's tree"):
-  `raw-block-math-tex` with `raw-block-appendix-tex`, `raw-block-math-latex` with
-  `raw-block-appendix-latex` (both until 0.6.0, #819), and `header-nested` with
-  `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
+  `meta-references-markup`), and one for `\appendix` ("The table of Pandoc's tree"):
+  `header-nested` with `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
   `-3`, `-4`, `-deep`).
 - **What a row takes in.** The element a row decides is built from some of what its
   node holds, and holds the rest as its children. What it is built from takes no row of
@@ -1380,9 +1378,7 @@ are kept.
   in the importer's code, named by the row's `id`, or is named by one decider ("Cases
   decided together"), and each case and each decider names such rows of a table the
   importer loads (the table of Pandoc's tree, and each table that extends it); the
-  importer refuses to load otherwise. (It tells the loader that it is complete. The
-  command published as 0.5.0 does not, and can be given a later 0.5 table: a row with a
-  case it has no code for is left out, until 0.6.0; `CONTRIBUTING.md`, "Versions".) A table is
+  importer refuses to load otherwise. A table is
   loaded with the cases of its own rows and of those it inherits. A main row's example
   meets no variant row of its kind, so every case has an example on which it does not
   hold.
@@ -1403,9 +1399,8 @@ are kept.
 - **`\appendix`.** LaTeX's `\appendix` in Markdown is a raw TeX block, which Pandoc
   hands over as it stands: written on a line of its own or in a `{=tex}` block, of
   format `tex`; in a `{=latex}` block, of format `latex`. It is read as LaTeX ("LaTeX
-  written in Markdown"), where the LaTeX table's macro file marks it (`latex-appendix`;
-  the rows of 2026-12-12, one for each format, read it only where Pandoc cannot read the
-  piece, and go with 0.6.0, #819). Standing in the flow of
+  written in Markdown"), where the LaTeX table's macro file marks it (`latex-appendix`).
+  Standing in the flow of
   the document, the command makes each first-level heading after it an appendix, as
   LaTeX does. Its row maps it to the appendices; the command itself stands nowhere,
   since the headings after it build them.
@@ -1502,8 +1497,7 @@ are kept.
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
   caption, whose blocks take rows of their own. Its other images are lost
   (`figure-panels`). **Its other blocks are its body, inside it** (`figure-body`;
-  ruled 2026-12-17, #826; `figure-other-blocks`, which put them after it, stays for the
-  published command 0.5.0 until 0.6.0, and the importer takes it nowhere): a table, a code block, words, a figure it holds. The vocabulary's
+  ruled 2026-12-17, #826): a table, a code block, words, a figure it holds. The vocabulary's
   figure holds a body beside its caption (`fig.md`), so the caption is then a `<caption>`
   child, written after the body, and the body's blocks take rows of their own. A figure
   with a body and no caption has an empty caption, so its body is not read as one. A picture
@@ -1684,8 +1678,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   itself (above and below). A **float's** block, `::: {#fig-…}`, `::: {#tbl-…}` or
   `::: {#lst-…}`, frames a float, and one row for each (`quarto-fig`, `quarto-tbl`,
   `quarto-lst`, with a table's two below and the callouts', decided together as Quarto's
-  reading of its blocks; each has a case, so the published command 0.5.0 leaves them out,
-  #730) reads it
+  reading of its blocks) reads it
   as Quarto's filter does (`parse_float_div`): the block's last block is its caption when
   it is a paragraph and the block holds more than it; else the attribute `fig-cap=`
   (`tbl-cap=`, `lst-cap=`), whose text is the caption's words as typed; else, for a
@@ -1738,16 +1731,14 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   (ruled 2026-12-17). The options read leave the listing: the label and the caption are
   the figure's now, as a chunk's header is not shown; every other option of the cell
   stays in it as written. A cell's options are its header's and its option lines'
-  ("Code cells"). The rows have cases, so the published command 0.5.0 leaves them out
-  (#730). In an R Markdown file a chunk's figure is bookdown's ("The R Markdown table"):
+  ("Code cells"). In an R Markdown file a chunk's figure is bookdown's ("The R Markdown table"):
   the R Markdown table overrides `quarto-cell-fig` (`rmarkdown-cell-fig`), so a `fig-`
   label alone leaves a chunk a listing there, as bookdown reads it. A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
   its settings and one without, decided with the floats' rows (a callout by its class,
-  then a float by its label; each has a case, so the published command 0.5.0 leaves them
-  out, #730),
+  then a float by its label),
   `callout-note`, `callout-tip`, `callout-warning` and `callout-caution` to the types of
   the same name, and `callout-important` to `callout`, Enscribe's type for emphasis, which
   its row's note says. Its **title** is `title=`, as typed, or else a heading that is its
@@ -3143,18 +3134,11 @@ it says of a piece.
   which writes `\label{…}` for each of its kinds of label). A display's label is then the
   LaTeX table's: a label to each row of an `align` reaches its row's number, and
   `\@ref(eq:x)` finds it.
-- **What goes, with 0.6.0.** The eight rows of the table of Pandoc's tree that read one
-  command out of LaTeX text, and the cases and code that tell them apart: a math
-  environment in a raw block or in a sentence (`raw-block-math-latex`, `raw-block-math-tex`,
-  `raw-inline-math-latex`, `raw-inline-math-tex`, each `-alone` where it stands alone in
-  its paragraph), and `\appendix` (`raw-block-appendix-latex`, `raw-block-appendix-tex`);
-  and R Markdown's row for bookdown's label (`bookdown-math-label`). The LaTeX table reads
-  a math environment by its rows for displays, and `\appendix` by its macro file
-  (`latex-appendix`), so these rows read only a raw node that the second call did not
-  read: LaTeX Pandoc cannot read. They stay while the version is 0.5.x: the published
-  command 0.5.0 asks for `^0.5` of the tables and names them, and stops at its start
-  without them (#730). They go with 0.6.0 (#819); the guard registers that their examples
-  no longer reach them.
+- **LaTeX Pandoc cannot read.** The LaTeX table reads a math environment by its rows for
+  displays, and `\appendix` by its macro file (`latex-appendix`). A piece the second call
+  does not read, LaTeX Pandoc cannot read, stays a raw node, and takes a raw node's rows:
+  it is not imported, a marker stands in its place, and the run says so (`raw-block`,
+  `raw-inline`). No row reads one command out of its text (#819).
 - **What stays out.** The LaTeX of the header is not imported, but read before each
   piece: it holds settings, as a `.tex`'s preamble does. HTML written in such a file is
   not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
