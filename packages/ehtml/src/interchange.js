@@ -19920,7 +19920,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31965,7 +31965,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43607,7 +43607,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -49065,7 +49065,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54742,7 +54742,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
