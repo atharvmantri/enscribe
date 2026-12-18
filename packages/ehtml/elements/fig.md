@@ -70,16 +70,17 @@ enscribe_attributes:
       maps_to: data-align
       values: [left, right, center, full-width]
       notes: |
-        Where the picture stands in the column: centred (center, the
-        default), at its left or right edge, or as wide as it
-        (full-width, the same as width=100%). No text flows beside the
-        picture. Affects rendering only; not written to Quarto, LaTeX or
+        Where the picture stands in the column, with no text flowing
+        beside it. It is centred (center, the default), at the column's
+        left or right edge, or as wide as the column (full-width, the
+        same as width=100%). Affects rendering only; not written to Quarto, LaTeX or
         JATS, and the export says so (render-quality RQ-FRM-S9, #832).
     width:
       maps_to: data-width
       notes: |
-        The picture's width: a share of the column (`50%`, half of it) or a
-        length (`5cm`, `2in`, `300px`; a bare number is pixels). The picture
+        The picture's width, as a share of the column or as a length. `50%`
+        is half of the column; `5cm`, `2in` and `300px` are lengths, and a
+        bare number is pixels. The picture
         takes it, not its caption, and it is never wider than the column,
         so on a phone a share shrinks with the screen. Anything else is not
         a width: the run says so, and the picture keeps its own size; a

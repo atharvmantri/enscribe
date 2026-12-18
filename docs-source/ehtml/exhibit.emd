@@ -78,8 +78,8 @@ CDEFGABc
 |---|---|---|---|
 | `src` | kwarg |  | URL of an image to embed. |
 | `alt` | kwarg |  | Alt text for the generated &lt;img&gt; when src is present. |
-| `align` | kwarg | `left` `right` `center` `full-width` | Where the picture stands in the column: |
-| `width` | kwarg |  | The picture's width: |
+| `align` | kwarg | `left` `right` `center` `full-width` | Where the picture stands in the column, with no text flowing beside it. |
+| `width` | kwarg |  | The picture's width, as a share of the column or as a length. |
 | `type` | kwarg | `image` `table` `code` `equation` `diagram` `multi-part` `other` | Optional classification of the figure's content. |
 | `caption` | kwarg |  | Optional caption text. |
 | `+numbered` / `-numbered` | flag | default on | Whether this figure participates in the document-wide figure sequence. |
