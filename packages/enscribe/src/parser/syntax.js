@@ -93,6 +93,7 @@ const BACKSLASH = 92    // \
 // `<$ … $>`. That block-scoping is what keeps prose `<-`/`->` (R `x <- y`,
 // arrows) safe. See notes/specs/lists.md §"Recognition".
 const SIGIL_CHARS = new Set([35, 36, 96]) // #, $, `
+const HASH = 35 // # — the heading sign, whose body is prose (#796)
 
 // Void elements (#275): a void tag renders to a NATIVE HTML void element (no closing-tag form) —
 // `<hr>` today. Its bare form (`<hr>`, `<hr type=scene-break>`) must self-close, NOT be read as a
@@ -239,10 +240,98 @@ export function enscribeSyntax({ sigils = true, inlineTags = NO_TAGS } = {}) {
   }
 }
 
+// ─── A tag's settings ────────────────────────────────────────────────────────────────
+
+/**
+ * A quoted value in a tag's settings, after its opening quote mark: read on one line to the same quote
+ * mark. A backslash before that mark or before another backslash is one unit with it, as the grammar's
+ * `QuotedStringValue` reads it (escape-rules-spec.md, "Escapes in attributes"; #573). A line ending or the
+ * end of the input inside it is `nok`: the construct is no tag. One reading for a named tag's settings, a
+ * long form's opener and a heading sign's settings.
+ * @param {Effects} effects
+ * @param {number} quoteChar
+ * @param {State} after — entered after the closing quote mark
+ * @param {State} nok
+ * @returns {State}
+ */
+function quotedValue(effects, quoteChar, after, nok) {
+  return scanQuoted
+
+  /** @param {Code} code */
+  function scanQuoted(code) {
+    if (code === null || markdownLineEnding(code)) return nok(code)
+    if (code === quoteChar) {
+      effects.consume(code)
+      return after
+    }
+    if (code === BACKSLASH) {
+      effects.consume(code)
+      return afterQuotedBackslash
+    }
+    effects.consume(code)
+    return scanQuoted
+  }
+
+  /** @param {Code} code */
+  function afterQuotedBackslash(code) {
+    if (code === quoteChar || code === BACKSLASH) {
+      effects.consume(code)
+      return scanQuoted
+    }
+    return scanQuoted(code)
+  }
+}
+
+/**
+ * A heading sign's settings: the words before its `|` (#796), read as a named tag's settings are (a quoted value
+ * is one unit, and so is an escaped `|` or `\`), and settings only if no `<` or `>` stands before the bar
+ * outside a quoted value, as none stands in the grammar's `Attributes`: then they are the title's, and the body
+ * begins at the sign. `ok` after the `|`. (shorthand-syntax.md, "Closing rules — Short form", says where this
+ * and the grammar can part: an apostrophe closed on the same line, in a sign that stands in a line of text.)
+ * @type {Tokenizer}
+ */
+function tokenizeSignSettings(effects, ok, nok) {
+  return settings
+
+  /** @param {Code} code */
+  function settings(code) {
+    if (code === null || code === LT || code === GT) return nok(code)
+    if (code === DQUOTE || code === SQUOTE) {
+      effects.consume(code)
+      return quotedValue(effects, code, settings, nok)
+    }
+    if (markdownLineEnding(code)) {
+      lineEndingInRaw(effects, code)
+      return settings
+    }
+    if (code === PIPE) {
+      effects.consume(code)
+      return ok
+    }
+    if (code === BACKSLASH) {
+      effects.consume(code)
+      return afterBackslash
+    }
+    effects.consume(code)
+    return settings
+  }
+
+  /** @param {Code} code — the char after a backslash: `\|` and `\\` are one unit, as in a named tag's settings */
+  function afterBackslash(code) {
+    if (code === PIPE || code === BACKSLASH) {
+      effects.consume(code)
+      return settings
+    }
+    return settings(code)
+  }
+}
+
+const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
+
 // ─── A tag's content: one reading for the finder and the grammar (#482) ──────────
 //
 // The finder decides where a named tag's pipe content (and the `<^ …>` footnote sigil's
-// content) ends; the grammar then reads the same span (`ContentItem`, `ContentChar`,
+// content, and a heading sign's body, #796) ends; the grammar then reads the same span (`ContentItem`, `ContentChar`,
 // `NestedSigil`, `OpaqueSpan`, `BraceContentItem` in grammar/enscribe.peggy) and must agree, or
 // the tag becomes an error. Both follow one rule (shorthand-syntax.md, "Closing rules — Short
 // form"):
@@ -254,6 +343,8 @@ export function enscribeSyntax({ sigils = true, inlineTags = NO_TAGS } = {}) {
 //     closer, its content opaque;
 //   - any other `<` followed by a letter, `#`, `^` or `/` opens a nested construct, which a `>`
 //     closes.
+// A heading sign's body is read by the same rule with the sign's closer (`#>`, `##>`, `###>`) in
+// place of the `>`: it ends at that closer at depth 0, and a `>` that closes nothing is a character.
 // test/tag-boundaries.test.js holds the two readers to the same extent.
 
 const DOLLAR = 36 // $
@@ -401,19 +492,21 @@ const NESTED_GRAVE_3 = nestedSigil(GRAVE, 3)
 const NESTED_GRAVE_1 = nestedSigil(GRAVE, 1)
 
 /**
- * The content state of a named tag's pipe form and of the footnote sigil, by the one rule above.
- * Depth counts the nested constructs open; `braces` counts the `^{` / `_{` shortcut braces open
- * at the top of the content, inside which (as in the grammar's `BraceContentItem`) no opaque span
- * is recognised.
+ * The content state of a named tag's pipe form, of the footnote sigil, and of a heading sign's body,
+ * by the one rule above. Depth counts the nested constructs open; `braces` counts the `^{` / `_{`
+ * shortcut braces open at the top of the content, inside which (as in the grammar's
+ * `BraceContentItem`) no opaque span is recognised.
  *
  * @param {Effects} effects
- * @param {{ close: State, eof: State }} hooks
- *   close: entered after the `>` that closes the tag has been consumed;
+ * @param {{ close: State, eof: State, closer?: { marker: number, construct: import('micromark-util-types').Construct } }} hooks
+ *   close: entered after the tag's closer has been consumed;
  *   eof: at the end of the input inside the content.
+ *   closer: a heading sign's own closer (#796), tried at depth 0 at its `marker`; then a `>` at
+ *   depth 0 is a character, not the closer. Without it the closer is a `>` at depth 0.
  *   A line ending is content, in every position.
  * @returns {State}
  */
-function tagContent(effects, { close, eof }) {
+function tagContent(effects, { close, eof, closer }) {
   let depth = 0
   let braces = 0
   return content
@@ -442,9 +535,12 @@ function tagContent(effects, { close, eof }) {
       effects.consume(code)
       return content
     }
+    if (closer && depth === 0 && code === closer.marker) {
+      return effects.attempt(closer.construct, close, literal)(code)
+    }
     if (code === GT) {
       effects.consume(code)
-      if (depth === 0) return close
+      if (depth === 0) return closer ? content : close
       depth--
       return content
     }
@@ -580,18 +676,23 @@ function makeSigilTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       // A sigil whose tag sits in a line of text is never a whole-line block (#483).
       if (multiLine && inlineTags.has(sigilTagname(sigilChar, sigilCount))) return nok(code)
       contentBegins(self, tagToken)
+      // A heading sign's body is prose, read by the named-tag content rule up to the sign's own
+      // closer (#796); a math or code sign's body is opaque, read to its closer (`body`).
+      if (sigilChar === HASH) {
+        const title = tagContent(effects, {
+          close: afterClose,
+          eof: unclosed,
+          closer: { marker: sigilChar, construct: { tokenize: tokenizeClose, partial: true } },
+        })
+        // The body begins after the sign's settings when the words before a `|` read as settings, else at the sign.
+        return effects.attempt(SIGN_SETTINGS, title, title)(code)
+      }
       return body(code)
     }
 
     /** @param {Code} code */
     function body(code) {
-      if (code === null) {
-        // EOF without closer: from-markdown.js makes the error (#562: without the grammar).
-        tagToken._enscribeUnclosed = true
-        effects.exit('enscribeTagRaw')
-        effects.exit('enscribeTag')
-        return ok(code)
-      }
+      if (code === null) return unclosed(code)
       if (markdownLineEnding(code)) {
         // Both positions: emit lineEnding sibling and continue.
         // Required by micromark for flow constructs; also the correct pattern
@@ -615,6 +716,14 @@ function makeSigilTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       }
       effects.consume(code)
       return body
+    }
+
+    /** @param {Code} code — EOF without closer: from-markdown.js makes the error (#562: without the grammar). */
+    function unclosed(code) {
+      tagToken._enscribeUnclosed = true
+      effects.exit('enscribeTagRaw')
+      effects.exit('enscribeTag')
+      return ok(code)
     }
 
     /** @param {Code} code */
@@ -755,29 +864,8 @@ function makeNamedTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
         return afterAttrBackslash
       }
       if (code === DQUOTE || code === SQUOTE) {
-        const quoteChar = code
         effects.consume(code)
-        return function scanQuoted(qCode) {
-          if (qCode === null || markdownLineEnding(qCode)) return nok(qCode)
-          if (qCode === quoteChar) {
-            effects.consume(qCode)
-            return attrSection
-          }
-          // A backslash before the value's own quote mark or another backslash is one unit with it, as the grammar's
-          // QuotedStringValue reads it (escape-rules-spec.md, "Escapes in attributes"; #573).
-          if (qCode === BACKSLASH) {
-            effects.consume(qCode)
-            return function afterQuotedBackslash(next) {
-              if (next === quoteChar || next === BACKSLASH) {
-                effects.consume(next)
-                return scanQuoted
-              }
-              return scanQuoted(next)
-            }
-          }
-          effects.consume(qCode)
-          return scanQuoted
-        }
+        return quotedValue(effects, code, attrSection, nok)
       }
       effects.consume(code)
       return attrSection
@@ -1322,30 +1410,9 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
         return afterOpenGt
       }
       if (code === DQUOTE || code === SQUOTE) {
-        const quoteChar = code
         effects.consume(code)
         prevWasSlash = false
-        return function scanQuoted(qCode) {
-          if (qCode === null || markdownLineEnding(qCode)) return nok(qCode)
-          if (qCode === quoteChar) {
-            effects.consume(qCode)
-            return scanOpenAttrs
-          }
-          // A backslash before the value's own quote mark or another backslash is one unit with it, as the grammar's
-          // QuotedStringValue reads it (escape-rules-spec.md, "Escapes in attributes"; #573).
-          if (qCode === BACKSLASH) {
-            effects.consume(qCode)
-            return function afterQuotedBackslash(next) {
-              if (next === quoteChar || next === BACKSLASH) {
-                effects.consume(next)
-                return scanQuoted
-              }
-              return scanQuoted(next)
-            }
-          }
-          effects.consume(qCode)
-          return scanQuoted
-        }
+        return quotedValue(effects, code, scanOpenAttrs, nok)
       }
       effects.consume(code)
       // Track whether the most recently consumed non-whitespace char was a

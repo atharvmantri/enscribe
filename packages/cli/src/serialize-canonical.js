@@ -390,6 +390,7 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // Section tags: the title is in `content` (a paragraph).
   if (SECTION_TAGS.has(tag)) {
     const titleContent = unwrapParagraph(node.content);
+    const sectionLongForm = () => `${opener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`;
     // A section has a shorter form only if the cipher map gives it a sigil.
     if (CALL.target !== 'canonical' && Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       // markdown heading only when there are no attributes to carry; otherwise the
@@ -405,11 +406,11 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
           return heading;
         }
       }
-      return sigilForm(node, ` ${serializeInline(titleContent, SIGIL_TITLE)} `);
+      // The sign's body is read as pipe content is (#796), so a title that holds text written as it stands is
+      // written in the sign where it reads back there, else in the section's long form, as the pipe form is.
+      return aroundVerbatim(titleContent, block, () => sigilForm(node, ` ${serializeInline(titleContent, SIGIL_TITLE)} `), sectionLongForm);
     }
-    return aroundVerbatim(titleContent, block,
-      () => `${opener(node)} | ${serializeInline(titleContent, TAG_CONTENT)}>`,
-      () => `${opener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`);
+    return aroundVerbatim(titleContent, block, () => `${opener(node)} | ${serializeInline(titleContent, TAG_CONTENT)}>`, sectionLongForm);
   }
 
   // Self-closing / attribute-only tags (no content): cite/ref (via @refs), hr, etc.
