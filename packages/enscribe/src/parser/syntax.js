@@ -1425,11 +1425,21 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
     /** @param {Code} code — the char AFTER the opening `>` */
     function afterOpenGt(code) {
       if (markdownLineEnding(code)) {
-        // In a line (text position), only an opener that stands alone on its line has a multi-line
-        // content (#596): that of a tag that sits in a line of text, which is part of a paragraph. Any
-        // other `>` ending a line is a short-form opener (`<ref @tab:x>` ending a line): reject so the
-        // named-tag tokenizer claims it.
-        if (!multiLine) return atLineStart ? beginLineContent(code) : nok(code)
+        // In a line (text position), an opener that stands alone on its line holds its paragraph open up to a
+        // closer at the start of a later line (#596): that of a tag that sits in a line of text. An opener that
+        // ends a line it did not begin (words before it, none after) is read as one with words after it (#810):
+        // its content goes on past the line ending to a closer later in its paragraph, and with none there the
+        // construct is rejected, so the named-tag tokenizer claims the opener as a tag with no content
+        // (`<ref @tab:x>` ending a line). The line-by-line reading of the paragraph's extent does not wait on it.
+        if (!multiLine) {
+          if (atLineStart) return beginLineContent(code)
+          if (self._enscribeReadingLines) return nok(code)
+          effects.exit('enscribeLongFormOpen')
+          effects.enter('lineEnding')
+          effects.consume(code)
+          effects.exit('lineEnding')
+          return nextLineContent
+        }
         // Multi-line path: opener `>` followed by a line ending. Close detection happens at
         // each subsequent line start.
         effects.exit('enscribeLongFormOpen')
