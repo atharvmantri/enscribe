@@ -283,10 +283,11 @@ function quotedValue(effects, quoteChar, after, nok) {
 }
 
 /**
- * A heading sign's settings: the words before its `|` (#796). They are read as a named tag's settings are
- * (a quoted value is one unit, and so is an escaped `|` or `\`), and they are settings only if they read as
- * settings: an unquoted `<` or `>` before the bar, which no setting holds (the grammar's `Attributes`),
- * means the words are the title's, and the body begins at the sign. `ok` after the `|`.
+ * A heading sign's settings: the words before its `|` (#796), read as a named tag's settings are (a quoted value
+ * is one unit, and so is an escaped `|` or `\`), and settings only if no `<` or `>` stands before the bar
+ * outside a quoted value, as none stands in the grammar's `Attributes`: then they are the title's, and the body
+ * begins at the sign. `ok` after the `|`. (shorthand-syntax.md, "Closing rules — Short form", says where this
+ * and the grammar can part: an apostrophe closed on the same line, in a sign that stands in a line of text.)
  * @type {Tokenizer}
  */
 function tokenizeSignSettings(effects, ok, nok) {
@@ -295,6 +296,10 @@ function tokenizeSignSettings(effects, ok, nok) {
   /** @param {Code} code */
   function settings(code) {
     if (code === null || code === LT || code === GT) return nok(code)
+    if (code === DQUOTE || code === SQUOTE) {
+      effects.consume(code)
+      return quotedValue(effects, code, settings, nok)
+    }
     if (markdownLineEnding(code)) {
       lineEndingInRaw(effects, code)
       return settings
@@ -306,10 +311,6 @@ function tokenizeSignSettings(effects, ok, nok) {
     if (code === BACKSLASH) {
       effects.consume(code)
       return afterBackslash
-    }
-    if (code === DQUOTE || code === SQUOTE) {
-      effects.consume(code)
-      return quotedValue(effects, code, settings, nok)
     }
     effects.consume(code)
     return settings

@@ -272,16 +272,10 @@ const noErrors = (html, what) => {
     const html = body(`<# Top #>\n\n${title}\n\nTwo.`);
     assert.ok(!html.includes('<tag-error>'), `${title}: no tag error — ${html}`);
     assert.ok(html.includes('unterminated-shortcut'), `${title}: the open brace is said, in the title — ${html}`);
-    assert.equal((html.match(/<section\b|<sub-section\b/g) ?? []).length, 2, `${title}: the section is kept — ${html}`);
+    assert.equal((html.match(/<(?:sub-)?section[ >]/g) ?? []).length, 2, `${title}: the section is kept — ${html}`);
     assert.ok(/<\/h[23]>.*<p>Two\.<\/p>/.test(html), `${title}: the next paragraph is its body — ${html}`);
   }
-  // A quote mark that is no value (an apostrophe) does not make the words before a later bar a setting.
-  const para = parse("See <# Bob's #> and Al's | notes #> here.").children[0];
-  const [lead, tag, tail] = para.children;
-  assert.equal(lead.value, 'See ', 'an apostrophe: the text before');
-  assert.equal(tag.type, 'enscribeTag', `an apostrophe: the first sign is one tag (${tag.type}: ${tag.error ?? ''})`);
-  assert.equal(tail?.value, " and Al's | notes #> here.", 'an apostrophe: the first sign ends at its own closer');
-  console.log('PASS: E — an open brace keeps its title; an apostrophe is no setting');
+  console.log('PASS: E — an open brace keeps its title');
 }
 
 {

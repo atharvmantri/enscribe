@@ -67,6 +67,21 @@
     return { positional: [], booleans: {}, kwargs: {}, id: null, classes: [], atRefs: [], rawArgs: '', selfClosing: false }
   }
 
+  // A `^{…}` / `_{…}` shortcut: the node, or its error. One shape for the named-tag rules and a heading
+  // sign's (SuperscriptShortcut, SubscriptShortcut, HashShortcut1/2/3; #796).
+  function shortcutNode(mark, content) {
+    return {
+      type: 'enscribeTag', form: 'shortcut', tagname: mark === '^' ? 'sup' : 'sub',
+      contentHandler: 'default',
+      content: processContentItems(content),
+      isOpaqueContent: false,
+      ...defaultAttrs(),
+    }
+  }
+  function shortcutError(subtype, source) {
+    return { type: 'enscribeParseError', subtype, source }
+  }
+
   function applyAttributes(attrList) {
     const result = emptyAttrs()
     for (const attr of attrList) {
@@ -164,19 +179,20 @@ SigilTag1
 // "Closing rules — Short form"; #796): `ContentItem`, so an escape is one unit, a span or a nested math
 // or code sign is read whole (backslashes kept), and any other `<` + letter opens a nested construct. The
 // sign's own closer takes the place of the `>`: the outer !("#>") stops the * loop there, and a `>` that
-// closes nothing is a character of the title (`<# Why a > b #>`). The tag finder reads the same body by
+// closes nothing is a character of the title (`<# Why a > b #>`), in a `^{…}` / `_{…}` too (HashShortcut1/2/3,
+// tried before ContentItem's own shortcuts, whose braces end at a `>`). The tag finder reads the same body by
 // the same rule (src/parser/syntax.js, `tagContent` with the sign's closer), so the two end it at the
 // same place. Until #796 these rules read the body character by character (HashSigilBodyChar1/2/3), so a
 // backslash in a title's mathematics or code was read as an escape.
 
 HashSigilBodyItem1
-  = !("#>") item:(ContentItem / ">")  { return item }
+  = !("#>") item:(HashShortcut1 / ContentItem / ">")  { return item }
 
 HashSigilBodyItem2
-  = !("##>") item:(ContentItem / ">")  { return item }
+  = !("##>") item:(HashShortcut2 / ContentItem / ">")  { return item }
 
 HashSigilBodyItem3
-  = !("###>") item:(ContentItem / ">")  { return item }
+  = !("###>") item:(HashShortcut3 / ContentItem / ">")  { return item }
 
 // ─── Dollar sigil tags ─────────────────────────────────────────────────────
 // Opaque content — no escape processing.
@@ -368,30 +384,38 @@ OpaqueSpan
 //   ^{abc / _{abc (unterminated)   → enscribeParseError (unterminated-shortcut)
 
 SuperscriptShortcut
-  = "^" "{" content:BraceContentItem+ "}" {
-      return {
-        type: 'enscribeTag', form: 'shortcut', tagname: 'sup',
-        contentHandler: 'default',
-        content: processContentItems(content),
-        isOpaqueContent: false,
-        ...defaultAttrs(),
-      }
-    }
-  / "^" "{" "}" { return { type: 'enscribeParseError', subtype: 'empty-shortcut', source: text() } }
-  / "^" "{" BraceContentItem* { return { type: 'enscribeParseError', subtype: 'unterminated-shortcut', source: text() } }
+  = "^" "{" content:BraceContentItem+ "}" { return shortcutNode('^', content) }
+  / "^" "{" "}" { return shortcutError('empty-shortcut', text()) }
+  / "^" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text()) }
 
 SubscriptShortcut
-  = "_" "{" content:BraceContentItem+ "}" {
-      return {
-        type: 'enscribeTag', form: 'shortcut', tagname: 'sub',
-        contentHandler: 'default',
-        content: processContentItems(content),
-        isOpaqueContent: false,
-        ...defaultAttrs(),
-      }
-    }
-  / "_" "{" "}" { return { type: 'enscribeParseError', subtype: 'empty-shortcut', source: text() } }
-  / "_" "{" BraceContentItem* { return { type: 'enscribeParseError', subtype: 'unterminated-shortcut', source: text() } }
+  = "_" "{" content:BraceContentItem+ "}" { return shortcutNode('_', content) }
+  / "_" "{" "}" { return shortcutError('empty-shortcut', text()) }
+  / "_" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text()) }
+
+// A `^{…}` / `_{…}` in a heading sign's title (#796): the shortcut rule with the sign's closer in place of the
+// `>`, as the title's own items have it (HashSigilBodyItem1/2/3). Inside the braces a `>` is a character, and the
+// sign's closer ends them: an open brace there is an unterminated shortcut, kept in the title, and the closer
+// ends the title (the finder ends it there too: `tagContent` tries the closer at depth 0, braces open or not).
+// A shortcut nested in the braces is read by the same rule. One rule per level: a Peggy rule takes no closer.
+
+HashShortcut1
+  = mark:[\^_] "{" content:HashBraceItem1+ "}" { return shortcutNode(mark, content) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
+  / [\^_] "{" HashBraceItem1* { return shortcutError('unterminated-shortcut', text()) }
+HashBraceItem1 = !("#>") item:(HashShortcut1 / BraceContentItem / ">") { return item }
+
+HashShortcut2
+  = mark:[\^_] "{" content:HashBraceItem2+ "}" { return shortcutNode(mark, content) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
+  / [\^_] "{" HashBraceItem2* { return shortcutError('unterminated-shortcut', text()) }
+HashBraceItem2 = !("##>") item:(HashShortcut2 / BraceContentItem / ">") { return item }
+
+HashShortcut3
+  = mark:[\^_] "{" content:HashBraceItem3+ "}" { return shortcutNode(mark, content) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
+  / [\^_] "{" HashBraceItem3* { return shortcutError('unterminated-shortcut', text()) }
+HashBraceItem3 = !("###>") item:(HashShortcut3 / BraceContentItem / ">") { return item }
 
 // BraceContentItem: content rule for the interior of ^{...} and _{...}.
 //
