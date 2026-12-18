@@ -1326,8 +1326,7 @@ are kept.
   convention (LaTeX numbers by environment, "The LaTeX table"; Quarto by label, "The
   Quarto table"), not the word's. A star that is not LaTeX's numbering star (mathtools'
   `pmatrix*`, which the environment table does not name) is no word, and the display's
-  TeX stays as written. A raw TeX block or inline
-  holding one such environment is read the same way (the rows `raw-*-math-*`). `multline`,
+  TeX stays as written. `multline`,
   which the mathematics engine cannot draw, is written as `gather`, and that is reported
   (ruled 2026-12-12, #188).
 - **Pandoc's text has no row.** `Str`, `Space` and `SoftBreak` are the words, as
@@ -3134,11 +3133,6 @@ it says of a piece.
   which writes `\label{…}` for each of its kinds of label). A display's label is then the
   LaTeX table's: a label to each row of an `align` reaches its row's number, and
   `\@ref(eq:x)` finds it.
-- **LaTeX Pandoc cannot read.** The LaTeX table reads a math environment by its rows for
-  displays, and `\appendix` by its macro file (`latex-appendix`). A piece the second call
-  does not read, LaTeX Pandoc cannot read, stays a raw node, and takes a raw node's rows:
-  it is not imported, a marker stands in its place, and the run says so (`raw-block`,
-  `raw-inline`). No row reads one command out of its text (#819).
 - **What stays out.** The LaTeX of the header is not imported, but read before each
   piece: it holds settings, as a `.tex`'s preamble does. HTML written in such a file is
   not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
