@@ -1216,7 +1216,10 @@ setting means, so a document that carries it keeps working and says nothing. The
 not teach it and no importer writes it. It is declared as a retired word of each numbering
 key in `CONFIG_KWARGS` (`lib/apparatus-allowlists.js`), and config discovery, where config
 enters the system (§3.2), leaves it out of the settings map: no reader, docs page or
-settings gear sees it. The author's source keeps it (`lift` and `lower` write it back).
+settings gear sees it. Like any later setting of the same key it replaces an earlier one,
+with no setting: `<config number-figures=false />` and then `<config number-figures=labeled />`
+leave the figures to their labels. The author's source keeps it (`lift` and `lower` write
+it back).
 
 **What "labelled" means.** An element is labelled when it carries an id
 (`node.id`) at the moment numbering runs. Any id counts, not only a colon label:
