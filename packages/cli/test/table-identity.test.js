@@ -9,10 +9,10 @@
 //   - the same rendered eHTML and the same JATS;
 //   - the same output from `lift`, `lower` and `lower --markdown`.
 //
-// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and `position` record how a node was
-// spelled, not what it is: the same three fields differ between `*x*` and `<i>x</i>`. Inside
-// the cells only `position` is dropped: a cell read from a tag's content is located in that
-// content, as every node inside a tag body is.
+// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and the places (`position`, and a tag's
+// record of where its words stand, `contentPlaces`) record how and where a node was spelled,
+// not what it is: they differ between `*x*` and `<i>x</i>`. Inside the cells only the places
+// are dropped: the same cell stands at another place in each spelling.
 //
 // THE NODE HOLDS THE TABLE TWICE: the rows (what the serializer writes) and the cells (what
 // everything else reads). So the guard also checks that they agree: writing the node back and
@@ -127,8 +127,8 @@ function nodeAfterGate(source) {
   const found = [];
   discover(liftToCanonicalMdast(source), new Map([['table', (node) => found.push(node)]]));
   if (found.length !== 1) return { tables: found.length };
-  const { form, rawArgs, position, ...what } = found[0];
-  return dropKey(what, 'position');
+  const { form, rawArgs, position, contentPlaces, ...what } = found[0];
+  return dropKey(dropKey(what, 'position'), 'contentPlaces');
 }
 
 function rendered(source) {

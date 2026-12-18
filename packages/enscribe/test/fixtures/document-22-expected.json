@@ -33,14 +33,14 @@
                           "value": "Apparatus-tag positioning fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 35,
-                              "offset": 34
+                              "line": 2,
+                              "column": 45,
+                              "offset": 64
                             }
                           }
                         }
@@ -79,14 +79,14 @@
                           "value": "A correctly-placed body section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 5,
+                              "column": 12,
+                              "offset": 86
                             },
                             "end": {
-                              "line": 1,
-                              "column": 33,
-                              "offset": 32
+                              "line": 5,
+                              "column": 43,
+                              "offset": 117
                             }
                           }
                         }
@@ -295,28 +295,28 @@
                           "value": "This aside contains a misplaced apparatus tag.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 12,
+                              "column": 10,
+                              "offset": 406
                             },
                             "end": {
-                              "line": 1,
-                              "column": 48,
-                              "offset": 47
+                              "line": 12,
+                              "column": 56,
+                              "offset": 452
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 12,
+                          "column": 10,
+                          "offset": 406
                         },
                         "end": {
-                          "line": 1,
-                          "column": 48,
-                          "offset": 47
+                          "line": 12,
+                          "column": 56,
+                          "offset": 452
                         }
                       }
                     },
@@ -330,14 +330,14 @@
                           "value": "The aside continues, but the misplaced ",
                           "position": {
                             "start": {
-                              "line": 5,
+                              "line": 16,
                               "column": 1,
-                              "offset": 86
+                              "offset": 491
                             },
                             "end": {
-                              "line": 5,
+                              "line": 16,
                               "column": 40,
-                              "offset": 125
+                              "offset": 530
                             }
                           }
                         },
@@ -346,28 +346,28 @@
                           "value": " got a warning and is\nsilently ignored at its mis-placed position (the document still renders\nper the always-renders pattern).",
                           "position": {
                             "start": {
-                              "line": 5,
+                              "line": 16,
                               "column": 48,
-                              "offset": 133
+                              "offset": 538
                             },
                             "end": {
-                              "line": 7,
+                              "line": 18,
                               "column": 33,
-                              "offset": 259
+                              "offset": 664
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 5,
+                          "line": 16,
                           "column": 1,
-                          "offset": 86
+                          "offset": 491
                         },
                         "end": {
-                          "line": 7,
+                          "line": 18,
                           "column": 33,
-                          "offset": 259
+                          "offset": 664
                         }
                       }
                     }
@@ -400,14 +400,14 @@
                           "value": "Surrounding content continues",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 21,
+                              "column": 12,
+                              "offset": 679
                             },
                             "end": {
-                              "line": 1,
-                              "column": 31,
-                              "offset": 30
+                              "line": 21,
+                              "column": 41,
+                              "offset": 708
                             }
                           }
                         }

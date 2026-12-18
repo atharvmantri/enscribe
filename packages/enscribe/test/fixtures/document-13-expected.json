@@ -33,14 +33,14 @@
                           "value": "Code cross-reference test fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 35,
-                              "offset": 34
+                              "line": 2,
+                              "column": 45,
+                              "offset": 64
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Ariel Balter",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 78
                         },
                         "end": {
-                          "line": 1,
-                          "column": 14,
-                          "offset": 13
+                          "line": 3,
+                          "column": 25,
+                          "offset": 90
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Code blocks with cross-references",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 112
                             },
                             "end": {
-                              "line": 1,
-                              "column": 35,
-                              "offset": 34
+                              "line": 6,
+                              "column": 45,
+                              "offset": 145
                             }
                           }
                         }
@@ -271,14 +271,14 @@
                           "value": "References to code blocks",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 17,
+                              "column": 12,
+                              "offset": 352
                             },
                             "end": {
-                              "line": 1,
-                              "column": 27,
-                              "offset": 26
+                              "line": 17,
+                              "column": 37,
+                              "offset": 377
                             }
                           }
                         }

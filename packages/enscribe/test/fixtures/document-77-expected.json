@@ -78,14 +78,14 @@
                           "value": "The model",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 23,
+                              "offset": 126
                             },
                             "end": {
-                              "line": 1,
-                              "column": 11,
-                              "offset": 10
+                              "line": 6,
+                              "column": 32,
+                              "offset": 135
                             }
                           }
                         }
@@ -905,28 +905,28 @@
                               "value": "A scatter plot of the results.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 14,
+                                  "column": 35,
+                                  "offset": 424
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 32,
-                                  "offset": 31
+                                  "line": 14,
+                                  "column": 65,
+                                  "offset": 454
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 14,
+                              "column": 35,
+                              "offset": 424
                             },
                             "end": {
-                              "line": 1,
-                              "column": 32,
-                              "offset": 31
+                              "line": 14,
+                              "column": 65,
+                              "offset": 454
                             }
                           }
                         }
@@ -1073,28 +1073,28 @@
                           "value": "The estimate is unbiased.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 22,
+                              "column": 22,
+                              "offset": 559
                             },
                             "end": {
-                              "line": 1,
-                              "column": 27,
-                              "offset": 26
+                              "line": 22,
+                              "column": 47,
+                              "offset": 584
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 22,
+                          "column": 22,
+                          "offset": 559
                         },
                         "end": {
-                          "line": 1,
-                          "column": 27,
-                          "offset": 26
+                          "line": 22,
+                          "column": 47,
+                          "offset": 584
                         }
                       }
                     }
@@ -1135,14 +1135,14 @@
                           "value": "References",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 24,
+                              "column": 22,
+                              "offset": 608
                             },
                             "end": {
-                              "line": 1,
-                              "column": 12,
-                              "offset": 11
+                              "line": 24,
+                              "column": 32,
+                              "offset": 618
                             }
                           }
                         }

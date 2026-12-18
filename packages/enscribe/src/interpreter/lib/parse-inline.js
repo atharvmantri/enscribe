@@ -21,6 +21,7 @@ import { languageParser } from './content-model.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { enscribeNormalizeToCanonical } from '../plugins/normalize-to-canonical.js';
 import { unwrapSingleParagraph } from '../../core/paragraph-unwrap.js';
+import { withoutPlaces } from '../../core/content-places.js';
 
 /**
  * Parse a cell string into canonical inline mdast nodes.
@@ -37,5 +38,7 @@ export function parseInlineCellToMdast(text) {
     .use(remarkRecursiveContent, { processor: inner })
     .use(enscribeNormalizeToCanonical, { processor: inner })
     .runSync(tree);
-  return unwrapSingleParagraph(tree.children ?? []);
+  // Where the cell stands in the file, the table's reader does not say (and its rows may be another file's): what is
+  // read from it has no place (#524; recursive-content-spec.md, "What is not placed").
+  return withoutPlaces(unwrapSingleParagraph(tree.children ?? []));
 }

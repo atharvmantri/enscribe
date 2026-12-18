@@ -14,7 +14,7 @@
 //     or a tag's closer is missing (a short-form or long-form opener that
 //     reaches the end of its input). Variants (shorthand-syntax.md, "Error nodes"):
 //       Grammar error:       { type, source, error, position? }
-//       Unclosed short form: { type, source, form: 'short', content, contentStart, error, position? }
+//       Unclosed short form: { type, source, form: 'short', content, contentPlaces, error, position? }
 //       Long-form:           full enscribeTag fields + `error` (no `source`)
 //
 // Before this slice, neither node type had a compile-step handler — they fell

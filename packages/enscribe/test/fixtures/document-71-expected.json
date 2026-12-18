@@ -33,14 +33,14 @@
                           "value": "ToC frame-skip — demo boxes never leak into the contents (#223/#246)",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 10,
+                              "offset": 29
                             },
                             "end": {
-                              "line": 1,
-                              "column": 70,
-                              "offset": 69
+                              "line": 2,
+                              "column": 78,
+                              "offset": 97
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "The Enscribe Team",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 11,
+                          "offset": 109
                         },
                         "end": {
-                          "line": 1,
-                          "column": 19,
-                          "offset": 18
+                          "line": 3,
+                          "column": 28,
+                          "offset": 126
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "First real section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 24,
+                              "offset": 212
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 8,
+                              "column": 42,
+                              "offset": 230
                             }
                           }
                         }
@@ -318,28 +318,28 @@
                           "value": "A live-render demo box:",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 16,
+                              "column": 10,
+                              "offset": 595
                             },
                             "end": {
-                              "line": 1,
-                              "column": 25,
-                              "offset": 24
+                              "line": 16,
+                              "column": 33,
+                              "offset": 618
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 16,
+                          "column": 10,
+                          "offset": 595
                         },
                         "end": {
-                          "line": 1,
-                          "column": 25,
-                          "offset": 24
+                          "line": 16,
+                          "column": 33,
+                          "offset": 618
                         }
                       }
                     },
@@ -365,14 +365,14 @@
                                   "value": "Frame demo heading",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 17,
+                                      "column": 28,
+                                      "offset": 646
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 20,
-                                      "offset": 19
+                                      "line": 17,
+                                      "column": 46,
+                                      "offset": 664
                                     }
                                   }
                                 }
@@ -390,28 +390,28 @@
                               "value": "This section is shown as demo content; it stays out of the contents.",
                               "position": {
                                 "start": {
-                                  "line": 3,
+                                  "line": 18,
                                   "column": 1,
-                                  "offset": 72
+                                  "offset": 666
                                 },
                                 "end": {
-                                  "line": 3,
+                                  "line": 18,
                                   "column": 69,
-                                  "offset": 140
+                                  "offset": 734
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 3,
+                              "line": 18,
                               "column": 1,
-                              "offset": 72
+                              "offset": 666
                             },
                             "end": {
-                              "line": 3,
+                              "line": 18,
                               "column": 69,
-                              "offset": 140
+                              "offset": 734
                             }
                           }
                         }
@@ -496,28 +496,28 @@
                           "value": "An aside demo box:",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 24,
+                              "column": 10,
+                              "offset": 769
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 24,
+                              "column": 28,
+                              "offset": 787
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 24,
+                          "column": 10,
+                          "offset": 769
                         },
                         "end": {
-                          "line": 1,
-                          "column": 20,
-                          "offset": 19
+                          "line": 24,
+                          "column": 28,
+                          "offset": 787
                         }
                       }
                     },
@@ -543,14 +543,14 @@
                                   "value": "Aside demo heading",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 25,
+                                      "column": 28,
+                                      "offset": 815
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 20,
-                                      "offset": 19
+                                      "line": 25,
+                                      "column": 46,
+                                      "offset": 833
                                     }
                                   }
                                 }
@@ -568,28 +568,28 @@
                               "value": "Likewise box content, never a contents entry.",
                               "position": {
                                 "start": {
-                                  "line": 3,
+                                  "line": 26,
                                   "column": 1,
-                                  "offset": 67
+                                  "offset": 835
                                 },
                                 "end": {
-                                  "line": 3,
+                                  "line": 26,
                                   "column": 46,
-                                  "offset": 112
+                                  "offset": 880
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 3,
+                              "line": 26,
                               "column": 1,
-                              "offset": 67
+                              "offset": 835
                             },
                             "end": {
-                              "line": 3,
+                              "line": 26,
                               "column": 46,
-                              "offset": 112
+                              "offset": 880
                             }
                           }
                         }
@@ -642,14 +642,14 @@
                               "value": "A real subsection",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 30,
+                                  "column": 26,
+                                  "offset": 911
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 19,
-                                  "offset": 18
+                                  "line": 30,
+                                  "column": 43,
+                                  "offset": 928
                                 }
                               }
                             }
@@ -730,14 +730,14 @@
                           "value": "Second real section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 35,
+                              "column": 24,
+                              "offset": 1105
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 35,
+                              "column": 43,
+                              "offset": 1124
                             }
                           }
                         }

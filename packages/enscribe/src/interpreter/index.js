@@ -180,6 +180,7 @@ export { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 // registry imported immediately below.
 import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
+import { placeIn } from '../core/content-places.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
 import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
@@ -921,7 +922,10 @@ export function enscribeInterpreter(options = {}) {
         // real VFile and adding a cross-environment (node/browser) debug channel to the core
         // interpreter — not the trivially-clean few-liner #427 gated it on. The box's error markers
         // render as visible HTML regardless, so a broken demo still shows on the page.
-        const resolved = proc.runSync(proc.parse(bodySource), childFile);
+        // The box's words, read as a document, stand where they stand in the file (#524).
+        const body = proc.parse(bodySource);
+        if (node.contentPlaces) placeIn(body.children, node.contentPlaces);
+        const resolved = proc.runSync(body, childFile);
         node.minipageResolved = projectMinipageBody(resolved);
         // #267: scope-qualify every id DEFINED in this box (auto note-N / noteref-N, author
         // colon-ids) with the box's document-unique slug, and rewrite its in-box references in
