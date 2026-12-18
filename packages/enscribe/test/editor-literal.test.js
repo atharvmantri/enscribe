@@ -6,14 +6,18 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { literalPlaces, LITERAL_ELEMENTS } from '../src/shell/editor-codemirror.js';
+import * as editor from '../src/shell/editor-codemirror.js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { getContentHandler, LANGUAGES } from '../src/core/dsl-registry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// The one reading of the source (#815), less its marks: where the text is literal, and where it is math.
+const literalPlaces = (text) => editor.sourcePlaces(text).filter((p) => p.kind !== 'mark').map((p) => ({ ...p, math: p.kind === 'math' }));
+const { LITERAL_ELEMENTS } = editor;
 const found = (text) => literalPlaces(text).map(({ from, to }) => text.slice(from, to));
 
 export async function run() {
+  assert.equal(typeof editor.sourcePlaces, 'function', 'the editor reads the source once: sourcePlaces');
   for (const [what, text, literal] of [
     ['a tag in backticks', 'The `<aside>` element.', ['`<aside>`']],
     ['a longer run holds a shorter one', 'So ``a `tick` in`` it.', ['``a `tick` in``']],
@@ -51,8 +55,10 @@ export async function run() {
     ['code by its name', 'So <inline-code>a `b <b | c></inline-code> it, `d`', ['a `b <b | c>', '`d`'], []],
     ['math by its name', 'So <inline-math>a `b <c</inline-math> it, `d`', ['a `b <c', '`d`'], ['a `b <c']],
     ['a display on lines of its own', '<display-math #eqn:x>\na `b\n\n<c\n</display-math>\n`d`', ['a `b\n\n<c\n', '`d`'], ['a `b\n\n<c\n']],
-    ['a sigil, whole', 'So <$a `b <c$> it, `d`', ['<$a `b <c$>', '`d`'], ['<$a `b <c$>']],
-    ['a display sigil with an empty line', '<$$ #eqn:x | a `b $> c\n\nd $$>\n`d`', ['<$$ #eqn:x | a `b $> c\n\nd $$>\n', '`d`'], ['<$$ #eqn:x | a `b $> c\n\nd $$>\n']],
+    ['a sigil: its words; its signs are marks (#815)', 'So <$a `b <c$> it, `d`', ['a `b <c', '`d`'], ['a `b <c']],
+    ['a display sigil with an empty line', '<$$ #eqn:x | a `b $> c\n\nd $$>\n`d`', [' a `b $> c\n\nd ', '`d`'], [' a `b $> c\n\nd ']],
+    ['Markdown\'s math, a run of dollars, as backticks are read (#815)', 'So $a `b <c$ and $$d`$$ it, `e`', ['$a `b <c$', '$$d`$$', '`e`'], ['$a `b <c$', '$$d`$$']],
+    ['a dollar with no closer is a word', 'Costs $5 and `e`', ['`e`'], []],
     ['with a bar, to its own >', 'So <math #x | a `b \\> <b> <$ > $> c> it, `d`', [' a `b \\> <b> <$ > $> c', '`d`'], [' a `b \\> <b> <$ > $> c']],
     ['with no end yet, to the end of the line', 'So <$a `b\nc `d`', ['<$a `b', '`d`'], ['<$a `b']],
     ['with a bar and no end yet', 'So <math | a `b\nc `d`', [' a `b', '`d`'], [' a `b']],
@@ -86,7 +92,7 @@ export async function run() {
       if (node.type === 'enscribeTag') {
         if (getContentHandler(node.tagname).startsWith('math')) {      // math, in every form: no code begins in it
           seen.math += 1;
-          if (places.some((p) => !p.math && p.from < to && p.to > from)) differ.push(`${file.split('/').pop()}: math ${JSON.stringify(src.slice(0, 50))}`);
+          if (places.some((p) => p.kind === 'code' && p.from < to && p.to > from)) differ.push(`${file.split('/').pop()}: math ${JSON.stringify(src.slice(0, 50))}`);
         }
         if (src.startsWith('<`')) ask('code', true, from, to);
         else if (/^<[a-z]/i.test(src)) ask('tags', false, from, from + 1);

@@ -39,9 +39,10 @@ if (x<b) y
 
 By name: <inline-code>a \`b <b | c></inline-code>, and <inline-math>x \`y <b</inline-math> or <$z \`w <b$>.
 `;
-// What is coloured as a mark, in order: the tags that are tags.
-const MARKS = ['<meta', 'type', '=', '>', '<title', '|', '>', '</meta', '>', '<b', '|', '>', '<code-block', '#code:one', '>', '</code-block', '>', '<aside', 'type', '=', '|', '>',
-  '<inline-code', '>', '</inline-code', '>', '<inline-math', '>', '</inline-math', '>'];
+// What is coloured as a mark, in order: the tags that are tags, each opening and closer whole (#815), and the signs of
+// math; a code sigil is code, its signs with it.
+const MARKS = ['<meta type=article>', '<title |', '>', '</meta>', '<b |', '>', '<code-block #code:one>', '</code-block>', '<aside type=note |', '>',
+  '<inline-code>', '</inline-code>', '<inline-math>', '</inline-math>', '<$', '$>'];
 
 export async function run_tests() {
   const driver = await detectDriver();
