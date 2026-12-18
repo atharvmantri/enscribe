@@ -525,8 +525,6 @@ function codeReadsBackWhateverItHolds() {
   for (const a of pieces) for (const b of ['', ...pieces]) for (const c of ['', 'x', '>']) codes.add(a + b + c);
   let tried = 0;
   for (const code of codes) for (const [place, make] of Object.entries(CODE_PLACES)) for (const target of TARGETS) {
-    // Code with a backslash, in a `<# … #>` title: the reader takes the backslash for an escape (#796).
-    if (place === 'a heading' && target === 'shorthand' && code.includes('\\')) continue;
     const tree = make(codeTag(code));
     tree.children.push(paragraph(text('Next.')));
     const { written, lost } = writeAndListen(tree, target);

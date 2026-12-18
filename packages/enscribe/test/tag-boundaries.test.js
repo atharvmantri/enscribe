@@ -208,6 +208,92 @@ const noErrors = (html, what) => {
   console.log(`PASS: B — the finder and the grammar agree on where the tag ends (${contents.length} contents)`);
 }
 
+// ─── E. A heading sign's body is read by the same rule (#796) ─────────────────────────────────
+//
+// A title means the same in every notation (shorthand-syntax.md, "Closing rules — Short form"): the body
+// of `<# … #>`, `<## … ##>` and `<### … ###>` is read by the content rule above, with the sign's own closer
+// in place of the `>`. So a nested math or code sign and a bare span are read whole, backslashes kept; a
+// `>` that closes nothing stays a character of the title; a nested sign may hold the closer.
+{
+  const cases = [
+    // [what, source, strings the body must hold]
+    ['the issue: a math sign in a title', '<# The <$\\alpha$> test #>\n\nBody.', ['<inline-math>', '</inline-math> test']],
+    ['the issue: a bare $…$ in a title', '<# The $\\alpha$ test #>\n\nBody.', ['<inline-math>', '</inline-math> test']],
+    ['the issue: a code sign with a backslash', '<# Use <`\\d+`> now #>\n\nBody.', ['<code>\\d+</code> now']],
+    ['a code span with a backslash', '<# Use `\\d+` now #>\n\nBody.', ['<code>\\d+</code> now']],
+    ['a title with an id', '<# #sec:alpha | The <$\\alpha$> test #>\n\nBody.', ['id="sec:alpha"', '</inline-math> test']],
+    ['a sub-section title', '<# Top #>\n\n<## The <$\\beta$> case ##>\n\nBody.', ['</inline-math> case']],
+    ['a sub-sub-section title', '<# Top #>\n\n<## Mid ##>\n\n<### Use <`\\w*`> here ###>\n\nBody.', ['<code>\\w*</code> here']],
+    ['a code sign holding the closer', '<# Use <`#>`> now #>\n\nBody.', ['<code>#></code> now']],
+    ['a math sign holding `>` and a backslash', '<# When <$a > \\beta$> holds #>\n\nBody.', ['</inline-math> holds']],
+    ['a title over two lines', '<# The <$\\alpha$>\ntest #>\n\nBody.', ['</inline-math>', 'test']],
+    ['an escaped `#` before `>`', '<# C\\#> and more #>\n\nBody.', ['C#> and more']],
+  ];
+  for (const [what, src, holds] of cases) {
+    const html = body(src);
+    noErrors(html, what);
+    for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
+    assert.ok(html.includes('<p>Body.</p>'), `${what}: the body after the title — ${html}`);
+  }
+  console.log(`PASS: E — a heading sign reads its title as a named tag reads its content (${cases.length} inputs)`);
+}
+
+{
+  // Right before the mend, and still right.
+  const keep = [
+    ['an escaped `#`', '<# C\\# and F\\# #>', null, 'C# and F#'],
+    ['an escaped bar', '<# Either \\| or #>', null, 'Either | or'],
+    ['a bar after no settings', '<# | Left | right #>', null, 'Left | right'],
+    ['a bare `>`', '<# Why a > b #>', null, 'Why a > b'],
+    ['a superscript shortcut', '<# E = mc^{2} #>', null, 'mc<sup>2</sup>'],
+    ['a nested tag', '<# A <b | bold> word #>', null, '<b>bold</b> word'],
+    ['emphasis', '<# A *bold* heading #>', null, '<i>bold</i> heading'],
+    ['escaped dollars', '<# Price \\$5 and \\$6 #>', null, 'Price $5 and $6'],
+    ['a lone dollar', '<# Costs $5 now #>', null, 'Costs $5 now'],
+    ['an unknown escape is still flagged', '<# A \\q title #>', 'parse', 'unknown-escape-sequence'],
+  ];
+  for (const [what, src, expectError, holds] of keep) {
+    const html = body(`${src}\n\nBody.`);
+    if (expectError === 'parse') assert.ok(html.includes('<parse-error>'), `${what}: flagged — ${html}`);
+    else noErrors(html, what);
+    assert.ok(html.includes(holds), `${what}: holds ${JSON.stringify(holds)} — ${html}`);
+  }
+  console.log(`PASS: E — what was right in a title stays right (${keep.length} inputs)`);
+}
+
+{
+  // The finder and the grammar read a heading sign's body to the same extent: alone on its line (flow)
+  // and in a line of text, at each level. The tag must come out whole, and what follows exactly as written.
+  const contents = [
+    'plain', 'a > b', 'a \\> b', 'a \\| b', 'a \\\\', '\\#', 'C\\#> x', '<$p > 0$>', '<$\\alpha$>', '$\\alpha$',
+    '$x<y$', '`\\d+`', '<`\\d+`>', '<`#>`>', '<``` #> ```>', '<$$ a #> b $$>', '<b | x>', '<b | x #> y>',
+    '<b | <i | y>>', 'a <^ n> b', '<# h #>', '^{a > b}', 'x^{2} y_{i}', 'a < b', 'a <b>x</b> c',
+    '#sec:a | The <$\\alpha$> test', '| a | b',
+  ];
+  const levels = [['#', '#'], ['##', '##'], ['###', '###']];
+  for (const [sigil, tagname] of levels) for (const content of contents) {
+    const label = `${JSON.stringify(content)} in <${sigil} … ${sigil}>`;
+    const flow = parse(`<${sigil} ${content} ${sigil}>\n\nBody.`);
+    assert.equal(flow.children[0]?.type, 'enscribeTag', `${label}: the grammar reads the finder's span (${flow.children[0]?.type}: ${flow.children[0]?.error ?? ''})`);
+    assert.equal(flow.children[0].tagname, tagname, `${label}: the heading sign`);
+    assert.equal(flow.children[1]?.type, 'paragraph', `${label}: then the body`);
+    assert.equal(flow.children[1].children[0]?.value, 'Body.', `${label}: the finder ends at the sign's own closer`);
+    const para = parse(`Text <${sigil} ${content} ${sigil}> tail.`).children[0];
+    const [lead, tag, tail, ...rest] = para.children;
+    assert.equal(lead.value, 'Text ', `${label} in text: the text before`);
+    assert.equal(tag.type, 'enscribeTag', `${label} in text: one tag (${tag.type}: ${tag.error ?? ''})`);
+    assert.equal(tail?.value, ' tail.', `${label} in text: the finder ends at the sign's own closer`);
+    assert.equal(rest.length, 0, `${label} in text: nothing after`);
+  }
+  // At level two and three, a shorter run before `>` is a character of the title.
+  for (const [src, tagname] of [['<## a #> b ##>', '##'], ['<### a ##> b #> c ###>', '###']]) {
+    const flow = parse(`${src}\n\nBody.`);
+    assert.equal(flow.children[0]?.tagname, tagname, `${src}: one heading sign`);
+    assert.equal(flow.children[1]?.children?.[0]?.value, 'Body.', `${src}: ends at its own closer`);
+  }
+  console.log(`PASS: E — the finder and the grammar agree on where a heading sign ends (${contents.length * levels.length * 2 + 2} readings)`);
+}
+
 // ─── A raw-text tag's pipe content is kept as typed (#482, Q6, ruled 2026-12-11; built with #488) ────
 //
 // "I think `\` should be literal." The content of `<code | …>`, `<table md | …>`, `<inline-math | …>` is what
