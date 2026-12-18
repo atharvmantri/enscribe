@@ -109,7 +109,7 @@ A result that deserves its own line gets the <i | display> form, written with th
 doubled-dollar tag <`<$$ | ... $$>`>. Here is the Gaussian integral — the kind of
 identity a methods section states once and then leans on:
 
-<$$ \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi} $$>
+<$$ #eqn:gauss | \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi} $$>
 
 Display math is centered and set larger than inline math, and like a figure or a
 table it can take an id (<`<$$ #eqn:gauss | ... $$>`>) so the prose can refer back
