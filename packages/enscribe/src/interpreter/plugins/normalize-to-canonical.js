@@ -1503,7 +1503,7 @@ function isKnownBoolean(tagname, name) {
  * a URL or a page's name. The one statement of that rule, which the flags' promotion and the link's own step both ask.
  * @returns {string|undefined}
  */
-function linkTarget(node) {
+export function linkTarget(node) {
   return node.tagname === 'a' && node.kwargs?.href == null && (node.positional?.length ?? 0) > 0 ? node.positional[0] : undefined;
 }
 

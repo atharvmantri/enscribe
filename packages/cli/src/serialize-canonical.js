@@ -59,7 +59,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, linkTarget, INLINE_TAGNAMES } from '@enscribejs/enscribe';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -361,14 +361,14 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // the content does not end.
   if (typeof node.content === 'string') {
     const raw = node.content;
-    // Raw content is not scanned, so a `|` in it is a bare one: it needs the separator
-    // written ahead of it, or it would be read as the separator itself.
+    // With no attributes, the separator is written only where the reader would read the words before a `|` of the
+    // content as attributes (signReadsWhole asks it).
     if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
       const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) return sigilForm(node, text, raw.includes('|'));
+    if (sigilHolds(tag, raw)) return sigilForm(node, text, !signReadsWhole(tag, text));
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
       return forms.find((form) => readsBack(form, block) && standsHere(form))
@@ -506,6 +506,22 @@ function sigilHolds(tag, raw) {
 }
 
 /**
+ * Does the reader read the sign written with no separator, `<SIGIL content SIGIL>`, as `content` and no attributes? Its
+ * rule for a sign's opener (attributes, then `|`; else everything is content) is the grammar's, stated once there and
+ * asked here (escape-rules-spec.md, "Writing text back").
+ */
+function signReadsWhole(tag, content) {
+  const sigil = TAGNAME_TO_SIGIL[tag];
+  let read;
+  try {
+    read = parseTag(`<${sigil}${content}${sigil}>`);
+  } catch {
+    return false;
+  }
+  return read.content === content && genericAttrs(read) === '';
+}
+
+/**
  * Does this code block's text stand on lines of its own, after its opener's line? The reader drops the line
  * break after a code block's opener wherever the opener stands, in the sign as in the long form
  * (shorthand-syntax.md, "Sigil-tag and DSL-tag verbatim content"; #480), so where the text has lines, one is
@@ -549,7 +565,30 @@ function attrs(node) {
 // A tag whose arguments region is its own language (shorthand-syntax.md §"Per-tag argument
 // interiors") has that region written by the module that reads it; this file holds no
 // knowledge of any such language. One tag has one today.
-const ARGUMENT_INTERIORS = new Map([['cite', citeArgsSource]]);
+const ARGUMENT_INTERIORS = new Map([['cite', citeArgsSource], ['a', linkArgsSource]]);
+
+/**
+ * A link's attributes. `lower` writes its address as its first word, `<a https://example.org | …>`, where the step that
+ * reads a tag reads that word back as where the link leads (`linkTarget`, its one statement of the rule) and the rest
+ * as they were; `lift`, and an address no word holds, keep `href=` (lift-lower-round-trip.md, "A link's address as its
+ * first word").
+ */
+function linkArgsSource(node, generic) {
+  const href = node.kwargs?.href;
+  if (CALL.target === 'canonical' || typeof href !== 'string' || (node.positional?.length ?? 0) > 0) return generic(node);
+  const { href: _address, ...kwargs } = node.kwargs;
+  const short = generic({ ...node, positional: [href], kwargs });
+  let read;
+  try {
+    read = parseTag(`<a${short}>`);
+  } catch {
+    return generic(node);
+  }
+  if (linkTarget(read) !== href) return generic(node);
+  const sorted = (n) => generic({ ...n, kwargs: Object.fromEntries(Object.entries(n.kwargs ?? {}).sort(([a], [b]) => a.localeCompare(b))) });
+  const asRead = { ...read, positional: read.positional.slice(1), kwargs: { ...read.kwargs, href } };
+  return sorted(asRead) === sorted(node) ? short : generic(node);
+}
 
 /** The attributes every tag shares, each field written by its generic rule. */
 function genericAttrs(node) {
@@ -575,8 +614,9 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
 /**
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
- * and when the content holds a bare `|` of its own — with no attributes that leaves an
- * empty attribute region (`<$ | |S| $>`), which the sigil grammar reads as none.
+ * and where the reader would read the content's words before a `|` as attributes
+ * (signReadsWhole) — with no attributes that leaves an empty attribute region (`<$ | |S| $>`),
+ * which the sigil grammar reads as none.
  */
 function sigilForm(node, content, contentHoldsBarePipe = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
