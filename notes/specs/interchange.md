@@ -2058,8 +2058,9 @@ its indentation in a list item, the spaces around its braces, and the space or c
 after its language. Pandoc keeps none of these for any fence, and knitr and Quarto read
 a cell the same whichever was written.
 
-The reader hands on the options Pandoc gave it for the file (the extensions on and off,
-and the rest of Pandoc's reader options), in the metadata entry `enscribe-reader-options`
+The reader hands on the options Pandoc gave it for the file (every one Pandoc's reader
+options hold, the extensions on and off among them, as Pandoc lists them: the reader names
+none, so one Pandoc adds is handed on too), in the metadata entry `enscribe-reader-options`
 of the tree it returns, which the import takes out at once. Beside its `Reader` it has the
 reading of a text (`ReadText`): the same pre-pass, Pandoc's reading and placeholders put
 back, with none of the document's steps (no file pasted in, no options handed on), and its
