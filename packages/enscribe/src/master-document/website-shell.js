@@ -213,7 +213,7 @@ export function buildWebsiteDslHead(dslNames) {
  *        hrefs, absolute og:image URL); this stays a dumb string-builder. '' (default) ⇒ head unchanged.
  * @param {string} [o.themeVariant] - #431: the site's document-tier light/dark default
  *        (`<config theme-variant=…>` on the website master, uniform across every page — the same
- *        site-wide read as `repo`/`playground`/`icon`). 'light'/'dark' stamp data-theme-variant on
+ *        site-wide read as `repo`/`icon`). 'light'/'dark' stamp data-theme-variant on
  *        <html>, the hook the baked dark CSS keys on (`:root[data-theme-variant="dark"]`, and the auto
  *        media block's `:not([data-theme-variant="light"])` escape) — mirrors emitDocumentShell. Any
  *        other value ('auto'/absent/invalid) stamps nothing: the page follows prefers-color-scheme. The

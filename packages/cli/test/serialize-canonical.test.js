@@ -218,6 +218,53 @@ function rawContentWithPipeSurvives() {
   return sigils;
 }
 
+// A sign's separator is written only where the reader needs it: it is asked whether it reads the sign without one as
+// the same content and no attributes (escape-rules-spec.md, "Writing text back"). Code whose words before a `|` are no
+// attributes is written as it reads; code whose words could be (`a | b`: `a` would be a language) keeps the separator.
+function aSignsSeparatorOnlyWhereNeeded() {
+  const CASES = [
+    // [source, the sign as lower writes it]
+    ['Words <`<note | x >`> here.\n', '<`<note | x >`>'],
+    ['Words <` |<# #sec:a | A #>`> here.\n', '<`<# #sec:a | A #>`>'],
+    ['Words <` |a | b`> here.\n', '<` |a | b`>'],
+    ['<``` |\n<title | T>\n```>\n', '<```\n<title | T>\n```>'],
+  ];
+  for (const [source, sign] of CASES) {
+    const written = serializeCanonical(liftToCanonicalMdast(source), { target: 'shorthand' });
+    assert.ok(written.includes(sign), `lower writes ${JSON.stringify(sign)}: ${JSON.stringify(written)}`);
+    sourceHolds(source, 'shorthand');
+  }
+}
+
+// `lower` writes a link's address as its first word where the step that reads a tag reads it back as where the link
+// leads (lift-lower-round-trip.md, "A link's address as its first word"); `lift` writes `href=`.
+function aLinksAddressIsItsFirstWord() {
+  const CASES = [
+    // [source, what lower writes, what lift writes]
+    ['See <a https://example.org | the site>.\n', '<a https://example.org | the site>', '<a href=https://example.org | the site>'],
+    ['See <a href=design | the design>.\n', '<a design | the design>', '<a href=design | the design>'],
+    ['A <a try-it.html +download | copy>.\n', '<a try-it.html +download | copy>', '<a href=try-it.html +download | copy>'],
+    ['A <a href="my page.html" | page>.\n', '<a href="my page.html" | page>', '<a href="my page.html" | page>'],
+    // An attribute after the address: the step that reads a tag would place the address after it, so the link would
+    // not come back as itself; it keeps href= (the review of try-it, F1).
+    ['See <a href=https://example.com target=_blank rel=noopener | it>.\n', '<a href=https://example.com target=_blank rel=noopener | it>', '<a href=https://example.com target=_blank rel=noopener | it>'],
+  ];
+  for (const [source, lower, lift] of CASES) {
+    for (const [target, expected] of [['shorthand', lower], ['markdown', lower], ['canonical', lift]]) {
+      const written = serializeCanonical(liftToCanonicalMdast(source), { target });
+      assert.ok(written.includes(expected), `target ${target} writes ${JSON.stringify(expected)}: ${JSON.stringify(written)}`);
+      sourceHolds(source, target);
+    }
+  }
+  // In a document that reads canonical tags only, `lower` writes the link's address first too: the form is a named
+  // tag's, which that document reads; `lift` keeps href= (the review of try-it, F2).
+  const strict = '<config strict-mode=canonical />\n\nSee <a https://example.org | the site>.\n';
+  for (const [command, target, expected] of [['lower', 'shorthand', '<a https://example.org | the site>'], ['lift', 'canonical', '<a href=https://example.org | the site>']]) {
+    const written = serializeCanonical(liftToCanonicalMdast(strict), { target });
+    assert.ok(written.includes(expected), `${command} in a strict-mode=canonical document writes ${JSON.stringify(expected)}: ${JSON.stringify(written)}`);
+  }
+}
+
 // ── Totality: no node type serializes to nothing ─────────────────────────────────────────
 //
 // A node type the serializer has no case for must never vanish and must never be guessed
@@ -945,6 +992,10 @@ export function run_tests() {
   console.log('PASS: a <cite> interior survives, parsed or importer-built');
   const sigils = rawContentWithPipeSurvives();
   console.log(`PASS: raw content holding a | survives in every raw-content sigil (${sigils} sigils)`);
+  aSignsSeparatorOnlyWhereNeeded();
+  console.log('PASS: a sign\'s separator is written only where the reader would read its content\'s words as attributes');
+  aLinksAddressIsItsFirstWord();
+  console.log('PASS: lower writes a link\'s address as its first word where it reads back so; lift writes href=');
   unknownNodeTypesLeaveAMarker();
   console.log('PASS: a node type with no case leaves a visible marker (never dropped, never guessed at)');
   theMarkerIsHandedToTheCaller();

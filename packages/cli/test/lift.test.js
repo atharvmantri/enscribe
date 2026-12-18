@@ -192,7 +192,8 @@ export function run_tests() {
       ['<$$ bogus | x $$>\n', '<$$ bogus | x $$>\n'],
       ['<$$ P(A | B) = 1 $$>\n', '<$$ P(A | B) = 1 $$>\n'],
       ['<$$ |x| + 1 $$>\n', '<$$ |x| + 1 $$>\n'],
-      ['<$$ x = |y| $$>\n', '<$$ | x = |y| $$>\n'],
+      // The reader reads it whole, so the writer, asking it, writes no separator (escape-rules-spec.md, "Writing text back").
+      ['<$$ x = |y| $$>\n', '<$$ x = |y| $$>\n'],
       ['<align #eqn:al>\nx &= a \\\\\n  &= c\n</align>\n', '<$$ #eqn:al align |\nx &= a \\\\\n  &= c\n$$>\n'],
       ['<matrix>\n1 & 2\n</matrix>\n', '<$$ matrix |\n1 & 2\n$$>\n'],
     ];

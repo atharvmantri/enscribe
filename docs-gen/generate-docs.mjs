@@ -764,8 +764,7 @@ function buildConfigOptionsEmd() {
   const valuesOf = (e) => e.type === 'boolean' ? 'true | false' : (e.values ? cell(e.values) : '—');
   const rowOf = (e, name = e.key) => [code(name), valuesOf(e), cell(e.default), e.scope, cell(e.description)];
 
-  const live = CONFIG_OPTIONS_DOC.filter((e) => !e.reserved && !e.replacedBy);
-  const replaced = CONFIG_OPTIONS_DOC.filter((e) => e.replacedBy);
+  const live = CONFIG_OPTIONS_DOC.filter((e) => !e.reserved);
   const reserved = CONFIG_OPTIONS_DOC.filter((e) => e.reserved);
 
   let out = '<section #sec:config-options | All document `<config>` options>\n\n';
@@ -776,9 +775,6 @@ function buildConfigOptionsEmd() {
     if (rows.length === 0) continue;
     out += `**${fam}**\n\n`;
     out += mdTable(['Option', 'Values', 'Default', 'Scope', 'Description'], rows) + '\n';
-  }
-  if (replaced.length) {
-    out += `*Not used any more: ${replaced.map((e) => `${code(e.key)} (write ${code(e.replacedBy)})`).join(', ')}.*\n\n`;
   }
   if (reserved.length) {
     out += `*Reserved — accepted by the config gate but with no consumer yet (no effect): ${reserved.map((e) => code(e.key)).join(', ')}. Listed here only so the option count reconciles.*\n`;

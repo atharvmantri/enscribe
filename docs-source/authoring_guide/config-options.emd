@@ -84,6 +84,4 @@ The complete set of document-level `<config>` settings, grouped by concern — t
 | `strict-mode` | off \| sigil \| canonical | off | all | The strictness register switch. off = all registers interpret; sigil = the markdown register is off; canonical = markdown AND sigils are off (only canonical tags). |
 | `quiet` | true \| false | off | all | Suppress THIS document’s authoring warnings (raw-HTML passthrough, mis-placed apparatus, …) from build/console output. Page-scoped — a quiet page hushes while other pages still warn. Gates emission only; rendering and the inline error markers are unchanged. The supported way to quiet teaching/demo pages that deliberately show warnings-worthy markup. |
 
-*Not used any more: `playground` (write `editable`).*
-
 *Reserved — accepted by the config gate but with no consumer yet (no effect): `bibliography-position`, `display-style`. Listed here only so the option count reconciles.*

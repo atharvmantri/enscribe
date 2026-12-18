@@ -71,7 +71,7 @@ export async function run_tests() {
 
   // ── #431: the STATIC WEBSITE honors the master's <config theme-variant> on EVERY page ─────────
   // The acceptance triple, the same way the render path is proven above, but on a multi-page build:
-  // the site master's variant is site-wide (read like repo/playground/icon), so the pin stamps home,
+  // the site master's variant is site-wide (read like repo/icon), so the pin stamps home,
   // a nested article, AND an embedded book's cover + chapter pages — uniformly. buildStaticWebsite
   // is called directly (as static-website.test.js does) over the website-mini fixture.
   {
@@ -140,7 +140,7 @@ export async function run_tests() {
 
   // ── #431 precedence: the SITE MASTER wins — a per-page document's OR an embedded book's own ────
   // <config theme-variant> is IGNORED; the whole site takes the master's variant, uniform. This is the
-  // deliberately-chosen rule (uniform-site, matching how repo/playground/icon resolve), NOT per-page-
+  // deliberately-chosen rule (uniform-site, matching how repo/icon resolve), NOT per-page-
   // document-wins. The test would FAIL if the resolution regressed to reading each page's own config.
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-precedence-'));

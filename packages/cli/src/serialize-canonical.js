@@ -23,18 +23,19 @@
 //   - parsed content: pipe form or long form, from its children and from where the tag sits;
 //   - a shorter form (a sigil, a markdown idiom): only when it reads back as the same node
 //     (round-trip law 6), and only in a register the document's strict mode reads.
-// Four things are still keyed on a tag's name, because the node does not say them:
+// Five things are still keyed on a tag's name, because the node does not say them:
 //   - the section tags (SECTION_TAGS, the interpreter's own list): their content is a title;
 //   - the apparatus containers (BLOCK_CONTAINER_TAGS): always the multi-line long form;
 //   - `b`, `i`, `s`: the tags the gate reads the markdown emphasis idioms as. The gate
 //     exports no table of that pairing, so EMPHASIS_IDIOMS repeats it by hand;
-//   - `cite`: its arguments are their own language (ARGUMENT_INTERIORS).
+//   - `cite`: its arguments are their own language (ARGUMENT_INTERIORS);
+//   - `a`: `lower` writes a link's address as its first word where it reads back so (linkAddressFirst).
 //
 // Not everything is written in named tags, even under 'canonical':
 //   - math and code are written in their sigil, the shorter of two forms that read back alike,
 //     where the sigil holds their content and the document reads sigils (#488);
-//   - a fenced code block and a thematic break (`---`), which the gate leaves in markdown shape,
-//     are written in markdown in every target.
+//   - a thematic break (`---`), which the gate leaves in markdown shape, is written in markdown in
+//     every target; a code block is written as its sign, or as a fence in the markdown target (#480).
 // Lists are written as the canonical `<list>` / `<li>` construct (notes/specs/lists.md);
 // the 'markdown' target uses the `- item` / `1. item` idiom where it can hold the list.
 //
@@ -59,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES } from '@enscribejs/enscribe';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -89,6 +90,9 @@ const NEW_CALL = Object.freeze({
   target: 'canonical',
   // The caller's listener for a node with no source form. Outside a call there is none.
   onNoSourceForm: undefined,
+  // The target the command asked for: `lift` asks 'canonical'. What is written can be longer (`target`), where the
+  // document's strict mode does not read the shorter register.
+  asked: 'canonical',
   // Whether the document reads sigils: one whose strict mode is `canonical` does not.
   readsSigils: true,
   // Whether the document reads Markdown: one in a strict mode does not.
@@ -124,7 +128,7 @@ export function serializeCanonical(tree, { target = 'canonical', onNoSourceForm,
   if (written !== target) onRegisterNotRead?.({ asked: target, written, strictMode });
   const readsSigils = SHORTEST_TARGET_READ[strictMode] !== 'canonical';
   const readsMarkdown = SHORTEST_TARGET_READ[strictMode] === 'markdown';
-  return withCallState({ ...NEW_CALL, target: written, onNoSourceForm, readsSigils, readsMarkdown }, () => {
+  return withCallState({ ...NEW_CALL, target: written, asked: target, onNoSourceForm, readsSigils, readsMarkdown }, () => {
     const body = serializeBlocks(tree.children ?? []);
     return body.replace(/\n+$/, '') + '\n';
   });
@@ -329,6 +333,7 @@ const ON_ITS_OWN_LINE = Object.freeze({ before: '\n', after: '\n' });
  */
 function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, beginsALine = false) {
   const tag = node.tagname;
+  if (tag === 'a' && CALL.asked !== 'canonical') node = linkAddressFirst(node);
 
   // The 'markdown' target: the inline elements that have a markdown idiom — exactly the tags
   // the gate reads each idiom as (`**x**` → <b>, `*x*` → <i>, `~~x~~` → <s>), so the idiom
@@ -361,14 +366,14 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // the content does not end.
   if (typeof node.content === 'string') {
     const raw = node.content;
-    // Raw content is not scanned, so a `|` in it is a bare one: it needs the separator
-    // written ahead of it, or it would be read as the separator itself.
+    // With no attributes, the separator is written only where the reader would read the words before a `|` of the
+    // content as attributes (signReadsWhole asks it).
     if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
       const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) return sigilForm(node, text, raw.includes('|'));
+    if (sigilHolds(tag, raw)) return sigilForm(node, text, !signReadsWhole(tag, text));
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
       return forms.find((form) => readsBack(form, block) && standsHere(form))
@@ -506,6 +511,22 @@ function sigilHolds(tag, raw) {
 }
 
 /**
+ * Does the reader read the sign written with no separator, `<SIGIL content SIGIL>`, as `content` and no attributes? Its
+ * rule for a sign's opener (attributes, then `|`; else everything is content) is the grammar's, stated once there and
+ * asked here (escape-rules-spec.md, "Writing text back").
+ */
+function signReadsWhole(tag, content) {
+  const sigil = TAGNAME_TO_SIGIL[tag];
+  let read;
+  try {
+    read = parseTag(`<${sigil}${content}${sigil}>`);
+  } catch {
+    return false;
+  }
+  return read.content === content && genericAttrs(read) === '';
+}
+
+/**
  * Does this code block's text stand on lines of its own, after its opener's line? The reader drops the line
  * break after a code block's opener wherever the opener stands, in the sign as in the long form
  * (shorthand-syntax.md, "Sigil-tag and DSL-tag verbatim content"; #480), so where the text has lines, one is
@@ -551,6 +572,26 @@ function attrs(node) {
 // knowledge of any such language. One tag has one today.
 const ARGUMENT_INTERIORS = new Map([['cite', citeArgsSource]]);
 
+/**
+ * A link written with its address as its first word, `<a https://example.org | …>`, as `lower` writes it in any
+ * document (lift-lower-round-trip.md, "A link's address as its first word"), or the link as it is. Kept only where it
+ * reads back as itself: the grammar reads the opener, and the gate's own step, `readLinkTarget`, places the address;
+ * the attributes must come back the same, in the same order.
+ */
+function linkAddressFirst(node) {
+  const href = node.kwargs?.href;
+  if (typeof href !== 'string' || (node.positional?.length ?? 0) > 0) return node;
+  const { href: _address, ...kwargs } = node.kwargs;
+  const short = { ...node, positional: [href], kwargs };
+  let read;
+  try {
+    read = readLinkTarget(parseTag(`<a${genericAttrs(short)}>`));
+  } catch {
+    return node;
+  }
+  return genericAttrs(read) === genericAttrs(node) ? short : node;
+}
+
 /** The attributes every tag shares, each field written by its generic rule. */
 function genericAttrs(node) {
   let s = '';
@@ -575,13 +616,14 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
 /**
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
- * and when the content holds a bare `|` of its own — with no attributes that leaves an
- * empty attribute region (`<$ | |S| $>`), which the sigil grammar reads as none.
+ * and where the reader would read the content's words before a `|` as attributes
+ * (signReadsWhole) — with no attributes that leaves an empty attribute region (`<$ | |S| $>`),
+ * which the sigil grammar reads as none.
  */
-function sigilForm(node, content, contentHoldsBarePipe = false) {
+function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
   const a = attrs(node);
-  return a || contentHoldsBarePipe ? `<${sigil}${a} |${content}${sigil}>` : `<${sigil}${content}${sigil}>`;
+  return a || needsSeparator ? `<${sigil}${a} |${content}${sigil}>` : `<${sigil}${content}${sigil}>`;
 }
 
 // ─── native mdast block helpers ──────────────────────────────────────────────
