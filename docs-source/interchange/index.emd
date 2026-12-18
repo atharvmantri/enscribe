@@ -713,7 +713,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 11 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 5 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -725,7 +725,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
@@ -1170,62 +1170,54 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 
 **Comes across whole (maps)**
 
-| Pandoc's tree | Case | Enscribe | Not working yet |
-|---|---|---|---|
-| `Para` |  | `p` |  |
-| `Plain` |  | `p` |  |
-| `CodeBlock` |  | `code-block[id]` |  |
-| `RawBlock[format=html]` | holding only an HTML comment | `comment` |  |
-| `RawBlock[format=latex]` | holding one LaTeX math environment | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=latex]` | holding only `\appendix`, in the flow of the document | `book-part[type=appendix]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=tex]` | holding one LaTeX math environment | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawBlock[format=tex]` | holding only `\appendix`, in the flow of the document | `book-part[type=appendix]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `BlockQuote` |  | `blockquote` |  |
-| `BulletList` |  | `list` |  |
-| `OrderedList` |  | `list[ordered=true][start]` |  |
-| `OrderedList` | numbered with letters or Roman numerals | `list[ordered=true][marker]` |  |
-| `DefinitionList` |  | `dl` |  |
-| `Header` |  | `section[id]` |  |
-| `Header[level=2]` |  | `sub-section` |  |
-| `Header[level=3]` |  | `sub-sub-section` |  |
-| `Header[level=1]` | after `\appendix`, in the flow of the document | `book-part[type=appendix]` |  |
-| `Header[level=2]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `section` |  |
-| `Header[level=3]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-section` |  |
-| `Header[level=4]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |  |
-| `Header.unnumbered` |  | `section[numbered=false]` |  |
-| `Header.unlisted` |  | `section[listed=false]` |  |
-| `HorizontalRule` |  | `hr` |  |
-| `Table` |  | `table[parse-columns][caption]` |  |
-| `Table` | with a cell spanning rows or columns, more than one head row, or markup in a head cell | `table` |  |
-| `Figure` |  | `fig[width][id]` |  |
-| `Figure` | with a body, a block other than its pictures, or no picture | `fig` |  |
-| `Div[id=refs]` |  | `bibliography` |  |
-| `Emph` |  | `i` |  |
-| `Strong` |  | `b` |  |
-| `Underline` |  | `u` |  |
-| `Strikeout` |  | `s` |  |
-| `Superscript` |  | `sup` |  |
-| `Subscript` |  | `sub` |  |
-| `Quoted` |  | `q` |  |
-| `Code` |  | `inline-code` |  |
-| `Code` | with an id or a class | `code[language]` |  |
-| `Math` |  | `inline-math` |  |
-| `Math[type=DisplayMath]` |  | `display-math` |  |
-| `Math[type=DisplayMath]` | alone in a paragraph or a tight block, or beside other display equations only | `display-math` |  |
-| `Math[type=DisplayMath]` | inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing) | `display-math` |  |
-| `Math[type=DisplayMath]` | holding one LaTeX math environment that Enscribe has a word for (`\begin{align} … \end{align}`) | `display-math[environment]` |  |
-| `Link` |  | `a[href][title]` |  |
-| `Link.uri` |  | `a` |  |
-| `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |  |
-| `Cite` |  | `cite` |  |
-| `Cite[mode=AuthorInText]` |  | `cite[style=narrative]` |  |
-| `Cite[mode=SuppressAuthor]` |  | `cite[style=suppress-author]` |  |
-| `Note` |  | `note` |  |
-| `RawInline[format=html]` | holding only an HTML comment | `comment` |  |
-| `RawInline[format=tex]` | holding one LaTeX math environment, not alone in a paragraph or a tight block | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=tex]` | holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=latex]` | holding one LaTeX math environment, not alone in a paragraph or a tight block | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `RawInline[format=latex]` | holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only | `display-math[environment]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
+| Pandoc's tree | Case | Enscribe |
+|---|---|---|
+| `Para` |  | `p` |
+| `Plain` |  | `p` |
+| `CodeBlock` |  | `code-block[id]` |
+| `RawBlock[format=html]` | holding only an HTML comment | `comment` |
+| `BlockQuote` |  | `blockquote` |
+| `BulletList` |  | `list` |
+| `OrderedList` |  | `list[ordered=true][start]` |
+| `OrderedList` | numbered with letters or Roman numerals | `list[ordered=true][marker]` |
+| `DefinitionList` |  | `dl` |
+| `Header` |  | `section[id]` |
+| `Header[level=2]` |  | `sub-section` |
+| `Header[level=3]` |  | `sub-sub-section` |
+| `Header[level=1]` | after `\appendix`, in the flow of the document | `book-part[type=appendix]` |
+| `Header[level=2]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `section` |
+| `Header[level=3]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-section` |
+| `Header[level=4]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |
+| `Header.unnumbered` |  | `section[numbered=false]` |
+| `Header.unlisted` |  | `section[listed=false]` |
+| `HorizontalRule` |  | `hr` |
+| `Table` |  | `table[parse-columns][caption]` |
+| `Table` | with a cell spanning rows or columns, more than one head row, or markup in a head cell | `table` |
+| `Figure` |  | `fig[width][id]` |
+| `Figure` | with a body, a block other than its pictures, or no picture | `fig` |
+| `Div[id=refs]` |  | `bibliography` |
+| `Emph` |  | `i` |
+| `Strong` |  | `b` |
+| `Underline` |  | `u` |
+| `Strikeout` |  | `s` |
+| `Superscript` |  | `sup` |
+| `Subscript` |  | `sub` |
+| `Quoted` |  | `q` |
+| `Code` |  | `inline-code` |
+| `Code` | with an id or a class | `code[language]` |
+| `Math` |  | `inline-math` |
+| `Math[type=DisplayMath]` |  | `display-math` |
+| `Math[type=DisplayMath]` | alone in a paragraph or a tight block, or beside other display equations only | `display-math` |
+| `Math[type=DisplayMath]` | inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing) | `display-math` |
+| `Math[type=DisplayMath]` | holding one LaTeX math environment that Enscribe has a word for (`\begin{align} … \end{align}`) | `display-math[environment]` |
+| `Link` |  | `a[href][title]` |
+| `Link.uri` |  | `a` |
+| `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
+| `Cite` |  | `cite` |
+| `Cite[mode=AuthorInText]` |  | `cite[style=narrative]` |
+| `Cite[mode=SuppressAuthor]` |  | `cite[style=suppress-author]` |
+| `Note` |  | `note` |
+| `RawInline[format=html]` | holding only an HTML comment | `comment` |
 
 **Comes across changed (degrades)**
 
@@ -1336,7 +1328,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 17 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 11 cases, 4 degrade | maps | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1348,7 +1340,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
@@ -1663,7 +1655,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 12 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 6 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1675,7 +1667,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
+| <ref @sec:sh-book-part> | maps | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
 | <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
@@ -1980,13 +1972,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 **Comes across whole (maps)**
 
-| R Markdown | Case | Enscribe | Not working yet |
-|---|---|---|---|
-| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |  |
-| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |  |
-| `RawInline[format=tex]` | holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)` | `display-math[id]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
-| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |  |
-| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |  |
+| R Markdown | Case | Enscribe |
+|---|---|---|
+| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
+| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
+| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |
 
 **Comes across changed (degrades)**
 
