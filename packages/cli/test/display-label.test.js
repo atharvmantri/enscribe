@@ -90,10 +90,11 @@ export function run_tests() {
     assert.match(emd, /See \(<ref @eqn:line format=number>\)\./, emd);
   });
 
-  check('a \\label leaves the TeX without joining two commands: the spaces before it stay where the line goes on', () => {
-    const { code, emd, said } = imported({ 's.md': doc('$$', '\\alpha \\label{eq:s}b', '$$') }, 's.md');
+  check('a \\label leaves no trace: the line it stands alone on goes, and where the line goes on no two commands are joined', () => {
+    const { code, emd, said } = imported({ 's.md': doc('$$', '\\alpha \\label{eq:s}b', '$$', '', '$$', 'c = d', '  \\label{eq:alone}', '$$') }, 's.md');
     assert.equal(code, 0, said);
     assert.match(emd, /\\alpha b\n/, JSON.stringify(emd));
+    assert.match(emd, /#eqn:alone \|\nc = d\n\$\$>/, JSON.stringify(emd));
   });
 
   check('several labels in one display: one id, its first; a reference to another reaches the display, and that is said', () => {
