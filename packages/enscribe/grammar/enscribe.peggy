@@ -528,13 +528,15 @@ EscapedListItemChar
 Value = QuotedStringValue / UnquotedValue
 
 // UnquotedValue is the unquoted value in keyword position (after `=`). It is
-// identical to Identifier EXCEPT the first character may also be `#` or `.`, so
-// `href=#section-2` and `href=.foo` parse as values without quoting — matching
-// the quoted form (`href="#section-2"`). The relaxation is scoped to value
+// identical to Identifier EXCEPT the first character may also be `#`, `.`, `-`,
+// `+` or `@`, so `href=#section-2`, `href=.foo` and `href=-notes.pdf` parse as
+// values without quoting — matching the quoted form (`href="#section-2"`). A value
+// begins straight after the `=` (a lone `=` with spaces round it begins nothing),
+// so a sign there can only begin the value. The relaxation is scoped to value
 // position only: Identifier (unchanged) still governs ids, classes, atrefs, and
-// positionals, so a bare `#id` / `.class` remains an id/class declaration and is
-// never reinterpreted as a value (#291).
-UnquotedValue = $((IdentifierStart / [#.]) IdentifierCont*)
+// positionals, so a bare `#id` / `.class` / `-flag` / `+flag` / `@ref` remains
+// what it was and is never reinterpreted as a value (#291; #849).
+UnquotedValue = $((IdentifierStart / [#.\-+@]) IdentifierCont*)
 
 // ─── Shared terminals ──────────────────────────────────────────────────────
 
