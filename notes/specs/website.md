@@ -211,7 +211,10 @@ there, and needs no CNAME file, so the deploy workflow writes none.
 
 The docs site's icons and shared picture live in **`docs-source/assets/`**, its own `assets/` folder, and ship into
 `site/assets/` with the rest of that folder: the build reads the folder once, for what a page names, and the command
-copies the same folder, a link as the file it points to, so a page names only files the built site holds. They are
+copies the same folder, a link as the file it points to, so a page names only files the built site holds. A link that
+points to nothing is not copied, and the build says so in one line that names it ("assets/old-logo.png is a link
+that points to nothing, so it was not copied"): a file the author put there and that does not arrive on the site is
+not left to vanish without a word. They are
 not in any engine-package asset list, since they are a property of *this site*, not of the engine. The committed
 brand masters and the freeze rule for the rasters are recorded in `brand/README.md`.
 
