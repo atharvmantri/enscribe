@@ -1111,19 +1111,18 @@ STATEMENT_TYPE.proof = { tag: 'proof', prefix: null };
 
 /**
  * Whether a JATS `<label>` holds a number ("Numbering on import", notes/specs/interchange.md; #836): one of its words is
- * a number or a tag, and every word before it begins with a capital ("Extended Data Fig. 1"). A number or a tag is a
- * word that starts with a digit, or with a capital and a digit ("S1"); a tag in parentheses that starts with a digit, or
- * is a roman numeral or one letter ("(1)", "(i)", "(A)"); or, after another word, a lone capital or roman numeral
- * ("Figure A"). A label of words only holds none: "Theorem.", as the JATS export writes a statement with no number,
- * "Key points", "Proof of Theorem 1".
+ * a number, and every word before it begins with a capital ("Extended Data Fig. 1"). A number is a word that holds a
+ * digit ("1", "S1", "A.1", "(2)"), a roman numeral or one letter in parentheses ("(i)", "(A)"), or, after another word,
+ * a lone capital or roman numeral ("Table A", "TABLE II"). A label of words only holds none ("Theorem.", as the JATS
+ * export writes a statement with no number; "Key points"), and nor does one whose number follows a word with no capital
+ * ("Proof of Theorem 1"): when unsure, the import leaves an element unnumbered rather than print a number its source
+ * never printed.
  */
 function labelHoldsNumber(text) {
   const words = text.split(/\s+/).map((w) => w.replace(/[.:,;]+$/, '')).filter(Boolean);
-  for (const [i, w] of words.entries()) {
-    if (/^[A-Z]?\d/.test(w) || /^\((\d|[ivxlcdm]+\)|[A-Za-z]\))/.test(w) || (i > 0 && /^([A-Z]|[IVXLCDM]+)$/.test(w))) return true;
-    if (!/^[A-Z(]/.test(w)) return false;
-  }
-  return false;
+  const isNumber = (w, i) => /\d/.test(w) || /^\(([ivxlcdm]+|[A-Za-z])\)$/.test(w) || (i > 0 && /^([A-Z]|[IVXLCDM]+)$/.test(w));
+  const at = words.findIndex(isNumber);
+  return at >= 0 && words.slice(0, at).every((w) => /^[A-Z(]/.test(w));
 }
 
 /**
