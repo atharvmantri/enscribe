@@ -318,7 +318,8 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
  * @param {string} opts.masterSource - the `<meta type=website>` master .emd source
  * @param {string} opts.masterDir    - the master's directory (page srcs resolve relative to it)
  * @param {string} opts.defaultCss   - default.css text, inlined into each page
- * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`); the link previews name it
+ * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`); with it, and the site's
+ *   assets/icon-512.png, a shared page names its picture (#727: no default address)
  * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[], site: object }}
  *   pages: outputPath → HTML; editable: the author asks for an editor on the pages (#719), and files: what is written
  *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics;
@@ -355,13 +356,19 @@ function sourceFiles({ source, resolved }, file) {
   return files;
 }
 
-// #393/W12 — per-page head metadata (favicon links, meta description, OpenGraph/Twitter cards). The
-// site's absolute base URL is needed for the ONE head field that cannot be depth-relative: og:image,
-// which a crawler fetches out of page context. Defaults to the address the docs site is published at
-// (its domain is set in the repository's Pages settings; the docs build also says it, `--site-url`). Another
-// site gives its own with `--site-url`; a site built without it takes this one, so its shared pages show
-// Enscribe's logo (#727, live since enscribe.org answers). A trailing slash is assumed.
-const DEFAULT_SITE_BASE_URL = 'https://enscribe.org/';
+// #393/W12 — per-page head metadata (icon links, meta description, OpenGraph/Twitter cards), under the rule of #727
+// (website.md, "Page head metadata"): a build puts on a page only what it made or was told of. The icons are the
+// site's own files, in the assets/ folder beside its main file (the command copies that folder whole); a page links
+// each one the site has, and none it does not.
+const SITE_ICONS = [
+  { file: 'favicon.svg', link: (href) => `<link rel="icon" href="${href}" type="image/svg+xml">` },
+  { file: 'favicon.ico', link: (href) => `<link rel="icon" href="${href}" sizes="any">` },
+  { file: 'apple-touch-icon.png', link: (href) => `<link rel="apple-touch-icon" href="${href}">` },
+];
+// The shared picture is the ONE head field that cannot be depth-relative (a crawler fetches it out of page context),
+// so it needs the site's address: a page names it only when the build was told the address (`--site-url`, #824) and
+// the site has the picture. There is no default address: a site not told its own names no picture.
+const SHARED_PICTURE = 'icon-512.png';
 
 /** Escape a string for use inside an HTML double-quoted attribute value. */
 function escAttr(s) {
@@ -385,24 +392,20 @@ function firstParagraphText(contentHtml) {
   return text;
 }
 
-/** Compose the extra `<head>` tags for one page: favicon links (depth-relative via `up`), a meta
- *  description (omitted when empty), and OpenGraph/Twitter cards. og:image is the ONE absolute URL
- *  (siteBaseUrl + the deployed 512px mark) — a share crawler has no page context to resolve a relative
- *  one. Every attribute value is escaped. */
-function buildHeadMeta({ up, description, ogTitle, siteName, siteBaseUrl }) {
-  const ogImage = escAttr(`${siteBaseUrl}assets/icon-512.png`);
+/** Compose the extra `<head>` tags for one page: the links to the icons the site has (`icons`, depth-relative via
+ *  `up`), a meta description (omitted when empty), and OpenGraph/Twitter cards, with the shared picture only when
+ *  there is one (`picture`, an absolute address, or null). Every attribute value is escaped. */
+function buildHeadMeta({ up, description, ogTitle, siteName, icons, picture }) {
   const desc = escAttr(description);
   const lines = [
-    `<link rel="icon" href="${up}assets/favicon.svg" type="image/svg+xml">`,
-    `<link rel="icon" href="${up}assets/favicon.ico" sizes="any">`,
-    `<link rel="apple-touch-icon" href="${up}assets/apple-touch-icon.png">`,
+    ...icons.map((icon) => icon.link(`${up}assets/${icon.file}`)),
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${escAttr(siteName)}">`,
     `<meta property="og:title" content="${escAttr(ogTitle)}">`,
-    `<meta property="og:image" content="${ogImage}">`,
+    ...(picture ? [`<meta property="og:image" content="${escAttr(picture)}">`] : []),
     `<meta name="twitter:card" content="summary">`,
     `<meta name="twitter:title" content="${escAttr(ogTitle)}">`,
-    `<meta name="twitter:image" content="${ogImage}">`,
+    ...(picture ? [`<meta name="twitter:image" content="${escAttr(picture)}">`] : []),
   ];
   if (description) {
     lines.push(
@@ -414,8 +417,12 @@ function buildHeadMeta({ up, description, ogTitle, siteName, siteBaseUrl }) {
   return lines.join('\n');
 }
 
-export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBaseUrl = DEFAULT_SITE_BASE_URL, diagnostics = null }) {
+export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBaseUrl = null, diagnostics = null }) {
   const warnings = [];
+  // #727: the icons the site has, and its shared picture only at the address the build was told.
+  const hasAsset = (name) => existsSync(join(masterDir, 'assets', name)) && statSync(join(masterDir, 'assets', name)).isFile();
+  const icons = SITE_ICONS.filter((icon) => hasAsset(icon.file));
+  const picture = siteBaseUrl && hasAsset(SHARED_PICTURE) ? `${siteBaseUrl}assets/${SHARED_PICTURE}` : null;
 
   // 1. Parse the master → the S1 nav model on file.data. (Nav-model extraction, not a page render —
   //    it just needs the structuring pass; it shares the one pipeline constructor all the same.)
@@ -849,7 +856,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     const up = '../'.repeat((outPath.match(/\//g) || []).length);
     const pageTitle = slug === homeSlug || title === masterTitle ? masterTitle : `${title} — ${masterTitle}`;
     const headMeta = buildHeadMeta({
-      up, description: firstParagraphText(content), ogTitle: pageTitle, siteName: masterTitle, siteBaseUrl,
+      up, description: firstParagraphText(content), ogTitle: pageTitle, siteName: masterTitle, icons, picture,
     });
     const html = composeWebsiteShellPage({
       defaultCss, title: pageTitle, topBar: topBarFor(up, !!editor), content, headMeta,

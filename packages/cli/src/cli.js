@@ -277,8 +277,9 @@ Options:
                        and the files it reads and shows (not a file it only links
                        to); it opens from disk. Editable when the document is one
                        file; Save writes the page again, with the changes
-  --site-url <address> A website: where it is published. Its link previews name it,
-                       and so do its pages' copies (--one-file)
+  --site-url <address> A website: where it is published. It gives a page shared in a
+                       chat or a post its picture (the site's assets/icon-512.png),
+                       and its pages' copies (--one-file) lead there
   --one-file <slug>    A website: also write that page as one file beside it
                        (<slug>.html), from the same source, with everything
                        inside; its links lead to the published site. Needs
