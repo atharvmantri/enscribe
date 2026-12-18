@@ -84,14 +84,14 @@
                               "value": "First Chapter",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 6,
+                                  "column": 25,
+                                  "offset": 100
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 15,
-                                  "offset": 14
+                                  "line": 6,
+                                  "column": 38,
+                                  "offset": 113
                                 }
                               }
                             }
@@ -213,14 +213,14 @@
                               "value": "Approach",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 10,
+                                  "column": 26,
+                                  "offset": 193
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 10,
-                                  "offset": 9
+                                  "line": 10,
+                                  "column": 34,
+                                  "offset": 201
                                 }
                               }
                             }
@@ -340,14 +340,14 @@
                                   "value": "Detail",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 14,
+                                      "column": 28,
+                                      "offset": 283
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 8,
-                                      "offset": 7
+                                      "line": 14,
+                                      "column": 34,
+                                      "offset": 289
                                     }
                                   }
                                 }
@@ -454,14 +454,14 @@
                               "value": "Notation",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 18,
+                                  "column": 27,
+                                  "offset": 334
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 10,
-                                  "offset": 9
+                                  "line": 18,
+                                  "column": 35,
+                                  "offset": 342
                                 }
                               }
                             }
@@ -583,14 +583,14 @@
                               "value": "Symbols",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 22,
+                                  "column": 25,
+                                  "offset": 423
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 9,
-                                  "offset": 8
+                                  "line": 22,
+                                  "column": 32,
+                                  "offset": 430
                                 }
                               }
                             }

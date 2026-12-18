@@ -33,14 +33,14 @@
                           "value": "Config unknown-kwargs fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 31,
-                              "offset": 30
+                              "line": 2,
+                              "column": 41,
+                              "offset": 60
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Test Author",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 74
                         },
                         "end": {
-                          "line": 1,
-                          "column": 13,
-                          "offset": 12
+                          "line": 3,
+                          "column": 24,
+                          "offset": 85
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Introduction",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 12,
+                              "offset": 173
                             },
                             "end": {
-                              "line": 1,
-                              "column": 14,
-                              "offset": 13
+                              "line": 8,
+                              "column": 24,
+                              "offset": 185
                             }
                           }
                         }

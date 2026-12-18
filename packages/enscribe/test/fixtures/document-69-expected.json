@@ -67,14 +67,14 @@
                           "value": "Private numbering and inbound references",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 84
                             },
                             "end": {
-                              "line": 1,
-                              "column": 42,
-                              "offset": 41
+                              "line": 4,
+                              "column": 52,
+                              "offset": 124
                             }
                           }
                         }
@@ -175,28 +175,28 @@
                               "value": "A document figure.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 8,
+                                  "column": 29,
+                                  "offset": 223
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 20,
-                                  "offset": 19
+                                  "line": 8,
+                                  "column": 47,
+                                  "offset": 241
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 29,
+                              "offset": 223
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 8,
+                              "column": 47,
+                              "offset": 241
                             }
                           }
                         }
@@ -259,14 +259,14 @@
                           "value": "The inner figure resolves within the box: ",
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 15,
                               "column": 1,
-                              "offset": 1
+                              "offset": 541
                             },
                             "end": {
-                              "line": 2,
+                              "line": 15,
                               "column": 43,
-                              "offset": 43
+                              "offset": 583
                             }
                           }
                         },
@@ -291,28 +291,28 @@
                           "value": ".",
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 15,
                               "column": 59,
-                              "offset": 59
+                              "offset": 599
                             },
                             "end": {
-                              "line": 2,
+                              "line": 15,
                               "column": 60,
-                              "offset": 60
+                              "offset": 600
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 2,
+                          "line": 15,
                           "column": 1,
-                          "offset": 1
+                          "offset": 541
                         },
                         "end": {
-                          "line": 2,
+                          "line": 15,
                           "column": 60,
-                          "offset": 60
+                          "offset": 600
                         }
                       }
                     },
@@ -362,28 +362,28 @@
                                   "value": "An inner figure, numbered privately.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 17,
+                                      "column": 33,
+                                      "offset": 634
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 38,
-                                      "offset": 37
+                                      "line": 17,
+                                      "column": 69,
+                                      "offset": 670
                                     }
                                   }
                                 }
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 17,
+                                  "column": 33,
+                                  "offset": 634
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 38,
-                                  "offset": 37
+                                  "line": 17,
+                                  "column": 69,
+                                  "offset": 670
                                 }
                               }
                             }
@@ -545,14 +545,14 @@
                           "value": "Cross-referencing minipages",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 24,
+                              "column": 12,
+                              "offset": 904
                             },
                             "end": {
-                              "line": 1,
-                              "column": 29,
-                              "offset": 28
+                              "line": 24,
+                              "column": 39,
+                              "offset": 931
                             }
                           }
                         }
@@ -627,28 +627,28 @@
                           "value": "First sealed box.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 30,
+                              "column": 53,
+                              "offset": 1153
                             },
                             "end": {
-                              "line": 1,
-                              "column": 19,
-                              "offset": 18
+                              "line": 30,
+                              "column": 70,
+                              "offset": 1170
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 30,
+                          "column": 53,
+                          "offset": 1153
                         },
                         "end": {
-                          "line": 1,
-                          "column": 19,
-                          "offset": 18
+                          "line": 30,
+                          "column": 70,
+                          "offset": 1170
                         }
                       }
                     },
@@ -700,28 +700,28 @@
                           "value": "Second sealed box.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 32,
+                              "column": 54,
+                              "offset": 1226
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 32,
+                              "column": 72,
+                              "offset": 1244
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 32,
+                          "column": 54,
+                          "offset": 1226
                         },
                         "end": {
-                          "line": 1,
-                          "column": 20,
-                          "offset": 19
+                          "line": 32,
+                          "column": 72,
+                          "offset": 1244
                         }
                       }
                     },
@@ -879,14 +879,14 @@
                           "value": "Box-local footnotes",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 36,
+                              "column": 12,
+                              "offset": 1302
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 36,
+                              "column": 31,
+                              "offset": 1321
                             }
                           }
                         }
@@ -961,14 +961,14 @@
                           "value": "This box has a footnote.",
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 43,
                               "column": 1,
-                              "offset": 1
+                              "offset": 1551
                             },
                             "end": {
-                              "line": 2,
+                              "line": 43,
                               "column": 25,
-                              "offset": 25
+                              "offset": 1575
                             }
                           }
                         },
@@ -998,14 +998,14 @@
                       ],
                       "position": {
                         "start": {
-                          "line": 2,
+                          "line": 43,
                           "column": 1,
-                          "offset": 1
+                          "offset": 1551
                         },
                         "end": {
-                          "line": 2,
+                          "line": 43,
                           "column": 78,
-                          "offset": 78
+                          "offset": 1628
                         }
                       }
                     },
@@ -1055,14 +1055,14 @@
                                       "value": "The footnote is collected at the box bottom.",
                                       "position": {
                                         "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
+                                          "line": 43,
+                                          "column": 33,
+                                          "offset": 1583
                                         },
                                         "end": {
-                                          "line": 1,
-                                          "column": 46,
-                                          "offset": 45
+                                          "line": 43,
+                                          "column": 77,
+                                          "offset": 1627
                                         }
                                       }
                                     },
@@ -1090,14 +1090,14 @@
                                   ],
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 43,
+                                      "column": 33,
+                                      "offset": 1583
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 46,
-                                      "offset": 45
+                                      "line": 43,
+                                      "column": 77,
+                                      "offset": 1627
                                     }
                                   }
                                 }
@@ -1162,14 +1162,14 @@
                           "value": "Nested minipages",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 46,
+                              "column": 12,
+                              "offset": 1643
                             },
                             "end": {
-                              "line": 1,
-                              "column": 18,
-                              "offset": 17
+                              "line": 46,
+                              "column": 28,
+                              "offset": 1659
                             }
                           }
                         }
@@ -1244,28 +1244,28 @@
                           "value": "Outer content.",
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 52,
                               "column": 1,
-                              "offset": 1
+                              "offset": 1828
                             },
                             "end": {
-                              "line": 2,
+                              "line": 52,
                               "column": 15,
-                              "offset": 15
+                              "offset": 1842
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 2,
+                          "line": 52,
                           "column": 1,
-                          "offset": 1
+                          "offset": 1828
                         },
                         "end": {
-                          "line": 2,
+                          "line": 52,
                           "column": 15,
-                          "offset": 15
+                          "offset": 1842
                         }
                       }
                     },
@@ -1289,14 +1289,14 @@
                               "value": "Inner content with its own private figure: ",
                               "position": {
                                 "start": {
-                                  "line": 2,
+                                  "line": 55,
                                   "column": 1,
-                                  "offset": 1
+                                  "offset": 1896
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 55,
                                   "column": 44,
-                                  "offset": 44
+                                  "offset": 1939
                                 }
                               }
                             },
@@ -1346,28 +1346,28 @@
                                           "value": "Nested figure.",
                                           "position": {
                                             "start": {
-                                              "line": 1,
-                                              "column": 2,
-                                              "offset": 1
+                                              "line": 55,
+                                              "column": 78,
+                                              "offset": 1973
                                             },
                                             "end": {
-                                              "line": 1,
-                                              "column": 16,
-                                              "offset": 15
+                                              "line": 55,
+                                              "column": 92,
+                                              "offset": 1987
                                             }
                                           }
                                         }
                                       ],
                                       "position": {
                                         "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
+                                          "line": 55,
+                                          "column": 78,
+                                          "offset": 1973
                                         },
                                         "end": {
-                                          "line": 1,
-                                          "column": 16,
-                                          "offset": 15
+                                          "line": 55,
+                                          "column": 92,
+                                          "offset": 1987
                                         }
                                       }
                                     }
@@ -1378,14 +1378,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 55,
                               "column": 1,
-                              "offset": 1
+                              "offset": 1896
                             },
                             "end": {
-                              "line": 2,
+                              "line": 55,
                               "column": 93,
-                              "offset": 93
+                              "offset": 1988
                             }
                           }
                         },
@@ -1472,14 +1472,14 @@
                           "value": "External pulls are forbidden",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 59,
+                              "column": 12,
+                              "offset": 2005
                             },
                             "end": {
-                              "line": 1,
-                              "column": 30,
-                              "offset": 29
+                              "line": 59,
+                              "column": 40,
+                              "offset": 2033
                             }
                           }
                         }
@@ -1608,14 +1608,14 @@
                           "value": "This box tries to pull an external asset: ",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 64,
+                              "column": 23,
+                              "offset": 2194
                             },
                             "end": {
-                              "line": 1,
-                              "column": 44,
-                              "offset": 43
+                              "line": 64,
+                              "column": 65,
+                              "offset": 2236
                             }
                           }
                         },
@@ -1639,14 +1639,14 @@
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 64,
+                          "column": 23,
+                          "offset": 2194
                         },
                         "end": {
-                          "line": 1,
-                          "column": 71,
-                          "offset": 70
+                          "line": 64,
+                          "column": 92,
+                          "offset": 2263
                         }
                       }
                     },

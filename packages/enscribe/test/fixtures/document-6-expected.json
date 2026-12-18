@@ -33,14 +33,14 @@
                           "value": "Cross-reference test fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 30,
-                              "offset": 29
+                              "line": 2,
+                              "column": 40,
+                              "offset": 59
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Ariel Balter",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 73
                         },
                         "end": {
-                          "line": 1,
-                          "column": 14,
-                          "offset": 13
+                          "line": 3,
+                          "column": 25,
+                          "offset": 85
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Equations with various numbering states",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 12,
+                              "offset": 140
                             },
                             "end": {
-                              "line": 1,
-                              "column": 41,
-                              "offset": 40
+                              "line": 8,
+                              "column": 51,
+                              "offset": 179
                             }
                           }
                         }
@@ -1397,14 +1397,14 @@
                           "value": "References to equations",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 31,
+                              "column": 12,
+                              "offset": 591
                             },
                             "end": {
-                              "line": 1,
-                              "column": 25,
-                              "offset": 24
+                              "line": 31,
+                              "column": 35,
+                              "offset": 614
                             }
                           }
                         }
@@ -1719,14 +1719,14 @@
                           "value": "Figures",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 42,
+                              "column": 12,
+                              "offset": 1108
                             },
                             "end": {
-                              "line": 1,
-                              "column": 9,
-                              "offset": 8
+                              "line": 42,
+                              "column": 19,
+                              "offset": 1115
                             }
                           }
                         }
@@ -1827,28 +1827,28 @@
                               "value": "An African elephant photographed in Tanzania.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 46,
+                                  "column": 51,
+                                  "offset": 1207
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 47,
-                                  "offset": 46
+                                  "line": 46,
+                                  "column": 96,
+                                  "offset": 1252
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 46,
+                              "column": 51,
+                              "offset": 1207
                             },
                             "end": {
-                              "line": 1,
-                              "column": 47,
-                              "offset": 46
+                              "line": 46,
+                              "column": 96,
+                              "offset": 1252
                             }
                           }
                         }
@@ -1920,28 +1920,28 @@
                               "value": "A scatter plot (stand-in for a second numbered figure).",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 50,
+                                  "column": 47,
+                                  "offset": 1366
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 57,
-                                  "offset": 56
+                                  "line": 50,
+                                  "column": 102,
+                                  "offset": 1421
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 50,
+                              "column": 47,
+                              "offset": 1366
                             },
                             "end": {
-                              "line": 1,
-                              "column": 57,
-                              "offset": 56
+                              "line": 50,
+                              "column": 102,
+                              "offset": 1421
                             }
                           }
                         }
@@ -2015,28 +2015,28 @@
                               "value": "Another elephant (stand-in for an unnumbered labeled figure).",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 54,
+                                  "column": 57,
+                                  "offset": 1551
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 63,
-                                  "offset": 62
+                                  "line": 54,
+                                  "column": 118,
+                                  "offset": 1612
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 54,
+                              "column": 57,
+                              "offset": 1551
                             },
                             "end": {
-                              "line": 1,
-                              "column": 63,
-                              "offset": 62
+                              "line": 54,
+                              "column": 118,
+                              "offset": 1612
                             }
                           }
                         }
@@ -2138,14 +2138,14 @@
                           "value": "Notes",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 59,
+                              "column": 12,
+                              "offset": 1704
                             },
                             "end": {
-                              "line": 1,
-                              "column": 7,
-                              "offset": 6
+                              "line": 59,
+                              "column": 17,
+                              "offset": 1709
                             }
                           }
                         }
@@ -2426,14 +2426,14 @@
                                   "value": "Galton coined the term \"regression\" in 1886 while studying the heights of parents and their adult children.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 61,
+                                      "column": 54,
+                                      "offset": 1765
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 109,
-                                      "offset": 108
+                                      "line": 61,
+                                      "column": 161,
+                                      "offset": 1872
                                     }
                                   }
                                 },
@@ -2461,14 +2461,14 @@
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 61,
+                                  "column": 54,
+                                  "offset": 1765
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 109,
-                                  "offset": 108
+                                  "line": 61,
+                                  "column": 161,
+                                  "offset": 1872
                                 }
                               }
                             }
@@ -2505,14 +2505,14 @@
                           "value": "Edge cases",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 68,
+                              "column": 12,
+                              "offset": 2100
                             },
                             "end": {
-                              "line": 1,
-                              "column": 12,
-                              "offset": 11
+                              "line": 68,
+                              "column": 22,
+                              "offset": 2110
                             }
                           }
                         }
@@ -2994,14 +2994,14 @@
                               "value": "This note has no id and cannot be cross-referenced.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 63,
+                                  "column": 26,
+                                  "offset": 1931
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 53,
-                                  "offset": 52
+                                  "line": 63,
+                                  "column": 77,
+                                  "offset": 1982
                                 }
                               }
                             },
@@ -3029,14 +3029,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 63,
+                              "column": 26,
+                              "offset": 1931
                             },
                             "end": {
-                              "line": 1,
-                              "column": 53,
-                              "offset": 52
+                              "line": 63,
+                              "column": 77,
+                              "offset": 1982
                             }
                           }
                         }

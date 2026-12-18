@@ -67,14 +67,14 @@
                           "value": "Equations",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 211
                             },
                             "end": {
-                              "line": 1,
-                              "column": 11,
-                              "offset": 10
+                              "line": 6,
+                              "column": 21,
+                              "offset": 220
                             }
                           }
                         }
@@ -1256,14 +1256,14 @@
                           "value": "Figures",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 20,
+                              "column": 12,
+                              "offset": 505
                             },
                             "end": {
-                              "line": 1,
-                              "column": 9,
-                              "offset": 8
+                              "line": 20,
+                              "column": 19,
+                              "offset": 512
                             }
                           }
                         }
@@ -1329,28 +1329,28 @@
                               "value": "A figure with an id is numbered.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 22,
+                                  "column": 33,
+                                  "offset": 547
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 34,
-                                  "offset": 33
+                                  "line": 22,
+                                  "column": 65,
+                                  "offset": 579
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 22,
+                              "column": 33,
+                              "offset": 547
                             },
                             "end": {
-                              "line": 1,
-                              "column": 34,
-                              "offset": 33
+                              "line": 22,
+                              "column": 65,
+                              "offset": 579
                             }
                           }
                         }
@@ -1387,28 +1387,28 @@
                               "value": "A figure with no id is not numbered.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 24,
+                                  "column": 22,
+                                  "offset": 603
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 38,
-                                  "offset": 37
+                                  "line": 24,
+                                  "column": 58,
+                                  "offset": 639
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 24,
+                              "column": 22,
+                              "offset": 603
                             },
                             "end": {
-                              "line": 1,
-                              "column": 38,
-                              "offset": 37
+                              "line": 24,
+                              "column": 58,
+                              "offset": 639
                             }
                           }
                         }
@@ -1509,28 +1509,28 @@
                               "value": "A figure with an id, marked -numbered.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 28,
+                                  "column": 44,
+                                  "offset": 791
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 40,
-                                  "offset": 39
+                                  "line": 28,
+                                  "column": 82,
+                                  "offset": 829
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 28,
+                              "column": 44,
+                              "offset": 791
                             },
                             "end": {
-                              "line": 1,
-                              "column": 40,
-                              "offset": 39
+                              "line": 28,
+                              "column": 82,
+                              "offset": 829
                             }
                           }
                         }
@@ -1565,14 +1565,14 @@
                           "value": "Tables",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 30,
+                              "column": 12,
+                              "offset": 843
                             },
                             "end": {
-                              "line": 1,
-                              "column": 8,
-                              "offset": 7
+                              "line": 30,
+                              "column": 18,
+                              "offset": 849
                             }
                           }
                         }
@@ -1816,14 +1816,14 @@
                           "value": "Theorems",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 44,
+                              "column": 12,
+                              "offset": 1063
                             },
                             "end": {
-                              "line": 1,
-                              "column": 10,
-                              "offset": 9
+                              "line": 44,
+                              "column": 20,
+                              "offset": 1071
                             }
                           }
                         }
@@ -1875,28 +1875,28 @@
                           "value": "A theorem with an id is numbered.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 46,
+                              "column": 22,
+                              "offset": 1095
                             },
                             "end": {
-                              "line": 1,
-                              "column": 35,
-                              "offset": 34
+                              "line": 46,
+                              "column": 55,
+                              "offset": 1128
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 46,
+                          "column": 22,
+                          "offset": 1095
                         },
                         "end": {
-                          "line": 1,
-                          "column": 35,
-                          "offset": 34
+                          "line": 46,
+                          "column": 55,
+                          "offset": 1128
                         }
                       }
                     }
@@ -1932,28 +1932,28 @@
                           "value": "A theorem with no id is not numbered.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 48,
+                              "column": 12,
+                              "offset": 1142
                             },
                             "end": {
-                              "line": 1,
-                              "column": 39,
-                              "offset": 38
+                              "line": 48,
+                              "column": 49,
+                              "offset": 1179
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 48,
+                          "column": 12,
+                          "offset": 1142
                         },
                         "end": {
-                          "line": 1,
-                          "column": 39,
-                          "offset": 38
+                          "line": 48,
+                          "column": 49,
+                          "offset": 1179
                         }
                       }
                     }
@@ -1986,14 +1986,14 @@
                           "value": "Boxes",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 50,
+                              "column": 12,
+                              "offset": 1193
                             },
                             "end": {
-                              "line": 1,
-                              "column": 7,
-                              "offset": 6
+                              "line": 50,
+                              "column": 17,
+                              "offset": 1198
                             }
                           }
                         }
@@ -2110,28 +2110,28 @@
                           "value": "This box has an id.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 54,
+                              "column": 42,
+                              "offset": 1361
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 54,
+                              "column": 61,
+                              "offset": 1380
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 54,
+                          "column": 42,
+                          "offset": 1361
                         },
                         "end": {
-                          "line": 1,
-                          "column": 21,
-                          "offset": 20
+                          "line": 54,
+                          "column": 61,
+                          "offset": 1380
                         }
                       }
                     },
@@ -2197,28 +2197,28 @@
                           "value": "This box has no id.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 56,
+                              "column": 36,
+                              "offset": 1418
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 56,
+                              "column": 55,
+                              "offset": 1437
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 56,
+                          "column": 36,
+                          "offset": 1418
                         },
                         "end": {
-                          "line": 1,
-                          "column": 21,
-                          "offset": 20
+                          "line": 56,
+                          "column": 55,
+                          "offset": 1437
                         }
                       }
                     }
@@ -2251,14 +2251,14 @@
                           "value": "References",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 58,
+                              "column": 12,
+                              "offset": 1451
                             },
                             "end": {
-                              "line": 1,
-                              "column": 12,
-                              "offset": 11
+                              "line": 58,
+                              "column": 22,
+                              "offset": 1461
                             }
                           }
                         }
