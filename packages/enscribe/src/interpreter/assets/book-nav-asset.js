@@ -211,8 +211,8 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
 // docks). The reading column centers as a single column and each nav becomes a FIXED dock on its
 // chosen side, z-index ABOVE the scrolling content — so a right dock over right-margin notes lets the
 // notes pass BEHIND it (the ruling's required stacking; margin-css.js owns the note gutter itself).
-// The `top:` offset reads `--enscribe-site-nav-height` (0 on a standalone/single-page book, 3.25rem
-// on a website page), so the same rule tucks the docks under the website top bar automatically — no
+// The `top:` offset reads `--enscribe-site-nav-height` (0 on a standalone/single-page book; on a website
+// page the bar's height, stated once, #782), so the same rule tucks the docks under the website top bar automatically — no
 // per-surface override. Injected only when floating (default books stay the sticky-grid, byte-stable),
 // so it lives OUTSIDE default.css like BOOK_NAV_NOLEFT_CSS; it must be injected AFTER the base sheet
 // (all four channels do) and AFTER CHAPTER_ARROWS_CSS (so the float override of the gutter chevrons
