@@ -476,9 +476,14 @@ enter the map, so it is no setting to every reader. A recognized key with an
 unusable value (`strict-mode=tue`, `toc-depth=three`, `number-sections=yes`)
 emits one `config:invalid-value` warning through the #402 diagnostics seam —
 naming the key, the offending value, and the accepted values, anchored at the
-authored position — and the reader's existing default still applies. Nothing is
-marked in the page, as for every bad setting (`principles.md`, "Always both
-channels"), and the build never stops.
+authored position — and **does not enter the map** (#529, ruled 2026-12-18): like a
+retired word, it is no setting, and like any later entry of the same key it replaces an
+earlier one, so the key is unset. Every reader then applies its own default, which is
+what the warning says ("the default applies"), with no reader checking a value of its
+own: a reader is only ever given a value its key accepts. Nothing is marked in the page,
+as for every bad setting (`principles.md`, "Always both channels"), and the build never
+stops. (Before #529, the warned value stayed in the map, and the shared boolean read
+took any word but `false` as `true`, against the warning.)
 Free-valued keys (`toc-title`, `bibliography-heading`, the reserved keys) and the
 `ref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
 checked at a different layer** (#436): its value space is the CSL templates
@@ -1294,10 +1299,8 @@ citation style, and the pages of a print export.
 
 **An invalid value** (`<config number-equations=label />`) gets one
 `config:invalid-value` warning at config discovery (§3.2): `expected true or
-false (or the bare flag form); the default applies`. The boolean read, shared by every
-boolean setting, treats a word it does not know as `true`, so every element of the kind is
-numbered, contrary to the warning: #529, open for every boolean setting alike. The numbering
-keys have no read of their own that would answer otherwise.
+false (or the bare flag form); the default applies`. It is no setting (§3.2, #529), so the
+element's label decides, as the warning says.
 
 A `<minipage>`'s contents are numbered by the box's own numbering settings, not
 the document's (`minipage.md`, "The seal policy").
