@@ -1057,11 +1057,9 @@ function emitBlock(node, indent) {
 /**
  * Extract <caption> / <title> child tags from a frameable's content,
  * mirroring the HTML-side `extractFrameableChildren` in
- * `enscribe/interpreter/src/lib/frameable.js`. Falls back to reading
- * caption / title from kwargs when no child tag exists (the same
- * opaque-content fallback the HTML side uses; in JATS export the
- * fallback is uniformly applied since table/csv/tsv/svg etc. all have
- * opaque or mixed content).
+ * `enscribe/interpreter/src/lib/frameable.js`: in its content, or beside
+ * a body kept as written (`parts`). An attribute `caption=` or `title=`
+ * is such a child once read; nothing reads it as a string.
  *
  * Returns { caption, title, body } where caption + title are arrays of
  * mdast inline nodes (or null) and body is the remaining content

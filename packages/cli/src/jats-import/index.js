@@ -824,21 +824,27 @@ function refNode(target) {
 
 /**
  * A frameable's caption as the child a body kept as written carries beside it (`parts`; "Attributes that are content",
- * #515): its words, in a paragraph. Empty where it has none.
+ * #515): its content (captionInline), in a paragraph, on one line. Empty where it has none.
  */
 function captionParts(el) {
-  const words = captionText(el);
-  return words ? [makeTag('caption', [{ type: 'paragraph', children: [{ type: 'text', value: words }] }])] : [];
+  const inline = oneLineInline(captionInline(el));
+  return inline.length ? [makeTag('caption', [{ type: 'paragraph', children: inline }])] : [];
 }
 /** A tag carrying `parts` beside its body kept as written, where it has any. */
 const withParts = (tag, parts) => (parts.length ? Object.assign(tag, { parts }) : tag);
 
-/** Inline text of a frameable's `<caption>` (`<title>` + `<p>`), as a string. */
-function captionText(el) {
-  const cap = childEl(el, 'caption');
-  if (!cap) return null;
-  const txt = textOf(cap).replace(/\s+/g, ' ').trim();
-  return txt || null;
+/**
+ * Inline nodes on one line, as a caption's or a title's words were: each run of white space in their text one space,
+ * none at either end. (A line break in XML's text is the file's, not the author's.)
+ */
+function oneLineInline(nodes) {
+  const out = nodes.map((n) => (n.type === 'text' ? { ...n, value: n.value.replace(/\s+/g, ' ') } : n));
+  while (out.length && out[0].type === 'text' && !out[0].value.trim()) out.shift();
+  while (out.length && out[out.length - 1].type === 'text' && !out[out.length - 1].value.trim()) out.pop();
+  if (out[0]?.type === 'text') out[0] = { ...out[0], value: out[0].value.trimStart() };
+  const last = out.length - 1;
+  if (out[last]?.type === 'text') out[last] = { ...out[last], value: out[last].value.trimEnd() };
+  return out;
 }
 
 /** Inline nodes of a frameable's `<caption>` (`<title>` then `<p>`), formatting kept. */
@@ -1170,9 +1176,10 @@ function resolveStatementTarget(rid) {
 
 /**
  * `<statement content-type="X">` → the matching theorem-family element. `<label>`
- * is dropped (Enscribe re-numbers); `<title>` → the `name=` kwarg; the body `<p>`s
- * are the content; the id gains the type's colon-prefix so cross-references
- * resolve. An unknown content-type falls back to `<theorem>` with a warning.
+ * is dropped (Enscribe re-numbers); `<title>` → its `<name>` child, read as any
+ * inline content is (convertInline); the body `<p>`s are the content; the id gains
+ * the type's colon-prefix so cross-references resolve. An unknown content-type
+ * falls back to `<theorem>` with a warning.
  */
 function convertStatement(st) {
   const ct = st.attributes['content-type'] || '';
@@ -1180,10 +1187,10 @@ function convertStatement(st) {
   if (!info) { noteDropped(`statement(content-type=${ct || '?'} → theorem)`, st); info = STATEMENT_TYPE.theorem; }
   const id = info.prefix ? prefixId(st.attributes.id, info.prefix) : (st.attributes.id || null);
   const titleEl = childEl(st, 'title');
-  const name = titleEl ? textOf(titleEl).replace(/\s+/g, ' ').trim() : null;
+  const name = titleEl ? oneLineInline(convertInline(titleEl.children)) : [];
   const body = convertBlocks(st.children.filter((c) => c.name !== 'label' && c.name !== 'title'), 99);
-  // Its name is content, its `<name>` child, first ("Attributes that are content", #850): here its words.
-  return makeTag(info.tag, [...(name ? [makeTag('name', [{ type: 'text', value: name }])] : []), ...body], { id });
+  // Its name is content, its `<name>` child, first ("Attributes that are content", #850).
+  return makeTag(info.tag, [...(name.length ? [makeTag('name', name)] : []), ...body], { id });
 }
 
 /**

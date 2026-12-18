@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['jats', 'import', 'export', 'code']);
+const NOT_YET = new Set(['import', 'export', 'code']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -65,7 +65,9 @@ function imported(files, name) {
     const said = { text: '', write(s) { this.text += s; return true; } };
     const out = { text: '', write() { return true; } };
     const target = join(dir, 'imported.emd');
-    const code = run(['import', join(dir, name), '--emd', '-o', target], { stdout: out, stderr: said });
+    // A JATS file has its own command (import-jats); every other format goes through Pandoc (import).
+    const command = name.endsWith('.xml') ? 'import-jats' : 'import';
+    const code = run([command, join(dir, name), '--emd', '-o', target], { stdout: out, stderr: said });
     return { code, emd: existsSync(target) ? readFileSync(target, 'utf8') : '', said: said.text.replace(/\s+/g, ' ') };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
