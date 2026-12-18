@@ -69,8 +69,10 @@ Every frameable element carries the identical attribute set:
   `border="2px dashed red"`) is ignored — the raw-CSS escape hatch is out of
   scope. (See per-member defaults below for which way `border` defaults; on the
   float members a named look applies to the framed form, as `+border` does.)
-- **`numbered`** — opt-in/opt-out boolean. `+numbered` / `-numbered`
-  (or `numbered=true|false`). Per-member default below.
+- **`numbered`** — `+numbered` / `-numbered` (or `numbered=true|false`). Whether a
+  member is numbered is the one rule of every counted kind (`interpreter.md` §3.7):
+  its own flag, then the document's setting for its kind, then its label. No member
+  has a default of its own, and a caption plays no part.
 
 ### Caption and title are content, not strings
 
@@ -165,26 +167,22 @@ non-frameable element needs a box or a caption, wrap it in a `<frame>`
 
 ## Per-member defaults
 
-`border` and `numbered` default differently by nature. Both are always
-overridable.
+`border` defaults by nature, and is always overridable. `numbered` has no per-member
+default: every member is numbered by the one rule of the counted kinds
+(`interpreter.md` §3.7, ruled 2026-12-17 on #836), its own flag, then the document's
+setting for its kind, then its label.
 
-| Nature | Members | `border` default | `numbered` default |
-|---|---|---|---|
-| Content float | `<fig>`, `<svg>`, `<mermaid>`, `<abc>`, DSL blocks | **off** | **on** |
-| Content float | `<table>`, `<csv>`, `<tsv>` | off | on |
-| Future member (surface unbuilt) | `<code>` / `<code-block>` | — | — *(no frameable surface or numbering today; both are future work)* |
-| Boxed float | `<frame>`, `<minipage>` | **on** | **on** |
-| Boxed prose | `<aside>` | **on** | **off** |
+| Nature | Members | `border` default |
+|---|---|---|
+| Content float | `<fig>`, `<svg>`, `<mermaid>`, `<abc>`, DSL blocks | **off** |
+| Content float | `<table>`, `<csv>`, `<tsv>` | off |
+| Future member (surface unbuilt) | `<code>` / `<code-block>` | — *(no frameable surface or numbering today; both are future work)* |
+| Boxed float | `<frame>`, `<minipage>` | **on** |
+| Boxed prose | `<aside>` | **on** |
 
-The rule (#272): **numbered by default is now universal across the
-frameables** — a content float wants a number, and a boxed float (`<frame>`,
-`<minipage>`) is numbered too so authors don't have to remember a per-member
-exception. The lone hold-out is `<aside>`: boxed prose is, by convention, a
-one-off callout that needs no cross-reference number, so it is **not
-numbered by default**. Any member's number is switchable: `-numbered` on a
-float/box that should not count, `+numbered` on an `<aside>` that should.
-Border defaults split the other way: floats start unframed and switch a
-border *on* when wanted; boxes are framed by default.
+Floats start unframed and switch a border *on* when wanted; boxes are framed by
+default. (Before the one rule, #272 made "numbered by default" universal across the
+frameables but `<aside>`; that per-member default is gone.)
 
 Numbered frameables share the **`figure`** counter by default
 (`<fig>`/`<svg>`/`<mermaid>`/`<abc>`/`<frame>`), except `<table>`/`<csv>`/`<tsv>`
@@ -273,13 +271,13 @@ members: JATS import maps `<boxed-text>` back to `<aside>` (carrying
 
 ## Authoring examples
 
-**Figure (float; numbered by default, unframed by default).**
+**Figure (float; numbered by its label, unframed by default).**
 
 ```
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 ```
 
-**Callout (boxed prose; framed by default, not numbered by default).**
+**Callout (boxed prose; framed by default, not numbered: it has no label).**
 
 ```
 <aside type=warning | Calibrate before every run.>
@@ -303,8 +301,8 @@ members: JATS import maps `<boxed-text>` back to `<aside>` (carrying
 >
 ```
 
-**Numbered, cross-referenced frame** (numbered by default since #272, shares
-the figure counter):
+**Numbered, cross-referenced frame** (numbered by its label, sharing the figure
+counter):
 
 ```
 <frame #fig:setup | <caption | Experimental setup.>>
@@ -318,7 +316,7 @@ with the surface, caption-and-title-as-content, and per-member defaults above �
 `<code>` / `<code-block>` excepted, since their frameable surface is future (per
 the members note above); today they render as plain code elements. `<aside>` is
 a built frameable member: it carries `title` / `caption` / `border` (default on) /
-`numbered` (default off, the `box` series) alongside its `type` taxonomy and
+`numbered` (by the one rule, the `box` series) alongside its `type` taxonomy and
 `<boxed-text>` export. Callouts/admonitions are `<aside type=…>` (no separate
 element), per "Callouts and admonitions" above.
 
@@ -345,8 +343,8 @@ These were the genuinely-undecided points; the #31 build resolved them:
   that child at the normalize-to-canonical gate. Same treatment the caption gets.
 - **A numbered `<aside>` gets its OWN counter** — the **`box`** series
   ("Box N"), with config key `number-boxes` and ref-prefix `box`. It does *not*
-  share the `figure` counter. `<aside>` is **not numbered by default**;
-  `+numbered` opts it into the box series. (Per-type callout numbering —
+  share the `figure` counter. An `<aside>` is numbered by the one rule
+  (`interpreter.md` §3.7): a label, `+numbered`, or `number-boxes`. (Per-type callout numbering —
   "Note 1" / "Tip 1" — is deferred; a numbered aside counts in the single `box`
   series regardless of `type`.)
 - **`<aside>` is handler-strategy.** Gaining the frameable surface moved

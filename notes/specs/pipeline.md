@@ -1009,15 +1009,15 @@ These are processed by `enscribeConfigDiscovery` and stored in
 | key | type | consumed by | effect |
 |-----|------|-------------|--------|
 | `citation-style` | CSL style name | `buildCitationIndex` | Citation format (default: `chicago-author-date`) |
-| `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` \| `'labeled'` | `enscribeNumbering` | Which elements of that kind are numbered (`interpreter.md` §3.7) |
+| `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` | `enscribeNumbering` | Which elements of that kind are numbered: every one, or none; with no setting, those with a label (`interpreter.md` §3.7, the one rule) |
 | `bibliography-heading` | string | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
 | `ref-prefix-eqn` | string | `enscribeRefResolution` | Override "equation" word in ref labels |
 | `ref-prefix-fig` | string | `enscribeRefResolution` | Override "figure" word in ref labels |
 | *(other `ref-prefix-*` keys)* | string | `enscribeRefResolution` | Override any prefix word |
 
 Config values are strings; a bare boolean flag (`<config toc />`) is stored as
-`'true'`. How the `number-*` values are read, `labeled` included, is specified in
-`interpreter.md` §3.7.
+`'true'`. How the `number-*` values are read is specified in `interpreter.md` §3.7
+(the word `labeled` is still accepted there, meaning what no setting means).
 
 ---
 
