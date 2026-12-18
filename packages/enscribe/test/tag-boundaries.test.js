@@ -343,6 +343,13 @@ const noErrors = (html, what) => {
     noErrors(html, what);
     assert.ok(html.includes(holds), `${what}: holds ${JSON.stringify(holds)} — ${html}`);
   }
+  // It does not reach past a blank line (#669): a code span holding an opener, its closer paragraphs later.
+  {
+    const html = body('<section | The `<code>` tag>\n\nA line with `</code>` in it.\n');
+    noErrors(html, 'an opener in a code span, its closer after a blank line');
+    assert.ok(/<h2>The <code>&#x3C;code><\/code> tag<\/h2>/.test(html), `the title is as it was — ${html}`);
+    assert.ok(html.includes('<p>A line with <code>&#x3C;/code></code> in it.</p>'), `the paragraph after it is its own — ${html}`);
+  }
   // The finder and the grammar end the outer tag at the same place.
   const contents = [
     '<inline-code>a `> b</inline-code>', '<code>a > b</code>', '<inline-math>a > b</inline-math>', '<code title="t">a>b</code>',

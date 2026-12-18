@@ -8,6 +8,7 @@ import { makeHeldParagraph } from './held-paragraph.js'
 import { SIGIL_TO_TAGNAME, TAGNAME_TO_SIGIL, FOOTNOTE_SIGN, ITEM_SIGNS, SHORTCUT_SIGNS, SHORTCUT_BRACES } from '../core/tagname-sigil-map.js'
 import { FOOTNOTE_SIGIL_TAGNAME } from './from-markdown.js'
 import { VOID_ELEMENTS, SELF_NESTABLE_CONTAINERS } from '../core/tag-forms.js'
+import { VERBATIM_KINDS } from '../core/dsl-registry.js'
 
 /**
  * The one close rule of every construct the finder claims: its source ends at its closer
@@ -329,6 +330,8 @@ const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
 //     shortcut at the top of the content, spans are not recognised (as in the grammar);
 //   - a nested math or code sigil (`<$`, `<$$`, `` <` ``, `` <``` ``) is read to its mirrored
 //     closer, its content opaque;
+//   - the long form of a tag whose words are read as they stand (`<inline-code>…</inline-code>`) is read to
+//     its own closer, its content opaque (#812, VERBATIM_LONG);
 //   - any other `<` followed by a letter, `#`, `^` or `/` opens a nested construct, which a `>`
 //     closes.
 // A heading sign's body is read by the same rule with the sign's closer (`#>`, `##>`, `###>`) in
@@ -474,6 +477,168 @@ function nestedSigil(marker, count) {
   }
 }
 
+// The tags whose words are read as they stand, by name: the parser's table (core/dsl-registry.js), whose keys also
+// hold the sigils. The grammar reads the same set (grammar/enscribe.peggy, NestedVerbatimLong).
+const VERBATIM_NAMES = new Set([...VERBATIM_KINDS.keys()].filter((name) => /^[a-zA-Z]/.test(name)))
+
+/**
+ * After a `<` in content, at a letter: the long form of a tag whose words are read as they stand, read to its own
+ * closer as one unit, as a nested sign is (#812; shorthand-syntax.md, "Closing rules — Short form"). Its opener is
+ * a long-form opener: a name in VERBATIM_NAMES, settings read as a named tag's are (a quoted value is one unit, so
+ * is an escaped `|`), no `|` before its `>` and no `/>`. Its content runs to the first closer of its name, and not
+ * past a blank line, as a long form opened in a line does not (#669). Anything else is no such long form, and the `<`
+ * is read as any other (`nestedConstruct`).
+ * @type {import('micromark-util-types').Construct}
+ */
+const VERBATIM_LONG = { tokenize: tokenizeVerbatimLong, partial: true }
+
+/** Peek: a line ending, then a blank line (spaces or tabs, then a line ending or the end). */
+const BLANK_LINE_NEXT = { tokenize: tokenizeBlankLineNext, partial: true }
+
+/** @type {Tokenizer} */
+function tokenizeBlankLineNext(effects, ok, nok) {
+  return lineEnding
+
+  /** @param {Code} code */
+  function lineEnding(code) {
+    if (!markdownLineEnding(code)) return nok(code)
+    effects.enter('lineEnding')
+    effects.consume(code)
+    effects.exit('lineEnding')
+    return spaces
+  }
+
+  /** @param {Code} code */
+  function spaces(code) {
+    if (markdownSpace(code)) {
+      effects.enter('whitespace')
+      return spaceRun(code)
+    }
+    return code === null || markdownLineEnding(code) ? ok(code) : nok(code)
+  }
+
+  /** @param {Code} code */
+  function spaceRun(code) {
+    if (markdownSpace(code)) {
+      effects.consume(code)
+      return spaceRun
+    }
+    effects.exit('whitespace')
+    return code === null || markdownLineEnding(code) ? ok(code) : nok(code)
+  }
+}
+
+/** @type {Tokenizer} */
+function tokenizeVerbatimLong(effects, ok, nok) {
+  /** @type {number[]} */ const name = []
+  return readName
+
+  /** @param {Code} code */
+  function readName(code) {
+    if (code !== null && (name.length === 0 ? isAsciiAlphaCode(code) : isTagNameContinueCode(code))) {
+      name.push(code)
+      effects.consume(code)
+      return readName
+    }
+    return VERBATIM_NAMES.has(String.fromCharCode(...name)) ? opener(code) : nok(code)
+  }
+
+  /** @param {Code} code */
+  function opener(code) {
+    if (code === null || code === PIPE) return nok(code)
+    if (markdownLineEnding(code)) {
+      lineEndingInRaw(effects, code)
+      return opener
+    }
+    if (code === GT) {
+      effects.consume(code)
+      return body
+    }
+    if (code === SLASH) {
+      effects.consume(code)
+      return afterSlash
+    }
+    if (code === DQUOTE || code === SQUOTE) {
+      effects.consume(code)
+      return quotedValue(effects, code, opener, nok)
+    }
+    if (code === BACKSLASH) {
+      effects.consume(code)
+      return afterBackslash
+    }
+    effects.consume(code)
+    return opener
+  }
+
+  /** @param {Code} code */
+  function afterSlash(code) {
+    return code === GT ? nok(code) : opener(code)
+  }
+
+  /** @param {Code} code */
+  function afterBackslash(code) {
+    if (code === PIPE || code === BACKSLASH) {
+      effects.consume(code)
+      return opener
+    }
+    return opener(code)
+  }
+
+  /** @param {Code} code */
+  function body(code) {
+    if (code === null) return nok(code)
+    if (markdownLineEnding(code)) return effects.check(BLANK_LINE_NEXT, nok, lineInBody)(code)
+    if (code === LT) return effects.attempt({ tokenize: tokenizeCloser, partial: true }, ok, bodyChar)(code)
+    effects.consume(code)
+    return body
+  }
+
+  /** @param {Code} code */
+  function bodyChar(code) {
+    effects.consume(code)
+    return body
+  }
+
+  /** @param {Code} code — a line ending in the content, a line with words after it */
+  function lineInBody(code) {
+    lineEndingInRaw(effects, code)
+    return body
+  }
+
+  /** @type {Tokenizer} */
+  function tokenizeCloser(closeEffects, closeOk, closeNok) {
+    let at = 0
+    return lt
+
+    /** @param {Code} code */
+    function lt(code) {
+      if (code !== LT) return closeNok(code)
+      closeEffects.consume(code)
+      return slash
+    }
+
+    /** @param {Code} code */
+    function slash(code) {
+      if (code !== SLASH) return closeNok(code)
+      closeEffects.consume(code)
+      return nameChar
+    }
+
+    /** @param {Code} code */
+    function nameChar(code) {
+      if (at < name.length) {
+        if (code !== name[at]) return closeNok(code)
+        closeEffects.consume(code)
+        at++
+        return nameChar
+      }
+      if (code !== GT) return closeNok(code)
+      closeEffects.consume(code)
+      return closeOk
+    }
+  }
+}
+
 const NESTED_DOLLAR_2 = nestedSigil(DOLLAR, 2)
 const NESTED_DOLLAR_1 = nestedSigil(DOLLAR, 1)
 const NESTED_GRAVE_3 = nestedSigil(GRAVE, 3)
@@ -567,8 +732,8 @@ function tagContent(effects, { close, eof, closer }) {
   function afterLt(code) {
     if (code === DOLLAR) return effects.attempt(NESTED_DOLLAR_2, content, effects.attempt(NESTED_DOLLAR_1, content, nestedConstruct))(code)
     if (code === GRAVE) return effects.attempt(NESTED_GRAVE_3, content, effects.attempt(NESTED_GRAVE_1, content, nestedConstruct))(code)
+    if (isAsciiAlphaCode(code)) return effects.attempt(VERBATIM_LONG, content, nestedConstruct)(code)
     if (
-      isAsciiAlphaCode(code) ||
       (code !== null && SIGIL_CHARS.has(code)) ||
       code === FOOTNOTE ||   // a nested `<^ …>` footnote sigil (#416) balances like any tag
       code === SLASH
