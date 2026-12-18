@@ -657,7 +657,7 @@ const _aside = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this aside is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-boxes />`, or\n`number-boxes=false`), then its label: with neither, a aside is\nnumbered when it has a label, and not otherwise. A numbered aside\ncounts in its OWN \"Box N\" series (the `box` counter, ref-prefix\n`box`), not the figure counter.\n",
+          "notes": "Whether this aside is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-boxes />`, or\n`number-boxes=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). A numbered aside counts in its\nOWN \"Box N\" series (the `box` counter, ref-prefix `box`), not the figure\ncounter.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -2116,7 +2116,7 @@ const _corollary = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this corollary is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a corollary\nis numbered when it has a label, and not otherwise. It shares one\ncount with theorem, lemma and proposition.\n",
+          "notes": "Whether this corollary is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares one count with\ntheorem, lemma and proposition.\n",
         },
       },
     },
@@ -2478,7 +2478,7 @@ const _definition = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this definition is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-definitions />`, or\n`number-definitions=false`), then its label: with neither, a\ndefinition is numbered when it has a label, and not otherwise. It\nruns on its own count.\n",
+          "notes": "Whether this definition is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-definitions />`, or\n`number-definitions=false`), then its label: the one rule of every\ncounted kind (notes/specs/interpreter.md §3.7). It runs on its own\ncount.\n",
         },
       },
     },
@@ -2704,7 +2704,7 @@ const _display_math = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this equation is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-equations />`, or\n`number-equations=false`), then its label: with neither, a equation\nis numbered when it has a label, and not otherwise. It counts in the\nequation sequence; see \"Equation numbering\" below.\n",
+          "notes": "Whether this equation is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-equations />`, or\n`number-equations=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It counts in the equation\nsequence; see \"Equation numbering\" below.\n",
         },
       },
     },
@@ -3259,7 +3259,7 @@ const _example = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this example is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-examples />`, or\n`number-examples=false`), then its label: with neither, a example is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount.\n",
+          "notes": "Whether this example is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-examples />`, or\n`number-examples=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It runs on its own count.\n",
         },
       },
     },
@@ -3366,7 +3366,7 @@ const _fig = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this figure is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a figure is\nnumbered when it has a label, and not otherwise. It counts in the\ndocument's figure sequence.\n",
+          "notes": "Whether this figure is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It counts in the document's\nfigure sequence.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -3479,7 +3479,7 @@ const _frame = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this frame is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a frame is\nnumbered when it has a label, and not otherwise. It shares the\nfigure count.\n",
+          "notes": "Whether this frame is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares the figure count.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -4101,7 +4101,7 @@ const _lemma = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this lemma is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a lemma is\nnumbered when it has a label, and not otherwise. It shares one count\nwith theorem, corollary and proposition.\n",
+          "notes": "Whether this lemma is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares one count with\ntheorem, corollary and proposition.\n",
         },
       },
     },
@@ -4521,7 +4521,7 @@ const _minipage = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this minipage is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-minipages />`, or\n`number-minipages=false`), then its label: with neither, a minipage\nis numbered when it has a label, and not otherwise. A numbered\nminipage counts in its OWN \"Minipage N\" series (the `minipage`\ncounter, ref-prefix `mp`), NOT the figure counter: a sealed sub-\ndocument is distinct from a figure, and its private body numbering\nmust not touch the document's figure sequence (#115).\n",
+          "notes": "Whether this minipage is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-minipages />`, or\n`number-minipages=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). A numbered minipage counts in\nits OWN \"Minipage N\" series (the `minipage` counter, ref-prefix `mp`),\nNOT the figure counter: a sealed sub- document is distinct from a\nfigure, and its private body numbering must not touch the document's\nfigure sequence (#115).\n",
         },
         "border": {
           "handled_by": "handler",
@@ -5084,7 +5084,7 @@ const _proof = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this proof is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false); a proof\nhas no document setting, so then its label decides: a proof is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount. Unnumbered, it still prints its word, \"Proof.\".\n",
+          "notes": "Whether this proof is numbered; with no flag, it is numbered when it has\na label. Its own flag decides first (+numbered / -numbered, or\nnumbered=true / numbered=false), then its label: the one rule of every\ncounted kind (notes/specs/interpreter.md §3.7); no document setting\ncounts it. It runs on its own count. Unnumbered, it still prints its\nword, \"Proof.\".\n",
         },
       },
     },
@@ -5153,7 +5153,7 @@ const _proposition = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this proposition is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a\nproposition is numbered when it has a label, and not otherwise. It\nshares one count with theorem, lemma and corollary.\n",
+          "notes": "Whether this proposition is numbered; with no flag and no setting for\nits kind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares one count with\ntheorem, lemma and corollary.\n",
         },
       },
     },
@@ -5464,7 +5464,7 @@ const _remark = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this remark is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false); a remark\nhas no document setting, so then its label decides: a remark is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount. Unnumbered, it still prints its word, \"Remark.\".\n",
+          "notes": "Whether this remark is numbered; with no flag, it is numbered when it\nhas a label. Its own flag decides first (+numbered / -numbered, or\nnumbered=true / numbered=false), then its label: the one rule of every\ncounted kind (notes/specs/interpreter.md §3.7); no document setting\ncounts it. It runs on its own count. Unnumbered, it still prints its\nword, \"Remark.\".\n",
         },
       },
     },
@@ -6537,7 +6537,7 @@ const _svg = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this SVG is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a SVG is\nnumbered when it has a label, and not otherwise. It shares the\nfigure count with <fig>, <mermaid> and <abc>.\n",
+          "notes": "Whether this SVG is numbered; with no flag and no setting for its kind,\nit is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares the figure count with\n<fig>, <mermaid> and <abc>.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -6622,7 +6622,7 @@ const _table = Object.freeze({
         },
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this table is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-tables />`, or\n`number-tables=false`), then its label: with neither, a table is\nnumbered when it has a label, and not otherwise. It counts in the\ntable sequence, and a numbered table carries \"Table N.\" in its\ncaption.\n",
+          "notes": "Whether this table is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-tables />`, or\n`number-tables=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It counts in the table sequence,\nand a numbered table carries \"Table N.\" in its caption.\n",
         },
         "parse-text": {
           "handled_by": "plugin",
@@ -6778,7 +6778,7 @@ const _theorem = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "notes": "Whether this theorem is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a theorem is\nnumbered when it has a label, and not otherwise. It shares one count\nwith lemma, corollary and proposition; see \"Numbering\" below.\n",
+          "notes": "Whether this theorem is numbered; with no flag and no setting for its\nkind, it is numbered when it has a label. Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). It shares one count with lemma,\ncorollary and proposition; see \"Numbering\" below.\n",
         },
       },
     },

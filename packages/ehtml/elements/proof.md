@@ -22,12 +22,12 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this proof is numbered: the one rule of every counted kind
-        (notes/specs/interpreter.md §3.7). Its own flag decides first
-        (+numbered / -numbered, or numbered=true / numbered=false); a proof
-        has no document setting, so then its label decides: a proof is
-        numbered when it has a label, and not otherwise. It runs on its own
-        count. Unnumbered, it still prints its word, "Proof.".
+        Whether this proof is numbered; with no flag, it is numbered when it has
+        a label. Its own flag decides first (+numbered / -numbered, or
+        numbered=true / numbered=false), then its label: the one rule of every
+        counted kind (notes/specs/interpreter.md §3.7); no document setting
+        counts it. It runs on its own count. Unnumbered, it still prints its
+        word, "Proof.".
 content:
   shape:
     contains: [block]

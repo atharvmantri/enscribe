@@ -23,12 +23,12 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this remark is numbered: the one rule of every counted kind
-        (notes/specs/interpreter.md §3.7). Its own flag decides first
-        (+numbered / -numbered, or numbered=true / numbered=false); a remark
-        has no document setting, so then its label decides: a remark is
-        numbered when it has a label, and not otherwise. It runs on its own
-        count. Unnumbered, it still prints its word, "Remark.".
+        Whether this remark is numbered; with no flag, it is numbered when it
+        has a label. Its own flag decides first (+numbered / -numbered, or
+        numbered=true / numbered=false), then its label: the one rule of every
+        counted kind (notes/specs/interpreter.md §3.7); no document setting
+        counts it. It runs on its own count. Unnumbered, it still prints its
+        word, "Remark.".
 content:
   shape:
     contains: [block]

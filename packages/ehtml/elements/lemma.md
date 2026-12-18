@@ -22,13 +22,13 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this lemma is numbered: the one rule of every counted kind
-        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        Whether this lemma is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
         (+numbered / -numbered, or numbered=true / numbered=false), then the
         document's setting for its kind (`<config number-theorems />`, or
-        `number-theorems=false`), then its label: with neither, a lemma is
-        numbered when it has a label, and not otherwise. It shares one count
-        with theorem, corollary and proposition.
+        `number-theorems=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It shares one count with
+        theorem, corollary and proposition.
 content:
   shape:
     contains: [block]

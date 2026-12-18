@@ -38,13 +38,13 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this SVG is numbered: the one rule of every counted kind
-        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        Whether this SVG is numbered; with no flag and no setting for its kind,
+        it is numbered when it has a label. Its own flag decides first
         (+numbered / -numbered, or numbered=true / numbered=false), then the
         document's setting for its kind (`<config number-figures />`, or
-        `number-figures=false`), then its label: with neither, a SVG is
-        numbered when it has a label, and not otherwise. It shares the
-        figure count with <fig>, <mermaid> and <abc>.
+        `number-figures=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It shares the figure count with
+        <fig>, <mermaid> and <abc>.
     border:
       handled_by: handler
       default: false

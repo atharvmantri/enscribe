@@ -51,7 +51,7 @@ It can contain multiple paragraphs and other content like
 | `type` | kwarg | `note` `sidebar` `callout` `warning` `tip` `info` `caution` | Optional classification of the aside's role. |
 | `title` | kwarg |  | Optional title rendered at the top of the aside (the frameable title-top convention, #31). |
 | `caption` | kwarg |  | Optional caption rendered at the foot of the aside (frameable caption-bottom convention, #31), with the "Box N." label folded in when numbered. |
-| `+numbered` / `-numbered` | flag |  | Whether this aside is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this aside is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | Frameable surface (#31). |
 
 <section #sec:sh-details | `<details>`>

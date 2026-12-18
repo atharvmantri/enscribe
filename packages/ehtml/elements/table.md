@@ -33,14 +33,13 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this table is numbered: the one rule of every counted kind
-        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        Whether this table is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
         (+numbered / -numbered, or numbered=true / numbered=false), then the
         document's setting for its kind (`<config number-tables />`, or
-        `number-tables=false`), then its label: with neither, a table is
-        numbered when it has a label, and not otherwise. It counts in the
-        table sequence, and a numbered table carries "Table N." in its
-        caption.
+        `number-tables=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It counts in the table sequence,
+        and a numbered table carries "Table N." in its caption.
     parse-text:
       handled_by: plugin
       default: false

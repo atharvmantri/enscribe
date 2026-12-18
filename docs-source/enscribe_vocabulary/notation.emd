@@ -271,7 +271,7 @@ in new documents.*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `environment` | format-word | `equation` `align` `gather` `alignat` `eqnarray` `cases` `dcases` `rcases` `matrix` `pmatrix` `bmatrix` `Bmatrix` `vmatrix` `Vmatrix` `smallmatrix` | The LaTeX environment whose body the display's content is; no word means `equation`. |
-| `+numbered` / `-numbered` | flag |  | Whether this equation is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this equation is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-inline-code | `<inline-code>`>
 

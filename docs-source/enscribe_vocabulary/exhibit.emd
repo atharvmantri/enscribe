@@ -169,7 +169,7 @@ be the caption.*
 | `width` | kwarg |  | Suggested rendered width. |
 | `type` | kwarg | `image` `table` `code` `equation` `diagram` `multi-part` `other` | Optional classification of the figure's content. |
 | `caption` | kwarg |  | Optional caption text. |
-| `+numbered` / `-numbered` | flag |  | Whether this figure is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this figure is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
 <section #sec:sh-frame | `<frame>`>
@@ -235,7 +235,7 @@ Make sure to read this carefully.
 | `title` | kwarg |  | Optional title rendered at the top of the frame (the frameable title-top convention), as a title= kwarg or a &lt;title&gt; child tag. |
 | `caption` | kwarg |  | Optional caption text rendered at the bottom of the frame (the frameable caption-bottom convention). |
 | `type` | kwarg |  | Optional classification of what the frame contains (note, warning, tip, theorem-block, etc.), preserved as the data-frame-type attribute. |
-| `+numbered` / `-numbered` | flag |  | Whether this frame is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this frame is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
 <section #sec:sh-minipage | `<minipage>`>
@@ -315,7 +315,7 @@ box's own setting, though it has no label.*
 |---|---|---|---|
 | `title` | kwarg |  | Optional title rendered at the top of the minipage (the frameable title-top convention). |
 | `caption` | kwarg |  | Optional caption rendered at the bottom of the minipage (the frameable caption-bottom convention), with the "Minipage N." label folded in when numbered. |
-| `+numbered` / `-numbered` | flag |  | Whether this minipage is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this minipage is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
 <section #sec:sh-svg | `<svg>`>
@@ -370,7 +370,7 @@ to "Figure N".*
 | `height` | kwarg |  | SVG height attribute. |
 | `viewBox` | kwarg |  | SVG viewBox attribute. |
 | `caption` | kwarg |  | Optional caption text rendered in a &lt;figcaption&gt;. |
-| `+numbered` / `-numbered` | flag |  | Whether this SVG is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this SVG is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
 <section #sec:sh-table | `<table>`>
@@ -478,5 +478,5 @@ or attributes is needed.*
 | `src` | kwarg |  | Where the table's data comes from. |
 | `type` | kwarg | `data` `layout` `comparison` `schedule` `results` `other` | Optional semantic classification. |
 | `+headers` / `-headers` | flag | default on | Whether the first row of the data is a header row. |
-| `+numbered` / `-numbered` | flag |  | Whether this table is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this table is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+parse-text` / `-parse-text` | flag | default off | #21: |

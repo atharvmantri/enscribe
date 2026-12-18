@@ -35,16 +35,16 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this minipage is numbered: the one rule of every counted
-        kind (notes/specs/interpreter.md §3.7). Its own flag decides first
+        Whether this minipage is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
         (+numbered / -numbered, or numbered=true / numbered=false), then the
         document's setting for its kind (`<config number-minipages />`, or
-        `number-minipages=false`), then its label: with neither, a minipage
-        is numbered when it has a label, and not otherwise. A numbered
-        minipage counts in its OWN "Minipage N" series (the `minipage`
-        counter, ref-prefix `mp`), NOT the figure counter: a sealed sub-
-        document is distinct from a figure, and its private body numbering
-        must not touch the document's figure sequence (#115).
+        `number-minipages=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). A numbered minipage counts in
+        its OWN "Minipage N" series (the `minipage` counter, ref-prefix `mp`),
+        NOT the figure counter: a sealed sub- document is distinct from a
+        figure, and its private body numbering must not touch the document's
+        figure sequence (#115).
     border:
       handled_by: handler
       default: true

@@ -35,7 +35,7 @@ Any continuous function on a closed interval is bounded.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the corollary's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
-| `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-dd | `<dd>`>
 
@@ -114,7 +114,7 @@ $\cdot$ satisfying associativity, identity, and inverses.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the definition's label. |
-| `+numbered` / `-numbered` | flag |  | Whether this definition is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this definition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-dl | `<dl>`>
 
@@ -239,7 +239,7 @@ integer has an additive inverse.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the example's label. |
-| `+numbered` / `-numbered` | flag |  | Whether this example is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this example is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-glossary | `<glossary>`>
 
@@ -370,7 +370,7 @@ an upper bound contains a maximal element.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the lemma's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
-| `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-proof | `<proof>`>
 
@@ -424,7 +424,7 @@ intervening text).*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix — e.g. |
-| `+numbered` / `-numbered` | flag |  | Whether this proof is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this proof is numbered; with no flag, it is numbered when it has a label. |
 
 <section #sec:sh-proposition | `<proposition>`>
 
@@ -463,7 +463,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the proposition's label. |
-| `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-remark | `<remark>`>
 
@@ -502,7 +502,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the remark's label. |
-| `+numbered` / `-numbered` | flag |  | Whether this remark is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this remark is numbered; with no flag, it is numbered when it has a label. |
 
 <section #sec:sh-theorem | `<theorem>`>
 
@@ -549,4 +549,4 @@ it as the "(Pythagoras)" suffix to the label "Theorem N".*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the theorem's label (the "(Pythagoras)" half of "Theorem 1.2 (Pythagoras)"). |
-| `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered: |
+| `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |

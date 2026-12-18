@@ -31,13 +31,13 @@ enscribe_attributes:
     numbered:
       handled_by: handler
       notes: |
-        Whether this equation is numbered: the one rule of every counted
-        kind (notes/specs/interpreter.md §3.7). Its own flag decides first
+        Whether this equation is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
         (+numbered / -numbered, or numbered=true / numbered=false), then the
         document's setting for its kind (`<config number-equations />`, or
-        `number-equations=false`), then its label: with neither, a equation
-        is numbered when it has a label, and not otherwise. It counts in the
-        equation sequence; see "Equation numbering" below.
+        `number-equations=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It counts in the equation
+        sequence; see "Equation numbering" below.
 content:
   notes: |
     The pipe content is LaTeX math source. It is passed directly to KaTeX
