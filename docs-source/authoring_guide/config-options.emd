@@ -6,14 +6,14 @@ The complete set of document-level `<config>` settings, grouped by concern — t
 
 | Option | Values | Default | Scope | Description |
 |---|---|---|---|---|
-| `number-equations` | true \| false \| labeled | on | all | Number display equations document-wide. Set false to suppress the equation counter; set labeled to number only an equation that carries an id. |
-| `number-figures` | true \| false \| labeled | on | all | Number figures. Set false to suppress the figure counter; set labeled to number only a figure that carries an id. |
-| `number-tables` | true \| false \| labeled | on | all | Number tables. Set false to suppress the table counter; set labeled to number only a table that carries an id. |
-| `number-theorems` | true \| false \| labeled | on | all | Number the theorem family — theorem / lemma / corollary / proposition share one counter. Set labeled to number only those that carry an id. |
-| `number-definitions` | true \| false \| labeled | on | all | Number definitions. Set labeled to number only a definition that carries an id. |
-| `number-examples` | true \| false \| labeled | on | all | Number examples. Set labeled to number only an example that carries an id. |
-| `number-boxes` | true \| false \| labeled | off | all | Number boxes (numbered &lt;aside&gt;). Boxes are UNnumbered by default — opt a box in with +numbered, or set labeled to number every box that carries an id. |
-| `number-minipages` | true \| false \| labeled | on | all | Number minipages (the framed &lt;minipage&gt; box carries its own "Minipage N" counter). On by default — set false to suppress the counter document-wide, or labeled to number only a minipage that carries an id. |
+| `number-equations` | true \| false | those with a label | all | Whether to number display equations: true numbers every display equation, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-figures` | true \| false | those with a label | all | Whether to number figures (and drawings, diagrams and frames, which share their count): true numbers every figure, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-tables` | true \| false | those with a label | all | Whether to number tables: true numbers every table, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-theorems` | true \| false | those with a label | all | Whether to number the theorem family: theorem, lemma, corollary and proposition, which share one count: true numbers every one of them, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-definitions` | true \| false | those with a label | all | Whether to number definitions: true numbers every definition, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-examples` | true \| false | those with a label | all | Whether to number examples: true numbers every example, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-boxes` | true \| false | those with a label | all | Whether to number boxes (&lt;aside&gt;, the "Box N" count): true numbers every box, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
+| `number-minipages` | true \| false | those with a label | all | Whether to number minipages (their own "Minipage N" count): true numbers every minipage, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
 | `number-sections` | true \| false | off | all | Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with &lt;config number-sections&gt;. A &lt;ref&gt; to an unnumbered heading shows its title. |
 | `number-depth` | a non-negative integer (heading level) | all levels | all | Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa. |
 | `counter-reset-scope` | none \| chapter \| section | none in articles, chapter in books | all | Where float / equation / theorem counters reset. none = global; chapter = at each &lt;book-part&gt;; section = also at each outermost &lt;section&gt;. |
@@ -83,8 +83,6 @@ The complete set of document-level `<config>` settings, grouped by concern — t
 | `parse-data-tables` | true \| false | off | all | Document-wide default for whether DATA-format table cells (&lt;table csv\|json\|…&gt;) parse as Enscribe inline markup. Per-table attributes override it. |
 | `strict-mode` | off \| sigil \| canonical | off | all | The strictness register switch. off = all registers interpret; sigil = the markdown register is off; canonical = markdown AND sigils are off (only canonical tags). |
 | `quiet` | true \| false | off | all | Suppress THIS document’s authoring warnings (raw-HTML passthrough, mis-placed apparatus, …) from build/console output. Page-scoped — a quiet page hushes while other pages still warn. Gates emission only; rendering and the inline error markers are unchanged. The supported way to quiet teaching/demo pages that deliberately show warnings-worthy markup. |
-
-*Standard spellings are also read: `labelled` is read as `labeled`.*
 
 *Not used any more: `playground` (write `editable`).*
 

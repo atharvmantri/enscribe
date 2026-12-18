@@ -9,18 +9,18 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the corollary's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
-| `+numbered` / `-numbered` | flag | default on | Whether this corollary participates in the propositional theorem-family shared counter. |
+| `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered: |
 
 Produced by: canonical `<corollary>`.
 
 <sub-section | Examples>
 
 <code #code:eh-corollary-1>
-<corollary | Every prime greater than 2 is odd.>
+<corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
 <minipage #mp:eh-corollary-1>
-<corollary | Every prime greater than 2 is odd.>
+<corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
 <code-block #code:eh-corollary-2>
@@ -86,18 +86,18 @@ paragraph structure is preserved.*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the definition's label. |
-| `+numbered` / `-numbered` | flag | default on | Whether this definition participates in the definition counter. |
+| `+numbered` / `-numbered` | flag |  | Whether this definition is numbered: |
 
 Produced by: canonical `<definition>`.
 
 <sub-section | Examples>
 
 <code #code:eh-definition-1>
-<definition | A *group* is a set with an associative binary operation, identity, and inverses.>
+<definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
 <minipage #mp:eh-definition-1>
-<definition | A *group* is a set with an associative binary operation, identity, and inverses.>
+<definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
 <code-block #code:eh-definition-2>
@@ -211,18 +211,18 @@ pipe content normally.*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the example's label. |
-| `+numbered` / `-numbered` | flag | default on | Whether this example participates in the example counter. |
+| `+numbered` / `-numbered` | flag |  | Whether this example is numbered: |
 
 Produced by: canonical `<example>`.
 
 <sub-section | Examples>
 
 <code #code:eh-example-1>
-<example | The integers under addition form a group.>
+<example #ex:addition | The integers under addition form a group.>
 </code>
 
 <minipage #mp:eh-example-1>
-<example | The integers under addition form a group.>
+<example #ex:addition | The integers under addition form a group.>
 </minipage>
 
 <code-block #code:eh-example-2>
@@ -346,18 +346,18 @@ resolve into the entry.*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the lemma's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
-| `+numbered` / `-numbered` | flag | default on | Whether this lemma participates in the propositional theorem- family shared counter. |
+| `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered: |
 
 Produced by: canonical `<lemma>`.
 
 <sub-section | Examples>
 
 <code #code:eh-lemma-1>
-<lemma | Every continuous function on a compact set attains its maximum.>
+<lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
 <minipage #mp:eh-lemma-1>
-<lemma | Every continuous function on a compact set attains its maximum.>
+<lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
 <code-block #code:eh-lemma-2>
@@ -383,7 +383,7 @@ an upper bound contains a maximal element.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix — e.g. |
-| `+numbered` / `-numbered` | flag | default off | Whether this proof is numbered. |
+| `+numbered` / `-numbered` | flag |  | Whether this proof is numbered: |
 
 Produced by: canonical `<proof>`.
 
@@ -435,18 +435,18 @@ intervening text).*
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the proposition's label. |
-| `+numbered` / `-numbered` | flag | default on | Whether this proposition participates in the propositional theorem-family shared counter. |
+| `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered: |
 
 Produced by: canonical `<proposition>`.
 
 <sub-section | Examples>
 
 <code #code:eh-proposition-1>
-<proposition | The sum of two even integers is even.>
+<proposition #prop:even | The sum of two even integers is even.>
 </code>
 
 <minipage #mp:eh-proposition-1>
-<proposition | The sum of two even integers is even.>
+<proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
 <code-block #code:eh-proposition-2>
@@ -472,7 +472,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the remark's label. |
-| `+numbered` / `-numbered` | flag | default off | Whether this remark is numbered. |
+| `+numbered` / `-numbered` | flag |  | Whether this remark is numbered: |
 
 Produced by: canonical `<remark>`.
 
@@ -509,7 +509,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | Optional name suffix for the theorem's label (the "(Pythagoras)" half of "Theorem 1.2 (Pythagoras)"). |
-| `+numbered` / `-numbered` | flag | default on | Whether this theorem participates in the theorem-family shared counter (see "Numbering" below). |
+| `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered: |
 
 Produced by: canonical `<theorem>`.
 

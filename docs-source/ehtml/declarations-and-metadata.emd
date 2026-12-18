@@ -315,16 +315,19 @@ produces no output: it renders nothing, on the page or in an export.*
 number-equations, show-source, parse-data-tables, ref-prefix-*).*
 
 <code #code:eh-config-3>
-<config number-equations=labeled number-figures=labeled />
+<config number-theorems number-figures=false />
 </code>
 
 <minipage #mp:eh-config-3>
-<config number-equations=labeled number-figures=labeled />
+<config number-theorems number-figures=false />
 </minipage>
 
-*Number only what carries an id: an equation or figure written with an
-id (`<$$ #eqn:x | … $$>`) is numbered, one with no id is not. Every
-numbering key takes `labeled`; the rule is in notes/specs/interpreter.md §3.7.*
+*With no setting, an element is numbered when it carries a label
+(`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every
+element of the kind, labelled or not: here every theorem, lemma, corollary
+and proposition. `false` numbers none, even one with a label, which a
+reference still reaches. A flag on the element (`+numbered`, `-numbered`)
+wins over both; the rule is in notes/specs/interpreter.md §3.7.*
 
 <section #eh-date | `<date>`>
 
