@@ -28,6 +28,7 @@
 import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
+import { textAfterOpener } from '../core/code-block-text.js'
 
 /**
  * The tag the `<^ …>` footnote sigil means (#416): the one statement of that mapping. The desugar
@@ -223,7 +224,7 @@ function exitEnscribeTag(token) {
       // Pipe content that is never read as prose is kept as typed (#482, Q6): no escape, shortcut or span
       // in it means anything, so the grammar's reading of them is put aside.
       if (node.contentHandler !== 'default' && typedContent !== undefined) node.content = typedContent
-      if (node.contentHandler === 'code-block' && typeof node.content === 'string') node.content = codeBlockText(node.content)
+      if (node.contentHandler === 'code-block' && typeof node.content === 'string') node.content = textAfterOpener(node.content)
     }
   } catch (err) {
     // Malformed construct: the micromark finder accepted the boundaries but
@@ -451,20 +452,6 @@ function exitEnscribeLongFormClose(token) {
   node._hasClose = true
 }
 
-/**
- * Where a code block's text begins: on the line after its opener (shorthand-syntax.md, "Sigil-tag and DSL-tag
- * verbatim content"; #480). Where the opener ends its line (`<``` python |`, `<code-block python>`), the line
- * break after it is the opener's, not the text's, so it is not kept; every other character is, a blank first
- * line the author wrote and the spaces around a sign written on one line among them. The one rule, asked by
- * the sign and by the long form, so they hold the text a Markdown fence holds (the lines between its fences).
- * The trailing line break, before the closer, is the text's: the fence keeps it too.
- * @param {string} content - the text as it stands between the opener and the closer
- * @returns {string}
- */
-function codeBlockText(content) {
-  return content.replace(/^\n/, '')
-}
-
 function exitEnscribeLongFormTag(token) {
   const node = this.stack[this.stack.length - 1]
   if (!node._hasClose && node.type !== 'enscribeTagError') {
@@ -474,7 +461,7 @@ function exitEnscribeLongFormTag(token) {
     // The point where `content` begins, for the recovery's positions (#562).
     node.contentStart = node._contentStart
   } else if (node.contentHandler === 'code-block' && typeof node.content === 'string') {
-    node.content = codeBlockText(node.content)
+    node.content = textAfterOpener(node.content)
   }
   delete node._hasClose
   delete node._inOpener

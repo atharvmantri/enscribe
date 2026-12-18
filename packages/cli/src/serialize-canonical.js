@@ -91,6 +91,8 @@ const NEW_CALL = Object.freeze({
   onNoSourceForm: undefined,
   // Whether the document reads sigils: one whose strict mode is `canonical` does not.
   readsSigils: true,
+  // Whether the document reads Markdown: one in a strict mode does not.
+  readsMarkdown: true,
   // Whether what is written must stand in pipe content (aroundVerbatim).
   inPipe: false,
 });
@@ -121,7 +123,8 @@ export function serializeCanonical(tree, { target = 'canonical', onNoSourceForm,
   const written = shortestRegisterRead(target, strictMode);
   if (written !== target) onRegisterNotRead?.({ asked: target, written, strictMode });
   const readsSigils = SHORTEST_TARGET_READ[strictMode] !== 'canonical';
-  return withCallState({ ...NEW_CALL, target: written, onNoSourceForm, readsSigils }, () => {
+  const readsMarkdown = SHORTEST_TARGET_READ[strictMode] === 'markdown';
+  return withCallState({ ...NEW_CALL, target: written, onNoSourceForm, readsSigils, readsMarkdown }, () => {
     const body = serializeBlocks(tree.children ?? []);
     return body.replace(/\n+$/, '') + '\n';
   });
@@ -360,15 +363,16 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     const raw = node.content;
     // Raw content is not scanned, so a `|` in it is a bare one: it needs the separator
     // written ahead of it, or it would be read as the separator itself.
-    if (CALL.target === 'markdown' && block && node.contentHandler === 'code-block') {
-      const idiom = fenceIdiom(node, raw);
+    if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
+      const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
-    const text = codeOnItsLines(node, raw, block) ? `\n${raw}` : raw;
+    const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
     if (sigilHolds(tag, raw)) return sigilForm(node, text, raw.includes('|'));
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
-      return forms.find((form) => readsBack(form, block) && standsHere(form)) ?? noSourceForm(node);
+      return forms.find((form) => readsBack(form, block) && standsHere(form))
+        ?? (node.contentHandler === 'code-block' ? fenceOf(node, block, where) : undefined) ?? noSourceForm(node);
     }
     if (raw !== '') return verbatim(node, rawLongForm(node, block));
   }
@@ -503,11 +507,12 @@ function sigilHolds(tag, raw) {
 
 /**
  * Does this code block's text stand on lines of its own, after its opener's line? The reader drops the line
- * break after a code block's opener, in the sign as in the long form (shorthand-syntax.md, "Sigil-tag and
- * DSL-tag verbatim content"; #480), so where the text has lines, at block position, one is written: the code
- * stands on the lines after the opener and reads back as it was. A sign on one line stays on one line.
+ * break after a code block's opener wherever the opener stands, in the sign as in the long form
+ * (shorthand-syntax.md, "Sigil-tag and DSL-tag verbatim content"; #480), so where the text has lines, one is
+ * written, in a line as at block position: the code stands on the lines after the opener and reads back as it
+ * was, a blank first line included. A sign on one line stays on one line.
  */
-const codeOnItsLines = (node, raw, block) => block && node.contentHandler === 'code-block' && raw.includes('\n');
+const codeOnItsLines = (node, raw) => node.contentHandler === 'code-block' && raw.includes('\n');
 
 /**
  * `<tag attrs>raw text</tag>` — the long form. In a line it follows its opener and its closer
@@ -516,8 +521,8 @@ const codeOnItsLines = (node, raw, block) => block && node.contentHandler === 'c
  */
 function rawLongForm(node, block) {
   const raw = node.content;
-  if (!block || !raw.includes('\n')) return `${opener(node)}>${raw}</${node.tagname}>`;
-  const before = codeOnItsLines(node, raw, block) || !raw.startsWith('\n') ? '\n' : '';
+  if (!codeOnItsLines(node, raw) && (!block || !raw.includes('\n'))) return `${opener(node)}>${raw}</${node.tagname}>`;
+  const before = codeOnItsLines(node, raw) || !raw.startsWith('\n') ? '\n' : '';
   return `${opener(node)}>${before}${raw}${raw.endsWith('\n') ? '' : '\n'}</${node.tagname}>`;
 }
 
@@ -667,21 +672,22 @@ function serializeListItem(item, where = PROSE) {
 }
 
 /**
- * A code block as a Markdown fence, the Markdown target's idiom for it (lift-lower-round-trip.md, "Idiom
- * precedence"; #480), or undefined where the fence does not hold the block. The fence holds at most a language,
- * as a heading idiom holds no attributes: a language is what a fence's first line holds for every Markdown
- * reader. It is kept only where the gate reads the same code block back from it (its text, and its attributes
- * as `attrs` writes them), and where it stands.
+ * A code block as a Markdown fence, or undefined where the fence does not hold it here (escape-rules-spec.md,
+ * "Writing text back"; #480). A fence stands only at block position, outside a tag's content, where a `>` or a
+ * closing tag in its text ends nothing, and only in a document that reads Markdown. Its first line is the
+ * block's attributes as `attrs` writes them, which the gate reads as the sign's opener; `languageOnly`, for the
+ * Markdown target's idiom, asks for at most a language there, as a heading idiom holds no attributes. It is kept
+ * only where the gate reads the same code block back from it: its text, and its attributes as `attrs` writes them.
  */
-function fenceIdiom(node, raw) {
-  const language = node.positional?.[0];
-  if ((node.positional?.length ?? 0) > 1 || attrs(node) !== (language === undefined ? '' : ` ${language}`)) return undefined;
-  if (raw !== '' && !raw.endsWith('\n')) return undefined;   // a fence's text is its lines, each ending with a line break
-  const idiom = fence(language, raw.replace(/\n$/, ''));
+function fenceOf(node, block, where, { languageOnly = false } = {}) {
+  if (!block || !CALL.readsMarkdown || where?.constructs.includes(TAG_CONTENT_CONSTRUCT)) return undefined;
+  const line = attrs(node).trim();
+  if (languageOnly && line !== (node.positional?.[0] ?? '')) return undefined;
+  const raw = node.content;
+  const written = fence(line, raw.replace(/\n$/, ''));
   const back = [];
-  discover(liftToCanonicalMdast(idiom), new Map([['code-block', (found) => back.push(found)]]));
-  const same = back.length === 1 && back[0].content === raw && attrs(back[0]) === attrs(node);
-  return same && standsHere(idiom) ? idiom : undefined;
+  discover(liftToCanonicalMdast(written), new Map([['code-block', (found) => back.push(found)]]));
+  return back.length === 1 && back[0].content === raw && attrs(back[0]) === attrs(node) && standsHere(written) ? written : undefined;
 }
 
 // A code block's fence is one backtick longer than the longest run of backticks that starts a
@@ -831,7 +837,7 @@ const sitsInALine = (node) => node?.type === 'enscribeTag' && INLINE_TAGNAMES.ha
 // content, and its source is an error only there. A tag that sits in a line of text is
 // phrasing too (sitsInALine). Any other tag, raw HTML and a tag error can stand in either
 // place, so they are in neither set.
-const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'list', 'code', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'list', 'thematicBreak']);
 const PHRASING_TYPES = new Set(['text', 'strong', 'emphasis', 'inlineCode', 'break', 'enscribeParseError']);
 
 /**

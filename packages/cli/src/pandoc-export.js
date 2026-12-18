@@ -662,7 +662,7 @@ function inPageOrder(children) {
 
 /** The regions of a book, each a node of the export's own made as the render makes it, which its row writes. */
 const BOOK_REGION_TAGS = new Set(['book-front', 'book-body', 'book-back']);
-const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'code', 'table', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'thematicBreak']);
 
 /**
  * A book's top-level content in the order and the regions the page sets (the render's book structuring,
