@@ -1418,28 +1418,34 @@ function hostFormatWord(node) {
   return null;
 }
 
-// Validate one host node's format word against its accept-set. Emits a located,
-// non-fatal diagnostic on a miss; renders regardless. No-op without a `file`
-// (the gate is sometimes run file-less in unit tests).
 /**
- * #832 (render-quality RQ-FRM-M11): a figure's `width` that says no width, and a width on a figure with no picture,
- * are each said once, here; the figure's handler writes only a width that is one (pictureWidth, the one statement).
+ * #832 (render-quality RQ-FRM-M11): what a figure's `width` and `align` cannot do is said once, here; the figure's
+ * handler writes only a width that is one (pictureWidth, the one statement). A figure has a picture when it has a
+ * `src`, as the handler reads it. With none, a width or an align is said first, whatever it says; with one, a width
+ * that is not a width, and a width beside align=full-width (the column's width), which is not used. No-op without a
+ * `file`, as the format-word check below.
  */
-function validatePictureWidth(node, file) {
-  const width = node.kwargs?.width;
-  if (width == null || !file || typeof file.message !== 'function') return;
-  if (pictureWidth(width) == null) {
+function validatePicturePlace(node, file) {
+  if (!file || typeof file.message !== 'function') return;
+  const { width, align, src } = node.kwargs ?? {};
+  if (!src) {
+    if (width != null) file.message(`<fig>: the width "${width}" sizes a picture, and this figure has none.`, node, 'fig:width-without-picture');
+    if (align != null) file.message(`<fig>: the align "${align}" places a picture, and this figure has none.`, node, 'fig:align-without-picture');
+  } else if (width != null && pictureWidth(width) == null) {
     file.message(
       `<fig>: the width "${width}" is not a width (a share of the column such as 50%, or a length such as 5cm or ` +
       '300px), so the picture keeps its own size.',
       node,
       'fig:not-a-width',
     );
-  } else if (node.kwargs?.src == null) {
-    file.message(`<fig>: the width "${width}" sizes a picture, and this figure has none.`, node, 'fig:width-without-picture');
+  } else if (width != null && align === 'full-width') {
+    file.message(`<fig>: align=full-width makes the picture as wide as the column, so the width "${width}" is not used.`, node, 'fig:width-beside-full-width');
   }
 }
 
+// Validate one host node's format word against its accept-set. Emits a located,
+// non-fatal diagnostic on a miss; renders regardless. No-op without a `file`
+// (the gate is sometimes run file-less in unit tests).
 function validateHostAcceptSet(node, file) {
   const format = hostFormatWord(node);
   if (format == null) return;                            // no format word → nothing to check
@@ -1652,12 +1658,11 @@ export function enscribeNormalizeToCanonical(options = {}) {
       // already injected their format positional. Observe-only — `discover`
       // never mutates the tree, and host content is opaque so the walk does not
       // descend into payloads.
-      const hostValidators = new Map(
-        FORMAT_WORD_HOSTS.map((host) => [host, (node) => validateHostAcceptSet(node, file)]),
-      );
-      // #832: a figure's width is checked in the same walk (validatePictureWidth).
-      const figFormat = hostValidators.get('fig');
-      hostValidators.set('fig', (node) => { figFormat?.(node); validatePictureWidth(node, file); });
+      const hostValidators = new Map([
+        ...FORMAT_WORD_HOSTS.map((host) => [host, (node) => validateHostAcceptSet(node, file)]),
+        // #832: a figure's width and align, checked in the same walk (a figure has no format word).
+        ['fig', (node) => validatePicturePlace(node, file)],
+      ]);
       discover(tree, hostValidators);
     } finally {
       _bookContextFlag.isBook = false;

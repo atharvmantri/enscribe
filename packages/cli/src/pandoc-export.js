@@ -12,6 +12,7 @@ import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/inter
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
 import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a';
+import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { MATH_ENVIRONMENTS, DEFAULT_MATH_ENVIRONMENT, displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 import { THEOREM_PREFIXES } from '@enscribejs/enscribe/interpreter/handlers/theorem';
 import { NUMBERED_TAGNAMES, SCOPED_COUNTER_TYPES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
@@ -1464,7 +1465,10 @@ function pictureOf(n, at, captionBlocks) {
   // equal through whatever the tree goes through (the typography sets them once); an author's `alt=` is
   // its own words. A picture whose alt text is its caption is the format's own figure.
   const alt = n.kwargs?.alt != null ? textInlines(String(n.kwargs.alt)) : lineOfBlocks(captionBlocks);
-  const kv = n.kwargs?.width != null ? [['width', String(n.kwargs.width)]] : [];
+  // Its width as the page reads it (#832, RQ-FRM-M11), in the form Pandoc reads; one that says no width writes none,
+  // as the page's picture keeps its own size.
+  const width = pictureWidth(n.kwargs?.width);
+  const kv = width ? [['width', width]] : [];
   return { t: 'Image', c: [['', [], kv], alt, [pictureAddress(String(src), n, at), '']] };
 }
 
