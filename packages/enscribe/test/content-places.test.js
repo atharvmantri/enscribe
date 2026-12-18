@@ -7,13 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
 import { VFile } from 'vfile';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
-import { languageParser, FLOW_TAGNAMES, INLINE_TAGNAMES } from '../src/interpreter/lib/content-model.js';
-import remarkRecursiveContent from '../src/parser/recursive-content.js';
-import { recoverUnclosed } from '../src/interpreter/plugins/recover-unclosed-tags.js';
+import { readAsTheRender } from './the-reading.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -66,19 +62,12 @@ function render(source) {
 }
 
 /**
- * The render's first steps, as interpreter/index.js runs them (0.5, the always-render recovery; 1, recursive
- * content, its inner parser without code by indentation), with each tree they parse watched: `seen` is given every
- * tag of it as it is read, before its words are read in turn, with a copy of those words. In a tree read from a
- * tag's words, the places are those words' own until the reading moves them; the tags given here are the same
- * objects the reading moves.
+ * The render's reading (the-reading.mjs), with each tree it reads watched: `seen` is given every tag of it as it is
+ * read, before its words are read in turn, with a copy of those words. In a tree read from a tag's words, the tags
+ * given here are the same objects the reading then moves.
  */
 function watchedReading(source, seen) {
-  const disableCodeIndented = function () {
-    (this.data().micromarkExtensions ??= []).push({ disable: { null: ['codeIndented'] } });
-  };
-  const outer = unified().use(remarkParse).use(languageParser());
-  const inner = unified().use(remarkParse).use(languageParser()).use(disableCodeIndented);
-  const watch = (tree) => {
+  return readAsTheRender(source, (tree) => {
     for (const n of nodes(tree)) {
       if ((n.type !== 'enscribeTag' && n.type !== 'enscribeTagError') || n.content == null || n.content === '') continue;
       if (typeof n.content !== 'string' && !Array.isArray(n.content)) continue;
@@ -88,17 +77,7 @@ function watchedReading(source, seen) {
         : n.content.map((item) => (typeof item === 'string' ? item : { endsAt: item.position?.end?.offset }));
       seen(n, words);
     }
-  };
-  const tree = outer.parse(source);
-  recoverUnclosed(tree, outer);
-  watch(tree);
-  unified()
-    .use(remarkRecursiveContent, {
-      processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES,
-      recover: (parsed, proc) => { recoverUnclosed(parsed, proc); watch(parsed); },
-    })
-    .runSync(tree, new VFile({ value: source }));
-  return tree;
+  });
 }
 
 /** The words' character at index `at` stands here, by the tag's record (the spec's rule, written again here). */

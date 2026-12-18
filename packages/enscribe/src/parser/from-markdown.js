@@ -94,9 +94,8 @@ export function enscribeFromMarkdown() {
  * `enscribe lift` writes back (the gate copies `source` there — normalize-to-canonical.js).
  * It is the same thing remark-math does for math, whose node keeps its TeX as `value`.
  *
- * The text cannot be recovered later. The document source is not in reach of the gate on
- * every path, and a table inside a tag's content is positioned in that content, not in the
- * document. Here it is one `sliceSerialize` of the table's own token, which also leaves out
+ * The text cannot be recovered later: the document source is not in reach of the gate on
+ * every path. Here it is one `sliceSerialize` of the table's own token, which also leaves out
  * the block quote or list prefix of each line.
  *
  * `tableHead` is a token type of remark-gfm's table construct that its own from-markdown

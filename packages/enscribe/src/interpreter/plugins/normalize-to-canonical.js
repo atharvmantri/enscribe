@@ -372,18 +372,16 @@ function plainCellText(children) {
  * @param {object} [options]
  * @param {boolean} [options.hasHeaders=true] - false (`-headers`, a tagged-only attribute):
  *   the first row is a body row like the others, and there is no header row
- * @param {object} [options.at] - the node a warning is located at (default: `table`). A table
- *   read from a tag's content is positioned in that content, so the tag itself is passed.
  * @returns {{ headers: Array<{text: string}|{inline: object[]}>|null, rows: Array<Array<{text: string}|{inline: object[]}>>, flags?: string[] }}
  *   `flags` (present only when there is one) are the table's in-document diagnostics: the
  *   handler renders each as a flag row. See rowCellCountFlags.
  */
-function markdownTableCells(table, file, run, { hasHeaders = true, at = table } = {}) {
+function markdownTableCells(table, file, run, { hasHeaders = true } = {}) {
   const tableRows = table.children ?? [];
   if (tableRows.length === 0) return { headers: null, rows: [] };
-  // A table read from a tag's content is positioned in that content, so its warnings are
-  // located at the tag; a bare table's rows have their own place in the document.
-  const flags = rowCellCountFlags(tableRows, file, { hasHeaders, locate: (row) => (at === table ? row : at) });
+  // A row's warning is located at the row: read from a tag's content too, its rows stand in the
+  // document (#524).
+  const flags = rowCellCountFlags(tableRows, file, { hasHeaders });
 
   // A plain cell stays `{ text }`; a cell that holds markup normalizes its inline children
   // in place and carries them as `{ inline }`.
@@ -421,7 +419,7 @@ function markdownTableCells(table, file, run, { hasHeaders = true, at = table } 
  *
  * @returns {string[]} one in-document flag per such row
  */
-function rowCellCountFlags(rows, file, { hasHeaders, locate }) {
+function rowCellCountFlags(rows, file, { hasHeaders }) {
   const columns = (rows[0].children ?? []).length;
   const first = hasHeaders ? 'the header row' : 'the first row';
   const flags = [];
@@ -434,7 +432,7 @@ function rowCellCountFlags(rows, file, { hasHeaders, locate }) {
     file?.message?.(
       `Markdown table: ${what}. In a table row every | is a column boundary unless it is escaped (\\|); ` +
       'in a cell, write a tag that carries a pipe as <b>x</b> or <b \\| x>.',
-      locate(row),
+      row,
       'table:row-cell-count',
     );
   });
@@ -548,7 +546,7 @@ function taggedMarkdownTableCells(node, file, run) {
   if (!table) return unread(NO_MARKDOWN_TABLE, 'table:no-markdown-table');
 
   const hasHeaders = readBoolKwarg(node, 'headers', null, null, true);
-  const cells = markdownTableCells(table, file, run, { hasHeaders, at: node });
+  const cells = markdownTableCells(table, file, run, { hasHeaders });
   if (blocks.length === 1) return cells;
   // The tag holds one Markdown table. Anything beside it (a prose paragraph, a second table,
   // a <caption> child) is not rendered — and never silently: flagged and warned about.

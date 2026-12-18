@@ -1390,7 +1390,7 @@ const BUILDERS = {
         read = readTableData(rendered, { assetsDir: at.doc.folder });
         if (read.error !== undefined) {
           // The page shows the reason in place of the rows: it is said, and the caption is kept.
-          at.doc.say(`the table: ${read.error}`, n, at, 'table-unread');
+          at.doc.say(`the table: ${read.error}`, n, 'table-unread');
           return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
         }
         read = { headers: read.headers?.map((text) => ({ text })) ?? null, rows: read.rows.map((r) => r.map((text) => ({ text }))) };
@@ -1555,7 +1555,7 @@ function pictureAddress(src, n, at) {
   if (held) return at.doc.hold(held[1], Buffer.from(held[2], 'base64'));
   if (/^[a-z][a-z0-9+.-]*:/i.test(src)) return src;
   const file = resolve(at.doc.folder, src);
-  if (!existsSync(file)) at.doc.say(`the picture "${src}": file not found`, n, at, 'file-not-found');
+  if (!existsSync(file)) at.doc.say(`the picture "${src}": file not found`, n, 'file-not-found');
   return isAbsolute(src) ? src : relative(at.doc.outDir, file).split(sep).join('/');
 }
 
@@ -1687,11 +1687,8 @@ function mapNode(n, at) {
   }
   const d = taken.deciding;
   if (d.disposition === 'none' || !d.to) return [];
-  // What a tag holds was parsed apart, its places counted from its own start: a message about it
-  // names the line of the outermost construct it stands in (`within`), whose place is the document's.
-  const inner = n.type === 'enscribeTag' && !at.within && n.position ? { ...at, within: n } : at;
-  const made = d.to === 'text' ? mapNodes(contentOf(n, inner), inner)
-    : [].concat(BUILDERS[d.selectors.to.name](n, inner, attributesFor(n, taken, d.selectors.to.name, at.doc.rows), taken));
+  const made = d.to === 'text' ? mapNodes(contentOf(n, at), at)
+    : [].concat(BUILDERS[d.selectors.to.name](n, at, attributesFor(n, taken, d.selectors.to.name, at.doc.rows), taken));
   if (n.tagname === 'bibliography') for (const b of made) if (b?.t === 'Div') LIST_BLOCKS.add(b);
   const placed = anchored(n, made, at);
   // A display standing as a block is a paragraph of its own ("Where a node stands", interchange.md): its
@@ -1944,10 +1941,10 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     // the node is, unless the render's run said those words already.
     sayError(n, at, what) {
       const words = String(this.renderedError(n)?.kwargs?.message ?? 'not read');
-      if (!file.messages.some((m) => String(m.reason).includes(words))) this.say(`${what}: ${words}`, n, at, 'not-read');
+      if (!file.messages.some((m) => String(m.reason).includes(words))) this.say(`${what}: ${words}`, n, 'not-read');
     },
     // What the export says of a place, on the render's file, with the export's messages.
-    say: (text, n, at, rule) => file.message(`pandoc-export: ${text}`, (at.within ?? n).position, `pandoc-export:${rule}`),
+    say: (text, n, rule) => file.message(`pandoc-export: ${text}`, n.position, `pandoc-export:${rule}`),
     // Words written as typed (an echoed tag, what the parser could not read): the rule leaves them.
     literal: new WeakSet(),
     // What the forms written in the format's own spelling need in the file's preamble (PREAMBLE_OF).
