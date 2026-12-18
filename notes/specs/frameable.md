@@ -114,7 +114,7 @@ minipage) takes its caption only from `caption=`, read as content: what it
 holds is kept as written, or read as a document of its own. A `<caption>` written at the
 start of such a body is therefore not its caption, and it is never silent
 (#668). The gate's frameable step, where every frameable's caption is
-settled (`liftFrameableKwargs`), flags it on both channels, as a Markdown
+settled (`settleFrameable`), flags it on both channels, as a Markdown
 table flags content beside its rows: a warning on the stream
 (`frameable:caption-inside`), and a mark where the caption shows, which the
 shared caption step (`extractFrameableChildren`) places after any caption

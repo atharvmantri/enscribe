@@ -369,10 +369,10 @@ directions (§"Design directions (discovered through implementation)"):
   argument's clothing and must be parsed as such.
 - **"Caption-bearing elements support two equivalent forms"** — both
   the compact form (`caption="..."` kwarg) and the explicit form
-  (`<caption>...</caption>` child) produce identical output. An earlier change implemented the kwarg-form lift to child-tag at the
-  normalize-to-canonical gate via `liftFrameableKwargs` backed by
-  the `FRAMEABLE_LIFTABLE` registry. For `<fig>` (non-opaque-content
-  frameable), the lift fires fully; the handler reads the lifted
+  (`<caption>...</caption>` child) produce identical output: the
+  attribute is read as the child of its name, as content, where the
+  content of tags is read (notes/specs/recursive-content-spec.md,
+  "Attributes that are content"; #515), and the handler reads that
   `<caption>` child via `extractFrameableChildren`.
 
 The frameable shared surface itself (id, title, caption, border,

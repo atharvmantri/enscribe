@@ -251,7 +251,7 @@ import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_C
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
-export { readLinkTarget } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
+export { readLinkTarget, contentAttributesOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
 export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeRefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
@@ -1394,7 +1394,7 @@ export function liftToCanonicalMdast(source, { recover = false, file } = {}) {
   // source back, so it keeps the tag as typed; the Pandoc export (#536) writes what the page shows.
   if (recover) recoverUnclosed(outerTree, inner);
   unified()
-    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, ...(recover ? { recover: recoverUnclosed } : {}) })
+    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf, ...(recover ? { recover: recoverUnclosed } : {}) })
     .runSync(outerTree);
   // Recursive content reads nothing from its file but a strict mode this path never flags, so the
   // gate's steps run as a run of their own (#187: they are stated once, in canonicalizeTree). What the
@@ -1423,7 +1423,7 @@ export function canonicalizeTree(tree, file) {
     // The gate reads a tagged Markdown table's rows with the registers-on parser (#478). The
     // render pipeline's gate reads them with its inner processor, which also turns indented code
     // off: the two differ only on an indented line in such a table's rows, which no importer writes.
-    .use(enscribeNormalizeToCanonical, { processor: registersOnParser() })
+    .use(enscribeNormalizeToCanonical, { processor: registersOnParser(), contentAttributesOf })
     // Lower `<list>` (and its open markers) to a mdast list so the serializer sees
     // the canonical list shape — and so lift is idempotent (re-parsing the emitted
     // `<list>` / `<li>` lowers to the same list).

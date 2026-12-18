@@ -747,9 +747,7 @@ function latexTheorem(n, at) {
   const label = numbered && n.id ? String(n.id) : null;
   // The name is the statement's `<name>` child, as content (#850).
   const nameChild = partOf(n, 'name');
-  // LIFESPAN: the attribute's words, until the lift path reads `name=` as content (the commit for lift and lower).
-  const given = nameChild ? mapNodes(children(nameChild), { ...at, inline: true })
-    : n.kwargs?.name != null && String(n.kwargs.name) !== '' ? textInlines(String(n.kwargs.name)) : null;
+  const given = nameChild ? mapNodes(children(nameChild), { ...at, inline: true }) : null;
   // amsthm's proof prints its title in place of the word: the title is the head the render composes
   // with its word, "Proof (name)" (the render's head, with no number).
   const name = given === null || given.length === 0 ? null
@@ -1455,13 +1453,7 @@ function frameParts(n) {
   let caption = rest;
   let held = [];
   if (captionTag) { caption = children(captionTag); held = rest; }
-  // LIFESPAN: until the lift path reads attributes as content (branch caption-and-name, the commit for lift and lower):
-  // the export reads the lift tree, where a caption or a title on a body kept as written is still the attribute's words.
-  const words = (v) => [{ type: 'text', value: String(v) }];
-  if (!captionTag && typeof n.kwargs?.caption === 'string') { caption = words(n.kwargs.caption); held = rest; }
-  const title = titleTag ?? (typeof n.kwargs?.title === 'string'
-    ? { type: 'enscribeTag', tagname: 'title', positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content: words(n.kwargs.title) }
-    : null);
+  const title = titleTag;
   const hasCaption = caption.some((c) => !(c.type === 'text' && /^\s*$/.test(c.value)));
   return { caption, title, held, hasCaption };
 }

@@ -558,6 +558,22 @@ function findIn(src, sel) {
   return null;
 }
 
+/**
+ * The words of the construct a row's `from` meets. An attribute that is content (a caption, a title, a
+ * name) is a child of its element once read (notes/specs/recursive-content-spec.md, "Attributes that are
+ * content"). Where the row's `from` tests it, it is what the author typed on the construct, and the round
+ * trip judges it, as it judges any attribute `from` tests (`typedBack` in checkRoundTrip): its words are
+ * left out of the construct's here, as they were when the reading kept it a string.
+ */
+function constructWords(src, sel) {
+  const node = findIn(src, sel);
+  const kwargs = node?.type === 'enscribeTag' ? VOCABULARY[node.tagname]?.enscribe_attributes?.kwargs ?? {} : {};
+  const tested = new Set((sel.attrs ?? []).map((a) => kwargs[a.name]).filter((d) => d?.role === 'content').map((d) => d.lifts_to_child));
+  if (!tested.size) return norm(wordsOf(node));
+  const own = (list) => (Array.isArray(list) ? list.filter((c) => !(c?.type === 'enscribeTag' && tested.has(c.tagname))) : list);
+  return norm(wordsOf({ ...node, children: own(node.children), content: own(node.content) }));
+}
+
 /** No node of the tree holds exactly these words and nothing else: nothing wraps them. */
 function wrapsExactly(tree, words, elementsOnly) {
   for (const n of walkTree(tree)) {
@@ -752,7 +768,7 @@ function checkExportRow(table, conv, row, dir, bare) {
   const fromSel = row.selectors.from;
   if (countIn(src, fromSel) === 0) { broken.from.push(`the example holds no ${row.from}`); return broken; }
   const inFrame = frame.whole === true || (frame.src !== null && countIn(frame.src, fromSel) > 0);
-  const words = norm(wordsOf(findIn(src, fromSel)));
+  const words = constructWords(src, fromSel);
 
   // converter
   const out = join(dir, `export.${conv.extension}`);
@@ -1238,7 +1254,7 @@ function checkPandocExportRow(table, row, dir, bare) {
   if (countIn(src, fromSel) === 0) { broken.from.push(`the example holds no ${row.from}`); return broken; }
   const taking = (taken) => taken.filter(({ node, t }) => (t.deciding?.id === row.id || t.adding.some((r) => r.id === row.id)) && meetsSelector(fromSel, enscribeView(node)));
   const inFrame = frame.whole === true || (frame.src !== null && countIn(frame.src, fromSel) > 0);
-  const words = norm(wordsOf(findIn(src, fromSel)));
+  const words = constructWords(src, fromSel);
 
   // converter
   if (!run.tree) {

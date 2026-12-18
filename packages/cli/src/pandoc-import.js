@@ -2333,7 +2333,10 @@ const csvCell = (s) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
 function writeTable(n, taken, attrs) {
   const t = tableParts(n);
   const caption = line(wordsOf(t.caption[1] ?? []));
-  const kwargs = caption ? { caption } : {};
+  const kwargs = {};
+  // Its caption is content, carried beside its rows as the reading carries one ("Attributes that are content", #515):
+  // here its words.
+  const parts = caption ? [makeTag('caption', [{ type: 'paragraph', children: [{ type: 'text', value: caption }] }])] : [];
   if (taken.adding.some((r) => r.id === 'table-spans')) {
     // Every cell of an HTML row is read as Enscribe source.
     const rows = (list, cellTag) => list.map((row) => `<tr>${(row[1] ?? []).map((cell) => {
@@ -2342,7 +2345,7 @@ function writeTable(n, taken, attrs) {
     }).join('')}</tr>`).join('');
     const head = t.headRows.length ? `<thead>${rows(t.headRows, 'th')}</thead>` : '';
     const html = head + `<tbody>${rows([...t.bodyRows, ...t.footRows], 'td')}</tbody>`;
-    return makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs, booleans: placed('table', attrs).booleans });
+    return withParts(makeOpaqueTag('table', html, { contentHandler: 'table', id: attrs.id ?? null, kwargs, booleans: placed('table', attrs).booleans }), parts);
   }
   const headRow = t.headRows[0] ?? null;
   const body = [...t.bodyRows, ...t.footRows];
@@ -2363,8 +2366,11 @@ function writeTable(n, taken, attrs) {
   const booleans = { ...placed('table', attrs).booleans };
   if (!headRow) booleans.headers = false;
   if (parseAll) booleans['parse-text'] = true;
-  return makeOpaqueTag('table', csv, { contentHandler: 'table', positional: ['csv'], id: attrs.id ?? null, kwargs, booleans });
+  return withParts(makeOpaqueTag('table', csv, { contentHandler: 'table', positional: ['csv'], id: attrs.id ?? null, kwargs, booleans }), parts);
 }
+
+/** A tag carrying `parts` beside its body kept as written, where it has any. */
+const withParts = (tag, parts) => (parts.length ? Object.assign(tag, { parts }) : tag);
 
 /**
  * Builders by the element a deciding row names. Each is given the node, where it stands, the rows it
@@ -2919,7 +2925,11 @@ export const titleHasMarkup = (title) => Boolean(title?.length) && !plainWords(t
 export function buildStatement(element, attrs, title, blocks) {
   const name = title ? line(wordsOf(title)) : '';
   const children = mapBlocks(blocks, { ...FLOW, container: 'theorem' });
-  return { ...makeTag(element, children, placed(element, { ...attrs, ...(name ? { name } : {}) })), form: 'long' };
+  // Its name is content, its `<name>` child, first ("Attributes that are content", #850): here its words.
+  const named = name ? [makeTag('name', [{ type: 'text', value: name }])] : [];
+  // A row's `[name]` (the attribute its `to` reads) is this child, not an attribute as well.
+  const { name: _attribute, ...placedAttrs } = attrs;
+  return { ...makeTag(element, [...named, ...children], placed(element, placedAttrs)), form: 'long' };
 }
 
 /**

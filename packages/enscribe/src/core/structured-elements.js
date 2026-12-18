@@ -114,8 +114,10 @@ export const STRUCTURED_ELEMENTS = new Map([
         'slug',
         'icon',
       ]),
+      // `title` and `subtitle` are content, read as the children of their names where the content of tags is read
+      // (parser/recursive-content.js, "Attributes that are content"; #515): only the plain fields lift here.
       liftedKwargs: new Set([
-        'title', 'subtitle', 'author', 'date',
+        'author', 'date',
         'doi', 'license', 'lang', 'version', 'keywords',
       ]),
       booleanKwargs: new Set(),

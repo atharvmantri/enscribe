@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['lift', 'jats', 'import', 'export', 'code']);
+const NOT_YET = new Set(['jats', 'import', 'export', 'code']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -403,7 +403,8 @@ export function run_tests() {
   }, { pandoc: true });
 
   // ── The export through Pandoc ──
-  check('export', 'LaTeX: a table\'s caption and a theorem\'s name are written as LaTeX, their mathematics set', () => {
+  // The export reads the lift tree: once it reads attributes as content, the LaTeX export writes content.
+  check('lift', 'LaTeX: a table\'s caption and a theorem\'s name are written as LaTeX, their mathematics set', () => {
     const { code, text, said } = exported(`<meta type=article title="T" />\n\n${tableWith('Cost in $\\alpha$ units')}\n<theorem #thm:b name="Bound on $x$" | Body.>\n`, 'latex');
     assert.strictEqual(code, 0, said);
     assert.match(text, /\\caption\{Cost in \\\(\\alpha\\\) units\}/, text);

@@ -4,9 +4,16 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { importJats } from '../src/jats-import/index.js';
-import { buildEnscribePipeline } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, plainWords } from '@enscribejs/enscribe';
 import { enscribeToJats } from '../src/jats-export/index.js';
 import { serializeCanonical } from '../src/serialize-canonical.js';
+
+// A caption, a title or a name is content, the child of its name: in the body, or beside a body kept as written
+// (`parts`; notes/specs/recursive-content-spec.md, "Attributes that are content"). Its words, or null.
+const contentWords = (n, child) => {
+  const c = [...(n?.parts ?? []), ...(Array.isArray(n?.content) ? n.content : [])].find((x) => x?.tagname === child);
+  return c ? plainWords(c.content) : null;
+};
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
@@ -336,13 +343,13 @@ Inline <$ E = mc^2 $> and a display:
     assert.equal(fig.kwargs.src, 'image.png', 'figure src ← <graphic xlink:href>');
     assert.equal(fig.content.map((n) => n.value).join(''), 'A descriptive caption', 'figure caption');
 
-    // table: id prefixed, CSV (header row first, comma cell quoted), caption kwarg
+    // table: id prefixed, CSV (header row first, comma cell quoted), its caption
     const tab = tagged(tree, 'table')[0];
     assert.equal(tab.id, 'tab:T1', 'table id prefixed tab:');
     assert.deepEqual(tab.positional, ['csv'], 'table positional csv');
     assert.ok(tab.isOpaqueContent && tab.contentHandler === 'table', 'table is opaque/table-handler');
     assert.equal(tab.content, 'A,"B, comma"\n1,2\n3,4', 'CSV: header first, comma cell quoted');
-    assert.equal(tab.kwargs.caption, 'Summary data', 'table caption kwarg');
+    assert.equal(contentWords(tab, 'caption'), 'Summary data', 'table caption, carried beside its rows');
 
     // cross-references: prefixed targets matching the element ids
     assert.deepEqual(tagged(tree, 'ref').map((r) => r.atRefs[0]),
@@ -476,7 +483,7 @@ A reference to <ref @fig:demo> and <ref @tab:demo>, plus a footnote<note | inlin
     // theorem family: tagname by content-type, name from <title>, ids prefixed
     const thm = tagged(tree, 'theorem')[0];
     assert.equal(thm.id, 'thm:clt', 'theorem id prefixed');
-    assert.equal(thm.kwargs.name, 'Central Limit Theorem', 'theorem name ← <title>');
+    assert.equal(contentWords(thm, 'name'), 'Central Limit Theorem', 'theorem name ← <title>');
     assert.equal(tagged(tree, 'definition')[0].id, 'def:grp', 'definition mapped by content-type, id prefixed');
     assert.equal(tagged(tree, 'proof').length, 1, 'proof mapped (unnumbered, no id)');
     assert.equal(tagged(tree, 'proof')[0].id, null, 'proof has no id');
@@ -491,7 +498,7 @@ A reference to <ref @fig:demo> and <ref @tab:demo>, plus a footnote<note | inlin
     assert.ok(mer && mer.isOpaqueContent && mer.contentHandler === 'mermaid', 'DSL fig → opaque mermaid');
     assert.equal(mer.id, 'fig:fig-d', 'DSL fig id prefixed fig:');
     assert.equal(mer.content, 'graph TD\n  A --> B', 'mermaid source preserved verbatim');
-    assert.equal(mer.kwargs.caption, 'Pipeline', 'DSL caption preserved');
+    assert.equal(contentWords(mer, 'caption'), 'Pipeline', 'DSL caption preserved');
 
     // bare <preformat> → a code block
     const code = findAll(tree, (n) => n.type === 'code');
@@ -533,7 +540,7 @@ graph TD
     assert.ok(/specific-use="enscribe-dsl-mermaid"/.test(jats) && /mermaid-source/.test(jats), 'RT: export emits DSL fig');
 
     const tree = importJats(jats);
-    assert.equal(tagged(tree, 'theorem')[0].kwargs.name, 'Main', 'RT: theorem name survives');
+    assert.equal(contentWords(tagged(tree, 'theorem')[0], 'name'), 'Main', 'RT: theorem name survives');
     assert.deepEqual(tagged(tree, 'ref')[0].atRefs, ['thm:main'], 'RT: theorem cross-reference survives');
     const mer = tagged(tree, 'mermaid')[0];
     assert.ok(mer && /graph TD/.test(mer.content), 'RT: mermaid source survives');

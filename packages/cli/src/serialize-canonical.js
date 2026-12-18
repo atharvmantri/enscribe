@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf } from '@enscribejs/enscribe';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -608,8 +608,29 @@ function genericAttrs(node) {
     // homes for a flag; this line goes when it has one.
     s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${kwargValue(oneLine(v))}`;
   }
+  // What an element carries beside a body kept as written (a caption, a title read from an attribute: `parts`) is
+  // written back as the attribute of its name, its content as text (lift-lower-round-trip.md, "Captions, titles and
+  // names"), so that it reads back through both readings of such an attribute (escape-rules-spec.md).
+  for (const part of node.parts ?? []) {
+    const attribute = contentAttributesOf(node.tagname).find(([, child]) => child === part?.tagname)?.[0];
+    if (attribute) s += ` ${attribute}=${kwargValue(oneLine(partSource(part)))}`;
+  }
   for (const [k, v] of Object.entries(node.booleans ?? {})) s += flag(k, v);
   return s;
+}
+
+/**
+ * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
+ * of a caption. An attribute holds one line, so a caption of several blocks (an import's) is handed to the caller, who
+ * says so, and its paragraphs are written one after another: none is dropped.
+ */
+const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+function partSource(part) {
+  const content = Array.isArray(part.content) ? part.content : [];
+  if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
+  if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
+  CALL.onNoSourceForm?.(part);
+  return content.map((block) => serializeInline(block.type === 'paragraph' ? block.children ?? [] : [block], PROSE)).join(' ');
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

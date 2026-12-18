@@ -61,7 +61,8 @@ export function run_tests() {
   check('a theorem\'s name= is read as Markdown: its words are kept and the run says its markup is not', () => {
     const { code, emd, said } = imported({ 't.qmd': qmd('::: {#thm-bound name="Bound on $x$"}', 'A statement.', ':::') }, 't.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<theorem #thm:bound name="Bound on x"/, emd);
+    // Its name is content, its <name> child ("Attributes that are content", #850).
+    assert.match(emd, /<theorem #thm:bound>\s*<name \| Bound on x>/, emd);
     assert.match(said, /A statement's title keeps only its words/, said);
   });
 

@@ -822,6 +822,17 @@ function refNode(target) {
   return { ...makeTag('ref'), atRefs: [target], content: null };
 }
 
+/**
+ * A frameable's caption as the child a body kept as written carries beside it (`parts`; "Attributes that are content",
+ * #515): its words, in a paragraph. Empty where it has none.
+ */
+function captionParts(el) {
+  const words = captionText(el);
+  return words ? [makeTag('caption', [{ type: 'paragraph', children: [{ type: 'text', value: words }] }])] : [];
+}
+/** A tag carrying `parts` beside its body kept as written, where it has any. */
+const withParts = (tag, parts) => (parts.length ? Object.assign(tag, { parts }) : tag);
+
 /** Inline text of a frameable's `<caption>` (`<title>` + `<p>`), as a string. */
 function captionText(el) {
   const cap = childEl(el, 'caption');
@@ -856,8 +867,7 @@ function convertFigure(fig) {
 
   const dsl = detectDsl(fig);
   if (dsl) {
-    const caption = captionText(fig);
-    return makeOpaqueTag(dsl.type, dsl.source, { contentHandler: dsl.type, id, kwargs: caption ? { caption } : {} });
+    return withParts(makeOpaqueTag(dsl.type, dsl.source, { contentHandler: dsl.type, id }), captionParts(fig));
   }
 
   const graphic = collectEls(fig, 'graphic')[0];
@@ -877,7 +887,6 @@ function convertFigure(fig) {
  */
 function convertTableWrap(tw) {
   const id = prefixId(tw.attributes.id, idPrefixOf('table'));
-  const caption = captionText(tw);
   const innerTable = collectEls(tw, 'table')[0];
   if (!innerTable) { noteDropped('table-wrap(no <table>)', tw); return makeImportError('table-wrap', 'no <table> inside — the table was dropped', tw, true); }
 
@@ -895,19 +904,17 @@ function convertTableWrap(tw) {
     // No noteDropped here: the table is fully converted, not dropped.
     collectFootnotes(tw); // <table-wrap-foot> <fn>s, so in-cell <xref ref-type="fn"> inline
     const grid = buildHtmlGrid(innerTable);
-    const node = makeOpaqueTag('table', htmlGridToSource(grid), {
-      contentHandler: 'table', id, kwargs: caption ? { caption } : {},
-    });
+    const node = withParts(makeOpaqueTag('table', htmlGridToSource(grid), { contentHandler: 'table', id }), captionParts(tw));
     node._htmlTable = grid;
     return node;
   }
-  const kwargs = caption ? { caption } : {};
+  const kwargs = {};
   // #105: opt the markup-bearing columns into Enscribe inline parsing (#21).
   if (result.parseColumns?.length) kwargs['parse-columns'] = result.parseColumns.join(', ');
   const booleans = {};
   if (!result.hasHeader) booleans.headers = false;
   if (result.parseAll) booleans['parse-text'] = true; // headerless-with-markup fallback
-  return makeOpaqueTag('table', result.csv, { contentHandler: 'table', positional: ['csv'], id, kwargs, booleans });
+  return withParts(makeOpaqueTag('table', result.csv, { contentHandler: 'table', positional: ['csv'], id, kwargs, booleans }), captionParts(tw));
 }
 
 // ─── #106: complex (HTML-layout) table grid ─────────────────────────────────
@@ -1175,7 +1182,8 @@ function convertStatement(st) {
   const titleEl = childEl(st, 'title');
   const name = titleEl ? textOf(titleEl).replace(/\s+/g, ' ').trim() : null;
   const body = convertBlocks(st.children.filter((c) => c.name !== 'label' && c.name !== 'title'), 99);
-  return makeTag(info.tag, body, { id, kwargs: name ? { name } : {} });
+  // Its name is content, its `<name>` child, first ("Attributes that are content", #850): here its words.
+  return makeTag(info.tag, [...(name ? [makeTag('name', [{ type: 'text', value: name }])] : []), ...body], { id });
 }
 
 /**

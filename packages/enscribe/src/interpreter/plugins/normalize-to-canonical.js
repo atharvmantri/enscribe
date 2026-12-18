@@ -69,8 +69,7 @@ import {
   getStructuredSpec,
 } from '../../core/structured-elements.js';
 import {
-  isFrameableLiftable,
-  getFrameableLiftSpec,
+  isFrameable,
 } from '../../core/frameable-elements.js';
 import {
   CONFIG_KWARGS, isConfigKwarg, isBooleanConfigKwarg,
@@ -541,7 +540,7 @@ const CONTENT_BESIDE_ROWS =
  */
 function readMarkdownTableTag(node, file, run) {
   node._parsedCells = taggedMarkdownTableCells(node, file, run);
-  return liftFrameableKwargs(node, file);
+  return settleFrameable(node, file);
 }
 
 function taggedMarkdownTableCells(node, file, run) {
@@ -946,78 +945,13 @@ function liftStructuredKwargs(node, file) {
   return node;
 }
 
-// ─── Group D2 helper: frameable kwarg → child-tag lift ──────────────────────
+// ─── Group D2 helper: a frameable's caption, settled ─────────────────────────
 //
-// Phase 3 slice 3c (2026-05-28). Companion to liftStructuredKwargs — same
-// mechanism, different conceptual home (see
-// @enscribejs/enscribe/core/frameable-elements.js for the why-a-separate-registry note).
-//
-// For each frameable tag (fig / table / csv / tsv / mermaid / abc / svg /
-// frame), any kwarg in the spec's liftedKwargs (today: `caption`, `title`)
-// converts to a child tag of the same name carrying the kwarg's value as a
-// single text node. Other kwargs pass through unchanged — frameables don't
-// have a strict kwarg allowlist (per-element vocab schemas govern those via
-// schema dispatch's aggregateHtmlProps(mapAttributes(...))); this lift only touches the lifted
-// subset.
-//
-// Author-written child-tag form (e.g. <fig><caption>...</caption></fig>)
-// passes through this function unchanged: the kwarg loop finds nothing to
-// lift, and the existing children stay intact.
-//
-// Lifted-children ordering: prepend to existing content so a kwarg-form
-// caption lands ahead of any pre-existing children. For frameables this
-// matters less than for structured-elements (the renderFrameable helper
-// extracts the caption/title child from anywhere in content), but the
-// prepend keeps ordering consistent across both lift flows.
-function liftFrameableKwargs(node, file) {
-  const spec = getFrameableLiftSpec(node.tagname);
-  if (!spec) return node; // defensive; gate's predicate should filter
-
-  // OPAQUE-CONTENT GUARD (Phase 3 slice 3c finding).
-  // Some frameables hold opaque string content as node.content — the
-  // data string for tables (`<table csv | data>`), the diagram source
-  // for mermaid / abc / svg, the CSV / TSV bodies. Lifting caption / title
-  // kwargs INTO node.content would either replace or spread the opaque
-  // string, destroying the body. For those nodes, the kwarg form remains
-  // canonical and stays as kwargs; the handler reads them directly.
-  // `extractFrameableChildren` (lib/frameable.js) has a parallel fallback
-  // that synthesizes hast from kwargs when no child <caption> / <title>
-  // tag exists, so the handler-side code path is uniform regardless of
-  // whether the lift fired.
-  if (typeof node.content === 'string') {
-    flagCaptionInside(node, file);
-    return node;
-  }
-
-  const kwargs = node.kwargs ?? {};
-  const newKwargs = {};
-  const liftedChildren = [];
-
-  for (const [key, value] of Object.entries(kwargs)) {
-    if (spec.liftedKwargs.has(key)) {
-      // #326: this lift runs AFTER the content-model gate (recursive-content.js),
-      // so the lifted child never passes through it. Build the SAME content shape
-      // the gate would have produced for the equivalent child-tag form, keyed on
-      // the SAME classification (FLOW_TAGNAMES): a flow child (`<caption>`) wraps
-      // its text in a paragraph, so the kwarg form `caption="…"` renders
-      // identically to the child form `<caption | …>`; a phrasing child
-      // (`<title>`) stays bare inline. Without this, a kwarg caption would render
-      // unwrapped while the child/pipe forms wrap — the same divergence #326 fixes.
-      const text = { type: 'text', value: String(value) };
-      const childContent = FLOW_TAGNAMES.has(key)
-        ? [{ type: 'paragraph', children: [text] }]
-        : [text];
-      liftedChildren.push(makeTag(key, childContent));
-    } else {
-      newKwargs[key] = value;
-    }
-  }
-
-  node.kwargs = newKwargs;
-  if (liftedChildren.length > 0) {
-    const existingContent = Array.isArray(node.content) ? node.content : [];
-    node.content = [...liftedChildren, ...existingContent];
-  }
+// A frameable's `caption=` and `title=` are content: they were read as the children of their names where the content of
+// tags is read (parser/recursive-content.js, "Attributes that are content"; #515), so nothing is lifted here. What is
+// left to this step is the flag for a <caption> written at the start of a body kept as written (#668).
+function settleFrameable(node, file) {
+  if (typeof node.content === 'string') flagCaptionInside(node, file);
   return node;
 }
 
@@ -1344,8 +1278,8 @@ const NORMALIZATIONS = [
     normalize: (node, file, run) => readMarkdownTableTag(node, file, run),
   },
   {
-    predicate: (node) => isEnscribeTag(node) && isFrameableLiftable(node.tagname),
-    normalize: (node, file) => liftFrameableKwargs(node, file),
+    predicate: (node) => isEnscribeTag(node) && isFrameable(node.tagname),
+    normalize: (node, file) => settleFrameable(node, file),
   },
   // A statement's name is its `<name>` (#850): a `<title>` written inside one is not its name. Flagged on both
   // channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
