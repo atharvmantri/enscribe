@@ -298,7 +298,7 @@ When the alt text should be different from the visible caption (more detailed, m
 <fig #fig:elephant src=elephant.jpg align=right width=400px | An adult African elephant.>
 ```
 
-The `id` enables cross-referencing with `<ref @fig:elephant>`. The `align` and `width` kwargs control rendering layout.
+The `id` enables cross-referencing with `<ref @fig:elephant>`, and numbers the figure. `align=right` puts the picture at the column's right edge, and `width=400px` makes it 400 pixels wide, never wider than the column.
 
 **Table figure.**
 
