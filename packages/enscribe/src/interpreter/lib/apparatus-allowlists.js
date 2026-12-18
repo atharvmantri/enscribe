@@ -178,8 +178,9 @@ export const CONFIG_KWARGS = new Map([
   // #719: a built site whose pages can be edited: their source is published beside them. Default OFF, and the site's
   // author decides it, for the whole site (the main file's <config>). Website-only.
   ['editable',                boolean()],   // static-website → the control, the source and the references of each page
-  // What `editable` took the place of: the slug of one page of a live copy of the site. Only the command published as
-  // 0.5.0 still uses it; today's says what to write instead. 0.6.0 drops it (#730).
+  // What `editable` took the place of: the slug of one page of a live copy of the site. It does nothing now, and the
+  // build says what to write instead. Whether the word goes, and what a document that still carries it is told then,
+  // is Ariel's to decide (#730).
   ['playground',              valued()],
 
   // The remaining keys, enumerated as intended <config> surface by the
