@@ -180,7 +180,7 @@ export const CONFIG_KWARGS = new Map([
   ['editable',                boolean()],   // static-website → the control, the source and the references of each page
   // What `editable` took the place of: the slug of one page of a live copy of the site. It does nothing now, and the
   // build says what to write instead. Whether the word goes, and what a document that still carries it is told then,
-  // is Ariel's to decide (#730).
+  // is Ariel's to decide (#844).
   ['playground',              valued()],
 
   // The remaining keys, enumerated as intended <config> surface by the

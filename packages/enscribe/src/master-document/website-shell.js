@@ -176,8 +176,7 @@ export function collectDslNames(contentHtml) {
  * #717: the shell puts it at the END of the body, so a page's words never wait for a library (a
  * `<script src>` holds back everything after it). The page is still loading there, so both inits work as
  * written: mermaid's `startOnLoad` and abc's `document.readyState` guard each wait for the page's own event.
- * (Its name, and the shell's `dslHead`, are from when it stood in the head. Renaming them is a change of its own,
- * not made with 0.6.0's removals; #730 lists it.)
+ * (Its name, and the shell's `dslHead`, are from when it stood in the head.)
  *
  * @param {Iterable<string>} dslNames - the page's `data-enscribe-dsl` names (collectDslNames output).
  * @returns {string} the page's diagram-runtime HTML, or '' if it holds no registered DSL's diagram.

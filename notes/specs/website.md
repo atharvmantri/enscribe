@@ -172,7 +172,7 @@ page".
 **It takes the place of `playground=`**, which does nothing any more: the build says once what to write instead. That
 setting named one page of a live copy of the site beside the pages, and gave every page the link "Open in
 playground ↗". The engine still accepts the word; what a document that still carries it should be told is for Ariel to
-decide. The link is gone (0.6.0, #730).
+decide (#844). The link is gone with 0.6.0.
 
 ## Page head metadata (static surface)
 

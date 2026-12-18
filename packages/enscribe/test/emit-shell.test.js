@@ -227,5 +227,8 @@ export async function run() {
     console.log('PASS: #365 — the editor rides the delivery choice: inlined editor is a <template>+blob-import, no network');
   }
 
+  // The engine stays brand-free: a live shell carries no brand markup of its own (#399).
+  assert.ok(!emitLiveShell({ master: 'book.emd' }).includes('favicon'), 'a live shell carries no brand markup (the engine stays brand-free)');
+
   console.log('All live-shell emitter (#215) checks passed.');
 }

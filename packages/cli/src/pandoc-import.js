@@ -1197,10 +1197,12 @@ function idNotItsLabel(rowId, n) {
 const BOOKDOWN_REF = /@ref\(([^()\s]+)\)/g;
 /** The targets of the bookdown references a word holds. */
 const bookdownRefs = (word) => [...String(word ?? '').matchAll(BOOKDOWN_REF)].map((m) => m[1]);
-/** bookdown's label in a display's TeX, `(\#eq:label)`. */
+/** bookdown's label, `(\#eq:label)`, as written in TeX or in raw content. */
 const BOOKDOWN_LABEL = /\(\\#([^()\s]+)\)/g;
 /** An expression knitr or Jupyter runs and replaces by its value: inline code that starts with `r` and a space or `#`, or with a language in braces ("Inline expressions"). */
 const isExpression = (code) => /^(?:r[ #]|\{[A-Za-z]+\} )/.test(code);
+/** bookdown's labels in a text: each label, and its text as written. */
+const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(BOOKDOWN_LABEL)].map((m) => ({ id: m[1], text: m[0] }));
 /** A code block's header options, as the Quarto reader keeps them (`options`), or ''. */
 const optionsOf = (n) => (attrOf(n)[2] ?? []).find(([k]) => k === 'options')?.[1] ?? '';
 /**
@@ -1330,8 +1332,9 @@ function listingChunks() {
   return _listingChunks;
 }
 /**
- * The labels the document gives, as written: every id a node carries, every bookdown label a display's TeX holds, and
- * every chunk's figure's. A reference to one of them is to that element, not to what code makes.
+ * The labels the document gives, as written: every id a node carries, every label a display's TeX holds, every bookdown
+ * label raw content holds (a table's caption in raw HTML, `(\#tab:x)`), and every chunk's figure's. A reference to one of
+ * them is to that element, not to what code makes.
  */
 function givenLabels() {
   if (_givenLabels) return _givenLabels;
@@ -1339,6 +1342,7 @@ function givenLabels() {
   for (const { node } of pandocNodes(_ast)) {
     if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
     if (node.t === 'Math' && node.c[0].t === 'DisplayMath') for (const l of labelsIn(node.c[1])) _givenLabels.add(l);
+    if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
     if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
       const label = chunkFigureLabel('bookdown-figure-chunk', node);
       if (label) _givenLabels.add(label);
@@ -1439,8 +1443,6 @@ const CASES = {
   // reads it as ordinary inline code, so the case reads its text (interchange.md, "The Quarto table").
   'code-expression': (n) => isExpression(n.c[1]),
   'raw-block-comment': (n) => onlyComment(n.c[0], n.c[1]),
-  // A raw TeX block holds one equation environment or only `\appendix`, never both: in each of Pandoc's two
-  // formats of raw TeX, the two rows are decided together.
   'bullet-list-loose': (n) => looseItems(n.c),
   'ordered-list-style': (n) => ['LowerAlpha', 'UpperAlpha', 'LowerRoman', 'UpperRoman'].includes(n.c[0][1].t),
   'ordered-list-loose': (n) => looseItems(n.c[1]),
@@ -1537,8 +1539,8 @@ const CASES = {
   'link-attributes': (n) => classesOf(n).some((c) => !AUTOLINK_CLASSES.includes(c)) || kvs(n).some(([k]) => !CROSS_REFERENCE_KVS.includes(k)),
   'link-image': (n) => holdsImage(n.c[1]),
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
-  // bookdown's forms (the R Markdown table): an equation's one label, a chunk's figure, and its reference, decided
-  // together with a reference to what a chunk that stays a listing makes.
+  // bookdown's forms (the R Markdown table): a chunk's figure, and its reference, decided together with a reference to
+  // what a chunk that stays a listing makes.
   'bookdown-figure-chunk': (n) => optionText(cellOptions(n), 'fig.cap') !== null,
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.

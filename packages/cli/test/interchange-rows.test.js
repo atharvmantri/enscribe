@@ -1582,8 +1582,8 @@ function checkImporterLoad() {
   const backward = loadPandocRows([...rows].reverse(), PANDOC_CASES);
   const together = orderProblems([['probe import', forward, backward, rows]]);
   assert.deepEqual(together.problems, [], `interchange rows: the order check holds the rows decided together, both ways: ${together.problems.join('; ')}`);
-  // header-nested with header-appendix and with each of the rows of the headings under an appendix (which exclude each
-  // other by level). (Each raw TeX format's two rows were decided together too, until 0.6.0 removed them, #819.)
+  // header-nested with header-appendix and with each of the four rows of the headings under an appendix (which exclude
+  // each other by level), and the works a document holds with their markup (meta-references-works, -markup).
   assert.ok(/, 6 decided together/.test(together.counts[0]), `interchange rows: the order check counts the six pairs decided together: ${together.counts[0]}`);
   const blind = orderProblems([['probe import', forward, { ...backward, decidedWith: () => null }, rows]]);
   assert.ok(blind.problems.some((m) => m.includes('header-nested') && m.includes('header-appendix') && m.includes('decided together')),
