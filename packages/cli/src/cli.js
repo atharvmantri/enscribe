@@ -1407,7 +1407,11 @@ export function run(argv, io = {}) {
           }
           // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the
           // icons and the picture a page names are files the built site holds.
-          if (result.siteAssets) copyFolderGuarded(result.siteAssets, join(opts.output, 'assets'));
+          if (result.siteAssets) {
+            for (const path of copyFolderGuarded(result.siteAssets, join(opts.output, 'assets'))) {
+              console.warn(`enscribe build (website): assets/${path} is a link that points to nothing, so it was not copied`);
+            }
+          }
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
             for (const [path, copy] of result.copies) {

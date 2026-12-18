@@ -10,7 +10,7 @@
 // copyFileSync / cpSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
 // invariant honest as new write sites are added.
 
-import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'node:fs';
+import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, lstatSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { CliError } from './cli-error.js';
 
@@ -39,20 +39,33 @@ export function copyFileGuarded(src, dest) {
 /**
  * Copy a folder as files (#727): each file inside, at any depth, and each link as the file or folder it points to, as
  * a page's own files are copied (copyFileGuarded follows a link). So a built site holds the files its pages name, not
- * links that lead outside it. A link to nothing is passed over; a folder reached twice through links is copied once.
+ * links that lead outside it. A folder reached twice through links is copied once. A link that points to nothing
+ * cannot be copied: its path inside the folder is returned, for the caller to say so (reply 22).
  * (Node's cpSync copies a link inside a folder as a link, even when told to follow links.)
+ * @returns {string[]} the links that point to nothing, as paths inside `src` (`sub/old.png`)
  */
-export function copyFolderGuarded(src, dest, seen = new Set()) {
+export function copyFolderGuarded(src, dest) {
+  const pointsToNothing = [];
+  copyInto(src, dest, '', new Set(), pointsToNothing);
+  return pointsToNothing;
+}
+
+function copyInto(src, dest, inside, seen, pointsToNothing) {
   let real;
   try { real = realpathSync(src); } catch (e) { throw fsCliError('copy from', src, e); }
   if (seen.has(real)) return;
   seen.add(real);
   mkdirGuarded(dest);
   for (const name of readdirSync(src)) {
+    const from = join(src, name);
+    const path = inside ? `${inside}/${name}` : name;
     let entry;
-    try { entry = statSync(join(src, name)); } catch { continue; }   // a link to nothing
-    if (entry.isDirectory()) copyFolderGuarded(join(src, name), join(dest, name), seen);
-    else if (entry.isFile()) copyFileGuarded(join(src, name), join(dest, name));
+    try { entry = statSync(from); } catch (e) {
+      if (lstatSync(from).isSymbolicLink()) { pointsToNothing.push(path); continue; }
+      throw fsCliError('copy from', from, e);
+    }
+    if (entry.isDirectory()) copyInto(from, join(dest, name), path, seen, pointsToNothing);
+    else if (entry.isFile()) copyFileGuarded(from, join(dest, name));
   }
 }
 
