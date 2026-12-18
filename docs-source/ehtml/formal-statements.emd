@@ -8,7 +8,7 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the corollary's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
+| `name` | kwarg |  | The corollary's name, the "(…)" of "Corollary 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<corollary>`.
@@ -85,7 +85,7 @@ paragraph structure is preserved.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the definition's label. |
+| `name` | kwarg |  | The definition's name, the "(…)" of "Definition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this definition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<definition>`.
@@ -210,7 +210,7 @@ pipe content normally.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the example's label. |
+| `name` | kwarg |  | The example's name, the "(…)" of "Example 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this example is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<example>`.
@@ -345,7 +345,7 @@ resolve into the entry.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the lemma's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
+| `name` | kwarg |  | The lemma's name, the "(…)" of "Lemma 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<lemma>`.
@@ -382,7 +382,7 @@ an upper bound contains a maximal element.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix — e.g. |
+| `name` | kwarg |  | The proof's name, the "(…)" of "Proof (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proof is numbered; with no flag, it is numbered when it has a label. |
 
 Produced by: canonical `<proof>`.
@@ -434,7 +434,7 @@ intervening text).*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the proposition's label. |
+| `name` | kwarg |  | The proposition's name, the "(…)" of "Proposition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<proposition>`.
@@ -471,7 +471,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the remark's label. |
+| `name` | kwarg |  | The remark's name, the "(…)" of "Remark (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this remark is numbered; with no flag, it is numbered when it has a label. |
 
 Produced by: canonical `<remark>`.
@@ -508,7 +508,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the theorem's label (the "(Pythagoras)" half of "Theorem 1.2 (Pythagoras)"). |
+| `name` | kwarg |  | The theorem's name, the "(…)" of "Theorem 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 Produced by: canonical `<theorem>`.

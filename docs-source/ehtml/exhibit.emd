@@ -19,7 +19,8 @@ Produced by: canonical `<caption>`.
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `engine` | format-word | `mermaid` `abc` | The diagram engine — the language that renders the body. |
-| `caption` | kwarg |  | Optional caption text. |
+| `caption` | kwarg |  | The diagram's caption, rendered in a &lt;figcaption&gt;; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (notes/specs/recursive-content-spec.md, "Attributes that are content"). |
+| `title` | kwarg |  | The diagram's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `src` | kwarg |  | An @id reference (#313 consumer wiring) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and feeds its opaque bytes as the diagram's engine source — e.g. |
 
 Produced by: canonical `<diagram>`.
@@ -81,7 +82,8 @@ CDEFGABc
 | `align` | kwarg | `left` `right` `center` `full-width` | Where the picture stands in the column, with no text flowing beside it. |
 | `width` | kwarg |  | The picture's width, as a share of the column or as a length. |
 | `type` | kwarg | `image` `table` `code` `equation` `diagram` `multi-part` `other` | Optional classification of the figure's content. |
-| `caption` | kwarg |  | Optional caption text. |
+| `caption` | kwarg |  | The figure's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
+| `title` | kwarg |  | The figure's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `+numbered` / `-numbered` | flag |  | Whether this figure is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
@@ -188,8 +190,8 @@ be the caption.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `title` | kwarg |  | Optional title rendered at the top of the frame (the frameable title-top convention), as a title= kwarg or a &lt;title&gt; child tag. |
-| `caption` | kwarg |  | Optional caption text rendered at the bottom of the frame (the frameable caption-bottom convention). |
+| `title` | kwarg |  | The title at the top of the frame (the frameable title-top convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
+| `caption` | kwarg |  | The caption at the bottom of the frame (the frameable caption-bottom convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
 | `type` | kwarg |  | Optional classification of what the frame contains (note, warning, tip, theorem-block, etc.), preserved as the data-frame-type attribute. |
 | `+numbered` / `-numbered` | flag |  | Whether this frame is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
@@ -252,8 +254,8 @@ Make sure to read this carefully.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `title` | kwarg |  | Optional title rendered at the top of the minipage (the frameable title-top convention). |
-| `caption` | kwarg |  | Optional caption rendered at the bottom of the minipage (the frameable caption-bottom convention), with the "Minipage N." label folded in when numbered. |
+| `title` | kwarg |  | The title at the top of the minipage (the frameable title-top convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, read as content (notes/specs/recursive-content-spec.md, "Attr |
+| `caption` | kwarg |  | The caption at the bottom of the minipage (the frameable caption-bottom convention), with the "Minipage N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a referenc |
 | `+numbered` / `-numbered` | flag |  | Whether this minipage is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
 
@@ -333,7 +335,8 @@ box's own setting, though it has no label.*
 | `width` | kwarg |  | SVG width attribute. |
 | `height` | kwarg |  | SVG height attribute. |
 | `viewBox` | kwarg |  | SVG viewBox attribute. |
-| `caption` | kwarg |  | Optional caption text rendered in a &lt;figcaption&gt;. |
+| `caption` | kwarg |  | The drawing's caption, rendered in a &lt;figcaption&gt;; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (notes/specs/recursive-content-spec.md, "Attributes that are content"). |
+| `title` | kwarg |  | The drawing's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `+numbered` / `-numbered` | flag |  | Whether this SVG is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
 
@@ -385,7 +388,8 @@ to "Figure N".*
 |---|---|---|---|
 | `format` | format-word | `csv` `tsv` `json` `yaml` `md` | The format word names the language the rows are written in. |
 | `parse-columns` | kwarg |  | #21: |
-| `caption` | kwarg |  | Short-form caption as a kwarg string. |
+| `caption` | kwarg |  | The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
+| `title` | kwarg |  | The table's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `src` | kwarg |  | Where the table's data comes from. |
 | `type` | kwarg | `data` `layout` `comparison` `schedule` `results` `other` | Optional semantic classification. |
 | `+headers` / `-headers` | flag | default on | Whether the first row of the data is a header row. |

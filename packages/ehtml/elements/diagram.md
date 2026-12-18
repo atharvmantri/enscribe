@@ -31,14 +31,21 @@ enscribe_attributes:
         `format-words.md` and `DESIGN.md` §"The two axes: host and language".
   kwargs:
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text. When present the handler emits a
-        `<figcaption>` sibling after the rendered diagram (the external-DSL
-        sibling-caption layout). When the diagram participates in figure
-        numbering the caption carries a "Figure N." label prefix. Given as
-        caption= only: the diagram's source is kept as written, so a
-        <caption> written inside it is flagged, with a warning (#668).
+        The diagram's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given
+        as caption= only: the diagram's source is kept as written, so the caption is
+        carried beside it, and a <caption> written inside it is not its caption, and is
+        flagged where the caption shows, with a warning (#668).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The diagram's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
     src:
       notes: |
         An @id reference (#313 consumer wiring) that pulls a stored <dataset>

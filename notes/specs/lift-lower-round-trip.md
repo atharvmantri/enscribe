@@ -25,6 +25,16 @@ The AST is the single source of truth. The registers are surface syntaxes over i
 - `lift  : AST → Text` — serializes every node in canonical named-tag form.
 - `lower : AST → Text` — serializes every node in its preferred lossless idiom under the active style policy.
 
+## Captions, titles and names
+
+A caption, a title and a name are content in the tree, whichever spelling the author used
+(`recursive-content-spec.md`, "Attributes that are content"). `lift` writes one that stands in a
+body that is content as the child of its name (`<caption | …>`, `<title | …>`, `<name | …>`), its
+markup as written; one carried beside a body kept as written (a table's data, a drawing, a
+diagram, a minipage), as the attribute, its content written as text and quoted, so that it reads
+back through both readings (`escape-rules-spec.md`, "Escapes in attributes"). `lower` makes the
+same choice. Law 4 holds for both: the attribute and the child are one thing in the tree.
+
 ## The laws
 
 1. **Faithful serialization (both directions).** `parse(lift(a)) ≡ a` and `parse(lower(a)) ≡ a` for every AST `a`. Neither serializer may change meaning. This is the core contract; lossiness bugs are violations of it. (The specific losses #6 named — merged-cell table IDs, dense-math delimiters — are fixed; the live law-1 violation is #141, where re-parsing dense serialized output blows up exponentially.)

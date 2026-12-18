@@ -14,23 +14,22 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     title:
-      handled_by: handler
+      role: content
+      lifts_to_child: title
       notes: |
-        Optional title rendered at the top of the minipage (the frameable
-        title-top convention). Authored as a title= kwarg. Because the body
-        is opaque (a sealed sub-document), the kwarg stays a kwarg — it is not
-        lifted to a <title> child tag the way it is for prose frameables; a
-        <title> written inside the pipe would be part of the sealed body, not
-        the box's outward title. Same opaque-frameable convention as
-        <svg>/<table>/<csv>.
+        The title at the top of the minipage (the frameable title-top convention);
+        like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Authored as title=: the body is
+        opaque (a sealed sub-document), so the title is carried beside it, and a
+        <title> written inside the pipe is part of the sealed body, not the box's
+        outward title.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption rendered at the bottom of the minipage (the frameable
-        caption-bottom convention), with the "Minipage N." label folded in when
-        numbered. Authored as a caption= kwarg (kwarg-only, for the same
-        opaque-body reason as title); a <caption> written inside the body
-        is flagged, with a warning (#668).
+        The caption at the bottom of the minipage (the frameable caption-bottom
+        convention), with the "Minipage N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference,
+        read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Authored as caption=, carried beside the opaque body;
+        a <caption> written inside the body is flagged, with a warning (#668).
   booleans:
     numbered:
       handled_by: handler

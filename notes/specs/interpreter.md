@@ -185,7 +185,12 @@ same pass as those produced at the top level.
 
 **What it touches:** Only `enscribeTag` nodes where `contentHandler ===
 'default'`. Nodes where `contentHandler !== 'default'` (opaque content such
-as math, code, and raw table data) are skipped entirely.
+as math, code, and raw table data) are skipped entirely — but for the
+attributes that are content, which it reads on every tag first: a caption, a
+title or a name, read by the same inner pipeline as the tag's content and
+placed as the child of its name, in the content or, beside a body kept as
+written, in `parts` (`notes/specs/recursive-content-spec.md`, "Attributes
+that are content"; #515, #850). The vocabulary names them (§6.1).
 
 **Paragraph unwrapping:** The inner parser wraps prose in a paragraph node.
 Whether that paragraph wrapper is kept or unwrapped is governed by the
@@ -260,8 +265,9 @@ in `notes/specs/pipeline.md` §4.0):
   read as the word with `-numbered` (`align*` → `align -numbered`; with `+numbered`
   also written, a warning, and the flag decides). See `format-words.md`, "The math
   environments".
-- **Kwarg → child-tag lifts** for structured-element tags (`<meta>` / `<author>`),
-  `<config>`, and frameable tags (`caption` / `title`).
+- **Kwarg → child-tag lifts** for structured-element tags (`<meta>` / `<author>`)
+  and `<config>`: their data fields, as plain words. A caption, a title or a name
+  is no longer lifted here: it was read as content by §3.1, already a child.
 - **Markdown inline lifts** (`emphasis`→`<i>`, `strong`→`<b>`, …; see
   `notes/specs/idioms.md`).
 
@@ -1117,6 +1123,9 @@ address".
 **When it runs:** Step 5.7, after the table cells are parsed (an id the author wrote
 in a cell is given to no heading) and after the content model. Render pipeline only.
 
+**Words:** a title's plain words (`plainWords`; `frameable.md`, "A caption's plain
+words"), asked before references are resolved, so a reference in a title gives none.
+
 **Output:** `computedAddress` on a section or book part without an `id`;
 `computedSign = { href, label }` on its title, where `heading-links` is on. The
 dispatch to HTML writes them (the `id`; an empty `<a class="enscribe-heading-link">`
@@ -1827,6 +1836,9 @@ target it maps:
      `handled_by: 'handler'`, emit the attribute named `def.maps_to[target]`.
    - Kwargs marked `handled_by: 'handler'` are for handler-strategy elements
      only; schema dispatch ignores them.
+   - A kwarg declared `role: content` (with `lifts_to_child: <child>`) never
+     reaches this step: §3.1 read it as the child of that name. It has no
+     `maps_to`.
 4. For each boolean in `node.booleans` (the `+flag` / `-flag` surface), apply
    the same rule as kwargs: look up its declaration — either
    `vocab.enscribe_attributes.booleans[key]` OR a **boolean-valued kwarg**
@@ -1916,8 +1928,8 @@ elements.
 **Source:** `packages/enscribe/src/interpreter/handlers/figure.js`
 
 **Input:** `enscribeTag` with `tagname: 'fig'` (the gate rewrites an authored
-`<figure>`); its content parsed into mdast, `caption=` and `title=` already lifted
-to `<caption>` / `<title>` children by the gate; optional kwargs `src`, `alt`,
+`<figure>`); its content parsed into mdast, `caption=` and `title=` already read
+as `<caption>` / `<title>` children (§3.1); optional kwargs `src`, `alt`,
 `align`, `width`, `type`.
 
 **Process:**
@@ -1931,7 +1943,8 @@ to `<caption>` / `<title>` children by the gate; optional kwargs `src`, `alt`,
    (`frameable.md`, "What a frameable holds beside its caption"). The content is
    converted as the parse left it: a flow element keeps its one paragraph (#326).
 3. If `src` kwarg: an `<img src="..." alt="...">` first. The `alt` value is
-   `node.kwargs.alt`, else the caption's plain text. A `width` that is one
+   `node.kwargs.alt`, else the caption's plain words (`frameable.md`, "A caption's
+   plain words"). A `width` that is one
    (`pictureWidth`, `interpreter/lib/picture-width.js`) is written on the `<img>` as
    `style="--enscribe-picture-width: …"` (render-quality `RQ-FRM-M11`).
 4. The body: the `<img>`, then what the figure holds when a caption was given apart.

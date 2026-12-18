@@ -28,12 +28,21 @@ enscribe_attributes:
         SVG viewBox attribute. Defines the coordinate system. Passes
         through to the rendered <svg> element.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text rendered in a <figcaption>. Given as
-        caption= only: the drawing's content is kept as written, so a
-        <caption> written inside it is not its caption, and is flagged
-        where the caption shows, with a warning (#668).
+        The drawing's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given
+        as caption= only: the drawing's content is kept as written, so the caption is
+        carried beside it, and a <caption> written inside it is not its caption, and is
+        flagged where the caption shows, with a warning (#668).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The drawing's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler

@@ -82,12 +82,16 @@ parsed; arguments don't" direction). The authoring surface offers two
 equivalent forms that produce identical output:
 
 - the explicit child tag: `<caption | adapted from <cite Mantzalas2022>>`
-- the compact kwarg: `caption="…"`, which is **lifted** to the
-  `<caption>` child at the normalize-to-canonical gate (the same
-  kwarg-to-child-tag lift `<meta>` / `<author>` use).
+- the compact kwarg: `caption="…"`, which is **read as content** where every
+  attribute that is content is read (`recursive-content-spec.md`, "Attributes
+  that are content"): `caption="Cost in $\alpha$ units"` sets α, as
+  `<caption | Cost in $\alpha$ units>` does, on every member (#515).
 
 Both forms are accepted permanently; neither is deprecated. `title`
-follows the same two-form pattern.
+follows the same two-form pattern. A member whose body is kept as written
+takes them from the attribute, read the same way and carried beside its body.
+The theorem family's name follows the same rule outside this class (`name=` and
+`<name>`; `packages/ehtml/elements/theorem.md`).
 
 ### What a frameable holds beside its caption
 
@@ -106,8 +110,8 @@ captioned `Words.`, and `<fig | <table …>…</table> A line.>` has a caption
 holding the table and the line. To make a table a figure's body and a line
 its caption, give the caption apart: `<fig caption="A line." | <table …>…</table>>`.
 A member whose body is opaque (a drawing, a data table, a diagram, a
-minipage) takes its caption only from `caption=`: what it holds is kept as
-written, or read as a document of its own. A `<caption>` written at the
+minipage) takes its caption only from `caption=`, read as content: what it
+holds is kept as written, or read as a document of its own. A `<caption>` written at the
 start of such a body is therefore not its caption, and it is never silent
 (#668). The gate's frameable step, where every frameable's caption is
 settled (`liftFrameableKwargs`), flags it on both channels, as a Markdown
@@ -116,9 +120,35 @@ table flags content beside its rows: a warning on the stream
 shared caption step (`extractFrameableChildren`) places after any caption
 given as `caption=`. Both say to write the caption in the caption attribute.
 The body is kept as written. A table written in HTML (no format word) is not
-such a member: there `<caption>` is HTML's own. A Markdown table has its own
-flag. Whether every element with a caption should take a `<caption>` written
+such a member: its body is content (its cells are read as text), so a
+`<caption>` that opens it is its caption, read as content (#515). A Markdown
+table has its own flag. Whether every element with a caption should take a `<caption>` written
 inside it is #676.
+
+### A caption's plain words
+
+Some places need a caption, a title or a name as plain words: an image's
+description, when its figure has no `alt=`; a heading's address, and a
+reference to a heading that is not numbered; the browser's tab, from the
+document's title. One function makes them (`plainWords`,
+`interpreter/lib/plain-words.js`), and each of these places asks it. They are
+the words of the content, each run of white space one space (a line break is a
+space), a note left out, a reference as the words it prints (none, where it is
+asked before references are resolved, as a heading's address is), what a link
+or emphasis holds, and mathematics as its TeX, as typed (ruled 2026-12-18,
+#569: a published heading address must not change, and the TeX claims nothing;
+an author who wants other words for a screen reader writes `alt=`).
+
+### Words that stay plain
+
+The rule is for words that have a child of their own name. These have none,
+and stay plain words: an image's `alt=` (what a screen reader says), a link's
+and an abbreviation's `title=` (a tooltip, which HTML holds as text), a site
+menu's `<nav-group title=…>`, an author's or an editor's `name=` (a field of a
+person's record), and the settings that name a heading, `toc-title` and
+`bibliography-heading`: a setting is a flat attribute of `<config>`, which has
+no child form (#123), and its word is a label of the document's apparatus, set
+once.
 
 ## Members
 
@@ -263,7 +293,8 @@ visual outcome, but making no claim that the content is tangential.
 | `<svg>`, `<mermaid>`, `<abc>` | `<fig>` / `<graphic>` |
 | `<aside type=X>` | `<boxed-text content-type="X">` (default `content-type="aside"`) |
 | `<frame>` | `<boxed-text>` (numbered `<frame>` wraps in `<fig>` at export) |
-| a frameable `caption` | `<caption>` |
+| a frameable `caption` | `<caption>`, its content as content |
+| a statement's name (`name=`, `<name>`) | the `<statement>`'s `<title>` |
 
 `<boxed-text>` is the round-trip counterpart for the boxed-prose
 members: JATS import maps `<boxed-text>` back to `<aside>` (carrying

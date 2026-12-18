@@ -130,6 +130,25 @@ A quoted value is read on one line: a value left open stops at the end of its li
 
 **Writing a value back** (the canonical writer). A value the grammar reads bare is written bare (a list's item only where it also reads bare as an item). Any other is quoted with `"`, or with `'` when it holds `"` and no `'`. Inside the quotes, that quote mark, and a backslash that stands before it, before another backslash or at the end, are written with a backslash before them; every other character as it is.
 
+**An attribute that is content** (`caption=`, `title=`, `name=`; `recursive-content-spec.md`,
+"Attributes that are content") passes two readings: the value's own (above), then the text's,
+where a backslash before a sign of text keeps it a character (`\$`, `\*`). What an author
+types, and what the page shows:
+
+| Typed | The page shows |
+|---|---|
+| `caption="Costs $5 a cup"` | Costs $5 a cup (one `$` opens no mathematics) |
+| `caption="From \$5 to \$6"` | From $5 to $6 (two need the backslash, as in text) |
+| `caption="Rows $a \\\\ b$"` | the mathematics $a \\ b$ (TeX's `\\` is written `\\\\`, as in any quoted value) |
+| `caption="The \"best\" cup"` or `caption='The "best" cup'` | The "best" cup |
+| `caption="Smith's cup"` or `caption='Smith\'s cup'` | Smith's cup |
+| `caption="a > b"` | a > b (inside quotes, a `>` ends no tag) |
+| `caption="a \| b"` | a \| b (inside quotes, a bar parts nothing) |
+
+The writer writes one back so that it reads back through both: its content as text, each sign of
+text escaped, then that text as a quoted value. An imported caption of plain words that holds
+`$5 to $6` or an asterisk is written `\$5 to \$6` and `\*`, and reads back as the same words.
+
 **Bracketed list items** support one grammar-level escape: `\,` produces a literal `,` that does not act as a list item separator. This allows a single list item to contain a comma:
 
 ```

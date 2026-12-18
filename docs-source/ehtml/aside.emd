@@ -9,8 +9,8 @@ The author steps aside in their own secondary voice — notes, boxed asides, and
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `note` `sidebar` `callout` `warning` `tip` `info` `caution` | Optional classification of the aside's role. |
-| `title` | kwarg |  | Optional title rendered at the top of the aside (the frameable title-top convention, #31). |
-| `caption` | kwarg |  | Optional caption rendered at the foot of the aside (frameable caption-bottom convention, #31), with the "Box N." label folded in when numbered. |
+| `title` | kwarg |  | The title at the top of the aside (the frameable title-top convention, #31); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
+| `caption` | kwarg |  | The caption at the foot of the aside (frameable caption-bottom convention, #31), with the "Box N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
 | `+numbered` / `-numbered` | flag |  | Whether this aside is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | Frameable surface (#31). |
 

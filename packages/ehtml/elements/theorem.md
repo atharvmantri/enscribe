@@ -14,14 +14,16 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     name:
+      role: content
+      lifts_to_child: name
       maps_to: data-name
       notes: |
-        Optional name suffix for the theorem's label (the
-        "(Pythagoras)" half of "Theorem 1.2 (Pythagoras)"). Honored
-        by the Phase-2 theorem handler at label-rendering time;
-        until that handler lands, the kwarg flows through to the
-        rendered HTML as `data-name="..."` via schema dispatch.
-        LaTeX amsthm precedent: `\begin{theorem}[Pythagoras]`.
+        The theorem's name, the "(…)" of "Theorem 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
+        `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
+        so `name="Bound on $x$"` sets x. It stands in the head as `<theorem-name>`,
+        inside `<theorem-label>`, and is the `<statement>`'s `<title>` in JATS:
+        never a person's name. A `<title>` written inside is not its name: it is
+        flagged, on the page and in the run.
   booleans:
     numbered:
       handled_by: handler

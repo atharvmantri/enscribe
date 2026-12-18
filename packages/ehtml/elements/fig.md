@@ -98,16 +98,23 @@ enscribe_attributes:
         Optional classification of the figure's content. Maps to JATS
         fig content-type or to wrapping element choices.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text. The `caption=` kwarg lifts to a `<caption>`
-        child tag at the normalize-to-canonical gate (caption-as-content) —
-        the same way `<meta>` / `<author>` kwargs lift to their child tags —
-        so a `<caption>` child can equivalently be authored directly. With
-        a caption given either way, the pipe content is the figure's body,
-        placed after the `<img>` and before the caption. With no caption
-        given, the pipe content is the caption (the figure-as-pipe-caption
-        form). (`title=` lifts to a `<title>` child the same way.)
+        The figure's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `caption="…"` is read as the same words in a `<caption>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"), so
+        `caption="Cost in $\alpha$ units"` sets α. With a caption given either way,
+        the pipe content is the figure's body, placed after the `<img>` and before the
+        caption. With no caption given, the pipe content is the caption (the
+        figure-as-pipe-caption form).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The figure's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler

@@ -16,6 +16,11 @@ content:
     contains: [inline]
   becomes: children
   notes: |
+    Inside a statement (a theorem, a lemma, …, a proof), `<name>` is the
+    statement's name, not a person's: its content (`name="Bound on $x$"`
+    is read as it, #850), written in the head as `<theorem-name>` (one per
+    kind, as `<theorem-label>` is) and as the `<statement>`'s `<title>` in
+    JATS. Everywhere else it is a person's:
     The author's name as a single string (e.g. "Jane Goodall"). No
     surname/given-name decomposition at eHTML — the value passes
     through verbatim. The JATS exporter is the boundary that splits

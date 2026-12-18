@@ -61,13 +61,23 @@ enscribe_attributes:
         name, so use +parse-text there. A parsed column parses in HTML AND JATS;
         the stored data payload is never mutated (a display directive on the table).
     caption:
+      role: content
+      lifts_to_child: caption
       notes: |
-        Short-form caption as a kwarg string. Renders as <caption> inside
-        the table element. When numbered, a "Table N." label span is
-        prepended. It is a table's one form of caption: a <caption> written
-        inside a data table or a Markdown table is flagged, with a warning
-        (#668); in a table written in HTML (no format word), <caption> is
-        HTML's own.
+        The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `caption="Cost in $\alpha$ units"` sets α (notes/specs/recursive-content-spec.md, "Attributes that are content"). It renders as <caption> inside the table element; when
+        numbered, a "Table N." label span is prepended. A table written as data or in
+        Markdown takes its caption from this attribute only, carried beside its rows:
+        a <caption> written inside it is flagged, with a warning (#668). In a table
+        written in HTML (no format word), whose body is content, a <caption> that
+        opens the body is its caption, read the same way.
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The table's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
     src:
       notes: |
         Where the table's data comes from. Either a path to an external data
