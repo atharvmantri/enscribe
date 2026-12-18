@@ -187,13 +187,13 @@ export function run() {
         `config: ${key}="label" is not a recognized value — expected true or false (or the bare flag form); the default applies`,
       ], `${key}=label warns once; the accepted values do not name the retired word`);
     }
-    // The retired word belongs to the numbering keys: on another boolean it is an unknown word, warned and kept.
+    // The retired word belongs to the numbering keys: on another boolean it is an unknown word, warned (#529: and no setting).
     const others = ['toc', 'show-source', 'number-sections'].filter((k) => !numberingKeys.includes(k));
     const other = runOn(Object.fromEntries(others.map((k) => [k, 'labeled'])));
     assert.deepEqual(other.messages.map((m) => m.reason), others.map((k) =>
       `config: ${k}="labeled" is not a recognized value — expected true or false (or the bare flag form); the default applies`),
     'a boolean key outside the numbering ladder does not take `labeled`');
-    assert.equal(other.config.get('toc'), 'labeled', 'toc=labeled stays as written (warned, not retired)');
+    assert.equal(other.config.has('toc'), false, 'toc=labeled is warned, and is no setting (#529), not retired');
     console.log(`PASS: config-discovery (#836) — on the ${numberingKeys.length} numbering keys \`labeled\` and \`labelled\` are accepted, silent, and no setting; other booleans warn`);
   }
 

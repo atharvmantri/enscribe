@@ -71,11 +71,12 @@ export function enscribeConfigDiscovery() {
         if (isRetiredConfigValue(key, value)) { config.delete(key); continue; }
         // #401: value validation, at the one place config enters the system. A recognized
         // key with an unusable value is a WARNED default — the message rides the #402
-        // seam with the authored position; the reader's existing default still applies
-        // (before: silent-default; after: warned-default). Key validation stays at the
-        // normalize gate; ref-prefix-* wildcards and free-valued keys pass untouched.
+        // seam with the authored position. #529: and it is no setting, as a retired word is,
+        // so every reader applies its own default, as the warning says, and no reader is
+        // ever given a value its key does not accept. Key validation stays at the normalize
+        // gate; ref-prefix-* wildcards and free-valued keys pass untouched.
         const problem = validateConfigValue(key, value);
-        if (problem) file?.message?.(problem, node, 'config:invalid-value');
+        if (problem) { file?.message?.(problem, node, 'config:invalid-value'); config.delete(key); continue; }
         // Later entries override earlier entries for the same key.
         config.set(key, value);
       }

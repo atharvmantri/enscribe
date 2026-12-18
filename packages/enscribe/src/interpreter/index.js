@@ -1122,8 +1122,9 @@ export function enscribeInterpreter(options = {}) {
         // <config quiet> could not govern it. On-stream it gains file provenance (the #402
         // reporting seam) and the #450 two-phase clear suppresses it under quiet (the compiler
         // tail runs suppressMessagesIfQuiet after this). Reachable via the `--theme` render
-        // option (no config node → no source position); an unknown `<config theme=…>` value is
-        // ALSO caught positioned by config-discovery's value validation (#401).
+        // option (no config node → no source position) only: an unknown `<config theme=…>` value
+        // is caught, positioned, by config-discovery's value validation (#401) and never reaches
+        // here, since a warned value is no setting (#529).
         file?.message?.(
           `unknown theme '${themeName}'; rendering with the default ` +
             `(available: ${[...KNOWN_THEMES].join(', ')}).`,

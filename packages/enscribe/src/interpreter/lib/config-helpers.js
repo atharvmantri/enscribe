@@ -34,11 +34,10 @@ export function resolveConfigEnum(treeChildren, config, key, allowed, bookDefaul
  * booleans now coerce one way everywhere.
  *
  * Canonical forms are byte-stable: a bare `<config X>` stores 'true' (#219) → true;
- * `=true` → 'true' → true; `=false` → 'false' → false. Undocumented values (e.g. `=''`,
- * `=yes`) are present-and-not-'false', so they read true — the standardization surfaced in
- * R4's report (it changed show-source / the toc gate for non-canonical input only; no
- * fixture authors such values). NOT for tri-state resolvers like number-sections, whose
- * unrecognized values fall through to a book/article default rather than coercing.
+ * `=true` → 'true' → true; `=false` → 'false' → false. Any other word (`=yes`) never
+ * reaches here: config discovery warns and leaves it out of the map (#529), so the
+ * default applies, as the warning says. NOT for tri-state resolvers like number-sections,
+ * which read the map with a default of their own.
  *
  * @param {Map|null|undefined} configMap
  * @param {string} key
