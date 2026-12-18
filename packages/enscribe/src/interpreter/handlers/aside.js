@@ -3,8 +3,9 @@
 // <aside> is a frameable boxed-prose member: it carries the shared frameable
 // surface (title at top, caption at bottom, optional border) on top of its
 // existing `type` taxonomy and <boxed-text> JATS export. Per the per-member
-// defaults (frameable.md), boxed prose has border ON and numbered OFF by
-// default; a numbered <aside> counts in its OWN "Box N" series (the `box`
+// defaults (frameable.md), boxed prose has its border ON by default; it is
+// numbered by the one rule of every counted kind (interpreter.md §3.7, #836),
+// and a numbered <aside> counts in its OWN "Box N" series (the `box`
 // counter / ref-prefix), not the figure counter.
 //
 // The wrapper element is <aside> (kept first-class, per frameable.md and the

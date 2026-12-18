@@ -1375,7 +1375,7 @@ export:
     to: disp-formula
     back: display-math[numbered=false]
     round-trip: maps
-    note: JATS writes an unnumbered equation with no `<label>`.
+    note: "JATS writes an unnumbered equation with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`)."
   - id: math
     from: math
     example: |-
@@ -2268,7 +2268,7 @@ export:
     to: statement
     back: theorem[numbered=false]
     round-trip: maps
-    note: JATS writes an unnumbered statement with no `<label>`.
+    note: "JATS writes an unnumbered statement with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`)."
 
   # ── Citations and bibliography ────────────────────────────────────────────
   - id: cite
@@ -2826,7 +2826,7 @@ export:
     to: fig
     back: fig[numbered=false]
     round-trip: maps
-    note: JATS writes an unnumbered figure with no `<label>`.
+    note: "JATS writes an unnumbered figure with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`)."
   - id: fig-no-caption
     from: fig
     variant: with no caption
@@ -3005,7 +3005,7 @@ export:
     to: table-wrap
     back: table[numbered=false]
     round-trip: maps
-    note: JATS writes an unnumbered table with no `<label>`.
+    note: "JATS writes an unnumbered table with no `<label>`. It comes back unnumbered with no `numbered` flag, which an item with no label does not need (one with an id comes back `-numbered`)."
 
   # ── Constructs with no vocabulary file ────────────────────────────────────
   - id: br

@@ -171,28 +171,6 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 1."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
                       "tagName": "thead",
                       "properties": {},
                       "children": [
@@ -417,28 +395,6 @@
                   "tagName": "table",
                   "properties": {},
                   "children": [
-                    {
-                      "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 2."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
                     {
                       "type": "element",
                       "tagName": "thead",
@@ -702,28 +658,6 @@
                   "tagName": "table",
                   "properties": {},
                   "children": [
-                    {
-                      "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 3."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
                     {
                       "type": "element",
                       "tagName": "thead",
@@ -1282,28 +1216,6 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 4."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
                       "tagName": "thead",
                       "properties": {},
                       "children": [
@@ -1631,28 +1543,6 @@
                               "tagName": "table",
                               "properties": {},
                               "children": [
-                                {
-                                  "type": "element",
-                                  "tagName": "caption",
-                                  "properties": {},
-                                  "children": [
-                                    {
-                                      "type": "element",
-                                      "tagName": "table-label",
-                                      "properties": {},
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "value": "Table 5."
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "value": " "
-                                    }
-                                  ]
-                                },
                                 {
                                   "type": "element",
                                   "tagName": "thead",

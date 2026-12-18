@@ -37,12 +37,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this SVG participates in the document-wide figure
-        sequence (shares the `figure` counter with <fig>, <mermaid>,
-        <abc>). Use +numbered (default) to number, -numbered to
-        suppress.
+        Whether this SVG is numbered; with no flag and no setting for its kind,
+        it is numbered when it has a label. Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-figures />`, or
+        `number-figures=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It shares the figure count with
+        <fig>, <mermaid> and <abc>.
     border:
       handled_by: handler
       default: false
@@ -71,7 +73,7 @@ jats_counterpart:
     the caption as <caption>. (#86.)
 shorthand_examples:
   - source: |
-      <svg -numbered viewBox="0 0 100 100" width=200 height=200 |
+      <svg viewBox="0 0 100 100" width=200 height=200 |
         <circle cx="50" cy="50" r="40" fill="blue" />
       >
     ehtml: |
@@ -79,9 +81,8 @@ shorthand_examples:
         <circle cx="50" cy="50" r="40" fill="blue" />
       </svg>
     notes: |
-      A lone inline SVG. `<svg>` is numbered by default (it shares the
-      figure counter), so `-numbered` is what opts out of framing for a
-      purely inline graphic. The source is opaque pipe content; the
+      A lone inline SVG: with no label, no caption and no number, it is not
+      framed, a purely inline graphic. The source is opaque pipe content; the
       attributes pass through to the rendered <svg> element.
   - source: |
       <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
@@ -100,7 +101,7 @@ handler_responsibilities:
   - Emit the <svg> element with the standard SVG attributes (width, height, viewBox).
   - Preserve the pipe-content SVG source verbatim as the rendered <svg>'s inner content.
   - When +border is set, add `frameable-border` to the class list.
-  - When captioned or numbered, frame the <svg> by wrapping it in a <figure> with the <figcaption> as a sibling inside the wrapper (figcaption is not a valid child of <svg>); the figcaption carries the "Figure N." label prefix and any caption text. A bare <svg -numbered> with no caption renders as a lone <svg>.
+  - When captioned or numbered, frame the <svg> by wrapping it in a <figure> with the <figcaption> as a sibling inside the wrapper (figcaption is not a valid child of <svg>); the figcaption carries the "Figure N." label prefix and any caption text. An <svg> with no caption and no number renders as a lone <svg>.
 ---
 
 # `<svg>`
@@ -154,7 +155,7 @@ The id enables `<ref @fig:phase-diagram>` cross-references resolving to "Figure 
 - `width`, `height`, `viewBox` — standard SVG attributes; pass through to the rendered element.
 - `caption` — optional caption text. Frames the SVG: the `<svg>` is wrapped in a `<figure>` with the caption in a `<figcaption>` inside.
 - `+border` — the frameable surface; adds `frameable-border` class.
-- `+numbered` / `-numbered` — participates in the figure counter by default.
+- `+numbered` / `-numbered` — whether it is numbered in the figure count; with neither, it is numbered when it has a label (`notes/specs/interpreter.md` §3.7).
 
 ## JATS mapping
 

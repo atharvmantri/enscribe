@@ -4,7 +4,8 @@
 // `<frame>` is the catch-all frameable container — a generic outlined
 // box around arbitrary content. Per frame.md's vocab:
 //   - border defaults to TRUE (the point of <frame> is the visual frame)
-//   - numbered defaults to FALSE (most uses are one-off callouts)
+//   - numbered by the one rule of the counted kinds (interpreter.md §3.7): its flag, the
+//     document's number-figures, its label
 //
 // The handler:
 //   - Extracts <caption> / <title> child tags from content

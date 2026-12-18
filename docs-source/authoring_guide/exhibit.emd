@@ -35,11 +35,11 @@ contract as the legacy `<mermaid>` shorthand expands to.*
 Compiles to eHTML `<fig>`.
 
 <code #code:ag-fig-1>
-<fig src=elephant.jpg | An adult African elephant.>
+<fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
 <minipage #mp:ag-fig-1>
-<fig src=elephant.jpg | An adult African elephant.>
+<fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
 *The simplest case. The src kwarg generates the &lt;img&gt;; the pipe
@@ -89,20 +89,19 @@ sealed eHTML.*
 Compiles to eHTML `<svg>`.
 
 <code-block #code:ag-svg-1>
-<svg -numbered viewBox="0 0 100 100" width=200 height=200 |
+<svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
 </code-block>
 
 <minipage #mp:ag-svg-1>
-<svg -numbered viewBox="0 0 100 100" width=200 height=200 |
+<svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
 </minipage>
 
-*A lone inline SVG. `<svg>` is numbered by default (it shares the
-figure counter), so `-numbered` is what opts out of framing for a
-purely inline graphic. The source is opaque pipe content; the
+*A lone inline SVG: with no label, no caption and no number, it is not
+framed, a purely inline graphic. The source is opaque pipe content; the
 attributes pass through to the rendered &lt;svg&gt; element.*
 
 <section #ag-table | `<table>`>

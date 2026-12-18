@@ -318,6 +318,301 @@
    ]
   }
  },
+ "latex row latex-figure-uncaptioned": {
+  "pandoc": "3.10",
+  "from": "latex-auto_identifiers",
+  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "source-sha256": "149a87b76917bac1970e38345d69ff831c82fc6760f1602fa044c6f62685b991",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Figure",
+     "c": [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       null,
+       []
+      ],
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Image",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           [],
+           [
+            "probe.png",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amsmath.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amsthm.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "hyperref.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "cleveref.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
+    }
+   ]
+  }
+ },
+ "latex row latex-table-uncaptioned": {
+  "pandoc": "3.10",
+  "from": "latex-auto_identifiers",
+  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "source-sha256": "d35735088d79ebff0c7ae7f0b7a6f2851d8f9737353244679f0846bf06e93be3",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Table",
+     "c": [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       null,
+       []
+      ],
+      [
+       [
+        {
+         "t": "AlignLeft"
+        },
+        {
+         "t": "ColWidthDefault"
+        }
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        0,
+        [],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "x"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amsmath.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "amsthm.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "hyperref.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
+    },
+    {
+     "type": "CouldNotLoadIncludeFile",
+     "verbosity": "INFO",
+     "path": "cleveref.sty",
+     "source": "probe.md",
+     "line": 2,
+     "column": 46,
+     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
+    }
+   ]
+  }
+ },
  "latex row latex-math-unnumbered": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
@@ -23699,6 +23994,105 @@
    "log": []
   }
  },
+ "quarto row quarto-rem-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "111a7601208bb186116ceb6adcaed9ef9c6aad178014793c935c8a7b1ed9bae1",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "rem-probe",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "remark"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "quarto row quarto-prf": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
@@ -23741,6 +24135,105 @@
          "Of the theorem"
         ]
        ]
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "proof"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "quarto row quarto-prf-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "2973be0a4a5f170d6071222ed9f13fa3e52c241b49b78c1cdce4f5bb006a508d",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "prf-probe",
+       [],
+       []
       ],
       [
        {
@@ -23980,6 +24473,208 @@
          {
           "t": "Str",
           "c": "remark."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "quarto row quarto-proof-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "2e7ec90f7946c46dc400523c07926a7da769c75412404070d6646c6f507bb018",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "pf-probe",
+       [
+        "proof"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "proof"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "quarto row quarto-remark-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "3a44fe10ed89f39a3cf2078f3c921fc9fe51af74697802d52df2a2169d1b2f59",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "note-probe",
+       [
+        "remark"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "remark"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
          }
         ]
        }
@@ -43148,10 +43843,10 @@
  },
  "latex export theorem-name": {
   "pandoc": "3.10",
-  "tree-sha256": "27fce9a4ba285c634f779fc9c77e3d095b6105ea4a824b3998273e6ff764ebbc",
+  "tree-sha256": "6989c7f240b850c55fe00af5a920b656a347ecf1f52c28f23d502c62337da766",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{theorem}[Parity] The sum of two even integers is even.\n\n\\end{theorem}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem*{theorem*}{Theorem}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{theorem*}[Parity] The sum of two even integers is even.\n\n\\end{theorem*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -43185,7 +43880,7 @@
       [
        "",
        [
-        "theorem"
+        "theorem*"
        ],
        []
       ],
@@ -44063,10 +44758,10 @@
  },
  "latex export lemma-name": {
   "pandoc": "3.10",
-  "tree-sha256": "ae26806488cc057d373954dd8c700825df3340aeec675816e83feabe63266a60",
+  "tree-sha256": "a1a1203b6eb9816f82268dba766fdf696a12064274179e5ecb18e92f57964dcd",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{lemma}[theorem]{Lemma}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{lemma}[Parity] The sum of two even integers is even.\n\n\\end{lemma}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem*{lemma*}{Lemma}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{lemma*}[Parity] The sum of two even integers is even.\n\n\\end{lemma*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -44100,7 +44795,7 @@
       [
        "",
        [
-        "lemma"
+        "lemma*"
        ],
        []
       ],
@@ -44450,72 +45145,72 @@
      "verbosity": "INFO",
      "path": "bookmark.sty",
      "source": "probe.tex",
-     "line": 46,
+     "line": 45,
      "column": 22,
-     "pretty": "Could not load include file bookmark.sty at probe.tex line 46 column 22"
+     "pretty": "Could not load include file bookmark.sty at probe.tex line 45 column 22"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}",
      "source": "probe.tex",
-     "line": 47,
+     "line": 46,
      "column": 45,
-     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 47 column 45"
+     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 46 column 45"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\urlstyle{same}",
      "source": "probe.tex",
-     "line": 48,
+     "line": 47,
      "column": 16,
-     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 48 column 16"
+     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 47 column 16"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatletter",
      "source": "probe.tex",
-     "line": 50,
+     "line": 49,
      "column": 14,
-     "pretty": "Skipped '\\makeatletter' at probe.tex line 50 column 14"
+     "pretty": "Skipped '\\makeatletter' at probe.tex line 49 column 14"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}",
      "source": "probe.tex",
-     "line": 51,
+     "line": 50,
      "column": 57,
-     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 51 column 57"
+     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 50 column 57"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatother",
      "source": "probe.tex",
-     "line": 52,
+     "line": 51,
      "column": 13,
-     "pretty": "Skipped '\\makeatother' at probe.tex line 52 column 13"
+     "pretty": "Skipped '\\makeatother' at probe.tex line 51 column 13"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}",
      "source": "probe.tex",
-     "line": 56,
+     "line": 55,
      "column": 33,
-     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 56 column 33"
+     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 55 column 33"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\maketitle",
      "source": "probe.tex",
-     "line": 63,
+     "line": 62,
      "column": 11,
-     "pretty": "Skipped '\\maketitle' at probe.tex line 63 column 11"
+     "pretty": "Skipped '\\maketitle' at probe.tex line 62 column 11"
     }
    ]
   }
@@ -44978,10 +45673,10 @@
  },
  "latex export corollary-name": {
   "pandoc": "3.10",
-  "tree-sha256": "c0127347c80527c0fe3130dd03ab781e492c6736f3a161154482e557e783fac4",
+  "tree-sha256": "3b8b215cc42bffd88150762097a07061419bd0eda08c8588eec07492366e8d93",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{corollary}[theorem]{Corollary}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{corollary}[Parity] The sum of two even integers is even.\n\n\\end{corollary}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem*{corollary*}{Corollary}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{corollary*}[Parity] The sum of two even integers is even.\n\n\\end{corollary*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -45015,7 +45710,7 @@
       [
        "",
        [
-        "corollary"
+        "corollary*"
        ],
        []
       ],
@@ -45365,72 +46060,72 @@
      "verbosity": "INFO",
      "path": "bookmark.sty",
      "source": "probe.tex",
-     "line": 46,
+     "line": 45,
      "column": 22,
-     "pretty": "Could not load include file bookmark.sty at probe.tex line 46 column 22"
+     "pretty": "Could not load include file bookmark.sty at probe.tex line 45 column 22"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}",
      "source": "probe.tex",
-     "line": 47,
+     "line": 46,
      "column": 45,
-     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 47 column 45"
+     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 46 column 45"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\urlstyle{same}",
      "source": "probe.tex",
-     "line": 48,
+     "line": 47,
      "column": 16,
-     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 48 column 16"
+     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 47 column 16"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatletter",
      "source": "probe.tex",
-     "line": 50,
+     "line": 49,
      "column": 14,
-     "pretty": "Skipped '\\makeatletter' at probe.tex line 50 column 14"
+     "pretty": "Skipped '\\makeatletter' at probe.tex line 49 column 14"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}",
      "source": "probe.tex",
-     "line": 51,
+     "line": 50,
      "column": 57,
-     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 51 column 57"
+     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 50 column 57"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatother",
      "source": "probe.tex",
-     "line": 52,
+     "line": 51,
      "column": 13,
-     "pretty": "Skipped '\\makeatother' at probe.tex line 52 column 13"
+     "pretty": "Skipped '\\makeatother' at probe.tex line 51 column 13"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}",
      "source": "probe.tex",
-     "line": 56,
+     "line": 55,
      "column": 33,
-     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 56 column 33"
+     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 55 column 33"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\maketitle",
      "source": "probe.tex",
-     "line": 63,
+     "line": 62,
      "column": 11,
-     "pretty": "Skipped '\\maketitle' at probe.tex line 63 column 11"
+     "pretty": "Skipped '\\maketitle' at probe.tex line 62 column 11"
     }
    ]
   }
@@ -45893,10 +46588,10 @@
  },
  "latex export proposition-name": {
   "pandoc": "3.10",
-  "tree-sha256": "65e52f02531ed42f3f2a62664c8cb0f2a5e2bc6af476c202bc589d26fbb86842",
+  "tree-sha256": "cb82f8e5f50ef4eb469b72b70c91c3b8c73ed6e6aa109c8e4f1c8ccc57381bae",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{proposition}[theorem]{Proposition}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{proposition}[Parity] The sum of two even integers is even.\n\n\\end{proposition}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem*{proposition*}{Proposition}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{proposition*}[Parity] The sum of two even integers is even.\n\n\\end{proposition*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -45930,7 +46625,7 @@
       [
        "",
        [
-        "proposition"
+        "proposition*"
        ],
        []
       ],
@@ -46280,72 +46975,72 @@
      "verbosity": "INFO",
      "path": "bookmark.sty",
      "source": "probe.tex",
-     "line": 46,
+     "line": 45,
      "column": 22,
-     "pretty": "Could not load include file bookmark.sty at probe.tex line 46 column 22"
+     "pretty": "Could not load include file bookmark.sty at probe.tex line 45 column 22"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}",
      "source": "probe.tex",
-     "line": 47,
+     "line": 46,
      "column": 45,
-     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 47 column 45"
+     "pretty": "Skipped '\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{}' at probe.tex line 46 column 45"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\urlstyle{same}",
      "source": "probe.tex",
-     "line": 48,
+     "line": 47,
      "column": 16,
-     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 48 column 16"
+     "pretty": "Skipped '\\urlstyle{same}' at probe.tex line 47 column 16"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatletter",
      "source": "probe.tex",
-     "line": 50,
+     "line": 49,
      "column": 14,
-     "pretty": "Skipped '\\makeatletter' at probe.tex line 50 column 14"
+     "pretty": "Skipped '\\makeatletter' at probe.tex line 49 column 14"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}",
      "source": "probe.tex",
-     "line": 51,
+     "line": 50,
      "column": 57,
-     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 51 column 57"
+     "pretty": "Skipped '\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}' at probe.tex line 50 column 57"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\makeatother",
      "source": "probe.tex",
-     "line": 52,
+     "line": 51,
      "column": 13,
-     "pretty": "Skipped '\\makeatother' at probe.tex line 52 column 13"
+     "pretty": "Skipped '\\makeatother' at probe.tex line 51 column 13"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}",
      "source": "probe.tex",
-     "line": 56,
+     "line": 55,
      "column": 33,
-     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 56 column 33"
+     "pretty": "Skipped '\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}' at probe.tex line 55 column 33"
     },
     {
      "type": "SkippedContent",
      "verbosity": "INFO",
      "contents": "\\maketitle",
      "source": "probe.tex",
-     "line": 63,
+     "line": 62,
      "column": 11,
-     "pretty": "Skipped '\\maketitle' at probe.tex line 63 column 11"
+     "pretty": "Skipped '\\maketitle' at probe.tex line 62 column 11"
     }
    ]
   }
@@ -46803,10 +47498,10 @@
  },
  "latex export definition-name": {
   "pandoc": "3.10",
-  "tree-sha256": "fc2c2442c2651d8f84a53eaf80f6962f7519422034d342fb6711a716bb814b1c",
+  "tree-sha256": "dd80a6c41910bfd8a00a3b6fe5ca096b4f9f2745a0084f4e3d3de72a816df132",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{definition}[Parity] The sum of two even integers is even.\n\n\\end{definition}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{definition}\n\\newtheorem*{definition*}{Definition}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{definition*}[Parity] The sum of two even integers is even.\n\n\\end{definition*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -46840,7 +47535,7 @@
       [
        "",
        [
-        "definition"
+        "definition*"
        ],
        []
       ],
@@ -47708,10 +48403,10 @@
  },
  "latex export example-name": {
   "pandoc": "3.10",
-  "tree-sha256": "c56fe8ea967e9a2c74606daf1dffe4acb35d7929433011d6032477d629d825da",
+  "tree-sha256": "bea5cd1f747067dcc1866dd5639e73a5bbae293b10d1885dde2d4abe3a38eb84",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{definition}\n\\newtheorem{example}{Example}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{example}[Parity] The sum of two even integers is even.\n\n\\end{example}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{definition}\n\\newtheorem*{example*}{Example}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{example*}[Parity] The sum of two even integers is even.\n\n\\end{example*}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -47745,7 +48440,7 @@
       [
        "",
        [
-        "example"
+        "example*"
        ],
        []
       ],
@@ -49067,10 +49762,10 @@
  },
  "latex export proof": {
   "pandoc": "3.10",
-  "tree-sha256": "14a4b56c158d97452b54616a6b401e6f86b52404ddeb1072161d21ac5072ea80",
+  "tree-sha256": "880b2707bec0f00e7ba8d0dc09cece7ebe0c12335b6e331e7625559c5f76658b",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{theorem} The sum of two even integers is even.\n\n\\end{theorem}\n\n\\begin{proof} Let a and b be even. Then a + b is even.\n\n\\end{proof}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\theoremstyle{plain}\n\\newtheorem*{theorem*}{Theorem}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{theorem*} The sum of two even integers is even.\n\n\\end{theorem*}\n\n\\begin{proof} Let a and b be even. Then a + b is even.\n\n\\end{proof}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -49104,7 +49799,7 @@
       [
        "",
        [
-        "theorem"
+        "theorem*"
        ],
        []
       ],
@@ -54183,10 +54878,10 @@
  },
  "latex export fig-svg": {
   "pandoc": "3.10",
-  "tree-sha256": "2d43ee3ecbc5d81ed50d5c8741659d681e2e1acfdf4055210c4be6f5e8d3d10f",
+  "tree-sha256": "60da22c0440eb1fb8068e952a5ed7832e7f4db8bdf7d94ab4eaea9967130129d",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\usepackage{graphicx}\n\\makeatletter\n\\newsavebox\\pandoc@box\n\\newcommand*\\pandocbounded[1]{% scales image to fit in text height/width\n  \\sbox\\pandoc@box{#1}%\n  \\Gscale@div\\@tempa{\\textheight}{\\dimexpr\\ht\\pandoc@box+\\dp\\pandoc@box\\relax}%\n  \\Gscale@div\\@tempb{\\linewidth}{\\wd\\pandoc@box}%\n  \\ifdim\\@tempb\\p@<\\@tempa\\p@\\let\\@tempa\\@tempb\\fi% select the smaller of both\n  \\ifdim\\@tempa\\p@<\\p@\\scalebox{\\@tempa}{\\usebox\\pandoc@box}%\n  \\else\\usebox{\\pandoc@box}%\n  \\fi%\n}\n% Set default figure placement to htbp\n\\def\\fps@figure{htbp}\n\\makeatother\n\\usepackage{svg}\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{figure}\n\\centering\n\\pandocbounded{\\includesvg[keepaspectratio]{drawing.svg}}\n\\caption{A drawing.}\n\\end{figure}\n\n\\end{document}\n",
+  "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\usepackage{graphicx}\n\\makeatletter\n\\newsavebox\\pandoc@box\n\\newcommand*\\pandocbounded[1]{% scales image to fit in text height/width\n  \\sbox\\pandoc@box{#1}%\n  \\Gscale@div\\@tempa{\\textheight}{\\dimexpr\\ht\\pandoc@box+\\dp\\pandoc@box\\relax}%\n  \\Gscale@div\\@tempb{\\linewidth}{\\wd\\pandoc@box}%\n  \\ifdim\\@tempb\\p@<\\@tempa\\p@\\let\\@tempa\\@tempb\\fi% select the smaller of both\n  \\ifdim\\@tempa\\p@<\\p@\\scalebox{\\@tempa}{\\usebox\\pandoc@box}%\n  \\else\\usebox{\\pandoc@box}%\n  \\fi%\n}\n% Set default figure placement to htbp\n\\def\\fps@figure{htbp}\n\\makeatother\n\\usepackage{svg}\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{figure}\n\\centering\n\\pandocbounded{\\includesvg[keepaspectratio]{drawing.svg}}\n\\caption{A drawing.}\\label{fig:drawing}\n\\end{figure}\n\n\\end{document}\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -54218,7 +54913,7 @@
      "t": "Figure",
      "c": [
       [
-       "",
+       "fig:drawing",
        [],
        []
       ],

@@ -282,9 +282,10 @@ export async function run() {
     } finally { restoreDom(orig); }
   }
 
-  // ── #499: a numbering key set to `labeled` reads back as `labeled`, and can be picked ────────
-  // Before #499 a boolean row read any pinned value back as On or Off, so a document set to
-  // number-equations=labeled would show "On" — and the gear could not write `labeled` at all.
+  // ── #836: a numbering key set to the retired `labeled` reads back as Default, and is not offered ──
+  // `labeled` means what no setting means; config discovery leaves it out of the map the gear reads,
+  // so the row shows Default (not On, as a boolean row read an unknown pin before #499). The gear
+  // offers Default, On and Off only, and leaves a retired pin it is not asked to change alone.
   {
     const { orig } = installDom();
     const s = { lastValue: null };
@@ -309,25 +310,21 @@ export async function run() {
       await mountLiveShell('#root', 'article-labeled.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
       const docTier = (await openGear()).querySelector('.enscribe-settings-tier--doc');
       const sel = (key) => docTier.querySelector(`select[data-doc="${key}"]`);
-      assert.equal(sel('number-equations').value, 'labeled', 'read-back: number-equations=labeled shows labeled, not On');
-      assert.equal(sel('number-boxes').value, 'labeled', 'read-back: a default-off key set to labeled shows labeled');
+      assert.equal(sel('number-equations').value, '', 'read-back: number-equations=labeled shows Default, not On');
+      assert.equal(sel('number-boxes').value, '', 'read-back: number-boxes=labeled shows Default');
+      assert.equal(sel('number-definitions').value, '', 'read-back: the spelling labelled shows Default too');
       assert.equal(sel('number-tables').value, 'false', 'read-back: a pinned false still shows Off');
-      assert.equal(sel('number-figures').value, '', 'read-back: an unpinned numbering key still shows Default');
-      assert.equal(sel('number-definitions').value, 'labeled',
-        'read-back: the standard spelling labelled shows as labeled (the settings map holds the one word)');
+      assert.equal(sel('number-figures').value, '', 'read-back: an unpinned numbering key shows Default');
       const numberingKeys = Object.values(numberingModule.CONFIG_KEY ?? {});
       assert.ok(numberingKeys.length > 0, 'numbering.js exports CONFIG_KEY');
       for (const key of numberingKeys) {
-        assert.ok([...sel(key).options].some((o) => o.value === 'labeled'), `the '${key}' row offers labeled`);
+        assert.deepEqual([...sel(key).options].map((o) => o.value), ['', 'true', 'false'], `the '${key}' row offers Default, On and Off`);
       }
-      sel('number-figures').value = 'labeled';
-      sel('number-figures').dispatchEvent(new global.window.Event('change'));
-      assert.ok(/<config[^>]*\bnumber-figures=labeled\b/.test(s.lastValue), 'picking labeled writes number-figures=labeled');
       sel('number-equations').value = 'true';
       sel('number-equations').dispatchEvent(new global.window.Event('change'));
       assert.ok(/\bnumber-equations=true\b/.test(s.lastValue) && /\bnumber-boxes=labeled\b/.test(s.lastValue),
         'picking On replaces labeled with true; the other pins are untouched');
-      console.log('PASS: #499 — the gear reads a labeled pin back as labeled, offers it on every numbering row, and writes it');
+      console.log('PASS: #836 — the gear reads a retired labeled pin back as Default, offers Default / On / Off, and replaces it when asked');
     } finally { restoreDom(orig); }
   }
 

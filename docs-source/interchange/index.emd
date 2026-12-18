@@ -708,8 +708,8 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 6 cases, 3 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 6 cases, 3 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
@@ -869,12 +869,12 @@ One row for each construct both sides have. A cell says what the plain case does
 | `frame` |  | `Div.frame` |  | Pandoc's tree has no frame: it is written as a block marked `frame`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `minipage` |  | `Div.minipage` | <a href="https://github.com/enscribejs/enscribe/issues/536" \| #536> | Pandoc's tree has no minipage: it is written as a block marked `minipage`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `fig` | numbered by the render, with no caption | `Figure` |  | A figure with no caption is written with none, and the format's tool numbers only a figure with a caption: its number is not written. (a limit of Pandoc's tree) | `fig` (maps) |
-| `fig` | not numbered by the render | `Figure` |  | A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (degrades) |
+| `fig` | not numbered by the render, with a caption | `Figure` |  | A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (maps) |
 | `fig[align]` |  | `Figure` |  | A figure's alignment is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `fig[type]` |  | `Figure` |  | A figure's type is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `fig[border]` |  | `Figure` |  | A figure's border is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `caption` |  | its words only |  | A box's caption is written as a paragraph; a figure's or a table's is its own. (a limit of Pandoc's tree) | its words only (degrades) |
-| `table` | not numbered by the render | `Table` |  | A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number. (a limit of Pandoc's tree) | `table` (degrades) |
+| `table` | not numbered by the render, with a caption | `Table` |  | A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number. (a limit of Pandoc's tree) | `table` (maps) |
 | `table` | numbered by the render, with no caption | `Table` |  | A table with no caption is written with none, and the format's tool numbers only a table with a caption: its number is not written. (a limit of Pandoc's tree) | `table` (maps) |
 | `svg` | not numbered by the render, with a caption | `Figure` |  | A drawing the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `svg` | numbered by the render, with no caption | `Figure` |  | A drawing with no caption is written as a figure with none, and the format's tool numbers only a figure with a caption: its number is not written. (a limit of Pandoc's tree) | `fig` (degrades) |
@@ -934,14 +934,14 @@ One row for each construct both sides have. A cell says what the plain case does
 | `code-block.cell[options]` | `CodeBlock.cell[options]` | `code-block` (degrades) |
 | `code-block` | `CodeBlock` | `code-block` (maps) |
 | `inline-math` | `Math[type=InlineMath]` | `inline-math` (maps) |
-| `display-math` | `Math[type=DisplayMath]` | `display-math` (degrades) |
-| `math` | `Math[type=DisplayMath]` | `display-math` (degrades) |
+| `display-math` | `Math[type=DisplayMath]` | `display-math` (maps) |
+| `math` | `Math[type=DisplayMath]` | `display-math` (maps) |
 
 **Comes across changed (degrades)**
 
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
-| `display-math` | numbered by the render | `Math[type=DisplayMath]` | An equation's number is not written: Pandoc's tree has no numbered equation. (a limit of Pandoc's tree) | `display-math` (maps) |
+| `display-math` | numbered by the render | `Math[type=DisplayMath]` | An equation's number is not written: Pandoc's tree has no numbered equation. (a limit of Pandoc's tree) | `display-math` (degrades) |
 | `display-math[environment]` |  | `Math[type=DisplayMath]` | A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`). (a limit of Pandoc's tree) | `display-math` (degrades) |
 
 <sub-sub-section | Stores>
@@ -1314,8 +1314,8 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 7 cases, 3 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 8 cases, 3 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
@@ -1327,7 +1327,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 11 cases, 4 degrade | maps | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 11 cases, 4 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1528,7 +1528,9 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 
 | LaTeX | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-sections=true]` |
+| `Pandoc` |  | `config[number-sections=true][number-equations=true][number-figures=true][number-tables=true][number-theorems=true][number-definitions=true][number-examples=true]` |
+| `Figure` | with no caption, which LaTeX does not number | `fig[numbered=false]` |
+| `Table` | with no caption, which LaTeX does not number | `table[numbered=false]` |
 | `Math[type=DisplayMath]` | that LaTeX does not number (no environment, `\[ … \]`; a starred one, `equation*`; or one that numbers nothing by itself, `pmatrix`) | `display-math[numbered=false]` |
 | `Math[type=DisplayMath]` | whose TeX holds a `\label{…}` | `display-math[id]` |
 | `Math[type=DisplayMath]` | in an environment LaTeX numbers, each of whose rows carries `\nonumber` or `\notag` | `display-math[numbered=false]` |
@@ -1648,13 +1650,13 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-example> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-lemma> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-proof> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-proposition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-remark> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 6 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 6 cases, 1 degrades | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1729,10 +1731,10 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `fig` | numbered by the render, with no caption | `Figure` | `fig` (maps) |
-| `fig` | not numbered by the render | `Figure` | `fig` (maps) |
+| `fig` | not numbered by the render, with a caption | `Figure` | `fig` (maps) |
 | `svg` | numbered by the render, with no caption | `Figure` | `fig` (degrades) |
 | `svg` | not numbered by the render, with a caption | `Figure` | `fig` (degrades) |
-| `table` | not numbered by the render | `Table` | `table` (maps) |
+| `table` | not numbered by the render, with a caption | `Table` | `table` (maps) |
 
 **Comes across changed (degrades)**
 
@@ -1848,7 +1850,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
+| `Pandoc` |  | `config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |
@@ -1872,9 +1874,13 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div[id^=def-]` |  | `definition[id][name]` |
 | `Div[id^=exm-]` |  | `example[id][name]` |
 | `Div[id^=rem-]` |  | `remark[id][name]` |
+| `Div[id^=rem-]` | with its label, which Quarto does not number | `remark[numbered=false]` |
 | `Div[id^=prf-]` |  | `proof[id][name]` |
+| `Div[id^=prf-]` | with its label, which Quarto does not number | `proof[numbered=false]` |
 | `Div.proof` |  | `proof[name]` |
 | `Div.remark` |  | `remark[name]` |
+| `Div.proof` | with an id, which Quarto does not number | `proof[numbered=false]` |
+| `Div.remark` | with an id, which Quarto does not number | `remark[numbered=false]` |
 
 **Comes across changed (degrades)**
 

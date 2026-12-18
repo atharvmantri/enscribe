@@ -67,7 +67,7 @@ export function run() {
     const fig = html('<fig src=x.png caption="Hello world" />');
     const figure = html('<figure src=x.png caption="Hello world" />');
     assert.equal(figure, fig, '#448: <figure caption> renders byte-identically to <fig caption>');
-    assert.ok(/<figcaption><figure-label>[^<]*<\/figure-label>\s*<p>Hello world<\/p>/.test(fig),
+    assert.ok(/<figcaption>(?:<figure-label>[^<]*<\/figure-label>)?\s*<p>Hello world<\/p>/.test(fig),
       '#448: the caption is lifted to a <p>-wrapped <figcaption> (not the bare kwarg fallback)');
 
     // Archival eHTML shape: the two lifted trees must be structurally identical

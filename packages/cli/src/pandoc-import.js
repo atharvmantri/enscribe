@@ -1484,8 +1484,8 @@ const CASES = {
   // proof has no starred form.
   // How LaTeX numbers a statement, decided together ("Cases decided together"): a starred one is
   // unnumbered (`latex-<kind>-starred`), and one with no star is numbered, which a row says only for an
-  // element Enscribe leaves unnumbered unless told (`latex-remark-numbered`). At most one holds for a block:
-  // the one of its class, as the view sees it, and its star.
+  // element that has no document setting (`latex-remark-numbered`; the document's line numbers the rest, #836).
+  // At most one holds for a block: the one of its class, as the view sees it, and its star.
   ...(() => {
     const ids = LATEX_STATEMENTS.flatMap((kind) => [`latex-${kind}-starred`, `latex-${kind}-numbered`])
       .filter((id) => (INTERCHANGE.latex?.import ?? []).some((r) => r.id === id));
@@ -1581,6 +1581,16 @@ const CASES = {
   'figure-panels': (n) => figureImages(n).length > 1,
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
+  // What LaTeX leaves without a number, under the LaTeX table's line that numbers its kinds ("Numbering on import",
+  // interchange.md; #836): a figure or a table with no caption.
+  'latex-figure-uncaptioned': (n) => (n.c[1][1] ?? []).length === 0,
+  'latex-table-uncaptioned': (n) => (tableParts(n).caption[1] ?? []).length === 0,
+  // Quarto prints no number for a proof or a remark, even with its label: the label would number it here.
+  'quarto-prf-labelled': (n) => Boolean(attrOf(n)[0]),
+  'quarto-rem-labelled': (n) => Boolean(attrOf(n)[0]),
+  // The same, labelled by its class with any id (`::: {.proof #x}`; bookdown's `::: {.remark #my-remark}`).
+  'quarto-proof-labelled': (n) => Boolean(attrOf(n)[0]),
+  'quarto-remark-labelled': (n) => Boolean(attrOf(n)[0]),
   'image-alone': (n, at) => imageAlone(n, at),
   // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
   'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),

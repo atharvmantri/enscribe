@@ -39,12 +39,12 @@ Cross-reference resolves: <ref @fig:zebra> → figure 1, <ref @fig:method>
 
 <section | Frame numbering>
 
-Frames are numbered by default (#272), like figures and tables. A one-off
-callout opts out of the figure counter with `-numbered`, so no number registers:
+Frames are numbered by their label, like figures and tables (#836). A one-off
+callout with no label takes no number; `-numbered` says so outright:
 
 <frame -numbered | A bordered callout that doesn't participate in the figure counter.>
 
-This frame is numbered (the default) and cross-referenceable via its id:
+This frame is numbered (it has a label) and cross-referenceable via its id:
 
 <frame #fig:opt-in caption="Numbered frame">
 Body content here.

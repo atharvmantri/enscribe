@@ -3586,17 +3586,6 @@
                           ]
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(2)"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -5688,17 +5677,6 @@
                           ]
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(3)"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -6869,17 +6847,6 @@
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(4)"
                         }
                       ]
                     }
@@ -8634,7 +8601,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "(5)"
+                          "value": "(2)"
                         }
                       ]
                     }
@@ -11155,7 +11122,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "equation 5"
+                          "value": "equation 2"
                         }
                       ]
                     },

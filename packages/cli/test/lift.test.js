@@ -162,10 +162,10 @@ export function run_tests() {
     console.log(`PASS: round-trip — ${f}`);
   }
 
-  // #499 (Ariel's ruling on Q1, "Accept standard spellings"): `labelled` is read as `labeled` where
-  // config enters the system, and nowhere else. The author's source is not rewritten: lift, lower
-  // and lower --markdown each write the spelling the author wrote. (The register guard holds the
-  // same file's round trip; this pins the spelling, which the render alone cannot show.)
+  // #499, #836: `labelled` (with `labeled`, a retired word of the numbering keys) is read as no setting
+  // where config enters the system, and nowhere else. The author's source is not rewritten: lift, lower
+  // and lower --markdown each write the word the author wrote. (The register guard holds the
+  // same file's round trip; this pins the word, which the render alone cannot show.)
   {
     const p = join(__dirname, 'fixtures', 'register-roundtrip', 'number-labelled.emd');
     const src = readFileSync(p, 'utf8');
@@ -175,7 +175,7 @@ export function run_tests() {
       assert.ok(/\bnumber-equations=labelled\b/.test(configLine) && /\bnumber-figures=labelled\b/.test(configLine),
         `${command}: the <config> line keeps the spelling labelled — got: ${configLine}`);
     }
-    console.log('PASS: lift / lower / lower --markdown keep the author\'s spelling labelled (#499)');
+    console.log('PASS: lift / lower / lower --markdown keep the author\'s retired word labelled (#499, #836)');
   }
 
   // #543: a display's environment word. The gate puts it in canonical form, so every

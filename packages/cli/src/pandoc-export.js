@@ -145,8 +145,9 @@ const CASES = {
   // A list whose items carry a box (`- [x]`): the parser keeps it as the item's `checked`.
   'list-task': (n) => (n.children ?? []).some((item) => typeof item.checked === 'boolean'),
   // Whether the render numbered a figure, a drawing or a table (its run), and whether it has a caption
-  // or a title (what it holds, or its attributes, as the render reads them: frameParts).
-  'fig-unnumbered': (n, at) => !at.doc.numbered(n),
+  // or a title (what it holds, or its attributes, as the render reads them: frameParts). One with no
+  // number and no caption loses nothing: the format's tool numbers only a captioned one (#836).
+  'fig-unnumbered': (n, at) => !at.doc.numbered(n) && frameParts(n).hasCaption,
   'fig-uncaptioned': (n, at) => !at.doc.inData.has(n) && at.doc.numbered(n) && !frameParts(n).hasCaption,
   // A `<fig>` inside `<data>` declares an asset (the render's store), which figures place by `src=@id`.
   'fig-asset': (n, at) => at.doc.inData.has(n),
@@ -156,7 +157,7 @@ const CASES = {
   // A table with no format word that the render's run holds as no grid of rows is written in HTML (the
   // escape hatch, which the page passes through).
   'table-html': (n, at) => isHtmlTable(n, at),
-  'table-unnumbered': (n, at) => !isHtmlTable(n, at) && !at.doc.numbered(n),
+  'table-unnumbered': (n, at) => !isHtmlTable(n, at) && !at.doc.numbered(n) && frameParts(n).hasCaption,
   'table-uncaptioned': (n, at) => !isHtmlTable(n, at) && at.doc.numbered(n) && !frameParts(n).hasCaption,
   // The list of references the page adds to a document that cites and places none (the exporter adds
   // it where the page does); and, for biblatex's list, printed at the end, one with more after it.
@@ -1998,9 +1999,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
       }
       return this.partNumbered;
     },
-    // A node the render's run numbered, as it numbered it. One the numbering never reached is numbered
-    // as its kind is by default (a remark, a proof: not), and one that cannot be matched to the render is
-    // taken as numbered: a loss said that did not happen is the safer error.
+    // A node the render's run numbered, as it numbered it. One the numbering never reached is not numbered:
+    // only an element with no number and no label goes unregistered (interpreter.md §3.7, the one rule). One
+    // that cannot be matched to the render is taken as numbered: a loss said that did not happen is the safer error.
     numbered: (n) => {
       const r = renderedOf(n);
       if (!r) return true;
@@ -2008,7 +2009,7 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
       // A section's or a book part's number is stamped on its title (numbering.js, stampSection).
       const title = findTitleNode(r);
       if (title) return title.computedSectionNumber != null;
-      return VOCABULARY[n.tagname]?.enscribe_attributes?.booleans?.numbered?.default !== false;
+      return false;
     },
   };
   const top = { doc, inline: false, inMeta: false };

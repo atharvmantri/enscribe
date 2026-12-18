@@ -31,7 +31,7 @@
 // import and call it directly (their chrome is innerHTML-set, where a <script> stays inert).
 
 import { escapeHtml, escapeHtmlAttr } from '../../core/escape-html.js';
-import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, booleanValuesOf } from '../lib/config-options-doc.js';
+import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES } from '../lib/config-options-doc.js';
 
 const esc = (s) => escapeHtmlAttr(s ?? '');
 
@@ -47,16 +47,6 @@ const esc = (s) => escapeHtmlAttr(s ?? '');
  */
 export function gearControlSpecs() {
   return CONFIG_OPTIONS_DOC.filter((e) => e.gear && !e.reserved && e.scope === 'all');
-}
-
-/**
- * #499: what a BOOLEAN row shows for a pinned value. A value the key's declaration accepts
- * shows as itself (true, false, or a word such as `labeled`); anything else coerces exactly as
- * readConfigBool reads it (`!== 'false'` → On), so the row never claims a value the render
- * did not use. The read-back half of rowOptions below.
- */
-export function booleanRowValue(key, raw) {
-  return booleanValuesOf(key).includes(raw) ? raw : (raw !== 'false' ? 'true' : 'false');
 }
 
 // A cog/gear (currentColor so every theme + dark render it with no per-theme asset, like GITHUB_MARK_SVG).
@@ -126,8 +116,7 @@ export function buildSettingsPanel() {
  */
 export function buildDocumentTier() {
   // One document-tier row: label + info affordance + select. The select's value set: booleans offer
-  // Default/On/Off (writing true/false — the documented string forms) plus any word the key's
-  // declaration admits, shown verbatim (#499: `labeled`); valued keys offer Default + the
+  // Default/On/Off (writing true/false — the documented string forms); valued keys offer Default + the
   // gear options (labels from optionLabels, else the value verbatim — the value IS what lands in the
   // source, so showing it verbatim is see-what-you-set). `noUnset` (theme-variant) drops the Default
   // sentinel: 'auto' is that control's neutral and is written explicitly (the shipped #430 behavior).
@@ -139,7 +128,7 @@ export function buildDocumentTier() {
   };
   const rowOptions = (e) => {
     const label = (v) => e.gear.optionLabels?.[v] ?? v;
-    const vals = e.type === 'boolean' ? booleanValuesOf(e.key) : (e.gear.options ?? []);
+    const vals = e.type === 'boolean' ? ['true', 'false'] : (e.gear.options ?? []);
     const named = e.type === 'boolean' ? { true: 'On', false: 'Off' } : null;
     const opts = vals.map((v) => `<option value="${esc(v)}">${escapeHtml(named?.[v] ?? label(v))}</option>`);
     if (!e.gear.noUnset) opts.unshift(`<option value="">Default</option>`);
