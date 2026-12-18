@@ -867,7 +867,6 @@ function familyChapter(fam, title, sectionFn, extraSection, { keep = null, intro
 
 function bookIndex({ slug, title, subtitle, introChapter = null, chapters, extraChapters = [] }) {
   let out = `<meta type=book slug=${slug}>\n<title | ${title}>\n<subtitle | ${subtitle}>\n<author>\n<name | Generated from the Enscribe vocabulary source (docs-gen/generate-docs.mjs)>\n</author>\n</meta>\n\n`;
-  out += `<config number-tables=false />\n\n`;
   // The book cover renders a fixed template (book-scaffold.js coverBodyHtml), not authored body
   // prose, so a shared teaching lives in a real leading CHAPTER, not on the cover (#230/boolean-docs).
   if (introChapter) out += `<chapter src="${introChapter[0]}" | ${introChapter[1]}>\n`;
