@@ -172,13 +172,10 @@ const DSL_MARKER_RE = /<[a-z][^<>]*\sdata-enscribe-dsl="([a-z0-9-]+)"/gi;
  * which delivery the runtime takes.
  *
  * @param {string} contentHtml - a page's rendered content fragment.
- * @param {Set<string>} into   - a set to add to (returned). The command published as 0.5.0 gathers a whole
- *   site's names this way, and it accepts any later 0.5 engine.
  * @returns {Set<string>}
  */
-export function collectDslNames(contentHtml, into = new Set()) {
-  for (const m of String(contentHtml ?? '').matchAll(DSL_MARKER_RE)) into.add(m[1].toLowerCase());
-  return into;
+export function collectDslNames(contentHtml) {
+  return new Set([...String(contentHtml ?? '').matchAll(DSL_MARKER_RE)].map((m) => m[1].toLowerCase()));
 }
 
 /**
@@ -195,8 +192,8 @@ export function collectDslNames(contentHtml, into = new Set()) {
  * #717: the shell puts it at the END of the body, so a page's words never wait for a library (a
  * `<script src>` holds back everything after it). The page is still loading there, so both inits work as
  * written: mermaid's `startOnLoad` and abc's `document.readyState` guard each wait for the page's own event.
- * (Its name, and the shell's `dslHead`, are from when it stood in the head. They stay: the command published
- * as 0.5.0 calls both, and it accepts any later 0.5 engine.)
+ * (Its name, and the shell's `dslHead`, are from when it stood in the head. Renaming them is a change of its own,
+ * not made with 0.6.0's removals; #730 lists it.)
  *
  * @param {Iterable<string>} dslNames - the page's `data-enscribe-dsl` names (collectDslNames output).
  * @returns {string} the page's diagram-runtime HTML, or '' if it holds no registered DSL's diagram.
