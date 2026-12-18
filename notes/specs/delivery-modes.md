@@ -636,25 +636,61 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
   default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
-- **In the source, Enscribe's marks are light grey, so that the writing stays in front; literal text is not (#776).**
+- **In the source, every mark of Enscribe is one light grey, in every form, so that the writing stays in front (#815);
+  literal text is not (#776).** A mark is what the parser reads as a tag and not as its words: a tag's opening, from
+  its `<` to its bar, or to its `>` when it has none, every word in it (its name, an id, a class, a reference, a flag,
+  a plain word such as `csv`, a value quoted or not, and the bar); its closer (`>`, `/>`, `</name>`, a sign's `#>` or
+  `$$>`); a sign's opening (`<#`, `<$$`, `<^`); a list item's marker (`<->`, `<*>`, `<li>`); and a shortcut's `^{`,
+  `_{` and `}`. The long form's opening line and closing line are marks. The words a tag holds stay at full strength,
+  and so do Markdown's own marks (`*`, a heading's `#`, a list's `-`, a quotation's `>`, `$`, `[…](…)`): they are
+  Markdown's, not Enscribe's. There is one grey, the same for every kind of mark, light and dark.
   Literal text is what stands in backticks, a fenced block, a code sigil (`` <` … `> ``, and the cell an import
   writes), and what the long form of an element holds whose content is another language: code, data, a diagram.
-  It reads at full strength, on the background the page gives to code, and nothing in it is coloured as a mark. One
-  rule says where it is, `literalPlaces` (`shell/editor-codemirror.js`), and whoever asks, asks that: the colours,
-  the background, and the help that closes a tag, which stays out of it.
+  It reads at full strength, on the background the page gives to code, and nothing in it is a mark: the signs of a
+  code sigil belong to its code, as Markdown's backticks do.
+- **One reading of the source says where both are** (`sourcePlaces`, `shell/editor-codemirror.js`): it reads the text
+  once, and gives the places of marks, of literal text and of math, in order. Whoever asks, asks it: the colours, the
+  background, and the help that closes a tag, which stays out of literal text. It knows the signs from the parser's
+  own table of them (`core/tagname-sigil-map.js`), which the parser's tag finder reads too, so the two cannot differ
+  on what a sign is: the signs of sections, math and code, the footnote's `^`, the list items' `-` and `*`, and the
+  shortcuts' `^` and `_` with their braces; and the void tags and the containers that nest in their own name
+  (`core/tag-forms.js`). It ends a tag's words by the finder's rule (`shorthand-syntax.md`, "Closing rules — Short
+  form"): a backslash makes the next character one with it, a span of code or math is read whole, a nested sign of
+  math or code is read to its mirrored closer, any other `<` that begins a construct (a nested `<#` among them) opens
+  one, which a `>` closes, and a `>` at the top closes the tag. In a list item, a tag's words stop at the next item,
+  where a tag left open is unclosed (#484). A named tag's opening ends at its first bar or `>` outside quotation marks,
+  `\|` and `\\` being one with their backslash, over a line break but not an empty line; a sign's holds arguments and a
+  bar only where the grammar reads arguments (`<$$ #eqn:x | …`, `<# #sec:x | …`), which the reading asks the grammar
+  itself. A heading sign's title is read by the rule of a tag's words, with the sign's own closer in the place of the
+  `>`, which is then a word (#796): so `` <# Use <`#>`> now #> `` ends at its last `#>`, and `<# C\#> and more #>` too. In a
+  quotation, the `>` marks that begin a line are the quotation's, in an opening and in a tag's words. A Markdown table
+  is read cell by cell: an unescaped `|` ends a cell, and in a cell `\|` is a tag's bar, as the table gives it (#283);
+  a line that begins with a tag is the tag's, and a table there is its words. Every long form ends by the finder's
+  rule (below), and its words are read again as the parser reads them again; a closer that closes no long form is not
+  a mark. It is tested against the parser on every stored document
+  (the docs, both packages' fixtures, the imported ones), as the literal places are: every tag the parser reads has its
+  opening and its closer grey, and its words not; nothing outside a tag is grey.
 - **Math has no background, as the page does not show it as code, but nothing begins in it either.** The parser reads
   it as it stands, so a backtick or a `<b>` in it is math: in a sigil (`<$ … $>`, `<$$ … $$>`) and in a tag named for
   it, long (`<inline-math>…</inline-math>`) or with a bar (`<inline-math | …>`).
 - **Which tags and sigils these are, the parser's own table says** (`LANGUAGES`, `core/dsl-registry.js`). The editor
   keeps no list of names, so a name cannot be literal to the one and not to the other (#488). Of the tags in that
   table, `<table>` and `<minipage>` are left out: what they hold may be Enscribe's own writing.
-- **That rule reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
-  paragraph, a fence at a fence as long, a sigil at its mirrored closer. An element at the start of a line ends at its
-  first closer, one within a line at a closer in its paragraph. Nothing begins in another literal place, in a comment,
-  in a quoted value, or after a backslash. What has no end yet is literal as far as the writer has come: a block to
-  the end of the text, anything else to the end of its line. Three things it reads more simply: a paragraph ends at an
-  empty line or a new list item; code by indentation has no marks to go by, so it is not literal here; and a backtick
-  in math written between bare dollars, `$…$`, begins code.
+- **That reading reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
+  paragraph, a fence at a fence as long, a sigil of code or math at its mirrored closer, a heading sign's title by the
+  rule of a tag's words, to the sign's own closer (#796); a run of dollars, Markdown's math, ends as backticks do,
+  where nothing begins and nothing is a mark, and two or more dollars on lines of their own hold the lines to the same
+  again, as a fence does. A long form (syntax.js `makeLongFormTokenizer`): an opening alone on its line holds the lines
+  after it, at the start of a line to a closer that begins a line, while within a line of text it is a tag of its own
+  (#596); an opening with words after it on its line goes, at the start of a line, to its first closer, and within a
+  line to a closer in its paragraph. Nothing begins in another literal place, in math, in a comment, in a quoted
+  value, or after a backslash; a comment begun at a line's start and not closed yet holds the rest, as Markdown reads
+  it. What has no end yet is literal as far as the writer has come: a block to the end of the text, anything else to
+  the end of its line; a tag whose closer is not written yet is grey to the end of its opening, and its words are not.
+  What it reads more simply: a paragraph ends at an empty line or a new list item; code by indentation has no marks to
+  go by, so it is not literal here; a link's address in Markdown (`[x](…)`) is read as words, so a shortcut there is
+  grey; and the strictness a document sets (`<config strict-mode>`) is not read, so a sign that a strict document
+  shows as it stands is grey (#852).
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
@@ -701,7 +737,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   memory, an article's and a book's alike, until it is loaded again; a built page, §"An editor on a built page". A
   page that is shown with a change in it says so, in every state.
 - **The status never promises what the browser refused.** A browser may store nothing for a site, or have no room left.
-  A built page knows it from the first change on, and then says `Changed here, until you leave`.
+  A built page knows it from the first change on, and then says `Changed here, until you leave`. Its sentence begins
+  "This browser could not keep the change.", which is true in both cases, and says no more than is known (#469, reply
+  14).
 - **Every status has a sentence that explains it**, behind the ⓘ beside it: the same small note the gear's settings have,
   opened by touch, by click or by key, and closed by Escape or a press elsewhere.
 

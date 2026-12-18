@@ -57,6 +57,21 @@ export const SIGIL_TO_TAGNAME = buildMap('sigil-to-tagname', 'SIGIL_TO_TAGNAME')
 /** Map from canonical tagname (e.g. 'section') to sigil token (e.g. '#'). */
 export const TAGNAME_TO_SIGIL = buildMap('tagname-to-sigil', 'TAGNAME_TO_SIGIL');
 
+// The other signs the tag finder reads (#815): stated here, beside the map, so that the finder
+// (`parser/syntax.js`) and the editor's one reading of a source (`shell/editor-codemirror.js`) read
+// one table, and cannot differ on what a sign is. Each is one character.
+
+/** The footnote's sign: `<^ … >` (#416), read after a `<` as the map's signs are, and closed by `>`. */
+export const FOOTNOTE_SIGN = '^';
+
+/** A list item's signs: `<->` and `<*>` (with the named `<li>`), read at the start of a block only
+ *  (notes/specs/lists.md §"Recognition"), so that prose `<-` and `->` stay prose. */
+export const ITEM_SIGNS = Object.freeze(['-', '*']);
+
+/** The shortcuts: `^{…}` and `_{…}`, the tags they stand for, and the braces that hold their words. */
+export const SHORTCUT_SIGNS = Object.freeze({ '^': 'sup', _: 'sub' });
+export const SHORTCUT_BRACES = Object.freeze({ open: '{', close: '}' });
+
 /**
  * Predicate: is this tagname a sigil token (i.e. one of the keys of
  * SIGIL_TO_TAGNAME)? Used by the gate to decide whether a node's tagname

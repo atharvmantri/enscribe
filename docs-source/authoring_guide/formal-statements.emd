@@ -8,7 +8,7 @@ Compiles to eHTML `<corollary>`.
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
-<minipage #mp:ag-corollary-1>
+<minipage #mp:ag-corollary-1 -numbered>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
@@ -20,7 +20,7 @@ Compiles to eHTML `<dd>`.
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
-<minipage #mp:ag-dd-1>
+<minipage #mp:ag-dd-1 -numbered>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </minipage>
 
@@ -35,7 +35,7 @@ Compiles to eHTML `<definition>`.
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
-<minipage #mp:ag-definition-1>
+<minipage #mp:ag-definition-1 -numbered>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
@@ -54,7 +54,7 @@ Compiles to eHTML `<dl>`.
 </dl>
 </code-block>
 
-<minipage #mp:ag-dl-1>
+<minipage #mp:ag-dl-1 -numbered>
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -76,7 +76,7 @@ Compiles to eHTML `<dt>`.
 <dt | enscribe>
 </code>
 
-<minipage #mp:ag-dt-1>
+<minipage #mp:ag-dt-1 -numbered>
 <dt | enscribe>
 </minipage>
 
@@ -90,7 +90,7 @@ Compiles to eHTML `<example>`.
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
-<minipage #mp:ag-example-1>
+<minipage #mp:ag-example-1 -numbered>
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
@@ -111,7 +111,7 @@ Compiles to eHTML `<glossary>`.
 </glossary>
 </code-block>
 
-<minipage #mp:ag-glossary-1>
+<minipage #mp:ag-glossary-1 -numbered>
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -139,7 +139,7 @@ Compiles to eHTML `<glossary-entry>`.
 </glossary-entry>
 </code-block>
 
-<minipage #mp:ag-glossary-entry-1>
+<minipage #mp:ag-glossary-entry-1 -numbered>
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -158,7 +158,7 @@ Compiles to eHTML `<lemma>`.
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
-<minipage #mp:ag-lemma-1>
+<minipage #mp:ag-lemma-1 -numbered>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
@@ -175,7 +175,7 @@ even. $\square$
 </proof>
 </code-block>
 
-<minipage #mp:ag-proof-1>
+<minipage #mp:ag-proof-1 -numbered>
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -195,7 +195,7 @@ Compiles to eHTML `<proposition>`.
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
-<minipage #mp:ag-proposition-1>
+<minipage #mp:ag-proposition-1 -numbered>
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
@@ -207,7 +207,7 @@ Compiles to eHTML `<remark>`.
 <remark | The converse does not hold in general.>
 </code>
 
-<minipage #mp:ag-remark-1>
+<minipage #mp:ag-remark-1 -numbered>
 <remark | The converse does not hold in general.>
 </minipage>
 
@@ -219,7 +219,7 @@ Compiles to eHTML `<theorem>`.
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 
-<minipage #mp:ag-theorem-1>
+<minipage #mp:ag-theorem-1 -numbered>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </minipage>
 

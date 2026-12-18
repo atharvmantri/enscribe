@@ -39,9 +39,10 @@ if (x<b) y
 
 By name: <inline-code>a \`b <b | c></inline-code>, and <inline-math>x \`y <b</inline-math> or <$z \`w <b$>.
 `;
-// What is coloured as a mark, in order: the tags that are tags.
-const MARKS = ['<meta', 'type', '=', '>', '<title', '|', '>', '</meta', '>', '<b', '|', '>', '<code-block', '#code:one', '>', '</code-block', '>', '<aside', 'type', '=', '|', '>',
-  '<inline-code', '>', '</inline-code', '>', '<inline-math', '>', '</inline-math', '>'];
+// What is coloured as a mark, in order: the tags that are tags, each opening and closer whole (#815), and the signs of
+// math; a code sigil is code, its signs with it.
+const MARKS = ['<meta type=article>', '<title |', '>', '</meta>', '<b |', '>', '<code-block #code:one>', '</code-block>', '<aside type=note |', '>',
+  '<inline-code>', '</inline-code>', '<inline-math>', '</inline-math>', '<$', '$>'];
 
 export async function run_tests() {
   const driver = await detectDriver();
@@ -77,7 +78,7 @@ export async function run_tests() {
         return {
           marks: [...editor.querySelectorAll('.cm-content [class*="cm-esc-"]:not(.cm-esc-literal)')].map((el) => el.textContent.trim()).filter(Boolean),
           on: ['`<aside>`', '``a `<b | x>` here``', '<aside type=note | A side note.>', '<b | shown>', '```html', '<p class="x">', '`<diagram>`', 'if (x<b) y', '```>', 'a `b <b | c>'].map(behind),
-          off: ['The ', ' element, named', 'code-block', 'A real one', 'inline-code', 'x `y <b', '<$z `w <b$>'].map(behind),
+          off: ['The ', ' element, named', 'code-block', 'A real one', 'inline-code', 'x `y <b', 'z `w <b'].map(behind),
           full: literal && colour(literal) === colour(editor.querySelector('.cm-content')),
           // Every line of a block, the empty one too, over the whole width of the text.
           block: (() => { const lines = [...editor.querySelectorAll('.cm-line')]; const at = lines.findIndex((l) => l.textContent.startsWith('<aside type=note | A side')); return lines.slice(at, at + 3).every((l) => { const b = l.getBoundingClientRect(); return boxes.some((x) => x.top <= b.top + b.height / 2 && x.bottom >= b.top + b.height / 2 && x.width > b.width * 0.95); }); })(),

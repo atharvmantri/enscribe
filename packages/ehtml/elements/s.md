@@ -25,11 +25,13 @@ jats_counterpart:
   notes: |
     JATS uses <strike> for strikethrough text.
 shorthand_examples:
-  - source: 'The price is ~~$50~~ now $40.'
+  - source: 'The price is ~~\$50~~ now \$40.'
     ehtml: '<p>The price is <s>$50</s> now $40.</p>'
     notes: |
       GFM's tilde syntax produces <s> elements. The most common
-      authoring path for casual strikethrough.
+      authoring path for casual strikethrough. A dollar sign is written
+      `\$` here: two in one sentence are mathematics, in Enscribe as in
+      Markdown.
   - source: 'The claim <s type=retracted | was unsupported> has been corrected.'
     ehtml: '<p>The claim <s data-strikethrough-type="retracted">was unsupported</s> has been corrected.</p>'
 interpreter_strategy: schema
@@ -58,7 +60,7 @@ For purely visual strikethrough without these specific meanings, the element is 
 **GFM tilde syntax (most common).**
 
 ```
-The price is ~~$50~~ now $40.
+The price is ~~\$50~~ now \$40.
 ```
 
 GitHub-Flavored Markdown's double-tilde syntax produces `<s>` via remark-gfm.

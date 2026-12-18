@@ -12,7 +12,7 @@ role in shaping vegetation and carbon storage.
 >
 </code-block>
 
-<minipage #mp:ag-abstract-1>
+<minipage #mp:ag-abstract-1 -numbered>
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -33,7 +33,7 @@ Compiles to eHTML `<affiliation>`.
 </author>
 </code-block>
 
-<minipage #mp:ag-affiliation-1>
+<minipage #mp:ag-affiliation-1 -numbered>
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -60,7 +60,7 @@ Compiles to eHTML `<author>`.
 <author | Jane Goodall>
 </code>
 
-<minipage #mp:ag-author-1>
+<minipage #mp:ag-author-1 -numbered>
 <author | Jane Goodall>
 </minipage>
 
@@ -95,7 +95,7 @@ Compiles to eHTML `<config>`.
 <config citation-style=author-year number-sections=true />
 </code>
 
-<minipage #mp:ag-config-1>
+<minipage #mp:ag-config-1 -numbered>
 <config citation-style=author-year number-sections=true />
 </minipage>
 
@@ -113,7 +113,7 @@ Compiles to eHTML `<date>`.
 <date | 2024-03-15>
 </code>
 
-<minipage #mp:ag-date-1>
+<minipage #mp:ag-date-1 -numbered>
 <date | 2024-03-15>
 </minipage>
 
@@ -130,7 +130,7 @@ Compiles to eHTML `<editor>`.
 <editor | The Editor>
 </code>
 
-<minipage #mp:ag-editor-1>
+<minipage #mp:ag-editor-1 -numbered>
 <editor | The Editor>
 </minipage>
 
@@ -148,7 +148,7 @@ Compiles to eHTML `<email>`.
 </author>
 </code-block>
 
-<minipage #mp:ag-email-1>
+<minipage #mp:ag-email-1 -numbered>
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -169,7 +169,7 @@ Compiles to eHTML `<keywords>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-keywords-1>
+<minipage #mp:ag-keywords-1 -numbered>
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -188,7 +188,7 @@ Compiles to eHTML `<lang>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-lang-1>
+<minipage #mp:ag-lang-1 -numbered>
 <meta>
   <lang | en-US>
 </meta>
@@ -208,7 +208,7 @@ Compiles to eHTML `<license>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-license-1>
+<minipage #mp:ag-license-1 -numbered>
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -231,7 +231,7 @@ Compiles to eHTML `<meta>`.
 The paper begins.
 </code-block>
 
-<minipage #mp:ag-meta-1>
+<minipage #mp:ag-meta-1 -numbered>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -260,7 +260,7 @@ Compiles to eHTML `<name>`.
 </author>
 </code-block>
 
-<minipage #mp:ag-name-1>
+<minipage #mp:ag-name-1 -numbered>
 <author>
   <name | Jane Goodall>
 </author>
@@ -279,7 +279,7 @@ Compiles to eHTML `<orcid>`.
 </author>
 </code-block>
 
-<minipage #mp:ag-orcid-1>
+<minipage #mp:ag-orcid-1 -numbered>
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -298,7 +298,7 @@ Compiles to eHTML `<publication-date>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-publication-date-1>
+<minipage #mp:ag-publication-date-1 -numbered>
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -340,7 +340,7 @@ Compiles to eHTML `<subject>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-subject-1>
+<minipage #mp:ag-subject-1 -numbered>
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -359,7 +359,7 @@ Compiles to eHTML `<subtitle>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-subtitle-1>
+<minipage #mp:ag-subtitle-1 -numbered>
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -376,7 +376,7 @@ Compiles to eHTML `<title>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-title-1>
+<minipage #mp:ag-title-1 -numbered>
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -394,7 +394,7 @@ Compiles to eHTML `<version>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-version-1>
+<minipage #mp:ag-version-1 -numbered>
 <meta>
   <version | 1.0.0>
 </meta>

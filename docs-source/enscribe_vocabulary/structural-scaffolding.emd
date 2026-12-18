@@ -24,7 +24,7 @@ The paper begins here.
 The paper concludes here.
 </code-block>
 
-<minipage #mp:sh-article-1>
+<minipage #mp:sh-article-1 -numbered>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -54,7 +54,7 @@ promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
 The paper begins here.
 </code-block>
 
-<minipage #mp:sh-article-2>
+<minipage #mp:sh-article-2 -numbered>
 <article | The Effect of Elephants on Climate>
 <meta>
   <author | Jane Goodall>
@@ -77,7 +77,7 @@ The introduction.
 The conclusion.
 </code-block>
 
-<minipage #mp:sh-article-3>
+<minipage #mp:sh-article-3 -numbered>
 <section | Introduction>
 The introduction.
 
@@ -295,7 +295,7 @@ Registers:
 <hr>
 </code>
 
-<minipage #mp:sh-hr-1>
+<minipage #mp:sh-hr-1 -numbered>
 <hr>
 </minipage>
 
@@ -303,7 +303,7 @@ Registers:
 <hr type=scene-break>
 </code>
 
-<minipage #mp:sh-hr-2>
+<minipage #mp:sh-hr-2 -numbered>
 <hr type=scene-break>
 </minipage>
 
@@ -315,7 +315,7 @@ Registers:
 <p | Second paragraph after a thematic break.>
 </code-block>
 
-<minipage #mp:sh-hr-3>
+<minipage #mp:sh-hr-3 -numbered>
 <p | First paragraph.>
 
 <hr type=ornamental>
@@ -386,7 +386,7 @@ Registers:
 The paper begins here.
 </code-block>
 
-<minipage #mp:sh-section-1>
+<minipage #mp:sh-section-1 -numbered>
 <section | Introduction>
 The paper begins here.
 </minipage>
@@ -397,7 +397,7 @@ The paper begins here.
 The methods used in this study were as follows.
 </code-block>
 
-<minipage #mp:sh-section-2>
+<minipage #mp:sh-section-2 -numbered>
 <section #methods sec-type=methods | Methods>
 <section-subtitle | A description of our experimental approach>
 The methods used in this study were as follows.
@@ -414,7 +414,7 @@ Sub-section content.
 Sub-section content.
 </code-block>
 
-<minipage #mp:sh-section-3>
+<minipage #mp:sh-section-3 -numbered>
 <section | Results>
 Results paragraph.
 
@@ -449,7 +449,7 @@ Registers:
 Sub-section content.
 </code-block>
 
-<minipage #mp:sh-sub-section-1>
+<minipage #mp:sh-sub-section-1 -numbered>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </minipage>
@@ -466,7 +466,7 @@ Sub-sub-section content.
 Sub-section content.
 </code-block>
 
-<minipage #mp:sh-sub-section-2>
+<minipage #mp:sh-sub-section-2 -numbered>
 <section | Results>
 <sub-section | Statistical methods>
 Sub-section content.
@@ -502,7 +502,7 @@ Registers:
 Detailed methods for the regression.
 </code-block>
 
-<minipage #mp:sh-sub-sub-section-1>
+<minipage #mp:sh-sub-sub-section-1 -numbered>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </minipage>
@@ -517,7 +517,7 @@ Linear regression was performed.
 Sensitivity tests were performed.
 </code-block>
 
-<minipage #mp:sh-sub-sub-section-2>
+<minipage #mp:sh-sub-sub-section-2 -numbered>
 <section | Methods>
 <sub-section | Statistical methods>
 <sub-sub-section | Regression>

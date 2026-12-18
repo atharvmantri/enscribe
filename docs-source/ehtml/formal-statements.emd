@@ -19,7 +19,7 @@ Produced by: canonical `<corollary>`.
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
-<minipage #mp:eh-corollary-1>
+<minipage #mp:eh-corollary-1 -numbered>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
@@ -29,7 +29,7 @@ Any continuous function on a closed interval is bounded.
 </corollary>
 </code-block>
 
-<minipage #mp:eh-corollary-2>
+<minipage #mp:eh-corollary-2 -numbered>
 <corollary #cor:bounded>
 Any continuous function on a closed interval is bounded.
 </corollary>
@@ -51,7 +51,7 @@ Produced by: canonical `<dd>`.
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
-<minipage #mp:eh-dd-1>
+<minipage #mp:eh-dd-1 -numbered>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </minipage>
 
@@ -66,7 +66,7 @@ The second paragraph of the definition.
 >
 </code-block>
 
-<minipage #mp:eh-dd-2>
+<minipage #mp:eh-dd-2 -numbered>
 <dd |
 A multi-paragraph definition.
 
@@ -96,7 +96,7 @@ Produced by: canonical `<definition>`.
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
-<minipage #mp:eh-definition-1>
+<minipage #mp:eh-definition-1 -numbered>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
@@ -107,7 +107,7 @@ $\cdot$ satisfying associativity, identity, and inverses.
 </definition>
 </code-block>
 
-<minipage #mp:eh-definition-2>
+<minipage #mp:eh-definition-2 -numbered>
 <definition name="Group" #def:group>
 A *group* is a set $G$ together with a binary operation
 $\cdot$ satisfying associativity, identity, and inverses.
@@ -137,7 +137,7 @@ Produced by: canonical `<dl>`.
 </dl>
 </code-block>
 
-<minipage #mp:eh-dl-1>
+<minipage #mp:eh-dl-1 -numbered>
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -159,7 +159,7 @@ authoring pattern.*
 </dl>
 </code-block>
 
-<minipage #mp:eh-dl-2>
+<minipage #mp:eh-dl-2 -numbered>
 <dl .compact>
   <dt | term-1>
   <dd | First definition of term-1.>
@@ -185,7 +185,7 @@ Produced by: canonical `<dt>`.
 <dt | enscribe>
 </code>
 
-<minipage #mp:eh-dt-1>
+<minipage #mp:eh-dt-1 -numbered>
 <dt | enscribe>
 </minipage>
 
@@ -195,7 +195,7 @@ Produced by: canonical `<dt>`.
 <dt | <code | strict-mode>>
 </code>
 
-<minipage #mp:eh-dt-2>
+<minipage #mp:eh-dt-2 -numbered>
 <dt | <code | strict-mode>>
 </minipage>
 
@@ -221,7 +221,7 @@ Produced by: canonical `<example>`.
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
-<minipage #mp:eh-example-1>
+<minipage #mp:eh-example-1 -numbered>
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
@@ -233,7 +233,7 @@ integer has an additive inverse.
 </example>
 </code-block>
 
-<minipage #mp:eh-example-2>
+<minipage #mp:eh-example-2 -numbered>
 <example #ex:integers>
 The integers $\mathbb{Z}$ under addition form a group: the
 operation is associative, $0$ is the identity, and every
@@ -266,7 +266,7 @@ Produced by: canonical `<glossary>`.
 </glossary>
 </code-block>
 
-<minipage #mp:eh-glossary-1>
+<minipage #mp:eh-glossary-1 -numbered>
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -326,7 +326,7 @@ Produced by: canonical `<glossary-entry>`.
 </glossary-entry>
 </code-block>
 
-<minipage #mp:eh-glossary-entry-1>
+<minipage #mp:eh-glossary-entry-1 -numbered>
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -356,7 +356,7 @@ Produced by: canonical `<lemma>`.
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
-<minipage #mp:eh-lemma-1>
+<minipage #mp:eh-lemma-1 -numbered>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
@@ -367,7 +367,7 @@ an upper bound contains a maximal element.
 </lemma>
 </code-block>
 
-<minipage #mp:eh-lemma-2>
+<minipage #mp:eh-lemma-2 -numbered>
 <lemma name="Zorn" #lem:zorn>
 Every non-empty partially-ordered set in which every chain has
 an upper bound contains a maximal element.
@@ -398,7 +398,7 @@ even. $\square$
 </proof>
 </code-block>
 
-<minipage #mp:eh-proof-1>
+<minipage #mp:eh-proof-1 -numbered>
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -416,7 +416,7 @@ The argument follows from the preceding lemma.
 </proof>
 </code-block>
 
-<minipage #mp:eh-proof-2>
+<minipage #mp:eh-proof-2 -numbered>
 <proof name="of Theorem 1.2">
 The argument follows from the preceding lemma.
 </proof>
@@ -445,7 +445,7 @@ Produced by: canonical `<proposition>`.
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
-<minipage #mp:eh-proposition-1>
+<minipage #mp:eh-proposition-1 -numbered>
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
@@ -456,7 +456,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 </proposition>
 </code-block>
 
-<minipage #mp:eh-proposition-2>
+<minipage #mp:eh-proposition-2 -numbered>
 <proposition name="Cauchy-Schwarz">
 For any vectors $u$, $v$ in an inner-product space,
 $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
@@ -482,7 +482,7 @@ Produced by: canonical `<remark>`.
 <remark | The converse does not hold in general.>
 </code>
 
-<minipage #mp:eh-remark-1>
+<minipage #mp:eh-remark-1 -numbered>
 <remark | The converse does not hold in general.>
 </minipage>
 
@@ -493,7 +493,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 </remark>
 </code-block>
 
-<minipage #mp:eh-remark-2>
+<minipage #mp:eh-remark-2 -numbered>
 <remark>
 The hypothesis of compactness is essential here; without it
 the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
@@ -519,7 +519,7 @@ Produced by: canonical `<theorem>`.
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 
-<minipage #mp:eh-theorem-1>
+<minipage #mp:eh-theorem-1 -numbered>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </minipage>
 
@@ -532,7 +532,7 @@ is right-angled.
 </theorem>
 </code-block>
 
-<minipage #mp:eh-theorem-2>
+<minipage #mp:eh-theorem-2 -numbered>
 <theorem name="Pythagoras" #thm:pyth>
 If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$
 is right-angled.

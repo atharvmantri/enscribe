@@ -23,7 +23,7 @@ role in shaping vegetation and carbon storage.
 >
 </code-block>
 
-<minipage #mp:eh-abstract-1>
+<minipage #mp:eh-abstract-1 -numbered>
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -45,7 +45,7 @@ role in shaping vegetation and carbon storage.
 >
 </code-block>
 
-<minipage #mp:eh-abstract-2>
+<minipage #mp:eh-abstract-2 -numbered>
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -67,7 +67,7 @@ This paper presents...
 >
 </code-block>
 
-<minipage #mp:eh-abstract-3>
+<minipage #mp:eh-abstract-3 -numbered>
 <abstract word-limit=250 |
 This paper presents...
 >
@@ -92,7 +92,7 @@ Produced by: canonical `<affiliation>`.
 </author>
 </code-block>
 
-<minipage #mp:eh-affiliation-1>
+<minipage #mp:eh-affiliation-1 -numbered>
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -114,7 +114,7 @@ of &lt;author&gt;, parallel to other rich-author-metadata elements
 </author>
 </code-block>
 
-<minipage #mp:eh-affiliation-2>
+<minipage #mp:eh-affiliation-2 -numbered>
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -172,7 +172,7 @@ Produced by: canonical `<author>`.
 <author | Jane Goodall>
 </code>
 
-<minipage #mp:eh-author-1>
+<minipage #mp:eh-author-1 -numbered>
 <author | Jane Goodall>
 </minipage>
 
@@ -187,7 +187,7 @@ way.*
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </code>
 
-<minipage #mp:eh-author-2>
+<minipage #mp:eh-author-2 -numbered>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </minipage>
 
@@ -204,7 +204,7 @@ eHTML &lt;author&gt;.*
 </author>
 </code-block>
 
-<minipage #mp:eh-author-3>
+<minipage #mp:eh-author-3 -numbered>
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
@@ -224,7 +224,7 @@ the equivalent kwarg form above produce the same eHTML output.*
 </meta>
 </code-block>
 
-<minipage #mp:eh-author-4>
+<minipage #mp:eh-author-4 -numbered>
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
@@ -294,7 +294,7 @@ Produced by: canonical `<config>`.
 <config citation-style=author-year number-sections=true />
 </code>
 
-<minipage #mp:eh-config-1>
+<minipage #mp:eh-config-1 -numbered>
 <config citation-style=author-year number-sections=true />
 </minipage>
 
@@ -306,7 +306,7 @@ produces no output: it renders nothing, on the page or in an export.*
 <config number-figures=true number-tables=true show-source=true />
 </code>
 
-<minipage #mp:eh-config-2>
+<minipage #mp:eh-config-2 -numbered>
 <config number-figures=true number-tables=true show-source=true />
 </minipage>
 
@@ -318,7 +318,7 @@ number-equations, show-source, parse-data-tables, ref-prefix-*).*
 <config number-theorems number-figures=false />
 </code>
 
-<minipage #mp:eh-config-3>
+<minipage #mp:eh-config-3 -numbered>
 <config number-theorems number-figures=false />
 </minipage>
 
@@ -348,7 +348,7 @@ Produced by: canonical `<date>`.
 <date | 2024-03-15>
 </code>
 
-<minipage #mp:eh-date-1>
+<minipage #mp:eh-date-1 -numbered>
 <date | 2024-03-15>
 </minipage>
 
@@ -361,7 +361,7 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 <date type=submission | 2023-11-01>
 </code>
 
-<minipage #mp:eh-date-2>
+<minipage #mp:eh-date-2 -numbered>
 <date type=submission | 2023-11-01>
 </minipage>
 
@@ -373,7 +373,7 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 </meta>
 </code-block>
 
-<minipage #mp:eh-date-3>
+<minipage #mp:eh-date-3 -numbered>
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
@@ -388,7 +388,7 @@ primary; submission, acceptance, etc., go in JATS history.*
 <date | March 15, 2024>
 </code>
 
-<minipage #mp:eh-date-4>
+<minipage #mp:eh-date-4 -numbered>
 <date | March 15, 2024>
 </minipage>
 
@@ -417,7 +417,7 @@ Produced by: canonical `<editor>`.
 <editor | The Editor>
 </code>
 
-<minipage #mp:eh-editor-1>
+<minipage #mp:eh-editor-1 -numbered>
 <editor | The Editor>
 </minipage>
 
@@ -428,7 +428,7 @@ not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </code>
 
-<minipage #mp:eh-editor-2>
+<minipage #mp:eh-editor-2 -numbered>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </minipage>
 
@@ -455,7 +455,7 @@ Produced by: canonical `<email>`.
 </author>
 </code-block>
 
-<minipage #mp:eh-email-1>
+<minipage #mp:eh-email-1 -numbered>
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -470,7 +470,7 @@ kwarg on &lt;author&gt;).*
 <author name="Jane Goodall" email=jane@example.org />
 </code>
 
-<minipage #mp:eh-email-2>
+<minipage #mp:eh-email-2 -numbered>
 <author name="Jane Goodall" email=jane@example.org />
 </minipage>
 
@@ -495,7 +495,7 @@ Produced by: canonical `<keywords>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-keywords-1>
+<minipage #mp:eh-keywords-1 -numbered>
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -508,7 +508,7 @@ authoring form. The exporter splits on commas when emitting JATS.*
 <meta keywords="elephants, conservation, climate" />
 </code>
 
-<minipage #mp:eh-keywords-2>
+<minipage #mp:eh-keywords-2 -numbered>
 <meta keywords="elephants, conservation, climate" />
 </minipage>
 
@@ -532,7 +532,7 @@ Produced by: canonical `<lang>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-lang-1>
+<minipage #mp:eh-lang-1 -numbered>
 <meta>
   <lang | en-US>
 </meta>
@@ -546,7 +546,7 @@ the render-mode lowering) project it where each format expects.*
 <meta lang="fr" />
 </code>
 
-<minipage #mp:eh-lang-2>
+<minipage #mp:eh-lang-2 -numbered>
 <meta lang="fr" />
 </minipage>
 
@@ -572,7 +572,7 @@ Produced by: canonical `<license>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-license-1>
+<minipage #mp:eh-license-1 -numbered>
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -584,7 +584,7 @@ Produced by: canonical `<license>`.
 <meta license="MIT License" />
 </code>
 
-<minipage #mp:eh-license-2>
+<minipage #mp:eh-license-2 -numbered>
 <meta license="MIT License" />
 </minipage>
 
@@ -619,7 +619,7 @@ Produced by: canonical `<meta>`.
 The paper begins.
 </code-block>
 
-<minipage #mp:eh-meta-1>
+<minipage #mp:eh-meta-1 -numbered>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -673,7 +673,7 @@ Produced by: canonical `<name>`.
 </author>
 </code-block>
 
-<minipage #mp:eh-name-1>
+<minipage #mp:eh-name-1 -numbered>
 <author>
   <name | Jane Goodall>
 </author>
@@ -685,7 +685,7 @@ Produced by: canonical `<name>`.
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </code>
 
-<minipage #mp:eh-name-2>
+<minipage #mp:eh-name-2 -numbered>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </minipage>
 
@@ -714,7 +714,7 @@ Produced by: canonical `<orcid>`.
 </author>
 </code-block>
 
-<minipage #mp:eh-orcid-1>
+<minipage #mp:eh-orcid-1 -numbered>
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -730,7 +730,7 @@ Produced by: canonical `<orcid>`.
 </author>
 </code-block>
 
-<minipage #mp:eh-orcid-2>
+<minipage #mp:eh-orcid-2 -numbered>
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
@@ -759,7 +759,7 @@ Produced by: canonical `<publication-date>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-publication-date-1>
+<minipage #mp:eh-publication-date-1 -numbered>
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -773,7 +773,7 @@ Produced by: canonical `<publication-date>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-publication-date-2>
+<minipage #mp:eh-publication-date-2 -numbered>
 <meta>
   <publication-date | March 15, 2024>
 </meta>
@@ -862,7 +862,7 @@ Produced by: canonical `<subject>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-subject-1>
+<minipage #mp:eh-subject-1 -numbered>
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -877,7 +877,7 @@ Produced by: canonical `<subject>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-subject-2>
+<minipage #mp:eh-subject-2 -numbered>
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
@@ -907,7 +907,7 @@ Produced by: canonical `<subtitle>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-subtitle-1>
+<minipage #mp:eh-subtitle-1 -numbered>
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -932,7 +932,7 @@ Produced by: canonical `<title>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-title-1>
+<minipage #mp:eh-title-1 -numbered>
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -948,7 +948,7 @@ Produced by: canonical `<title>`.
 </book>
 </code-block>
 
-<minipage #mp:eh-title-2>
+<minipage #mp:eh-title-2 -numbered>
 <book>
   <meta>
     <title | A Comprehensive Guide>
@@ -964,7 +964,7 @@ Produced by: canonical `<title>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-title-3>
+<minipage #mp:eh-title-3 -numbered>
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
@@ -991,7 +991,7 @@ Produced by: canonical `<version>`.
 </meta>
 </code-block>
 
-<minipage #mp:eh-version-1>
+<minipage #mp:eh-version-1 -numbered>
 <meta>
   <version | 1.0.0>
 </meta>
@@ -1004,7 +1004,7 @@ string.*
 <meta version="draft-2" />
 </code>
 
-<minipage #mp:eh-version-2>
+<minipage #mp:eh-version-2 -numbered>
 <meta version="draft-2" />
 </minipage>
 
