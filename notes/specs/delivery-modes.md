@@ -660,7 +660,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   one, which a `>` closes, and a `>` at the top closes the tag. In a list item, a tag's words stop at the next item,
   where a tag left open is unclosed (#484). A named tag's opening ends at its first bar or `>` outside quotation marks,
   `\|` and `\\` being one with their backslash, over a line break but not an empty line; a sign's holds arguments and a
-  bar only where the grammar reads arguments (`<$$ #eqn:x | …`), which the reading asks the grammar itself. In a
+  bar only where the grammar reads arguments (`<$$ #eqn:x | …`, `<# #sec:x | …`), which the reading asks the grammar
+  itself. A heading sign's title is read by the rule of a tag's words, with the sign's own closer in the place of the
+  `>`, which is then a word (#796): so `` <# Use <`#>`> now #> `` ends at its last `#>`, and `<# C\#> and more #>` too. In a
   quotation, the `>` marks that begin a line are the quotation's, in an opening and in a tag's words. A Markdown table
   is read cell by cell: an unescaped `|` ends a cell, and in a cell `\|` is a tag's bar, as the table gives it (#283);
   a line that begins with a tag is the tag's, and a table there is its words. Every long form ends by the finder's
@@ -675,7 +677,8 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   keeps no list of names, so a name cannot be literal to the one and not to the other (#488). Of the tags in that
   table, `<table>` and `<minipage>` are left out: what they hold may be Enscribe's own writing.
 - **That reading reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
-  paragraph, a fence at a fence as long, a sigil at its mirrored closer; so does a run of dollars, Markdown's math,
+  paragraph, a fence at a fence as long, a sigil of code or math at its mirrored closer, a heading sign's title by the
+  rule of a tag's words, to the sign's own closer (#796); a run of dollars, Markdown's math, ends as backticks do,
   where nothing begins and nothing is a mark, and two or more dollars on lines of their own hold the lines to the same
   again, as a fence does. A long form (syntax.js `makeLongFormTokenizer`): an opening alone on its line holds the lines
   after it, at the start of a line to a closer that begins a line, while within a line of text it is a tag of its own
