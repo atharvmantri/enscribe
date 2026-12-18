@@ -19,10 +19,10 @@
 // `codemirror` bundles, so they compose with `basicSetup` without a second CodeMirror in the graph.
 //
 // The helpers (#212 + #376 — "just show that they can happen", not the full suite):
-//   1. Enscribe-tag syntax highlighting (#212) — a ViewPlugin of muted decorations over the tag chrome
-//      (`<tag`, sigils `#.@+`, attrs, `|`, `>`), rendered LIGHTER than the prose so tags are legible
-//      but not distracting (and, after an import, show where the enscribe tags are). Literal text has none
-//      of them, and the page's background for code behind it (#776).
+//   1. Enscribe's marks in one grey (#212, #815) — every mark, in every form (a tag's opening and closer, a
+//      sign, a list item's marker, a shortcut's braces), LIGHTER than the prose so the writing stays in front
+//      (and, after an import, shows where the Enscribe tags are). Literal text has none of them, and the page's
+//      background for code behind it (#776). Both from one reading of the source, `sourcePlaces`.
 //   2. `<cite @…` autocomplete (#212) — a completion source offering the document's bibliography keys,
 //      scraped from an inline `<library bibtex | @type{key,…}>` block and from citations already in the doc.
 //   3. Tag-name completion (#212) — typing `<fi…` suggests common canonical Enscribe tags.
