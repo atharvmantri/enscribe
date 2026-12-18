@@ -402,13 +402,16 @@ of a fence has one reader:
   `` <``` python #code:a .wide | ``, and can be referenced as the sign can.
   Words the page does not show (`title="demo.py" linenos`) are kept as the sign
   keeps them, and `lift` and `lower` write them back.
-- **A first line the sign's reader cannot read loses nothing.** It was read
+- **A first line the sign's reader cannot read: the code loses nothing, and
+  the words not read are dropped and named.** It was read
   when the sign built from it holds exactly the empty text it was given.
   Otherwise (a quotation mark never closed, a `>`, a second `|`) the line's
   first word alone is asked of the same reader: read, it gives the block its
   language; not read (`{r,`, `a>b`), the block has no language. The code shows
   either way, and the gate says which words it did not read (rule id
-  `code-block:fence-words`, a located `file.message`). So every attribute the
+  `code-block:fence-words`, a located `file.message`); the words are not kept,
+  so `lift` and `lower` do not write them, and say so as `render` does
+  (`delivery-modes.md`, "Commands that write source"). Every attribute the
   block holds is one the sign's reader gave, and the sign that `lift` and
   `lower` write reads back as the same block.
 - **Pandoc's braces** (```` ```{r} ````, ```` ```{.python #b} ````) are not

@@ -247,6 +247,13 @@ fails — and before the source is emitted to standard output or to the `-o` fil
 2 apply as above. Channel 3 does not: there is no page to carry a recap. The exit code is 0, as
 for every command with warnings.
 
+`lift` and `lower` read the document through the gate's steps (`liftToCanonicalMdast`, the steps
+`canonicalizeTree` states once), and what the gate reports goes on the run's file, ahead of what
+the writer reports, as it does for the importers below and for `render`. So words the gate drops are
+named by the commands that write the document again, which are where they are dropped for good: a
+fence's first line the reader of the sign's opener cannot read (`code-block:fence-words`,
+`interpreter.md`, "Fenced code: one node in three spellings"; #480).
+
 The serializer (`packages/cli/src/serialize-canonical.js`) has two events. It hands each out as
 a fact, through an optional callback on its options — the importers' `onDropped` pattern. It
 builds no message, and it knows no file and no channel. The command line (`cli.js`) owns the
