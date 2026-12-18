@@ -1,17 +1,19 @@
 // #782 — a heading opened by its address stands below a website's top bar, in a wide window.
 //
-// The website says once how tall its top bar is (master-document.md, the site chrome): `--enscribe-site-nav-height`
-// on the page's root, from 900 px up. The bar is at least that tall, and the page, the element that scrolls, keeps
-// that much clear at its top, so a heading it scrolls to stands below the bar. Below 900 px the bar is as it was;
-// whether it stays in place there waits for Ariel (#782).
+// The website says once how tall its top bar is (master-document.md, the site chrome): the page measures the bar and
+// writes its height in `--enscribe-site-nav-height` on the page's root, which, from 900 px up, keeps that much clear
+// at the top of the page, the element that scrolls, so a heading it scrolls to stands below the bar. The bar keeps
+// its own layout. Below 900 px nothing reads the height; whether the bar stays in place there waits for Ariel (#782).
 //
-// Tier 1 (always): the styles a website page loads state the height once, in a rule for the page's root in the wide
-//   window, which also keeps the page's top clear; no other rule types a number for it.
+// Tier 1 (always): the styles a website page loads state the height once (a one-row bar's, for before the measuring),
+//   in a rule for the page's root in the wide window, which also keeps the page's top clear; no other rule types a
+//   number for it; and the page carries the script that measures the bar.
 // Tier 2 (opportunistic, a real browser): on a website of the test's own, with a menu long enough to wrap, a heading
 //   opened by its address on a page without a contents rail and on one with it, and a heading opened from the rail,
-//   stands below the bar from 1600 to 900 px; the bar is the height the page states; with a long site name the page
-//   does not scroll sideways, the corner's controls stay in the window and the menu is no column (the review of the
-//   branch found all three broken); below 900 px the bar still stays in place.
+//   stands below the bar from 1600 to 900 px; the bar is the height the page states; with a long site name or a long
+//   menu, a heading opened by its address stands below the bar too, the page does not scroll sideways, the corner's
+//   controls stay in the window and the menu is no column (the review of the branch found these broken by a bar of
+//   one fixed height); below 900 px the bar still stays in place.
 
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
@@ -25,9 +27,8 @@ const CLI = join(dirname(fileURLToPath(import.meta.url)), '../bin/enscribe.js');
 const WIDE = [1600, 1300, 1100, 1000, 950, 900];
 const NARROW = [700, 390];
 
-// The test's website: a master with a menu that takes two rows of the bar at 900 px (as the docs site's does) and
-// one at 1600, and two long pages, the second with a contents rail. A menu that needs a third row makes the bar
-// taller than it says: the limit master-document.md states.
+// The test's website: a master with a menu that takes two rows at 900 px, as the docs site's does, and one at 1600,
+// and two long pages, the second with a contents rail.
 function writeSite(dir, name = 'Bar Test Site', more = ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations']) {
   writeFileSync(join(dir, 'index.emd'), [
     '<meta type=website>', `<title | ${name}>`, '</meta>', '',
@@ -71,7 +72,10 @@ export async function run_tests() {
     // Two sites with long names: a name that leaves the menu little room, and one that leaves it less than its widest
     // entry (the review's sizes: 65 and 104 characters).
     const named = {};
+    const longMenu = ['Getting Started Quickly', 'Writing Long Documents', 'Figures and Tables', 'Citations and Notes', 'Publishing a Website',
+      'Theorems and Proofs', 'Exporting to LaTeX', 'Importing from Word', 'Working with Data', 'Questions and Answers'];
     for (const [key, name, more] of [
+      ['menu12', 'Bar Test Site', longMenu],
       ['n65', 'Proceedings of a Society for Industrial and Applied Mathematical Work', ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations']],
       ['n104', 'The Collected Lecture Notes of a Long Running Graduate Seminar on Statistical Field Theory and Its Uses', ['Getting Started', 'Figures', 'Citations']],
     ]) {
@@ -96,6 +100,7 @@ export async function run_tests() {
       assert.equal(root.length, 1, 'the height is declared on the page\'s root, in the wide window');
       assert.match(root[0], /scroll-padding-top\s*:[^;]*var\(--enscribe-site-nav-height\)/, 'the page keeps that much clear at its top');
       assert.equal((css.match(/scroll-padding-top\s*:/g) ?? []).length, 1, 'and nothing else keeps a top clear');
+      assert.match(html, /<script>\(function bindBarHeight\(/, 'the page carries the script that measures the bar');
       console.log('PASS: heading-below-bar — the bar\'s height is said once, on the page\'s root in the wide window, which keeps that much clear');
     }
 
@@ -152,13 +157,16 @@ export async function run_tests() {
             const rows = [...document.querySelectorAll('.enscribe-site-nav > *')].map((e) => Math.round(e.getBoundingClientRect().top));
             return { sideways: document.documentElement.scrollWidth - innerWidth, cornerRight: corner.right, width: innerWidth, items: rows.length, rows: new Set(rows).size };
           });
-          const label = `a site named in ${key.slice(1)} characters, ${width} px`;
+          const label = key === 'menu12' ? `a site with a menu of 12 entries, ${width} px` : `a site named in ${key.slice(1)} characters, ${width} px`;
           assert.ok(m.sideways <= 0, `${label}: the page does not scroll sideways (by ${m.sideways} px)`);
           assert.ok(m.cornerRight <= m.width, `${label}: the corner's controls stay in the window (right edge ${m.cornerRight} of ${m.width})`);
           assert.ok(m.rows < m.items, `${label}: the menu is no column (${m.items} entries in ${m.rows} rows)`);
+          await pg.goto(`${pathToFileURL(file).href}?w=${width}#sec:section-number-7`);
+          await settle();
+          below(await measure('sec:section-number-7'), `${label}, a heading opened by its address`);
         }
       }
-      console.log('PASS: heading-below-bar Tier 2 — with a long site name the page does not scroll sideways, the corner stays in the window, and the menu is no column (900, 1024, 1280 px)');
+      console.log('PASS: heading-below-bar Tier 2 — with a long site name or a long menu, a heading opened by its address stands below the bar, the page does not scroll sideways, the corner stays in the window, and the menu is no column (900, 1024, 1280 px)');
       for (const width of NARROW) {
         await pg.setViewport({ width, height: 800 });
         await pg.goto(`${pathToFileURL(pages.plain).href}?w=${width}#sec:section-number-7`);
