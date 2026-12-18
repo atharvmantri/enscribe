@@ -1,0 +1,89 @@
+// Where a tag's words stand, and the one function that moves what is read from them (#524).
+//
+// notes/specs/recursive-content-spec.md, "Where a node stands". A tag that holds words carries `contentPlaces`:
+// a list of entries `{ at, line, column, offset }`, `at` rising from 0. The character at index `at` of the words
+// stands at that line, column and offset; each character after it, up to the next entry, stands one column and
+// one offset further on, on the same line. The parse makes the record (parser/from-markdown.js); a reading of the
+// words gives places counted in the words, and `placeIn` moves them into the frame of the tag's record. Each
+// reading of a tag's words calls it: recursive content, the always-render recovery, a minipage's box, a
+// <table md>'s rows. Each level maps into its parent, so a node at any depth stands in the file.
+
+/**
+ * Where the character at index `at` of the words stands, by their record. An index before the first entry stands
+ * before it on its line (what the recovery reads ahead of the words: their escaped opener).
+ *
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {number} at
+ * @returns {{line: number, column: number, offset: number}}
+ */
+export function placeAt(places, at) {
+  // The last entry at or before `at`.
+  let low = 0;
+  let high = places.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (places[middle].at <= at) low = middle;
+    else high = middle - 1;
+  }
+  const entry = places[low];
+  const step = at - entry.at;
+  return { line: entry.line, column: entry.column + step, offset: entry.offset + step };
+}
+
+/**
+ * The record of words read from index `from` of other words whose record is `outer`, given the record they have
+ * counted in the text that was read: each entry's offset is an index into that text. Each run of the inner record
+ * is split where the outer record has an entry inside it (a line of the outer words begins there).
+ *
+ * @param {Array<{at: number, offset: number}>} inner
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} outer
+ * @param {number} from - the index of the outer words where the text that was read begins
+ * @returns {Array<{at: number, line: number, column: number, offset: number}>}
+ */
+export function placesWithin(inner, outer, from = 0) {
+  const result = [];
+  for (let k = 0; k < inner.length; k++) {
+    const entry = inner[k];
+    const start = from + entry.offset;
+    const end = k + 1 < inner.length ? start + (inner[k + 1].at - entry.at) : Infinity;
+    result.push({ at: entry.at, ...placeAt(outer, start) });
+    for (const split of outer) {
+      if (split.at > start && split.at < end) result.push({ at: entry.at + (split.at - start), line: split.line, column: split.column, offset: split.offset });
+    }
+  }
+  return result;
+}
+
+/**
+ * Move every place in `nodes`, read from the words whose record is `places` starting at their index `from`, into
+ * the frame of that record: the `position` of each node and the `contentPlaces` of each tag, through the
+ * children of what was read. A place read from those words gives its offset as an index into the text that was
+ * read; its line and column are taken from the record. What a tag in it holds is not moved: its words, and the
+ * pieces the grammar built from them, are counted in the tag's own words until they are read in turn.
+ *
+ * @param {Array<object>} nodes - what the reading made
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places - the words' record
+ * @param {number} [from=0] - the index of the words where the text that was read begins
+ */
+export function placeIn(nodes, places, from = 0) {
+  const move = (point) => placeAt(places, from + point.offset);
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.position) node.position = { start: move(node.position.start), end: move(node.position.end) };
+    if (Array.isArray(node.contentPlaces)) node.contentPlaces = placesWithin(node.contentPlaces, places, from);
+    if (Array.isArray(node.children)) node.children.forEach(visit);
+  };
+  nodes.forEach(visit);
+}
+
+/**
+ * The record of the words that begin at index `start` of the words whose record is `places`: what a tag keeps
+ * when a step takes the front of its words off (a code block's first line).
+ *
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {number} start
+ * @returns {Array<{at: number, line: number, column: number, offset: number}>}
+ */
+export function placesFrom(places, start) {
+  return placesWithin([{ at: 0, offset: 0 }], places, start);
+}

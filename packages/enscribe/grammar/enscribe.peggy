@@ -68,18 +68,50 @@
   }
 
   // A `^{…}` / `_{…}` shortcut: the node, or its error. One shape for the named-tag rules and a heading
-  // sign's (SuperscriptShortcut, SubscriptShortcut, HashShortcut1/2/3; #796).
-  function shortcutNode(mark, content) {
-    return {
+  // sign's (SuperscriptShortcut, SubscriptShortcut, HashShortcut1/2/3; #796). `loc` is where the rule read it
+  // (Peggy's location()): the node stands there, and its words begin after the mark and the brace.
+  function shortcutNode(mark, content, loc) {
+    const at = { line: loc.start.line, column: loc.start.column + 2, offset: loc.start.offset + 2 }
+    return placed({
       type: 'enscribeTag', form: 'shortcut', tagname: mark === '^' ? 'sup' : 'sub',
       contentHandler: 'default',
-      content: processContentItems(content),
+      content: processContentItems(content, at),
+      contentPlaces: [{ at: 0, ...at }],
       isOpaqueContent: false,
       ...defaultAttrs(),
+    }, loc)
+  }
+  function shortcutError(subtype, source, loc) {
+    return placed({ type: 'enscribeParseError', subtype, source }, loc)
+  }
+
+  // ─── Where a piece built out of a tag's words stands (#524) ───────────────
+  // recursive-content-spec.md, "Where a node stands": a piece the grammar builds out of a tag's words (a
+  // `^{…}` / `_{…}`, an escape error) stands where the rule read it, and the tag's rule counts that place in
+  // the tag's words (processContentItems): line 1, column 1, offset 0 is their first character. The reading
+  // of the words moves it into the file with the rest (core/content-places.js).
+
+  /** The piece, standing where `loc` (Peggy's location()) says the rule read it. */
+  function placed(node, loc) {
+    node.position = { start: point(loc.start), end: point(loc.end) }
+    return node
+  }
+  function point(p) {
+    return { line: p.line, column: p.column, offset: p.offset }
+  }
+  /** A point of the source the grammar reads, counted in words that begin at the point `at`. */
+  function inWords(p, at) {
+    return {
+      line: p.line - at.line + 1,
+      column: p.line === at.line ? p.column - at.column + 1 : p.column,
+      offset: p.offset - at.offset,
     }
   }
-  function shortcutError(subtype, source) {
-    return { type: 'enscribeParseError', subtype, source }
+  /** A piece of words that begin at `at`: its place, and where its own words stand, counted in those words. */
+  function intoWords(piece, at) {
+    if (piece.position) piece.position = { start: inWords(piece.position.start, at), end: inWords(piece.position.end, at) }
+    if (piece.contentPlaces) piece.contentPlaces = piece.contentPlaces.map((e) => ({ at: e.at, ...inWords(e, at) }))
+    return piece
   }
 
   function applyAttributes(attrList) {
@@ -99,7 +131,7 @@
   // into the canonical content value:
   //   - No errors → join all strings into one string (backward-compatible)
   //   - Has errors → array with consecutive strings merged, errors in position
-  function processContentItems(items) {
+  function processContentItems(items, at) {
     const hasErrors = items.some(item => typeof item !== 'string')
     if (!hasErrors) return items.join('')
     const result = []
@@ -109,7 +141,8 @@
         text += item
       } else {
         if (text) { result.push(text); text = '' }
-        result.push(item)
+        // The piece stands in the words, which begin at `at` (#524).
+        result.push(intoWords(item, at))
       }
     }
     if (text) result.push(text)
@@ -141,36 +174,39 @@ EnscribeConstruct
 // rather than overriding it to true.
 
 SigilTag3
-  = "<" "###" attrs:Attributes "|" content:HashSigilBodyItem3* "###>" {
+  = "<" "###" attrs:Attributes "|" at:Here content:HashSigilBodyItem3* "###>" {
       const node = makeNode("###")
       Object.assign(node, attrs)
-      node.content = processContentItems(content)
+      node.content = processContentItems(content, at)
+      node.contentAt = at
       return node
     }
-  / "<" "###" content:HashSigilBodyItem3* "###>" {
-      return makeNode("###", { content: processContentItems(content) })
+  / "<" "###" at:Here content:HashSigilBodyItem3* "###>" {
+      return makeNode("###", { content: processContentItems(content, at), contentAt: at })
     }
 
 SigilTag2
-  = "<" "##" attrs:Attributes "|" content:HashSigilBodyItem2* "##>" {
+  = "<" "##" attrs:Attributes "|" at:Here content:HashSigilBodyItem2* "##>" {
       const node = makeNode("##")
       Object.assign(node, attrs)
-      node.content = processContentItems(content)
+      node.content = processContentItems(content, at)
+      node.contentAt = at
       return node
     }
-  / "<" "##" content:HashSigilBodyItem2* "##>" {
-      return makeNode("##", { content: processContentItems(content) })
+  / "<" "##" at:Here content:HashSigilBodyItem2* "##>" {
+      return makeNode("##", { content: processContentItems(content, at), contentAt: at })
     }
 
 SigilTag1
-  = "<" "#" attrs:Attributes "|" content:HashSigilBodyItem1* "#>" {
+  = "<" "#" attrs:Attributes "|" at:Here content:HashSigilBodyItem1* "#>" {
       const node = makeNode("#")
       Object.assign(node, attrs)
-      node.content = processContentItems(content)
+      node.content = processContentItems(content, at)
+      node.contentAt = at
       return node
     }
-  / "<" "#" content:HashSigilBodyItem1* "#>" {
-      return makeNode("#", { content: processContentItems(content) })
+  / "<" "#" at:Here content:HashSigilBodyItem1* "#>" {
+      return makeNode("#", { content: processContentItems(content, at), contentAt: at })
     }
 
 // ─── Hash sigil body items: the named-tag content rule, up to the sign's closer ─────────
@@ -198,25 +234,27 @@ HashSigilBodyItem3
 // Opaque content — no escape processing.
 
 SigilTagDollar2
-  = "<" "$$" attrs:Attributes "|" content:$SigilBodyDollar2 "$$>" {
+  = "<" "$$" attrs:Attributes "|" at:Here content:$SigilBodyDollar2 "$$>" {
       const node = makeNode("$$", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
+      node.contentAt = at
       return node
     }
-  / "<" "$$" content:$SigilBodyDollar2 "$$>" {
-      return makeNode("$$", { isOpaqueContent: true, content })
+  / "<" "$$" at:Here content:$SigilBodyDollar2 "$$>" {
+      return makeNode("$$", { isOpaqueContent: true, content, contentAt: at })
     }
 
 SigilTagDollar1
-  = "<" "$" attrs:Attributes "|" content:$SigilBodyDollar1 "$>" {
+  = "<" "$" attrs:Attributes "|" at:Here content:$SigilBodyDollar1 "$>" {
       const node = makeNode("$", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
+      node.contentAt = at
       return node
     }
-  / "<" "$" content:$SigilBodyDollar1 "$>" {
-      return makeNode("$", { isOpaqueContent: true, content })
+  / "<" "$" at:Here content:$SigilBodyDollar1 "$>" {
+      return makeNode("$", { isOpaqueContent: true, content, contentAt: at })
     }
 
 // . matches any char except newlines; "\n"/"\r" covers line endings.
@@ -227,25 +265,27 @@ SigilBodyDollar1 = (!("$>") ("\n" / "\r" / .))*
 // Opaque content — no escape processing.
 
 SigilTagBt3
-  = "<" "```" attrs:Attributes "|" content:$SigilBodyBt3 "```>" {
+  = "<" "```" attrs:Attributes "|" at:Here content:$SigilBodyBt3 "```>" {
       const node = makeNode("```", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
+      node.contentAt = at
       return node
     }
-  / "<" "```" content:$SigilBodyBt3 "```>" {
-      return makeNode("```", { isOpaqueContent: true, content })
+  / "<" "```" at:Here content:$SigilBodyBt3 "```>" {
+      return makeNode("```", { isOpaqueContent: true, content, contentAt: at })
     }
 
 SigilTagBt1
-  = "<" "`" attrs:Attributes "|" content:$SigilBodyBt1 "`>" {
+  = "<" "`" attrs:Attributes "|" at:Here content:$SigilBodyBt1 "`>" {
       const node = makeNode("`", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
+      node.contentAt = at
       return node
     }
-  / "<" "`" content:$SigilBodyBt1 "`>" {
-      return makeNode("`", { isOpaqueContent: true, content })
+  / "<" "`" at:Here content:$SigilBodyBt1 "`>" {
+      return makeNode("`", { isOpaqueContent: true, content, contentAt: at })
     }
 
 SigilBodyBt3 = (!("```>") ("\n" / "\r" / .))*
@@ -266,11 +306,12 @@ SelfClosingNamedTag
     }
 
 NamedTag
-  = "<" name:TagName attrs:Attributes "|" content:PipeContent ">" {
+  = "<" name:TagName attrs:Attributes "|" at:Here content:PipeContent ">" {
       const node = makeNode(name, { isOpaqueContent: true })
       Object.assign(node, attrs)
-      node.content = processContentItems(content.items)
+      node.content = processContentItems(content.items, at)
       node.typedContent = content.typed
+      node.contentAt = at
       return node
     }
   / "<" name:TagName attrs:Attributes ">" {
@@ -284,6 +325,10 @@ NamedTag
 // disambiguator of last resort (format-words.md §"Authored forms"). Reserving
 // it is a spec decision only; do not add `:` here until that form is built.
 TagName = $([a-zA-Z][a-zA-Z0-9_-]*)
+
+// Where a tag's words begin (#524): the point the grammar has reached, given to from-markdown.js as the tag's
+// `contentAt` (it makes the tag's record of where its words stand from it, and takes the field off).
+Here = "" { return location().start }
 
 // ─── Content items: a tag's pipe content ───────────────────────────────────
 //
@@ -304,8 +349,8 @@ PipeContent = items:ContentItem* { return { items, typed: text() } }
 
 ContentItem
   = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
-  / "\\" c:[^\n]                       { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c } }
-  / "\\"                               { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" } }
+  / "\\" c:[^\n]                       { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c }, location()) }
+  / "\\"                               { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" }, location()) }
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil
@@ -384,14 +429,14 @@ OpaqueSpan
 //   ^{abc / _{abc (unterminated)   → enscribeParseError (unterminated-shortcut)
 
 SuperscriptShortcut
-  = "^" "{" content:BraceContentItem+ "}" { return shortcutNode('^', content) }
-  / "^" "{" "}" { return shortcutError('empty-shortcut', text()) }
-  / "^" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text()) }
+  = "^" "{" content:BraceContentItem+ "}" { return shortcutNode('^', content, location()) }
+  / "^" "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
+  / "^" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text(), location()) }
 
 SubscriptShortcut
-  = "_" "{" content:BraceContentItem+ "}" { return shortcutNode('_', content) }
-  / "_" "{" "}" { return shortcutError('empty-shortcut', text()) }
-  / "_" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text()) }
+  = "_" "{" content:BraceContentItem+ "}" { return shortcutNode('_', content, location()) }
+  / "_" "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
+  / "_" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text(), location()) }
 
 // A `^{…}` / `_{…}` in a heading sign's title (#796): the shortcut rule with the sign's closer in place of the
 // `>`, as the title's own items have it (HashSigilBodyItem1/2/3). Inside the braces a `>` is a character, and the
@@ -400,21 +445,21 @@ SubscriptShortcut
 // A shortcut nested in the braces is read by the same rule. One rule per level: a Peggy rule takes no closer.
 
 HashShortcut1
-  = mark:[\^_] "{" content:HashBraceItem1+ "}" { return shortcutNode(mark, content) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
-  / [\^_] "{" HashBraceItem1* { return shortcutError('unterminated-shortcut', text()) }
+  = mark:[\^_] "{" content:HashBraceItem1+ "}" { return shortcutNode(mark, content, location()) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
+  / [\^_] "{" HashBraceItem1* { return shortcutError('unterminated-shortcut', text(), location()) }
 HashBraceItem1 = !("#>") item:(HashShortcut1 / BraceContentItem / ">") { return item }
 
 HashShortcut2
-  = mark:[\^_] "{" content:HashBraceItem2+ "}" { return shortcutNode(mark, content) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
-  / [\^_] "{" HashBraceItem2* { return shortcutError('unterminated-shortcut', text()) }
+  = mark:[\^_] "{" content:HashBraceItem2+ "}" { return shortcutNode(mark, content, location()) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
+  / [\^_] "{" HashBraceItem2* { return shortcutError('unterminated-shortcut', text(), location()) }
 HashBraceItem2 = !("##>") item:(HashShortcut2 / BraceContentItem / ">") { return item }
 
 HashShortcut3
-  = mark:[\^_] "{" content:HashBraceItem3+ "}" { return shortcutNode(mark, content) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text()) }
-  / [\^_] "{" HashBraceItem3* { return shortcutError('unterminated-shortcut', text()) }
+  = mark:[\^_] "{" content:HashBraceItem3+ "}" { return shortcutNode(mark, content, location()) }
+  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
+  / [\^_] "{" HashBraceItem3* { return shortcutError('unterminated-shortcut', text(), location()) }
 HashBraceItem3 = !("###>") item:(HashShortcut3 / BraceContentItem / ">") { return item }
 
 // BraceContentItem: content rule for the interior of ^{...} and _{...}.
@@ -425,8 +470,8 @@ HashBraceItem3 = !("###>") item:(HashShortcut3 / BraceContentItem / ">") { retur
 
 BraceContentItem
   = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
-  / "\\" c:[^\n}]                      { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c } }
-  / "\\"                               { return { type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" } }
+  / "\\" c:[^\n}]                      { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c }, location()) }
+  / "\\"                               { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" }, location()) }
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil

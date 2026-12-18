@@ -286,10 +286,7 @@ function tokenizeSignSettings(effects, ok, nok) {
       effects.consume(code)
       return quotedValue(effects, code, settings, nok)
     }
-    if (markdownLineEnding(code)) {
-      lineEndingInRaw(effects, code)
-      return settings
-    }
+    if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, settings)
     if (code === PIPE) {
       effects.consume(code)
       return ok
@@ -336,13 +333,28 @@ const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
 const DOLLAR = 36 // $
 const GRAVE = 96  // `
 
-/** A line ending inside a construct's raw span: exit the raw chunk, emit it, re-enter. */
-function lineEndingInRaw(effects, code) {
+/**
+ * A line ending inside a construct's raw span: exit the raw chunk, emit the line ending, and give the
+ * state that enters the next line's chunk at that line's first character, then reads it with `next`.
+ * The chunk is entered there and not at the line ending (#524): in running text the parser steps over
+ * a block quotation's `>` or a list item's indent only once the next line comes, so a chunk entered at
+ * the line ending would start before those marks. from-markdown.js takes where each line of a tag's
+ * words stands from these chunks (recursive-content-spec.md, "Where a node stands").
+ *
+ * @param {import('micromark-util-types').Effects} effects
+ * @param {Code} code - the line ending
+ * @param {State} next - the state that reads the next line
+ * @returns {State}
+ */
+function lineEndingInRaw(effects, code, next) {
   effects.exit('enscribeTagRaw')
   effects.enter('lineEnding')
   effects.consume(code)
   effects.exit('lineEnding')
-  effects.enter('enscribeTagRaw')
+  return function lineStart(c) {
+    effects.enter('enscribeTagRaw')
+    return next(c)
+  }
 }
 
 /**
@@ -371,10 +383,7 @@ function opaqueSpan(marker, count) {
     /** @param {Code} code */
     function inside(code) {
       if (code === null || code === GT) return nok(code)
-      if (markdownLineEnding(code)) {
-        lineEndingInRaw(effects, code)
-        return inside
-      }
+      if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, inside)
       if (code === marker) return effects.attempt({ tokenize: closingRun, partial: true }, ok, insideChar)(code)
       effects.consume(code)
       return inside
@@ -435,10 +444,7 @@ function nestedSigil(marker, count) {
     /** @param {Code} code */
     function body(code) {
       if (code === null) return nok(code)
-      if (markdownLineEnding(code)) {
-        lineEndingInRaw(effects, code)
-        return body
-      }
+      if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, body)
       if (code === marker) return effects.attempt({ tokenize: mirroredCloser, partial: true }, ok, bodyChar)(code)
       effects.consume(code)
       return body
@@ -500,10 +506,7 @@ function tagContent(effects, { close, eof, closer }) {
   /** @param {Code} code */
   function content(code) {
     if (code === null) return eof(code)
-    if (markdownLineEnding(code)) {
-      lineEndingInRaw(effects, code)
-      return content
-    }
+    if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, content)
     if (code === BACKSLASH) {
       effects.consume(code)
       return escaped
@@ -679,20 +682,10 @@ function makeSigilTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
     /** @param {Code} code */
     function body(code) {
       if (code === null) return unclosed(code)
-      if (markdownLineEnding(code)) {
-        // Both positions: emit lineEnding sibling and continue.
-        // Required by micromark for flow constructs; also the correct pattern
-        // for text constructs (same as codeText). Direct consumption of newline
-        // codes hangs the text tokenizer. from-markdown.js reconstructs the
-        // source from the outer enscribeTag token span via sliceSerialize,
-        // so per-line chunk serialization is not relied upon.
-        effects.exit('enscribeTagRaw')
-        effects.enter('lineEnding')
-        effects.consume(code)
-        effects.exit('lineEnding')
-        effects.enter('enscribeTagRaw')
-        return body
-      }
+      // Both positions: emit a lineEnding sibling and go on (lineEndingInRaw). Required by micromark for
+      // flow constructs; also the correct pattern for text constructs (same as codeText): consuming a
+      // line ending directly hangs the text tokenizer.
+      if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, body)
       if (code === sigilChar) {
         return effects.attempt(
           { tokenize: tokenizeClose, partial: true },
@@ -824,16 +817,8 @@ function makeNamedTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
     /** @param {Code} code */
     function attrSection(code) {
       if (code === null) return nok(code)
-      if (markdownLineEnding(code)) {
-        // Both positions: emit lineEnding sibling and continue.
-        // See makeSigilTagTokenizer body() comment for rationale.
-        effects.exit('enscribeTagRaw')
-        effects.enter('lineEnding')
-        effects.consume(code)
-        effects.exit('lineEnding')
-        effects.enter('enscribeTagRaw')
-        return attrSection
-      }
+      // Both positions: emit a lineEnding sibling and go on (see makeSigilTagTokenizer's body()).
+      if (markdownLineEnding(code)) return lineEndingInRaw(effects, code, attrSection)
       if (code === GT) {
         effects.consume(code)
         return afterGt

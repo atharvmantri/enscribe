@@ -34,6 +34,11 @@
  * words, a tag stands where the parser puts a tag that fills its line: one of these in a paragraph,
  * any other as a block (#666). No tag is named here.
  *
+ * Where a node stands (#524; recursive-content-spec.md, "Where a node stands"): what is read from a
+ * tag's words is moved into the frame of the tag's record of where they stand (`contentPlaces`), right
+ * after it is read and before the tags in it are read in turn, so each level maps into its parent and
+ * a node at any depth stands in the file. A tag with no record (one an importer built) is read as before.
+ *
  * Option `recover`: a function `(tree, processor)` run on each tree the inner pipeline parses,
  * before its nodes are placed. The render pipeline passes the always-render recovery
  * (interpreter/plugins/recover-unclosed-tags.js `recoverUnclosed`), so an unclosed tag inside a
@@ -48,6 +53,7 @@
 import { visit, SKIP } from 'unist-util-visit'
 import { phrasing } from 'mdast-util-phrasing'
 import { ENSCRIBE_STRICT_MODE } from '../core/file-data-keys.js'
+import { placeIn } from '../core/content-places.js'
 
 const MAX_DEPTH = 10
 
@@ -115,7 +121,7 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags) {
     // children. This parse-time central unwrap is the single seam — the
     // per-handler unwrap calls downstream do not re-decide it.
     const keepParagraph = flowTagnames ? flowTagnames.has(node.tagname) : false
-    const { content, paragraphUnwrapped } = parseContent(node.content, processor, keepParagraph, inlineTags)
+    const { content, paragraphUnwrapped } = parseContent(node.content, processor, keepParagraph, inlineTags, node.contentPlaces)
     node.content = content
     node.isOpaqueContent = false
     // The one place the parser records what happened to a tag's content (#506): it was one
@@ -139,18 +145,22 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags) {
 }
 
 /**
- * Parse a content value (string or mixed array) through the inner pipeline.
+ * Parse a content value (string or mixed array) through the inner pipeline, and place what it reads.
  *
  * @param {string | Array} content
  * @param {import('unified').Processor} processor
  * @param {boolean} keepParagraph - when true (flow content model), a single
  *   paragraph is kept wrapped; when false, it is unwrapped to inline children.
+ * @param {ReadonlySet<string>} [inlineTags]
+ * @param {Array<object>} [places] - the tag's record of where its words stand (`contentPlaces`)
  * @returns {{ content: Array, paragraphUnwrapped: boolean }} the flat array of mdast
  *   nodes (and preserved error nodes), and whether a lone paragraph was unwrapped
  */
-function parseContent(content, processor, keepParagraph, inlineTags) {
+function parseContent(content, processor, keepParagraph, inlineTags, places) {
   if (typeof content === 'string') {
-    return extractFromRoot(processor.parse(content), keepParagraph)
+    const root = processor.parse(content)
+    if (places) placeIn(root.children, places)
+    return extractFromRoot(root, keepParagraph)
   }
   // content is a (string | node)[] mix: the OUTER parse already tokenized inline
   // constructs inside the pipe body (sigil `^{}`/`_{}` → <sup>/<sub>, and
@@ -164,7 +174,7 @@ function parseContent(content, processor, keepParagraph, inlineTags) {
   // inline content across the boundaries, then apply the content-model decision
   // ONCE to the whole — so the run stays a single <p> (flow) or bare inline
   // (phrasing), exactly as the all-string case does.
-  return applyContentModel(assembleMixedContent(content, processor, inlineTags), keepParagraph)
+  return applyContentModel(assembleMixedContent(content, processor, inlineTags, places), keepParagraph)
 }
 
 /**
@@ -180,12 +190,17 @@ function parseContent(content, processor, keepParagraph, inlineTags) {
  * starts the next, so a genuinely multi-paragraph body still yields multiple
  * paragraphs (each correctly carrying its inline nodes).
  *
+ * Where each part stands (#524): a string of words begins where the part before it ends, and a piece the
+ * grammar built stands where its place, counted in the words, says. With the tag's record (`places`),
+ * both are moved into its frame.
+ *
  * @param {Array} content - the `(string | node)[]` mixed content
  * @param {import('unified').Processor} processor
  * @param {ReadonlySet<string>} [inlineTags] - the tags that sit in a line of text (the parser's set)
+ * @param {Array<object>} [places] - the tag's record of where its words stand (`contentPlaces`)
  * @returns {import('mdast').Content[]} block nodes (paragraphs + any block passthrough)
  */
-function assembleMixedContent(content, processor, inlineTags) {
+function assembleMixedContent(content, processor, inlineTags, places) {
   const blocks = []
   // A content array all built, with no bare words, is the container's list of blocks (an importer's, or
   // what a parse left): there a tag stands where the parser puts a tag that fills its line, by the set
@@ -207,9 +222,15 @@ function assembleMixedContent(content, processor, inlineTags) {
     if (last && last.type === 'text') last.value += ' '
     else r.push({ type: 'text', value: ' ' })
   }
+  // Where the next string of words begins in the tag's words.
+  let cursor = 0
   for (let idx = 0; idx < content.length; idx += 1) {
     const item = content[idx]
     if (typeof item !== 'string') {
+      if (places) {
+        cursor = item.position.end.offset
+        placeIn([item], places)
+      }
       // A block that is already built ends the run of words before it, and stands as a block.
       if (standsAsBlock(item)) {
         closeRun()
@@ -237,6 +258,8 @@ function assembleMixedContent(content, processor, inlineTags) {
     //   - the core (fragment minus its edge whitespace) is what the parser receives.
     // Keyed on the seam, not the sigil, so any mixed-array node is covered.
     const nextIsNode = idx + 1 < content.length && typeof content[idx + 1] !== 'string'
+    const from = cursor
+    cursor += item.length
     const leadWs = /^\s+/.exec(item)?.[0] ?? ''
     const rest = item.slice(leadWs.length)
     const trailWs = /\s+$/.exec(rest)?.[0] ?? ''
@@ -259,6 +282,7 @@ function assembleMixedContent(content, processor, inlineTags) {
     }
 
     const parsed = processor.parse(core).children
+    if (places) placeIn(parsed, places, from + leadWs.length)
     for (let i = 0; i < parsed.length; i += 1) {
       const block = parsed[i]
       if (block.type === 'paragraph') {

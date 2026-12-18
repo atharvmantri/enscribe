@@ -6,13 +6,12 @@
  * passes it to the Peggy parser, which handles all grammar semantics.
  *
  * For single-line constructs the finder emits one `enscribeTagRaw` chunk; for
- * multi-line flow constructs it emits multiple `enscribeTagRaw` chunks (one per
- * line segment) with `lineEnding` sibling tokens between them. `exitEnscribeTag`
- * serializes the *whole* `enscribeTag` token span at once (`sliceSerialize` on
- * the outer span) and passes that source to the Peggy grammar. (An earlier
- * per-chunk `_rawChunks` accumulation was removed — it returned "" for lines
- * after the first on text-position multi-line tags; see the note at
- * `exitEnscribeTag` below.)
+ * multi-line constructs it emits one `enscribeTagRaw` chunk per line, each entered
+ * at its line's first character, with `lineEnding` sibling tokens between them.
+ * `exitEnscribeTag` serializes the *whole* `enscribeTag` token span at once
+ * (`sliceSerialize` on the outer span) and passes that source to the Peggy grammar.
+ * The chunks and line endings say where each line of it stands in the file: the
+ * tag's record of where its words stand (`contentPlaces`, #524) is made from them.
  *
  * For long-form tags the finder emits four token types instead of one raw span:
  *   enscribeLongFormTag        (outer container)
@@ -30,6 +29,7 @@ import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
 import { textAfterOpener } from '../core/code-block-text.js'
+import { placesFrom } from '../core/content-places.js'
 
 /**
  * The tag the `<^ …>` footnote sigil means (#416): the one statement of that mapping. The desugar
@@ -69,14 +69,16 @@ export function enscribeFromMarkdown() {
       enscribeItemPrefix: exitEnscribeItemPrefix,
       enscribeItem: exitEnscribeItem,
       enscribeTag: exitEnscribeTag,
+      enscribeTagRaw: exitEnscribeTagRaw,
       enscribeLongFormOpen: exitEnscribeLongFormOpen,
       enscribeLongFormContent: exitEnscribeLongFormContent,
       enscribeLongFormClose: exitEnscribeLongFormClose,
       enscribeLongFormTag: exitEnscribeLongFormTag,
-      // Capture line endings inside long-form tags. The syntax.js tokenizer emits
-      // explicit lineEnding void-tokens (required by micromark's subtokenize
-      // algorithm for multi-line flow constructs). We recapture them here so that
-      // node.content includes the newlines, not just the line text.
+      // Capture line endings inside tags. The syntax.js tokenizer emits explicit
+      // lineEnding void-tokens (required by micromark's subtokenize algorithm for
+      // multi-line flow constructs). We recapture them here so that a long form's
+      // node.content includes the newlines, not just the line text, and so that a
+      // tag's record says where each of its lines stands.
       lineEnding: exitLineEnding,
     },
   }
@@ -137,8 +139,16 @@ function tableCellSource(context, source) {
 // ─── Short-form (sigil + named + shortcut) ─────────────────────────────────
 
 function enterEnscribeTag(token) {
-  // Push a minimal stub; exitEnscribeTag fills in the real fields.
-  this.enter({ type: 'enscribeTag' }, token)
+  // Push a minimal stub; exitEnscribeTag fills in the real fields. `_pieces` gathers the tag's lines and line
+  // endings as the finder cut them, for its record of where its words stand (#524).
+  this.enter({ type: 'enscribeTag', _pieces: [] }, token)
+}
+
+/** One line's chunk of a short tag (#524). A line with nothing on it before its line ending has none. */
+function exitEnscribeTagRaw(token) {
+  const node = this.stack[this.stack.length - 1]
+  if (token.start.offset === token.end.offset) return
+  node._pieces.push({ text: this.sliceSerialize(token), start: token.start, end: token.end })
 }
 
 function exitEnscribeTag(token) {
@@ -154,6 +164,10 @@ function exitEnscribeTag(token) {
   const raw = this.sliceSerialize(token)
   // What the tag's grammar reads. In a table cell that is `raw` without the table's escapes.
   const source = tableCellSource(this, raw)
+  // The tag's lines, for its record of where its words stand (#524). A `^{…}` / `_{…}` is cut into none: it is
+  // one line, the token itself.
+  const pieces = node._pieces.length ? node._pieces : [{ text: raw, start: token.start, end: token.end }]
+  delete node._pieces
 
   // Inline TeX shortcut: ^{...} → sup, _{...} → sub.
   // Source starts with ^ or _ (not <). Handled directly without Peggy — no
@@ -161,6 +175,8 @@ function exitEnscribeTag(token) {
   // G1a's SuperscriptShortcut / SubscriptShortcut grammar rules field-for-field.
   if (source[0] === '^' || source[0] === '_') {
     buildShortcutNode(node, source)
+    // Its words begin after the mark and the brace.
+    if (node.type === 'enscribeTag') node.contentPlaces = placesFrom(recordOf(pieces, this.data.inTable), 2)
     this.exit(token)
     return
   }
@@ -195,22 +211,29 @@ function exitEnscribeTag(token) {
   // point where that began: the always-render recovery reads it again as document flow
   // (plugins/recover-unclosed-tags.js).
   if (token._enscribeUnclosed && token._enscribeContentStart) {
-    const at = token._enscribeContentStart
-    const opener = raw.slice(0, at.offset - token.start.offset)
+    // As typed: the table's escapes are kept, as they are in `source`.
+    const record = recordOf(pieces, false)
+    const opener = raw.slice(0, indexAt(record, token._enscribeContentStart))
     const sigil = /^<([#$`]+)/.exec(opener)
     node.type = 'enscribeTagError'
     node.source = raw
     node.form = 'short'
     node.content = raw.slice(opener.length)
-    node.contentStart = { line: at.line, column: at.column, offset: at.offset }
+    node.contentPlaces = placesFrom(record, opener.length)
     node.error = sigil ? `sigil has no closing \`${sigil[1]}>\`` : 'tag has no closing `>`'
     this.exit(token)
     return
   }
 
   try {
-    const { typedContent, ...parsed } = peggyParse(parseSource)
+    // `contentAt`: where the grammar began reading the tag's words, in `parseSource` (#524).
+    const { typedContent, contentAt, ...parsed } = peggyParse(parseSource)
     Object.assign(node, parsed)
+    if (contentAt && node.content != null) {
+      // The footnote sign's words stand where they stand in `source`, behind `<^` where the grammar read `<note |`.
+      const shift = parseSource.length - source.length
+      node.contentPlaces = placesFrom(recordOf(pieces, this.data.inTable), contentAt.offset - shift)
+    }
     // Set contentHandler for all short-form tags (named and sigil). The grammar
     // doesn't call getContentHandler; we do it here, mirroring the long-form path.
     if (node.tagname) {
@@ -225,7 +248,7 @@ function exitEnscribeTag(token) {
       // Pipe content that is never read as prose is kept as typed (#482, Q6): no escape, shortcut or span
       // in it means anything, so the grammar's reading of them is put aside.
       if (node.contentHandler !== 'default' && typedContent !== undefined) node.content = typedContent
-      if (node.contentHandler === 'code-block' && typeof node.content === 'string') node.content = textAfterOpener(node.content)
+      if (node.contentHandler === 'code-block' && typeof node.content === 'string') keepTextAfterOpener(node)
     }
   } catch (err) {
     // Malformed construct: the micromark finder accepted the boundaries but
@@ -236,6 +259,72 @@ function exitEnscribeTag(token) {
     node.error = err.message
   }
   this.exit(token)
+}
+
+// ─── Where a tag's words stand (#524) ───────────────────────────────────────
+// recursive-content-spec.md, "Where a node stands". A tag that holds words carries `contentPlaces`, made here
+// from the pieces the finder cut the tag into; the reading of its words moves what it reads with it
+// (core/content-places.js).
+
+/**
+ * The record of where a tag's text stands, from the pieces the finder cut it into, in order: each line's
+ * chunk, which starts at that line's first character (syntax.js, lineEndingInRaw), and each line ending.
+ * Two kinds of character have an entry of their own:
+ *   - a space the parser keeps for part of a tab whose rest a list item or quotation took: it is in the
+ *     chunk's text but not in the file (a chunk's offsets count only the file's characters), and stands where
+ *     that tab stands, just before the chunk;
+ *   - in a table cell, where the text is read without the table's escapes (`inTable`; tableCellSource), the
+ *     character after a backslash taken off.
+ *
+ * @param {Array<{text: string, start: object, end?: object, lineEnding?: boolean}>} pieces
+ * @param {boolean} inTable
+ * @returns {Array<{at: number, line: number, column: number, offset: number}>}
+ */
+function recordOf(pieces, inTable) {
+  const places = []
+  let at = 0
+  for (const { text, start, end, lineEnding } of pieces) {
+    if (lineEnding) {
+      places.push({ at, ...point(start) })
+      at += text.length
+      continue
+    }
+    const spaces = text.length - (end.offset - start.offset)
+    for (let k = 0; k < spaces; k++) places.push({ at: at + k, line: start.line, column: start.column - 1, offset: start.offset - 1 })
+    at += spaces
+    places.push({ at, ...point(start) })
+    const own = text.slice(spaces)
+    let taken = 0
+    if (inTable) {
+      for (const match of own.matchAll(/\\([\\|])/g)) {
+        if (match[1] !== '|') continue
+        taken += 1
+        const kept = match.index + 1
+        places.push({ at: at + kept - taken, line: start.line, column: start.column + kept, offset: start.offset + kept })
+      }
+    }
+    at += own.length - taken
+  }
+  return places
+}
+
+/** The index of the text whose record is `places` at which the file's `filePoint` stands. */
+function indexAt(places, filePoint) {
+  let entry = places[0]
+  for (const e of places) if (e.offset <= filePoint.offset) entry = e
+  return entry.at + (filePoint.offset - entry.offset)
+}
+
+/** A token's point, as a node's place has it. */
+function point(p) {
+  return { line: p.line, column: p.column, offset: p.offset }
+}
+
+/** A code block keeps its text after the line break that ends its opener's line, and the record of where that stands. */
+function keepTextAfterOpener(node) {
+  const text = textAfterOpener(node.content)
+  if (node.contentPlaces) node.contentPlaces = placesFrom(node.contentPlaces, node.content.length - text.length)
+  node.content = text
 }
 
 /**
@@ -353,6 +442,8 @@ function enterEnscribeLongFormTag(token) {
       tagname: null,
       ...defaultEnscribeTagAttrs(),
       content: '',
+      // Where the content stands (#524): an entry for each of its lines, and one at each line ending.
+      contentPlaces: [],
       isOpaqueContent: true,
       contentHandler: 'default',
       _hasClose: false,
@@ -365,8 +456,8 @@ function enterEnscribeLongFormTag(token) {
 function exitEnscribeLongFormOpen(token) {
   const node = this.stack[this.stack.length - 1]
   node._inOpener = false
-  // Where the content begins: kept on the node if the tag turns out to be unclosed (#562).
-  node._contentStart = { line: token.end.line, column: token.end.column, offset: token.end.offset }
+  // Where the content begins: where it stands if it turns out to have nothing in it.
+  node._contentStart = point(token.end)
   const rawOpen = this.sliceSerialize(token)
   const openSource = tableCellSource(this, rawOpen)
   try {
@@ -404,7 +495,11 @@ function exitEnscribeLongFormContent(token) {
   // entered by notClose() just before EOF — sliceSerialize would crash on the
   // null chunk at that position.
   if (node.type === 'enscribeTag' && token.start.offset < token.end.offset) {
-    node.content += tableCellSource(this, this.sliceSerialize(token))
+    const text = this.sliceSerialize(token)
+    for (const entry of recordOf([{ text, start: token.start, end: token.end }], this.data.inTable)) {
+      node.contentPlaces.push({ ...entry, at: entry.at + node.content.length })
+    }
+    node.content += tableCellSource(this, text)
   }
 }
 
@@ -416,9 +511,16 @@ function exitLineEnding(token) {
   // addition to our own enscribe-specific handling.
   const node = this.stack[this.stack.length - 1]
 
-  // Case 1: inside a long-form enscribe tag — append \n to node.content.
+  // Case 1: inside a long-form enscribe tag — append \n to node.content, and say where it stands.
   if (node?.type === 'enscribeTag' && node.form === 'long' && !node._hasClose && !node._inOpener) {
+    node.contentPlaces.push({ at: node.content.length, ...point(token.start) })
     node.content += this.sliceSerialize(token)
+    return
+  }
+
+  // Case 1b: inside a short tag — one of its pieces (#524).
+  if (Array.isArray(node?._pieces)) {
+    node._pieces.push({ text: this.sliceSerialize(token), start: token.start, lineEnding: true })
     return
   }
 
@@ -455,14 +557,15 @@ function exitEnscribeLongFormClose(token) {
 
 function exitEnscribeLongFormTag(token) {
   const node = this.stack[this.stack.length - 1]
+  // Content with nothing in it stands where it would begin.
+  if (node.contentPlaces && !node.contentPlaces.length) node.contentPlaces.push({ at: 0, ...node._contentStart })
   if (!node._hasClose && node.type !== 'enscribeTagError') {
-    // EOF reached before `</tagname>` — the finder emitted no close token.
+    // EOF reached before `</tagname>` — the finder emitted no close token. `contentPlaces` says where the
+    // content stands, for the recovery's positions (#562, #524).
     node.type = 'enscribeTagError'
     node.error = 'long-form tag has no closing tag'
-    // The point where `content` begins, for the recovery's positions (#562).
-    node.contentStart = node._contentStart
   } else if (node.contentHandler === 'code-block' && typeof node.content === 'string') {
-    node.content = textAfterOpener(node.content)
+    keepTextAfterOpener(node)
   }
   delete node._hasClose
   delete node._inOpener

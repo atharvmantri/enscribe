@@ -86,6 +86,7 @@ import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { placeIn } from '../../core/content-places.js';
 
 // F1/F14: "is this node a <config>?" derives from the vocab `category`, not a hand-coded
 // tagname check — the one place category is read is lib/vocab-categories.js. Parity today:
@@ -490,7 +491,7 @@ export function gfmTableToParsedCellsTag(node, file, run) {
  * in a cell is rebased for the bare spelling only (#476). And the parser handed in always
  * reads the Markdown register, so in a strict-mode document these cells read Markdown.
  */
-function readMarkdownRows(rows, run) {
+function readMarkdownRows(rows, run, places) {
   if (!run?.processor) {
     throw new Error(
       'normalize-to-canonical: a <table md> reached the gate, and the gate was given no parser ' +
@@ -499,6 +500,8 @@ function readMarkdownRows(rows, run) {
     );
   }
   const tree = run.processor.parse(rows);
+  // The rows stand where the tag's words stand in the file (#524), before the tags in them are read.
+  if (places) placeIn(tree.children, places);
   run.parseTagContent(tree);
   return tree.children ?? [];
 }
@@ -540,7 +543,7 @@ function taggedMarkdownTableCells(node, file, run) {
   // document; they are not loaded from a file or a store.
   if (node.kwargs?.src != null) return unread(MARKDOWN_TABLE_SRC, 'table:markdown-src');
 
-  const blocks = typeof node.content === 'string' ? readMarkdownRows(node.content, run) : [];
+  const blocks = typeof node.content === 'string' ? readMarkdownRows(node.content, run, node.contentPlaces) : [];
   const table = blocks.find((block) => block.type === 'table');
   if (!table) return unread(NO_MARKDOWN_TABLE, 'table:no-markdown-table');
 

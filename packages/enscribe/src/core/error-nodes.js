@@ -15,10 +15,11 @@
 //     - Grammar error: { type, source, error, position }
 //       Sparse — the finder found the closer, the grammar rejected the interior,
 //       so no tag fields were populated.
-//     - Unclosed short form: { type, source, form: 'short', content, contentStart,
+//     - Unclosed short form: { type, source, form: 'short', content, contentPlaces,
 //       error, position } — the finder reached the end of its input before the
-//       closer; `content` is what followed the opener, for the recovery (#562).
-//     - Long-form variant: full enscribeTag fields + `error` + `contentStart`, no
+//       closer; `content` is what followed the opener, for the recovery (#562), and
+//       `contentPlaces` where it stands (#524).
+//     - Long-form variant: full enscribeTag fields + `error` + `contentPlaces`, no
 //       `source`. The opener parsed successfully, then EOF was reached before the
 //       close. Per spec: "the node's type is flipped from enscribeTag to
 //       enscribeTagError and an `error` field is added, but the rest of the
