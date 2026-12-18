@@ -103,7 +103,8 @@ deliberately narrow:
   the guard stays green. The chapter's **placement** is generated (and thus guarded); its **content**
   is authored (and thus outside the content check).
 - Such a chapter is still bound by the docs-clean guard — it must build with zero unexplained
-  diagnostics, in pure Enscribe shorthand (no raw HTML).
+  diagnostics, in pure Enscribe shorthand (no raw HTML) — its own text; its examples may show any
+  form an author may write ("Generation rules", the paragraph before rule 1).
 
 This is the *only* exception to "generated, never hand-edited," reserved for genuinely conceptual
 material — a mental model, a worked cross-cutting example — that has no per-element home.
@@ -113,7 +114,12 @@ material — a mental model, a worked cross-cutting example — that has no per-
 ## Generation rules (correct by construction)
 
 The generator emits pages that obey these rules, so the whole drift class we hit — collapsed
-code, headerless tables, stale content — cannot recur:
+code, headerless tables, stale content — cannot recur.
+
+**The rules govern the docs' own text and tables, not what an example shows** (ruled 2026-12-18,
+#808). An example in a box shows what an author may write, so it may hold a table written in HTML,
+a table without a header row (`-headers`), or any other form the vocabulary accepts. Rule 4 and the
+rule that a hand-written chapter holds no raw HTML apply to the page's own prose and tables.
 
 1. **Organized by the semantic taxonomy.** Pages and sections follow the taxonomy families
    (`semantic-taxonomy.md`): primary prose, emphasis & marking, notation, structural
@@ -144,22 +150,25 @@ code, headerless tables, stale content — cannot recur:
    holds this: it counts the parser's marks (`<tag-error>`, `<parse-error>`) on every
    built page against its allowlist of deliberate demonstrations (#556).
 7. **Failure behavior is demonstrated, not just named (#395/D1).** The authoring guide's
-   quotation-and-sourcing chapter carries a "When citation resolution fails" passage that
-   renders the visible `??cite: …??` markers live: an unknown key (a sealed preview
-   resolving through the seal against the page's libraries — #411 — with a key none of
-   them contain, stated honestly), a key missing from a real in-scope library (rendered
-   in the chapter body against the chapter's own small `<library>`, the found key
-   resolving beside the missing key's marker), and a `<library>` inside the preview box —
-   prohibited under #411's one-document-one-library rule — whose box renders the
-   misplacement-family flag with its box-scoped cannot-resolve citation count, so the
-   placement cause is demonstrated the same way the key causes are (the body-level
-   outside-`<data>` misplacement, #410, is described with a pointer to `library.md`
-   §Placement rather than rendered live — its whole-document cite-count hint would read
-   confusingly on a page full of resolving cites). The passage claims only what
-   renders on every surface — the auto-placed References list does not land on a
-   book-in-website page (the bibliography-placement gap in the #395 inventory), so the
-   docs do not claim it. Resolution failure is part of the authored surface; the docs show
-   it the way they show every other rendered result.
+   hand-written chapter **Citations** ends with a section on what a reader sees when a citation
+   cannot be resolved. It is the one home of that passage: until #808 it was prose kept in the
+   generator, appended to the generated quotation-and-sourcing chapter as "When citation resolution
+   fails"; it moved into the hand-written chapter so that its words live in one place an author can
+   edit, and the generator keeps no prose for it. It renders the visible `??cite: …??` markers live:
+   an unknown key (a sealed preview resolving through the seal against the page's libraries — #411 —
+   with a key none of them contain, stated honestly), a key missing from a real in-scope library
+   (rendered in the chapter body against the chapter's own small `<library>`, the found key resolving
+   beside the missing key's marker), and a `<library>` inside the preview box — prohibited under
+   #411's one-document-one-library rule — whose box renders the misplacement-family flag with its
+   box-scoped cannot-resolve citation count, so the placement cause is demonstrated the same way the
+   key causes are (the body-level outside-`<data>` misplacement, #410, is described with a pointer to
+   `library.md` §Placement rather than rendered live — its whole-document cite-count hint would read
+   confusingly on a page full of resolving cites). The chapter claims only what renders on every
+   surface. The list of references the engine places by itself does not appear on any page of a book
+   built as separate pages, a website's books included (#764), so the chapter places its own list
+   with `<bibliography />`, which a chapter of a multi-file book keeps where it is written
+   (`master-document.md` §Citations). Resolution failure is part of the authored surface; the docs
+   show it the way they show every other rendered result.
 
 8. **A new family member joins every family inventory (cross-reference).** When a new
    member of an enumerable family ships (a sigil, a tag form, a config kwarg, …), every
