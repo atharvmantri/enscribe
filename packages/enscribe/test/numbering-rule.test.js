@@ -79,6 +79,9 @@ export async function run() {
     assert.ok(!labeled.messages.some((m) => /invalid/.test(m)), `labeled says nothing: ${labeled.messages}`);
     const invalid = page('<config number-figures=yes-please />\n\n' + KINDS.fig('') + '\n\n' + KINDS.fig('#fig:b'));
     assert.ok(invalid.messages.some((m) => /the default applies/.test(m)), `the warning: ${invalid.messages}`);
+    // Like any later setting of the key, the retired word replaces an earlier one, with no setting: the label decides.
+    const later = page('<config number-figures=false />\n\n<config number-figures=labeled />\n\n' + KINDS.fig('') + '\n\n' + KINDS.fig('#fig:b'));
+    assert.deepStrictEqual(numbers(later.html), ['Figure 1.'], `false, then labeled: ${later.html}`);
     console.log('PASS: #836 — labeled means what no setting means; an invalid value is warned');
   }
 

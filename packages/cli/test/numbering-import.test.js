@@ -5,9 +5,10 @@
 //
 //   LaTeX       one line for the document says LaTeX numbers its displays, figures, tables and statements; what LaTeX
 //               leaves unnumbered carries -numbered, a figure or a table with no \caption among them;
-//   Quarto      no numbering setting is written; a labelled proof or remark carries -numbered;
-//   R Markdown  no numbering setting is written;
-//   JATS        a <label> is the number: an id and no <label> carries -numbered, a <label> and no id +numbered;
+//   Quarto      no numbering setting is written; a labelled proof or remark carries -numbered, by its prefix or its class;
+//   R Markdown  no numbering setting is written; a remark labelled in bookdown's class form carries -numbered;
+//   JATS        a <label> that holds a number is the number: an id and no number carries -numbered, a number and no id
+//               +numbered; a label of words only ("Key points", "Proof of Theorem 1") holds none;
 //   JATS out    a statement with no number is written with its word, "Theorem.".
 import assert from 'node:assert';
 import { dirname, join } from 'node:path';
@@ -74,6 +75,21 @@ export function run_tests() {
     assert.ok(!/<theorem #thm:round -numbered/.test(out), out);
   });
 
+  check('Quarto: a proof or a remark labelled by its class, with any id, carries -numbered', true, () => {
+    const { code, out, said } = imported({ 'c.qmd': ['---', 'title: "C"', '---', '',
+      '::: {.proof #pf-a}', 'Look at one.', ':::', '', '::: {.remark #note-a}', 'A remark.', ':::', '', '::: {.proof}', 'No id.', ':::', ''].join('\n') }, 'c.qmd');
+    assert.equal(code, 0, said);
+    assert.match(out, /<proof #pf-a -numbered/, out);
+    assert.match(out, /<remark #note-a -numbered/, out);
+    assert.match(out, /<proof \| No id\.>/, `an unlabelled one carries no mark:\n${out}`);
+  });
+
+  check('R Markdown: a remark labelled in bookdown\'s class form carries -numbered', true, () => {
+    const { code, out, said } = imported({ 'b.Rmd': ['---', 'title: "B"', '---', '', '::: {.remark #my-remark}', 'A remark.', ':::', ''].join('\n') }, 'b.Rmd');
+    assert.equal(code, 0, said);
+    assert.match(out, /<remark #[\w:-]*my-remark -numbered/, out);
+  });
+
   check('R Markdown: no numbering setting', true, () => {
     const { code, out, said } = imported({ 'r.Rmd': ['---', 'title: "R"', '---', '', 'Words.', ''].join('\n') }, 'r.Rmd');
     assert.equal(code, 0, said);
@@ -85,6 +101,11 @@ export function run_tests() {
       '<fig id="F1"><label>Figure 1</label><caption><p>Labelled and numbered.</p></caption><graphic xlink:href="a.png"/></fig>',
       '<fig id="F2"><caption><p>An id and no label.</p></caption><graphic xlink:href="b.png"/></fig>',
       '<fig><label>Figure 2</label><caption><p>A label and no id.</p></caption><graphic xlink:href="c.png"/></fig>',
+      '<fig id="F3"><label>Extended Data Fig. 1</label><caption><p>Words before the number.</p></caption><graphic xlink:href="d.png"/></fig>',
+      '<disp-formula id="E1"><label>(i)</label><tex-math>a = b</tex-math></disp-formula>',
+      '<table-wrap id="T1"><label>Key resources table</label><table><tr><td>x</td></tr></table></table-wrap>',
+      '<boxed-text><label>Key points</label><p>A box whose label is words.</p></boxed-text>',
+      '<statement content-type="proof"><label>Proof of Theorem 1.</label><p>A proof whose label names another.</p></statement>',
       '</body></article>'].join('\n');
     const { code, out, said } = command({ 'j.xml': xml }, ['import-jats', '@j.xml', '--emd'], 'imported.emd');
     assert.equal(code, 0, said);
@@ -92,6 +113,13 @@ export function run_tests() {
     assert.ok(!/<fig #fig:F1[^>|]*numbered/.test(out), out);
     assert.match(out, /<fig #fig:F2[^>|]*-numbered/, out);
     assert.match(out, /<fig[^>|]*\+numbered[^>|]*src=c\.png|<fig src=c\.png[^>|]*\+numbered/, out);
+    // Words before the number, and a tag in parentheses: the label holds a number, so the id numbers it, with no mark.
+    assert.ok(!/<fig #fig:F3[^>|]*numbered/.test(out), `Extended Data Fig. 1 is a number:\n${out}`);
+    assert.ok(!/<\$\$[^|]*-numbered/.test(out), `(i) is a number:\n${out}`);
+    // A label of words only holds no number: with an id, -numbered; with none, nothing is added.
+    assert.match(out, /<table #[\w:-]*T1[^>|]*-numbered/, out);
+    assert.ok(!/<aside[^>|]*\+numbered/.test(out), `"Key points" is no number:\n${out}`);
+    assert.ok(!/<proof[^>|]*\+numbered/.test(out), `"Proof of Theorem 1." is no number of the proof's:\n${out}`);
   });
 
   check('JATS export: a statement with no number is written with its word', false, () => {
