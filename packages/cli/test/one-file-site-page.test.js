@@ -31,6 +31,8 @@ export async function run_tests() {
     const src = join(dir, 'src');
     for (const [name, text] of Object.entries(FILES)) { mkdirSync(dirname(join(src, name)), { recursive: true }); writeFileSync(join(src, name), text); }
     writeFileSync(join(src, 'paper/pic.png'), Buffer.from(PNG, 'base64'));
+    mkdirSync(join(src, 'assets'), { recursive: true });
+    writeFileSync(join(src, 'assets/icon-512.png'), Buffer.from(PNG, 'base64'));   // the site's shared picture (#727)
 
     // ── (1) the site's build makes the copy, beside the page, from the same source ────────────────────
     const out = join(dir, 'out');
@@ -77,7 +79,7 @@ export async function run_tests() {
     assert.ok(noSlash.status === 0 && readFileSync(join(dir, 'v', 'paper', 'paper.html'), 'utf8') === html, 'an address without its last / is the same address');
     const plain = build(src, join(dir, 'z'));
     assert.equal(plain.status, 0, plain.stderr);
-    assert.ok(readFileSync(join(dir, 'z', 'paper', 'index.html'), 'utf8').includes('content="https://enscribe.org/assets/icon-512.png"'), 'a build not told the address keeps the previews\' address of today');
+    assert.ok(!/og:image|twitter:image/.test(readFileSync(join(dir, 'z', 'paper', 'index.html'), 'utf8')), 'a build not told the address names no shared picture (#727: no default address)');
 
     // ── (4) the flag is about the page: an export leaves it out ─────────────────────────────────────────
     const jats = spawnSync(process.execPath, [CLI, 'export-jats', join(src, 'paper', 'index.emd')], { encoding: 'utf8' });
