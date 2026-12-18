@@ -629,9 +629,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //    tree, the top bar's opt-in second surface.
   const siteConfig = navFile.data?.[ENSCRIBE_CONFIG] ?? null;
   const siteSidebar = readConfigBool(siteConfig, 'sidebar', false) ? buildWebsiteSidebar(entries) : '';
-  // #719: the author asks for an editor on the pages. `playground=`, which named a live copy to link to, is its past.
+  // #719: the author asks for an editor on the pages.
   const editable = readConfigBool(siteConfig, 'editable', false);
-  if (siteConfig?.has?.('playground')) warnings.push('`playground=` is not used any more. Write `<config editable />` and every page has its own editor.');
   const pageMap = new Map();
   const assets = [];
   const shippedAssetDests = new Set(); // #408: dedupe referenced-asset shipping across pages

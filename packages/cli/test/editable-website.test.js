@@ -220,7 +220,6 @@ export async function run_tests() {
         return { to, said: r.stdout + r.stderr };
       };
       const PUBLISHED = 'The pages can be edited in the browser. For that, the source of each page is published beside it, with the files it reads. Everyone can read them, comments included.';
-      const REPLACED = '`playground=` is not used any more. Write `<config editable />` and every page has its own editor.';
       const count = (text, part) => text.split(part).length - 1;
 
       const yes = run('editable');
@@ -237,13 +236,8 @@ export async function run_tests() {
         for (const n of all.filter((x) => x.endsWith('.html'))) assert.ok(!/enscribe-modes"|data-enscribe-page-editor|Open in playground/.test(readFileSync(join(no.to, n), 'utf8')), `${n} has nothing of an editor`);
       }
 
-      const old = run('playground=about');
-      assert.equal(count(old.said, REPLACED), 1, `an author who set the old word is told once what to write instead: ${old.said}`);
-      for (const n of readdirSync(old.to, { recursive: true }).map(String).filter((x) => x.endsWith('.html'))) assert.ok(!readFileSync(join(old.to, n), 'utf8').includes('Open in playground'), `${n} has no link to a live copy`);
-      const both = run('editable playground=about');
-      assert.deepEqual([count(both.said, REPLACED), count(both.said, PUBLISHED)], [1, 1], 'with both words, both are said');
       assert.equal(run('editable', '--quiet').said, '', 'a quiet build says nothing');
-      console.log('PASS: editable website — the author decides: with `editable` the site holds one engine and the sources, without it nothing of an editor (#726); the old word is said once');
+      console.log('PASS: editable website — the author decides: with `editable` the site holds one engine and the sources, without it nothing of an editor (#726)');
     }
 
     // ── The docs site's old addresses, /live/…, lead to the pages themselves (scripts/forward-live.mjs) ─────

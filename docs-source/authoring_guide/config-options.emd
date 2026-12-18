@@ -86,6 +86,4 @@ The complete set of document-level `<config>` settings, grouped by concern — t
 
 *Standard spellings are also read: `labelled` is read as `labeled`.*
 
-*Not used any more: `playground` (write `editable`).*
-
 *Reserved — accepted by the config gate but with no consumer yet (no effect): `bibliography-position`, `display-style`. Listed here only so the option count reconciles.*
