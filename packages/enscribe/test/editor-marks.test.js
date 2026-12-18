@@ -53,6 +53,18 @@ export async function run() {
     ['in backticks and in a fence nothing is a mark', 'A `<b | x>` and\n\n```\n<b | x>\n```', []],
     ['in a comment neither', '<!-- <b | x> --> after', []],
     ['an escaped < begins nothing', 'A \\<b | x> b', []],
+    // What the review found (each the parser's reading, by a probe of it).
+    ['an opening that ends its line, in a line of text, is a tag of its own', 'This is the <em>\nimportant</em> point.', ['<em>']],
+    ['an opening alone on its line ends at a closer that begins a line', '<aside>\nSome words.</aside>\n\nAfter.', ['<aside>']],
+    ['in a quotation, a line\'s own > is the quotation\'s', '> A <b | bold\n> words> end', ['<b |', '>']],
+    ['an opening over two lines of a quotation', '> A quote <cite @key, p. 3;\n> @other> ends.', ['<cite @key, p. 3;\n> @other>']],
+    ['Markdown\'s display math on lines of its own is math, whatever its lines begin with', '$$\nf(x) = a_{0}\n+ a_{1} x\n\n<b | c>\n$$', []],
+    ['a \\| in an opening is one with its backslash', '<aside title=a\\|b>\nx\n</aside>', ['<aside title=a\\|b>', '</aside>']],
+    ['and the bar is the next one', '<fig alt=a\\|b | caption>', ['<fig alt=a\\|b |', '>']],
+    ['in a table\'s cell a | ends the cell, so no tag', '| a | b |\n|---|---|\n| <b | bold> | y |', []],
+    ['in a table\'s cell \\| is the bar', '| a | b |\n|---|---|\n| <b \\| bold> | y |', ['<b \\|', '>']],
+    ['a backtick in an opening is a word of it', '<fig caption=`x` | y>', ['<fig caption=`x` |', '>']],
+    ['a comment begun at the start of a line and not closed yet holds the rest', '<!-- still typing\n<b | x>', []],
   ]) assert.deepEqual(marks(text), want, what);
   // Places are in order, none inside another, each of one kind.
   for (const text of ['A <b .x | x `y` $z$ <$ w $>> and ```\nc\n```', '<list>\n<-> <b | a>\n</list>']) {
