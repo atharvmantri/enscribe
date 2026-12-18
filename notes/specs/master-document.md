@@ -370,18 +370,19 @@ Site chrome is minimal and mostly metadata:
 - `<footer src="footer.emd">` is the **site-wide** footer, declared once in the master (like the nav, it is
   not per-page).
 - The **top bar** stays at the top of the window while the page scrolls, so what stands below it asks how tall
-  it is (#782). In a wide window, 900 px and up, where the rails stay beside the page too, the website says so
-  once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`), in the website's
-  stylesheet (`WEBSITE_NAV_CSS`), the one place its value is written. The bar is at
-  least that tall; the rails and the floating docks stick below it; and a heading opened by its address (from a
-  contents list, a `#` link or another page) stands below it with a little room, because the page, the element
-  that scrolls, keeps that much clear at its top (`scroll-padding-top`). The menu takes the width the site's name
-  and the corner leave it and wraps inside the bar, which holds two rows of it. That is the limit: a longer name
-  or menu needs more rows, and the bar grows past what it says by as much, so a heading opened by its address
-  stands that much under it. Where the name and the corner leave the menu less than its widest entry, the corner
-  takes a row of its own, as it always did, rather than pushing past the window's edge. In a narrower window the bar is as it was: it stays in place and takes as many
-  rows as its menu needs, so it can cover a heading opened by its address. Whether it should stay in place
-  there or scroll away with the page waits for Ariel (#782).
+  it is (#782). In a wide window, 900 px and up, where the rails stay beside the page too, the page says so
+  once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`). The bar is measured,
+  whatever its name, its menu and its corner make of it, and its height is written there; before that, and where
+  scripts do not run, the website's stylesheet (`WEBSITE_NAV_CSS`) gives the height of a bar of one row, the one
+  place a value is written. The rails and the floating docks stick below it, and a heading opened by its address
+  (from a contents list, a `#` link or another page) stands below it with a little room, because the page, the
+  element that scrolls, keeps that much clear at its top (`scroll-padding-top`). The bar itself is as it always
+  was: it takes as many rows as its name, menu and corner need. The measuring is one function, `bindBarHeight`
+  in `website-nav-asset.js`, delivered as the dropdown's dismissal is: the live site calls it once its chrome
+  stands, and a static page runs it as an inline script (`BAR_HEIGHT_JS`). In a narrower window nothing reads
+  the height: the bar stays in place and can cover a heading opened by its address. Whether it should stay in
+  place there or scroll away waits for Ariel (#782); were it to stay, the same measured height would keep a
+  heading below it there too.
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections
