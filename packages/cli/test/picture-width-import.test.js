@@ -43,7 +43,7 @@ export async function run_tests() {
   for (const make of [figure, alone]) {
     const f = imported(make('half'));
     assert.equal(f.width, null, `${make.name}: a width that is none is not kept (${f.emd.trim()})`);
-    assert.ok(f.reports.some((r) => /width that is not a share of the column, a length or a share of the line is not kept/.test(r)),
+    assert.ok(f.reports.some((r) => /a width that is not a share of the column, a length or a share of the line, are not kept/.test(r)),
       `${make.name}: and the run says so, by the row (${f.reports.join(' | ')})`);
   }
   console.log('PASS: picture-width-import — a width that is none is not kept, and the run says so');

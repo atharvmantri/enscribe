@@ -224,7 +224,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     // The attribute is no caption here: it stays the figure's, and the figure's row says its attributes are not kept.
     assert.match(emd, /<fig #fig:both src=cup\.png[^>|]*\| Paragraph caption\.>/, emd);
-    assert.match(said, /A figure's classes, and its image's title, `height` and other attributes, are not kept\./, said);
+    assert.match(said, /A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept\./, said);
     // The block's caption wins, as in Quarto; the table's own stands after it, and is said.
     assert.match(emd, /<table #tab:two [^>]*caption="Outer caption\."[^]*?<\/table>\s*Inner caption/, emd);
     assert.match(said, /blocks other than the table/, said);

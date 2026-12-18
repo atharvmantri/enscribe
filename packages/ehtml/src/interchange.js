@@ -19948,11 +19948,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure-image-attributes",
           "from": "Figure",
-          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "![A probe caption](probe.png){height=2cm}",
           "disposition": "degrades",
           "to": "fig",
-          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -20798,7 +20798,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -20827,11 +20827,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "image-attributes",
           "from": "Image",
-          "variant": "with a title, or attributes other than an id and `width`",
+          "variant": "with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "Text ![probe icon](probe.png \"A title\") more.",
           "disposition": "degrades",
           "to": "a",
-          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "message": "An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -22643,6 +22643,37 @@ export const INTERCHANGE = deepFreeze({
                   "name": "toc",
                   "op": "=",
                   "value": "true",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "latex-figure-width-line",
+          "from": "Figure",
+          "variant": "whose picture's width is the line's, or a share of it, as LaTeX writes it (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`)",
+          "example": "\\begin{figure}\n\\includegraphics[width=.5\\linewidth]{probe.png}\n\\caption{A probe caption}\\label{fig:probe}\n\\end{figure}",
+          "disposition": "maps",
+          "to": "fig[width][id]",
+          "note": "The width is read as the same share of the column (`50%`; the line alone is `100%`), which a page draws (render-quality RQ-FRM-S9). Pandoc's reader writes `0.8\\textwidth` as `80%` itself; the forms it leaves as written are read here (#748).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
                 },
               ],
             },
@@ -31992,11 +32023,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure-image-attributes",
           "from": "Figure",
-          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "![A probe caption](probe.png){height=2cm}",
           "disposition": "degrades",
           "to": "fig",
-          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -32808,7 +32839,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -32836,11 +32867,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "image-attributes",
           "from": "Image",
-          "variant": "with a title, or attributes other than an id and `width`",
+          "variant": "with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "Text ![probe icon](probe.png \"A title\") more.",
           "disposition": "degrades",
           "to": "a",
-          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "message": "An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -43635,11 +43666,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure-image-attributes",
           "from": "Figure",
-          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "![A probe caption](probe.png){height=2cm}",
           "disposition": "degrades",
           "to": "fig",
-          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -44481,11 +44512,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "image-attributes",
           "from": "Image",
-          "variant": "with a title, or attributes other than an id and `width`",
+          "variant": "with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "Text ![probe icon](probe.png \"A title\") more.",
           "disposition": "degrades",
           "to": "a",
-          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "message": "An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -49093,11 +49124,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure-image-attributes",
           "from": "Figure",
-          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "![A probe caption](probe.png){height=2cm}",
           "disposition": "degrades",
           "to": "fig",
-          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -49939,11 +49970,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "image-attributes",
           "from": "Image",
-          "variant": "with a title, or attributes other than an id and `width`",
+          "variant": "with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "Text ![probe icon](probe.png \"A title\") more.",
           "disposition": "degrades",
           "to": "a",
-          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "message": "An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -54770,11 +54801,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "figure-image-attributes",
           "from": "Figure",
-          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title",
+          "variant": "whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "![A probe caption](probe.png){height=2cm}",
           "disposition": "degrades",
           "to": "fig",
-          "message": "A figure's classes, and its image's title, `height` and other attributes, are not kept.",
+          "message": "A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {
@@ -55620,7 +55651,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -55649,11 +55680,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "image-attributes",
           "from": "Image",
-          "variant": "with a title, or attributes other than an id and `width`",
+          "variant": "with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)",
           "example": "Text ![probe icon](probe.png \"A title\") more.",
           "disposition": "degrades",
           "to": "a",
-          "message": "An image's title, and its attributes other than `width`, are not kept.",
+          "message": "An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.",
           "limit": "language",
           "frame": "body",
           "selectors": {

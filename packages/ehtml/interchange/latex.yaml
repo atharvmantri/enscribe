@@ -1470,6 +1470,19 @@ import:
     to: config[toc=true]
     note: "The author asked for a table of contents; the document's `<config>` sets `toc`, as Quarto's `toc: true` does on import, and the page shows one. Nothing is said."
 
+  # ── A picture's width: a share of the line (#748) ──────────────────────────────────────────────────
+  - id: latex-figure-width-line
+    from: Figure
+    variant: whose picture's width is the line's, or a share of it, as LaTeX writes it (`\linewidth`, `\textwidth`, `\columnwidth`, `.5\linewidth`)
+    example: |-
+      \begin{figure}
+      \includegraphics[width=.5\linewidth]{probe.png}
+      \caption{A probe caption}\label{fig:probe}
+      \end{figure}
+    disposition: maps
+    to: fig[width][id]
+    note: "The width is read as the same share of the column (`50%`; the line alone is `100%`), which a page draws (render-quality RQ-FRM-S9). Pandoc's reader writes `0.8\\textwidth` as `80%` itself; the forms it leaves as written are read here (#748)."
+
   - id: latex-pandocbounded
     from: MacroAlreadyDefined[command=\pandocbounded]
     frame: plain

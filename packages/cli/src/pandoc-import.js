@@ -15,6 +15,7 @@
 // of Pandoc's tree (notes/specs/interchange.md, "Which table reads a file"): Quarto's labels and
 // cross-references; LaTeX's \label and \ref, its numbering by environment, its theorems and proofs.
 
+import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1597,9 +1598,10 @@ const CASES = {
   // Figures and images.
   'figure-image-attributes': (n) => {
     const img = figureImages(n)[0];
-    return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
+    return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1] || widthUnread(img)));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
+  'latex-figure-width-line': (n) => LINE_SHARE.test(String(imageKv(figureImages(n)[0], 'width') ?? '').trim()),
   // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
   // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
   // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
@@ -1619,7 +1621,7 @@ const CASES = {
   // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
   // figure's label), else `quarto-image-alone` (the row of Pandoc's tree for a picture alone, overridden there).
   'quarto-image-alone figure-bare': (n, at) => (!imageAlone(n, at) ? null : meetsRowFrom('figure-bare', n) ? 'figure-bare' : 'quarto-image-alone'),
-  'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width'),
+  'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width') || widthUnread(n),
   // Citations.
   'cite-markup': (n) => n.c[0].some((it) => !plainWords(it.citationPrefix) || !plainWords(it.citationSuffix))
     || (n.c[0].length > 1 && n.c[0].some((it) => endsWithComma(line(wordsOf(it.citationPrefix))))),
@@ -1966,6 +1968,20 @@ function merged(nodes) {
 /** An image's key-value attribute. */
 const imageKv = (img, key) => (img ? kvs(img).find(([k]) => k === key)?.[1] ?? null : null);
 
+// #748: an imported picture's width, as a page reads it (render-quality RQ-FRM-M11). A share or a length is kept as it
+// is (pictureWidth, the engine's one statement of a width); a share of the line as LaTeX writes it (`\linewidth`,
+// `\textwidth`, `\columnwidth`, `.5\linewidth`), which Pandoc's reader leaves as written, is that share of the
+// column. Any other is null: not kept, and the attribute rows of a figure and of an image say so (their cases).
+const LINE_SHARE = /^(\d+(?:\.\d+)?|\.\d+)?\\(?:linewidth|textwidth|columnwidth)$/;
+function importedWidth(raw) {
+  if (raw == null) return null;
+  const text = String(raw).trim();
+  if (pictureWidth(text) != null) return text;
+  const share = text.match(LINE_SHARE);
+  return share ? `${Number((Number(share[1] ?? 1) * 100).toFixed(4))}%` : null;
+}
+const widthUnread = (img) => imageKv(img, 'width') != null && importedWidth(imageKv(img, 'width')) == null;
+
 /**
  * A presence test's value, read from the node as the converter reads its kind (an attribute the
  * node does not carry has no value, and is left off).
@@ -1989,7 +2005,7 @@ const VALUE_OF = {
   language: (n) => (n.t === 'Code' ? classesOf(n)[0] ?? null : null),
   environment: (n) => displayEnvironment(n)?.word ?? null,
   // An image's `width`; a figure's is its first image's.
-  width: (n) => imageKv(n.t === 'Figure' ? figureImages(n)[0] : n.t === 'Image' ? n : null, 'width'),
+  width: (n) => importedWidth(imageKv(n.t === 'Figure' ? figureImages(n)[0] : n.t === 'Image' ? n : null, 'width')),
   // Whether the sections are numbered: the entry's own value, or R Markdown's output format's (outputNumbering).
   'number-sections': (n) => (n.t !== 'Meta' ? null : n.key === 'number-sections' ? metaScalar(n.value) : outputNumbering(n.value)),
   // The list's heading, from `reference-section-title`: its words. Whether it held formatting is kept for

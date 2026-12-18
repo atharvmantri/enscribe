@@ -46,6 +46,7 @@
     "./interpreter/lib/classify-doc-type": "./src/interpreter/lib/classify-doc-type.js",
     "./interpreter/lib/config-options-doc": "./src/interpreter/lib/config-options-doc.js",
     "./interpreter/lib/default-tag-attrs": "./src/interpreter/lib/default-tag-attrs.js",
+    "./interpreter/lib/picture-width": "./src/interpreter/lib/picture-width.js",
     "./interpreter/plugins/ref-resolution": "./src/interpreter/plugins/ref-resolution.js",
     "./interpreter/plugins/cite-resolution": "./src/interpreter/plugins/cite-resolution.js",
     "./interpreter/plugins/numbering": "./src/interpreter/plugins/numbering.js",
