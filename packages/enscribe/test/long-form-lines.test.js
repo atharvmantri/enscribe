@@ -156,6 +156,28 @@ check('in a line, an opener with no closer in its paragraph is a tag with no con
   equal(body(L('Before <b>some text and the rest.')), '<p>Before <b></b>some text and the rest.</p>', 'the page');
 });
 
+// #810 — an opener that ends its line in the middle of a paragraph (words before it, none after) holds everything up
+// to its closer later in its paragraph, as an opener with words after it does; with none there, a tag with no content.
+check('#810: a footnote whose opener ends its line inside a sentence holds its words', () => {
+  const src = L('Four<note>', 'long form', '</note> here.');
+  equal(body(src), `<p>Four${NOTE_MARK} here.</p>`, 'the sentence keeps the marker and goes on after the closer');
+  ok(region(src, 'note-list').includes('long form'), `the footnote holds its words: ${region(src, 'note-list')}`);
+});
+check('#810: a bold whose opener ends its line inside a sentence holds its words', () => {
+  equal(body(L('Five <b>', 'bold words', '</b> here.')), '<p>Five <b>bold words</b> here.</p>', 'one bold across the line breaks');
+});
+check('#810: code whose opener ends its line inside a sentence holds its text', () => {
+  const page = body(L('Six<code>', 'a > b', '</code> here.'));
+  ok(/^<p>Six<code>\s*a > b\s*<\/code> here\.<\/p>$/.test(page), `the code holds its text, the sentence goes on: ${page}`);
+});
+check('#810: with no closer in its paragraph, such an opener is a tag with no content, as before', () => {
+  equal(body(L('Text <b>', 'more words.')), '<p>Text <b></b>more words.</p>', 'an empty bold, the words after it (as on main)');
+});
+check('#810: the closer after a blank line is not reached (#669)', () => {
+  const page = body(L('Four<note>', 'words', '', '</note> here.'));
+  ok(!page.includes('<p>Four<sup') || !region(L('Four<note>', 'words', '', '</note> here.'), 'note-list').includes('words'), `the footnote does not reach past the blank line: ${page}`);
+});
+
 if (failures.length) {
   console.error(`FAIL: ${failures.length} of ${passed + failures.length} long-form-lines (#596) checks do not hold:\n  ${failures.join('\n  ')}`);
   process.exit(1);
