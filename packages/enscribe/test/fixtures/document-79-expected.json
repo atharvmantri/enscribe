@@ -2931,24 +2931,24 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "sup",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "1"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
+                            {
+                              "type": "element",
+                              "tagName": "sup",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "1"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
                             {
                               "type": "text",
                               "value": "See ",
@@ -2991,6 +2991,27 @@
                                   "offset": 43
                                 }
                               }
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "href": "#noteref-1",
+                                "className": [
+                                  "note-backref"
+                                ],
+                                "ariaLabel": "back to text"
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "↩"
+                                }
+                              ]
                             }
                           ],
                           "position": {
@@ -3005,27 +3026,6 @@
                               "offset": 43
                             }
                           }
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
-                          "tagName": "a",
-                          "properties": {
-                            "href": "#noteref-1",
-                            "className": [
-                              "note-backref"
-                            ],
-                            "ariaLabel": "back to text"
-                          },
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "↩"
-                            }
-                          ]
                         }
                       ]
                     },
@@ -3038,24 +3038,24 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "sup",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "2"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
+                            {
+                              "type": "element",
+                              "tagName": "sup",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "2"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
                             {
                               "type": "text",
                               "value": "See ",
@@ -3098,6 +3098,27 @@
                                   "offset": 43
                                 }
                               }
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "href": "#noteref-2",
+                                "className": [
+                                  "note-backref"
+                                ],
+                                "ariaLabel": "back to text"
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "↩"
+                                }
+                              ]
                             }
                           ],
                           "position": {
@@ -3112,27 +3133,6 @@
                               "offset": 43
                             }
                           }
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
-                          "tagName": "a",
-                          "properties": {
-                            "href": "#noteref-2",
-                            "className": [
-                              "note-backref"
-                            ],
-                            "ariaLabel": "back to text"
-                          },
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "↩"
-                            }
-                          ]
                         }
                       ]
                     },
@@ -3145,24 +3145,24 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "sup",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "3"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
+                            {
+                              "type": "element",
+                              "tagName": "sup",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
                             {
                               "type": "text",
                               "value": "See ",
@@ -3240,6 +3240,27 @@
                                   "offset": 66
                                 }
                               }
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "a",
+                              "properties": {
+                                "href": "#noteref-3",
+                                "className": [
+                                  "note-backref"
+                                ],
+                                "ariaLabel": "back to text"
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "↩"
+                                }
+                              ]
                             }
                           ],
                           "position": {
@@ -3254,27 +3275,6 @@
                               "offset": 66
                             }
                           }
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
-                          "tagName": "a",
-                          "properties": {
-                            "href": "#noteref-3",
-                            "className": [
-                              "note-backref"
-                            ],
-                            "ariaLabel": "back to text"
-                          },
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "↩"
-                            }
-                          ]
                         }
                       ]
                     }
