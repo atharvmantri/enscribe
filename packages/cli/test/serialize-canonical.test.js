@@ -245,6 +245,9 @@ function aLinksAddressIsItsFirstWord() {
     ['See <a href=design | the design>.\n', '<a design | the design>', '<a href=design | the design>'],
     ['A <a try-it.html +download | copy>.\n', '<a try-it.html +download | copy>', '<a href=try-it.html +download | copy>'],
     ['A <a href="my page.html" | page>.\n', '<a href="my page.html" | page>', '<a href="my page.html" | page>'],
+    // An attribute after the address: the step that reads a tag would place the address after it, so the link would
+    // not come back as itself; it keeps href= (the review of try-it, F1).
+    ['See <a href=https://example.com target=_blank rel=noopener | it>.\n', '<a href=https://example.com target=_blank rel=noopener | it>', '<a href=https://example.com target=_blank rel=noopener | it>'],
   ];
   for (const [source, lower, lift] of CASES) {
     for (const [target, expected] of [['shorthand', lower], ['markdown', lower], ['canonical', lift]]) {
@@ -252,6 +255,13 @@ function aLinksAddressIsItsFirstWord() {
       assert.ok(written.includes(expected), `target ${target} writes ${JSON.stringify(expected)}: ${JSON.stringify(written)}`);
       sourceHolds(source, target);
     }
+  }
+  // In a document that reads canonical tags only, `lower` writes the link's address first too: the form is a named
+  // tag's, which that document reads; `lift` keeps href= (the review of try-it, F2).
+  const strict = '<config strict-mode=canonical />\n\nSee <a https://example.org | the site>.\n';
+  for (const [command, target, expected] of [['lower', 'shorthand', '<a https://example.org | the site>'], ['lift', 'canonical', '<a href=https://example.org | the site>']]) {
+    const written = serializeCanonical(liftToCanonicalMdast(strict), { target });
+    assert.ok(written.includes(expected), `${command} in a strict-mode=canonical document writes ${JSON.stringify(expected)}: ${JSON.stringify(written)}`);
   }
 }
 
