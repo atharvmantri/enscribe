@@ -131,7 +131,9 @@ code, headerless tables, stale content — cannot recur:
    (inline `<code>` reflows to one line). Single-value inline examples may use inline `<code>`.
 6. **Examples show source and rendered result** (the `<code-block>` source + a rendered
    companion), so the reader sees both what to type and what it produces. The rendered
-   companion is a sealed `<minipage>` preview. **Citations render live** (#411): the seal
+   companion is a sealed `<minipage>` preview: a frame for the example, with a label so that it can be found and no
+   number (`<minipage #mp:<id> -numbered>`; a labelled box is numbered by the one rule, #851). **Citations render
+   live** (#411): the seal
    reads citations through, so a `<cite>` example resolves against the page-level docs
    example library the generator appends to any chapter whose previews cite
    (`DOCS_EXAMPLE_LIBRARY` — its keys stay in sync with the vocabulary examples'). An

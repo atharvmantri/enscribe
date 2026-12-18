@@ -58,6 +58,7 @@ import { run_tests as runPictureWidthImportTests } from './picture-width-import.
 import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
 import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
+import { run_tests as runEditorMarksTests } from './editor-marks.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 
 try {
@@ -94,6 +95,7 @@ try {
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
   await runEditorLiteralTests(); // #776: in the editor, literal text reads as literal (Tier 2)
+  await runEditorMarksTests(); // #815: in the editor, every mark of Enscribe is one grey (Tier 2)
   await runHeadingLinksTests(); // #643: a heading's address and its sign — in no source and no export; hover, keyboard, phone, paper
   await runWebsiteXrefTests(); // #320: static ≡ live website parity (real mountLiveWebsite, all 4 directions)
   await runLiveFolderReadsTests(); // #633: a live folder holds every file its live page reads

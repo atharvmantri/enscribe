@@ -25,6 +25,7 @@
  * `enscribeLongFormTag` exits, the node is converted to `enscribeTagError`.
  */
 
+import { SHORTCUT_SIGNS, SHORTCUT_BRACES } from '../core/tagname-sigil-map.js'
 import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
@@ -248,9 +249,9 @@ function exitEnscribeTag(token) {
  * @param {string} source - Serialized token text, e.g. "^{st}" or "_{2}".
  */
 function buildShortcutNode(node, source) {
-  const tagname = source[0] === '^' ? 'sup' : 'sub'
+  const tagname = SHORTCUT_SIGNS[source[0]]
 
-  if (source[source.length - 1] !== '}') {
+  if (source[source.length - 1] !== SHORTCUT_BRACES.close) {
     // No closing } — tokenizer exited on EOF or line ending. Unterminated shortcut.
     Object.assign(node, { type: 'enscribeParseError', subtype: 'unterminated-shortcut', source })
     return

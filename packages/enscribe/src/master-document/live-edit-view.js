@@ -36,7 +36,7 @@ export const SAVE_STATUS = {
   // A built page (#469): the browser stores nothing for the site, or has no room left; the page was published anew.
   untilYouLeave: {
     text: 'Changed here, until you leave',
-    title: 'This browser keeps nothing for this site. The change is gone when you go to another page, or load this one again.',
+    title: 'This browser could not keep the change. It is gone when you go to another page, or load this one again.',
   },
   gone: {
     text: 'Your change is gone',

@@ -14,7 +14,7 @@ Registers:
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
-<minipage #mp:sh-corollary-1>
+<minipage #mp:sh-corollary-1 -numbered>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
@@ -24,7 +24,7 @@ Any continuous function on a closed interval is bounded.
 </corollary>
 </code-block>
 
-<minipage #mp:sh-corollary-2>
+<minipage #mp:sh-corollary-2 -numbered>
 <corollary #cor:bounded>
 Any continuous function on a closed interval is bounded.
 </corollary>
@@ -51,7 +51,7 @@ Registers:
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
-<minipage #mp:sh-dd-1>
+<minipage #mp:sh-dd-1 -numbered>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </minipage>
 
@@ -66,7 +66,7 @@ The second paragraph of the definition.
 >
 </code-block>
 
-<minipage #mp:sh-dd-2>
+<minipage #mp:sh-dd-2 -numbered>
 <dd |
 A multi-paragraph definition.
 
@@ -91,7 +91,7 @@ Registers:
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
-<minipage #mp:sh-definition-1>
+<minipage #mp:sh-definition-1 -numbered>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
@@ -102,7 +102,7 @@ $\cdot$ satisfying associativity, identity, and inverses.
 </definition>
 </code-block>
 
-<minipage #mp:sh-definition-2>
+<minipage #mp:sh-definition-2 -numbered>
 <definition name="Group" #def:group>
 A *group* is a set $G$ together with a binary operation
 $\cdot$ satisfying associativity, identity, and inverses.
@@ -137,7 +137,7 @@ Registers:
 </dl>
 </code-block>
 
-<minipage #mp:sh-dl-1>
+<minipage #mp:sh-dl-1 -numbered>
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -159,7 +159,7 @@ authoring pattern.*
 </dl>
 </code-block>
 
-<minipage #mp:sh-dl-2>
+<minipage #mp:sh-dl-2 -numbered>
 <dl .compact>
   <dt | term-1>
   <dd | First definition of term-1.>
@@ -183,7 +183,7 @@ Registers:
 <dt | enscribe>
 </code>
 
-<minipage #mp:sh-dt-1>
+<minipage #mp:sh-dt-1 -numbered>
 <dt | enscribe>
 </minipage>
 
@@ -193,7 +193,7 @@ Registers:
 <dt | <code | strict-mode>>
 </code>
 
-<minipage #mp:sh-dt-2>
+<minipage #mp:sh-dt-2 -numbered>
 <dt | <code | strict-mode>>
 </minipage>
 
@@ -214,7 +214,7 @@ Registers:
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
-<minipage #mp:sh-example-1>
+<minipage #mp:sh-example-1 -numbered>
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
@@ -226,7 +226,7 @@ integer has an additive inverse.
 </example>
 </code-block>
 
-<minipage #mp:sh-example-2>
+<minipage #mp:sh-example-2 -numbered>
 <example #ex:integers>
 The integers $\mathbb{Z}$ under addition form a group: the
 operation is associative, $0$ is the identity, and every
@@ -264,7 +264,7 @@ Registers:
 </glossary>
 </code-block>
 
-<minipage #mp:sh-glossary-1>
+<minipage #mp:sh-glossary-1 -numbered>
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -322,7 +322,7 @@ Registers:
 </glossary-entry>
 </code-block>
 
-<minipage #mp:sh-glossary-entry-1>
+<minipage #mp:sh-glossary-entry-1 -numbered>
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -347,7 +347,7 @@ Registers:
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
-<minipage #mp:sh-lemma-1>
+<minipage #mp:sh-lemma-1 -numbered>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
@@ -358,7 +358,7 @@ an upper bound contains a maximal element.
 </lemma>
 </code-block>
 
-<minipage #mp:sh-lemma-2>
+<minipage #mp:sh-lemma-2 -numbered>
 <lemma name="Zorn" #lem:zorn>
 Every non-empty partially-ordered set in which every chain has
 an upper bound contains a maximal element.
@@ -391,7 +391,7 @@ even. $\square$
 </proof>
 </code-block>
 
-<minipage #mp:sh-proof-1>
+<minipage #mp:sh-proof-1 -numbered>
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -409,7 +409,7 @@ The argument follows from the preceding lemma.
 </proof>
 </code-block>
 
-<minipage #mp:sh-proof-2>
+<minipage #mp:sh-proof-2 -numbered>
 <proof name="of Theorem 1.2">
 The argument follows from the preceding lemma.
 </proof>
@@ -440,7 +440,7 @@ Registers:
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
-<minipage #mp:sh-proposition-1>
+<minipage #mp:sh-proposition-1 -numbered>
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
@@ -451,7 +451,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 </proposition>
 </code-block>
 
-<minipage #mp:sh-proposition-2>
+<minipage #mp:sh-proposition-2 -numbered>
 <proposition name="Cauchy-Schwarz">
 For any vectors $u$, $v$ in an inner-product space,
 $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
@@ -479,7 +479,7 @@ Registers:
 <remark | The converse does not hold in general.>
 </code>
 
-<minipage #mp:sh-remark-1>
+<minipage #mp:sh-remark-1 -numbered>
 <remark | The converse does not hold in general.>
 </minipage>
 
@@ -490,7 +490,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 </remark>
 </code-block>
 
-<minipage #mp:sh-remark-2>
+<minipage #mp:sh-remark-2 -numbered>
 <remark>
 The hypothesis of compactness is essential here; without it
 the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
@@ -518,7 +518,7 @@ Registers:
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 
-<minipage #mp:sh-theorem-1>
+<minipage #mp:sh-theorem-1 -numbered>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </minipage>
 
@@ -531,7 +531,7 @@ is right-angled.
 </theorem>
 </code-block>
 
-<minipage #mp:sh-theorem-2>
+<minipage #mp:sh-theorem-2 -numbered>
 <theorem name="Pythagoras" #thm:pyth>
 If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$
 is right-angled.
