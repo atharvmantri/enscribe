@@ -251,6 +251,10 @@ const noErrors = (html, what) => {
     ['escaped dollars', '<# Price \\$5 and \\$6 #>', null, 'Price $5 and $6'],
     ['a lone dollar', '<# Costs $5 now #>', null, 'Costs $5 now'],
     ['an unknown escape is still flagged', '<# A \\q title #>', 'parse', 'unknown-escape-sequence'],
+    // Found by the branch's review: a `>` in a title's braces is a character, as in the title (and as on main).
+    ['a `>` inside a superscript', '<# Bound 2^{n > 3} #>', null, '<sup>n > 3</sup>'],
+    ['a `>` inside a subscript', '<# H_{a>b} #>', null, '<sub>a>b</sub>'],
+    ['a nested superscript holding `>`', '<# a^{b^{c > d}} #>', null, '<sup>b<sup>c > d</sup></sup>'],
   ];
   for (const [what, src, expectError, holds] of keep) {
     const html = body(`${src}\n\nBody.`);
@@ -262,6 +266,25 @@ const noErrors = (html, what) => {
 }
 
 {
+  // Found by the branch's review: a `^{` or `_{` left open in a title is an unterminated shortcut in the title, as on
+  // main and as in a named tag's content; the sign's closer ends the title, and the section is kept.
+  for (const title of ['<# The x^{2 term #>', '<# The _{ token #>', '<## Big O^{n ##>']) {
+    const html = body(`<# Top #>\n\n${title}\n\nTwo.`);
+    assert.ok(!html.includes('<tag-error>'), `${title}: no tag error — ${html}`);
+    assert.ok(html.includes('unterminated-shortcut'), `${title}: the open brace is said, in the title — ${html}`);
+    assert.equal((html.match(/<section\b|<sub-section\b/g) ?? []).length, 2, `${title}: the section is kept — ${html}`);
+    assert.ok(/<\/h[23]>.*<p>Two\.<\/p>/.test(html), `${title}: the next paragraph is its body — ${html}`);
+  }
+  // A quote mark that is no value (an apostrophe) does not make the words before a later bar a setting.
+  const para = parse("See <# Bob's #> and Al's | notes #> here.").children[0];
+  const [lead, tag, tail] = para.children;
+  assert.equal(lead.value, 'See ', 'an apostrophe: the text before');
+  assert.equal(tag.type, 'enscribeTag', `an apostrophe: the first sign is one tag (${tag.type}: ${tag.error ?? ''})`);
+  assert.equal(tail?.value, " and Al's | notes #> here.", 'an apostrophe: the first sign ends at its own closer');
+  console.log('PASS: E — an open brace keeps its title; an apostrophe is no setting');
+}
+
+{
   // The finder and the grammar read a heading sign's body to the same extent: alone on its line (flow)
   // and in a line of text, at each level. The tag must come out whole, and what follows exactly as written.
   const contents = [
@@ -269,6 +292,8 @@ const noErrors = (html, what) => {
     '$x<y$', '`\\d+`', '<`\\d+`>', '<`#>`>', '<``` #> ```>', '<$$ a #> b $$>', '<b | x>', '<b | x #> y>',
     '<b | <i | y>>', 'a <^ n> b', '<# h #>', '^{a > b}', 'x^{2} y_{i}', 'a < b', 'a <b>x</b> c',
     '#sec:a | The <$\\alpha$> test', '| a | b',
+    // Found by the branch's review: braces in a title, open or holding `>`; a quoted setting that holds the closer.
+    'x^{2 term', '_{ token', '2^{n > 3}', 'a^{b^{c > d}}', '#a key="x #> y" | Title', "It's a | b's",
   ];
   const levels = [['#', '#'], ['##', '##'], ['###', '###']];
   for (const [sigil, tagname] of levels) for (const content of contents) {
