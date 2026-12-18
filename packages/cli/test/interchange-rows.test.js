@@ -136,6 +136,7 @@ const WORD_RULE_LIST = {
   'latex import latex-pandocbounded': { to: 'W1' },
   'latex import latex-printbibliography': { to: 'W1' },
   'latex import latex-printbibliography-moved': { to: 'W1' },
+  'latex import latex-figure-uncaptioned': { to: 'W1' },
   'latex import latex-printbibliography-options': { to: 'W9' },
   'latex import latex-bibliography': { to: 'W1' },
   'latex import latex-bibliography-moved': { to: 'W1' },

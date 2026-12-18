@@ -3004,21 +3004,21 @@ export:
     example: |-
       Alpha.
 
-      <$$ -numbered | \sum_{i=1}^{n} x_i = X $$>
+      <$$ \sum_{i=1}^{n} x_i = X $$>
 
       Bravo.
     disposition: maps
     to: Math[type=DisplayMath]
     back: display-math
-    round-trip: degrades
-    note: "Pandoc's tree holds no number for an equation, nor that it has none: an import numbers it as Enscribe numbers display math."
+    round-trip: maps
+    note: "Pandoc's tree holds no number for an equation, nor a label: an import numbers it by the one rule, and with no label it has none, as on the page."
   - id: display-math-numbered
     from: display-math
     variant: "numbered by the render"
     example: |-
       Alpha.
 
-      <$$ \sum_{i=1}^{n} x_i = X $$>
+      <$$ +numbered | \sum_{i=1}^{n} x_i = X $$>
 
       Bravo.
     disposition: degrades
@@ -3026,8 +3026,8 @@ export:
     message: "An equation's number is not written: Pandoc's tree has no numbered equation."
     limit: format
     back: display-math
-    round-trip: maps
-    note: "The import numbers the equation again, as the render does: the round trip gives the same document."
+    round-trip: degrades
+    note: "It comes back with no number: Pandoc's display math holds no label, and an import numbers an equation by its label."
   - id: display-math-environment
     from: display-math[environment]
     example: |-
@@ -3047,7 +3047,7 @@ export:
     example: |-
       Alpha.
 
-      <math -numbered>
+      <math>
       a = b
       </math>
 
@@ -3055,7 +3055,7 @@ export:
     disposition: maps
     to: Math[type=DisplayMath]
     back: display-math
-    round-trip: degrades
+    round-trip: maps
 
   # ── References and citations ─────────────────────────────────────────────────────────────────────
   - id: ref
@@ -3373,7 +3373,7 @@ export:
   - id: fig
     from: fig
     example: |-
-      <fig src=elephant.png | An adult African elephant.>
+      <fig #fig:elephant src=elephant.png | An adult African elephant.>
     disposition: maps
     to: Figure
     back: fig
@@ -3381,7 +3381,7 @@ export:
   - id: figure
     from: figure
     example: |-
-      <figure src=elephant.png | An adult African elephant.>
+      <figure #fig:elephant src=elephant.png | An adult African elephant.>
     disposition: maps
     to: Figure
     back: fig
@@ -3390,25 +3390,26 @@ export:
     from: fig
     variant: "numbered by the render, with no caption"
     example: |-
-      <fig src=elephant.png />
+      <fig #fig:elephant src=elephant.png />
     disposition: degrades
     to: Figure
     message: "A figure with no caption is written with none, and the format's tool numbers only a figure with a caption: its number is not written."
     limit: format
     back: fig
     round-trip: maps
-    note: "The import numbers the figure again, as the render does."
+    note: "The import numbers the figure by its label, as the render does."
   - id: fig-unnumbered
     from: fig
-    variant: "not numbered by the render"
+    variant: "not numbered by the render, with a caption"
     example: |-
-      <fig -numbered src=elephant.png | An adult African elephant.>
+      <fig src=elephant.png | An adult African elephant.>
     disposition: degrades
     to: Figure
     message: "A figure the render does not number is written as Pandoc's figure, which the format's tool may number: it has no figure without a number."
     limit: format
     back: fig
-    round-trip: degrades
+    round-trip: maps
+    note: "An import numbers a figure by its label, and this one has none: it comes back with no number, as on the page."
   - id: fig-asset
     from: fig
     variant: "an asset declared in `<data>`"
@@ -3477,9 +3478,9 @@ export:
     round-trip: maps
   - id: table-unnumbered
     from: table
-    variant: "not numbered by the render"
+    variant: "not numbered by the render, with a caption"
     example: |-
-      <table csv -numbered caption="Prices">
+      <table csv caption="Prices">
       name,price
       foo,1
       </table>
@@ -3488,12 +3489,13 @@ export:
     message: "A table the render does not number is written as Pandoc's table, which the format's tool numbers where it has a caption: it has no captioned table without a number."
     limit: format
     back: table
-    round-trip: degrades
+    round-trip: maps
+    note: "An import numbers a table by its label, and this one has none: it comes back with no number, as on the page."
   - id: table-uncaptioned
     from: table
     variant: "numbered by the render, with no caption"
     example: |-
-      <table csv>
+      <table #tbl:prices csv>
       name,price
       foo,1
       </table>
@@ -3503,7 +3505,7 @@ export:
     limit: format
     back: table
     round-trip: maps
-    note: "The import numbers the table again, as the render does."
+    note: "The import numbers the table by its label, as the render does."
   - id: table-html
     from: table
     variant: "written in HTML (no format word) that is no grid of rows"
@@ -3555,7 +3557,7 @@ export:
     from: svg
     variant: "numbered by the render, with no caption"
     example: |-
-      <svg viewBox="0 0 100 100" |
+      <svg #fig:circle viewBox="0 0 100 100" |
         <circle cx="50" cy="50" r="40" />
       >
     disposition: degrades

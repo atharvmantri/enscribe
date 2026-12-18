@@ -184,7 +184,7 @@ export:
     from: theorem
     variant: "with no id"
     example: |-
-      <theorem | The sum of two even integers is even.>
+      <theorem +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A theorem with no id is given a label of its kind, which Quarto needs to know it as a theorem: the label comes back as its id."
@@ -224,7 +224,7 @@ export:
     from: lemma
     variant: "with no id"
     example: |-
-      <lemma | The sum of two even integers is even.>
+      <lemma +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A lemma with no id is given a label of its kind, which Quarto needs to know it as a lemma: the label comes back as its id."
@@ -264,7 +264,7 @@ export:
     from: corollary
     variant: "with no id"
     example: |-
-      <corollary | The sum of two even integers is even.>
+      <corollary +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A corollary with no id is given a label of its kind, which Quarto needs to know it as a corollary: the label comes back as its id."
@@ -304,7 +304,7 @@ export:
     from: proposition
     variant: "with no id"
     example: |-
-      <proposition | The sum of two even integers is even.>
+      <proposition +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A proposition with no id is given a label of its kind, which Quarto needs to know it as a proposition: the label comes back as its id."
@@ -344,7 +344,7 @@ export:
     from: definition
     variant: "with no id"
     example: |-
-      <definition | The sum of two even integers is even.>
+      <definition +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A definition with no id is given a label of its kind, which Quarto needs to know it as a definition: the label comes back as its id."
@@ -384,7 +384,7 @@ export:
     from: example
     variant: "with no id"
     example: |-
-      <example | The sum of two even integers is even.>
+      <example +numbered | The sum of two even integers is even.>
     disposition: degrades
     to: Div
     message: "A example with no id is given a label of its kind, which Quarto needs to know it as a example: the label comes back as its id."
@@ -551,7 +551,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ \sum_{i=1}^{n} x_i = X $$>
+      <$$ +numbered | \sum_{i=1}^{n} x_i = X $$>
 
       Bravo.
     disposition: degrades
@@ -581,7 +581,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ .boxed | \sum_{i=1}^{n} x_i = X $$>
+      <$$ +numbered .boxed | \sum_{i=1}^{n} x_i = X $$>
 
       Bravo.
     disposition: degrades
@@ -609,7 +609,7 @@ export:
     from: fig
     variant: "numbered by the render, with no id"
     example: |-
-      <fig src=elephant.png | An adult African elephant.>
+      <fig +numbered src=elephant.png | An adult African elephant.>
     disposition: degrades
     to: Figure
     message: "A figure with no id is given a label, which Quarto needs to number it: the label comes back as its id."
@@ -628,7 +628,7 @@ export:
     note: "Quarto numbers a figure by its label, with a caption or without."
   - id: fig-unnumbered
     from: fig
-    variant: "not numbered by the render"
+    variant: "not numbered by the render, with a caption"
     example: |-
       <fig -numbered src=elephant.png | An adult African elephant.>
     disposition: maps
@@ -640,7 +640,7 @@ export:
     from: svg
     variant: "numbered by the render, with no id"
     example: |-
-      <svg viewBox="0 0 100 100" caption="A simple circle" |
+      <svg +numbered viewBox="0 0 100 100" caption="A simple circle" |
         <circle cx="50" cy="50" r="40" />
       >
     disposition: degrades
@@ -677,7 +677,7 @@ export:
     from: table
     variant: "numbered by the render, with a caption and no id"
     example: |-
-      <table csv caption="Prices">
+      <table csv +numbered caption="Prices">
       name,price
       foo,1
       </table>
@@ -689,7 +689,7 @@ export:
     round-trip: degrades
   - id: table-unnumbered
     from: table
-    variant: "not numbered by the render"
+    variant: "not numbered by the render, with a caption"
     example: |-
       <table csv -numbered caption="Prices">
       name,price
@@ -797,7 +797,7 @@ import:
     from: Pandoc
     example: A plain paragraph of the probe.
     disposition: maps
-    to: config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]
+    to: config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]
     note: 'The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.'
   - id: meta-number-sections
     from: Meta[key=number-sections]
@@ -1265,6 +1265,16 @@ import:
     disposition: maps
     to: remark[id][name]
     note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+  - id: quarto-rem-labelled
+    from: Div[id^=rem-]
+    variant: "with its label, which Quarto does not number"
+    example: |-
+      ::: {#rem-probe}
+      A remark with a label.
+      :::
+    disposition: maps
+    to: remark[numbered=false]
+    note: "Quarto prints no number for a remark, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17)."
   - id: quarto-prf
     from: Div[id^=prf-]
     example: |-
@@ -1274,6 +1284,16 @@ import:
     disposition: maps
     to: proof[id][name]
     note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+  - id: quarto-prf-labelled
+    from: Div[id^=prf-]
+    variant: "with its label, which Quarto does not number"
+    example: |-
+      ::: {#prf-probe}
+      A proof with a label.
+      :::
+    disposition: maps
+    to: proof[numbered=false]
+    note: "Quarto prints no number for a proof, even with a label; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\"; ruled 2026-12-17)."
   - id: quarto-proof
     from: Div.proof
     example: |-

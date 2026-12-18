@@ -98,6 +98,7 @@
         <p>A theorem with an id is numbered.</p>
       </statement>
       <statement content-type="theorem">
+        <label>Theorem.</label>
         <p>A theorem with no id is not numbered.</p>
       </statement>
     </sec>

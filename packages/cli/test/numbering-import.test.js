@@ -4,7 +4,7 @@
 // none, and each is named.
 //
 //   LaTeX       one line for the document says LaTeX numbers its displays, figures, tables and statements; what LaTeX
-//               leaves unnumbered carries -numbered, a figure or a table with no \caption among them; a labelled proof too;
+//               leaves unnumbered carries -numbered, a figure or a table with no \caption among them;
 //   Quarto      no numbering setting is written; a labelled proof or remark carries -numbered;
 //   R Markdown  no numbering setting is written;
 //   JATS        a <label> is the number: an id and no <label> carries -numbered, a <label> and no id +numbered;
@@ -55,10 +55,11 @@ export function run_tests() {
     for (const key of ['number-equations', 'number-figures', 'number-tables', 'number-theorems', 'number-definitions', 'number-examples']) {
       assert.match(configOf(out), new RegExp(`\\b${key}(=true)?\\b`), `${key} in the document's line:\n${out}`);
     }
-    assert.match(out, /<\$\$ -numbered \| c = d \$\$>|<\$\$ numbered=false/, out);
+    assert.match(out, /<\$\$ -numbered \|\s*c = d\s*\$\$>/, out);
     assert.match(out, /<fig src=b\.png -numbered/, out);
     assert.match(out, /<table\b[^>]*-numbered/, out);
-    assert.match(out, /<proof #prf:round -numbered|<proof -numbered #prf:round/, out);
+    // A LaTeX proof has no label of its own (a \label inside it is a point in its text): no number, no mark.
+    assert.match(out, /<proof \| Look at one\.>/, out);
     assert.ok(!/<fig src=a\.png -numbered/.test(out) && !/<theorem[^>]*-numbered/.test(out), `what LaTeX numbers carries no mark:\n${out}`);
   });
 

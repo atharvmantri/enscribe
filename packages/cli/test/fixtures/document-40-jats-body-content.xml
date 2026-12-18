@@ -64,7 +64,6 @@ with prose to verify the slice 5b paragraph-grouping fix.</p>
       </disp-formula>
       <p>An align environment with two lines:</p>
       <disp-formula>
-        <label>(2)</label>
         <tex-math><![CDATA[\begin{aligned}
 a^2 + b^2 &= c^2 \\
 x + y &= z

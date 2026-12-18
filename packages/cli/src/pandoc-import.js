@@ -1502,8 +1502,8 @@ const CASES = {
   // proof has no starred form.
   // How LaTeX numbers a statement, decided together ("Cases decided together"): a starred one is
   // unnumbered (`latex-<kind>-starred`), and one with no star is numbered, which a row says only for an
-  // element Enscribe leaves unnumbered unless told (`latex-remark-numbered`). At most one holds for a block:
-  // the one of its class, as the view sees it, and its star.
+  // element that has no document setting (`latex-remark-numbered`; the document's line numbers the rest, #836).
+  // At most one holds for a block: the one of its class, as the view sees it, and its star.
   ...(() => {
     const ids = LATEX_STATEMENTS.flatMap((kind) => [`latex-${kind}-starred`, `latex-${kind}-numbered`])
       .filter((id) => (INTERCHANGE.latex?.import ?? []).some((r) => r.id === id));
@@ -1605,6 +1605,13 @@ const CASES = {
   'figure-other-blocks': () => false,
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
+  // What LaTeX leaves without a number, under the LaTeX table's line that numbers its kinds ("Numbering on import",
+  // interchange.md; #836): a figure or a table with no caption.
+  'latex-figure-uncaptioned': (n) => (n.c[1][1] ?? []).length === 0,
+  'latex-table-uncaptioned': (n) => (tableParts(n).caption[1] ?? []).length === 0,
+  // Quarto prints no number for a proof or a remark, even with its label: the label would number it here.
+  'quarto-prf-labelled': (n) => Boolean(attrOf(n)[0]),
+  'quarto-rem-labelled': (n) => Boolean(attrOf(n)[0]),
   // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
   'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
   'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
