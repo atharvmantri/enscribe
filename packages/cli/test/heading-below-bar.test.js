@@ -9,13 +9,14 @@
 //   window, which also keeps the page's top clear; no other rule types a number for it.
 // Tier 2 (opportunistic, a real browser): on a website of the test's own, with a menu long enough to wrap, a heading
 //   opened by its address on a page without a contents rail and on one with it, and a heading opened from the rail,
-//   stands below the bar from 1600 to 900 px; the bar is the height the page states; below 900 px the bar stays in
-//   place, as it was.
+//   stands below the bar from 1600 to 900 px; the bar is the height the page states; with a long site name the page
+//   does not scroll sideways, the corner's controls stay in the window and the menu is no column (the review of the
+//   branch found all three broken); below 900 px the bar still stays in place.
 
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
@@ -27,10 +28,9 @@ const NARROW = [700, 390];
 // The test's website: a master with a menu that takes two rows of the bar at 900 px (as the docs site's does) and
 // one at 1600, and two long pages, the second with a contents rail. A menu that needs a third row makes the bar
 // taller than it says: the limit master-document.md states.
-function writeSite(dir) {
-  const more = ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations'];
+function writeSite(dir, name = 'Bar Test Site', more = ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations']) {
   writeFileSync(join(dir, 'index.emd'), [
-    '<meta type=website>', '<title | Bar Test Site>', '</meta>', '',
+    '<meta type=website>', `<title | ${name}>`, '</meta>', '',
     '<config repo="https://example.org/repo" editable />', '',
     '<nav>', '<item src="home" +homepage | Home>', '<item src="plain" | A Page Without a Rail>', '<item src="rail" | A Page With a Rail>',
     ...more.map((t, i) => `<item src="more${i}" | ${t}>`), '</nav>', '',
@@ -68,6 +68,20 @@ export async function run_tests() {
     const r = spawnSync(process.execPath, [CLI, 'build', join(dir, 'index.emd'), '-o', out], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr || r.stdout);
     const pages = { plain: join(out, 'a-page-without-a-rail', 'index.html'), rail: join(out, 'a-page-with-a-rail', 'index.html') };
+    // Two sites with long names: a name that leaves the menu little room, and one that leaves it less than its widest
+    // entry (the review's sizes: 65 and 104 characters).
+    const named = {};
+    for (const [key, name, more] of [
+      ['n65', 'Proceedings of a Society for Industrial and Applied Mathematical Work', ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations']],
+      ['n104', 'The Collected Lecture Notes of a Long Running Graduate Seminar on Statistical Field Theory and Its Uses', ['Getting Started', 'Figures', 'Citations']],
+    ]) {
+      const sub = join(dir, key);
+      mkdirSync(sub);
+      writeSite(sub, name, more);
+      const built = spawnSync(process.execPath, [CLI, 'build', join(sub, 'index.emd'), '-o', join(sub, 'out')], { encoding: 'utf8' });
+      assert.equal(built.status, 0, built.stderr || built.stdout);
+      named[key] = join(sub, 'out', 'a-page-without-a-rail', 'index.html');
+    }
 
     // ── Tier 1: the height, said once ─────────────────────────────────────────────────────────────────
     {
@@ -128,6 +142,23 @@ export async function run_tests() {
         }
       }
       console.log(`PASS: heading-below-bar Tier 2 — a heading opened by its address, on a page with a contents rail and on one without, and one opened from the rail, stands below the bar (${WIDE.join(', ')} px)`);
+      for (const [key, file] of Object.entries(named)) {
+        for (const width of [900, 1024, 1280]) {
+          await pg.setViewport({ width, height: 800 });
+          await pg.goto(`${pathToFileURL(file).href}?w=${width}`);
+          await settle();
+          const m = await pg.eval(() => {
+            const corner = document.querySelector('.enscribe-site-header .enscribe-shell-actions').getBoundingClientRect();
+            const rows = [...document.querySelectorAll('.enscribe-site-nav > *')].map((e) => Math.round(e.getBoundingClientRect().top));
+            return { sideways: document.documentElement.scrollWidth - innerWidth, cornerRight: corner.right, width: innerWidth, items: rows.length, rows: new Set(rows).size };
+          });
+          const label = `a site named in ${key.slice(1)} characters, ${width} px`;
+          assert.ok(m.sideways <= 0, `${label}: the page does not scroll sideways (by ${m.sideways} px)`);
+          assert.ok(m.cornerRight <= m.width, `${label}: the corner's controls stay in the window (right edge ${m.cornerRight} of ${m.width})`);
+          assert.ok(m.rows < m.items, `${label}: the menu is no column (${m.items} entries in ${m.rows} rows)`);
+        }
+      }
+      console.log('PASS: heading-below-bar Tier 2 — with a long site name the page does not scroll sideways, the corner stays in the window, and the menu is no column (900, 1024, 1280 px)');
       for (const width of NARROW) {
         await pg.setViewport({ width, height: 800 });
         await pg.goto(`${pathToFileURL(pages.plain).href}?w=${width}#sec:section-number-7`);
@@ -135,7 +166,7 @@ export async function run_tests() {
         const position = await pg.eval(() => getComputedStyle(document.querySelector('.enscribe-site-header')).position);
         assert.equal(position, 'sticky', `${width} px: the bar stays in place, as it was (the phone waits for Ariel, #782)`);
       }
-      console.log(`PASS: heading-below-bar Tier 2 — below 900 px the bar is as it was (${NARROW.join(', ')} px)`);
+      console.log(`PASS: heading-below-bar Tier 2 — below 900 px the bar still stays in place (${NARROW.join(', ')} px)`);
     } finally {
       await browser.close();
     }
