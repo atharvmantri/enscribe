@@ -49,6 +49,7 @@ import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
+import { run_tests as runSiteHeadTests } from './site-head.test.js';
 import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
 import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
@@ -97,6 +98,7 @@ try {
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
+  await runSiteHeadTests(); // #727: a built page names only the icons the site has, and a shared picture only at the address it was told
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once

@@ -26,7 +26,7 @@ import { VFile } from 'vfile';
 import { renderArticleFile, runArticleFile, assembleAndNumber } from './render-document.js';
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
-import { writeFileGuarded, copyFileGuarded, cpGuarded, mkdirGuarded } from './lib/safe-write.js';
+import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
@@ -277,8 +277,9 @@ Options:
                        and the files it reads and shows (not a file it only links
                        to); it opens from disk. Editable when the document is one
                        file; Save writes the page again, with the changes
-  --site-url <address> A website: where it is published. Its link previews name it,
-                       and so do its pages' copies (--one-file)
+  --site-url <address> A website: where it is published. It gives a page shared in a
+                       chat or a post its picture (the site's assets/icon-512.png),
+                       and its pages' copies (--one-file) lead there
   --one-file <slug>    A website: also write that page as one file beside it
                        (<slug>.html), from the same source, with everything
                        inside; its links lead to the published site. Needs
@@ -1028,15 +1029,15 @@ function doBuild(opts, diag) {
       // #402: the website builder reports each page's diagnostics through the seam as it
       // renders (channel 1 per page) and injects each page's own recap script (channel 3);
       // its warnings[] account (assembler/nav-level, site-scoped) keeps its console print.
-      const { pages, files, editable, assets, warnings, site } = buildStaticWebsite({
+      const { pages, files, editable, assets, siteAssets, warnings, site } = buildStaticWebsite({
         masterSource: source,
         masterDir,
         defaultCss: readDefaultCss(),
         diagnostics: diag,
-        ...(opts.siteUrl && { siteBaseUrl: opts.siteUrl }),
+        siteBaseUrl: opts.siteUrl ?? null,
       });
       for (const w of warnings) console.warn(`enscribe build (website): ${w}`);
-      return { mode: 'website', pages, files, editable, assets, copies: oneFileCopies(opts, site, pages) };
+      return { mode: 'website', pages, files, editable, assets, siteAssets, copies: oneFileCopies(opts, site, pages) };
     }
     if (opts.siteUrl || opts.oneFile) throw new CliError('--site-url and --one-file apply to the build of a website');
     diag?.report(file);
@@ -1404,8 +1405,9 @@ export function run(argv, io = {}) {
             mkdirSync(dirname(dest), { recursive: true });
             copyFileGuarded(a.from, dest);
           }
-          const authorAssets = join(dirname(resolve(opts.input)), 'assets');
-          if (existsSync(authorAssets)) cpGuarded(authorAssets, join(opts.output, 'assets'), { recursive: true });
+          // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the
+          // icons and the picture a page names are files the built site holds.
+          if (result.siteAssets) copyFolderGuarded(result.siteAssets, join(opts.output, 'assets'));
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
             for (const [path, copy] of result.copies) {

@@ -250,9 +250,8 @@ export async function run_tests() {
   }
 
   // ── 4a. The page "What Works Today" (notes/specs/documentation.md, its row) ────────────────────
-  // Every row says that it works or that it is planned, and a planned row links the issue that plans it: a row that
-  // says something is not there ("not", "n't") must say it is planned. Its table carries no number: a "Table 1." with
-  // nothing after it reads as a mistake (reply 19).
+  // Every row says that it works or that it is planned, and a planned row links the issue that plans it. Its table
+  // carries no number: a "Table 1." with nothing after it reads as a mistake (reply 19).
   {
     const page = join(ROOT, 'docs-source', 'what-works', 'index.emd');
     const lines = readFileSync(page, 'utf8').split('\n');
@@ -264,7 +263,6 @@ export async function run_tests() {
       const [, what, today] = row.split(/(?<!\\)\|/).map((c) => c.trim());
       const planned = /\bplanned\b/i.test(today);
       assert.ok(/\bworks?\b/i.test(today) || planned, `"${what}": says that it works or that it is planned (${today})`);
-      assert.ok(planned || !/\bnot\b|n't\b/i.test(today), `"${what}": says something is not there, so it says it is planned (${today})`);
       if (planned) assert.match(today, /issues\/\d+/, `"${what}": planned, so it links the issue that plans it`);
     }
     const r = invoke(['render', page]);

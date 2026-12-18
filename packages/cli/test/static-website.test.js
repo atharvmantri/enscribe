@@ -84,29 +84,27 @@ export async function run_tests() {
     const aboutHead = about.slice(0, about.indexOf('</head>'));
     assert.ok(/<title>Mini Site<\/title>/.test(homeHead), 'W12: home <title> is the bare site name (not "Home — …")');
     assert.ok(/<title>About — Mini Site<\/title>/.test(aboutHead), 'W12: a nested page <title> is suffixed with the site name');
-    // Favicon links are depth-relative: home → assets/…, a nested page → ../assets/…
-    assert.ok(homeHead.includes('<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">'), 'W12: home favicon svg link (root-relative)');
-    assert.ok(homeHead.includes('<link rel="icon" href="assets/favicon.ico"'), 'W12: home favicon .ico fallback');
-    assert.ok(homeHead.includes('<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">'), 'W12: home apple-touch-icon');
-    assert.ok(aboutHead.includes('<link rel="icon" href="../assets/favicon.svg"'), 'W12: a nested page favicon link is depth-relative (../assets/…)');
+    // #727: this site has no assets/ folder, so its pages link no icon (the icons a site has, and their depth-relative
+    // hrefs, are site-head.test.js's).
+    assert.ok(!/<link rel="(?:icon|apple-touch-icon)"/.test(homeHead + aboutHead), '#727: a site with no icons links none');
     // Meta description (from the first paragraph) + OpenGraph/Twitter cards.
     assert.ok(/<meta name="description" content="[^"]+">/.test(homeHead), 'W12: a non-empty meta description is emitted');
     assert.ok(homeHead.includes('<meta property="og:site_name" content="Mini Site">'), 'W12: og:site_name is the site name');
     assert.ok(homeHead.includes('<meta property="og:title" content="Mini Site">'), 'W12: og:title (home = bare site name)');
-    assert.ok(/<meta property="og:image" content="https:\/\/[^"]+\/assets\/icon-512\.png">/.test(homeHead), 'W12: og:image is an ABSOLUTE URL to the deployed 512px mark');
+    assert.ok(!/og:image|twitter:image/.test(homeHead), '#727: a build not told its address names no shared picture (no default address)');
     assert.ok(homeHead.includes('<meta property="og:type" content="website">'), 'W12: og:type');
     assert.ok(/<meta name="twitter:card" content="summary">/.test(homeHead), 'W12: a twitter card is emitted');
     // The favicon/OG additions must NOT disturb the guarded font/KaTeX head links (still once each).
     assert.equal((homeHead.match(/fonts\.googleapis\.com/g) || []).length, 1, 'W12: still exactly one document-fonts link in the head');
     assert.equal((homeHead.match(new RegExp(KATEX_CDN_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 1, 'W12: still exactly one KaTeX link in the head');
   }
-  // The og:image base URL is overridable for a different deploy target (default is the docs site's address, enscribe.org; #727).
+  // #727: told its address, a site with no picture still names none (the shared picture at the address told is
+  // site-head.test.js's).
   {
     const { pages: p2 } = buildStaticWebsite({ masterSource, masterDir: FIX, defaultCss: '/* css */', siteBaseUrl: 'https://example.test/' });
-    assert.ok(p2.get('index.html').includes('<meta property="og:image" content="https://example.test/assets/icon-512.png">'),
-      'W12: the siteBaseUrl option overrides the og:image base');
+    assert.ok(!/og:image/.test(p2.get('index.html')), '#727: told its address, a site with no picture names none');
   }
-  console.log('PASS: static-website (#393/W12) — favicon links, site-name-suffixed titles, meta description, OpenGraph/Twitter cards, absolute + overridable og:image');
+  console.log('PASS: static-website (#393/W12, #727) — site-name-suffixed titles, meta description, OpenGraph/Twitter cards; no icon or picture the site does not have');
 
   // ── chrome links are PRETTY trailing-slash path URLs, relative to the page's depth (no ?page=) ──
   {
