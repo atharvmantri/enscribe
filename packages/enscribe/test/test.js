@@ -457,7 +457,8 @@ console.log('\nAll inline sigil text-position tests passed.')
   const node = tree.children.find((n) => n.type === 'enscribeTag')
   assert.ok(node, 'multi-line backtick sigil parses to enscribeTag')
   assert.equal(node.tagname, '```')
-  assert.equal(node.content, '\nsome code\n')
+  // The line break after the opener is the opener's, not the text's: one rule with the long form (#480).
+  assert.equal(node.content, 'some code\n')
   console.log('PASS: multi-line backtick sigil parses correctly (flow)')
 }
 

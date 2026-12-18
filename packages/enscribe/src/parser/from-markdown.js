@@ -28,6 +28,7 @@
 import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
+import { textAfterOpener } from '../core/code-block-text.js'
 
 /**
  * The tag the `<^ …>` footnote sigil means (#416): the one statement of that mapping. The desugar
@@ -223,6 +224,7 @@ function exitEnscribeTag(token) {
       // Pipe content that is never read as prose is kept as typed (#482, Q6): no escape, shortcut or span
       // in it means anything, so the grammar's reading of them is put aside.
       if (node.contentHandler !== 'default' && typedContent !== undefined) node.content = typedContent
+      if (node.contentHandler === 'code-block' && typeof node.content === 'string') node.content = textAfterOpener(node.content)
     }
   } catch (err) {
     // Malformed construct: the micromark finder accepted the boundaries but
@@ -459,14 +461,7 @@ function exitEnscribeLongFormTag(token) {
     // The point where `content` begins, for the recovery's positions (#562).
     node.contentStart = node._contentStart
   } else if (node.contentHandler === 'code-block' && typeof node.content === 'string') {
-    // A `<code-block>…</code-block>` and its `` ``` `` fence equivalent are the SAME construct and must
-    // render byte-identically. The multi-line long-form captures the opener's own trailing newline as a
-    // leading newline of the content (`<code-block>\nCODE` → content `\nCODE…`), which the fence does
-    // not (the sigil finder starts content after `` ```\n ``). Strip that single leading newline — the
-    // syntactic "content on the next line" artifact — so the two forms produce identical content. Only
-    // the FIRST newline is removed, so an intentional leading blank line survives, matching the fence.
-    // The trailing newline (before the closer) is kept: the fence keeps it too, so they already agree.
-    node.content = node.content.replace(/^\n/, '')
+    node.content = textAfterOpener(node.content)
   }
   delete node._hasClose
   delete node._inOpener

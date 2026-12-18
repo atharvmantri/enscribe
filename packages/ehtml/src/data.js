@@ -1900,7 +1900,7 @@ const _code_block = Object.freeze({
     "html_output": {
       "element": "code-block",
       "is_html_native": false,
-      "notes": "The vocabulary entry key is \"code-block\", but the rendered HTML does NOT\nuse a <code-block> wrapping element. The handler emits <pre><code ...>\ndirectly, matching the output of markdown fenced code blocks. The element\nfield is used only as a dispatch key for the interpreter.\n",
+      "notes": "The vocabulary entry key is \"code-block\", but the rendered HTML does NOT\nuse a <code-block> wrapping element. The handler emits <pre><code ...>\ndirectly. A Markdown fence is this element too: the gate makes it one, its\nfirst line read as the sign's opener (notes/specs/interpreter.md, \"Fenced\ncode: one node in three spellings\"; #480). The element field is used only\nas a dispatch key for the interpreter.\n",
     },
     "enscribe_attributes": {
       "id": {
@@ -1937,6 +1937,11 @@ const _code_block = Object.freeze({
         "source": "<``` r .cell options=\"setup, echo=FALSE\" | x <- 1 ```>",
         "ehtml": "<pre><code class=\"language-r cell\"> x &#x3C;- 1 </code></pre>",
         "notes": "A code cell imported from Quarto or R Markdown: its language, the class `cell`, and\nits header's label and options in `options`, kept for export and not shown. Nothing\nruns.\n",
+      },
+      {
+        "source": "```python #code:fence\nprint(1)\n```",
+        "ehtml": "<pre><code class=\"language-python\" id=\"code:fence\">print(1)\n</code></pre>",
+        "notes": "A Markdown fence is the same code block. Its first line is read as the\nsign's opener, so it takes an id, classes and attributes as the sign does.\nIts text is the lines between the fences. (#480)\n",
       },
       {
         "source": "<``` this is all content ```>",

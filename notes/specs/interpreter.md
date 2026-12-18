@@ -285,6 +285,7 @@ mechanism and why `<data>` is excluded.
 | `inlineMath`   | `remark-math` | `enscribeTag { tagname: '$',  isOpaqueContent: true, contentHandler: 'math' }` |
 | `math`         | `remark-math` | `enscribeTag { tagname: '$$', isOpaqueContent: true, contentHandler: 'math-display' }` |
 | `table`        | `remark-gfm`  | `enscribeTag { tagname: 'table', positional: ['md'], isOpaqueContent: true, contentHandler: 'table', content: <the pipe rows>, _parsedCells: <the cells> }` |
+| `code`         | Markdown      | `enscribeTag { tagname: 'code-block', isOpaqueContent: true, contentHandler: 'code-block', content: <the lines between the fences>, <the attributes its first line is read with> }` |
 
 **Markdown tables: one node, two spellings (#478).** A Markdown pipe table is
 written bare, or inside `<table md>…</table>` when it needs an id, a caption
@@ -380,6 +381,48 @@ it holds markup. Nothing is flattened and there is no warning. A footnote in a
 header cell is numbered before one in the body, the order of the document.
 Column alignment is not carried
 ([#514](https://github.com/enscribejs/enscribe/issues/514)).
+
+**Fenced code: one node in three spellings (#480).** A code block is written
+as a Markdown fence (```` ```python ```` … ```` ``` ````, or the same with
+`~~~`), as the sign (`` <``` python | … ```> ``) or in the long form
+(`<code-block python>…</code-block>`). After the gate the three are one
+`code-block` node, as the bare and the tagged table are one node. Each part
+of a fence has one reader:
+
+- **The text** is the lines between the fences as the Markdown library reads
+  them, with the line break that ends the last one: what the sign and the long
+  form hold when their code begins on the line after the opener
+  (`shorthand-syntax.md`, "Sigil-tag and DSL-tag verbatim content"). A fence
+  with no lines holds the empty text.
+- **The first line**, after the backticks or tildes, is read as the sign's
+  opener is. The gate hands the document's inner parser (its `processor`
+  option, as for a tagged table's rows) the sign spelled with that line and an
+  empty text, and takes the attributes the sign is read with: the fields
+  `defaultEnscribeTagAttrs` names, its `@` words among them. So ```` ```python #code:a .wide ```` is
+  `` <``` python #code:a .wide | ``, and can be referenced as the sign can.
+  Words the page does not show (`title="demo.py" linenos`) are kept as the sign
+  keeps them, and `lift` and `lower` write them back.
+- **A first line the sign's reader cannot read: the code loses nothing, and
+  the words not read are dropped and named.** It was read
+  when the sign built from it holds exactly the empty text it was given.
+  Otherwise (a quotation mark never closed, a `>`, a second `|`) the line's
+  first word alone is asked of the same reader: read, it gives the block its
+  language; not read (`{r,`, `a>b`), the block has no language. The code shows
+  either way, and the gate says which words it did not read (rule id
+  `code-block:fence-words`, a located `file.message`); the words are not kept,
+  so `lift` and `lower` do not write them, and say so as `render` does
+  (`delivery-modes.md`, "Commands that write source"). Every attribute the
+  block holds is one the sign's reader gave, and the sign that `lift` and
+  `lower` write reads back as the same block.
+- **Pandoc's braces** (```` ```{r} ````, ```` ```{.python #b} ````) are not
+  Enscribe's syntax and are not read as Pandoc reads them: they are words of
+  the first line like any other. The tip that belongs there is #817's.
+- **Indented code** is the same node to the Markdown library, so it is the
+  same code block, with no first line. Turning it off, as ruled, is #480's.
+
+`form`, `rawArgs` and `position` record the spelling and are not part of the
+identity, as for the table. In the strict modes Markdown is not read, so a
+fence is its characters there (`strict-mode.md`).
 
 **Drift guards at module load:** The normalize module asserts at load time
 that `getContentHandler('$')`, `getContentHandler('$$')`, and
@@ -1159,12 +1202,11 @@ assembly layer.
 are registered under registry type `code` with `numbered: false`. A
 colon-label id (e.g. `<``` python #code:newton | ... ```>`) lands in the
 label index, so `<ref @code:newton>` resolves via the same
-`registry.findByLabel()` path that sections use. Plain fenced code blocks
-written without a shorthand wrapper are mdast `code` nodes with no
-shorthand wrapper and no accessible id, so they remain non-referenceable —
-this is a deliberate, reversible choice (closure recorded in `STATUS.md`
-Milestones; original entry at `notes/archive/audit-findings-2026-05.md`
-AUD-09). Switching to numbered listings later requires
+`registry.findByLabel()` path that sections use. A Markdown fence is the same node
+(§"Fenced code: one node in three spellings", #480), so a fence whose first
+line carries a colon-label id (```` ```python #code:newton ````) lands in the
+label index as the sigil does. A code block with no id, in any spelling, is
+not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching to numbered listings later requires
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
 

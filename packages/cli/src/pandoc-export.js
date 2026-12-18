@@ -46,7 +46,6 @@ const CANONICAL_MDAST = { paragraph: 'p', list: 'list', listItem: 'li', html: 'c
 // entry names the issue that removes it, and a probe; the guard fails when the gate rewrites the
 // probe's node, so the entry is deleted then (Ariel's ruling on the dispositions-table note).
 export const GATE_GAPS = [
-  { type: 'code', element: 'code-block', issue: '#480', probe: 'Alpha.\n\n```python\nx = 1\n```\n\nBravo.\n' },
   { type: 'blockquote', element: 'blockquote', issue: '#480', probe: '> A quotation.\n' },
   { type: 'thematicBreak', element: 'hr', issue: '#480', probe: 'Alpha.\n\n---\n\nBravo.\n' },
   { type: 'break', element: 'br', issue: '#481', probe: 'Alpha  \nbravo.\n' },
@@ -663,7 +662,7 @@ function inPageOrder(children) {
 
 /** The regions of a book, each a node of the export's own made as the render makes it, which its row writes. */
 const BOOK_REGION_TAGS = new Set(['book-front', 'book-body', 'book-back']);
-const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'code', 'table', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'thematicBreak']);
 
 /**
  * A book's top-level content in the order and the regions the page sets (the render's book structuring,
@@ -1170,13 +1169,12 @@ function markRow(row, mark, first) {
   return `${before}${mark}${row.sep ? ` ${row.sep}` : row.text.slice(words.length)}`;
 }
 
-/** A code node's text and language: a tag's opaque content, or a Markdown node's value. */
+/** A node's text as it stands: a tag's opaque content, or a Markdown node's value (raw HTML's). */
 const codeText = (n) => String(typeof n.content === 'string' ? n.content : n.value ?? '');
 // A code block's language is its format word (its first positional, as the render reads it); inline
 // `<code>` takes `language=` only (a positional word there is not read).
-const codeLanguage = (n) => (n.type === 'code' ? n.lang
-  : n.tagname === 'code-block' || n.tagname === 'diagram' ? n.positional?.[0] ?? n.kwargs?.language ?? n.kwargs?.engine
-    : n.kwargs?.language) ?? null;
+const codeLanguage = (n) => (n.tagname === 'code-block' || n.tagname === 'diagram' ? n.positional?.[0] ?? n.kwargs?.language ?? n.kwargs?.engine
+  : n.kwargs?.language) ?? null;
 
 /** An entry of the metadata, built from the element its row names. */
 function metaValue(n, at, key) {

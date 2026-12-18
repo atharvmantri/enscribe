@@ -56,7 +56,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-dl> | maps | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
 | <ref @sec:sh-glossary> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-code-block> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <ref @sec:sh-code-block> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-display-math> | maps | maps with a choice | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-inline-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps with a choice | maps | not measured yet |
@@ -292,7 +292,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `code` |  | `monospace` |  | `inline-code` (degrades) |
 | `code-block` |  | `code` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `code-block` | written as the sigil, with a language | `code` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
-| `code-block` | written as a Markdown fence | `code` | <a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+| `code-block` | written as a Markdown fence | `code` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `display-math[numbered=false]` |  | `disp-formula` |  | `display-math[numbered=false]` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 
 **Comes across whole, in one of several forms (maps with a choice)**
@@ -712,7 +712,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
+| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 11 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
@@ -930,7 +930,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `inline-code` | `Code` | `inline-code` (maps) |
 | `code` | `Code` | `code` (maps) |
 | `code[src]` | `Code` | `code` (maps) |
-| `code-block[src]` | `CodeBlock` | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>)** |
+| `code-block[src]` | `CodeBlock` | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>)** |
 | `code-block.cell[options]` | `CodeBlock.cell[options]` | `code-block` (degrades) |
 | `code-block` | `CodeBlock` | `code-block` (maps) |
 | `inline-math` | `Math[type=InlineMath]` | `inline-math` (maps) |
@@ -1335,7 +1335,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-remark> | maps; of its 4 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
+| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 17 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
@@ -1662,7 +1662,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-remark> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
+| <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 12 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |

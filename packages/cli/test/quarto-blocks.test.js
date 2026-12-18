@@ -82,7 +82,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.match(emd, /<fig #fig:cup src=cup\.png[^>|]*\| A cup>/, emd);
     // The commonest case in a paper: the figure, labelled and captioned, holding the code; the cell's own line says nothing ran.
-    assert.match(emd, /<fig #fig:curve>\s*<``` \.cell r \|plot\(1:10\)\s*```>\s*<caption \| A curve>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:curve>\s*<``` \.cell r \|\nplot\(1:10\)\s*```>\s*<caption \| A curve>\s*<\/fig>/, emd);
     assert.match(said, /A code cell is kept as a listing of its code and not run/, said);
     // The panels: the figure round them has no picture of its own; each picture stands once, in its panel.
     assert.match(emd, /<fig #fig:pair>\s*<fig #fig:left src=left\.png[^>|]*\| Left>\s*<fig #fig:right src=right\.png[^>|]*\| Right>\s*<caption \| Two panels>\s*<\/fig>/, emd);
@@ -99,7 +99,7 @@ export function run_tests() {
         'See @tbl-model.', ''].join('\n'),
     }, 'model.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<``` \.cell r \|knitr::kable\(head\(cars\)\)\s*```>\s*The first cars/, emd);
+    assert.match(emd, /<``` \.cell r \|\nknitr::kable\(head\(cars\)\)\s*```>\s*The first cars/, emd);
     assert.ok(!idsOf(emd).has('tab:model'), `no table, so no table's label:\n${emd}`);
     assert.match(said, /holds no table/, said);
     assert.match(emd, /<table #tab:more [^>]*caption="More caption"[^]*?<\/table>\s*A note under the table\./, emd);
@@ -114,8 +114,8 @@ export function run_tests() {
         'See @lst-hello and @lst-sum.', ''].join('\n'),
     }, 'listings.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<fig #fig:hello type=code>\s*<?```\s?python\s*\|?print\("hello"\)\s*```>?\s*<caption \| A greeting>\s*<\/fig>/, emd);
-    assert.match(emd, /<fig #fig:sum type=code>\s*<?```\s?python\s*\|?x = 1 \+ 2\s*```>?\s*<caption \| A sum>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:hello type=code>\s*<?```\s?python\s*\|?\s*print\("hello"\)\s*```>?\s*<caption \| A greeting>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:sum type=code>\s*<?```\s?python\s*\|?\s*x = 1 \+ 2\s*```>?\s*<caption \| A sum>\s*<\/fig>/, emd);
     assert.ok(!/<cite/.test(emd), `a reference to a listing is no citation:\n${emd}`);
     assert.deepEqual(unreached(emd), [], emd);
     assert.ok(!BLOCK_NOT_KEPT.test(said), said);

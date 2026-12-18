@@ -1676,6 +1676,10 @@
       "tagname": "inline-math"
     },
     {
+      "bare": " lang  …    (each fence on its own line)",
+      "tagname": "code-block"
+    },
+    {
       "bare": "\\",
       "tagname": "table"
     },
