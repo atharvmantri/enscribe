@@ -90,10 +90,13 @@ install lines and the license.
 
 A generated book may carry a **preserved hand-authored chapter** — narrative the per-element
 template cannot express, sitting inside a generated book as a real chapter. They are the
-Enscribe Vocabulary's **Showcase**, and the Authoring Guide's **Tags across lines** (how far any tag
-reaches — lines, blank lines, a missing `>`; #562) and **Multi-file documents** (the `src` /
-`<include>` transclusion path — a conceptual model, not a per-element reference). The mechanism is
-deliberately narrow:
+Enscribe Vocabulary's **Showcase**, and the Authoring Guide's **Tables** (every way to write a table,
+and which to choose; #808), **Tags across lines** (how far any tag reaches — lines, blank lines, a
+missing `>`; #562) and **Multi-file documents** (the `src` / `<include>` transclusion path — a
+conceptual model, not a per-element reference). The Authoring Guide lists its hand-written chapters
+after the generated ones, the most used subjects first. A sentence in such a chapter that says a
+form it teaches does not work yet links that fault's issue, and goes when the fault is mended
+(ruled 2026-12-18). The mechanism is deliberately narrow:
 
 - The generator **emits the index reference** to the chapter (via each surface's `extra` list) but
   **never writes the chapter body**. The body is hand-authored and committed once; the reference is

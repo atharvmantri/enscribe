@@ -42,6 +42,7 @@ export const KNOWN_FAILURES = {
   'docs-source/authoring_guide/quotation-and-sourcing.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/sigil-tag-shorthand.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/structural-scaffolding.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/authoring_guide/tables.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/tags-across-lines.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/bring-your-document/index.emd': { latex: ['Q1'] },
   'docs-source/design/index.emd': { latex: ['Q1'] },

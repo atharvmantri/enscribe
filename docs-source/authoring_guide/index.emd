@@ -21,5 +21,6 @@
 <chapter src="declarations-and-metadata.emd" | Declarations & metadata>
 <chapter src="config-options.emd" | Config options>
 <chapter src="structural-scaffolding.emd" | Structural scaffolding>
+<chapter src="tables.emd" | Tables>
 <chapter src="tags-across-lines.emd" | Tags across lines>
 <chapter src="multi-file-documents.emd" | Multi-file documents>
