@@ -1,6 +1,6 @@
 {
   "name": "@enscribejs/cli",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "The `enscribe` command-line tool — render Enscribe documents to HTML, exchange JATS XML (export and import), import other formats via a pandoc bridge, and rewrite source between authoring registers.",
   "keywords": [
     "enscribe",
@@ -46,8 +46,8 @@
     "test": "node test/run.js && node test/jats-export.test.js"
   },
   "dependencies": {
-    "@enscribejs/ehtml": "0.5.1",
-    "@enscribejs/enscribe": "0.5.1",
+    "@enscribejs/ehtml": "0.6.0",
+    "@enscribejs/enscribe": "0.6.0",
     "@unified-latex/unified-latex-util-pegjs": "^1.8.4",
     "js-yaml": "^4.3.2",
     "mathml-to-latex": "^1.5.0",

@@ -1,4 +1,4 @@
-// The docs site's old addresses (#719). Until 0.5.2 the site had a second, live copy of itself under /live/, where its
+// The docs site's old addresses (#719). Until 0.6.0 the site had a second, live copy of itself under /live/, where its
 // pages could be edited. Each page now has its own editor, so /live/ is one small page that sends a reader on:
 //
 //   /live/                              → /
