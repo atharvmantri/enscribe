@@ -3345,13 +3345,13 @@ const _fig = Object.freeze({
             "center",
             "full-width",
           ],
-          "notes": "How the figure is positioned in the document flow. Affects\nrendering only; not exported to JATS.\n",
+          "notes": "Where the picture stands in the column: centred (center, the\ndefault), at its left or right edge, or as wide as it\n(full-width, the same as width=100%). No text flows beside the\npicture. Affects rendering only; not written to Quarto, LaTeX or\nJATS, and the export says so (render-quality RQ-FRM-S9, #832).\n",
         },
         "width": {
           "maps_to": {
             "html": "data-width",
           },
-          "notes": "Suggested rendered width. Can be a CSS length (e.g., \"300px\",\n\"50%\") or a relative value.\n",
+          "notes": "The picture's width: a share of the column (`50%`, half of it) or a\nlength (`5cm`, `2in`, `300px`; a bare number is pixels). The picture\ntakes it, not its caption, and it is never wider than the column,\nso on a phone a share shrinks with the screen. Anything else is not\na width: the run says so, and the picture keeps its own size; a\nfigure with no picture says that the width sizes a picture\n(render-quality RQ-FRM-M11, RQ-FRM-S9, #832). Written to Quarto and\nLaTeX; JATS has no width for a picture.\n",
         },
         "type": {
           "maps_to": {

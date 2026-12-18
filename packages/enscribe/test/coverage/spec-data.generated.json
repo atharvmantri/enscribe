@@ -272,6 +272,12 @@
       "asserts": "an `<aside>` keeps the semantic `<aside>` element (it is **not** wrapped in `<figure>`, since `<figcaption>` is invalid outside `<figure>`); its title renders `<p class=\"title\">` (first child) and its caption `<p class=\"caption\">` (last child), using the same `.title`/`.caption` hooks (`RQ-FRM-S5`/`S6`). `+border` (default **on** for `<aside>`) adds `frameable-border`. A numbered `<aside>` joins its **own** `Box` counter (`<box-label>Box N.</box-label>`), not the figure counter, and is unnumbered by default. The `type` kwarg is preserved as `data-aside-type`."
     },
     {
+      "id": "RQ-FRM-M11",
+      "area": "RQ-FRM",
+      "kind": "M",
+      "asserts": "a `<fig>` with a picture (`src`) and a `width` keeps `data-width` on its `<figure>` (the document's word, as before), and its `<img>` carries the width as one custom property, `style=\"--enscribe-picture-width: 50%\"`, which `RQ-FRM-S9` applies. The handler checks the value first: a share (`50%`), a length (`5cm`, `2in`, `300px`, `12em`, any CSS length unit) or a bare number (pixels, as HTML's own `width` and Pandoc read it, written `300px`). Anything else is not a width: the run says so once, naming it, and the picture keeps its own size (no property). A `<fig>` with a `width` and no picture (a figure holding a diagram or a table) gets no property, and the run says that the width sizes a picture and that this figure has none."
+    },
+    {
       "id": "RQ-FRM-S1",
       "area": "RQ-FRM",
       "kind": "S",
@@ -318,6 +324,12 @@
       "area": "RQ-FRM",
       "kind": "S",
       "asserts": "a picture marked `logo` is a one-colour mark: drawn in one dark colour on a clear ground, as a logo usually is. The class goes on the element that shows the picture: `<fig .logo src=… />` (the class lands on the `<figure>`), or a website's `<meta>` for the site's icon in its top bar (`master-document.md`, the website's chrome). On a dark page the stylesheet draws it light (`:is(figure.logo, .enscribe-site-brand.logo) img { filter: invert(1) }`: those two and no other; a `.logo` elsewhere, on a box of pictures say, turns nothing), keyed to the same switch as the dark palette: the root's `data-theme-variant=\"dark\"`, or the reader's dark setting (`prefers-color-scheme: dark`) when the root does not say `data-theme-variant=\"light\"`. Those are the two scopes of the generated dark blocks; a filter is not a colour token, so the dark generator does not carry it, and the rule restates the two scopes as `hover-preview.css` does. One colour inverted is one colour, so a mark drawn so comes out exact; a picture in several colours is not marked, since its colours would be inverted too. Unmarked pictures are drawn as they are, in light and in dark."
+    },
+    {
+      "id": "RQ-FRM-S9",
+      "area": "RQ-FRM",
+      "kind": "S",
+      "asserts": "what an author expects: `width=50%` gives a picture half the width of the column. The width is CSS's own share of the box the picture stands in: the reading column, or a box with a width of its own (one of two side-by-side boxes, a minipage). The picture takes it, not its caption, which keeps the column's width, as in LaTeX (`\\includegraphics[width=…]`) and Quarto (`{width=50%}`). `figure[data-width] > img` takes `width: var(--enscribe-picture-width, auto)`, so a width the handler did not write leaves the picture its own size. `max-width: 100%` stays, so a length is never wider than the column and a phone's narrower column shrinks a share with it; nothing is drawn outside the column (`RQ-DOC-S6`). `align` places the picture in the column, with no text flowing beside it (that is wrapping, LaTeX's `wrapfigure`, which is not built; Quarto's `fig-align` is the same placing): none or `center`, centred, as before (`margin: 0 auto`); `left` at the column's left edge; `right` at its right edge; `full-width` as wide as the column, the same as `width=100%`."
     },
     {
       "id": "RQ-DSL-M1",

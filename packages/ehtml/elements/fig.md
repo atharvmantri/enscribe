@@ -70,13 +70,22 @@ enscribe_attributes:
       maps_to: data-align
       values: [left, right, center, full-width]
       notes: |
-        How the figure is positioned in the document flow. Affects
-        rendering only; not exported to JATS.
+        Where the picture stands in the column: centred (center, the
+        default), at its left or right edge, or as wide as it
+        (full-width, the same as width=100%). No text flows beside the
+        picture. Affects rendering only; not written to Quarto, LaTeX or
+        JATS, and the export says so (render-quality RQ-FRM-S9, #832).
     width:
       maps_to: data-width
       notes: |
-        Suggested rendered width. Can be a CSS length (e.g., "300px",
-        "50%") or a relative value.
+        The picture's width: a share of the column (`50%`, half of it) or a
+        length (`5cm`, `2in`, `300px`; a bare number is pixels). The picture
+        takes it, not its caption, and it is never wider than the column,
+        so on a phone a share shrinks with the screen. Anything else is not
+        a width: the run says so, and the picture keeps its own size; a
+        figure with no picture says that the width sizes a picture
+        (render-quality RQ-FRM-M11, RQ-FRM-S9, #832). Written to Quarto and
+        LaTeX; JATS has no width for a picture.
     type:
       maps_to: data-figure-type
       values: [image, table, code, equation, diagram, multi-part, other]
@@ -297,9 +306,9 @@ A figure without `src` whose caption is given apart: the table is its body, and 
 
 `alt` — alt text for the generated image. Recommended for accessibility. When not specified and `src` is present, the handler falls back to the figcaption text.
 
-`align` — `left`, `right`, `center`, or `full-width`. Layout positioning for the figure.
+`align` — `left`, `right`, `center` (the default) or `full-width`: where the picture stands in the column, with no text flowing beside it; `full-width` is the column's width.
 
-`width` — suggested rendered width. CSS length values or relative percentages.
+`width` — the picture's width: a share of the column (`50%`) or a length (`5cm`, `300px`; a bare number is pixels). The picture takes it, not its caption, and never more than the column.
 
 `type` — classifies the figure's content for rendering and JATS export. Common values: `image` (default), `table`, `code`, `equation`, `diagram`, `multi-part`.
 

@@ -572,6 +572,16 @@ styling), and the external DSLs (§9, which share the figure counter).
   `<aside>`) adds `frameable-border`. A numbered `<aside>` joins its **own** `Box`
   counter (`<box-label>Box N.</box-label>`), not the figure counter, and
   is unnumbered by default. The `type` kwarg is preserved as `data-aside-type`.
+- **`RQ-FRM-M11`** (#832, a picture's width) — a `<fig>` with a picture (`src`) and a
+  `width` keeps `data-width` on its `<figure>` (the document's word, as before), and its
+  `<img>` carries the width as one custom property,
+  `style="--enscribe-picture-width: 50%"`, which `RQ-FRM-S9` applies. The handler checks
+  the value first: a share (`50%`), a length (`5cm`, `2in`, `300px`, `12em`, any CSS
+  length unit) or a bare number (pixels, as HTML's own `width` and Pandoc read it,
+  written `300px`). Anything else is not a width: the run says so once, naming it, and
+  the picture keeps its own size (no property). A `<fig>` with a `width` and no picture
+  (a figure holding a diagram or a table) gets no property, and the run says that the
+  width sizes a picture and that this figure has none.
 
 **Stylesheet predicates:**
 
@@ -637,12 +647,23 @@ styling), and the external DSLs (§9, which share the figure counter).
   inverted is one colour, so a mark drawn so comes out exact; a picture in several
   colours is not marked, since its colours would be inverted too. Unmarked
   pictures are drawn as they are, in light and in dark.
+- **`RQ-FRM-S9`** (#832, a picture's width and place) — what an author expects:
+  `width=50%` gives a picture half the width of the column. The width is CSS's own
+  share of the box the picture stands in: the reading column, or a box with a width of
+  its own (one of two side-by-side boxes, a minipage). The picture takes it, not its
+  caption, which keeps the column's width, as in LaTeX (`\includegraphics[width=…]`)
+  and Quarto (`{width=50%}`). `figure[data-width] > img` takes
+  `width: var(--enscribe-picture-width, auto)`, so a width the handler did not write
+  leaves the picture its own size. `max-width: 100%` stays, so a length is never wider
+  than the column and a phone's narrower column shrinks a share with it; nothing is
+  drawn outside the column (`RQ-DOC-S6`). `align` places the picture in the column,
+  with no text flowing beside it (that is wrapping, LaTeX's `wrapfigure`, which is not
+  built; Quarto's `fig-align` is the same placing): none or `center`, centred, as
+  before (`margin: 0 auto`); `left` at the column's left edge; `right` at its right
+  edge; `full-width` as wide as the column, the same as `width=100%`.
 
-**Out of spec.** Visual application of `figure[data-align]` (left/right float)
-and `figure[data-width]` is theme territory — the markup carries the attributes;
-the default theme does not float or size. Raw-mode and parse-error table classes
-(`table-parse-error`) are error affordances, not part of the well-rendered
-contract.
+**Out of spec.** Raw-mode and parse-error table classes (`table-parse-error`) are
+error affordances, not part of the well-rendered contract.
 
 ---
 
