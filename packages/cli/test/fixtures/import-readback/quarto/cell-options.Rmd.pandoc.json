@@ -1,0 +1,135 @@
+{
+ "pandoc": "3.10",
+ "from": "quarto.lua-smart",
+ "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+ "source-sha256": "0b767ef947e83c20c2403c4c6d9dc514932c2363ba323c7b2275a32fccaddbdd",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "output": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "bookdown::html_document2"
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Chunks"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "labelled"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "their"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "lines"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      []
+     ],
+     "#| label: two\n#| fig.cap: \"A curve from the option lines.\"\n#| echo: false\nplot(2)"
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "three, fig.cap=\"From the header.\""
+       ]
+      ]
+     ],
+     "#| fig.cap: \"The line wins.\"\nplot(3)"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "See"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Figure"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(fig:two)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(fig:three)."
+     }
+    ]
+   }
+  ],
+  "log": []
+ }
+}
