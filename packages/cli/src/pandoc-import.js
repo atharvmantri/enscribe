@@ -824,7 +824,7 @@ export const PANDOC_SIDE = Object.freeze({
  * @param {Record<string, Function>} cases - row id → (node, at) => boolean
  */
 export function loadPandocRows(rows, cases, name = "the table of Pandoc's tree", text = INTERCHANGE.pandoc.text ?? []) {
-  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text, complete: true });
+  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text });
 }
 
 // ─── The cases: what a node holds or where it sits, by row id ───────────────
