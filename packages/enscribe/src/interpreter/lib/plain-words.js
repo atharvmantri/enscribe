@@ -10,6 +10,7 @@
 // mathematics, and code, as typed (mathematics as its TeX). An error's mark is left out: it is no word of the author's.
 
 const LEFT_OUT = new Set(['note', '__note-marker', '__ref-error', '__cite-error']);
+const VALUE_HOLDERS = new Set(['inlineCode', 'inlineMath', 'math', 'code']);
 
 /** The text of a citation's formatted HTML: its tags left out, its few character references read. */
 const htmlText = (html) => String(html)
@@ -27,8 +28,10 @@ function wordsOf(node) {
     // As typed, without the spaces a sign's delimiters hold (`<$ y $>` is `y`): they are no part of its TeX.
     if (typeof node.content === 'string') return node.content.trim();
   }
-  // An mdast node that holds its words as a value (inline code or mathematics before the gate makes it a tag).
-  if (typeof node.value === 'string') return node.value;
+  // An mdast node that holds its words as a value: inline code or mathematics before the gate makes it a tag. Raw HTML
+  // (a comment) is no word of the content.
+  if (VALUE_HOLDERS.has(node.type)) return String(node.value ?? '').trim();
+  if (node.type === 'html') return '';
   const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
   return kids.map(wordsOf).join('');
 }
