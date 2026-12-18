@@ -15,7 +15,7 @@ E = m c^2,
 $$> where m is the mass.
 </code-block>
 
-<minipage #mp:tal-span>
+<minipage #mp:tal-span -numbered>
 The energy is <$$
 E = m c^2,
 $$> where m is the mass.
@@ -35,7 +35,7 @@ A claim.<note | The first paragraph of the note.
 The second paragraph of the note.> The sentence goes on.
 </code-block>
 
-<minipage #mp:tal-blank>
+<minipage #mp:tal-blank -numbered>
 A claim.<note | The first paragraph of the note.
 
 The second paragraph of the note.> The sentence goes on.
@@ -77,7 +77,7 @@ A second result holds for every odd prime.
 <note | This one stands alone.>
 </code-block>
 
-<minipage #mp:tal-own-line>
+<minipage #mp:tal-own-line -numbered>
 The result holds for every prime.
 <note | Proved in the appendix.>
 
@@ -99,7 +99,7 @@ that closes on the next line>.
 </list>
 </code-block>
 
-<minipage #mp:tal-list-item>
+<minipage #mp:tal-list-item -numbered>
 <list>
 <li> The first item, whose sentence
 goes on over a second line.
@@ -125,7 +125,7 @@ before <b>some bold words
 that wrap to the next line</b> and after.
 </code-block>
 
-<minipage #mp:tal-long-form-wrap>
+<minipage #mp:tal-long-form-wrap -numbered>
 before <b>some bold words
 that wrap to the next line</b> and after.
 </minipage>
@@ -142,7 +142,7 @@ The hidden text.
 </details>
 </code-block>
 
-<minipage #mp:tal-long-form>
+<minipage #mp:tal-long-form -numbered>
 <details><summary>Click to open</summary>
 
 The hidden text.
@@ -167,7 +167,7 @@ Warning.
 After.
 </code-block>
 
-<minipage #mp:tal-long-form-line>
+<minipage #mp:tal-long-form-line -numbered>
 Before.
 
 <b>
@@ -197,7 +197,7 @@ Some <b | bold text whose closer was forgotten.
 The bold runs on to the next closer, which here is the one in 3 > 2.
 </code-block>
 
-<minipage #mp:tal-runs-on>
+<minipage #mp:tal-runs-on -numbered>
 Some <b | bold text whose closer was forgotten.
 
 The bold runs on to the next closer, which here is the one in 3 > 2.
@@ -213,7 +213,7 @@ Some text <b | that is never closed
 The next paragraph still renders.
 </code-block>
 
-<minipage #mp:tal-unclosed>
+<minipage #mp:tal-unclosed -numbered>
 Some text <b | that is never closed
 
 The next paragraph still renders.
