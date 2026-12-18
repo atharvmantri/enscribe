@@ -102,8 +102,11 @@ export function detectStrictMode(tree, option) {
   let mode = 'off';
   (function scan(nodes) {
     for (const node of nodes ?? []) {
-      if (isEnscribeTag(node, 'config') && VALID_MODES.has(node.kwargs?.['strict-mode'])) {
-        mode = node.kwargs['strict-mode']; // document order: later <config> wins
+      if (isEnscribeTag(node, 'config') && node.kwargs?.['strict-mode'] != null) {
+        // Document order: a later <config> wins. A word that is not a mode is no setting (#529), as
+        // config discovery warns ("the default applies"): like a later entry, it puts the mode back to off.
+        const written = node.kwargs['strict-mode'];
+        mode = VALID_MODES.has(written) ? written : 'off';
       }
       if (Array.isArray(node.children)) scan(node.children);
       if (isEnscribeTag(node) && Array.isArray(node.content) && !node.isOpaqueContent) scan(node.content);

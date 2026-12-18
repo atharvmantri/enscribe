@@ -449,8 +449,8 @@ export function run() {
   // and four elements: labelled, unlabelled, unlabelled +numbered, labelled -numbered. The
   // element's own flag wins; then the document's true or false for its kind; then "it has a
   // label". With no setting the label decides. (The retired word `labeled` never reaches the
-  // map — config discovery leaves it out, config-discovery.test.js; what an unknown word reads
-  // as is #529's.) An element with no number and no label is not registered (nothing could
+  // map — config discovery leaves it out, config-discovery.test.js; nor does a word the key does
+  // not take, #529.) An element with no number and no label is not registered (nothing could
   // refer to it) — the same for every kind: no kind has a default of its own.
   {
     const { CONFIG_KEY, NUMBERED_TAGNAMES } = numberingModule;

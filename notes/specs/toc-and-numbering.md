@@ -41,7 +41,7 @@ for its kind or its own flag says otherwise (`interpreter.md` §3.7). A label do
 | `toc-depth` | integer | `3` | Deepest heading level included in the listing (`3` = levels 1–3). |
 | `toc-title` | string | `"Contents"` | Heading shown above the listing. |
 | `toc-location` | `body` \| `left` \| `right` | `body` | Where the contents render. `body` = inline near the top; `left`/`right` = a sticky margin sidebar — a "floating" contents that follows the reader as they scroll. |
-| `toc-expand` | integer \| `all` \| `none` | `1` | Levels expanded initially in a collapsible sidebar listing; deeper levels auto-expand as the reader scrolls. No effect on a `body` listing, which is shown in full. |
+| `toc-expand` | integer (`0` = none) \| `all` | `1` | Levels expanded initially in a collapsible sidebar listing; deeper levels auto-expand as the reader scrolls. No effect on a `body` listing, which is shown in full. |
 
 A **floating** contents — the on-this-page sidebar used by the docs site and the example documents — is
 simply `toc-location: right` (or `left`): a sidebar location is sticky and scroll-aware by nature, so

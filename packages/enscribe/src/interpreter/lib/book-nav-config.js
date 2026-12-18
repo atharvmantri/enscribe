@@ -19,8 +19,8 @@ import { readConfigBool } from './config-helpers.js';
 import { ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
 
 const SPLIT_BY_VALUES = new Set(['chapter', 'section', 'none']);
-// #459 part 1: the two nav-placement enums. A bad value falls back to the default side (the
-// validateConfigValue warning at config-discovery already told the author); the default sides
+// #459 part 1: the two nav-placement enums. A bad value never reaches here: config discovery warns
+// and leaves it out of the map (#529), so the default side applies; the default sides
 // (rail left, on-this-page right) reproduce today's layout, so a book that sets neither is byte-stable.
 const NAV_SIDE_VALUES = new Set(['left', 'right']);
 const readNavSide = (configMap, key, dflt) => {
