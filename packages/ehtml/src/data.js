@@ -3345,13 +3345,13 @@ const _fig = Object.freeze({
             "center",
             "full-width",
           ],
-          "notes": "Where the picture stands in the column, with no text flowing\nbeside it. It is centred (center, the default), at the column's\nleft or right edge, or as wide as the column (full-width, the\nsame as width=100%). Affects rendering only; not written to Quarto, LaTeX or\nJATS, and the export says so (render-quality RQ-FRM-S9, #832).\n",
+          "notes": "Where the picture stands in the column, with no text flowing\nbeside it. It is centred (center, the default), at the column's\nleft or right edge, or as wide as the column (full-width, whatever\n`width` says). It places the picture on the page; what each export\ndoes with it is in the interchange tables. On a figure with no\npicture, the run says that it places a picture and this figure has\nnone (render-quality RQ-FRM-S9, #832).\n",
         },
         "width": {
           "maps_to": {
             "html": "data-width",
           },
-          "notes": "The picture's width, as a share of the column or as a length. `50%`\nis half of the column; `5cm`, `2in` and `300px` are lengths, and a\nbare number is pixels. The picture\ntakes it, not its caption, and it is never wider than the column,\nso on a phone a share shrinks with the screen. Anything else is not\na width: the run says so, and the picture keeps its own size; a\nfigure with no picture says that the width sizes a picture\n(render-quality RQ-FRM-M11, RQ-FRM-S9, #832). Written to Quarto and\nLaTeX; JATS has no width for a picture.\n",
+          "notes": "The picture's width, as a share of the column or as a length. `50%`\nis half of the column; a length is in `cm`, `mm`, `in`, `pt`, `pc`,\n`px` or `em` (`5cm`, `300px`), the lengths a page and the files an\nexport writes both carry, and a bare number is pixels. The picture\ntakes it, not its caption, and it is never wider than the column,\nso on a phone a share shrinks with the screen. Anything else, and a\nwidth of zero, is not a width: the run says so, and the picture\nkeeps its own size. On a figure with no picture, the run says that\nthe width sizes a picture and this figure has none; beside\n`align=full-width` it is not used, and the run says so\n(render-quality RQ-FRM-M11, RQ-FRM-S9, #832).\n",
         },
         "type": {
           "maps_to": {

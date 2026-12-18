@@ -575,13 +575,20 @@ styling), and the external DSLs (§9, which share the figure counter).
 - **`RQ-FRM-M11`** (#832, a picture's width) — a `<fig>` with a picture (`src`) and a
   `width` keeps `data-width` on its `<figure>` (the document's word, as before), and its
   `<img>` carries the width as one custom property,
-  `style="--enscribe-picture-width: 50%"`, which `RQ-FRM-S9` applies. The handler checks
-  the value first: a share (`50%`), a length (`5cm`, `2in`, `300px`, `12em`, any CSS
-  length unit) or a bare number (pixels, as HTML's own `width` and Pandoc read it,
-  written `300px`). Anything else is not a width: the run says so once, naming it, and
-  the picture keeps its own size (no property). A `<fig>` with a `width` and no picture
-  (a figure holding a diagram or a table) gets no property, and the run says that the
-  width sizes a picture and that this figure has none.
+  `style="--enscribe-picture-width: 50%"`, which `RQ-FRM-S9` applies. The value is read
+  first, by one statement that the export to Pandoc asks too: a share (`50%`), a length
+  in `cm`, `mm`, `in`, `pt`, `pc`, `px` or `em` (`5cm`, `2in`, `300px`, `12em`), or a
+  bare number (pixels, as HTML's own `width` and Pandoc read it, written `300px`). These
+  are the widths a page and every file Pandoc writes both carry: Pandoc 3.10 drops the
+  other CSS lengths (`rem`, `ex`, `ch`, `vw`, `q`). The width is written with its
+  leading zero and its unit in small letters (`.5CM` is `0.5cm`), as Pandoc reads it,
+  on the page and in an export. A width of zero is none: it would hide the picture.
+  Anything else is not a width: the run says so once, naming it, and the picture keeps
+  its own size (no property, and an export writes none). A `<fig>` with a `width` or an
+  `align` and no picture (a figure holding a diagram or a table) gets no property, and
+  the run says, first and whatever the width says, that the width sizes a picture (the
+  align places one) and that this figure has none. Beside `align=full-width`, which is
+  the column's width, a width is not used, and the run says so.
 
 **Stylesheet predicates:**
 
@@ -649,8 +656,7 @@ styling), and the external DSLs (§9, which share the figure counter).
   pictures are drawn as they are, in light and in dark.
 - **`RQ-FRM-S9`** (#832, a picture's width and place) — what an author expects:
   `width=50%` gives a picture half the width of the column. The width is CSS's own
-  share of the box the picture stands in: the reading column, or a box with a width of
-  its own (one of two side-by-side boxes, a minipage). The picture takes it, not its
+  share of the box the figure stands in, which is the reading column. The picture takes it, not its
   caption, which keeps the column's width, as in LaTeX (`\includegraphics[width=…]`)
   and Quarto (`{width=50%}`). `figure[data-width] > img` takes
   `width: var(--enscribe-picture-width, auto)`, so a width the handler did not write
@@ -660,7 +666,8 @@ styling), and the external DSLs (§9, which share the figure counter).
   with no text flowing beside it (that is wrapping, LaTeX's `wrapfigure`, which is not
   built; Quarto's `fig-align` is the same placing): none or `center`, centred, as
   before (`margin: 0 auto`); `left` at the column's left edge; `right` at its right
-  edge; `full-width` as wide as the column, the same as `width=100%`.
+  edge; `full-width` as wide as the column, the same as `width=100%`, whatever `width`
+  says (`figure[data-align="full-width"] > img` comes after the width's rule).
 
 **Out of spec.** Raw-mode and parse-error table classes (`table-parse-error`) are
 error affordances, not part of the well-rendered contract.
