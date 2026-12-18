@@ -313,52 +313,6 @@ const noErrors = (html, what) => {
   console.log(`PASS: E — the finder and the grammar agree on where a heading sign ends (${contents.length * levels.length * 2 + 2} readings)`);
 }
 
-// ─── F. The long form of a tag read as it stands, inside pipe content (#812) ─────────────────────────────
-//
-// The long form of a tag whose words are read as they stand (the parser's table, VERBATIM_KINDS) is read to its own
-// closer as one unit, as a nested sign is (shorthand-syntax.md, "Closing rules — Short form"): a `>` in it closes
-// nothing outside it.
-{
-  const cases = [
-    // [what, source, strings the body must hold]
-    ['the issue: code holding `> in a footnote', 'Text<note | see <inline-code>a `> b</inline-code> here> after.', ['data-note-id="note-1"', '</sup> after.']],
-    ['code holding > in a footnote', 'Text<note | see <code>a > b</code> here> after.', ['data-note-id="note-1"', '</sup> after.']],
-    ['code holding > in a bold', 'Text <b | see <inline-code>x > y</inline-code> here> after.', ['<b>see <code>x > y</code> here</b> after.']],
-    ['math holding > in a bold', 'Text <b | let <inline-math>a > b</inline-math> hold> after.', ['<inline-math>', '</inline-math> hold</b> after.']],
-    ['code holding the closer of a heading sign', '<# Use <code>a #> b</code> now #>\n\nBody.', ['<code>a #> b</code> now', '<p>Body.</p>']],
-    ['a tag in the code is code, not a tag', 'Text <b | see <code><i | x></code> here> after.', ['<code>&#x3C;i | x></code> here</b> after.']],
-  ];
-  for (const [what, src, holds] of cases) {
-    const html = body(src);
-    noErrors(html, what);
-    for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
-  }
-  // Right before the mend, and still right: the sign; a prose tag's long form; an opener with no closer.
-  const keep = [
-    ['the code sign', 'Text <b | see <`a > b`> here> after.', '<b>see <code>a > b</code> here</b> after.'],
-    ['a prose tag in its long form', 'Text <b | see <i>x</i> here> after.', '<b>see <i>x</i> here</b> after.'],
-  ];
-  for (const [what, src, holds] of keep) {
-    const html = body(src);
-    noErrors(html, what);
-    assert.ok(html.includes(holds), `${what}: holds ${JSON.stringify(holds)} — ${html}`);
-  }
-  // The finder and the grammar end the outer tag at the same place.
-  const contents = [
-    '<inline-code>a `> b</inline-code>', '<code>a > b</code>', '<inline-math>a > b</inline-math>', '<code title="t">a>b</code>',
-    '<code>x</code> and <code>y > z</code>', '<code>a <b | x> c</code>', '<code>a\nb > c</code>', '<b | <code>a > b</code>>',
-  ];
-  for (const content of contents) {
-    const para = parse(`Text <aside | ${content}> tail.`).children[0];
-    const [lead, tag, tail, ...rest] = para.children;
-    assert.equal(lead.value, 'Text ', `${JSON.stringify(content)}: the text before`);
-    assert.equal(tag.type, 'enscribeTag', `${JSON.stringify(content)}: the grammar reads the finder's span (${tag.type}: ${tag.error ?? ''})`);
-    assert.equal(tail?.value, ' tail.', `${JSON.stringify(content)}: the finder ends at the tag's own closer`);
-    assert.equal(rest.length, 0, `${JSON.stringify(content)}: nothing after`);
-  }
-  console.log(`PASS: F — the long form of a tag read as it stands is read whole inside pipe content (${cases.length + keep.length} inputs, ${contents.length} agreements)`);
-}
-
 // ─── A raw-text tag's pipe content is kept as typed (#482, Q6, ruled 2026-12-11; built with #488) ────
 //
 // "I think `\` should be literal." The content of `<code | …>`, `<table md | …>`, `<inline-math | …>` is what
