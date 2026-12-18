@@ -179,8 +179,8 @@ Canonical,most,yes,yes
 ```>
 
 The first line is the header; each line after it is a row. The <`caption`>
-attribute is rendered below the table, and the table number is added for you.
-Rendered, it is:
+attribute is rendered below the table, and the id, <`#tab:layers`>, gives the
+table its number, which Enscribe adds for you. Rendered, it is:
 
 <table #tab:layers csv caption="The three authoring forms compared. All three compile to identical eHTML, so the choice between them is ergonomic, not semantic.">
 Form,Keystrokes,Carries an id,Round-trips from eHTML
@@ -195,11 +195,13 @@ fit it.
 
 <# A figure #>
 
-A <`<fig>`> interrupts the text flow, carries an optional caption, and is
-numbered automatically — you never type the number. Figures, tables, code blocks,
-and the rest share this one <i | frameable> capability, so they all behave the same
-way: caption below, number folded in, an optional border. The image source can be
-a local path or a URL:
+A <`<fig>`> interrupts the text flow and carries an optional caption. Give it
+an id, as this one has, and it is numbered as well — you never type the number.
+Without an id it has no number, unless you turn numbering on for every figure.
+Figures, tables, code blocks, and the rest share this one <i | frameable>
+capability, so they all behave the same way: caption below, the number folded
+into it when there is one, an optional border. The image source can be a local
+path or a URL:
 
 <fig #fig:pipeline src=pipeline.svg | The Enscribe pipeline in one breath — shorthand is parsed, <i | lifted> to canonical eHTML, then rendered to themed HTML, with JATS export hanging off the same canonical form.>
 
@@ -246,8 +248,8 @@ table, renumber nothing — the references follow.
 <# Naming things: a definition #>
 
 The theorem family — <`<theorem>`>, <`<lemma>`>, <`<proof>`>, and friends — gives formal
-statements their own numbered, styled blocks, each on its own counter. A
-<`<definition>`> is the plainest member, and this guide has been leaning on one term
+statements their own styled blocks, numbered, as figures are, when they carry an
+id. A <`<definition>`> is the plainest member, and this guide has been leaning on one term
 that earns it:
 
 <definition #def:layer1 name=eHTML | <i | eHTML> is the canonical, semantic-HTML form an Enscribe document compiles to: custom elements such as <`<section>`>, <`<fig>`>, and <`<cite>`> that record what each piece of content <i | is>, not merely how it looks. It is the archival source of truth — the form the shorthand lifts to, and the form that exports cleanly to JATS.>
