@@ -9,8 +9,10 @@ html_output:
   notes: |
     The vocabulary entry key is "code-block", but the rendered HTML does NOT
     use a <code-block> wrapping element. The handler emits <pre><code ...>
-    directly, matching the output of markdown fenced code blocks. The element
-    field is used only as a dispatch key for the interpreter.
+    directly. A Markdown fence is this element too: the gate makes it one, its
+    first line read as the sign's opener (notes/specs/interpreter.md, "Fenced
+    code: one node in three spellings"; #480). The element field is used only
+    as a dispatch key for the interpreter.
 enscribe_attributes:
   id:
     maps_to: id
@@ -78,8 +80,10 @@ jats_counterpart:
 
 # `<code-block>`
 
-Block code sigil — a fenced code block with optional language, id, and classes.
-The content is verbatim code rendered as `<pre><code>`.
+A block of code, with an optional language, id, classes and attributes. It is
+written as the sign `` <``` … ```> ``, in the long form `<code-block>…</code-block>`,
+or as a Markdown fence; the three are one element. The content is verbatim code
+rendered as `<pre><code>`.
 
 ## Authoring syntax
 
@@ -101,6 +105,19 @@ sigil body is treated as opaque content with no language extraction.
 
 Id and classes are placed on `<code>`, not `<pre>`. The language class
 (`language-X`) is added before any sigil-provided classes.
+
+## Markdown fence
+
+~~~~
+```python #code:example
+def f(): return 1
+```
+~~~~
+
+The fence is the same element. Its first line is read as the sign's opener is, so
+the language, `#id`, `.class` and attributes go there. Its text is the lines between
+the fences. A first line that cannot be read keeps its first word as the language,
+and the run says which words were not read.
 
 ## No-pipe form
 

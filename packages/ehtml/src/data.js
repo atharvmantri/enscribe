@@ -1900,7 +1900,7 @@ const _code_block = Object.freeze({
     "html_output": {
       "element": "code-block",
       "is_html_native": false,
-      "notes": "The vocabulary entry key is \"code-block\", but the rendered HTML does NOT\nuse a <code-block> wrapping element. The handler emits <pre><code ...>\ndirectly, matching the output of markdown fenced code blocks. The element\nfield is used only as a dispatch key for the interpreter.\n",
+      "notes": "The vocabulary entry key is \"code-block\", but the rendered HTML does NOT\nuse a <code-block> wrapping element. The handler emits <pre><code ...>\ndirectly. A Markdown fence is this element too: the gate makes it one, its\nfirst line read as the sign's opener (notes/specs/interpreter.md, \"Fenced\ncode: one node in three spellings\"; #480). The element field is used only\nas a dispatch key for the interpreter.\n",
     },
     "enscribe_attributes": {
       "id": {
