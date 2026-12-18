@@ -1302,7 +1302,10 @@ Enscribe numbers an element of a counted kind by one rule (`interpreter.md` §3.
 ruled 2026-12-17 on #836): its own flag, then the document's setting for its kind,
 then its label. Each format numbers by a convention of its own, so an import states the
 source's numbering in Enscribe's terms, and no import loses a number its source shows,
-nor adds one it does not:
+nor adds one it does not, but one: a display whose TeX holds a `\label`, in a Markdown,
+Quarto or R Markdown file, is numbered by it, though the format's own output may number
+nothing there (ruled 2026-12-17 on #822: the author means to refer to it; "The table of
+Pandoc's tree"):
 
 - **LaTeX** numbers by environment and by caption: every `equation` and its kin, every
   figure and table with a `\caption`, every theorem-like environment that is not starred.
@@ -1323,7 +1326,8 @@ nor adds one it does not:
   `-numbered` ("The Quarto table"; R Markdown reads it through the same rows).
 - **R Markdown** (bookdown) numbers a figure only when its chunk has a caption, labelled
   by the chunk's name, and an equation only when it has `(\#eq:…)`: labels both, so the
-  rule gives bookdown's numbers, and the import writes no numbering setting.
+  rule gives bookdown's numbers (and numbers a display by a `\label` in its TeX, the one
+  number added above), and the import writes no numbering setting.
 - **JATS** states an element's number in its `<label>` ("Figure 1", "(1)", "Table S1"). A
   label holds a number when one of its words is a number, and every word before it begins
   with a capital ("Extended Data Fig. 1"). A number is a word that holds a digit ("1",
@@ -1374,6 +1378,32 @@ are kept.
   TeX stays as written. `multline`,
   which the mathematics engine cannot draw, is written as `gather`, and that is reported
   (ruled 2026-12-12, #188).
+- **A `\label` in a display's TeX** (ruled 2026-12-17 on #822). A display whose TeX holds
+  a `\label{…}`, in whatever format it was written (`$$ a = b \label{eq:one} $$` in
+  Markdown, Quarto or R Markdown; an `equation` as Pandoc's LaTeX reader keeps it), takes
+  the label as its id, and the `\label` leaves the TeX with no trace: a line it stands
+  alone on goes, and it leaves no space at a line's start or end; inside a line it is one
+  space, which mathematics ignores, so no two commands are joined (`\alpha\label{x} b`
+  is `\alpha b`). A comment holds no command, as TeX reads it: a `\label`, `\tag`,
+  `\nonumber` or `\notag` after a `%` that no backslash escapes is no command of the
+  display's, and stays in the comment. The author means to refer to the label,
+  though LaTeX itself refuses a `\label` in a display it does not number. The label is
+  one written in LaTeX, so it is renamed as one ("LaTeX written in Markdown", Labels):
+  by what it stands on, `\label{eq:one}` as `eqn:one`, in every format; in Quarto,
+  whose map knows the prefix `eq-`, `\label{eq-one}` as `eqn:one`, as `{#eq-one}` is.
+  A reference to it reaches the display (`\ref{eq:one}`, a piece of LaTeX), and the
+  display is numbered by its label, as the numbering rule numbers an element that has
+  one, where its format numbers no other way (LaTeX numbers by environment, "The LaTeX
+  table"). A labelled display whose TeX says it has no number of its own is not
+  numbered, in every format, as LaTeX reads it: a `\tag`, which the display prints in
+  place of a number (a reference to it prints the display's label, not the tag, which
+  degrades), and `\nonumber` or `\notag` on each of its rows (which maps). A display holding
+  more than one label (an aligned display, a label to each row) has one id, its first; a
+  reference to another reaches that display, and no other element that has its first
+  label, and prints its number, which degrades. A display that also has a label in its format's own markup
+  (Quarto's `{#eq-x}` after it) has that one as its id, and each label in its TeX
+  reaches it, which loses nothing. These are rows of this table, so every table that
+  extends it has them, LaTeX's among them.
 - **Pandoc's text has no row.** `Str`, `Space` and `SoftBreak` are the words, as
   character data is in XML; the importer makes them text, one node for each run of
   text, as the parser does. They are named, with that reason, on a list in the guard,
@@ -1856,7 +1886,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   as words of the caption; the import reads it as the table's id, which loses nothing.)
 - **A label written as words.** `{#eq-x}` after display mathematics, with only space
   between (Quarto reads only an id that starts `eq-` there), is the equation's id, taken
-  in ("How rows combine on one node"). A table's label is not written as words: Pandoc's
+  in ("How rows combine on one node"), also where the display's TeX holds a `\label`,
+  which then reaches it (the table of Pandoc's tree, "A `\label` in a display's TeX"). A table's label is not written as words: Pandoc's
   reader reads `{#tbl-x}` at the end of a table's caption as the table's own id (its
   `table_attributes` extension), and the table of Pandoc's tree keeps a table's id. Any
   other attribute written there (Quarto's `tbl-colwidths`) is the table's too, and
@@ -2058,8 +2089,9 @@ its indentation in a list item, the spaces around its braces, and the space or c
 after its language. Pandoc keeps none of these for any fence, and knitr and Quarto read
 a cell the same whichever was written.
 
-The reader hands on the options Pandoc gave it for the file (the extensions on and off,
-and the rest of Pandoc's reader options), in the metadata entry `enscribe-reader-options`
+The reader hands on the options Pandoc gave it for the file (every one Pandoc's reader
+options hold, the extensions on and off among them, as Pandoc lists them: the reader names
+none, so one Pandoc adds is handed on too), in the metadata entry `enscribe-reader-options`
 of the tree it returns, which the import takes out at once. Beside its `Reader` it has the
 reading of a text (`ReadText`): the same pre-pass, Pandoc's reading and placeholders put
 back, with none of the document's steps (no file pasted in, no options handed on), and its
@@ -2113,8 +2145,9 @@ stay as typed, as Quarto shows them.
   which is read as LaTeX ("LaTeX written in Markdown"). bookdown's label in it is given
   to the reader as `\label{eq:x}`, as bookdown writes it in LaTeX, so it is the display's
   id, renamed by `labels`, as a `.tex`'s is. A display that holds more than one (an
-  aligned display, a label to each row) is read as LaTeX reads such a display: each label
-  reaches its row's number.
+  aligned display, a label to each row) is read as every display with several labels is
+  ("The table of Pandoc's tree"): one id, its first, and a reference to another label
+  reaches the display and prints its number (#541).
 - **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
   options, its header's or its option lines' (`#| fig.cap: "…"`, `#| label: curve`;
   "Code cells", #740), give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
@@ -2186,7 +2219,8 @@ entry of Pandoc's log (below).
 - **Displays.** LaTeX numbers a display by its environment. A display with no
   environment (`\[ … \]`, `$$ … $$`) or with a starred one (`equation*`, `align*`) has
   no number. A `\label` in the TeX is the
-  display's id, and leaves the TeX. Every row ending in `\nonumber` or `\notag` makes it
+  display's id, and leaves the TeX, as in every format (the rows of Pandoc's tree, "A
+  `\label` in a display's TeX"). Every row ending in `\nonumber` or `\notag` makes it
   unnumbered. These map. A `\tag` is printed by the display, which has no number of
   Enscribe's, and a reference to it prints its label; several labels give one id, the
   first, and a reference to another reaches the display; an environment LaTeX numbers
@@ -3194,7 +3228,8 @@ it says of a piece.
   a file read in by `{{< include >}}` holds; a command also written as inline code), it is
   named with no line, never at another. What a file the piece reads in holds is named in
   that file. The header is said once, as before.
-- **Labels.** A label written in LaTeX is renamed as the LaTeX table renames one, by what
+- **Labels.** A label written in LaTeX, a piece's or one in a display's TeX ("The table
+  of Pandoc's tree"), is renamed as the LaTeX table renames one, by what
   it stands on (`labels: target`), unless the map of the document's own table knows its
   prefix: in Quarto, a table's `\label{tbl-stops}` is renamed as `{#tbl-stops}` is, so
   `@tbl-stops` and `\ref{tbl-stops}` reach the one table, and `\label{tab:stops}` on it is
@@ -3206,14 +3241,14 @@ it says of a piece.
 - **bookdown's labels.** In an R Markdown file a piece's `(\#eq:x)` is given to the
   reader as `\label{eq:x}`, as bookdown itself writes it in LaTeX (`resolve_refs_latex`,
   which writes `\label{…}` for each of its kinds of label). A display's label is then the
-  LaTeX table's: a label to each row of an `align` reaches its row's number, and
+  LaTeX table's: a label to a row of an `align` reaches the display and prints its
+  number (#541), and
   `\@ref(eq:x)` finds it.
 - **What stays out.** The LaTeX of the header is not imported, but read before each
   piece: it holds settings, as a `.tex`'s preamble does. HTML written in such a file is
   not read (#742). Quarto's frame round a table (`::: {#tbl-x}`), which the import does
   not read for any table, Markdown's or LaTeX's: the run says that the block is not kept
-  (`div`; #820). A `\label` written inside a display `$$ … $$`, which is no piece but the
-  display's own TeX, stays in it (#822). LaTeX in the document's metadata (a title or an
+  (`div`; #820). LaTeX in the document's metadata (a title or an
   abstract written in its header) stays a marker. The files Quarto and R Markdown read
   before the body (`include-in-header`, `in_header`) are not read before a piece. Quarto's
   passages for one output (`.content-visible when-format="pdf"`) come in for every output,

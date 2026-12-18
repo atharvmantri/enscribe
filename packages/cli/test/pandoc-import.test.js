@@ -811,7 +811,7 @@ export function run_tests() {
     const link = tree.children.find((c) => c.type === 'paragraph' && c.children[0]?.tagname === 'a').children[0];
     assert.equal(link.kwargs.href, '#eqn:g1', 'a link to the label of another row of a display reaches the display');
     const message = (table, id) => INTERCHANGE[table].import.find((r) => r.id === id).message;
-    for (const [table, id] of [['latex', 'latex-math-tag'], ['latex', 'latex-math-labels'], ['latex', 'latex-math-rows'], ['pandoc', 'math-display-multline']]) {
+    for (const [table, id] of [['latex', 'latex-math-tag'], ['latex', 'math-display-tex-labels'], ['latex', 'latex-math-rows'], ['pandoc', 'math-display-multline']]) {
       assert.ok(said.includes(message(table, id)), `the loss of ${id} is reported: ${JSON.stringify(said)}`);
     }
     const html = String(renderArticleTreeFile(structuredClone(tree), { assetsDir: '.' }));
