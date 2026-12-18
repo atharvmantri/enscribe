@@ -1711,7 +1711,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   `sol-` and `.solution` a solution) keeps its text, headed by its kind's `word`
   (Quarto's English word) and its title in bold ("**Conjecture (A guess).**"), with no
   number; its blocks stand as a statement's do (a heading among them is a paragraph), and
-  markup its `name=` reads as says the title's line. It loses its label: `labels` maps its prefix to nothing, so a reference to it
+  its title keeps the markup its `name=` reads as, in the bold head, as a heading's does. It loses its label: `labels` maps its prefix to nothing, so a reference to it
   shows as missing and a link to it finds no target. Its row says the line of every
   format for a statement of a kind with no element, naming the kind by its `word`. **A
   block marked as two kinds** (`::: {#thm-x .proof}`, where Quarto prints both heads) is a
