@@ -1,6 +1,6 @@
 A cross-reference is a link from one place in your document to another, such as "see figure 2". You
-add a label to the thing you want to refer to, and write a reference to that label. Enscribe writes
-the number and makes the link.
+add a label, a short name such as <`fig:cost`>, to the thing you want to refer to, and write a
+reference to that label. Enscribe writes the number and makes the link.
 
 Each example shows what you write. The frame below it shows what Enscribe makes from it.
 
@@ -30,7 +30,9 @@ it with "figure 1", linked to the figure.
 A reference can come before or after the thing it refers to.
 
 Enscribe numbers every figure, table, equation or theorem that has a label. To number every figure,
-or none, use the settings in <ref @sec:config-options>.
+add <`<config number-figures />`>. To number none, add <`<config number-figures=false />`>. A
+<`<config>`> tag sets an option for the whole document; put it at the start or the end. The settings
+for the other kinds are listed in <ref @sec:config-options>.
 
 <# Choosing the kind #>
 
@@ -66,9 +68,9 @@ A label needs the colon. A reference to a label without one does not work: Enscr
 
 <# Choosing the words #>
 
-Enscribe writes its word in small letters, even at the start of a sentence
+Enscribe writes the word, such as "figure", in small letters, even at the start of a sentence
 (<a https://github.com/enscribejs/enscribe/issues/558 | #558>). To start a sentence with a
-reference, write the word yourself and ask for the number alone:
+reference, write the word yourself and tell Enscribe to write the number alone:
 
 <``` #code:xr-number |
 <fig #fig:cost src=scatter.png | Cost per hectare, by year.>
@@ -88,7 +90,7 @@ Figure <ref @fig:cost format=number> shows that the cost falls each year.
 
 To change the word for the whole document, add a setting such as
 <`<config ref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
-The name of the setting ends with the kind.
+The name of the setting ends with the kind: for tables, it is <`ref-prefix-tab`>.
 
 Enscribe does not yet use words that you write inside a reference, as in
 <`<ref @fig:cost | this plot>`>. It writes "figure 1" instead
@@ -117,7 +119,9 @@ As <ref @sec:method> describes, we measured every field.
 </minipage>
 
 <list>
-<li> <` | #sec:method |`> before the title adds the label <`sec:method`> to the heading.
+<li> <`<# … #>`> is a heading, like a line that starts with <`#`> in Markdown.
+<li> <` | #sec:method |`> before the title adds the label <`sec:method`> to the heading. To add a
+label to a heading, write it this way.
 <li> Enscribe does not number headings unless you ask it to, so a reference to a heading shows its
 title, here "Method".
 </list>
@@ -125,8 +129,8 @@ title, here "Method".
 To number headings, add <`<config number-sections />`>. A reference to a heading then shows
 "section 1".
 
-A figure or a table with the flag <`-numbered`> has no number either. A reference to it shows the
-name in its label: "cost" for <`fig:cost`>.
+A figure or a table with <`-numbered`> in its tag has no number either. A reference to it shows the
+part of its label after the colon: "cost" for <`fig:cost`>.
 
 <# When the label does not exist #>
 

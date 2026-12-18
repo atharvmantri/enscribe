@@ -32,7 +32,7 @@ each row.
 
 You can use formatting in any cell, such as italics, bold, code or a link.
 
-To put a <` | |`> inside a cell, write <`\|`>. Enscribe's own tags write their content after a
+To put a <` | |`> inside a cell, write <`\|`>. In an Enscribe tag, you write the text after a
 <` | |`>, as in <`<b | bold>`>. In a cell, write that <` | |`> as <`\|`> too:
 <`<a https://example.org \| a site>`>. The link still works.
 
@@ -80,8 +80,8 @@ Enscribe numbers every table that has a label.
 
 To show a labelled table without a number, add the flag <`-numbered`>. A flag is a word in the tag
 that turns a setting on with <`+`> or off with <`-`>
-(<a argument-conventions.html | Argument conventions>). A reference to such a table shows the name
-in its label, here "yield".
+(<a argument-conventions.html | Argument conventions>). A reference to such a table shows the part
+of the label after the colon, here "yield".
 
 The chapter <a cross-references.html | Cross-references> explains labels and references in full.
 
@@ -111,11 +111,18 @@ Wheat,3.1
 </list>
 
 A table made from CSV, TSV, JSON or YAML is a data table. This is true whether you paste the data,
-load it from a file or point the table to data written elsewhere in the document.
+load it from a file or use a dataset (described below).
 
 For other formats, write <`tsv`>, <`json`> or <`yaml`> instead of <`csv`>. In JSON, write a list
 with one object for each row: <`[{"crop": "Wheat", "yield": 3.1}]`>. Enscribe uses the keys, here
-crop and yield, as the column headings. YAML works the same way.
+crop and yield, as the column headings. In YAML, write the same list:
+
+<```
+- crop: Wheat
+  yield: 3.1
+- crop: Rice
+  yield: 4.5
+```>
 
 In JSON and YAML, <`5.0`> without quotes is a number, so Enscribe shows it as 5. To show 5.0, write
 <`"5.0"`>.
@@ -179,16 +186,16 @@ year,tonnes
 <li> <`#harvest`> is the name of the dataset, written after <`#`> as a label is.
 <li> <`csv`> tells Enscribe the format of the data. You can write it in the <`<dataset>`> tag or in
 the <`<table>`> tag.
-<li> <`src="@harvest"`> points the table to the dataset: <`@`> and then its name. Without the
-<`@`>, Enscribe would look for a file called harvest.
+<li> <`src="@harvest"`> points the table to the dataset: <`@`> and then its name. The <`@`> tells
+Enscribe that harvest is a dataset, not a file.
 </list>
 
 Here is the table that this example makes:
 
 <table src="@harvest" />
 
-Write the quotes around <`@harvest`>: Enscribe does not yet read <`src=@harvest`> without them
-(<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
+Write the quotes around <`@harvest`>. Without them it does not work yet: Enscribe shows an error
+where the table would be (<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
 
 Enscribe does not yet show a caption on a table that points to a dataset
 (<a https://github.com/enscribejs/enscribe/issues/859 | #859>).
@@ -231,6 +238,9 @@ tag sets an option for the whole document.
 Enscribe does not yet show formatting in the header row of a data table, even with
 <`+parse-text`> (<a https://github.com/enscribejs/enscribe/issues/516 | #516>).
 
+These options do not work yet on a table that uses a dataset: Enscribe shows its cells exactly as
+you wrote them (<a https://github.com/enscribejs/enscribe/issues/517 | #517>).
+
 <# A table without a header row #>
 
 Add the flag <`-headers`> to show every row as an ordinary row:
@@ -250,7 +260,8 @@ Rice,4.5
 </minipage>
 
 You can add <`-headers`> to a <`<table md>`> too. Enscribe then shows its first row as an ordinary
-row. The line of dashes stays under the first row.
+row. Write the line of dashes under the first row as usual. Without it, Enscribe shows a warning
+instead of the table.
 
 <# Cells that span rows or columns #>
 
