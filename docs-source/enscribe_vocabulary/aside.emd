@@ -14,7 +14,7 @@ Registers:
 <aside | A side note about the elephant.>
 </code>
 
-<minipage #mp:sh-aside-1>
+<minipage #mp:sh-aside-1 -numbered>
 <aside | A side note about the elephant.>
 </minipage>
 
@@ -22,7 +22,7 @@ Registers:
 <aside type=warning .important | Be careful here.>
 </code>
 
-<minipage #mp:sh-aside-2>
+<minipage #mp:sh-aside-2 -numbered>
 <aside type=warning .important | Be careful here.>
 </minipage>
 
@@ -35,7 +35,7 @@ It can contain multiple paragraphs and other content like
 >
 </code-block>
 
-<minipage #mp:sh-aside-3>
+<minipage #mp:sh-aside-3 -numbered>
 <aside type=callout |
 This is a multi-line callout.
 
@@ -72,7 +72,7 @@ Registers:
 </details>
 </code-block>
 
-<minipage #mp:sh-details-1>
+<minipage #mp:sh-details-1 -numbered>
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
@@ -91,7 +91,7 @@ as prose / block content.*
 </details>
 </code-block>
 
-<minipage #mp:sh-details-2>
+<minipage #mp:sh-details-2 -numbered>
 <details +open>
   <summary | Always-expanded section>
   This disclosure is expanded by default.
@@ -131,7 +131,7 @@ Registers:
 Some text<note | A substantive note about the text.>.
 </code>
 
-<minipage #mp:sh-note-1>
+<minipage #mp:sh-note-1 -numbered>
 Some text<note | A substantive note about the text.>.
 </minipage>
 
@@ -139,7 +139,7 @@ Some text<note | A substantive note about the text.>.
 A claim<note placement=foot | A footnote.>.
 </code>
 
-<minipage #mp:sh-note-2>
+<minipage #mp:sh-note-2 -numbered>
 A claim<note placement=foot | A footnote.>.
 </minipage>
 
@@ -147,7 +147,7 @@ A claim<note placement=foot | A footnote.>.
 A claim<^ A footnote written with the sigil.>.
 </code>
 
-<minipage #mp:sh-note-3>
+<minipage #mp:sh-note-3 -numbered>
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 
@@ -162,7 +162,7 @@ render is exactly the &lt;note&gt; examples above.)*
 A definition<note position=margin | A margin note.>.
 </code>
 
-<minipage #mp:sh-note-4>
+<minipage #mp:sh-note-4 -numbered>
 A definition<note position=margin | A margin note.>.
 </minipage>
 
@@ -204,7 +204,7 @@ Registers:
 <summary | More background>
 </code>
 
-<minipage #mp:sh-summary-1>
+<minipage #mp:sh-summary-1 -numbered>
 <summary | More background>
 </minipage>
 
@@ -215,7 +215,7 @@ child of &lt;details&gt;.*
 <summary | Click to reveal the <em | hidden> details>
 </code>
 
-<minipage #mp:sh-summary-2>
+<minipage #mp:sh-summary-2 -numbered>
 <summary | Click to reveal the <em | hidden> details>
 </minipage>
 

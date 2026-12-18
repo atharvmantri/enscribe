@@ -19,7 +19,7 @@ Produced by: canonical `<code>`.
 The function is `factorial`.
 </code>
 
-<minipage #mp:eh-code-1>
+<minipage #mp:eh-code-1 -numbered>
 The function is `factorial`.
 </minipage>
 
@@ -30,7 +30,7 @@ authoring path.*
 Use `<`code`>` for inline code.
 </code>
 
-<minipage #mp:eh-code-2>
+<minipage #mp:eh-code-2 -numbered>
 Use `<`code`>` for inline code.
 </minipage>
 
@@ -41,7 +41,7 @@ but supports attributes.*
 <code language=python | def hello(): print("hi")>
 </code>
 
-<minipage #mp:eh-code-3>
+<minipage #mp:eh-code-3 -numbered>
 <code language=python | def hello(): print("hi")>
 </minipage>
 
@@ -49,7 +49,7 @@ but supports attributes.*
 <code #factorial-impl language=python | def factorial(n):>
 </code>
 
-<minipage #mp:eh-code-4>
+<minipage #mp:eh-code-4 -numbered>
 <code #factorial-impl language=python | def factorial(n):>
 </minipage>
 
@@ -72,7 +72,7 @@ Produced by: canonical `<code-block>`.
 <``` python | print("hello, world") ```>
 </code>
 
-<minipage #mp:eh-code-block-1>
+<minipage #mp:eh-code-block-1 -numbered>
 <``` python | print("hello, world") ```>
 </minipage>
 
@@ -86,7 +86,7 @@ whitespace in code is significant and visible to the reader. (#327)*
 <``` r .cell options="setup, echo=FALSE" | x <- 1 ```>
 </code>
 
-<minipage #mp:eh-code-block-2>
+<minipage #mp:eh-code-block-2 -numbered>
 <``` r .cell options="setup, echo=FALSE" | x <- 1 ```>
 </minipage>
 
@@ -100,7 +100,7 @@ print(1)
 ```
 </code-block>
 
-<minipage #mp:eh-code-block-3>
+<minipage #mp:eh-code-block-3 -numbered>
 ```python #code:fence
 print(1)
 ```
@@ -114,7 +114,7 @@ Its text is the lines between the fences. (#480)*
 <``` this is all content ```>
 </code>
 
-<minipage #mp:eh-code-block-4>
+<minipage #mp:eh-code-block-4 -numbered>
 <``` this is all content ```>
 </minipage>
 
@@ -140,7 +140,7 @@ Produced by: canonical `<display-math>`.
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
-<minipage #mp:eh-display-math-1>
+<minipage #mp:eh-display-math-1 -numbered>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
@@ -154,7 +154,7 @@ E = mc^2
 </math>
 </code-block>
 
-<minipage #mp:eh-display-math-2>
+<minipage #mp:eh-display-math-2 -numbered>
 <math>
 E = mc^2
 </math>
@@ -168,7 +168,7 @@ form for multi-line source or explicit tag bounds; the sigil for brevity.*
 <$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </code>
 
-<minipage #mp:eh-display-math-3>
+<minipage #mp:eh-display-math-3 -numbered>
 <$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </minipage>
 
@@ -182,7 +182,7 @@ d = e
 </math>
 </code-block>
 
-<minipage #mp:eh-display-math-4>
+<minipage #mp:eh-display-math-4 -numbered>
 <math gather>
 a + b = c \\
 d = e
@@ -196,7 +196,7 @@ the sigil or the long form, which keep `\\` as typed.*
 <$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
 </code>
 
-<minipage #mp:eh-display-math-5>
+<minipage #mp:eh-display-math-5 -numbered>
 <$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
 </minipage>
 
@@ -207,7 +207,7 @@ above holds every word.*
 <$$ align* | u &= v \\ &= w $$>
 </code>
 
-<minipage #mp:eh-display-math-6>
+<minipage #mp:eh-display-math-6 -numbered>
 <$$ align* | u &= v \\ &= w $$>
 </minipage>
 
@@ -221,7 +221,7 @@ a + b &= c
 </align>
 </code-block>
 
-<minipage #mp:eh-display-math-7>
+<minipage #mp:eh-display-math-7 -numbered>
 <align>
 x^2 + y^2 &= z^2 \\
 a + b &= c
@@ -238,7 +238,7 @@ x^2 & \text{if } x \ge 0 \\
 </cases>
 </code-block>
 
-<minipage #mp:eh-display-math-8>
+<minipage #mp:eh-display-math-8 -numbered>
 <cases>
 x^2 & \text{if } x \ge 0 \\
 -x^2 & \text{if } x < 0
@@ -255,7 +255,7 @@ condition.*
 </matrix>
 </code-block>
 
-<minipage #mp:eh-display-math-9>
+<minipage #mp:eh-display-math-9 -numbered>
 <matrix>
 1 & 2 \\
 3 & 4
@@ -272,7 +272,7 @@ g(x) &=& 2x
 </eqnarray>
 </code-block>
 
-<minipage #mp:eh-display-math-10>
+<minipage #mp:eh-display-math-10 -numbered>
 <eqnarray>
 f(x) &=& x^2 \\
 g(x) &=& 2x
@@ -298,7 +298,7 @@ Produced by: canonical `<inline-code>`.
 Assign with <` x = 1 `> at the top of the function.
 </code>
 
-<minipage #mp:eh-inline-code-1>
+<minipage #mp:eh-inline-code-1 -numbered>
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
@@ -313,7 +313,7 @@ the sigil's own closer, or begins with a backtick, goes in the long form,
 Call <` python | factorial(n) `> to recurse.
 </code>
 
-<minipage #mp:eh-inline-code-2>
+<minipage #mp:eh-inline-code-2 -numbered>
 Call <` python | factorial(n) `> to recurse.
 </minipage>
 
@@ -325,7 +325,7 @@ the interpreter applies no highlighting itself).*
 The code sign is <inline-code><` … `></inline-code>.
 </code>
 
-<minipage #mp:eh-inline-code-3>
+<minipage #mp:eh-inline-code-3 -numbered>
 The code sign is <inline-code><` … `></inline-code>.
 </minipage>
 
@@ -348,7 +348,7 @@ Produced by: canonical `<inline-math>`.
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </code>
 
-<minipage #mp:eh-inline-math-1>
+<minipage #mp:eh-inline-math-1 -numbered>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </minipage>
 

@@ -8,7 +8,7 @@ Compiles to eHTML `<a>`.
 See <a https://example.com/docs | the documentation>.
 </code>
 
-<minipage #mp:ag-a-1>
+<minipage #mp:ag-a-1 -numbered>
 See <a https://example.com/docs | the documentation>.
 </minipage>
 
@@ -32,7 +32,7 @@ Compiles to eHTML `<blockquote>`.
 <quote | A short quotation.>
 </code>
 
-<minipage #mp:ag-blockquote-1>
+<minipage #mp:ag-blockquote-1 -numbered>
 <quote | A short quotation.>
 </minipage>
 
@@ -46,7 +46,7 @@ Compiles to eHTML `<cite>`.
 The argument is supported by data <cite goodall2024>.
 </code>
 
-<minipage #mp:ag-cite-1>
+<minipage #mp:ag-cite-1 -numbered>
 The argument is supported by data <cite goodall2024>.
 </minipage>
 
@@ -65,7 +65,7 @@ Compiles to eHTML `<doi>`.
 </meta>
 </code-block>
 
-<minipage #mp:ag-doi-1>
+<minipage #mp:ag-doi-1 -numbered>
 <meta>
   <doi | 10.1234/example.2024>
 </meta>
@@ -81,7 +81,7 @@ Compiles to eHTML `<q>`.
 She said <q | hello> in passing.
 </code>
 
-<minipage #mp:ag-q-1>
+<minipage #mp:ag-q-1 -numbered>
 She said <q | hello> in passing.
 </minipage>
 
@@ -97,7 +97,7 @@ Compiles to eHTML `<ref>`.
 See <ref @fig:scatter> for details.
 </code-block>
 
-<minipage #mp:ag-ref-1>
+<minipage #mp:ag-ref-1 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
 See <ref @fig:scatter> for details.
 </minipage>
@@ -122,7 +122,7 @@ A citation whose key is in no library in scope renders its marker:
 Prior work <cite adams2019> anticipated this result.
 </code>
 
-<minipage #mp:ag-cite-fail-1>
+<minipage #mp:ag-cite-fail-1 -numbered>
 Prior work <cite adams2019> anticipated this result.
 </minipage>
 
@@ -181,7 +181,7 @@ Prior work <cite adams2019> anticipated this result.
 </library>
 </code-block>
 
-<minipage #mp:ag-cite-fail-3>
+<minipage #mp:ag-cite-fail-3 -numbered>
 Prior work <cite adams2019> anticipated this result.
 
 <library bibtex>

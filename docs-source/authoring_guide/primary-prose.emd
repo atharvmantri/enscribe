@@ -8,6 +8,6 @@ Compiles to eHTML `<p>`.
 <p | A simple paragraph.>
 </code>
 
-<minipage #mp:ag-p-1>
+<minipage #mp:ag-p-1 -numbered>
 <p | A simple paragraph.>
 </minipage>

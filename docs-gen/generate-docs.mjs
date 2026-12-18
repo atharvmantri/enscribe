@@ -225,7 +225,7 @@ function exampleBlock(id, source, note) {
   } else if (isBookExample) {
     out += `*(Rendered preview omitted — a book (${code('<meta type=book>')} / ${code('<chapter>')}) is a whole-document structure, which a sealed preview box cannot host.)*\n`;
   } else {
-    out += `<minipage #mp:${id}>\n${src}\n</minipage>\n`;
+    out += `<minipage #mp:${id} -numbered>\n${src}\n</minipage>\n`;   // a frame for the example: found by its label, not numbered (#851)
   }
   if (note) out += `\n*${esc(note.trim())}*\n`;
   return out + '\n';
@@ -839,7 +839,7 @@ listed here because this chapter is where the sigil forms live side by side.
 A claim<^ A footnote written with the sigil.>.
 </code>
 
-<minipage #mp:ag-caret-1>
+<minipage #mp:ag-caret-1 -numbered>
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 
@@ -860,7 +860,7 @@ A citation whose key is in no library in scope renders its marker:
 Prior work <cite adams2019> anticipated this result.
 </code>
 
-<minipage #mp:ag-cite-fail-1>
+<minipage #mp:ag-cite-fail-1 -numbered>
 Prior work <cite adams2019> anticipated this result.
 </minipage>
 
@@ -919,7 +919,7 @@ Prior work <cite adams2019> anticipated this result.
 </library>
 </code-block>
 
-<minipage #mp:ag-cite-fail-3>
+<minipage #mp:ag-cite-fail-3 -numbered>
 Prior work <cite adams2019> anticipated this result.
 
 <library bibtex>

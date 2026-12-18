@@ -18,7 +18,7 @@ The paper begins here.
 The paper concludes here.
 </code-block>
 
-<minipage #mp:ag-article-1>
+<minipage #mp:ag-article-1 -numbered>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -107,7 +107,7 @@ Compiles to eHTML `<hr>`.
 <hr>
 </code>
 
-<minipage #mp:ag-hr-1>
+<minipage #mp:ag-hr-1 -numbered>
 <hr>
 </minipage>
 
@@ -132,7 +132,7 @@ Compiles to eHTML `<section>`.
 The paper begins here.
 </code-block>
 
-<minipage #mp:ag-section-1>
+<minipage #mp:ag-section-1 -numbered>
 <section | Introduction>
 The paper begins here.
 </minipage>
@@ -146,7 +146,7 @@ Compiles to eHTML `<sub-section>`.
 Sub-section content.
 </code-block>
 
-<minipage #mp:ag-sub-section-1>
+<minipage #mp:ag-sub-section-1 -numbered>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </minipage>
@@ -160,7 +160,7 @@ Compiles to eHTML `<sub-sub-section>`.
 Detailed methods for the regression.
 </code-block>
 
-<minipage #mp:ag-sub-sub-section-1>
+<minipage #mp:ag-sub-sub-section-1 -numbered>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </minipage>

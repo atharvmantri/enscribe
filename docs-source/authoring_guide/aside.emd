@@ -8,7 +8,7 @@ Compiles to eHTML `<aside>`.
 <aside | A side note about the elephant.>
 </code>
 
-<minipage #mp:ag-aside-1>
+<minipage #mp:ag-aside-1 -numbered>
 <aside | A side note about the elephant.>
 </minipage>
 
@@ -24,7 +24,7 @@ Compiles to eHTML `<details>`.
 </details>
 </code-block>
 
-<minipage #mp:ag-details-1>
+<minipage #mp:ag-details-1 -numbered>
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
@@ -48,7 +48,7 @@ Compiles to eHTML `<note>`.
 Some text<note | A substantive note about the text.>.
 </code>
 
-<minipage #mp:ag-note-1>
+<minipage #mp:ag-note-1 -numbered>
 Some text<note | A substantive note about the text.>.
 </minipage>
 
@@ -64,7 +64,7 @@ Compiles to eHTML `<summary>`.
 <summary | More background>
 </code>
 
-<minipage #mp:ag-summary-1>
+<minipage #mp:ag-summary-1 -numbered>
 <summary | More background>
 </minipage>
 
