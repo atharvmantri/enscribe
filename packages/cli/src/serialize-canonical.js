@@ -59,7 +59,8 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
 import { toMarkdown } from 'mdast-util-to-markdown';
@@ -170,7 +171,6 @@ function serializeBlock(node, previousSibling, where = PROSE) {
     // back as: one rule for both, so lift is idempotent by construction.
     case 'blockquote':    return serializeTag({ tagname: 'blockquote', content: node.children ?? [] }, /* block */ true, where);
     case 'list':          return serializeList(node, previousSibling, where);
-    case 'code':          return verbatim(node, fence(node.lang, node.value ?? ''));  // native fenced code
     case 'enscribeTag':   return serializeTag(node, /* block */ true, where);
     default:              return serializeAnywhere(node);
   }
@@ -360,9 +360,14 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     const raw = node.content;
     // Raw content is not scanned, so a `|` in it is a bare one: it needs the separator
     // written ahead of it, or it would be read as the separator itself.
-    if (sigilHolds(tag, raw)) return sigilForm(node, raw, raw.includes('|'));
+    if (CALL.target === 'markdown' && block && node.contentHandler === 'code-block') {
+      const idiom = fenceIdiom(node, raw);
+      if (idiom !== undefined) return idiom;
+    }
+    const text = codeOnItsLines(node, raw, block) ? `\n${raw}` : raw;
+    if (sigilHolds(tag, raw)) return sigilForm(node, text, raw.includes('|'));
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, raw, true)] : [])];
+      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
       return forms.find((form) => readsBack(form, block) && standsHere(form)) ?? noSourceForm(node);
     }
     if (raw !== '') return verbatim(node, rawLongForm(node, block));
@@ -497,6 +502,14 @@ function sigilHolds(tag, raw) {
 }
 
 /**
+ * Does this code block's text stand on lines of its own, after its opener's line? The reader drops the line
+ * break after a code block's opener, in the sign as in the long form (shorthand-syntax.md, "Sigil-tag and
+ * DSL-tag verbatim content"; #480), so where the text has lines, at block position, one is written: the code
+ * stands on the lines after the opener and reads back as it was. A sign on one line stays on one line.
+ */
+const codeOnItsLines = (node, raw, block) => block && node.contentHandler === 'code-block' && raw.includes('\n');
+
+/**
  * `<tag attrs>raw text</tag>` — the long form. In a line it follows its opener and its closer
  * follows it. At block position text of several lines sits on lines of its own (the reader drops
  * the first line break of a code block's text, so there one is always written).
@@ -504,7 +517,7 @@ function sigilHolds(tag, raw) {
 function rawLongForm(node, block) {
   const raw = node.content;
   if (!block || !raw.includes('\n')) return `${opener(node)}>${raw}</${node.tagname}>`;
-  const before = raw.startsWith('\n') && node.contentHandler !== 'code-block' ? '' : '\n';
+  const before = codeOnItsLines(node, raw, block) || !raw.startsWith('\n') ? '\n' : '';
   return `${opener(node)}>${before}${raw}${raw.endsWith('\n') ? '' : '\n'}</${node.tagname}>`;
 }
 
@@ -653,12 +666,29 @@ function serializeListItem(item, where = PROSE) {
   return out.join('\n');
 }
 
-// A markdown fenced code block, which the gate leaves in markdown shape. Its fence is one
-// backtick longer than the longest run of backticks that starts a line of the code (after at
-// most three spaces, as a closing fence may), and never shorter than three: a fence ends at
-// such a line as long as its own, so a shorter fence would end the block at a fence its code
-// shows (escape-rules-spec.md, "Writing text back"; #641). It is the rule of Pandoc's writer.
-// LIFESPAN: this function exists only until fenced code is normalized at the gate (#480).
+/**
+ * A code block as a Markdown fence, the Markdown target's idiom for it (lift-lower-round-trip.md, "Idiom
+ * precedence"; #480), or undefined where the fence does not hold the block. The fence holds at most a language,
+ * as a heading idiom holds no attributes: a language is what a fence's first line holds for every Markdown
+ * reader. It is kept only where the gate reads the same code block back from it (its text, and its attributes
+ * as `attrs` writes them), and where it stands.
+ */
+function fenceIdiom(node, raw) {
+  const language = node.positional?.[0];
+  if ((node.positional?.length ?? 0) > 1 || attrs(node) !== (language === undefined ? '' : ` ${language}`)) return undefined;
+  if (raw !== '' && !raw.endsWith('\n')) return undefined;   // a fence's text is its lines, each ending with a line break
+  const idiom = fence(language, raw.replace(/\n$/, ''));
+  const back = [];
+  discover(liftToCanonicalMdast(idiom), new Map([['code-block', (found) => back.push(found)]]));
+  const same = back.length === 1 && back[0].content === raw && attrs(back[0]) === attrs(node);
+  return same && standsHere(idiom) ? idiom : undefined;
+}
+
+// A code block's fence is one backtick longer than the longest run of backticks that starts a
+// line of the code (after at most three spaces, as a closing fence may), and never shorter than
+// three: a fence ends at such a line as long as its own, so a shorter fence would end the block
+// at a fence its code shows (escape-rules-spec.md, "Writing text back"; #641). It is the rule of
+// Pandoc's writer.
 function fence(lang, value) {
   const longest = Math.max(0, ...[...value.matchAll(/^ {0,3}(`+)/gm)].map((m) => m[1].length));
   const ticks = '`'.repeat(Math.max(3, longest + 1));
@@ -784,10 +814,10 @@ function holdsPhrasing(content, tag) {
 
 /**
  * Does this content hold text written as it stands, anywhere in it, a nested tag's content included: raw
- * HTML, fenced code, or raw text its tag's sigil does not hold (a sigil is read whole wherever it stands)?
+ * HTML, or raw text its tag's sigil does not hold (a sigil is read whole wherever it stands)?
  */
 function holdsVerbatim(nodes) {
-  return (nodes ?? []).some((n) => n?.type === 'html' || n?.type === 'code'
+  return (nodes ?? []).some((n) => n?.type === 'html'
     || (n?.type === 'inlineCode' && (n.value ?? '').includes('`'))
     || (Array.isArray(n?.children) && holdsVerbatim(n.children))
     || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && !sigilHolds(n.tagname, n.content) : holdsVerbatim(n.content))));

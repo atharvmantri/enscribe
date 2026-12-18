@@ -2143,33 +2143,9 @@
                           "type": "text",
                           "value": "y = beta_0 + beta_1 * x + epsilon\n"
                         }
-                      ],
-                      "position": {
-                        "start": {
-                          "line": 26,
-                          "column": 1,
-                          "offset": 1163
-                        },
-                        "end": {
-                          "line": 28,
-                          "column": 4,
-                          "offset": 1210
-                        }
-                      }
+                      ]
                     }
-                  ],
-                  "position": {
-                    "start": {
-                      "line": 26,
-                      "column": 1,
-                      "offset": 1163
-                    },
-                    "end": {
-                      "line": 28,
-                      "column": 4,
-                      "offset": 1210
-                    }
-                  }
+                  ]
                 }
               ],
               "data": {
@@ -3677,33 +3653,9 @@
                           "type": "text",
                           "value": "def squared_error(y_true, y_pred):\n    return ((y_true - y_pred) ** 2).sum()\n"
                         }
-                      ],
-                      "position": {
-                        "start": {
-                          "line": 40,
-                          "column": 1,
-                          "offset": 1655
-                        },
-                        "end": {
-                          "line": 43,
-                          "column": 4,
-                          "offset": 1745
-                        }
-                      }
+                      ]
                     }
-                  ],
-                  "position": {
-                    "start": {
-                      "line": 40,
-                      "column": 1,
-                      "offset": 1655
-                    },
-                    "end": {
-                      "line": 43,
-                      "column": 4,
-                      "offset": 1745
-                    }
-                  }
+                  ]
                 }
               ],
               "data": {
@@ -10858,33 +10810,9 @@
                           "type": "text",
                           "value": "from sklearn.metrics import r2_score\nscore = r2_score(y_true, y_pred)\n"
                         }
-                      ],
-                      "position": {
-                        "start": {
-                          "line": 74,
-                          "column": 1,
-                          "offset": 3107
-                        },
-                        "end": {
-                          "line": 77,
-                          "column": 4,
-                          "offset": 3190
-                        }
-                      }
+                      ]
                     }
-                  ],
-                  "position": {
-                    "start": {
-                      "line": 74,
-                      "column": 1,
-                      "offset": 3107
-                    },
-                    "end": {
-                      "line": 77,
-                      "column": 4,
-                      "offset": 3190
-                    }
-                  }
+                  ]
                 },
                 {
                   "type": "element",

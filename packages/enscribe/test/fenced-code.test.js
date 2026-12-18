@@ -39,6 +39,8 @@ function codeNodes(source) {
 }
 
 const pre = (html) => (html.match(/<pre>[\s\S]*?<\/pre>/g) ?? []);
+// A message's origin `code-block:fence-words` is kept by vfile as its source and its rule id.
+const saysWordsNotRead = (m) => `${m.source}:${m.ruleId}` === 'code-block:fence-words';
 
 export function run() {
   // ── 1. One rule for where a code block's text begins ─────────────────────────
@@ -105,11 +107,11 @@ export function run() {
       assert.deepEqual(pre(html), ['<pre><code class="language-python">x = 1\n</code></pre>'],
         `${what}: the code shows, its first word the language`);
       assert.ok(/<p>Before\.<\/p>[\s\S]*<p>After\.<\/p>/.test(html), `${what}: the text around it is read as before`);
-      const said = messages.filter((m) => m.ruleId === 'code-block:fence-words');
+      const said = messages.filter(saysWordsNotRead);
       assert.equal(said.length, 1, `${what}: the run says once what it did not read`);
       assert.ok(said[0].reason.includes(words), `${what}: the message names the words not read: ${said[0].reason}`);
     }
-    const quiet = render('```python #code:a\nx = 1\n```\n').messages.filter((m) => m.ruleId === 'code-block:fence-words');
+    const quiet = render('```python #code:a\nx = 1\n```\n').messages.filter(saysWordsNotRead);
     assert.equal(quiet.length, 0, 'a first line that is read says nothing');
     console.log(`PASS: fenced-code — a first line the reader cannot read loses nothing and is said (${Object.keys(UNREAD).join(', ')})`);
   }
