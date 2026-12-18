@@ -18,7 +18,7 @@ Produced by: canonical `<p>`.
 <p | A simple paragraph.>
 </code>
 
-<minipage #mp:eh-p-1>
+<minipage #mp:eh-p-1 -numbered>
 <p | A simple paragraph.>
 </minipage>
 
@@ -26,7 +26,7 @@ Produced by: canonical `<p>`.
 A paragraph written without explicit tags.
 </code>
 
-<minipage #mp:eh-p-2>
+<minipage #mp:eh-p-2 -numbered>
 A paragraph written without explicit tags.
 </minipage>
 
@@ -39,6 +39,6 @@ delineate paragraphs. The explicit &lt;p&gt; form is used when attributes
 <p type=lead | The opening paragraph of an article.>
 </code>
 
-<minipage #mp:eh-p-3>
+<minipage #mp:eh-p-3 -numbered>
 <p type=lead | The opening paragraph of an article.>
 </minipage>

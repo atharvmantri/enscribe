@@ -14,7 +14,7 @@ Registers:
 <p | A simple paragraph.>
 </code>
 
-<minipage #mp:sh-p-1>
+<minipage #mp:sh-p-1 -numbered>
 <p | A simple paragraph.>
 </minipage>
 
@@ -22,7 +22,7 @@ Registers:
 A paragraph written without explicit tags.
 </code>
 
-<minipage #mp:sh-p-2>
+<minipage #mp:sh-p-2 -numbered>
 A paragraph written without explicit tags.
 </minipage>
 
@@ -35,7 +35,7 @@ delineate paragraphs. The explicit &lt;p&gt; form is used when attributes
 <p type=lead | The opening paragraph of an article.>
 </code>
 
-<minipage #mp:sh-p-3>
+<minipage #mp:sh-p-3 -numbered>
 <p type=lead | The opening paragraph of an article.>
 </minipage>
 

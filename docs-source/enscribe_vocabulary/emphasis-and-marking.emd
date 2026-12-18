@@ -14,7 +14,7 @@ Registers:
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
-<minipage #mp:sh-abbr-1>
+<minipage #mp:sh-abbr-1 -numbered>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </minipage>
 
@@ -25,7 +25,7 @@ kwarg. Browsers show the expansion in a hover tooltip.*
 Using <abbr | CSS> selectors.
 </code>
 
-<minipage #mp:sh-abbr-2>
+<minipage #mp:sh-abbr-2 -numbered>
 Using <abbr | CSS> selectors.
 </minipage>
 
@@ -53,7 +53,7 @@ Registers:
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
-<minipage #mp:sh-b-1>
+<minipage #mp:sh-b-1 -numbered>
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
@@ -61,7 +61,7 @@ The keyword <b type=keyword | recursion> is fundamental.
 Use <b type=product-name | Acrobat> to read the file.
 </code>
 
-<minipage #mp:sh-b-2>
+<minipage #mp:sh-b-2 -numbered>
 Use <b type=product-name | Acrobat> to read the file.
 </minipage>
 
@@ -85,7 +85,7 @@ Registers:
 This has *emphasized* content.
 </code>
 
-<minipage #mp:sh-em-1>
+<minipage #mp:sh-em-1 -numbered>
 This has *emphasized* content.
 </minipage>
 
@@ -97,7 +97,7 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 <em | emphasized>
 </code>
 
-<minipage #mp:sh-em-2>
+<minipage #mp:sh-em-2 -numbered>
 <em | emphasized>
 </minipage>
 
@@ -107,7 +107,7 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 <em #key-term .highlighted | distinguishing feature>
 </code>
 
-<minipage #mp:sh-em-3>
+<minipage #mp:sh-em-3 -numbered>
 <em #key-term .highlighted | distinguishing feature>
 </minipage>
 
@@ -126,7 +126,7 @@ Registers:
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
-<minipage #mp:sh-i-1>
+<minipage #mp:sh-i-1 -numbered>
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
@@ -134,7 +134,7 @@ The species is <i type=taxonomic | Loxodonta africana>.
 The French <i type=foreign | tour de force> is impressive.
 </code>
 
-<minipage #mp:sh-i-2>
+<minipage #mp:sh-i-2 -numbered>
 The French <i type=foreign | tour de force> is impressive.
 </minipage>
 
@@ -142,7 +142,7 @@ The French <i type=foreign | tour de force> is impressive.
 The technical term <i type=technical | mitochondria> refers to organelles.
 </code>
 
-<minipage #mp:sh-i-3>
+<minipage #mp:sh-i-3 -numbered>
 The technical term <i type=technical | mitochondria> refers to organelles.
 </minipage>
 
@@ -166,7 +166,7 @@ Registers:
 Press <kbd | Ctrl+C> to copy.
 </code>
 
-<minipage #mp:sh-kbd-1>
+<minipage #mp:sh-kbd-1 -numbered>
 Press <kbd | Ctrl+C> to copy.
 </minipage>
 
@@ -178,7 +178,7 @@ prose.*
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </code>
 
-<minipage #mp:sh-kbd-2>
+<minipage #mp:sh-kbd-2 -numbered>
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </minipage>
 
@@ -200,7 +200,7 @@ Registers:
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
-<minipage #mp:sh-lost-1>
+<minipage #mp:sh-lost-1 -numbered>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </minipage>
 
@@ -228,7 +228,7 @@ Registers:
 The function returns <output | 42> for the test input.
 </code>
 
-<minipage #mp:sh-output-1>
+<minipage #mp:sh-output-1 -numbered>
 The function returns <output | 42> for the test input.
 </minipage>
 
@@ -252,7 +252,7 @@ Registers:
 The price is ~~\$50~~ now \$40.
 </code>
 
-<minipage #mp:sh-s-1>
+<minipage #mp:sh-s-1 -numbered>
 The price is ~~\$50~~ now \$40.
 </minipage>
 
@@ -265,7 +265,7 @@ Markdown.*
 The claim <s type=retracted | was unsupported> has been corrected.
 </code>
 
-<minipage #mp:sh-s-2>
+<minipage #mp:sh-s-2 -numbered>
 The claim <s type=retracted | was unsupported> has been corrected.
 </minipage>
 
@@ -289,7 +289,7 @@ Registers:
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
-<minipage #mp:sh-samp-1>
+<minipage #mp:sh-samp-1 -numbered>
 The command prints <samp | Hello, world!> to stdout.
 </minipage>
 
@@ -301,7 +301,7 @@ prose.*
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
-<minipage #mp:sh-samp-2>
+<minipage #mp:sh-samp-2 -numbered>
 Set <var | threshold> to <samp | 0.05>.
 </minipage>
 
@@ -323,7 +323,7 @@ Registers:
 This is **strongly emphasized** content.
 </code>
 
-<minipage #mp:sh-strong-1>
+<minipage #mp:sh-strong-1 -numbered>
 This is **strongly emphasized** content.
 </minipage>
 
@@ -335,7 +335,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong | important>
 </code>
 
-<minipage #mp:sh-strong-2>
+<minipage #mp:sh-strong-2 -numbered>
 <strong | important>
 </minipage>
 
@@ -343,7 +343,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong #critical .warning | This is critical.>
 </code>
 
-<minipage #mp:sh-strong-3>
+<minipage #mp:sh-strong-3 -numbered>
 <strong #critical .warning | This is critical.>
 </minipage>
 
@@ -361,7 +361,7 @@ Registers:
 Water is H<sub | 2>O.
 </code>
 
-<minipage #mp:sh-sub-1>
+<minipage #mp:sh-sub-1 -numbered>
 Water is H<sub | 2>O.
 </minipage>
 
@@ -369,7 +369,7 @@ Water is H<sub | 2>O.
 The vector x<sub | i> represents the i-th component.
 </code>
 
-<minipage #mp:sh-sub-2>
+<minipage #mp:sh-sub-2 -numbered>
 The vector x<sub | i> represents the i-th component.
 </minipage>
 
@@ -387,7 +387,7 @@ Registers:
 The 1<sup | st> edition of the work.
 </code>
 
-<minipage #mp:sh-sup-1>
+<minipage #mp:sh-sup-1 -numbered>
 The 1<sup | st> edition of the work.
 </minipage>
 
@@ -395,7 +395,7 @@ The 1<sup | st> edition of the work.
 The function f(x) = x<sup | 2>.
 </code>
 
-<minipage #mp:sh-sup-2>
+<minipage #mp:sh-sup-2 -numbered>
 The function f(x) = x<sup | 2>.
 </minipage>
 
@@ -403,7 +403,7 @@ The function f(x) = x<sup | 2>.
 The isotope <sup | 12>C is abundant.
 </code>
 
-<minipage #mp:sh-sup-3>
+<minipage #mp:sh-sup-3 -numbered>
 The isotope <sup | 12>C is abundant.
 </minipage>
 
@@ -421,7 +421,7 @@ Registers:
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
-<minipage #mp:sh-term-1>
+<minipage #mp:sh-term-1 -numbered>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </minipage>
 
@@ -433,7 +433,7 @@ or bold by default CSS.*
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </code>
 
-<minipage #mp:sh-term-2>
+<minipage #mp:sh-term-2 -numbered>
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </minipage>
 
@@ -456,7 +456,7 @@ Registers:
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
-<minipage #mp:sh-u-1>
+<minipage #mp:sh-u-1 -numbered>
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
@@ -464,7 +464,7 @@ The author wrote <u type=misspelling | recieve> in the original.
 The Chinese name <u type=proper-name | 王明> appears here.
 </code>
 
-<minipage #mp:sh-u-2>
+<minipage #mp:sh-u-2 -numbered>
 The Chinese name <u type=proper-name | 王明> appears here.
 </minipage>
 
@@ -488,7 +488,7 @@ Registers:
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
-<minipage #mp:sh-var-1>
+<minipage #mp:sh-var-1 -numbered>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </minipage>
 
@@ -499,7 +499,7 @@ default, distinguishing it from surrounding prose.*
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
-<minipage #mp:sh-var-2>
+<minipage #mp:sh-var-2 -numbered>
 Set <var | threshold> to <samp | 0.05>.
 </minipage>
 

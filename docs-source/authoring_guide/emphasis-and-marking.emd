@@ -8,7 +8,7 @@ Compiles to eHTML `<abbr>`.
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
-<minipage #mp:ag-abbr-1>
+<minipage #mp:ag-abbr-1 -numbered>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </minipage>
 
@@ -23,7 +23,7 @@ Compiles to eHTML `<b>`; markdown `**…**`.
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
-<minipage #mp:ag-b-1>
+<minipage #mp:ag-b-1 -numbered>
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
@@ -35,7 +35,7 @@ Compiles to eHTML `<em>`.
 This has *emphasized* content.
 </code>
 
-<minipage #mp:ag-em-1>
+<minipage #mp:ag-em-1 -numbered>
 This has *emphasized* content.
 </minipage>
 
@@ -51,7 +51,7 @@ Compiles to eHTML `<i>`; markdown `*…*` (or `_…_`).
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
-<minipage #mp:ag-i-1>
+<minipage #mp:ag-i-1 -numbered>
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
@@ -63,7 +63,7 @@ Compiles to eHTML `<kbd>`.
 Press <kbd | Ctrl+C> to copy.
 </code>
 
-<minipage #mp:ag-kbd-1>
+<minipage #mp:ag-kbd-1 -numbered>
 Press <kbd | Ctrl+C> to copy.
 </minipage>
 
@@ -79,7 +79,7 @@ Compiles to eHTML `<span>`.
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
-<minipage #mp:ag-lost-1>
+<minipage #mp:ag-lost-1 -numbered>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </minipage>
 
@@ -94,7 +94,7 @@ Compiles to eHTML `<output>`.
 The function returns <output | 42> for the test input.
 </code>
 
-<minipage #mp:ag-output-1>
+<minipage #mp:ag-output-1 -numbered>
 The function returns <output | 42> for the test input.
 </minipage>
 
@@ -111,7 +111,7 @@ Compiles to eHTML `<s>`; markdown `~~…~~`.
 The price is ~~\$50~~ now \$40.
 </code>
 
-<minipage #mp:ag-s-1>
+<minipage #mp:ag-s-1 -numbered>
 The price is ~~\$50~~ now \$40.
 </minipage>
 
@@ -128,7 +128,7 @@ Compiles to eHTML `<samp>`.
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
-<minipage #mp:ag-samp-1>
+<minipage #mp:ag-samp-1 -numbered>
 The command prints <samp | Hello, world!> to stdout.
 </minipage>
 
@@ -144,7 +144,7 @@ Compiles to eHTML `<strong>`.
 This is **strongly emphasized** content.
 </code>
 
-<minipage #mp:ag-strong-1>
+<minipage #mp:ag-strong-1 -numbered>
 This is **strongly emphasized** content.
 </minipage>
 
@@ -160,7 +160,7 @@ Compiles to eHTML `<sub>`.
 Water is H<sub | 2>O.
 </code>
 
-<minipage #mp:ag-sub-1>
+<minipage #mp:ag-sub-1 -numbered>
 Water is H<sub | 2>O.
 </minipage>
 
@@ -172,7 +172,7 @@ Compiles to eHTML `<sup>`.
 The 1<sup | st> edition of the work.
 </code>
 
-<minipage #mp:ag-sup-1>
+<minipage #mp:ag-sup-1 -numbered>
 The 1<sup | st> edition of the work.
 </minipage>
 
@@ -184,7 +184,7 @@ Compiles to eHTML `<term>`.
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
-<minipage #mp:ag-term-1>
+<minipage #mp:ag-term-1 -numbered>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </minipage>
 
@@ -200,7 +200,7 @@ Compiles to eHTML `<u>`.
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
-<minipage #mp:ag-u-1>
+<minipage #mp:ag-u-1 -numbered>
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
@@ -212,7 +212,7 @@ Compiles to eHTML `<var>`.
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
-<minipage #mp:ag-var-1>
+<minipage #mp:ag-var-1 -numbered>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </minipage>
 

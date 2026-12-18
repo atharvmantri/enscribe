@@ -8,7 +8,7 @@ Compiles to eHTML `<code>`.
 The function is `factorial`.
 </code>
 
-<minipage #mp:ag-code-1>
+<minipage #mp:ag-code-1 -numbered>
 The function is `factorial`.
 </minipage>
 
@@ -23,7 +23,7 @@ Compiles to eHTML `<code-block>`.
 <``` python | print("hello, world") ```>
 </code>
 
-<minipage #mp:ag-code-block-1>
+<minipage #mp:ag-code-block-1 -numbered>
 <``` python | print("hello, world") ```>
 </minipage>
 
@@ -41,7 +41,7 @@ Compiles to eHTML `<inline-code>`.
 Assign with <` x = 1 `> at the top of the function.
 </code>
 
-<minipage #mp:ag-inline-code-1>
+<minipage #mp:ag-inline-code-1 -numbered>
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
@@ -61,7 +61,7 @@ listed here because this chapter is where the sigil forms live side by side.
 A claim<^ A footnote written with the sigil.>.
 </code>
 
-<minipage #mp:ag-caret-1>
+<minipage #mp:ag-caret-1 -numbered>
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 

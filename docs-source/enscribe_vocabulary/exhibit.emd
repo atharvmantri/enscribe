@@ -29,7 +29,7 @@ graph LR
 </diagram>
 </code-block>
 
-<minipage #mp:sh-diagram-1>
+<minipage #mp:sh-diagram-1 -numbered>
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
@@ -51,7 +51,7 @@ CDEFGABc
 </diagram>
 </code-block>
 
-<minipage #mp:sh-diagram-2>
+<minipage #mp:sh-diagram-2 -numbered>
 <diagram abc>
 X:1
 T:Scale
@@ -85,7 +85,7 @@ Registers:
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
-<minipage #mp:sh-fig-1>
+<minipage #mp:sh-fig-1 -numbered>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
@@ -100,7 +100,7 @@ while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
-<minipage #mp:sh-fig-2>
+<minipage #mp:sh-fig-2 -numbered>
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
@@ -111,7 +111,7 @@ tagname to `fig` early; the rendered output is the same.*
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </code>
 
-<minipage #mp:sh-fig-3>
+<minipage #mp:sh-fig-3 -numbered>
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </minipage>
 
@@ -123,7 +123,7 @@ label; the figcaption gets a "Figure N." label span prepended.*
 <fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
 </code>
 
-<minipage #mp:sh-fig-4>
+<minipage #mp:sh-fig-4 -numbered>
 <fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
 </minipage>
 
@@ -143,7 +143,7 @@ Quarterly revenue for fiscal year 2024.
 >
 </code-block>
 
-<minipage #mp:sh-fig-5>
+<minipage #mp:sh-fig-5 -numbered>
 <fig #revenue-table type=table |
 <table>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -163,7 +163,7 @@ figure's body and the line its caption, give the caption apart
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </code>
 
-<minipage #mp:sh-fig-6>
+<minipage #mp:sh-fig-6 -numbered>
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </minipage>
 
@@ -199,7 +199,7 @@ Registers:
 <frame | A short callout.>
 </code>
 
-<minipage #mp:sh-frame-1>
+<minipage #mp:sh-frame-1 -numbered>
 <frame | A short callout.>
 </minipage>
 
@@ -214,7 +214,7 @@ Make sure to read this carefully.
 >
 </code-block>
 
-<minipage #mp:sh-frame-2>
+<minipage #mp:sh-frame-2 -numbered>
 <frame type=note title="Important" |
 Make sure to read this carefully.
 >
@@ -230,7 +230,7 @@ Make sure to read this carefully.
 >
 </code-block>
 
-<minipage #mp:sh-frame-3>
+<minipage #mp:sh-frame-3 -numbered>
 <frame #fig:method-box caption="Workflow steps" |
 1. Collect data.
 2. Clean.
@@ -265,7 +265,7 @@ Registers:
 <minipage | Two panels side by side.>
 </code>
 
-<minipage #mp:sh-minipage-1>
+<minipage #mp:sh-minipage-1 -numbered>
 <minipage | Two panels side by side.>
 </minipage>
 
@@ -284,7 +284,7 @@ A figure here counts privately.
 >
 </code-block>
 
-<minipage #mp:sh-minipage-2>
+<minipage #mp:sh-minipage-2 -numbered>
 <minipage #mp:compare caption="Side-by-side comparison" |
 A figure here counts privately.
 
@@ -308,7 +308,7 @@ references to the body).*
 >
 </code-block>
 
-<minipage #mp:sh-minipage-3>
+<minipage #mp:sh-minipage-3 -numbered>
 <minipage |
 <config number-figures />
 
@@ -347,7 +347,7 @@ Registers:
 >
 </code-block>
 
-<minipage #mp:sh-svg-1>
+<minipage #mp:sh-svg-1 -numbered>
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
@@ -363,7 +363,7 @@ attributes pass through to the rendered &lt;svg&gt; element.*
 >
 </code-block>
 
-<minipage #mp:sh-svg-2>
+<minipage #mp:sh-svg-2 -numbered>
 <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
   <circle cx="50" cy="50" r="40" />
 >
@@ -403,7 +403,7 @@ Registers:
 | bar  | 2     |
 </code-block>
 
-<minipage #mp:sh-table-1>
+<minipage #mp:sh-table-1 -numbered>
 | Name | Price |
 |------|-------|
 | foo  | 1     |
@@ -424,7 +424,7 @@ other: a column heading can hold emphasis, code or math.*
 </table>
 </code-block>
 
-<minipage #mp:sh-table-2>
+<minipage #mp:sh-table-2 -numbered>
 <table #prices md caption="Prices">
 | Name | Price |
 |------|-------|
@@ -445,7 +445,7 @@ bar,2
 >
 </code-block>
 
-<minipage #mp:sh-table-3>
+<minipage #mp:sh-table-3 -numbered>
 <csv | name,price
 foo,1
 bar,2
@@ -469,7 +469,7 @@ shorthand differs. JSON data uses the qualifying `<table json | ... >` form
 </table>
 </code-block>
 
-<minipage #mp:sh-table-4>
+<minipage #mp:sh-table-4 -numbered>
 <table #revenue type=results>
   <caption | Quarterly revenue>
   <tr><th>Quarter</th><th>Revenue</th></tr>

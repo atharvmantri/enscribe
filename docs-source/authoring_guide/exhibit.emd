@@ -17,7 +17,7 @@ graph LR
 </diagram>
 </code-block>
 
-<minipage #mp:ag-diagram-1>
+<minipage #mp:ag-diagram-1 -numbered>
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
@@ -38,7 +38,7 @@ Compiles to eHTML `<fig>`.
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
-<minipage #mp:ag-fig-1>
+<minipage #mp:ag-fig-1 -numbered>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
@@ -57,7 +57,7 @@ Compiles to eHTML `<frame>`.
 <frame | A short callout.>
 </code>
 
-<minipage #mp:ag-frame-1>
+<minipage #mp:ag-frame-1 -numbered>
 <frame | A short callout.>
 </minipage>
 
@@ -74,7 +74,7 @@ Compiles to eHTML `<minipage>`.
 <minipage | Two panels side by side.>
 </code>
 
-<minipage #mp:ag-minipage-1>
+<minipage #mp:ag-minipage-1 -numbered>
 <minipage | Two panels side by side.>
 </minipage>
 
@@ -94,7 +94,7 @@ Compiles to eHTML `<svg>`.
 >
 </code-block>
 
-<minipage #mp:ag-svg-1>
+<minipage #mp:ag-svg-1 -numbered>
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
@@ -115,7 +115,7 @@ Compiles to eHTML `<table>`.
 | bar  | 2     |
 </code-block>
 
-<minipage #mp:ag-table-1>
+<minipage #mp:ag-table-1 -numbered>
 | Name | Price |
 |------|-------|
 | foo  | 1     |
