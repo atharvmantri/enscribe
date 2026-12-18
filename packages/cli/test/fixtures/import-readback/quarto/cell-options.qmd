@@ -1,0 +1,26 @@
+---
+title: "Cells"
+---
+
+```{python}
+#| label: fig-curve
+#| fig-cap: "How fast a cup cools."
+#| echo: false
+#| fig-width: 6
+plot(cooling)
+```
+
+```{r fig-header, echo=FALSE}
+#| fig-cap: |
+#|   A caption written
+#|   over two lines.
+plot(1)
+```
+
+```{r}
+#| label: tbl-cars
+#| tbl-cap: "The first cars."
+knitr::kable(head(cars))
+```
+
+See @fig-curve, @fig-header and @tbl-cars.

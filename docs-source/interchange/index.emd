@@ -1650,7 +1650,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 11 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 12 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
@@ -1662,7 +1662,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-remark> | maps; of its 6 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 3 cases, 2 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
+| <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 12 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 6 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
@@ -1873,6 +1873,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div.callout-important` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=callout][id]` |
 | `Cite` | each of whose keys is a label | `ref` |
 | `Cite` | some of whose keys are labels and some works | `ref` |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `fig[id]` |
 | `Div[id^=thm-]` |  | `theorem[id][name]` |
 | `Div[id^=lem-]` |  | `lemma[id][name]` |
 | `Div[id^=cor-]` |  | `corollary[id][name]` |
@@ -1898,6 +1899,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
 | `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
 | `CodeBlock.cell` |  | `code-block.cell[options]` | A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (a limit of Enscribe) | each time |
+| `CodeBlock.cell` | whose options give a table's label (`label: tbl-…`) | `code-block.cell` | A table's cell keeps its code as it stands, and not its label, since the table it makes is not made: a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Code` | an inline expression, whose text starts with `r` and a space or `#` (knitr's form), or with a language in braces and a space (Quarto's) | `inline-code` | An inline expression is kept as code, as typed, and not run, so its value is not on the page. (a limit of Enscribe) | each time |
 | `Span.shortcode` |  | its words only | A Quarto shortcode is not expanded; it is kept as written. (a limit of Enscribe) | each time |
 | `Div[id^=thm-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `theorem[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |

@@ -49,6 +49,7 @@
     "@enscribejs/ehtml": "0.5.1",
     "@enscribejs/enscribe": "0.5.1",
     "@unified-latex/unified-latex-util-pegjs": "^1.8.4",
+    "js-yaml": "^4.3.2",
     "mathml-to-latex": "^1.5.0",
     "mdast-util-to-markdown": "^2.1.2",
     "micromark-util-classify-character": "^2.0.1",

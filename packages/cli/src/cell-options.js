@@ -1,0 +1,53 @@
+// A code cell's option lines (notes/specs/interchange.md, "The Quarto table", "Code cells"; #740): its first lines that
+// begin with its language's comment mark and `|`, as Quarto finds them (`partitionCellOptionsText` and its table of
+// marks, `kLangCommentChars`, Quarto 1.11.9), read as YAML. The header's options, in knitr's form, are the importer's
+// (`chunkOptions`, pandoc-import.js), which merges the two, the option line's winning, as knitr reads them.
+import yaml from 'js-yaml';
+
+/** Quarto's comment mark of each language for its option lines: a mark, or a mark and what ends the line. A language it does not name takes `#`. */
+const COMMENT_MARKS = {
+  r: '#', python: '#', julia: '#', scala: '//', matlab: '%', csharp: '//', fsharp: '//', c: ['/*', '*/'], css: ['/*', '*/'],
+  sas: ['*', ';'], powershell: '#', bash: '#', sql: '--', mysql: '--', psql: '--', lua: '--', cpp: '//', cc: '//', stan: '#',
+  octave: '#', fortran: '!', fortran95: '!', awk: '#', gawk: '#', stata: '*', java: '//', groovy: '//', kotlin: '//', sed: '#',
+  perl: '#', prql: '#', ruby: '#', tikz: '%', js: '//', d3: '//', node: '//', sass: '//', scss: '//', coffee: '#', go: '//',
+  asy: '//', haskell: '--', dot: '//', ojs: '//', apl: '⍝', ocaml: ['(*', '*)'], q: '/', rust: '//',
+};
+
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A cell's option lines, read: `values`, what their YAML gives (nothing where it is not a map, or does not read), and
+ * `linesOf`, for each option, the indices of the code's lines it stands on (a value written over several lines takes them
+ * all). An option line begins with the language's comment mark, spaces and `|`, and one space after it is not the
+ * option's; it ends with the mark's end where the language has one; the lines end at the first that is not one.
+ */
+export function cellLineOptions(language, code) {
+  const [mark, end = ''] = [COMMENT_MARKS[String(language).toLowerCase()] ?? '#'].flat();
+  const opens = new RegExp(`^${escaped(mark)}\\s*\\| ?`);
+  const at = [];
+  const texts = [];
+  for (const [i, line] of String(code).split('\n').entries()) {
+    const m = opens.exec(line);
+    if (!m || (end && !line.trimEnd().endsWith(end))) break;
+    let text = line.slice(m[0].length);
+    if (end) text = text.trimEnd().slice(0, -end.length).trimEnd();
+    at.push(i);
+    texts.push(text);
+  }
+  let values = {};
+  try {
+    const read = yaml.load(texts.join('\n'));
+    if (read && typeof read === 'object' && !Array.isArray(read)) values = read;
+  } catch { /* not YAML: the cell has no options here, as its lines stay its code */ }
+  // Each option's lines: from the line its name begins, at the left, to the line before the next such.
+  const linesOf = new Map();
+  let name = null;
+  texts.forEach((text, k) => {
+    const m = /^([^\s#'"][^:]*?):(?:\s|$)/.exec(text);
+    if (m) name = m[1].trim();
+    if (name === null) return;
+    if (!linesOf.has(name)) linesOf.set(name, []);
+    linesOf.get(name).push(at[k]);
+  });
+  return { values, linesOf };
+}

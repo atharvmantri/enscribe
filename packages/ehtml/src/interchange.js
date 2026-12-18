@@ -45809,7 +45809,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "code-block.cell[options]",
           "message": "A code cell is kept as a listing of its code and not run, so what it would print is not on the page.",
           "limit": "language",
-          "note": "Its `#|` lines and its code are the listing's text, and `options` keeps its header's label and options as written, so that an export writes the cell back. The page shows the code, not `options`. A cell its author hid (`echo: false`) is shown, until running code is designed (#642).",
+          "note": "Its `#|` lines and its code are the listing's text, and `options` keeps its header's label and options as written, so that an export writes the cell back; an option a row reads into an element leaves them (`quarto-cell-fig`). The page shows the code, not `options`. A cell its author hid (`echo: false`) is shown, until running code is designed (#642).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45830,6 +45830,63 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+        },
+        {
+          "id": "quarto-cell-fig",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-cell-tbl",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a table's label (`label: tbl-…`)",
+          "example": "```{r}\n#| label: tbl-probe\n#| tbl-cap: \"A probe caption.\"\nknitr::kable(probe)\n```",
+          "disposition": "degrades",
+          "to": "code-block.cell",
+          "message": "A table's cell keeps its code as it stands, and not its label, since the table it makes is not made: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "As a table's block that holds no table comes in (`quarto-tbl-no-table`; ruled 2026-12-17): the listing with its options, its caption among them. Decided again when running code is designed.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code-block",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
             },
           },
         },
@@ -51238,7 +51295,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "code-block.cell[options]",
           "message": "A code cell is kept as a listing of its code and not run, so what it would print is not on the page.",
           "limit": "language",
-          "note": "Its `#|` lines and its code are the listing's text, and `options` keeps its header's label and options as written, so that an export writes the cell back. The page shows the code, not `options`. A cell its author hid (`echo: false`) is shown, until running code is designed (#642).",
+          "note": "Its `#|` lines and its code are the listing's text, and `options` keeps its header's label and options as written, so that an export writes the cell back; an option a row reads into an element leaves them (`quarto-cell-fig`). The page shows the code, not `options`. A cell its author hid (`echo: false`) is shown, until running code is designed (#642).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51259,6 +51316,65 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cell-fig",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-cell-tbl",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a table's label (`label: tbl-…`)",
+          "example": "```{r}\n#| label: tbl-probe\n#| tbl-cap: \"A probe caption.\"\nknitr::kable(probe)\n```",
+          "disposition": "degrades",
+          "to": "code-block.cell",
+          "message": "A table's cell keeps its code as it stands, and not its label, since the table it makes is not made: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "As a table's block that holds no table comes in (`quarto-tbl-no-table`; ruled 2026-12-17): the listing with its options, its caption among them. Decided again when running code is designed.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "code-block",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
             },
           },
           "inherited": "quarto",

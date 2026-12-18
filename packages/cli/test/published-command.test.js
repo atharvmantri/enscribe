@@ -169,16 +169,17 @@ async function hold(dir) {
     has(read('doc/paper.qmd'), [['Old Paper', 'the Quarto export has the title'], ['@k1', 'and the citation'], ['(#sec-a)', 'and the reference']]);
     run('import', 'doc/paper.qmd', '--emd', '-o', 'doc/again.emd');
     has(read('doc/again.emd'), [['Old Paper', 'the Quarto import has the title'], ['@k1', 'and the citation'], ['sec:a', 'and the reference']]);
-    // The blocks the Quarto table reads since 0.5.0 (#820): each of their rows has a case, which 0.5.0 has no code for, so
+    // The blocks and cells the Quarto table reads since 0.5.0 (#820, #740): each of their rows has a case, which 0.5.0 has no code for, so
     // it leaves them out and imports the file as it did, every word kept. And its export still writes a figure's label as
     // a figure's: Quarto's `lst-` and `fig-` both give `fig:`, and the export writes the last the map lists.
     write('doc/cup.png', 'a picture');
     write('doc/blocks.qmd', ['---', 'title: "Blocks"', '---', '', '::: {#fig-cup}', '![](cup.png)', '', 'Cup words.', ':::', '',
       '::: {#tbl-towns}', '| Town | Stops |', '|---|---|', '| Ash | 3 |', '', 'Stops by town.', ':::', '',
       '::: {#lst-hello}', '```python', 'print(1)', '```', '', 'A greeting.', ':::', '',
-      '::: {.callout-note collapse="true"}', '## Mind the step', '', 'Steep stairs.', ':::', ''].join('\n'));
+      '::: {.callout-note collapse="true"}', '## Mind the step', '', 'Steep stairs.', ':::', '',
+      '```{python}', '#| label: fig-drawn', '#| fig-cap: "Drawn."', 'plot(4)', '```', ''].join('\n'));
     run('import', 'doc/blocks.qmd', '--emd', '-o', 'doc/blocks.emd');
-    has(read('doc/blocks.emd'), [['Cup words.', 'a figure\'s block imports'], ['Stops by town.', 'and a table\'s'], ['print(1)', 'and a listing\'s'], ['Mind the step', 'and a callout']]);
+    has(read('doc/blocks.emd'), [['Cup words.', 'a figure\'s block imports'], ['Stops by town.', 'and a table\'s'], ['print(1)', 'and a listing\'s'], ['Mind the step', 'and a callout'], ['plot(4)', 'and a cell labelled as a figure by its own options (#740)']]);
     write('doc/fig.emd', '<meta type=article>\n<title | Figures>\n</meta>\n\n<fig #fig:cup src=cup.png | A cup.>\n\nSee <ref @fig:cup>.\n');
     run('export', 'doc/fig.emd', '--to', 'quarto', '-o', 'doc/fig.qmd');
     has(read('doc/fig.qmd'), [['#fig-cup', 'a figure\'s label is exported as a figure\'s']]);
