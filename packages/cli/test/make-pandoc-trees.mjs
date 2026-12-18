@@ -57,7 +57,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 import { restatedFiles, restateLatex } from '../src/latex-source.js';
 
@@ -111,14 +111,15 @@ const filterFields = (from) => {
 /**
  * The hash of what the second call read a tree's pieces with: for the LaTeX pieces of a file of another format ("LaTeX
  * written in Markdown"), its filter and the LaTeX table's macro file, where the tree holds a piece, read or not; for the
- * Markdown written in an attribute ("Markdown written in an attribute"), its filter, where the call read such texts (the
+ * Markdown written in an attribute ("Markdown written in an attribute"), its filter and the list of the texts it reads, so
+ * that a text added to the list makes stale a tree that lacks its reading, where the call read such texts (the
  * reader, which reads them, is the record's `reader-sha256`). Null where the call read neither. A tree with LaTeX pieces
  * alone hashes as it did before the Markdown texts were read.
  */
 export function piecesSha256(from, tree) {
   const parts = [];
   if (readerName(from) !== 'latex' && holdsLatexPieces(tree)) parts.push(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex')}`);
-  if (tree?.markdown !== undefined) parts.push(readFileSync(MARKDOWN_FILTER, 'utf8'));
+  if (tree?.markdown !== undefined) parts.push(`${readFileSync(MARKDOWN_FILTER, 'utf8')}\n${JSON.stringify(MARKDOWN_TEXTS)}`);
   return parts.length ? textSha256(parts.join('\n')) : null;
 }
 const piecesField = (from, tree) => {

@@ -104,10 +104,12 @@ export function run_tests() {
   });
 
   check('no file is pasted into a caption, and nothing says the document was pasted together', () => {
-    const { code, emd, said } = imported({ 'i.qmd': qmd('::: {#fig-inc fig-cap="{{< include _cap.md >}}"}', '![](cup.png)', ':::'), '_cap.md': 'Pasted words.\n', 'cup.png': PNG }, 'i.qmd');
+    const { code, emd, html, said } = imported({ 'i.qmd': qmd('::: {#fig-inc fig-cap="{{< include _cap.md >}}"}', '![](cup.png)', ':::'), '_cap.md': 'Pasted words.\n', 'cup.png': PNG }, 'i.qmd');
     assert.equal(code, 0, said);
     assert.ok(!/Pasted words/.test(emd), `the file is not pasted in: ${emd}`);
-    assert.match(emd, /\{\{< include _cap\.md >\}\}/, `the shortcode stays as written: ${emd}`);
+    // The shortcode stays as written, as in the body (the .emd escapes its signs; the page shows it).
+    assert.match(html, /<p>\{\{(&lt;|&#x3C;) include _cap\.md (&gt;|>)\}\}<\/p>/, `the shortcode stays as written: ${emd}`);
+    assert.match(said, /A Quarto shortcode is not expanded; it is kept as written/, said);
     assert.ok(!/pasted together/.test(said), said);
   });
 

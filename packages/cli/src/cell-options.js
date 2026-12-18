@@ -15,6 +15,13 @@ const COMMENT_MARKS = {
 
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/**
+ * YAML as knitr and Quarto read a cell's option lines: with the tag `!expr`, an option given as R code (`fig.cap: !expr
+ * paste("A", "b")`), which Quarto's schema defines too. Its value is the code, kept apart from words: it gives no words,
+ * as R code in a header does.
+ */
+const CELL_OPTIONS_SCHEMA = yaml.DEFAULT_SCHEMA.extend([new yaml.Type('!expr', { kind: 'scalar', construct: (code) => ({ expr: code }) })]);
+
 /** An option's name as knitr reads it: a dash is a dot (`fig-cap` is `fig.cap`; knitr 1.44, "for compatibility with Quarto"). */
 export const optionName = (name) => String(name).replace(/-/g, '.');
 
@@ -44,7 +51,7 @@ export function cellLineOptions(language, code) {
   }
   let read = null;
   let unread = null;
-  try { read = yaml.load(texts.join('\n')); } catch (e) {
+  try { read = yaml.load(texts.join('\n'), { schema: CELL_OPTIONS_SCHEMA }); } catch (e) {
     // The line YAML names, as the code's: its option line (the last where it names the end of the lines).
     const k = Math.min(e.mark?.line ?? 0, at.length - 1);
     unread = { reason: e.reason ?? String(e.message ?? e), line: at[k] ?? 0 };

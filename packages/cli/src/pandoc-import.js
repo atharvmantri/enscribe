@@ -534,7 +534,7 @@ const MARKDOWN_PIECE = 'enscribe-markdown';
  * lines or its header. Every one is read, words only too: nothing guesses from its signs. One list, beside the call, for
  * the reader the Quarto and R Markdown tables name (a table's own fields are not inherited).
  */
-const MARKDOWN_TEXTS = {
+export const MARKDOWN_TEXTS = {
   attributes: ['title', 'name', 'fig-cap', 'tbl-cap', 'lst-cap'],
   cellOptions: ['fig.cap', 'tbl.cap', 'lst.cap'],
 };
@@ -558,7 +558,7 @@ function markdownTextsOf(tree) {
  * Pandoc's tree's Markdown text, read as Quarto reads it, where the second call read it (`markdown`, beside the tree);
  * else its words, as typed.
  */
-const readMarkdown = (text) => _ast?.markdown?.[text] ?? [{ t: 'Str', c: text }];
+const readMarkdown = (text) => (_ast?.markdown && Object.hasOwn(_ast.markdown, text) ? _ast.markdown[text] : [{ t: 'Str', c: text }]);
 /**
  * The entries of the log for the cells of a tree whose option lines YAML cannot read ("Code cells"): what YAML said, at
  * the line of the author's file it names, where the cell is found there (`placesOf`, by its code).
@@ -629,8 +629,14 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
   // Of a file the Quarto reader read (it hands on its options): the Markdown written in its attributes, and its cells'
   // option lines that YAML cannot read, each said at its line ("Code cells").
   const quarto = readerOptions !== null && readerFile !== null;
-  const markdown = quarto ? markdownTextsOf(tree) : [];
   if (quarto) tree.log = [...(tree.log ?? []), ...unreadOptionLines(tree, placesOf)];
+  // The call loads the reader by its path, from the input's folder; one Pandoc found only in its own data folder it cannot
+  // load: its texts keep their words, said once, and the LaTeX is read all the same.
+  const loadable = quarto && existsSync(isAbsolute(readerFile) ? readerFile : join(folder, readerFile));
+  const markdown = loadable ? markdownTextsOf(tree) : [];
+  if (quarto && !loadable && markdownTextsOf(tree).length) {
+    onMessage({ level: 'WARNING', text: `The captions and titles written in attributes were not read as Markdown: the reader \`${readerFile}\` was not found by its path; each keeps its words as typed`, count: 1 });
+  }
   // A piece that holds an expression knitr or Jupyter runs first (`r n`) is LaTeX only once that run has replaced it,
   // which the import does not make: it stays the marker it was.
   const knitted = table === 'quarto' || table === 'rmarkdown';
@@ -655,24 +661,27 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
       list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
       return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
     });
-    // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it.
-    const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
-      .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
-    const preamble = `${macroFileText('latex')}${header}`;
-    lines = preamble.split('\n').length - 1;
-    writeFileSync(join(own, 'preamble.tex'), preamble);
-    Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
   }
+  // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it;
+  // for the pieces of the body, and for those a Markdown text's reading holds, which the LaTeX filter reads in this call.
+  const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
+    .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
+  const preamble = `${macroFileText('latex')}${header}`;
+  lines = preamble.split('\n').length - 1;
+  writeFileSync(join(own, 'preamble.tex'), preamble);
+  Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
   // Each Markdown text in a block of its own (`MARKDOWN_PIECE`) after the document's, which carries its number.
   const blocks = tree.blocks ?? [];
   const first = blocks.length;
   if (markdown.length) {
     for (const [n, text] of markdown.entries()) blocks.push({ t: 'Div', c: [['', [MARKDOWN_PIECE], [['n', String(n)]]], [{ t: 'RawBlock', c: ['markdown', text] }]] });
     writeFileSync(join(own, 'reader-options.json'), readerOptions);
-    Object.assign(env, { ENSCRIBE_QUARTO_READER: readerFile, ENSCRIBE_READER_OPTIONS: join(own, 'reader-options.json') });
+    // A passage a text leaves out is written as the reader writes the document's ("What the Quarto reader leaves out").
+    Object.assign(env, { ENSCRIBE_QUARTO_READER: readerFile, ENSCRIBE_READER_OPTIONS: join(own, 'reader-options.json'), ENSCRIBE_LEFT_OUT: join(own, 'pieces-left-out.json') });
   }
   tree.blocks = blocks;
-  const filters = [...(found.length ? [PIECES_FILTER] : []), ...(markdown.length ? [MARKDOWN_FILTER] : [])].map((f) => `--lua-filter=${f}`);
+  // The Markdown filter first: the LaTeX its readings hold is read by the LaTeX filter after it, in this call.
+  const filters = [...(markdown.length ? [MARKDOWN_FILTER] : []), PIECES_FILTER].map((f) => `--lua-filter=${f}`);
   const logFile = join(own, 'pieces-log.json');
   const run = startPandoc(['-f', 'json', '-t', 'json', `--log=${logFile}`, ...filters], { cwd: folder, limits, input: JSON.stringify(tree), env });
   if (run.error?.code === 'ENOENT') throw new PandocMissingError();
@@ -685,37 +694,25 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
   if (end) {
     for (const { list, i, node } of pieces) list[i] = node;
     tree.blocks = blocks.slice(0, first);
-    if (found.length) onMessage({ level: 'WARNING', text: `The LaTeX written in the document was not read as LaTeX: ${reasonOf(run, error)}; each piece of it stays a marker`, count: 1 });
-    if (markdown.length) onMessage({ level: 'WARNING', text: `The captions and titles written in attributes were not read as Markdown: ${reasonOf(run, error)}; each keeps its words as typed`, count: 1 });
+    const what = [found.length ? 'the LaTeX written in the document as LaTeX' : '', markdown.length ? 'the captions and titles written in attributes as Markdown' : ''].filter(Boolean).join(', nor ');
+    const kept = [found.length ? 'each piece of LaTeX stays a marker' : '', markdown.length ? 'each caption and title keeps its words as typed' : ''].filter(Boolean).join(', and ');
+    onMessage({ level: 'WARNING', text: `The second reading did not read ${what}: ${reasonOf(run, error)}; ${kept}`, count: 1 });
     return tree;
   }
   const read = JSON.parse(run.stdout);
-  read.log = [...(tree.log ?? []), ...copies.entries.map((entry) => ({ ...entry, table: 'latex' }))];
+  read.log = [...(tree.log ?? []), ...copies.entries.map((entry) => ({ ...entry, table: 'latex' })), ...readLog(join(own, 'pieces-left-out.json'))];
   read.meta ??= {};
-  // The Markdown texts, read: taken off the end of the document, each kept by its text. One the reader could not read
-  // keeps its words, and the run says so.
-  if (markdown.length) {
-    read.markdown = {};
-    for (const root of (read.blocks ?? []).splice(first)) {
-      const text = markdown[Number(Object.fromEntries(root.c[0][2]).n)];
-      const [block] = root.c[1];
-      if (block?.t === 'Plain') read.markdown[text] = block.c;
-    }
-    const kept = markdown.filter((text) => !Object.hasOwn(read.markdown, text));
-    if (kept.length) onMessage({ level: 'WARNING', text: `A caption or a title written in an attribute could not be read as Markdown, and keeps its words as typed: ${kept.map((t) => `“${line(t)}”`).join(', ')}`, count: kept.length });
-  }
-  for (const { list, i, node: root } of [...piecesUnder(read.blocks ?? [])]) {
-    if (!isPiece(root)) continue;
+  // A piece of LaTeX read, taken in: what its reading made metadata of joins the document's, where the document has none
+  // of it (else the piece stays the marker it was), and what its reading said joins the log. The lines are the author's:
+  // a piece's own at its place, a file it read in by its own name and lines; what the preamble gave each piece is the
+  // preamble's, and is not said. `piece`: the body's piece it was; or, for one a Markdown text's reading holds, its text
+  // alone, named with no line and not restated.
+  const takePiece = (list, i, root, piece) => {
     const kv = Object.fromEntries(root.c[0][2]);
-    const piece = pieces[Number(kv.n)];
     root.c[0][2] = [];
-    // What the reader made metadata of joins the document's, where the document has none of it; else the piece stays
-    // the marker it was.
     const meta = kv.meta ? JSON.parse(kv.meta).meta : {};
-    if (Object.keys(meta).some((key) => read.meta[key] !== undefined)) { list[i] = piece.node; continue; }
+    if (Object.keys(meta).some((key) => read.meta[key] !== undefined)) { list[i] = piece.node; return; }
     Object.assign(read.meta, meta);
-    // The lines are the author's: a piece's own at its place, a file it read in by its own name and lines. What the
-    // preamble gave each piece is the preamble's, and is not said.
     const at = (l, c) => (piece.line === undefined ? {} : { line: piece.line + l - 1, ...(c === undefined ? {} : { column: l === 1 ? piece.column + c - 1 : c }) });
     for (const { source: file, line: l, column: c, ...entry } of JSON.parse(kv.log ?? '[]')) {
       if (file) read.log.push({ ...entry, source: file, line: l, column: c, table: 'latex' });
@@ -723,6 +720,27 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
     }
     for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
     for (const { line: l } of latexSourceFacts(piece.written).comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+  };
+  // The Markdown texts, read: taken off the end of the document, each kept by its text, whatever the text. One the
+  // reader could not read keeps its words, and the run says so.
+  if (markdown.length) {
+    read.markdown = Object.create(null);
+    for (const root of (read.blocks ?? []).splice(first)) {
+      const text = markdown[Number(Object.fromEntries(root.c[0][2]).n)];
+      const [block] = root.c[1];
+      if (block?.t !== 'Plain') continue;
+      for (const { list, i, node } of [...piecesUnder(block.c)]) {
+        if (!isPiece(node)) continue;
+        const tex = Object.fromEntries(node.c[0][2]).tex ?? '';
+        takePiece(list, i, node, { node: { t: 'RawInline', c: ['tex', tex] }, written: tex, restated: [] });
+      }
+      read.markdown[text] = block.c;
+    }
+    const kept = markdown.filter((text) => !Object.hasOwn(read.markdown, text));
+    if (kept.length) onMessage({ level: 'WARNING', text: `A caption or a title written in an attribute could not be read as Markdown, and keeps its words as typed: ${kept.map((t) => `“${line(t)}”`).join(', ')}`, count: kept.length });
+  }
+  for (const { list, i, node: root } of [...piecesUnder(read.blocks ?? [])]) {
+    if (isPiece(root)) takePiece(list, i, root, pieces[Number(Object.fromEntries(root.c[0][2]).n)]);
   }
   return read;
 }
@@ -1615,7 +1633,7 @@ const CASES = {
       return ids.includes(id) ? id : null;
     } };
   })(),
-  // The Quarto table's: a statement whose title holds markup (its heading's, or Markdown typed in name=).
+  // The Quarto table's: a statement whose title holds markup (its heading's, or what its name= reads as).
   ...Object.fromEntries(QUARTO_TITLE_ROWS.map((id) => [id, quartoTitleMarkup])),
   // A statement's classes and attributes other than its element's own class (`proof`, `remark`, which a
   // `prf-` or a `rem-` block may carry too) and `name=`.
@@ -2332,7 +2350,8 @@ const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) =
 /**
  * A labelled block's float as Quarto's filter reads it (`parse_float_div`, Quarto 1.11.9): its caption, its last block
  * when that is a paragraph and the block holds more; else its attribute `<ref>-cap=` (`fig-cap=`, …), whose text is the
- * caption's words as typed; else, for a listing, the attribute `lst-cap=` of a code block it holds. What remains is the
+ * caption, read as Markdown ("Markdown written in an attribute"); else, for a listing, the attribute `lst-cap=` of a code
+ * block it holds, read the same way. What remains is the
  * float. The block's other classes and attributes are the float's. `caption` is null where none is given apart.
  */
 function floatParts(div) {
@@ -2798,15 +2817,15 @@ export function latexStatementParts(n, element) {
 const PLAIN_STYLE = new Set([...NUMBERED_TAGNAMES].filter(([, counter]) => counter === 'theorem').map(([element]) => element));
 
 /**
- * A statement's parts as Quarto writes a theorem-like block ("The Quarto table"): its title is `name=`, read
- * as its words (`typed`, as the author typed it, for the markup test), or else a heading that is the block's
- * first block, which is taken in and opens no section; with both, `name=` is the title and the heading stays
- * in the blocks. No head is printed in Pandoc's tree, so nothing else is taken in.
+ * A statement's parts as Quarto writes a theorem-like block ("The Quarto table"): its title is `name=`, read as
+ * Markdown ("Markdown written in an attribute"), or else a heading that is the block's first block (`heading`), which
+ * is taken in and opens no section; with both, `name=` is the title and the heading stays in the blocks. No head is
+ * printed in Pandoc's tree, so nothing else is taken in.
  */
 export function quartoStatementParts(n) {
   const blocks = blocksOf(n);
   const typed = kvs(n).find(([k]) => k === 'name')?.[1];
-  if (typed) return { title: readMarkdown(typed), blocks, typed };
+  if (typed) return { title: readMarkdown(typed), blocks };
   if (blocks[0]?.t === 'Header') return { title: blocks[0].c[2], blocks: blocks.slice(1), headingId: blocks[0].c[1][0] || null, heading: blocks[0] };
   return { title: null, blocks };
 }
