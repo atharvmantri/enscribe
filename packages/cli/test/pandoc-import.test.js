@@ -2340,6 +2340,15 @@ export function run_tests() {
       cellNode('share, echo=FALSE', 'knitr::kable(shares)'),
     ] }, { table: 'rmarkdown', onDropped: (m) => near.push(String(m)) });
     assert.ok(!near.includes(line('bookdown-ref-to-code')), `the equation's reference is not said to be made by code: ${JSON.stringify(near)}`);
+    // bookdown's label written in raw content (a table's caption in raw HTML, `(\#tab:probe)`) is a label the document
+    // gives too: a reference to it is not to what a chunk of the same name makes (the review of cleanup-060, F1).
+    const raw = [];
+    convertPandoc({ meta: {}, blocks: [
+      { t: 'Para', c: [S('See'), SP, S('Table'), SP, S('@ref(tab:probe).')] },
+      { t: 'RawBlock', c: ['html', '<table><caption>(\\#tab:probe) A table</caption><tr><td>1</td></tr></table>'] },
+      cellNode('probe', 'knitr::kable(probe)'),
+    ] }, { table: 'rmarkdown', onDropped: (m) => raw.push(String(m)) });
+    assert.ok(!raw.includes(line('bookdown-ref-to-code')), `a reference to a label in raw content is not said to be made by code: ${JSON.stringify(raw)}`);
 
     // From the review: what bookdown leaves unnumbered and numbers, R's YAML, and the words round a reference.
     {

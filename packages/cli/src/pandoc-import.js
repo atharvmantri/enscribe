@@ -824,7 +824,7 @@ export const PANDOC_SIDE = Object.freeze({
  * @param {Record<string, Function>} cases - row id → (node, at) => boolean
  */
 export function loadPandocRows(rows, cases, name = "the table of Pandoc's tree", text = INTERCHANGE.pandoc.text ?? []) {
-  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text, complete: true });
+  return loadRows(rows, { cases, view: pandocView, from: PANDOC_SIDE, to: ENSCRIBE_SIDE, table: name, converter: 'the importer', text });
 }
 
 // ─── The cases: what a node holds or where it sits, by row id ───────────────
@@ -851,14 +851,13 @@ export function mathEnvironment(format, value) {
   return MATH_ENVIRONMENTS.has(m[1]) ? { word: m[1] + m[2], body: m[3] } : null;
 }
 /**
- * A display's environment and body: a raw TeX block's or inline's, or a Math node's TeX, as one environment.
+ * A display's environment and body: a Math node's TeX, as one environment.
  * A Math node is any format's display, so its word is written without its star: whether a display is
  * numbered is each format's convention (LaTeX's by environment, in the LaTeX table; Quarto's by label), not
  * the word's. A star that is not LaTeX's numbering star (mathtools' `pmatrix*`) is no word, so such a
  * display is no environment and its TeX stays as written (the engine's table says which stars number).
  */
 function displayEnvironment(n) {
-  if (n.t !== 'Math') return mathEnvironment(n.c?.[0], n.c?.[1]);
   const env = mathEnvironment('latex', n.c[1]);
   if (!env || !env.word.endsWith('*')) return env;
   const base = starredMathEnvironment(env.word);
@@ -894,15 +893,6 @@ function numbersRows(n) {
 
 /** header-nested's test, decided together with header-appendix: a heading inside a block quote, a list item, a definition, a note, an abstract or a statement. */
 const nestedHeading = (n, at) => at.container !== null;
-/**
- * LaTeX's `\appendix`, as Pandoc's Markdown reader hands it over: a raw TeX block holding only the
- * command (format `tex` for a line of its own or a `{=tex}` block, `latex` for a `{=latex}` block),
- * standing in the flow of the document. Inside a block quote, a list or a note it is not the command
- * (notes/specs/interchange.md, "The table of Pandoc's tree"). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js.
- */
-const appendixCommand = (n, at) => n.t === 'RawBlock' && (n.c[0] === 'tex' || n.c[0] === 'latex') && /^\s*\\appendix\s*$/.test(n.c[1]) && at.container === null;
-/** The test of raw-block-math-tex and raw-block-math-latex, each decided together with its format's appendix row: a raw block of one LaTeX math environment. */
-const rawMathEnvironment = (n) => mathEnvironment(n.c[0], n.c[1]) !== null;
 /** Inlines that are words, with or without formatting: no note, citation, link, mathematics, code or raw content. */
 const FORMATTING = new Set(['Emph', 'Strong', 'Underline', 'Strikeout', 'Superscript', 'Subscript', 'SmallCaps']);
 const wordsAndFormatting = (inlines) => (inlines ?? []).every((x) => x.t === 'Str' || x.t === 'Space' || x.t === 'SoftBreak' || (FORMATTING.has(x.t) && wordsAndFormatting(x.c)));
@@ -954,11 +944,9 @@ const buildsNothing = (b) => (b?.t === 'Para' || b?.t === 'Plain')
 const isMark = (x) => _marks && x?.t === 'Span' && String(attrOf(x)[0] ?? '').startsWith('enscribe:');
 /**
  * `\appendix` as a block: the block LaTeX's macro file's mark for it is (a mark ends its paragraph,
- * `marksEndParagraphs`: a paragraph of that mark alone), in a LaTeX file or in a piece of LaTeX of another format's;
- * or a raw block holding it that no piece reading reached (appendixCommand).
+ * `marksEndParagraphs`: a paragraph of that mark alone), in a LaTeX file or in a piece of LaTeX of another format's.
  */
 function appendixBlock(n, at) {
-  if (appendixCommand(n, at)) return true;
   // A piece is read by the LaTeX table, whose macro file's mark it may hold, among its blocks.
   if (isPiece(n) && n.t === 'Div') return withTable('latex', () => marksEndParagraphs(n.c[1]).some((b) => appendixBlock(b, at)));
   if (!(n?.t === 'Para' || n?.t === 'Plain') || n.c.length !== 1 || !isMark(n.c[0]) || at.container !== null) return false;
@@ -992,11 +980,10 @@ const looseItems = (items) => items.some((blocks) => blocks.some((b) => b.t === 
 const holdsImage = (inlines) => (inlines ?? []).some((n) => n.t === 'Image'
   || (PANDOC_CONTENT[n.t]?.(n.c) ?? []).some(([family, list]) => family === INLINES && holdsImage(list)));
 /**
- * A display equation: display math; a piece of LaTeX in a sentence that holds display math only ("LaTeX written in
- * Markdown"); or a raw LaTeX math environment no piece reading reached.
+ * A display equation: display math, or a piece of LaTeX in a sentence that holds display math only ("LaTeX written in
+ * Markdown").
  */
-const isDisplay = (n) => (n.t === 'Math' && n.c[0].t === 'DisplayMath') || (n.t === 'Span' && isPiece(n) && onlyDisplays(n.c[1]))
-  || (n.t === 'RawInline' && mathEnvironment(n.c[0], n.c[1]) !== null);
+const isDisplay = (n) => (n.t === 'Math' && n.c[0].t === 'DisplayMath') || (n.t === 'Span' && isPiece(n) && onlyDisplays(n.c[1]));
 /** Whether a paragraph's inlines are display equations only, with the space between them. */
 const onlyDisplays = (inlines) => (inlines ?? []).some(isDisplay)
   && (inlines ?? []).every((n) => isDisplay(n) || n.t === 'Space' || n.t === 'SoftBreak' || n.t === 'LineBreak');
@@ -1210,10 +1197,11 @@ function idNotItsLabel(rowId, n) {
 const BOOKDOWN_REF = /@ref\(([^()\s]+)\)/g;
 /** The targets of the bookdown references a word holds. */
 const bookdownRefs = (word) => [...String(word ?? '').matchAll(BOOKDOWN_REF)].map((m) => m[1]);
-/** bookdown's labels in a display's TeX, `(\#eq:label)`: each label, and its text as written. */
+/** bookdown's label, `(\#eq:label)`, as written in TeX or in raw content. */
 const BOOKDOWN_LABEL = /\(\\#([^()\s]+)\)/g;
 /** An expression knitr or Jupyter runs and replaces by its value: inline code that starts with `r` and a space or `#`, or with a language in braces ("Inline expressions"). */
 const isExpression = (code) => /^(?:r[ #]|\{[A-Za-z]+\} )/.test(code);
+/** bookdown's labels in a text: each label, and its text as written. */
 const bookdownLabelsIn = (tex) => [...String(tex ?? '').matchAll(BOOKDOWN_LABEL)].map((m) => ({ id: m[1], text: m[0] }));
 /** A code block's header options, as the Quarto reader keeps them (`options`), or ''. */
 const optionsOf = (n) => (attrOf(n)[2] ?? []).find(([k]) => k === 'options')?.[1] ?? '';
@@ -1314,13 +1302,10 @@ let _displayLabels = null; // per run, on first need: the labels a display's TeX
 /** The labels math displays give, as written: a reference to one is to an equation. A table's caption gives none. */
 function displayLabels() {
   if (!_displayLabels) {
-    _displayLabels = new Set([...pandocNodes(_ast)].flatMap(({ node }) => (node.t === 'Math' && node.c[0].t === 'DisplayMath' ? labelsIn(node.c[1])
-      : (node.t === 'RawInline' || node.t === 'RawBlock') && mathEnvironment(node.c[0], node.c[1]) !== null ? bookdownLabelsIn(node.c[1]).map((l) => l.id) : [])));
+    _displayLabels = new Set([...pandocNodes(_ast)].flatMap(({ node }) => (node.t === 'Math' && node.c[0].t === 'DisplayMath' ? labelsIn(node.c[1]) : [])));
   }
   return _displayLabels;
 }
-/** Per run: the label texts a display's TeX gave up to its id (`bookdown-math-label`), which leave the TeX. LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js. */
-let _labelTexts = new WeakMap();
 let _unnamedChunks = null; // per run, on first need: each chunk with no label → its number among them
 /**
  * A chunk's label: its own, or the one knitr gives a chunk with none, `unnamed-chunk-` and its number among the
@@ -1347,8 +1332,9 @@ function listingChunks() {
   return _listingChunks;
 }
 /**
- * The labels the document gives, as written: every id a node carries, every bookdown label a display's TeX holds, and
- * every chunk's figure's. A reference to one of them is to that element, not to what code makes.
+ * The labels the document gives, as written: every id a node carries, every label a display's TeX holds, every bookdown
+ * label raw content holds (a table's caption in raw HTML, `(\#tab:x)`), and every chunk's figure's. A reference to one of
+ * them is to that element, not to what code makes.
  */
 function givenLabels() {
   if (_givenLabels) return _givenLabels;
@@ -1457,8 +1443,6 @@ const CASES = {
   // reads it as ordinary inline code, so the case reads its text (interchange.md, "The Quarto table").
   'code-expression': (n) => isExpression(n.c[1]),
   'raw-block-comment': (n) => onlyComment(n.c[0], n.c[1]),
-  // A raw TeX block holds one equation environment or only `\appendix`, never both: in each of Pandoc's two
-  // formats of raw TeX, the two rows are decided together.
   'bullet-list-loose': (n) => looseItems(n.c),
   'ordered-list-style': (n) => ['LowerAlpha', 'UpperAlpha', 'LowerRoman', 'UpperRoman'].includes(n.c[0][1].t),
   'ordered-list-loose': (n) => looseItems(n.c[1]),
@@ -1467,9 +1451,6 @@ const CASES = {
   // heading in the flow of the document. (header-appendix's own `from` names the first level.)
   // Under an appendix (at.inAppendix), the headings below its own are read one level up, as Enscribe's export
   // writes them (`##` a section of the appendix).
-  // LIFESPAN: until 0.6.0. The published command 0.5.0, which asks for `^0.5` of the tables, names these rows, so they stay while the version is 0.5.x (#730); the second call reads the LaTeX of a file now, so they read only a raw node it did not ("LaTeX written in Markdown"). Delete them, with published-command.test.js.
-  'raw-block-math-latex raw-block-appendix-latex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-latex' : rawMathEnvironment(n) ? 'raw-block-math-latex' : null),
-  'raw-block-math-tex raw-block-appendix-tex': (n, at) => (appendixCommand(n, at) ? 'raw-block-appendix-tex' : rawMathEnvironment(n) ? 'raw-block-math-tex' : null),
   'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep': (n, at) => {
     if (nestedHeading(n, at)) return 'header-nested';
     if (at.afterAppendix !== true) return null;
@@ -1523,9 +1504,7 @@ const CASES = {
   // Quarto's reading of its blocks (#820), one decider, so that its rows are decided together: a callout by its class
   // (the row of its own kind, the one that says its settings where it has any: attributes other than `title=`, classes
   // other than its own), else a float by its label's prefix (`parse_float_div`), and, for a table, whether the block holds
-  // one, and whether more. Each row has a case, so the published command 0.5.0, whose builders read no such block, leaves
-  // them out (#730). LIFESPAN: the cases are there for 0.5.0; with 0.6.0 a row that reads no more than its `from` could
-  // have none.
+  // one, and whether more.
   [['quarto-fig quarto-lst quarto-tbl quarto-tbl-other-blocks quarto-tbl-no-table', ...QUARTO_CALLOUT_ROWS.map((r) => r.id)].join(' ')]: (n) => {
     const own = QUARTO_CALLOUT_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]))?.selectors.from.classes[0];
     if (own) {
@@ -1560,11 +1539,11 @@ const CASES = {
   'link-attributes': (n) => classesOf(n).some((c) => !AUTOLINK_CLASSES.includes(c)) || kvs(n).some(([k]) => !CROSS_REFERENCE_KVS.includes(k)),
   'link-image': (n) => holdsImage(n.c[1]),
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
-  // bookdown's forms (the R Markdown table): an equation's one label, a chunk's figure, and its reference, decided
-  // together with a reference to what a chunk that stays a listing makes.
+  // bookdown's forms (the R Markdown table): a chunk's figure, and its reference, decided together with a reference to
+  // what a chunk that stays a listing makes.
   'bookdown-figure-chunk': (n) => optionText(cellOptions(n), 'fig.cap') !== null,
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
-  // (`fig-`, `tbl-`). Each has a case, so the published command 0.5.0 leaves the rows out (#730).
+  // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
   // R Markdown's place for it, where a chunk's figure is bookdown's (`bookdown-figure-chunk`): a `fig-` label makes none.
@@ -1600,18 +1579,8 @@ const CASES = {
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
-  // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
-  // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
-  // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
-  'figure-other-blocks': () => false,
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
-  // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
-  'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
-  'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
-  'raw-inline-math-latex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
-  'raw-inline-math-latex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),
-  'bookdown-math-label': (n) => mathEnvironment(n.c[0], n.c[1]) !== null && bookdownLabelsIn(n.c[1]).length === 1,
   'image-alone': (n, at) => imageAlone(n, at),
   // The Quarto table's figure and table whose id is not its kind's label (#187): not numbered, as Quarto leaves them.
   'figure-other-id': (n) => idNotItsLabel('figure-other-id', n),
@@ -2069,12 +2038,6 @@ const TAKES_IN = {
     _texLabels.set(n, labels);
     if (labels.length > 1) _otherLabels.set(labels[0], labels.slice(1));
   },
-  // bookdown's label in a raw node leaves the TeX and is the display's id (the builder). LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
-  'bookdown-math-label': (n) => {
-    const [label] = bookdownLabelsIn(n.c[1]);
-    _labelOf.set(n, label.id);
-    _labelTexts.set(n, [label.text]);
-  },
   // A chunk's figure takes its label.
   'bookdown-figure-chunk': (n) => {
     const label = chunkFigureLabel('bookdown-figure-chunk', n);
@@ -2097,7 +2060,7 @@ for (const id of Object.keys(TAKES_IN)) {
  * first-level headings among them are appendices (header-appendix builds each). Only a node that takes
  * one of these rows starts the appendices.
  */
-const APPENDIX_COMMAND = new Set(['raw-block-appendix-tex', 'raw-block-appendix-latex', 'latex-appendix']); // the first two: LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
+const APPENDIX_COMMAND = new Set(['latex-appendix']);
 for (const id of APPENDIX_COMMAND) {
   if (!Object.values(INTERCHANGE).some((t) => (t.import ?? []).some((r) => r.id === id))) throw new Error(`the importer writes nowhere a row named ${id}, and no table has it`);
 }
@@ -2123,7 +2086,7 @@ function standingInlines(inlines, at) {
 }
 
 /** The rows that take in the paragraph their node stands alone in: the node stands in its place. */
-const TAKES_IN_PARAGRAPH = new Set(['math-display-alone', 'raw-inline-math-tex-alone', 'raw-inline-math-latex-alone', 'image-alone']); // the raw ones: LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
+const TAKES_IN_PARAGRAPH = new Set(['math-display-alone', 'image-alone']);
 const STANDS_ALONE = Symbol('stands alone in its paragraph');
 const TAKEN_IN = Symbol('a paragraph taken in by the node standing alone in it');
 /** Where a table's cell stands: a line of its own, in which nothing stands alone. */
@@ -2364,23 +2327,13 @@ const BUILDERS = {
   'inline-code': (n) => ({ type: 'inlineCode', value: n.c[1] }),
   code: (n, at, taken, attrs) => ({ ...makeOpaqueTag('code', n.c[1], { contentHandler: 'code', ...placed('code', attrs) }), form: 'long' }),
   'inline-math': (n) => makeOpaqueTag('inline-math', n.c[1], { contentHandler: 'math' }),
-  // Display mathematics: built from its TeX, or from a raw LaTeX math environment's body, whose name
-  // is the display's environment word.
+  // Display mathematics: built from its TeX.
   'display-math'(n, at, taken, attrs) {
     // A display that is one environment (its rows give it the word) holds the environment's body; a
     // \label taken in leaves it (`latex-math-label`), and the labels of its other rows reach the display.
-    let body = n.t !== 'Math' ? displayEnvironment(n).body : attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
+    let body = attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
     if (labels) body = body.replace(/\\label\{[^}]*\}[ \t]*/g, '');
-    // bookdown's label in a raw node leaves it too, with the line it stood alone on. LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
-    for (const t of _labelTexts.get(n) ?? []) {
-      const at = body.indexOf(t);
-      if (at < 0) continue;
-      const lineStart = body.lastIndexOf('\n', at - 1) + 1;
-      const lineEnd = body.indexOf('\n', at + t.length);
-      const alone = body.slice(lineStart, at).trim() === '' && body.slice(at + t.length, lineEnd < 0 ? body.length : lineEnd).trim() === '';
-      body = alone ? body.slice(0, lineStart) + body.slice(lineEnd < 0 ? body.length : lineEnd + 1) : body.slice(0, at) + body.slice(at + t.length).replace(/^[ \t]+/, '');
-    }
     const node = makeOpaqueTag('display-math', body, { contentHandler: 'math-display', ...placed('display-math', attrs) });
     // The row that takes in the paragraph may decide or add (a display's case adds to the display).
     if ([...decidingRows(taken), ...taken.adding].some((r) => TAKES_IN_PARAGRAPH.has(r.id))) node[STANDS_ALONE] = true;
@@ -3428,7 +3381,6 @@ export function convertPandoc(ast, opts = {}) {
   _fieldMarkup = false;
   _labelOf = new WeakMap();
   _texLabels = new WeakMap();
-  _labelTexts = new WeakMap();
   _otherLabels = new Map();
   _cellLines = new Map();
   _writtenTables = [];

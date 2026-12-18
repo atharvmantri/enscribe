@@ -46,7 +46,6 @@ import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
-import { run_tests as runPublishedCommandTests } from './published-command.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
@@ -87,7 +86,6 @@ try {
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
-  await runPublishedCommandTests(); // #730: the published command 0.5.0 works with the engine and the vocabulary of this tree
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
   await runEditorLiteralTests(); // #776: in the editor, literal text reads as literal (Tier 2)
   await runHeadingLinksTests(); // #643: a heading's address and its sign — in no source and no export; hover, keyboard, phone, paper

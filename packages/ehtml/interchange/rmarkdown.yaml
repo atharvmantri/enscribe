@@ -107,20 +107,6 @@ import:
     to: ref[format=number]
     note: Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\eqref` is read (`latex-eqref`).
 
-  # ── An equation's label, `(\#eq:x)`, in a LaTeX math environment, which Pandoc gives as raw TeX. The row maps, so it
-  # stands beside the rows of Pandoc's tree that make the display, and combines with them.
-  - id: bookdown-math-label
-    from: RawInline[format=tex]
-    variant: holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)`
-    example: |-
-      \begin{equation}
-      a = b
-      (\#eq:probe)
-      \end{equation}
-    disposition: maps
-    to: display-math[id]
-    note: The label leaves the TeX and is the display's id, renamed by `labels`. A display with more than one such label is not read by this row; its labels stay in the formula as typed (notes/specs/interchange.md, "The R Markdown table").
-
   # ── A chunk that draws a figure: one whose options give `fig.cap` as a string (ruled on #187, 2026-12-13).
   - id: bookdown-figure-chunk
     from: CodeBlock.cell
