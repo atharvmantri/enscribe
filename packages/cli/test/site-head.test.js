@@ -136,6 +136,24 @@ export async function run_tests() {
       console.log('PASS: site-head — a page links only files the built site holds: not a folder; a link is copied as its file');
     }
 
+    // ── A link in assets/ that points to nothing is not copied, and the build names it in one line (reply 22) ──
+    {
+      const src = site(join(dir, 'gone'), ['favicon.svg']);
+      symlinkSync(join(dir, 'nowhere.png'), join(dir, 'gone', 'assets', 'old-logo.png'));
+      mkdirSync(join(dir, 'gone', 'assets', 'sub'));
+      symlinkSync(join(dir, 'nowhere-either.png'), join(dir, 'gone', 'assets', 'sub', 'gone.png'));
+      const r = spawnSync(process.execPath, [CLI, 'build', src, '-o', join(dir, 'gone-out')], { encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      const said = (r.stdout + r.stderr).split('\n').filter((l) => /points to nothing/.test(l));
+      assert.equal(said.length, 2, `one line for each link that points to nothing (${r.stdout + r.stderr})`);
+      for (const name of ['assets/old-logo.png', 'assets/sub/gone.png']) {
+        assert.ok(said.some((l) => l.includes(name) && /not copied/.test(l)), `the line names ${name} and says it was not copied (${said.join(' | ')})`);
+        assert.ok(!existsSync(join(dir, 'gone-out', name)), `${name}: not in the built site`);
+      }
+      assert.ok(lstatSync(join(dir, 'gone-out', 'assets', 'favicon.svg')).isFile(), 'the rest of the folder is copied');
+      console.log('PASS: site-head — a link in assets/ that points to nothing is named in one line, and not copied');
+    }
+
     // ── The help of --site-url says what the address gives ──
     {
       const help = invoke(['build', '--help']);
