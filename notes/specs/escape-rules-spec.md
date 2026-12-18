@@ -46,7 +46,7 @@ The rule is: if a region is parsed as prose by enscribe, escape rules apply. If 
 
 ## Opaque inline spans within prose content
 
-Within **named-tag content** — prose that the Peggy grammar processes — two inline span forms are themselves opaque, even though the text around them is prose:
+Within **named-tag content** and a **heading sign's body** (`<# … #>`; #796) — prose that the Peggy grammar processes — two inline span forms are themselves opaque, even though the text around them is prose:
 
 - **Inline and display math:** `$…$`, `$$…$$`
 - **Inline code spans:** `` `…` ``, `` ``…`` ``
@@ -55,10 +55,11 @@ These spans embed notation that carries its own backslash conventions: LaTeX com
 
 The opening delimiter must be balanced by a closing delimiter before the content's terminating `>`. An unbalanced delimiter is treated as a literal character — a lone `$` used as currency stays literal, and `$5 … $10` round-trips unchanged. To force a literal delimiter where a span would otherwise open, escape it: `\$` and `` \` `` pass through to remark as markdown literals and no span opens.
 
-Two scopes are deliberately excluded:
+One scope is deliberately excluded:
 
 - **Superscript and subscript interiors** (`^{…}`, `_{…}`): the brace closer `}` is ambiguous with math braces such as `\mathbb{Y}`, so spans inside these shortcuts are not recognised. Author math there with an explicit math sigil.
-- **Hash sigil-tag content** (`<#…#>` headings): headings share the same latent gap but need a different boundary rule (`>` is legal content inside a heading body, unlike named-tag content), so opaque-span recognition there is deferred. A math or code span containing a backslash inside a heading is still escape-processed until that work lands.
+
+A heading sign's body was excluded until #796, and a span holding a backslash there was read as escapes (`<# The $\alpha$ test #>` showed an unknown-escape error). It is now read by the named-tag content rule with the sign's closer (`shorthand-syntax.md`, "Closing rules — Short form"): spans and nested math or code signs are read whole, and a `>` outside them is a character of the title.
 
 ### How opaque-span recognition works
 
@@ -261,7 +262,7 @@ Same here. Inside `<csv>`, the content is CSV source. The CSV parser handles its
 Escapes are found in two places and read in one:
 
 - **The tag finder** (`packages/enscribe/src/parser/syntax.js`) reads a backslash and the character after it as one unit while it scans a tag's content, so `\<` opens no nested tag, `\>` closes nothing, and `\$` opens no span. It shares this with the grammar's reading of the same content (`shorthand-syntax.md`, "Closing rules — Short form").
-- **The grammar** (Peggy: `ContentItem`, `HashSigilBodyChar1/2/3`, `BraceContentItem`) recognises each `\X` as one unit, keeps it as written when `X` is ASCII punctuation, and emits `enscribeParseError` when it is not.
+- **The grammar** (Peggy: `ContentItem`, which a heading sign's body reads too, and `BraceContentItem`) recognises each `\X` as one unit, keeps it as written when `X` is ASCII punctuation, and emits `enscribeParseError` when it is not.
 - **The prose parse of the content** (the recursive-content pass: remark with Enscribe's extension) reads each kept escape once, by CommonMark's rule.
 
 A raw-text tag's pipe content has no prose parse afterwards, and is kept as typed: the grammar hands it over beside its reading of it (`typedContent`), and `from-markdown.js` takes it where the tag's content handler is not prose.
@@ -272,7 +273,7 @@ The `isOpaqueContent` field describes the node's **relationship to its content**
 
 Escape rules apply to:
 - Named-tag content rules in `enscribe.peggy`: `ContentItem` (replaces `$ContentChar*`)
-- Hash sigil-tag body rules: `HashSigilBodyItem1/2/3` (replaces `$SigilBody1/2/3`)
+- Hash sigil-tag body rules: `HashSigilBodyItem1/2/3`, each `ContentItem` (or a `>` that closes nothing) up to the sign's closer (#796; they replaced `$SigilBody1/2/3`, and until #796 read the body character by character, by `HashSigilBodyChar1/2/3`)
 - Bracketed list items: `EscapedListItem` (replaces `Identifier` inside `ListItem`)
 
 Escape rules do not apply to:
