@@ -70,15 +70,15 @@ export async function run() {
     console.log('PASS: #836 — the element\'s flag, then the document\'s setting (its off beats a label), then the label');
   }
 
-  // ── `labeled` is accepted and means what no setting means; an invalid value is warned ──────────────────
-  // What an invalid word reads as is not this rule's: the boolean read shared by every setting reads an
-  // unknown word as true, against the warning, for every boolean alike (#529, open). Only the warning is held here.
+  // ── `labeled` is accepted and means what no setting means; an invalid value is warned, and is no setting ──
+  // (#529): the label decides, as the warning says.
   {
     const labeled = page('<config number-figures=labeled />\n\n' + KINDS.fig('') + '\n\n' + KINDS.fig('#fig:b'));
     assert.deepStrictEqual(numbers(labeled.html), ['Figure 1.'], labeled.html);
     assert.ok(!labeled.messages.some((m) => /invalid/.test(m)), `labeled says nothing: ${labeled.messages}`);
     const invalid = page('<config number-figures=yes-please />\n\n' + KINDS.fig('') + '\n\n' + KINDS.fig('#fig:b'));
     assert.ok(invalid.messages.some((m) => /the default applies/.test(m)), `the warning: ${invalid.messages}`);
+    assert.deepStrictEqual(numbers(invalid.html), ['Figure 1.'], 'an invalid value is no setting: the label decides, as the warning says');
     // Like any later setting of the key, the retired word replaces an earlier one, with no setting: the label decides.
     const later = page('<config number-figures=false />\n\n<config number-figures=labeled />\n\n' + KINDS.fig('') + '\n\n' + KINDS.fig('#fig:b'));
     assert.deepStrictEqual(numbers(later.html), ['Figure 1.'], `false, then labeled: ${later.html}`);

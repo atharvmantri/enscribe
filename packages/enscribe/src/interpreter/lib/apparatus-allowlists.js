@@ -53,8 +53,8 @@ import { tagnamesInCategory } from './vocab-categories.js';
 // bibliography-heading, toc-title — free text; the reserved keys) is not value-checked.
 // Validation itself is validateConfigValue below; the config-discovery plugin calls it
 // as the map is built, so a bad value warns ONCE, at the authored position, through the
-// #402 diagnostics seam — and the reader's default still applies (warned-default, never
-// silent-default: Ariel's #401 decision).
+// #402 diagnostics seam — and the value is no setting, so the reader's default applies
+// (warned-default, never silent-default: Ariel's #401 decision; #529).
 // A boolean key may also name RETIRED words (#836): words it once took and no longer means anything by.
 // One is accepted and says nothing, so a document that carries it keeps working, and config discovery
 // reads it as no setting (isRetiredConfigValue): it never enters the settings map, so no reader, docs page
@@ -236,7 +236,8 @@ export function isBooleanConfigKwarg(key) {
 //
 // A recognized key whose value fails its spec is a warned-default: the message below
 // flows through the #402 diagnostics seam (emitted by config-discovery at the authored
-// position) and every reader's existing default/coercion still applies. Warning-channel
+// position), and the value is no setting (#529): config discovery leaves it out of the map, so
+// every reader applies its own default, as the warning says. Warning-channel
 // only — never an in-document flag (Ariel's #401/#403 clarification: this family is
 // presentation config, not content).
 
