@@ -84,12 +84,7 @@ const ALLOWLIST = {
   'authoring_guide/index.emd': {
     'cite-resolution': {
       count: 1,
-      why:
-        'The #395 "When citation resolution fails" passage (quotation-and-sourcing chapter, ' +
-        'documentation.md rule 7) DELIBERATELY cites an unknown key (bateson1904) to demonstrate ' +
-        'the visible ??cite:…?? failure marker live on the page. The unresolved-key diagnostic is ' +
-        'intrinsic to that demonstration — the docs teach the failure by showing it. It renders ' +
-        'exactly one cite-resolution message.',
+      why: 'The chapter "Citations" (documentation.md rule 7) cites the unknown key hale1951 outside a frame, on purpose, to show its ??cite: …?? mark beside a citation that finds its work.',
     },
   },
 };
