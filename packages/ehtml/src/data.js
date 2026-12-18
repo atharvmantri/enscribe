@@ -5557,9 +5557,9 @@ const _s = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "The price is ~~$50~~ now $40.",
+        "source": "The price is ~~\\$50~~ now \\$40.",
         "ehtml": "<p>The price is <s>$50</s> now $40.</p>",
-        "notes": "GFM's tilde syntax produces <s> elements. The most common\nauthoring path for casual strikethrough.\n",
+        "notes": "GFM's tilde syntax produces <s> elements. The most common\nauthoring path for casual strikethrough. A dollar sign is written\n`\\$` here: two in one sentence are mathematics, in Enscribe as in\nMarkdown.\n",
       },
       {
         "source": "The claim <s type=retracted | was unsupported> has been corrected.",

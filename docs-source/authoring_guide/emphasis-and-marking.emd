@@ -108,15 +108,17 @@ display artifact); &lt;output&gt; is the result of a computation
 Compiles to eHTML `<s>`; markdown `~~…~~`.
 
 <code #code:ag-s-1>
-The price is ~~$50~~ now $40.
+The price is ~~\$50~~ now \$40.
 </code>
 
 <minipage #mp:ag-s-1>
-The price is ~~$50~~ now $40.
+The price is ~~\$50~~ now \$40.
 </minipage>
 
 *GFM's tilde syntax produces &lt;s&gt; elements. The most common
-authoring path for casual strikethrough.*
+authoring path for casual strikethrough. A dollar sign is written
+`\$` here: two in one sentence are mathematics, in Enscribe as in
+Markdown.*
 
 <section #ag-samp | `<samp>`>
 
