@@ -564,7 +564,6 @@ function onlyWhatNoFormHoldsIsMarked() {
   const cases = [
     ['Words<note | x> y.\n', paragraph(text('one '), makeOpaqueTag('code', 'a > b', { contentHandler: 'code' }), text(' two')), 'one ??serializer: no source form for a "code" tag?? two'],
     ['Words<note | x> y.\n', paragraph(text('one '), { type: 'html', value: '<!-- c -->' }, text(' two')), 'one ??serializer: no source form for a "html" node?? two'],
-    ['Words<note | x> y.\n', { type: 'code', lang: null, value: 'a > b' }, '??serializer: no source form for a "code" node??'],
   ];
   for (const [source, block, expected] of cases) for (const target of TARGETS) {
     const tree = liftToCanonicalMdast(source);
@@ -598,14 +597,18 @@ function pipeContentInsideAParagraphHoldsBlocks() {
     const back = findTag(liftToCanonicalMdast(written), 'note');
     assert.deepEqual(back?.content?.map((n) => n.type), ['paragraph', 'paragraph'], `…and it reads back as the note's two paragraphs (target ${target}): ${JSON.stringify(written)}`);
   }
-  // A single block that is not a paragraph is written as that block, not as phrasing.
-  const code = makeTag('note', [{ type: 'code', lang: null, value: 'x = 1' }]);
-  const one = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', value: 'A claim.' }, code, { type: 'text', value: ' More text.' }] }] };
-  for (const target of TARGETS) {
-    const written = serializeCanonical(one, { target });
-    assert.ok(!written.includes('??serializer'), `one code block in pipe content has a source form (target ${target}): ${JSON.stringify(written)}`);
-    const back = findTag(liftToCanonicalMdast(written), 'note');
-    assert.deepEqual(back?.content?.map((n) => n.type), ['code'], `…and it reads back as the note's code block (target ${target}): ${JSON.stringify(written)}`);
+  // A single block that is not a paragraph is written as that block, not as phrasing. A code block is written
+  // as its sign, whose closer is its own, so one holding a `>` stands in the note and reads back (#480).
+  for (const value of ['x = 1\n', 'if a > b:\n    pass\n']) {
+    const code = makeTag('note', [makeOpaqueTag('code-block', value, { contentHandler: 'code-block' })]);
+    const one = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', value: 'A claim.' }, code, { type: 'text', value: ' More text.' }] }] };
+    for (const target of TARGETS) {
+      const written = serializeCanonical(one, { target });
+      assert.ok(!written.includes('??serializer'), `one code block in pipe content has a source form (target ${target}): ${JSON.stringify(written)}`);
+      const back = findTag(liftToCanonicalMdast(written), 'note');
+      assert.deepEqual(back?.content?.map((n) => [n.tagname, n.content]), [['code-block', value]], `…and it reads back as the note's code block (target ${target}): ${JSON.stringify(written)}`);
+      assert.ok(written.endsWith(' More text.\n'), `…and the sentence goes on after it (target ${target}): ${JSON.stringify(written)}`);
+    }
   }
   // Its texts are tag content: a `>` in a paragraph of it does not close the note (#479).
   const brackets = makeTag('note', [paragraph('If a > b, then'), paragraph('b < a > c.')]);
@@ -977,21 +980,23 @@ export function run_tests() {
   plainTextIsWrittenAsBefore();
   console.log('PASS: a document with no character to escape is written byte for byte as before (3 targets)');
 
-  // ── A fenced code block is written with a fence one backtick longer than the longest run of
-  //    backticks that starts a line of its code, and never shorter than three (#641;
+  // ── A code block written as a fence, the Markdown target's idiom (#480), has a fence one backtick longer
+  //    than the longest run of backticks that starts a line of its code, and never shorter than three (#641;
   //    escape-rules-spec.md, "Writing text back"): a run inside a line ends nothing and is not counted.
+  //    The other targets write the sign; every target's text reads back as it was.
   {
-    const code = 'A fence inside:\n\n```python\nprint(1)\n```\n````\nx = "`````" mid-line';
-    const tree = { type: 'root', children: [{ type: 'code', lang: 'markdown', meta: null, value: code }] };
+    const code = 'A fence inside:\n\n```python\nprint(1)\n```\n````\nx = "`````" mid-line\n';
+    const block = (value, language) => ({ type: 'root', children: [makeOpaqueTag('code-block', value, { contentHandler: 'code-block', positional: [language] })] });
     for (const target of TARGETS) {
-      const written = serializeCanonical(tree, { target });
-      assert.ok(written.startsWith('`````markdown\n') && written.trimEnd().endsWith('\n`````'), `${target}: the fence is one longer than the longest fence line of the code: ${JSON.stringify(written)}`);
-      const back = [...nodesOf(liftToCanonicalMdast(written))].find((node) => node.type === 'code');
-      assert.equal(back?.value, code, `${target}: the code reads back as it was`);
+      const written = serializeCanonical(block(code, 'markdown'), { target });
+      if (target === 'markdown') assert.ok(written.startsWith('`````markdown\n') && written.trimEnd().endsWith('\n`````'), `${target}: the fence is one longer than the longest fence line of the code: ${JSON.stringify(written)}`);
+      else assert.ok(written.startsWith('<``` markdown |\n'), `${target}: the sign, its code on the lines after it: ${JSON.stringify(written)}`);
+      const back = [...nodesOf(liftToCanonicalMdast(written))].find((node) => node.tagname === 'code-block');
+      assert.equal(back?.content, code, `${target}: the code reads back as it was`);
     }
-    const plain = serializeCanonical({ type: 'root', children: [{ type: 'code', lang: 'python', meta: null, value: 'x = "````"' }] });
+    const plain = serializeCanonical(block('x = "````"\n', 'python'), { target: 'markdown' });
     assert.ok(plain.startsWith('```python\n'), `a block with no fence line keeps three backticks: ${JSON.stringify(plain)}`);
-    console.log('PASS: a fenced code block\'s fence is longer than every fence line its code holds (#641)');
+    console.log('PASS: a code block written as a fence has a fence longer than every fence line its code holds (#641, #480)');
   }
 
   // ── Raw content is written between delimiters it does not hold (#649; escape-rules-spec.md, "Writing

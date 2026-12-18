@@ -1939,6 +1939,11 @@ const _code_block = Object.freeze({
         "notes": "A code cell imported from Quarto or R Markdown: its language, the class `cell`, and\nits header's label and options in `options`, kept for export and not shown. Nothing\nruns.\n",
       },
       {
+        "source": "```python #code:fence\nprint(1)\n```",
+        "ehtml": "<pre><code class=\"language-python\" id=\"code:fence\">print(1)\n</code></pre>",
+        "notes": "A Markdown fence is the same code block. Its first line is read as the\nsign's opener, so it takes an id, classes and attributes as the sign does.\nIts text is the lines between the fences. (#480)\n",
+      },
+      {
         "source": "<``` this is all content ```>",
         "ehtml": "<pre><code> this is all content </code></pre>",
         "notes": "The no-pipe form: the entire body is opaque content with no language\nextraction.\n",

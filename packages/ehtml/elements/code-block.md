@@ -63,6 +63,17 @@ shorthand_examples:
       A code cell imported from Quarto or R Markdown: its language, the class `cell`, and
       its header's label and options in `options`, kept for export and not shown. Nothing
       runs.
+  - source: |-
+      ```python #code:fence
+      print(1)
+      ```
+    ehtml: |-
+      <pre><code class="language-python" id="code:fence">print(1)
+      </code></pre>
+    notes: |
+      A Markdown fence is the same code block. Its first line is read as the
+      sign's opener, so it takes an id, classes and attributes as the sign does.
+      Its text is the lines between the fences. (#480)
   - source: '<``` this is all content ```>'
     ehtml: '<pre><code> this is all content </code></pre>'
     notes: |
