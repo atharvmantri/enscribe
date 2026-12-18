@@ -19,6 +19,7 @@ import { run_tests as runLatexSourceTests } from './latex-source.test.js';
 import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.js';
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
+import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -50,6 +51,7 @@ import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
+import { run_tests as runSiteHeadTests } from './site-head.test.js';
 import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
 import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
@@ -72,6 +74,7 @@ try {
   runLatexSourceTests(); // #744–#747, #671: the reading of a LaTeX file before Pandoc's, and the forms it restates
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
+  runCellOptionsTests(); // #740: a cell labelled by its own options
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();
@@ -99,6 +102,7 @@ try {
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
+  await runSiteHeadTests(); // #727: a built page names only the icons the site has, and a shared picture only at the address it was told
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once

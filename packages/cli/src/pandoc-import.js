@@ -22,6 +22,7 @@ import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } 
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
+import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
@@ -1242,13 +1243,55 @@ function chunkOptions(header) {
   if (cur.trim()) parts.push(cur.trim());
   const options = {};
   let label = null;
+  // Each part as written, with the option it gives (`label` for the label written first, without a name).
+  const written = [];
   parts.forEach((part, i) => {
     const eq = part.indexOf('=');
-    if (eq < 0) { if (i === 0) label = part; return; }
-    options[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+    if (eq < 0) { if (i === 0) { label = part; written.push({ name: 'label', part }); } else written.push({ name: null, part }); return; }
+    options[optionName(part.slice(0, eq).trim())] = part.slice(eq + 1).trim();
+    written.push({ name: optionName(part.slice(0, eq).trim()), part });
   });
   if (options.label !== undefined) label = rString(options.label) ?? label;
-  return { label, options };
+  return { label, options, written };
+}
+/**
+ * A cell's options ("Code cells", notes/specs/interchange.md; #740): its header's, in knitr's form, and its option lines'
+ * (cell-options.js), each by its name as knitr reads it (`fig-cap` is `fig.cap`), the option line's winning where both give
+ * one, as knitr reads them. `label` is its label.
+ */
+function cellOptions(n) {
+  const header = chunkOptions(optionsOf(n));
+  const lines = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
+  const label = typeof lines.values.label === 'string' ? lines.values.label : header.label;
+  return { header, lines, label };
+}
+/**
+ * An option the cell gives as words, and where (`line` or `header`): an option line's string, its line breaks spaces, as
+ * Markdown reads them (a YAML `|` keeps them), or the header's R string; null where the place that wins gives no words (a
+ * list, R code).
+ */
+function optionUsed(cell, name) {
+  const key = optionName(name);
+  if (Object.hasOwn(cell.lines.values, key)) return typeof cell.lines.values[key] === 'string' ? { text: line(cell.lines.values[key]), from: 'line' } : null;
+  if (key === 'label' && cell.header.label) return { text: cell.header.label, from: 'header' };
+  const text = rString(cell.header.options[key]);
+  return text === null ? null : { text, from: 'header' };
+}
+const optionText = (cell, name) => optionUsed(cell, name)?.text ?? null;
+/**
+ * A cell without the options of `names` that a row read into an element: each from the place its value came from, an
+ * option line out of its code, a header's part out of its `options` where `header` says (the header's label as `label`).
+ * An option not read (it gave no words) and the other place's, which lost, stay as written.
+ */
+function withoutOptions(n, cell, names, { header = false } = {}) {
+  const used = names.map((name) => [optionName(name), optionUsed(cell, name)]).filter(([, u]) => u !== null);
+  const gone = new Set(used.filter(([, u]) => u.from === 'line').flatMap(([key]) => cell.lines.linesOf.get(key) ?? []));
+  const code = n.c[1].split('\n').filter((_, i) => !gone.has(i)).join('\n');
+  const [id, classes, kv] = attrOf(n);
+  const out = new Set(used.filter(([, u]) => u.from === 'header').map(([key]) => key));
+  const kept = header ? cell.header.written.filter((w) => !out.has(w.name)).map((w) => w.part).join(', ') : null;
+  const kvs = header && out.size ? kv.flatMap(([k, v]) => (k !== 'options' ? [[k, v]] : kept ? [[k, kept]] : [])) : kv;
+  return { t: 'CodeBlock', c: [[id, classes, kvs], code] };
 }
 /** An R string literal's value (`"…"` or `'…'`, with R's backslash escapes), or null where the text is R code. */
 function rString(code) {
@@ -1258,6 +1301,13 @@ function rString(code) {
   return m[2].replace(/\\(.)/gs, (_, c) => escapes[c] ?? c);
 }
 let _ast = null; // per run: the tree read
+/**
+ * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
+ * (`quarto-cell-fig`) → the rows the cell said. A cell's options are read once: its listing is not read as a labelled cell
+ * again (a header's label that a line's outvoted stays in it, as written), nor says the cell's lines again.
+ */
+let _rowsSaid = new WeakMap();
+let _listingOfCell = new WeakMap();
 let _listingChunks = null; // per run, on first need: the labels of the chunks that stay listings
 let _givenLabels = null; // per run, on first need: the labels the document gives
 let _displayLabels = null; // per run, on first need: the labels a display's TeX gives (`\label{…}`; bookdown's `(\#…)`, given as one)
@@ -1277,12 +1327,12 @@ let _unnamedChunks = null; // per run, on first need: each chunk with no label �
  * document's chunks with no label (the chunks of the table's `cell` row).
  */
 function chunkLabelOf(n) {
-  const { label } = chunkOptions(optionsOf(n));
+  const { label } = cellOptions(n);
   if (label) return label;
   if (!_unnamedChunks) {
     _unnamedChunks = new Map();
     for (const { node } of pandocNodes(_ast)) {
-      if (node.t === 'CodeBlock' && meetsRowFrom('cell', node) && !chunkOptions(optionsOf(node)).label) _unnamedChunks.set(node, _unnamedChunks.size + 1);
+      if (node.t === 'CodeBlock' && meetsRowFrom('cell', node) && !cellOptions(node).label) _unnamedChunks.set(node, _unnamedChunks.size + 1);
     }
   }
   const k = _unnamedChunks.get(n);
@@ -1512,7 +1562,14 @@ const CASES = {
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
   // bookdown's forms (the R Markdown table): an equation's one label, a chunk's figure, and its reference, decided
   // together with a reference to what a chunk that stays a listing makes.
-  'bookdown-figure-chunk': (n) => rString(chunkOptions(optionsOf(n)).options['fig.cap']) !== null,
+  'bookdown-figure-chunk': (n) => optionText(cellOptions(n), 'fig.cap') !== null,
+  // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
+  // (`fig-`, `tbl-`). Each has a case, so the published command 0.5.0 leaves the rows out (#730).
+  'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
+  'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
+  // R Markdown's place for it, where a chunk's figure is bookdown's (`bookdown-figure-chunk`): a `fig-` label makes none.
+  // It holds where bookdown's figure does not take the chunk, which then stays a listing; where it does, it adds nothing.
+  'rmarkdown-cell-fig': (n) => /^fig-/.test(cellOptions(n).label ?? '') && !CASES['bookdown-figure-chunk'](n),
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
     if (!targets.length) return null;
@@ -2360,10 +2417,22 @@ const BUILDERS = {
     // A chunk that draws a figure (`bookdown-figure-chunk`): a figure with the chunk's caption, holding the chunk's
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
     if (n.t === 'CodeBlock') {
+      const options = cellOptions(n);
+      // A Quarto cell labelled as a figure by its own options (`quarto-cell-fig`, #740): read as the labelled block Quarto
+      // would have round it, its caption `fig-cap`; the label and the caption leave the cell, which is the figure's now.
+      if (decidingRows(taken).some((r) => r.id === 'quarto-cell-fig')) {
+        const caption = optionText(options, 'fig-cap');
+        const cellOf = withoutOptions(n, options, ['label', 'fig-cap'], { header: true });
+        // The cell's rows said their lines for the cell; the listing made of it, the same cell, does not say those again.
+        _listingOfCell.set(cellOf, _rowsSaid.get(n) ?? new Set());
+        return framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
+      }
       const cell = (_rows.rowsOf('CodeBlock') ?? []).find((r) => r.id === 'cell');
-      const { id: _own, ...listingAttrs } = cell ? attributesFor(n, { deciding: cell, also: [], adding: [] }, 'code-block') : {};
-      const listing = BUILDERS['code-block'](n, at, taken, listingAttrs);
-      const caption = rString(chunkOptions(optionsOf(n)).options['fig.cap']);
+      // The chunk's option lines that gave its label and caption leave the listing, as its header is not shown.
+      const chunk = withoutOptions(n, options, ['label', 'fig.cap']);
+      const { id: _own, ...listingAttrs } = cell ? attributesFor(chunk, { deciding: cell, also: [], adding: [] }, 'code-block') : {};
+      const listing = BUILDERS['code-block'](chunk, at, taken, listingAttrs);
+      const caption = optionText(options, 'fig.cap');
       return { ...makeTag('fig', [listing], placed('fig', { ...attrs, ...(caption ? { caption } : {}) })), form: 'long' };
     }
     if (n.t === 'Image') {
@@ -2866,7 +2935,10 @@ function buildByRows(n, at, taken, family) {
     const line = `${row.message ?? ''}\u0000${NAMED_IN_LINE[row.id]?.(n) ?? ''}`;
     if (row.disposition !== 'maps' && row.message && saidHere.has(line)) continue;
     saidHere.add(line);
+    if (_listingOfCell.get(n)?.has(row.id)) continue;
     reportRow(row, n);
+    if (!_rowsSaid.has(n)) _rowsSaid.set(n, new Set());
+    _rowsSaid.get(n).add(row.id);
   }
   if (decidingRows(taken).some((r) => APPENDIX_COMMAND.has(r.id))) {
     _afterAppendix = true;
@@ -3361,6 +3433,8 @@ export function convertPandoc(ast, opts = {}) {
   _cellLines = new Map();
   _writtenTables = [];
   _ast = openGroups(ast);
+  _rowsSaid = new WeakMap();
+  _listingOfCell = new WeakMap();
   _listingChunks = null;
   _givenLabels = null;
   _displayLabels = null;

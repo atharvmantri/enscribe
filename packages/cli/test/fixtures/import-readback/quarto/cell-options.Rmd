@@ -1,0 +1,18 @@
+---
+title: "Chunks labelled in their lines"
+output: bookdown::html_document2
+---
+
+```{r}
+#| label: two
+#| fig.cap: "A curve from the option lines."
+#| echo: false
+plot(2)
+```
+
+```{r three, fig.cap="From the header."}
+#| fig.cap: "The line wins."
+plot(3)
+```
+
+See Figure \@ref(fig:two) and \@ref(fig:three).

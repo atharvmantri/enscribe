@@ -10,7 +10,8 @@
 // copyFileSync / cpSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
 // invariant honest as new write sites are added.
 
-import { writeFileSync, copyFileSync, cpSync, mkdirSync } from 'node:fs';
+import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { CliError } from './cli-error.js';
 
 /** Map an fs error to a clean, remedy-bearing CliError. `verb` reads in the message ("write" / "copy to"). */
@@ -35,9 +36,24 @@ export function copyFileGuarded(src, dest) {
 }
 
 /** cpSync (recursive dir copy), but an fs failure becomes a clean CliError naming the destination. */
-export function cpGuarded(src, dest, opts) {
-  try { cpSync(src, dest, opts); }
-  catch (e) { throw fsCliError('copy to', dest, e); }
+/**
+ * Copy a folder as files (#727): each file inside, at any depth, and each link as the file or folder it points to, as
+ * a page's own files are copied (copyFileGuarded follows a link). So a built site holds the files its pages name, not
+ * links that lead outside it. A link to nothing is passed over; a folder reached twice through links is copied once.
+ * (Node's cpSync copies a link inside a folder as a link, even when told to follow links.)
+ */
+export function copyFolderGuarded(src, dest, seen = new Set()) {
+  let real;
+  try { real = realpathSync(src); } catch (e) { throw fsCliError('copy from', src, e); }
+  if (seen.has(real)) return;
+  seen.add(real);
+  mkdirGuarded(dest);
+  for (const name of readdirSync(src)) {
+    let entry;
+    try { entry = statSync(join(src, name)); } catch { continue; }   // a link to nothing
+    if (entry.isDirectory()) copyFolderGuarded(join(src, name), join(dest, name), seen);
+    else if (entry.isFile()) copyFileGuarded(join(src, name), join(dest, name));
+  }
 }
 
 /** mkdirSync (recursive), but an fs failure becomes a clean CliError naming the path — so a `-o` that

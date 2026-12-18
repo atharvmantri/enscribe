@@ -421,8 +421,8 @@ instead of fetch) and forecloses the server.
   same source as the page and each time the site is built, so the two cannot drift apart: `enscribe build <site.emd>
   --site-url <address> --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The build command
   says where the site is published (`--site-url`: the folder its home page stands in), and every address the build
-  writes uses it, the pages' link previews too; without it a copy cannot be made, and the previews keep the address
-  they had. The copy carries what the site holds of the page: the site's references (each page's place and each
+  writes uses it, the shared picture of the pages' link previews too; without it a copy cannot be made, and the
+  pages name no shared picture (`website.md`, "Page head metadata": no default address, #727). The copy carries what the site holds of the page: the site's references (each page's place and each
   target's, as the editor on a built page reads them) and its look (its theme, its light or dark). A downloaded copy has
   no site around it, so in it a link written by a page's name (`<a design>`) and a reference to another page lead to
   that page on the published site, and a link to a file beside the page leads to that file there; the run names no

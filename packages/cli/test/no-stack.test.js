@@ -37,7 +37,7 @@ export function run_tests() {
       assert.equal((src.match(/[^.]writeFileSync\(/g) || []).length, 0,
         `${f}: no bare writeFileSync( — writes route through lib/safe-write.js (writeFileGuarded)`);
       assert.equal((src.match(/[^.]cpSync\(/g) || []).length, 0,
-        `${f}: no bare cpSync( — recursive copies route through lib/safe-write.js (cpGuarded)`);
+        `${f}: no bare cpSync( — folder copies route through lib/safe-write.js (copyFolderGuarded)`);
     }
     // The only bare copyFileSync sites left are DELIBERATELY guarded degrade/remedy paths (each wrapped
     // in its own try/catch): cli.js's jats-package asset copy (try → console.warn, a degrade), and
