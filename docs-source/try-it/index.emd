@@ -8,13 +8,13 @@ You are reading an Enscribe document — not a description of one, but the actua
 source rendered to HTML in your browser. Press <b | Side by side>, at the top right,
 and this page's actual source stands beside the page it makes. Change anything
 there, and the page re-renders. (On a narrow screen, <b | Edit> shows the source and
-<b | View> the page.) Everything below is at once an explanation
-of a feature and a use of it. <b | The page teaches by being what it describes.> You already know HTML and
-Markdown, so this guide skips what a heading is and spends its time on what
-Enscribe adds: a compact, uniform way to write the <i | structure> — citations,
-figures, cross-references, math — that Markdown never covered and raw HTML makes
-painful. Ten minutes from now you will have seen every feature you need to write
-a real article, exercised here in the writing of one.
+<b | View> the page.) Everything below is at once an explanation of a feature
+and a use of it. <b | The page teaches by being what it describes.> You already
+know HTML and Markdown, so this guide skips what a heading is and spends its
+time on what Enscribe adds: a compact, uniform way to write the <i | structure>
+— citations, figures, cross-references, math — that Markdown never covered and
+raw HTML makes painful. Ten minutes from now you will have seen every feature
+you need to write a real article, exercised here in the writing of one.
 
 An Enscribe document is a single HTML file. Double-click it and it opens in your
 browser, where you can read it, edit it and save it. The browser is the only app
@@ -47,9 +47,10 @@ parts you don't.
 
 <# If you would rather write Markdown #>
 
-Most of this section is written in Markdown on purpose: press **Edit**, and you will see its
-heading, its block of code and its table as you would type them in any Markdown file. If you do not
-need the extra features, these work as you know them.
+Most of this section is written in Markdown on purpose: press **Edit**, and you
+will see its heading, its block of code and its table as you would type them in
+any Markdown file. If you do not need the extra features, these work as you know
+them.
 
 ## A smaller heading
 
@@ -68,9 +69,9 @@ A table, its rows between bars:
 | three backticks on a line of their own | a block of code |
 | rows between bars, and a line of dashes under the first | a table |
 
-What Markdown alone does not give are the extra features: a label to refer to, numbers, captions,
-citations. For those you write Enscribe's tags, as the rest of this page does; the
-<a authoring-guide | Authoring Guide> shows each.
+What Markdown alone does not give are the extra features: a label to refer to,
+numbers, captions, citations. For those you write Enscribe's tags, as the rest
+of this page does; the <a authoring-guide | Authoring Guide> shows each.
 
 <# Sections come in three forms #>
 
@@ -95,40 +96,42 @@ day-to-day default: it is the lightest to type and still carries everything a
 section needs. The named <`<section>`> is the explicit form, and it is exactly what
 you would read if you converted the finished HTML back to shorthand. The Markdown
 <`#`> is there so muscle memory works on day one. This guide writes its own
-headings in the sigil form, but for its section on Markdown — the line just above this paragraph was
-<`<# Sections come in three forms #>`>. Give a section an id when something will
-point back to it, by adding <`#name`> before a pipe:
-<`<# #sec:forms | Sections come in three forms #>`>. The three forms are not three
-parsers racing each other.<note | The Markdown heading is a <i | lossy> convenience:
-it lifts into the canonical section but has nowhere to put an id, so <`lift`>
-writes it back in the canonical form, never as <`#`>. The sigil and
+headings in the sigil form, but for its section on Markdown — the line just
+above this paragraph was <`<# Sections come in three forms #>`>. Give a section
+an id when something will point back to it, by adding <`#name`> before a pipe:
+<`<# #sec:forms | Sections come in three forms #>`>. The three forms are not
+three parsers racing each other.<note | The Markdown heading is a <i | lossy>
+convenience: it lifts into the canonical section but has nowhere to put an id,
+so <`lift`> writes it back in the canonical form, never as <`#`>. The sigil and
 canonical forms are co-equal and round-trip without loss — a distinction this
-guide's own headings rely on.> Their trade-offs are laid out in <ref @tab:layers>
-below.
+guide's own headings rely on.> Their trade-offs are laid out in
+<ref @tab:layers> below.
 
 <## Subsections add one sigil character ##>
 
-<`<##>`> is a sub-section and <`<###>`> a sub-sub-section, as this heading shows. The
-ladder stops at three levels on purpose. Three is what a journal article needs;
-once a document wants to nest deeper, it usually wants to be a <i | book>, with
-chapters and parts — a different top-level shape, not a fourth heading level. The
-cap keeps the vocabulary small and the output predictable.
+<`<##>`> is a sub-section and <`<###>`> a sub-sub-section, as this heading
+shows. The ladder stops at three levels on purpose. Three is what a journal
+article needs; once a document wants to nest deeper, it usually wants to be a
+<i | book>, with chapters and parts — a different top-level shape, not a fourth
+heading level. The cap keeps the vocabulary small and the output predictable.
 
 <# Inline formatting, and math #>
 
-Inside a paragraph, <`<b | bold>`> is <b | bold>, <`<i | italic>`> is <i | italic>, and <inline-code><`code`></inline-code>
-gives <`code`>; Markdown's <`**bold**`>, <`*italic*`> and backticks give the same. Enscribe does not reinvent
-the things Markdown already does well; it delegates them and adds only what is
-missing. The first addition you reach for in scholarly prose is mathematics.
-Inline math is written between dollar signs: typing <`<$\varphi = (1 + \sqrt{5})/2$>`> sets
-the golden ratio, <$\varphi = (1 + \sqrt{5})/2$>, right in the run of text.
-Everything between the dollars is handed to KaTeX, the same engine many journals
-use.<note | KaTeX renders math to HTML and CSS rather than to an image or to
-MathML, so the result is selectable, searchable text that scales with the
-surrounding type. The tag form of inline math is <`<$ ... $>`>, as you just saw;
-Markdown's <`$...$`> is a shorthand for it, and the two produce identical output.> Delegating the hard parts — math, syntax highlighting,
-citation formatting — is a deliberate stance: Enscribe owns the vocabulary, not
-the typesetting of every embedded language.
+Inside a paragraph, <`<b | bold>`> is <b | bold>, <`<i | italic>`> is
+<i | italic>, and <inline-code><`code`></inline-code> gives <`code`>; Markdown's
+<`**bold**`>, <`*italic*`> and backticks give the same. Enscribe does not
+reinvent the things Markdown already does well; it delegates them and adds only
+what is missing. The first addition you reach for in scholarly prose is
+mathematics. Inline math is written between dollar signs: typing
+<`<$\varphi = (1 + \sqrt{5})/2$>`> sets the golden ratio,
+<$\varphi = (1 + \sqrt{5})/2$>, right in the run of text. Everything between the
+dollars is handed to KaTeX, the same engine many journals use.<note | KaTeX
+renders math to HTML and CSS rather than to an image or to MathML, so the result
+is selectable, searchable text that scales with the surrounding type. The tag
+form of inline math is <`<$ ... $>`>, as you just saw; Markdown's <`$...$`> is a
+shorthand for it, and the two produce identical output.> Delegating the hard
+parts — math, syntax highlighting, citation formatting — is a deliberate stance:
+Enscribe owns the vocabulary, not the typesetting of every embedded language.
 
 <# Display math #>
 
@@ -160,8 +163,8 @@ or a markdown <`-`>), and an item runs until the next marker — so nesting is j
 </list>
 
 The inner list there is <`<list ordered>`>, so it numbers while the outer stays
-bulleted. <`marker=`> (any CSS <`list-style-type`>), <`start`>, and <`reversed`> are there
-when you need them.
+bulleted. <`marker=`> (any CSS <`list-style-type`>), <`start`>, and <`reversed`>
+are there when you need them.
 
 <# Data, as a table #>
 
@@ -179,8 +182,8 @@ Canonical,most,yes,yes
 ```>
 
 The first line is the header; each line after it is a row. The <`caption`>
-attribute is rendered below the table, and the table number is added for you.
-Rendered, it is:
+attribute is rendered below the table, and the id, <`#tab:layers`>, gives the
+table its number, which Enscribe adds for you. Rendered, it is:
 
 <table #tab:layers csv caption="The three authoring forms compared. All three compile to identical eHTML, so the choice between them is ergonomic, not semantic.">
 Form,Keystrokes,Carries an id,Round-trips from eHTML
@@ -195,11 +198,13 @@ fit it.
 
 <# A figure #>
 
-A <`<fig>`> interrupts the text flow, carries an optional caption, and is
-numbered automatically — you never type the number. Figures, tables, code blocks,
-and the rest share this one <i | frameable> capability, so they all behave the same
-way: caption below, number folded in, an optional border. The image source can be
-a local path or a URL:
+A <`<fig>`> interrupts the text flow and carries an optional caption. Give it an
+id, as this one has, and it is numbered as well — you never type the number.
+Without an id it has no number, unless you ask for one: <`+numbered`> on the
+figure, or numbering turned on for every figure. Figures, tables, code blocks,
+and the rest share this one <i | frameable> capability, so they all behave the
+same way: caption below, the number folded into it when there is one, an
+optional border. The image source can be a local path or a URL:
 
 <fig #fig:pipeline src=pipeline.svg | The Enscribe pipeline in one breath — shorthand is parsed, <i | lifted> to canonical eHTML, then rendered to themed HTML, with JATS export hanging off the same canonical form.>
 
@@ -222,9 +227,10 @@ fetched from disk, so the whole document stays self-contained and editable in th
 browser. You cite an entry by its key, and the formatting is not Enscribe's job:
 it is delegated to citation-js and the CSL styles the rest of scholarly
 publishing uses, so switching from one journal's style to another's is a
-configuration change, not a rewrite.<note | This is the same delegation principle
-as the math: Enscribe holds only the citation <i | keys> and the chosen <i | style name>,
-and lets a dedicated engine do the formatting, ordering, and disambiguation.>
+configuration change, not a rewrite.<note | This is the same delegation
+principle as the math: Enscribe holds only the citation <i | keys> and the
+chosen <i | style name>, and lets a dedicated engine do the formatting,
+ordering, and disambiguation.>
 Markdown <cite @gruber2004> is the ancestor every lightweight markup language
 descends from, and Enscribe keeps its ease for prose while refusing its ceiling.
 HTML <cite @whatwg2024> is the rendering substrate underneath — already a
@@ -236,21 +242,25 @@ at the foot of the page.
 <# Cross-references, by name #>
 
 You have seen two cross-references already: <ref @tab:layers> and
-<ref @fig:pipeline>. A <`<ref>`> names its target by a <i | typed> id — <`tab:layers`>,
-<`fig:pipeline`>, <`eqn:gauss`> — where the prefix says what kind of thing is being
-referenced. Enscribe resolves these in a pass after the whole document is parsed,
-so a reference can point forward or backward freely, and the rendered number
-("Table 1", "Figure 1") is always the one the target actually received. Move the
-table, renumber nothing — the references follow.
+<ref @fig:pipeline>. A <`<ref>`> names its target by a <i | typed> id —
+<`tab:layers`>, <`fig:pipeline`>, <`eqn:gauss`> — where the prefix says what
+kind of thing is being referenced. Enscribe resolves these in a pass after the
+whole document is parsed, so a reference can point forward or backward freely,
+and the rendered number ("Table 1", "Figure 1") is always the one the target
+actually received. Move the table, renumber nothing — the references follow.
 
 <# Naming things: a definition #>
 
-The theorem family — <`<theorem>`>, <`<lemma>`>, <`<proof>`>, and friends — gives formal
-statements their own numbered, styled blocks, each on its own counter. A
-<`<definition>`> is the plainest member, and this guide has been leaning on one term
-that earns it:
+The theorem family — <`<theorem>`>, <`<lemma>`>, <`<proof>`>, and friends —
+gives formal statements their own styled blocks, numbered, as figures are, when
+they carry an id. A <`<definition>`> is the plainest member, and this guide has
+been leaning on one term that earns it:
 
-<definition #def:layer1 name=eHTML | <i | eHTML> is the canonical, semantic-HTML form an Enscribe document compiles to: custom elements such as <`<section>`>, <`<fig>`>, and <`<cite>`> that record what each piece of content <i | is>, not merely how it looks. It is the archival source of truth — the form the shorthand lifts to, and the form that exports cleanly to JATS.>
+<definition #def:layer1 name=eHTML | <i | eHTML> is the canonical, semantic-HTML
+form an Enscribe document compiles to: custom elements such as <`<section>`>,
+<`<fig>`>, and <`<cite>`> that record what each piece of content <i | is>, not
+merely how it looks. It is the archival source of truth — the form the shorthand
+lifts to, and the form that exports cleanly to JATS.>
 
 <# What you've built #>
 
@@ -267,9 +277,9 @@ writing, in a single source file you can read, edit, and archive.
 
 For the architecture behind the two-layer model — why eHTML is canonical, how
 the shorthand lifts to it, and where JATS fits — read the
-<a design | Design article>. The <a authoring-guide | Authoring Guide>, covering every element in
-depth, and the <a ehtml | eHTML Reference>, cataloguing the output vocabulary, are on
-this site too. And the best next step is one button
+<a design | Design article>. The <a authoring-guide | Authoring Guide>, covering
+every element in depth, and the <a ehtml | eHTML Reference>, cataloguing the
+output vocabulary, are on this site too. And the best next step is one button
 away: press <b | Edit>, keep editing, and watch what changes.
 
 <data>
