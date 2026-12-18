@@ -203,6 +203,23 @@ check('#811: words after a list\'s closer', () => {
   ok(/<\/ul><p>Then words\.<\/p>$/.test(page), `the list, then the paragraph: ${page}`);
 });
 
+// #811, the review: the words after a block's closer are read as a line's are.
+check('#811: a heading written after a block\'s closer is a heading', () => {
+  ok(/<\/aside><section[^>]*>\s*<section-title>\s*<h2>Heading<\/h2>/.test(body(L('<aside>', 'A.', '</aside># Heading', '', 'Body.'))), `the box, then the heading: ${body(L('<aside>', 'A.', '</aside># Heading', '', 'Body.'))}`);
+});
+check('#811: a table written after a block\'s closer is a table', () => {
+  const page = body(L('<aside>', 'A.', '</aside>| a | b |', '|---|---|', '| 1 | 2 |'));
+  ok(/<\/aside><table[\s>]/.test(page) && page.includes('<td>1</td>'), `the box, then the table: ${page}`);
+});
+check('#811: a comment written after a block\'s closer leaves no empty paragraph', () => {
+  const page = body(L('<aside>', 'A.', '</aside><!-- c -->', '', 'After.'));
+  ok(!page.includes('<p></p>'), `no empty paragraph: ${page}`);
+});
+check('#811: a list item\'s marker after a block\'s closer is a word, a list item only begins a line', () => {
+  const page = body(L('<aside>', 'A.', '</aside>- item'));
+  ok(page.endsWith('<p>- item</p>'), `a paragraph holding the marker: ${page}`);
+});
+
 if (failures.length) {
   console.error(`FAIL: ${failures.length} of ${passed + failures.length} long-form-lines (#596) checks do not hold:\n  ${failures.join('\n  ')}`);
   process.exit(1);
