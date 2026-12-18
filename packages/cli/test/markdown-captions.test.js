@@ -95,6 +95,43 @@ export function run_tests() {
     assert.match(said, /A cell's option lines could not be read as YAML, and stay in its code: `unexpected end of the stream within a double quoted scalar` \(line 9\)\./, said);
   });
 
+  // ── What the review found ──────────────────────────────────────────────────────────────────────────────────────
+  check('the LaTeX written in a caption is read as LaTeX, as the body\'s is', () => {
+    const { code, emd, html, said } = imported({ 'l.qmd': qmd('::: {#fig-speed fig-cap="Speed in \\textbf{metres} per second"}', '![](cup.png)', ':::'), 'cup.png': PNG }, 'l.qmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/<lost/.test(emd), `no marker: ${emd}`);
+    assert.match(html, /<(b|strong)>metres<\/(b|strong)>/, `the bold is read: ${emd}`);
+  });
+
+  check('no file is pasted into a caption, and nothing says the document was pasted together', () => {
+    const { code, emd, said } = imported({ 'i.qmd': qmd('::: {#fig-inc fig-cap="{{< include _cap.md >}}"}', '![](cup.png)', ':::'), '_cap.md': 'Pasted words.\n', 'cup.png': PNG }, 'i.qmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/Pasted words/.test(emd), `the file is not pasted in: ${emd}`);
+    assert.match(emd, /\{\{< include _cap\.md >\}\}/, `the shortcode stays as written: ${emd}`);
+    assert.ok(!/pasted together/.test(said), said);
+  });
+
+  check('a passage in a caption is kept or left out by the document\'s metadata', () => {
+    const { code, html, said } = imported({ 'd.qmd': ['---', 'title: "D"', 'draft: true', '---', '',
+      '::: {#fig-draft fig-cap="Shown [only in drafts]{.content-visible when-meta=\'draft\'}."}', '![](cup.png)', ':::', ''].join('\n'), 'cup.png': PNG }, 'd.qmd');
+    assert.equal(code, 0, said);
+    assert.match(html, /only in drafts/, 'draft is true in the document: the words are shown');
+  });
+
+  check('a cell\'s option given as R code with !expr is no unreadable YAML: the other options are read', () => {
+    const { code, emd, said } = imported({ 'e.Rmd': ['---', 'title: "E"', '---', '', '```{r}', '#| label: fig-expr', '#| fig-cap: !expr paste("Built", "caption")', 'plot(1)', '```', ''].join('\n') }, 'e.Rmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/could not be read as YAML/.test(said), said);
+    assert.match(emd, /#fig:expr|fig-expr/, `the label is read: ${emd}`);
+  });
+
+  check('any text is kept by its reading, "__proto__" too', () => {
+    const { code, html, said } = imported({ 'o.qmd': qmd('::: {.callout-note title="__proto__"}', 'A note.', ':::') }, 'o.qmd');
+    assert.equal(code, 0, said);
+    assert.ok(!/could not be read as Markdown/.test(said), said);
+    assert.match(html, /<(b|strong)>proto<\/(b|strong)>/, 'read as Quarto reads it: strong');
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`markdown-captions: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);
