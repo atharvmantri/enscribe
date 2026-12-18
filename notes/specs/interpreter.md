@@ -479,8 +479,10 @@ naming the key, the offending value, and the accepted values, anchored at the
 authored position — and **does not enter the map** (#529, ruled 2026-12-18): like a
 retired word, it is no setting, and like any later entry of the same key it replaces an
 earlier one, so the key is unset. Every reader then applies its own default, which is
-what the warning says ("the default applies"), with no reader checking a value of its
-own: a reader is only ever given a value its key accepts. Nothing is marked in the page,
+what the warning says ("the default applies"): a reader is only ever given a value its key
+accepts. (`strict-mode` is the one setting read before the map exists, from the `<config>`
+tag itself, since it chooses how the source is read; its reader takes only the modes it
+knows, so a wrong word there is the default too.) Nothing is marked in the page,
 as for every bad setting (`principles.md`, "Always both channels"), and the build never
 stops. (Before #529, the warned value stayed in the map, and the shared boolean read
 took any word but `false` as `true`, against the warning.)
