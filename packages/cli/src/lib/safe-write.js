@@ -35,7 +35,6 @@ export function copyFileGuarded(src, dest) {
   catch (e) { throw fsCliError('copy to', dest, e); }
 }
 
-/** cpSync (recursive dir copy), but an fs failure becomes a clean CliError naming the destination. */
 /** A source that cannot be read, as a clean error naming it (the destination's words, in fsCliError, do not fit). */
 function readError(path, e) {
   if (e.code === 'EACCES') return new CliError(`cannot read ${path}: permission denied`);
