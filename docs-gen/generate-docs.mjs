@@ -997,12 +997,13 @@ const surfaces = [
     sectionFn: guideSection,
     // Preserve the curated hand-authored chapters if they exist — chapters the per-element template
     // cannot express, appended after the family chapters: "Tables" (every way to write a table, #808),
-    // "Tags across lines" (how far any tag reaches: lines, blank lines, a missing `>`, #562) and
+    // "Cross-references" (labels and references, #808), "Tags across lines" (how far any tag reaches: lines, blank lines, a missing `>`, #562) and
     // "Multi-file documents" (the src / <include> transclusion path, #429). Same preserved-extra
     // mechanism as the vocabulary Showcase; documentation.md §"Preserved hand-authored chapters"
     // records them.
     extra: [
       ['tables.emd', 'Tables'],
+      ['cross-references.emd', 'Cross-references'],
       ['tags-across-lines.emd', 'Tags across lines'],
       ['multi-file-documents.emd', 'Multi-file documents'],
     ].filter(([file]) => existsSync(join(DOCS, 'authoring_guide', file))),

@@ -1,0 +1,148 @@
+A cross-reference is a link from one place in your document to another, such as "see figure 2". You
+add a label to the thing you want to refer to, and write a reference to that label. Enscribe writes
+the number and makes the link.
+
+Each example shows what you write. The frame below it shows what Enscribe makes from it.
+
+<# Adding a label and a reference #>
+
+<``` #code:xr-label |
+<fig #fig:cost src=scatter.png | Cost per hectare, by year.>
+
+The cost falls each year, as <ref @fig:cost> shows.
+```>
+
+<minipage #mp:xr-label -numbered>
+<fig #fig:cost src=scatter.png | Cost per hectare, by year.>
+
+The cost falls each year, as <ref @fig:cost> shows.
+</minipage>
+
+<list>
+<li> <`#fig:cost`> is the figure's label: a name you choose, written after <`#`>, so that you can
+refer to the figure.
+<li> A label has two parts, joined by a colon: the kind of thing, here <`fig`>, and a name of your
+own, here <`cost`>.
+<li> <`<ref @fig:cost>`> is a reference to the figure: <`@`> and then the label. Enscribe replaces
+it with "figure 1", linked to the figure.
+</list>
+
+A reference can come before or after the thing it refers to.
+
+Enscribe numbers every figure, table, equation or theorem that has a label. To number every figure,
+or none, use the settings in <ref @sec:config-options>.
+
+<# Choosing the kind #>
+
+The kind at the start of a label tells Enscribe which word to write in a reference:
+
+<``` #code:xr-kinds |
+<$$ #eqn:growth | y = a e^{b t} $$>
+
+<theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
+
+By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
+```>
+
+<minipage #mp:xr-kinds -numbered>
+<$$ #eqn:growth | y = a e^{b t} $$>
+
+<theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
+
+By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
+</minipage>
+
+<list>
+<li> <`eqn`> makes Enscribe write "equation".
+<li> <`thm`> makes Enscribe write "theorem".
+</list>
+
+Use the kind that matches the thing you label. The reference page for <ref @sec:sh-ref> lists every
+kind and the word Enscribe writes for it, under "The word each kind prints". If you use a kind that
+is not in that list, Enscribe writes the number alone.
+
+A label needs the colon. A reference to a label without one does not work: Enscribe shows
+<`??ref: …??`> instead.
+
+<# Choosing the words #>
+
+Enscribe writes its word in small letters, even at the start of a sentence
+(<a https://github.com/enscribejs/enscribe/issues/558 | #558>). To start a sentence with a
+reference, write the word yourself and ask for the number alone:
+
+<``` #code:xr-number |
+<fig #fig:cost src=scatter.png | Cost per hectare, by year.>
+
+Figure <ref @fig:cost format=number> shows that the cost falls each year.
+```>
+
+<minipage #mp:xr-number -numbered>
+<fig #fig:cost src=scatter.png | Cost per hectare, by year.>
+
+Figure <ref @fig:cost format=number> shows that the cost falls each year.
+</minipage>
+
+<list>
+<li> <`format=number`> tells Enscribe to write the number alone.
+</list>
+
+To change the word for the whole document, add a setting such as
+<`<config ref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
+The name of the setting ends with the kind.
+
+Enscribe does not yet use words that you write inside a reference, as in
+<`<ref @fig:cost | this plot>`>. It writes "figure 1" instead
+(<a https://github.com/enscribejs/enscribe/issues/502 | #502>).
+
+<# Referring to a heading #>
+
+<``` #code:xr-title |
+<# #sec:method | Method #>
+
+We measured the cost of each field.
+
+<# Results #>
+
+As <ref @sec:method> describes, we measured every field.
+```>
+
+<minipage #mp:xr-title -numbered>
+<# #sec:method | Method #>
+
+We measured the cost of each field.
+
+<# Results #>
+
+As <ref @sec:method> describes, we measured every field.
+</minipage>
+
+<list>
+<li> <` | #sec:method |`> before the title adds the label <`sec:method`> to the heading.
+<li> Enscribe does not number headings unless you ask it to, so a reference to a heading shows its
+title, here "Method".
+</list>
+
+To number headings, add <`<config number-sections />`>. A reference to a heading then shows
+"section 1".
+
+A figure or a table with the flag <`-numbered`> has no number either. A reference to it shows the
+name in its label: "cost" for <`fig:cost`>.
+
+<# When the label does not exist #>
+
+<``` #code:xr-missing |
+See <ref @fig:none>.
+```>
+
+<minipage #mp:xr-missing -numbered>
+See <ref @fig:none>.
+</minipage>
+
+If no label matches, Enscribe shows <`??ref:`> and the label you wrote, so that you can find the
+reference and correct it. It also shows a warning in the terminal where you run Enscribe.
+
+<# References across files and chapters #>
+
+A reference works across the files of a document, and across the chapters of a book. When Enscribe
+makes a book with one page for each chapter, it links each reference to the right page. The chapter
+<a multi-file-documents.html | Multi-file documents> shows how to split a document into files.

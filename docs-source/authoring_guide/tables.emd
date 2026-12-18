@@ -83,6 +83,8 @@ that turns a setting on with <`+`> or off with <`-`>
 (<a argument-conventions.html | Argument conventions>). A reference to such a table shows the name
 in its label, here "yield".
 
+The chapter <a cross-references.html | Cross-references> explains labels and references in full.
+
 <# Pasting data into a table #>
 
 If you have your data as CSV text, put it inside a <`<table csv>`> tag:
