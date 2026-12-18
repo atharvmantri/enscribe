@@ -22,8 +22,9 @@ const disableCodeIndented = function () {
  * Read `source` as the render reads it, up to and with recursive content.
  *
  * @param {string} source
- * @param {(tree: object) => void} [watch] - given the document's tree once it is recovered, and each tree read from a
- *   tag's words once it is recovered, before what it holds is placed and read in turn
+ * @param {(tree: object, text: string) => void} [watch] - given the document's tree once it is recovered, and each tree
+ *   read from a tag's words once it is recovered, before it is placed and what it holds is read in turn; with the
+ *   text it was read from (the document, or the words), whose frame its places are in
  * @returns {import('mdast').Root}
  */
 export function readAsTheRender(source, watch = () => {}) {
@@ -31,11 +32,14 @@ export function readAsTheRender(source, watch = () => {}) {
   const inner = unified().use(remarkParse).use(languageParser()).use(disableCodeIndented);
   const tree = outer.parse(source);
   recoverUnclosed(tree, outer);
-  watch(tree);
+  watch(tree, source);
+  // The words each tree is read from: the last text given to the inner parser before the recovery reads any again.
+  let read = '';
+  const watched = { parse: (text) => { read = text; return inner.parse(text); } };
   unified()
     .use(remarkRecursiveContent, {
-      processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES,
-      recover: (parsed, proc) => { recoverUnclosed(parsed, proc); watch(parsed); },
+      processor: watched, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES,
+      recover: (parsed) => { const text = read; recoverUnclosed(parsed, inner); watch(parsed, text); },
     })
     .runSync(tree, new VFile({ value: source }));
   return tree;

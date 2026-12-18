@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
 import { readAsTheRender } from './the-reading.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -61,23 +61,65 @@ function render(source) {
   return { tree, messages: file.messages };
 }
 
+/** The words as the parse left them: a string, or strings and the pieces the grammar built, each piece by where it
+ *  ends in the words (its place is the words' own until the reading moves it). */
+const wordsOf = (n) => (typeof n.content === 'string' ? n.content
+  : n.content.map((item) => (typeof item === 'string' ? item : { endsAt: item.position?.end?.offset })));
+const holdsWords = (n) => (n.type === 'enscribeTag' || n.type === 'enscribeTagError') && n.content != null && n.content !== ''
+  && (typeof n.content === 'string' || Array.isArray(n.content));
+
 /**
  * The render's reading (the-reading.mjs), with each tree it reads watched: `seen` is given every tag of it as it is
- * read, before its words are read in turn, with a copy of those words. In a tree read from a tag's words, the tags
- * given here are the same objects the reading then moves.
+ * read, before it is placed and its words are read in turn: the tag, its words as the parse left them, the text the
+ * tree was read from, and where in that text the character at each index of the words stands, by the tag's record
+ * then. A piece the grammar built inside a tag's words is given too: its record counts in that tag's words, so its
+ * characters stand where the tag's record puts the index its own record gives.
  */
 function watchedReading(source, seen) {
-  return readAsTheRender(source, (tree) => {
-    for (const n of nodes(tree)) {
-      if ((n.type !== 'enscribeTag' && n.type !== 'enscribeTagError') || n.content == null || n.content === '') continue;
-      if (typeof n.content !== 'string' && !Array.isArray(n.content)) continue;
-      // The words as the parse left them: a string, or strings and the pieces the grammar built, each piece by where
-      // it ends in the words (its place is the words' own until the reading moves it).
-      const words = typeof n.content === 'string' ? n.content
-        : n.content.map((item) => (typeof item === 'string' ? item : { endsAt: item.position?.end?.offset }));
-      seen(n, words);
-    }
+  const copy = (record) => record && record.map((e) => ({ ...e }));
+  return readAsTheRender(source, (tree, text) => {
+    (function walk(node) {
+      if (holdsWords(node)) {
+        const record = copy(node.contentPlaces);
+        seen(node, wordsOf(node), text, record && ((i) => placeOf(record, i)));
+        if (Array.isArray(node.content)) {
+          for (const piece of node.content) {
+            if (!holdsWords(piece)) continue;
+            const own = copy(piece.contentPlaces);
+            seen(piece, wordsOf(piece), text, record && own && ((i) => placeOf(record, placeOf(own, i).offset)));
+          }
+        }
+      }
+      for (const child of node.children ?? []) walk(child);
+    })(tree);
   });
+}
+
+/** Where `place(i)` says each string of `words` stands in `text`: the characters that differ, at most one per string. */
+function wordsAgainst(text, words, place) {
+  const strings = typeof words === 'string' ? [[0, words]] : [];
+  if (Array.isArray(words)) {
+    let cursor = 0;
+    for (const item of words) {
+      if (typeof item === 'string') { strings.push([cursor, item]); cursor += item.length; }
+      else if (typeof item.endsAt === 'number') cursor = item.endsAt;
+      else return ['a piece with no place'];
+    }
+  }
+  const differ = [];
+  let characters = 0;
+  for (const [from, string] of strings) {
+    for (let i = 0; i < string.length; i++) {
+      characters += 1;
+      const at = place(from + i);
+      const there = text[at.offset];
+      if (there !== string[i] && !(string[i] === ' ' && there === '\t')) {
+        differ.push(`word ${from + i} ${JSON.stringify(string[i])} stands on ${JSON.stringify(there)} at ${fmt(at)}`);
+        break;
+      }
+    }
+  }
+  return Object.assign(differ, { characters });
 }
 
 /** The words' character at index `at` stands here, by the tag's record (the spec's rule, written again here). */
@@ -189,55 +231,107 @@ export async function run() {
     console.log('PASS: content-places — a minipage\'s box and a <table md>\'s rows stand in the file, and a row\'s message names its line');
   }
 
+  // ── A tree read again (review of hand-over 1, 1a): a website's page body is a copy of nodes already read and gated
+  // (website-structuring.js), and the whole pipeline runs on it once more. Its tags' words are read already: nothing in
+  // it is moved again, and nothing breaks. ──
+  {
+    for (const [source, name, needle] of [
+      ['Intro.\n\n<aside | E = mc^{2}. <b | x>>\n', 'b', '<b | x>'],
+      ['Some <i | ^{a} ^{b} <b | y>> words.\n', 'b', '<b | y>'],
+      ['> <aside | one\n> <b | two>>\n', 'b', '<b | two>'],
+    ]) {
+      const body = liftToCanonicalMdast(source, { recover: true });
+      const proc = buildEnscribePipeline({});
+      let again;
+      assert.doesNotThrow(() => { again = proc.runSync(structuredClone(body), new VFile({ value: source })); }, `the pipeline runs on a read body: ${JSON.stringify(source)}`);
+      assert.equal(where(find(again, tag(name))), span(source, needle), `read again, it has not moved: ${JSON.stringify(source)}`);
+    }
+    console.log('PASS: content-places — a tree read once is read again as it stands: nothing moves twice');
+  }
+
+  // ── A line that holds only what is left of a tab (review, 1b) ──
+  {
+    const quoted = '> <aside |\n> one\n>\t\n> two <b | x>>\n';
+    assert.equal(where(find(watchedReading(quoted, () => {}), tag('b'))), span(quoted, '<b | x>'), 'after a quoted line that holds only part of a tab');
+    const listed = '- <aside |\n  a\n\t\n  b <b | x>>\n';
+    assert.equal(where(find(watchedReading(listed, () => {}), tag('b'))), span(listed, '<b | x>'), 'after a list item\'s line that holds only part of a tab');
+    console.log('PASS: content-places — a line that holds only part of a tab keeps its place in the record');
+  }
+
+  // ── The opener the recovery reads ahead of an unclosed tag's content stands where the opener does (review, 1e) ──
+  {
+    const source = 'One.\n\n<b | x\n===\n';
+    const heading = find(watchedReading(source, () => {}), (n) => n.type === 'heading');
+    assert.ok(heading, 'the unclosed tag\'s line and the rule under it read as a heading');
+    assert.equal(where(heading), span(source, '<b | x\n==='), 'the heading begins where the opener does');
+    console.log('PASS: content-places — what the recovery reads ahead of the content stands where the opener does');
+  }
+
+  // ── What is read from a data table's cell has no place in the file (review, 1c): the cell reader does not say where a
+  // cell stands. ──
+  {
+    const source = 'Text.\n\n<table csv +parse-text |\nh\na *b* c\n>\n';
+    const { tree } = render(source);
+    const table = find(tree, tag('table'));
+    const read = (table?._parsedCells?.rows ?? []).flat().flatMap((cell) => cell.inline ?? []);
+    assert.ok(read.length, 'the cell is read');
+    assert.deepEqual(read.flatMap((n) => [...nodes(n)]).filter((n) => n.position || n.contentPlaces).map((n) => n.type), [], 'nothing read from it has a place');
+    console.log('PASS: content-places — what is read from a data table\'s cell has no place');
+  }
+
+  // ── A record holds only its own words' lines (review, 1g): a tag's record, moved into its parent's frame, takes the
+  // parent's entries that fall inside its own words, and none after them. A code tag keeps its record once read. ──
+  {
+    const lines = Array.from({ length: 200 }, (_, i) => `Line ${i}.`).join('\n');
+    const source = `<aside>\n<code | x>\n${lines}\n</aside>\n`;
+    const code = find(watchedReading(source, () => {}), tag('code'));
+    assert.equal(code?.contentPlaces?.length, 1, `one entry for one line of words, not ${code?.contentPlaces?.length}`);
+    console.log('PASS: content-places — a record holds its own words\' lines only');
+  }
+
   // ── The check on every stored document ──
-  // Each tag's words, sliced from the file at the places its record gives, are exactly the words the parser kept: at
-  // every depth, prose or not. A space may stand on a tab (the part of a tab a list item or quotation did not take).
-  // Every place in the read tree is the file's own: its line and column are those of its offset.
+  // Each tag's words, sliced at the places its record gives, are exactly the words the parser kept, at every depth:
+  // watched as each tree is read, in the text it was read from, before the reading moves it and reads its words (it
+  // takes a prose tag's record off with them). A space may stand on a tab (the part of a tab a list item or quotation
+  // did not take). After the reading, in the file: every tag at every depth begins and ends where its signs stand, a
+  // tag whose words are not read keeps a record that slices them from the file, and every place is the file's own
+  // (its line and column are those of its offset).
   {
     const under = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((n) => n.endsWith('.emd')).map((n) => join(dir, n));
     const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
     assert.ok(files.length > 100, `the stored documents are found: ${files.length}`);
     const differ = [];
-    let tags = 0, characters = 0, places = 0;
+    let tags = 0, characters = 0, kept = 0, bounded = 0, places = 0;
+    const OPENS = { shortcut: /^[\^_]\{/ };
     for (const file of files) {
       const source = readFileSync(file, 'utf8');
       const name = file.split('/').slice(-2).join('/');
-      const watched = [];
-      const tree = watchedReading(source, (node, words) => watched.push({ node, words }));
-      for (const { node, words } of watched) {
+      const tree = watchedReading(source, (node, words, text, place) => {
         tags += 1;
-        if (!Array.isArray(node.contentPlaces) || !node.contentPlaces.length) { differ.push(`${name}: <${node.tagname ?? node.type}> has no record of where its words stand`); continue; }
-        const strings = typeof words === 'string' ? [[0, words]] : [];
-        if (Array.isArray(words)) {
-          let cursor = 0;
-          for (const item of words) {
-            if (typeof item === 'string') { strings.push([cursor, item]); cursor += item.length; }
-            else if (typeof item.endsAt === 'number') cursor = item.endsAt;
-            else { differ.push(`${name}: <${node.tagname}> holds a piece with no place`); break; }
-          }
-        }
-        for (const [from, string] of strings) {
-          for (let i = 0; i < string.length; i++) {
-            characters += 1;
-            const at = placeOf(node.contentPlaces, from + i);
-            const there = source[at.offset];
-            if (there !== string[i] && !(string[i] === ' ' && there === '\t')) {
-              differ.push(`${name}: <${node.tagname ?? node.type}> word ${from + i} ${JSON.stringify(string[i])} stands on ${JSON.stringify(there)} at ${fmt(at)}`);
-              break;
-            }
-          }
-        }
-      }
+        if (!place) { differ.push(`${name}: <${node.tagname ?? node.type}> has no record of where its words stand`); return; }
+        const found = wordsAgainst(text, words, place);
+        characters += found.characters;
+        for (const d of found) differ.push(`${name}: <${node.tagname ?? node.type}> ${d}`);
+      });
       for (const n of nodes(tree)) {
         for (const p of [n.position?.start, n.position?.end]) {
           if (!p) continue;
           places += 1;
           if (fmt(p) !== fmt(pointAt(source, p.offset))) differ.push(`${name}: a ${n.type} says ${fmt(p)}, where the file has ${fmt(pointAt(source, p.offset))}`);
         }
+        if (n.type !== 'enscribeTag' || !n.position) continue;
+        bounded += 1;
+        // An item marker's place takes the spaces after it, as a list's marker does.
+        const own = source.slice(n.position.start.offset, n.position.end.offset).trimEnd();
+        if (!(OPENS[n.form] ?? /^</).test(own) || !/[>}]$/.test(own)) differ.push(`${name}: <${n.tagname}> at ${fmt(n.position.start)} does not stand on its signs: ${JSON.stringify(own.slice(0, 30))}`);
+        if (typeof n.content === 'string' && n.contentPlaces) {
+          kept += 1;
+          for (const d of wordsAgainst(source, n.content, (i) => placeOf(n.contentPlaces, i))) differ.push(`${name}: <${n.tagname}>, read: ${d}`);
+        }
       }
     }
-    assert.deepEqual(differ.slice(0, 12), [], `every tag's words stand in the file where its record says (${differ.length} differ)`);
-    console.log(`PASS: content-places — ${files.length} stored documents: ${tags} tags' words (${characters} characters) stand where their records say; ${places} places are the file's own`);
+    assert.deepEqual(differ.slice(0, 12), [], `every tag's words stand where its record says (${differ.length} differ)`);
+    console.log(`PASS: content-places — ${files.length} stored documents: ${tags} tags' words (${characters} characters) stand where their records say, as each is read; ${bounded} tags stand on their signs in the file, ${kept} keep a record that slices their words from it; ${places} places are the file's own`);
   }
 }
 
