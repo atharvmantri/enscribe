@@ -16,8 +16,9 @@
 // (plugins/normalize-to-canonical.js) per the apparatus-tag reconciliation
 // (2026-05-25). By the time this plugin runs, every <config> node's kwargs
 // have been validated against the allowlist; unknown kwargs are already
-// dropped with diagnostics emitted at the gate. This plugin trusts what
-// reaches it and simply copies into the settings Map.
+// dropped with diagnostics emitted at the gate. This plugin checks each
+// value against its key (#401): what its key takes goes into the settings Map;
+// a retired word and a warned value are no setting (#836, #529).
 //
 // Multiple <config> blocks merge; later entries override earlier ones for
 // the same key. Document-order traversal is preserved.
@@ -71,11 +72,12 @@ export function enscribeConfigDiscovery() {
         if (isRetiredConfigValue(key, value)) { config.delete(key); continue; }
         // #401: value validation, at the one place config enters the system. A recognized
         // key with an unusable value is a WARNED default — the message rides the #402
-        // seam with the authored position; the reader's existing default still applies
-        // (before: silent-default; after: warned-default). Key validation stays at the
-        // normalize gate; ref-prefix-* wildcards and free-valued keys pass untouched.
+        // seam with the authored position. #529: and it is no setting, as a retired word is,
+        // so every reader applies its own default, as the warning says, and no reader is
+        // ever given a value its key does not accept. Key validation stays at the normalize
+        // gate; ref-prefix-* wildcards and free-valued keys pass untouched.
         const problem = validateConfigValue(key, value);
-        if (problem) file?.message?.(problem, node, 'config:invalid-value');
+        if (problem) { file?.message?.(problem, node, 'config:invalid-value'); config.delete(key); continue; }
         // Later entries override earlier entries for the same key.
         config.set(key, value);
       }

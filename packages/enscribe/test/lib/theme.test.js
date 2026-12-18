@@ -54,8 +54,8 @@ export async function run() {
   // so it carried no provenance and <config quiet> could not govern it. It now rides the
   // vfile stream like every other diagnostic (routed through file.message); the #450
   // two-phase clear suppresses it under <config quiet>. Reachable via the `--theme` render
-  // option here; an unknown `<config theme=…>` value is additionally caught, positioned, by
-  // config-discovery's value validation (#401).
+  // option here only: an unknown `<config theme=…>` value is caught, positioned, by
+  // config-discovery's value validation (#401), and as no setting (#529) never reaches the reader.
   {
     const warnings = [];
     const realWarn = console.warn;
