@@ -655,13 +655,17 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   on what a sign is: the signs of sections, math and code, the footnote's `^`, the list items' `-` and `*`, and the
   shortcuts' `^` and `_` with their braces; and the void tags and the containers that nest in their own name
   (`core/tag-forms.js`). It ends a tag's words by the finder's rule (`shorthand-syntax.md`, "Closing rules — Short
-  form"): a backslash makes the next character one with it, a span of code or math is read whole, a nested sign is read
-  to its mirrored closer, any other `<` that begins a construct opens one, which a `>` closes, and a `>` at the top
-  closes the tag. In a list item, a tag's words stop at the next item, where a tag left open is unclosed (#484). A named
-  tag's opening ends at its first bar or `>` outside quotation marks; a sign's holds arguments and a bar only where the
-  grammar reads arguments (`<$$ #eqn:x | …`), which the reading asks the grammar itself, so a bar in math stays math.
-  Every long form ends by one rule, the literal elements' (below), and its words are read again as the parser reads
-  them again; a closer that closes no long form is not a mark. It is tested against the parser on every stored document
+  form"): a backslash makes the next character one with it, a span of code or math is read whole, a nested sign of
+  math or code is read to its mirrored closer, any other `<` that begins a construct (a nested `<#` among them) opens
+  one, which a `>` closes, and a `>` at the top closes the tag. In a list item, a tag's words stop at the next item,
+  where a tag left open is unclosed (#484). A named tag's opening ends at its first bar or `>` outside quotation marks,
+  `\|` and `\\` being one with their backslash, over a line break but not an empty line; a sign's holds arguments and a
+  bar only where the grammar reads arguments (`<$$ #eqn:x | …`), which the reading asks the grammar itself. In a
+  quotation, the `>` marks that begin a line are the quotation's, in an opening and in a tag's words. A Markdown table
+  is read cell by cell: an unescaped `|` ends a cell, and in a cell `\|` is a tag's bar, as the table gives it (#283);
+  a line that begins with a tag is the tag's, and a table there is its words. Every long form ends by the finder's
+  rule (below), and its words are read again as the parser reads them again; a closer that closes no long form is not
+  a mark. It is tested against the parser on every stored document
   (the docs, both packages' fixtures, the imported ones), as the literal places are: every tag the parser reads has its
   opening and its closer grey, and its words not; nothing outside a tag is grey.
 - **Math has no background, as the page does not show it as code, but nothing begins in it either.** The parser reads
@@ -672,12 +676,18 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   table, `<table>` and `<minipage>` are left out: what they hold may be Enscribe's own writing.
 - **That reading reads a source as the parser does.** A run of backticks ends at the next run of the same length in its
   paragraph, a fence at a fence as long, a sigil at its mirrored closer; so does a run of dollars, Markdown's math,
-  where nothing begins and nothing is a mark. An element at the start of a line ends at its first closer, one within
-  a line at a closer in its paragraph. Nothing begins in another literal place, in math, in a comment, in a quoted
-  value, or after a backslash. What has no end yet is literal as far as the writer has come: a block to the end of the
-  text, anything else to the end of its line; a tag whose closer is not written yet is grey to the end of its opening,
-  and its words are not. Two things it reads more simply: a paragraph ends at an empty line or a new list item; and
-  code by indentation has no marks to go by, so it is not literal here.
+  where nothing begins and nothing is a mark, and two or more dollars on lines of their own hold the lines to the same
+  again, as a fence does. A long form (syntax.js `makeLongFormTokenizer`): an opening alone on its line holds the lines
+  after it, at the start of a line to a closer that begins a line, while within a line of text it is a tag of its own
+  (#596); an opening with words after it on its line goes, at the start of a line, to its first closer, and within a
+  line to a closer in its paragraph. Nothing begins in another literal place, in math, in a comment, in a quoted
+  value, or after a backslash; a comment begun at a line's start and not closed yet holds the rest, as Markdown reads
+  it. What has no end yet is literal as far as the writer has come: a block to the end of the text, anything else to
+  the end of its line; a tag whose closer is not written yet is grey to the end of its opening, and its words are not.
+  What it reads more simply: a paragraph ends at an empty line or a new list item; code by indentation has no marks to
+  go by, so it is not literal here; a link's address in Markdown (`[x](…)`) is read as words, so a shortcut there is
+  grey; and the strictness a document sets (`<config strict-mode>`) is not read, so a sign that a strict document
+  shows as it stands is grey (#852).
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
