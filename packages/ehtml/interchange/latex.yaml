@@ -997,28 +997,6 @@ import:
     example: \[ a = b \]
     disposition: maps
     to: display-math[numbered=false]
-  - id: latex-math-label
-    from: Math[type=DisplayMath]
-    variant: whose TeX holds a `\label{…}`
-    example: |-
-      \begin{equation}\label{eq:one}
-      a = b
-      \end{equation}
-    disposition: maps
-    to: display-math[id]
-    note: The label leaves the TeX and is the display's id, renamed by its target.
-  - id: latex-math-labels
-    from: Math[type=DisplayMath]
-    variant: whose TeX holds more than one `\label{…}` (the rows of an aligned display)
-    example: |-
-      \begin{gather}
-      a = b \label{eq:a}\\
-      c = d \label{eq:c}
-      \end{gather}
-    disposition: degrades
-    to: display-math[id]
-    message: A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.
-    limit: language
   - id: latex-math-nonumber
     from: Math[type=DisplayMath]
     variant: in an environment LaTeX numbers, each of whose rows carries `\nonumber` or `\notag`

@@ -1277,9 +1277,9 @@ let _fieldMarkup = false; // per run: whether `reference-section-title` held for
 let _inAppendix = false; // per run: whether a block the walk passed became an appendix (mapBlocks)
 let _afterAppendix = false; // per run: whether a block the walk has passed took a row of `\appendix` (mapBlocks, APPENDIX_COMMAND)
 let _labelOf = new WeakMap();
-/** Per run: the \label commands a display's TeX holds, where its row takes them in (`latex-math-label`). */
+/** Per run: the \label commands a display's TeX holds, where its row takes them in (`math-display-tex-label`). */
 let _texLabels = new WeakMap();
-/** Per run: a display's first label → the labels of its other rows, which reach the display (`latex-math-labels`). */
+/** Per run: a display's id → its other labels, which reach the display (`math-display-tex-labels`; a TeX label beside Quarto's). */
 let _otherLabels = new Map();
 /** Take in the word at `i` of `list`: by its place, not its object, since a tree may share one node in two places. */
 function takeIn(list, i) {
@@ -1608,10 +1608,10 @@ const CASES = {
   'math-display-wrapped': (n, at) => at.wrappers > 0,
   'math-display-environment': (n) => displayEnvironment(n) !== null,
   'math-display-multline': (n) => isMultline(n),
+  'math-display-tex-label': (n) => labelsIn(n.c[1]).length >= 1,
+  'math-display-tex-labels': (n) => labelsIn(n.c[1]).length > 1,
   // The LaTeX table's displays ("The LaTeX table").
   'latex-math-unnumbered': (n) => !latexNumbers(n),
-  'latex-math-label': (n) => labelsIn(n.c[1]).length >= 1,
-  'latex-math-labels': (n) => labelsIn(n.c[1]).length > 1,
   'latex-math-nonumber': (n) => latexNumbers(n) && numberedRows(n) === 0,
   'latex-math-tag': (n) => /\\tag\*?\{/.test(n.c[1]),
   'latex-math-rows': (n) => numbersRows(n) && numberedRows(n) > 1,
@@ -1813,7 +1813,10 @@ let _rows = PANDOC_ROWS; // per run: the table the input is read by (convertPand
 let _table = 'pandoc'; // per run: that table's name
 let _marks = false; // per run: the table has a macro file, so a span of the reserved prefix is a mark (isMark)
 let _tables = PANDOC_TABLES; // per run: the tables loaded, of which `_rows` is one
-/** The table whose rows built an element, where it is not the document's: a piece's ("LaTeX written in Markdown"). */
+/**
+ * The table whose rule renames an element's label, where it is not the document's: a piece's, and a display's whose
+ * id is a `\label` in its TeX ("LaTeX written in Markdown", Labels).
+ */
 const READ_BY = Symbol('the table that read it');
 
 /** What `map` maps, read by the table `name` while it runs: the rows, cases and macro marks of that table. */
@@ -2204,12 +2207,13 @@ const decidingRows = (taken) => [taken.deciding, ...(taken.also ?? [])];
  * is no node's words, and is its node's id.
  */
 const TAKES_IN = {
-  // A display's \label is taken in: its first is the display's id, and every one leaves the TeX (the builder).
-  'latex-math-label': (n) => {
+  // A display's \label is taken in: every one leaves the TeX, and the others reach the display (the builder). Its first
+  // is the display's id, unless a label of the format's own markup is (Quarto's `{#eq-x}`, `math-display-label`, which
+  // sets it whichever row is taken in first).
+  'math-display-tex-label': (n) => {
     const labels = labelsIn(n.c[1]);
-    _labelOf.set(n, labels[0]);
     _texLabels.set(n, labels);
-    if (labels.length > 1) _otherLabels.set(labels[0], labels.slice(1));
+    if (!_labelOf.has(n)) _labelOf.set(n, labels[0]);
   },
   // A chunk's figure takes its label.
   'bookdown-figure-chunk': (n) => {
@@ -2504,11 +2508,18 @@ const BUILDERS = {
   // Display mathematics: built from its TeX.
   'display-math'(n, at, taken, attrs) {
     // A display that is one environment (its rows give it the word) holds the environment's body; a
-    // \label taken in leaves it (`latex-math-label`), and the labels of its other rows reach the display.
+    // \label taken in leaves it (`math-display-tex-label`), and each label that is not its id reaches the display.
     let body = attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
     if (labels) body = body.replace(/\\label\{[^}]*\}[ \t]*/g, '');
     const node = makeOpaqueTag('display-math', body, { contentHandler: 'math-display', ...placed('display-math', attrs) });
+    if (labels) {
+      const others = labels.filter((l) => l !== node.id);
+      if (others.length) _otherLabels.set(node.id, others);
+      // An id written in LaTeX, in a document of another format, is renamed as the LaTeX table renames one
+      // ("LaTeX written in Markdown", Labels).
+      if (node.id === labels[0] && _table !== 'latex') node[READ_BY] ??= 'latex';
+    }
     // The row that takes in the paragraph may decide or add (a display's case adds to the display).
     if ([...decidingRows(taken), ...taken.adding].some((r) => TAKES_IN_PARAGRAPH.has(r.id))) node[STANDS_ALONE] = true;
     return node;
@@ -3365,7 +3376,7 @@ export function renameLabels(root, labels, report = () => {}, othersOf = new Map
     }
     given.set(id, tag.id);
     renamed.set(tag.id, id);
-    // The labels of a display's other rows reach the display (`latex-math-labels`): `othersOf` maps a
+    // A display's other labels reach the display (`math-display-tex-labels`): `othersOf` maps a
     // label to them.
     for (const other of othersOf.get(tag.id) ?? []) if (!renamed.has(other)) renamed.set(other, id);
     tag.id = id;

@@ -20603,6 +20603,75 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "math-display-tex-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`",
+          "example": "$$\na = b \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-labels",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
+          "example": "$$\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}$$",
+          "disposition": "degrades",
+          "to": "display-math[id]",
+          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "link",
           "from": "Link",
           "example": "A [probe link](https://example.org \"A title\") here.",
@@ -21207,73 +21276,6 @@ export const INTERCHANGE = deepFreeze({
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-math-label",
-          "from": "Math[type=DisplayMath]",
-          "variant": "whose TeX holds a `\\label{…}`",
-          "example": "\\begin{equation}\\label{eq:one}\na = b\n\\end{equation}",
-          "disposition": "maps",
-          "to": "display-math[id]",
-          "note": "The label leaves the TeX and is the display's id, renamed by its target.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "DisplayMath",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-math-labels",
-          "from": "Math[type=DisplayMath]",
-          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
-          "example": "\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}",
-          "disposition": "degrades",
-          "to": "display-math[id]",
-          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "type",
-                  "op": "=",
-                  "value": "DisplayMath",
-                },
-              ],
-            },
-            "to": {
-              "name": "display-math",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "present",
                 },
               ],
             },
@@ -32492,6 +32494,73 @@ export const INTERCHANGE = deepFreeze({
                   "name": "environment",
                   "op": "=",
                   "value": "gather",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "math-display-tex-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`",
+          "example": "$$\na = b \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "math-display-tex-labels",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
+          "example": "$$\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}$$",
+          "disposition": "degrades",
+          "to": "display-math[id]",
+          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
                 },
               ],
             },
@@ -43930,6 +43999,75 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "math-display-tex-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`",
+          "example": "$$\na = b \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-labels",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
+          "example": "$$\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}$$",
+          "disposition": "degrades",
+          "to": "display-math[id]",
+          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "link",
           "from": "Link",
           "example": "A [probe link](https://example.org \"A title\") here.",
@@ -49262,6 +49400,75 @@ export const INTERCHANGE = deepFreeze({
                   "name": "environment",
                   "op": "=",
                   "value": "gather",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`",
+          "example": "$$\na = b \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-labels",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
+          "example": "$$\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}$$",
+          "disposition": "degrades",
+          "to": "display-math[id]",
+          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
                 },
               ],
             },
@@ -54792,6 +54999,75 @@ export const INTERCHANGE = deepFreeze({
                   "name": "environment",
                   "op": "=",
                   "value": "gather",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`",
+          "example": "$$\na = b \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[id]",
+          "note": "The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-labels",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds more than one `\\label{…}` (the rows of an aligned display)",
+          "example": "$$\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}$$",
+          "disposition": "degrades",
+          "to": "display-math[id]",
+          "message": "A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
                 },
               ],
             },

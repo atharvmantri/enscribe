@@ -1010,6 +1010,31 @@ import:
     message: A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right.
     limit: language
     note: Ruled 2026-12-12 (#188, Q1). Enscribe writes `eqnarray` as `aligned` for the same reason.
+  # A `\label` in a display's TeX, in whatever format it was written (ruled 2026-12-17 on #822): a label written in
+  # LaTeX, renamed as one ("LaTeX written in Markdown", Labels). Every table that extends this one has these rows,
+  # LaTeX's among them.
+  - id: math-display-tex-label
+    from: Math[type=DisplayMath]
+    variant: whose TeX holds a `\label{…}`
+    example: |-
+      $$
+      a = b \label{eq:one}
+      $$
+    disposition: maps
+    to: display-math[id]
+    note: The label leaves the TeX and is the display's id, renamed as a label written in LaTeX is, by what it stands on (`eq:one` is `eqn:one`) unless the format's own map knows its prefix. A label of the format's own markup after the display (Quarto's `{#eq-x}`) is its id where it is written, and the TeX's labels reach it.
+  - id: math-display-tex-labels
+    from: Math[type=DisplayMath]
+    variant: whose TeX holds more than one `\label{…}` (the rows of an aligned display)
+    example: |-
+      $$\begin{gather}
+      a = b \label{eq:a}\\
+      c = d \label{eq:c}
+      \end{gather}$$
+    disposition: degrades
+    to: display-math[id]
+    message: A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.
+    limit: language
   - id: link
     from: Link
     example: A [probe link](https://example.org "A title") here.

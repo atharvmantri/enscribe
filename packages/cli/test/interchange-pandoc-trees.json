@@ -714,208 +714,6 @@
    ]
   }
  },
- "latex row latex-math-label": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "4117b006ffe712d4da5b11e8ee22f48f870404c71f4b7284dce9936c0bb4574e",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Math",
-       "c": [
-        {
-         "t": "DisplayMath"
-        },
-        "\\begin{equation}\n\\label{eq:one}\na = b\n\\end{equation}"
-       ]
-      }
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-math-labels": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "b74f96b72346560c7c3b2fd1bbe2a8f619ddb87364f0feb0db853fc18c0f867c",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Math",
-       "c": [
-        {
-         "t": "DisplayMath"
-        },
-        "\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}"
-       ]
-      }
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
  "latex row latex-math-nonumber": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
@@ -17803,6 +17601,132 @@
          "t": "DisplayMath"
         },
         "\\begin{multline}\na = b \\\\\n+ c\n\\end{multline}"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row math-display-tex-label": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "e9b0955e534d4844a9adde5d5f5909999ed7f7482b527a75b6a01741811fad21",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Math",
+       "c": [
+        {
+         "t": "DisplayMath"
+        },
+        "\na = b \\label{eq:one}\n"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row math-display-tex-labels": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "fdce0af5bdae765719690704be3a5862daba6c4a95b2ee84e11a2e3f4e217de1",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Math",
+       "c": [
+        {
+         "t": "DisplayMath"
+        },
+        "\\begin{gather}\na = b \\label{eq:a}\\\\\nc = d \\label{eq:c}\n\\end{gather}"
        ]
       }
      ]
