@@ -20,7 +20,8 @@
 import { pictureWidth } from '../lib/picture-width.js';
 import { mapAttributes } from '../../core/map-attributes.js';
 import { htmlEmit, aggregateHtmlProps } from '../lib/html-emit.js';
-import { extractPlainText, convertChildren } from '../lib/ast-helpers.js';
+import { convertChildren } from '../lib/ast-helpers.js';
+import { plainWords } from '../lib/plain-words.js';
 import { extractFrameableChildren, renderFrameable, frameableBorderLook, readFrameableBorder } from '../lib/frameable.js';
 
 /**
@@ -42,7 +43,7 @@ export function figureHandler(state, node, vocab) {
   // Extract <caption> / <title> child tags first. These have priority
   // over the pipe-content-as-caption fallback (Phase 3 slice 3c
   // canonical form).
-  const { captionHast: childCaptionHast, titleHast, bodyContent } =
+  const { captionHast: childCaptionHast, titleHast, bodyContent, captionContent } =
     extractFrameableChildren(state, node);
 
   // What the figure holds beside its caption and title (notes/specs/frameable.md, "What a frameable
@@ -54,9 +55,8 @@ export function figureHandler(state, node, vocab) {
   const captionHast = childCaptionHast ?? (heldHast.length > 0 ? heldHast : null);
 
   // Image body: when src is present, generate an <img> as the body.
-  // The alt text falls back to the caption (caption-as-content can be
-  // arbitrary hast, so we plain-text-ify the original mdast for alt
-  // when child <caption> isn't there).
+  // The alt text falls back to the caption's plain words (notes/specs/frameable.md, "A caption's plain words"; #569):
+  // the caption given apart, or what the figure holds where it is the caption.
   //
   // #408 B7 — DECISION (Ariel, 2026-07-15): the figure `src` is emitted verbatim with NO
   // handler-time filesystem existence check, and that is a NON-GOAL, not a gap. A figure
@@ -69,16 +69,7 @@ export function figureHandler(state, node, vocab) {
   // pass warns on a referenced-but-unshipped path); a future reader should not re-flag this as a bug.
   const bodyHast = [];
   if (src) {
-    let altText = altKwarg;
-    if (altText == null) {
-      // Prefer child <caption>'s plain text if available; else legacy
-      // pipe content's plain text.
-      if (childCaptionHast) {
-        altText = extractPlainText(childCaptionHast, { trim: false });
-      } else {
-        altText = extractPlainText(bodyContent ?? []);
-      }
-    }
+    const altText = altKwarg ?? plainWords(captionContent ?? bodyContent ?? []);
     // #832: the picture's width, as one custom property the stylesheet applies (RQ-FRM-M11, RQ-FRM-S9); a `width`
     // that says no width writes none, and the step that reads the tag has said so.
     const width = pictureWidth(node.kwargs?.width);

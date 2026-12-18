@@ -16,9 +16,9 @@
 import { ENSCRIBE_REGISTRY, ENSCRIBE_CROSSREF_REGISTRY } from '../../core/file-data-keys.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { isEnscribeTag } from './ast-helpers.js';
-import { TITLE_TAGNAME_MAP, addressOf, textOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
+import { TITLE_TAGNAME_MAP, addressOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
+import { plainWords } from './plain-words.js';
 
-const clean = (s) => s.replace(/\s+/g, ' ').trim();
 
 /**
  * The title/caption text of a referenceable node, number-free (the section-number
@@ -29,7 +29,7 @@ const clean = (s) => s.replace(/\s+/g, ' ').trim();
  */
 function titleOf(node) {
   if (TITLE_TAGNAME_MAP.has(node.tagname)) return titleTextOf(node);
-  return clean(textOf(node));
+  return plainWords(node);
 }
 
 /**

@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['plain', 'lift', 'jats', 'import', 'export', 'code']);
+const NOT_YET = new Set(['lift', 'jats', 'import', 'export', 'code']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -319,7 +319,8 @@ export function run_tests() {
     assert.strictEqual(alt(render('<fig src=a.png caption="Cost in $\\alpha$ *units*" />\n').html), 'Cost in \\alpha units');
     assert.strictEqual(alt(render('<fig src=a.png>\n<caption | Cost in $\\alpha$ *units*>\n</fig>\n').html), 'Cost in \\alpha units');
   });
-  check('plain', 'the browser\'s tab is the document title\'s plain words', () => {
+  // The tab's title is read through the lift path (extractDocumentTitle), which reads attributes from the commit for lift.
+  check('lift', 'the browser\'s tab is the document title\'s plain words', () => {
     assert.strictEqual(extractDocumentTitle('<meta type=article title="On the $L^2$ *norm*" />\n'), 'On the L^2 norm');
   });
 

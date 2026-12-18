@@ -105,6 +105,7 @@
 //     'skip'. Assets are only emitted when the document contains that DSL's
 //     elements. See src/dsl/registry.js and notes/specs/render-quality.md §9.
 
+import { plainWords } from './lib/plain-words.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -199,7 +200,6 @@ import { parseCsv, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
 // <xref>s in agreement (RQ-BOOK-M4, JATS side). Same re-export pattern as
 // parseCsv above.
 import { formatScopedNumber } from './lib/scoped-number.js';
-import { extractPlainText } from './lib/ast-helpers.js';
 // Phase 8 Slice 1: build-time table-of-contents. applyToc is a strict no-op
 // unless the `toc` option enables it, preserving byte-identical output otherwise.
 import { applyToc, readTocConfig, applyConfigToc, dropUnlistedAddresses } from './lib/toc.js';
@@ -1547,13 +1547,17 @@ export { emitLiveShell, emitSingleFileShell, resolveShellAssets, SINGLE_FILE_CDN
  * @param {{ children?: Array }} tree - an mdast root carrying enscribeTag nodes.
  * @returns {string} the document `<title>` plain text (trimmed), or '' if absent.
  */
+// A caption's plain words (lib/plain-words.js): the one function every place that needs words asks; exported for the
+// export through Pandoc, which reads a statement's name as an attribute.
+export { plainWords };
+
 export function extractTitleFromTree(tree) {
   let title = '';
   (function walk(nodes) {
     for (const n of nodes ?? []) {
       if (title) return;
       if (n?.type === 'enscribeTag' && n.tagname === 'title') {
-        title = extractPlainText(n.content ?? []);
+        title = plainWords(n.content ?? []);   // the title's plain words (frameable.md, "A caption's plain words")
         return;
       }
       if (n?.type === 'enscribeTag' && Array.isArray(n.content)) walk(n.content);

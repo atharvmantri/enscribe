@@ -158,7 +158,8 @@ const KIND_META = new Map([
  *
  * @param {object} state - mdast-util-to-hast state
  * @param {object} node  - the frameable enscribeTag node
- * @returns {{ captionHast: object[]|null, titleHast: object[]|null, bodyContent: object[] }}
+ * @returns {{ captionHast: object[]|null, titleHast: object[]|null, bodyContent: object[], captionContent: object[]|null }}
+ *   (`captionContent`: the caption's own content, for its plain words; null with no caption given apart)
  */
 export function extractFrameableChildren(state, node) {
   const content = Array.isArray(node.content) ? node.content : [];
@@ -168,6 +169,7 @@ export function extractFrameableChildren(state, node) {
 
   let captionHast = null;
   let titleHast = null;
+  let captionContent = null; // the caption's own content (mdast), for its plain words
   const bodyContent = [];
 
   for (const child of [...parts, ...content]) {
@@ -182,6 +184,7 @@ export function extractFrameableChildren(state, node) {
     // caption produce IDENTICAL figcaption content (one decision, one path).
     if (tagname === 'caption' && captionHast == null) {
       const innerMdast = Array.isArray(child.content) ? child.content : [];
+      captionContent = innerMdast;
       captionHast = convertChildren(state, child, innerMdast);
     } else if (tagname === 'title' && titleHast == null) {
       const innerMdast = Array.isArray(child.content) ? child.content : [];
@@ -198,7 +201,7 @@ export function extractFrameableChildren(state, node) {
     captionHast = captionHast?.length ? [...captionHast, { type: 'text', value: ' ' }, ...flag] : flag;
   }
 
-  return { captionHast, titleHast, bodyContent };
+  return { captionHast, titleHast, bodyContent, captionContent };
 }
 
 // ─── The unified helper ────────────────────────────────────────────────────

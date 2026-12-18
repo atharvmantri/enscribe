@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -71,7 +71,7 @@ export function enscribeView(node) {
     for (const [attribute, def] of Object.entries(VOCABULARY[node.tagname]?.enscribe_attributes?.kwargs ?? {})) {
       if (def?.role !== 'content' || attrs.has(attribute)) continue;
       const child = partOf(node, def.lifts_to_child);
-      if (child) attrs.set(attribute, wordsIn(children(child)));
+      if (child) attrs.set(attribute, plainWords(children(child)));
     }
     // Every tag the vocabulary does not hold is one construct.
     return { name: VOCABULARY[node.tagname] ? node.tagname : 'unknown-tag', classes: node.classes ?? [], attrs };
@@ -275,16 +275,7 @@ const isStatement = (n) => VOCABULARY[n.tagname]?.category === 'theorem-family';
  * written (`parts`), whichever spelling the author used ("Attributes that are content").
  */
 const partOf = (n, name) => [...(Array.isArray(n.parts) ? n.parts : []), ...(typeof n.content === 'string' ? [] : children(n))].find((c) => isTagNamed(c, name));
-/** The words of some nodes, as text: what a text node holds, and what a node kept as written (mathematics) holds. */
-function wordsIn(nodes) {
-  let out = '';
-  for (const c of nodes ?? []) {
-    if (c?.type === 'text') out += c.value ?? '';
-    else if (typeof c?.content === 'string') out += c.content.trim();
-    else out += wordsIn(c?.children ?? (Array.isArray(c?.content) ? c.content : []));
-  }
-  return out.replace(/\s+/g, ' ').trim();
-}
+
 const attr = (a) => [a.id ?? '', a.classes, a.kv];
 
 /** Pandoc's text of a run of words: a Str for each word, a Space (or a SoftBreak across a line) between. */

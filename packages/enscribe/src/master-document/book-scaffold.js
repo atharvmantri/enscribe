@@ -29,7 +29,8 @@
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { chapterListDepth, readTocConfig } from '../interpreter/lib/toc.js';
 import { slugifyPage, uniqueId } from '../interpreter/lib/slugs.js';
-import { addressOf, findTitleNode, isSectionTagname, textOf, titleTextOf } from '../interpreter/lib/section-kinds.js';
+import { addressOf, findTitleNode, isSectionTagname, titleTextOf } from '../interpreter/lib/section-kinds.js';
+import { plainWords } from '../interpreter/lib/plain-words.js';
 import { readConfigBool } from '../interpreter/lib/config-helpers.js';
 import { bookPartType } from '../interpreter/plugins/book-structuring.js';
 import { BOOK_REGIONS } from '../interpreter/lib/book-regions.js';
@@ -65,7 +66,7 @@ export function bookTitleOf(bookEl) {
     for (const c of (Array.isArray(region.content) ? region.content : [])) {
       if (isEnscribeTag(c, 'meta')) {
         for (const g of (Array.isArray(c.content) ? c.content : [])) {
-          if (isEnscribeTag(g, 'book-title')) return textOf(g).replace(/\s+/g, ' ').trim();
+          if (isEnscribeTag(g, 'book-title')) return plainWords(g);
         }
       }
     }
