@@ -198,13 +198,13 @@ fit it.
 
 <# A figure #>
 
-A <`<fig>`> interrupts the text flow and carries an optional caption. Give it
-an id, as this one has, and it is numbered as well — you never type the number.
-Without an id it has no number, unless you turn numbering on for every figure.
-Figures, tables, code blocks, and the rest share this one <i | frameable>
-capability, so they all behave the same way: caption below, the number folded
-into it when there is one, an optional border. The image source can be a local
-path or a URL:
+A <`<fig>`> interrupts the text flow and carries an optional caption. Give it an
+id, as this one has, and it is numbered as well — you never type the number.
+Without an id it has no number, unless you ask for one: <`+numbered`> on the
+figure, or numbering turned on for every figure. Figures, tables, code blocks,
+and the rest share this one <i | frameable> capability, so they all behave the
+same way: caption below, the number folded into it when there is one, an
+optional border. The image source can be a local path or a URL:
 
 <fig #fig:pipeline src=pipeline.svg | The Enscribe pipeline in one breath — shorthand is parsed, <i | lifted> to canonical eHTML, then rendered to themed HTML, with JATS export hanging off the same canonical form.>
 
