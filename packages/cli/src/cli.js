@@ -677,8 +677,9 @@ function doRewrite(command, opts, diag) {
   const file = new VFile({ path: opts.input });
   // Only parse + recursive-content + the normalize-to-canonical gate run (the structural
   // plugins are intentionally NOT run — see liftToCanonicalMdast); the tree is then
-  // serialized back to source.
-  return writeSource(liftToCanonicalMdast(src), file, diag, target);
+  // serialized back to source. What the gate says goes on the run's file, as the importers' does
+  // (writeImported), and reaches the seam with what the writer says (#480).
+  return writeSource(liftToCanonicalMdast(src, { file }), file, diag, target);
 }
 
 function doImportJats(opts, diag) {
