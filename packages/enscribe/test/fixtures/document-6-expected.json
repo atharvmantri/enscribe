@@ -641,17 +641,6 @@
                           ]
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(2)"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -1923,21 +1912,6 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 2."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
@@ -2755,7 +2729,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "(3)"
+                          "value": "(2)"
                         }
                       ]
                     }
@@ -2794,7 +2768,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "3"
+                          "value": "2"
                         }
                       ]
                     },

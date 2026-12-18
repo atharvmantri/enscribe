@@ -2,6 +2,8 @@
 <title | Math environments>
 </meta>
 
+<config number-equations />
+
 <section | Environment words>
 
 A display names its LaTeX environment as its leading word (#543). The word is

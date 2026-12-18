@@ -44,43 +44,33 @@ import { tagnamesInCategory } from './vocab-categories.js';
 // #401: each entry may also carry its VALUE spec (`accepts`), so key-allowlisting and
 // value-validation share ONE source — the F11 lesson again (a parallel value table would
 // drift exactly like the old CONFIG_BOOLEAN_KWARGS Set did). A `boolean()` key implicitly
-// accepts true/false (bare `<config X>` → 'true' per #219), and may admit WORDS besides
-// (`{ enum: [...] }` — #499: the numbering keys' `labeled`; it stays a boolean, so its bare
-// form keeps meaning true); a `valued()` key accepts anything unless it names a spec:
+// accepts true/false (bare `<config X>` → 'true' per #219); a `valued()` key accepts
+// anything unless it names a spec:
 //   { enum: [...] }               — one of the listed words
 //   { int: { min } }              — an integer ≥ min
 //   { enum: [...], int: { min } } — either form (toc-expand: a count, or 'all')
-//   { …, spellings: { s: word } }  — a standard spelling `s` of an enum word, read as that word
-//                                   (#499; resolved by canonicalConfigValue, not a second value)
 // A key with no spec (citation-style — the CSL style registry is unbounded;
 // bibliography-heading, toc-title — free text; the reserved keys) is not value-checked.
 // Validation itself is validateConfigValue below; the config-discovery plugin calls it
 // as the map is built, so a bad value warns ONCE, at the authored position, through the
 // #402 diagnostics seam — and the reader's default still applies (warned-default, never
 // silent-default: Ariel's #401 decision).
-const boolean = (status = 'live', accepts = null) => ({ status, type: 'boolean', accepts });
+// A boolean key may also name RETIRED words (#836): words it once took and no longer means anything by.
+// One is accepted and says nothing, so a document that carries it keeps working, and config discovery
+// reads it as no setting (isRetiredConfigValue): it never enters the settings map, so no reader, docs page
+// or settings gear sees it. The numbering keys' `labeled` (#499), with its spelling `labelled`, numbered
+// only what carries a label, which is what no setting now does (interpreter.md §3.7).
+const boolean = (status = 'live', retired = null) => ({ status, type: 'boolean', ...(retired && { retired }) });
 
-// #499: the word every key on the numbering ladder admits besides true/false — `labeled`,
-// "number only an element that carries an id". Declared once, here; numbering.js asserts at
-// load that each of its CONFIG_KEY keys admits it, and says what it means for a node (the
-// node has an id) — this table only says the value is accepted.
-// `spellings` (#499, Ariel's ruling on Q1, 2026-12-11: "Accept standard spellings"): a standard
-// spelling of an admitted word, declared beside the word it spells. It is NOT a second value:
-// config discovery reads it as its word where config enters the system (canonicalConfigValue),
-// so the settings map, every reader, the warning, the docs values column and the gear see only
-// the word. Removing a spelling is deleting its entry here, and its tests.
-const NUMBERING = Object.freeze({
-  enum: Object.freeze(['labeled']),
-  spellings: Object.freeze({ labelled: 'labeled' }),
-});
+const RETIRED_NUMBERING_WORDS = Object.freeze(['labeled', 'labelled']);
 const valued = (status = 'live', accepts = null) => ({ status, type: 'valued', accepts });
 
 export const CONFIG_KWARGS = new Map([
   // Live (consumed by current plugins).
   ['citation-style',          valued()],    // library-load.js:253 (builds the styled index; default chicago-author-date)
-  ['number-equations',        boolean('live', NUMBERING)],   // numbering.js
-  ['number-figures',          boolean('live', NUMBERING)],   // numbering.js
-  ['number-tables',           boolean('live', NUMBERING)],   // numbering.js
+  ['number-equations',        boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js
+  ['number-figures',          boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js
+  ['number-tables',           boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js
   ['number-sections',         boolean()],   // numbering.js (#57; resolveNumberSections holds the default)
   ['number-depth',            valued('live', { int: { min: 0 } })],    // numbering.js (#218; deepest heading level numbered; default all levels; INDEPENDENT of toc-depth)
 
@@ -95,13 +85,13 @@ export const CONFIG_KWARGS = new Map([
   ['toc-expand',              valued('live', { int: { min: 0 }, enum: ['all'] })],    // sidebar levels expanded initially (default 1)
   // Phase 3 slice 3a (2026-05-28): the three new theorem-family counter
   // settings. Same pattern as number-equations/figures/tables — false
-  // suppresses the counter for the document; labeled (#499) numbers only
-  // the elements that carry an id.
-  ['number-theorems',         boolean('live', NUMBERING)],   // numbering.js (theorem/lemma/corollary/proposition)
-  ['number-definitions',      boolean('live', NUMBERING)],   // numbering.js (<definition>)
-  ['number-examples',         boolean('live', NUMBERING)],   // numbering.js (<example>)
-  ['number-boxes',            boolean('live', NUMBERING)],   // numbering.js (numbered <aside> — the 'box' counter, #31)
-  ['number-minipages',        boolean('live', NUMBERING)],   // numbering.js (<minipage> own counter, #115/#455 — read through numbering.js CONFIG_KEY; was consumed but undeclared, so the gate stripped it and the suppression never fired)
+  // suppresses the counter for the document, true numbers every element of the kind;
+  // with no setting, the elements that carry a label are numbered (#836).
+  ['number-theorems',         boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js (theorem/lemma/corollary/proposition)
+  ['number-definitions',      boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js (<definition>)
+  ['number-examples',         boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js (<example>)
+  ['number-boxes',            boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js (numbered <aside> — the 'box' counter, #31)
+  ['number-minipages',        boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js (<minipage> own counter, #115/#455 — read through numbering.js CONFIG_KEY; was consumed but undeclared, so the gate stripped it and the suppression never fired)
 
   // Phase 4 slice 4a (2026-05-29): two scope knobs for book documents.
   // Articles default to none/section; books default to chapter/chapter.
@@ -208,36 +198,9 @@ export const CONFIG_KWARGS = new Map([
   // src=…>`, NEVER a <config> kwarg — so the reserved placeholder is superseded.
 ]);
 
-// A declared spelling must spell a word its own spec admits — a spelling of nothing would read a
-// value into the map that no reader accepts. Checked at load.
-for (const [key, entry] of CONFIG_KWARGS) {
-  for (const [spelling, word] of Object.entries(entry.accepts?.spellings ?? {})) {
-    if (!entry.accepts?.enum?.includes(word)) {
-      throw new Error(`apparatus-allowlists: '${key}' declares the spelling '${spelling}' of '${word}', which its spec does not admit`);
-    }
-  }
-}
-
-/**
- * #499: the value config discovery stores for a key — a declared standard spelling of one of the
- * key's words is read as that word; any other value is returned as written. The one place a
- * spelling is resolved (config-discovery.js calls it as each kwarg enters the map).
- */
-export function canonicalConfigValue(key, value) {
-  const spellings = CONFIG_KWARGS.get(key)?.accepts?.spellings;
-  return typeof value === 'string' && spellings && Object.hasOwn(spellings, value) ? spellings[value] : value;
-}
-
-/**
- * #499: every declared standard spelling, once each, as [spelling, word] pairs — for the docs
- * page's one note (a spelling is in no values cell, because it is not a second value).
- */
-export function configValueSpellings() {
-  const pairs = new Map();
-  for (const entry of CONFIG_KWARGS.values()) {
-    for (const [spelling, word] of Object.entries(entry.accepts?.spellings ?? {})) pairs.set(spelling, word);
-  }
-  return [...pairs];
+/** #836: is `value` a word `key` once took and no longer means anything by (read as no setting)? */
+export function isRetiredConfigValue(key, value) {
+  return typeof value === 'string' && (CONFIG_KWARGS.get(key)?.retired?.includes(value) ?? false);
 }
 
 /**
@@ -273,22 +236,9 @@ export function isBooleanConfigKwarg(key) {
 // only — never an in-document flag (Ariel's #401/#403 clarification: this family is
 // presentation config, not content).
 
-/**
- * The words a BOOLEAN <config> key admits besides true/false (#499: the numbering keys'
- * `labeled`) — [] for any other key. Derived from the one Map, so the docs page, the settings
- * gear and numbering.js's load-time check all read the same declaration.
- */
-export function booleanConfigWords(key) {
-  const entry = CONFIG_KWARGS.get(key);
-  return entry?.type === 'boolean' ? [...(entry.accepts?.enum ?? [])] : [];
-}
-
 /** Human wording of a spec's accepted values, for the warning text. */
 function describeAccepted(entry) {
-  if (entry.type === 'boolean') {
-    const words = entry.accepts?.enum ?? [];
-    return 'true or false (or the bare flag form)' + (words.length ? `, or ${words.join(', ')}` : '');
-  }
+  if (entry.type === 'boolean') return 'true or false (or the bare flag form)';
   const parts = [];
   if (entry.accepts?.enum) parts.push(entry.accepts.enum.join(', '));
   if (entry.accepts?.int) parts.push(`an integer ≥ ${entry.accepts.int.min}`);
@@ -315,8 +265,7 @@ export function validateConfigValue(key, value) {
   const entry = CONFIG_KWARGS.get(key);
   if (!entry) return null; // unknown / ref-prefix-* wildcard: not this check's job
   if (entry.type === 'boolean') {
-    const ok = value === true || value === false || value === 'true' || value === 'false'
-      || (entry.accepts?.enum?.includes(value) ?? false);
+    const ok = value === true || value === false || value === 'true' || value === 'false';
     return ok ? null : `config: ${key}="${value}" is not a recognized value — expected ${describeAccepted(entry)}; the default applies`;
   }
   if (!entry.accepts) return null; // free-valued (citation-style, toc-title, …)

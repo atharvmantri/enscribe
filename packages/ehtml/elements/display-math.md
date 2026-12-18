@@ -30,15 +30,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this equation participates in the document-wide numbered
-        sequence. Use +numbered (default) to number, -numbered to suppress.
-        Can also be written as numbered=true / numbered=false.
-        When suppressed, the equation renders without a number and is not
-        added to the numbered counter. The flag on the equation wins over the
-        document's number-equations setting (true, false or labeled); see
-        "Equation numbering" below.
+        Whether this equation is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-equations />`, or
+        `number-equations=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It counts in the equation
+        sequence; see "Equation numbering" below.
 content:
   notes: |
     The pipe content is LaTeX math source. It is passed directly to KaTeX
@@ -82,23 +81,23 @@ shorthand_expansions:
       `<eqnarray>` is `<math eqnarray>`. KaTeX has no `eqnarray`; the table
       names what it is set as (#549).
 shorthand_examples:
-  - source: '<$$ \sum_{i=1}^{n} x_i = X $$>'
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+  - source: '<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>'
+    ehtml: '<display-math id="eqn:sum"><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
     notes: |
       The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
-      numbered by default (the equation number is appended after the KaTeX
-      output).
+      numbered by its label (the equation number is appended after the KaTeX
+      output). A display with no label has no number.
   - source: |
       <math>
       E = mc^2
       </math>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The long-form `<math>` alias — semantically identical to the `<$$ … $$>`
       sigil, rewritten to canonical `<display-math>` at the gate. Use the long
       form for multi-line source or explicit tag bounds; the sigil for brevity.
-  - source: '<$$ align | x &= a + b \\ &= c $$>'
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+  - source: '<$$ #eqn:sums align | x &= a + b \\ &= c $$>'
+    ehtml: '<display-math id="eqn:sums"><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
     notes: |
       A leading word names the LaTeX environment: here two rows of `align`,
       aligned at their equals signs. One number for the display.
@@ -107,12 +106,12 @@ shorthand_examples:
       a + b = c \\
       d = e
       </math>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The long form takes the word the same way. Write an environment's rows in
       the sigil or the long form, which keep `\\` as typed.
   - source: '<$$ pmatrix | 1 & 2 \\ 3 & 4 $$>'
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The matrix and cases families are words too; the `environment` list
       above holds every word.
@@ -126,7 +125,7 @@ shorthand_examples:
       x^2 + y^2 &= z^2 \\
       a + b &= c
       </align>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The `align` shorthand: the same display as `<math align>`. The rows are
       the environment's body, aligned at their equals signs.
@@ -135,7 +134,7 @@ shorthand_examples:
       x^2 & \text{if } x \ge 0 \\
       -x^2 & \text{if } x < 0
       </cases>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The `cases` shorthand: a piecewise definition, each case a value and a
       condition.
@@ -144,7 +143,7 @@ shorthand_examples:
       1 & 2 \\
       3 & 4
       </matrix>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The `matrix` shorthand: a 2×2 matrix with no delimiters (`pmatrix` and
       its kin add them, as words).
@@ -153,7 +152,7 @@ shorthand_examples:
       f(x) &=& x^2 \\
       g(x) &=& 2x
       </eqnarray>
-    ehtml: '<display-math><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The `eqnarray` shorthand, for LaTeX source that uses it; prefer `align`
       in new documents.
@@ -232,12 +231,12 @@ equation is unnumbered, the reference reads the label's tail ("pythagorean").
 
 ## Equation numbering
 
-Display equations are numbered in document order. `+numbered` / `-numbered` on
-an equation decides for that equation. Otherwise the document's
-`number-equations` setting decides: `true` (the default) numbers every equation,
-`false` none, and `labeled` only an equation that carries an id. It covers
-every display, whatever its environment word or authored form. The rule is
-specified in `notes/specs/interpreter.md` §3.7.
+Display equations are numbered in document order, by the one rule of every
+counted kind (`notes/specs/interpreter.md` §3.7): `+numbered` / `-numbered` on an
+equation decides for that equation; otherwise the document's `number-equations`
+setting decides (`true` every equation, `false` none); otherwise the equation is
+numbered when it has a label. It covers every display, whatever its environment
+word or authored form.
 
 The numbering plugin sets `node.computedNumber` on
 each display-math node before the hast conversion step. The math handler then

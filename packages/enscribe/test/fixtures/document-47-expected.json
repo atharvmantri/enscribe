@@ -263,45 +263,18 @@
                   }
                 },
                 {
-                  "type": "root",
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {
+                    "className": [
+                      "abc"
+                    ],
+                    "dataEnscribeDsl": "abc"
+                  },
                   "children": [
                     {
-                      "type": "element",
-                      "tagName": "pre",
-                      "properties": {
-                        "className": [
-                          "abc"
-                        ],
-                        "dataEnscribeDsl": "abc"
-                      },
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "X:1\nT:Short Phrase\nM:3/4\nL:1/4\nK:G\nG2 A | B2 c | d3 |"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "figcaption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 2."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
+                      "type": "text",
+                      "value": "X:1\nT:Short Phrase\nM:3/4\nL:1/4\nK:G\nG2 A | B2 c | d3 |"
                     }
                   ]
                 },

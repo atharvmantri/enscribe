@@ -304,9 +304,9 @@ function theReviewsCases() {
   });
   check('an equation the render does not number is not reported as losing a number', () => {
     const plain = exportOf(ARTICLE('<$$ -numbered | a = b $$>'), 'probe.emd').reports;
-    const labeled = exportOf('<config number-equations=labeled />\n\n' + ARTICLE('<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>'), 'probe.emd').reports;
+    const byLabel = exportOf(ARTICLE('<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>'), 'probe.emd').reports;
     assert.deepEqual(plain, [], `-numbered: ${JSON.stringify(plain)}`);
-    assert.deepEqual(labeled.filter((r) => /equation's number/.test(r)).length, 1, `number-equations=labeled: ${JSON.stringify(labeled)}`);
+    assert.deepEqual(byLabel.filter((r) => /equation's number/.test(r)).length, 1, `only the labelled equation is numbered: ${JSON.stringify(byLabel)}`);
   });
   assert.equal(failures.length, 0, `${failures.length} of the review's cases fail:\n    - ${failures.join('\n    - ')}`);
   console.log('PASS: pandoc-export — the review\'s cases: spaces, a second date, a box in the metadata, keywords, an author\'s words, task lists, ids, classes, attributes, a diagram, an unnumbered equation');
@@ -413,7 +413,8 @@ function stepTwoA() {
     assert.deepEqual(cellsOf(sales), { head: [['q', 'r']], body: [['Q1', '100']] }, 'a dataset the table places');
     assert.deepEqual(said, [], JSON.stringify(said));
     assert.deepEqual(reports.filter((r) => r !== message('dataset') && r !== message('table-uncaptioned')), [], 'only the dataset and the tables with no caption are said');
-    assert.equal(reports.filter((r) => r === message('table-uncaptioned')).length, 4, 'each table with no caption');
+    // Only a numbered table loses its number with no caption; the unlabelled ones have none to lose (#836).
+    assert.equal(reports.filter((r) => r === message('table-uncaptioned')).length, 1, 'each numbered table with no caption');
   });
   check('a table the render cannot read is said in the render\'s words; its caption is kept', () => {
     const { tree, said } = inFolder(ARTICLE('Alpha.\n\n<table csv src=gone.csv caption="Lost rows" />'));
@@ -421,8 +422,8 @@ function stepTwoA() {
     assert.ok(textOf(tree.blocks).includes('Lost rows'), 'the caption');
     assert.ok(said.length === 1 && /^7: pandoc-export: the table: cannot read file "gone.csv"/.test(said[0]), JSON.stringify(said));
   });
-  check('a table the render does not number is said; a table in HTML is HTML\'s, and LaTeX\'s table leaves it out and says so', () => {
-    const { reports } = inFolder(ARTICLE('<table csv -numbered>\na,b\n</table>'));
+  check('a table the render does not number, with a caption, is said; a table in HTML is HTML\'s, and LaTeX\'s table leaves it out and says so', () => {
+    const { reports } = inFolder(ARTICLE('<table csv caption="Prices">\na,b\n</table>'));
     assert.ok(reports.includes(message('table-unnumbered')), JSON.stringify(reports));
     const html = ARTICLE('<table>\n<p>Quebec, in no row.</p>\n</table>');
     assert.deepEqual(nodesNamed(exportOf(html, 'probe.emd').tree, 'RawBlock').map((x) => x.c[0]), ['html']);
@@ -433,7 +434,7 @@ function stepTwoA() {
   });
 
   check('an SVG drawing is a figure whose picture is the drawing as an SVG file; one the page does not frame is the picture alone', () => {
-    const { tree, reports, media } = inFolder(ARTICLE('<svg #fig:c viewBox="0 0 100 100" caption="A circle" |\n  <circle cx="50" cy="50" r="40" />\n>\n\n<svg -numbered width=20 |\n  <rect width="5" height="5" />\n>\n\n<svg viewBox="0 0 9 9" |\n  <rect width="5" height="5" />\n>'));
+    const { tree, reports, media } = inFolder(ARTICLE('<svg #fig:c viewBox="0 0 100 100" caption="A circle" |\n  <circle cx="50" cy="50" r="40" />\n>\n\n<svg -numbered width=20 |\n  <rect width="5" height="5" />\n>\n\n<svg #fig:sq viewBox="0 0 9 9" |\n  <rect width="5" height="5" />\n>'));
     const [framed, uncaptioned] = nodesNamed(tree, 'Figure');
     assert.equal(framed.c[0][0], 'fig:c');
     assert.equal(textOf(framed.c[1]).trim(), 'A circle');
@@ -793,7 +794,7 @@ function stepTwoB() {
     const body = [
       'Alpha.',
       '<$$ #eq:one | a = b $$>',
-      'Bravo <$$ c = d $$> charlie.',
+      'Bravo <$$ +numbered | c = d $$> charlie.',
       '<math align #eq:two>\nx &= y \\\\\nz &= w\n</math>',
       '<math align -numbered>\np &= q \\\\\nr &= s\n</math>',
       '<$$ gather* | g = h $$>',
@@ -1100,7 +1101,7 @@ function quartoForms() {
     const { tree, reports } = quarto([
       '<theorem #thm:main name="Main result" | A statement.>',
       '<lemma #half | Half of it.>',
-      '<theorem | No id.>',
+      '<theorem +numbered | No id.>',
       '<theorem -numbered #thm:free | Free of a number.>',
       '<proof name="of the main result">\nThe proof.\n</proof>',
       '<proof #prf:p>\nAnother.\n</proof>',
@@ -1177,7 +1178,7 @@ function theReviewOfQuartoForms() {
   check('7. labels: another element\'s id keeps its spelling; a fresh label is free in both spellings; two ids written the same stop the export', () => {
     const aside = quarto('<aside #thm:sketch | A sketch.>').tree;
     assert.ok(idsOf(aside).includes('thm:sketch'), JSON.stringify(idsOf(aside)));
-    const fresh = quarto('<theorem | A.>\n\nSee <span #thm-1 | this>.').tree;
+    const fresh = quarto('<theorem +numbered | A.>\n\nSee <span #thm-1 | this>.').tree;
     assert.deepEqual(idsOf(fresh).sort(), ['thm-1', 'thm-2']);
     assert.throws(() => quarto('<theorem #thm:a | A.>\n\n<theorem #a | B.>'), (e) => e.name === 'ExportRefusal' && /"thm:a" and "a"|"a" and "thm:a"/.test(e.message) && /thm-a/.test(e.message) && !e.message.includes('\n'));
   });
@@ -1197,22 +1198,22 @@ function quartoNumbering() {
   const links = (tree) => nodesNamed(tree, 'Link').map((l) => `${l.c[2][0]}|${textOf(l.c[1]).trim()}`);
 
   check('an equation the page numbers is Quarto\'s, `$$ … $$ {#eq-x}`; one with no id is given a label, said; one with an id the page does not number keeps it on a span, said', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<$$ c = d $$>\n\n<$$ -numbered #eqn:plain | e = f $$>');
+    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<$$ +numbered | c = d $$>\n\n<$$ -numbered #eqn:plain | e = f $$>');
     assert.deepEqual(raws(tree), ['$$a = b$$ {#eq-one}', '$$c = d$$ {#eq-1}']);
     assert.deepEqual(nodesNamed(tree, 'Span').map((x) => x.c[0][0]), ['eqn:plain']);
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-unlabelled')).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-id')).length, 1, JSON.stringify(reports));
     // A fresh label is free in both spellings: an author's `eq-1` is not given again.
-    const taken = quarto('<$$ a = b $$>\n\nSee <span #eq-1 | this>.').tree;
+    const taken = quarto('<$$ +numbered | a = b $$>\n\nSee <span #eq-1 | this>.').tree;
     assert.deepEqual(raws(taken), ['$$a = b$$ {#eq-2}']);
   });
   check('a figure the page numbers carries Quarto\'s label, with a caption or without; one with no id is given one, said; one the page does not number keeps its id as typed', () => {
-    const { tree, reports } = quarto('<fig #fig:a src=elephant.png | One.>\n\n<fig src=elephant.png | Two.>\n\n<fig #fig:bare src=elephant.png />\n\n<fig -numbered #fig:off src=elephant.png | Off.>');
+    const { tree, reports } = quarto('<fig #fig:a src=elephant.png | One.>\n\n<fig +numbered src=elephant.png | Two.>\n\n<fig #fig:bare src=elephant.png />\n\n<fig -numbered #fig:off src=elephant.png | Off.>');
     assert.deepEqual(nodesNamed(tree, 'Figure').map((f) => f.c[0][0]), ['fig-a', 'fig-1', 'fig-bare', 'fig:off']);
     assert.equal(reports.filter((r) => r === quartoMessage('fig-unlabelled')).length, 1, JSON.stringify(reports));
   });
   check('a table the page numbers carries Quarto\'s label where it has a caption; one with none carries none, and a reference past it is the page\'s words', () => {
-    const { tree, reports } = quarto('<table csv caption="One">\nx\n1\n</table>\n\n<table #tab:bare csv>\nx\n2\n</table>\n\n<table #tab:three csv caption="Three">\nx\n3\n</table>\n\nSee <ref @tab:three>.');
+    const { tree, reports } = quarto('<table csv +numbered caption="One">\nx\n1\n</table>\n\n<table #tab:bare csv>\nx\n2\n</table>\n\n<table #tab:three csv caption="Three">\nx\n3\n</table>\n\nSee <ref @tab:three>.');
     assert.deepEqual(nodesNamed(tree, 'Table').map((t) => t.c[0][0]), ['tbl-1', 'tab:bare', 'tbl-three']);
     assert.equal(reports.filter((r) => r === quartoMessage('table-unlabelled')).length, 1, JSON.stringify(reports));
     // Quarto counts two tables where the page counts three: its number is not the page's.
@@ -1280,7 +1281,7 @@ function theReviewOfQuartoNumbers() {
     assert.deepEqual(headers(deep), ['Alpha|', 'Beta|unnumbered']);
   });
   check('4. a numbered equation\'s classes are said, its label written alone; with no id too', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one .boxed | a = b $$>\n\n<$$ .boxed | c = d $$>');
+    const { tree, reports } = quarto('<$$ #eqn:one .boxed | a = b $$>\n\n<$$ +numbered .boxed | c = d $$>');
     assert.deepEqual(nodesNamed(tree, 'RawInline').map((r) => r.c[1]), ['$$a = b$$ {#eq-one}', '$$c = d$$ {#eq-1}']);
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-classes')).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-unlabelled-classes')).length, 1, JSON.stringify(reports));
@@ -1326,9 +1327,9 @@ function booksInOneFile() {
     assert.deepEqual(off.meta.crossref, { t: 'MetaMap', c: { chapters: { t: 'MetaBool', c: false } } }, 'a book whose sections are not numbered numbers on through');
   });
   check('LaTeX: in a book whose sections are numbered, statements count within their chapter, as the page numbers them (Theorem 2.1)', () => {
-    const numbered = JSON.stringify(exportOf(BOOK('<config number-sections=true />\n\n<chapter | One>\n\n<theorem | A.>\n\n<lemma | B.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    const numbered = JSON.stringify(exportOf(BOOK('<config number-sections=true number-theorems=true />\n\n<chapter | One>\n\n<theorem | A.>\n\n<lemma | B.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
     assert.ok(numbered.includes('\\\\newtheorem{theorem}{Theorem}[chapter]') && numbered.includes('\\\\newtheorem{lemma}[theorem]{Lemma}'), numbered);
-    const running = JSON.stringify(exportOf(BOOK('<chapter | One>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    const running = JSON.stringify(exportOf(BOOK('<config number-theorems=true />\n\n<chapter | One>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
     assert.ok(running.includes('\\\\newtheorem{theorem}{Theorem}') && !running.includes('[chapter]'), running);
   });
   check('a part: LaTeX\'s \\part, said; in Quarto a chapter with its title, said', () => {
@@ -1402,7 +1403,7 @@ function theReviewOfBooks() {
     refused(BOOK('<chapter | Origins <subtitle | Where it began>>\n\nC.'), 'latex', /<subtitle> written in a <chapter>'s own title/);
   });
   check('3. LaTeX: a counter shows its chapter\'s number only where the chapter has one; only the render\'s scoped counters start again in each chapter', () => {
-    const pre = JSON.stringify(exportOf(BOOK('<config number-sections=true />\n\n<preface | P>\n\n<theorem | Early.>\n\n<chapter | One>\n\n<remark +numbered | R.>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
+    const pre = JSON.stringify(exportOf(BOOK('<config number-sections=true number-theorems=true />\n\n<preface | P>\n\n<theorem | Early.>\n\n<chapter | One>\n\n<remark +numbered | R.>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
     assert.ok(pre.includes('\\\\newtheorem{theorem}{Theorem}[chapter]'), pre);
     assert.ok(pre.includes('\\\\newtheorem{remark}{Remark}') && !pre.includes('{Remark}[chapter]'), pre);
     assert.ok(pre.includes('\\\\renewcommand{\\\\thetheorem}{\\\\ifnum\\\\value{chapter}>0 \\\\thechapter.\\\\fi\\\\arabic{theorem}}'), pre);

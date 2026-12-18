@@ -296,21 +296,6 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 1."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
@@ -450,7 +435,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 2."
+                              "value": "Figure 1."
                             }
                           ]
                         },
@@ -580,7 +565,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 3."
+                              "value": "Figure 2."
                             }
                           ]
                         },
@@ -699,7 +684,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "figure 2"
+                          "value": "figure 1"
                         }
                       ]
                     },
@@ -731,7 +716,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "figure 3"
+                          "value": "figure 2"
                         }
                       ]
                     },
@@ -826,7 +811,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "value": "Frames are numbered by default (#272), like figures and tables. A one-off\ncallout opts out of the figure counter with ",
+                      "value": "Frames are numbered by their label, like figures and tables (#836). A one-off\ncallout with no label takes no number; ",
                       "position": {
                         "start": {
                           "line": 42,
@@ -835,8 +820,8 @@
                         },
                         "end": {
                           "line": 43,
-                          "column": 45,
-                          "offset": 1471
+                          "column": 40,
+                          "offset": 1470
                         }
                       }
                     },
@@ -853,17 +838,17 @@
                     },
                     {
                       "type": "text",
-                      "value": ", so no number registers:",
+                      "value": " says so outright:",
                       "position": {
                         "start": {
                           "line": 43,
-                          "column": 56,
-                          "offset": 1482
+                          "column": 51,
+                          "offset": 1481
                         },
                         "end": {
                           "line": 43,
-                          "column": 81,
-                          "offset": 1507
+                          "column": 69,
+                          "offset": 1499
                         }
                       }
                     }
@@ -876,8 +861,8 @@
                     },
                     "end": {
                       "line": 43,
-                      "column": 81,
-                      "offset": 1507
+                      "column": 69,
+                      "offset": 1499
                     }
                   }
                 },
@@ -934,17 +919,17 @@
                   "children": [
                     {
                       "type": "text",
-                      "value": "This frame is numbered (the default) and cross-referenceable via its id:",
+                      "value": "This frame is numbered (it has a label) and cross-referenceable via its id:",
                       "position": {
                         "start": {
                           "line": 47,
                           "column": 1,
-                          "offset": 1597
+                          "offset": 1589
                         },
                         "end": {
                           "line": 47,
-                          "column": 73,
-                          "offset": 1669
+                          "column": 76,
+                          "offset": 1664
                         }
                       }
                     }
@@ -953,12 +938,12 @@
                     "start": {
                       "line": 47,
                       "column": 1,
-                      "offset": 1597
+                      "offset": 1589
                     },
                     "end": {
                       "line": 47,
-                      "column": 73,
-                      "offset": 1669
+                      "column": 76,
+                      "offset": 1664
                     }
                   }
                 },
@@ -1019,7 +1004,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 4."
+                              "value": "Figure 3."
                             }
                           ]
                         },
@@ -1054,12 +1039,12 @@
                         "start": {
                           "line": 53,
                           "column": 1,
-                          "offset": 1745
+                          "offset": 1740
                         },
                         "end": {
                           "line": 53,
                           "column": 64,
-                          "offset": 1808
+                          "offset": 1803
                         }
                       }
                     }
@@ -1068,12 +1053,12 @@
                     "start": {
                       "line": 53,
                       "column": 1,
-                      "offset": 1745
+                      "offset": 1740
                     },
                     "end": {
                       "line": 53,
                       "column": 64,
-                      "offset": 1808
+                      "offset": 1803
                     }
                   }
                 }
@@ -1143,12 +1128,12 @@
                         "start": {
                           "line": 57,
                           "column": 1,
-                          "offset": 1836
+                          "offset": 1831
                         },
                         "end": {
                           "line": 57,
                           "column": 41,
-                          "offset": 1876
+                          "offset": 1871
                         }
                       }
                     },
@@ -1170,12 +1155,12 @@
                         "start": {
                           "line": 57,
                           "column": 49,
-                          "offset": 1884
+                          "offset": 1879
                         },
                         "end": {
                           "line": 58,
                           "column": 63,
-                          "offset": 1967
+                          "offset": 1962
                         }
                       }
                     }
@@ -1184,12 +1169,12 @@
                     "start": {
                       "line": 57,
                       "column": 1,
-                      "offset": 1836
+                      "offset": 1831
                     },
                     "end": {
                       "line": 58,
                       "column": 63,
-                      "offset": 1967
+                      "offset": 1962
                     }
                   }
                 },
@@ -1227,21 +1212,6 @@
                       "tagName": "figcaption",
                       "properties": {},
                       "children": [
-                        {
-                          "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 5."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
                         {
                           "type": "element",
                           "tagName": "p",
@@ -1293,12 +1263,12 @@
                         "start": {
                           "line": 62,
                           "column": 1,
-                          "offset": 2028
+                          "offset": 2023
                         },
                         "end": {
                           "line": 62,
                           "column": 49,
-                          "offset": 2076
+                          "offset": 2071
                         }
                       }
                     }
@@ -1307,12 +1277,12 @@
                     "start": {
                       "line": 62,
                       "column": 1,
-                      "offset": 2028
+                      "offset": 2023
                     },
                     "end": {
                       "line": 62,
                       "column": 49,
-                      "offset": 2076
+                      "offset": 2071
                     }
                   }
                 }
@@ -1335,7 +1305,7 @@
     "end": {
       "line": 63,
       "column": 1,
-      "offset": 2077
+      "offset": 2072
     }
   }
 }

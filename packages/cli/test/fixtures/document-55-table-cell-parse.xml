@@ -60,7 +60,6 @@ figure below, and cites — all parsed; <monospace>sample</monospace> and <monos
       <title>Parsing every cell</title>
       <p>With <monospace>+parse-text</monospace>, every cell parses — the all-cells opt-in.</p>
       <table-wrap>
-        <label>2</label>
         <caption>
           <p>Every cell parsed.</p>
         </caption>
@@ -86,7 +85,6 @@ figure below, and cites — all parsed; <monospace>sample</monospace> and <monos
 parsing on. Here it is literal (no global default set), demonstrating the
 attribute is accepted and leaves cells untouched.</p>
       <table-wrap>
-        <label>3</label>
         <caption>
           <p>Explicitly literal.</p>
         </caption>

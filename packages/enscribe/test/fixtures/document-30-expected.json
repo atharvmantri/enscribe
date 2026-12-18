@@ -681,28 +681,6 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "caption",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 2."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
                       "tagName": "thead",
                       "properties": {},
                       "children": [

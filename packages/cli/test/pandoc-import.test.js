@@ -418,7 +418,8 @@ export function run_tests() {
   }
 
   // ── the document's settings ("The Quarto table", notes/specs/interchange.md): every Quarto document
-  //    numbers only labelled equations, figures and tables and prints Quarto's reference words; its
+  //    prints Quarto's reference words, and sets nothing for numbering (Quarto numbers what it labels,
+  //    which is the one rule with no setting, #836); its
   //    `number-sections` and `toc` are the settings of the same name, with the author's value. One
   //    <config>, right after <meta>.
   {
@@ -430,7 +431,6 @@ export function run_tests() {
     assert.equal(configs.length, 1, 'one <config>');
     assert.deepEqual(tree.children.slice(0, 2).map((n) => n.tagname), ['meta', 'config'], 'the <config> stands right after <meta>');
     assert.deepEqual(configs[0].kwargs, {
-      'number-equations': 'labeled', 'number-figures': 'labeled', 'number-tables': 'labeled', 'number-boxes': 'labeled',
       'ref-prefix-fig': 'Figure', 'ref-prefix-tab': 'Table', 'ref-prefix-eqn': 'Equation', 'ref-prefix-sec': 'Section',
       'ref-prefix-thm': 'Theorem', 'ref-prefix-lem': 'Lemma', 'ref-prefix-cor': 'Corollary', 'ref-prefix-prop': 'Proposition',
       'ref-prefix-def': 'Definition', 'ref-prefix-ex': 'Example', 'ref-prefix-prf': 'Proof', 'ref-prefix-rem': 'Remark', 'ref-prefix-box': 'Box',
@@ -725,10 +725,19 @@ export function run_tests() {
     assert.deepEqual(star.positional, ['equation'], 'a starred environment takes its word without the star');
     assert.ok(mstar.content.includes('\\begin{pmatrix*}') && mstar.positional.length === 0, 'a mathtools star (pmatrix*) is no word: the TeX stays as written');
     assert.ok(aligned.content.includes('\\begin{aligned}') && aligned.positional.length === 0, 'a word Enscribe has no entry for (aligned) stays in the TeX');
-    const html = String(renderArticleTreeFile(structuredClone(tree), { assetsDir: '.' }));
-    const numbers = [...html.matchAll(/<equation-number>([^<]*)<\/equation-number>/g)].map((m) => m[1]);
-    assert.deepEqual(numbers, ['(1)', '(2)', '(3)', '(4)', '(5)'], `one number each, Enscribe's, by the document's setting as before: ${JSON.stringify(numbers)}`);
-    assert.ok(!/class="tag"/.test(html), 'and the mathematics engine prints no number of its own');
+    const numbersOf = (t) => {
+      const page = String(renderArticleTreeFile(t, { assetsDir: '.' }));
+      return { page, numbers: [...page.matchAll(/<equation-number>([^<]*)<\/equation-number>/g)].map((m) => m[1]) };
+    };
+    // The table of Pandoc's tree sets nothing for numbering, so these unlabelled displays have no number (#836).
+    const bare = numbersOf(structuredClone(tree));
+    assert.deepEqual(bare.numbers, [], `no label and no setting: no number: ${JSON.stringify(bare.numbers)}`);
+    // With the document's setting, one number each, Enscribe's, by the setting, as LaTeX's own table writes it.
+    const set = structuredClone(tree);
+    set.children.unshift({ ...makeTag('config', [], { kwargs: { 'number-equations': 'true' } }), selfClosing: true, content: null });
+    const { page: html, numbers } = numbersOf(set);
+    assert.deepEqual(numbers, ['(1)', '(2)', '(3)', '(4)', '(5)'], `one number each, Enscribe's, by the document's setting: ${JSON.stringify(numbers)}`);
+    assert.ok(!/class="tag"/.test(html) && !/class="tag"/.test(bare.page), 'and the mathematics engine prints no number of its own');
     const emd = writeImported(structuredClone(tree), new VFile({ path: 'x.emd' }), null);
     assert.ok(/<\$\$ align \|/.test(emd) && !/-numbered/.test(emd), `the .emd writes the word, and no flag of numbering: ${emd}`);
     // A labelled Quarto display holding a starred environment: Quarto numbers a labelled equation, so it keeps its

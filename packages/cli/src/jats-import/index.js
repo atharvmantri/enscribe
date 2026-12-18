@@ -1109,6 +1109,35 @@ const STATEMENT_TYPE = Object.fromEntries(
 );
 STATEMENT_TYPE.proof = { tag: 'proof', prefix: null };
 
+/**
+ * Whether a JATS `<label>` holds a number ("Numbering on import", notes/specs/interchange.md; #836): one of its words is
+ * a number, and every word before it begins with a capital ("Extended Data Fig. 1"). A number is a word that holds a
+ * digit ("1", "S1", "A.1", "(2)"), a roman numeral or one letter in parentheses ("(i)", "(A)"), or, after another word,
+ * a lone capital or roman numeral ("Table A", "TABLE II"). A label of words only holds none ("Theorem.", as the JATS
+ * export writes a statement with no number; "Key points"), and nor does one whose number follows a word with no capital
+ * ("Proof of Theorem 1"): when unsure, the import leaves an element unnumbered rather than print a number its source
+ * never printed.
+ */
+function labelHoldsNumber(text) {
+  const words = text.split(/\s+/).map((w) => w.replace(/[.:,;]+$/, '')).filter(Boolean);
+  const isNumber = (w, i) => /\d/.test(w) || /^\(([ivxlcdm]+|[A-Za-z])\)$/.test(w) || (i > 0 && /^([A-Z]|[IVXLCDM]+)$/.test(w));
+  const at = words.findIndex(isNumber);
+  return at >= 0 && words.slice(0, at).every((w) => /^[A-Z(]/.test(w));
+}
+
+/**
+ * An element's number is its `<label>` in JATS. Under Enscribe's rule (the element's flag, the document's setting, its
+ * label: interpreter.md §3.7) an id numbers an element and none does not, so one with an id whose `<label>` holds no
+ * number (or that has none) says it is not numbered, and one with no id whose `<label>` holds a number says it is.
+ */
+function numberedAsJats(built, el) {
+  if (!built || built.type !== 'enscribeTag') return built;
+  const labelEl = childEl(el, 'label');
+  const shown = labelEl ? labelHoldsNumber(textOf(labelEl).trim()) : false;
+  if (Boolean(built.id) !== shown) built.booleans = { ...built.booleans, numbered: shown };
+  return built;
+}
+
 // DSL frameables whose source Enscribe preserves verbatim (opaque content).
 const KNOWN_DSLS = new Set(['mermaid', 'abc']);
 
@@ -1244,10 +1273,10 @@ function convertBlock(node, depth) {
     case 'disp-formula': {
       const m = convertFormula(node, /* display */ true);
       // A LaTeX math node is a block-level sibling; a fallback code span is wrapped.
-      return m.type === 'enscribeTag' ? m : { type: 'paragraph', children: [m] };
+      return m.type === 'enscribeTag' ? numberedAsJats(m, node) : { type: 'paragraph', children: [m] };
     }
-    case 'fig':         return convertFigure(node);
-    case 'table-wrap':  return convertTableWrap(node);
+    case 'fig':         return numberedAsJats(convertFigure(node), node);
+    case 'table-wrap':  return numberedAsJats(convertTableWrap(node), node);
     // #113: a multi-panel figure group (eLife). Unwrap it so each contained
     // <fig>/<table-wrap> is emitted and its id exists (cross-refs resolve). A
     // group-level <caption> emits as a lead paragraph; the group <label> is
@@ -1259,7 +1288,7 @@ function convertBlock(node, depth) {
       out.push(...convertBlocks(node.children.filter((c) => c.name !== 'caption' && c.name !== 'label'), depth));
       return out;
     }
-    case 'statement':   return convertStatement(node);
+    case 'statement':   return numberedAsJats(convertStatement(node), node);
     case 'def-list':    return convertDefList(node);
     // <boxed-text> (a sidebar / call-out box) → <aside> (the export's reverse),
     // preserving its content instead of dropping the box. The content-type
@@ -1276,7 +1305,7 @@ function convertBlock(node, depth) {
         return makeTag('note', body, { id: node.attributes.id || null, kwargs: { position: 'margin' } });
       }
       const kwargs = (contentType && contentType !== 'aside') ? { type: contentType } : {};
-      return makeTag('aside', convertBlocks(node.children.filter((c) => c.name !== 'label' && c.name !== 'caption'), depth), { kwargs });
+      return numberedAsJats(makeTag('aside', convertBlocks(node.children.filter((c) => c.name !== 'label' && c.name !== 'caption'), depth), { kwargs }), node);
     }
     // A block-position <fn> / <corresp> (e.g. inside <author-notes>) — unwrap to
     // its content. (Body footnote markers are inlined via <xref ref-type="fn">.)

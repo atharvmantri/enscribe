@@ -20,12 +20,13 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this example participates in the example counter.
-        <example> runs on its own counter (separate from theorem,
-        lemma, definition counters), matching amsthm's conventional
-        "example" theorem-style family. Default true.
+        Whether this example is numbered; with no flag and no setting for its
+        kind, it is numbered when it has a label. Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-examples />`, or
+        `number-examples=false`), then its label: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). It runs on its own count.
 content:
   shape:
     contains: [block]
@@ -38,8 +39,8 @@ jats_counterpart:
     JATS <statement content-type="example">.
 shorthand_examples:
   - source: |
-      <example | The integers under addition form a group.>
-    ehtml: '<example><example-label>Example 1.</example-label><p>The integers under addition form a group.</p></example>'
+      <example #ex:addition | The integers under addition form a group.>
+    ehtml: '<example id="ex:addition"><example-label>Example 1.</example-label><p>The integers under addition form a group.</p></example>'
   - source: |
       <example #ex:integers>
       The integers $\mathbb{Z}$ under addition form a group: the

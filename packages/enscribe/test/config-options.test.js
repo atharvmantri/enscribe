@@ -28,17 +28,20 @@ export function run() {
     console.log('PASS: config: number-figures=false suppresses the figure label');
   }
 
-  // --- number-minipages: default numbers the minipage; =false suppresses (#455) ---
+  // --- number-minipages: a label numbers the minipage; =true numbers one with none; =false suppresses (#455, #836) ---
   // Regression: `number-minipages` was READ by numbering but never DECLARED in
-  // CONFIG_KWARGS, so the gate stripped it before the read and the suppression could
-  // never fire. Declaring it makes the documented suppression work.
+  // CONFIG_KWARGS, so the gate stripped it before the read and the setting could
+  // never fire. Declaring it makes the documented setting work.
   {
-    const mpSrc = '<minipage | A boxed preview.>';
-    const on = processHtml(mpSrc);
-    const off = processHtml(withConfig(mpSrc, 'number-minipages=false'));
-    assert.ok(/Minipage\s*1/.test(on), 'number-minipages default on: "Minipage 1" label present');
-    assert.ok(!/Minipage\s*1/.test(off), 'number-minipages=false: minipage label suppressed (the key survives the gate and is read)');
-    console.log('PASS: config: number-minipages=false suppresses the minipage label (#455)');
+    const labelled = '<minipage #mp:a | A boxed preview.>';
+    const bare = '<minipage | A boxed preview.>';
+    assert.ok(/Minipage\s*1/.test(processHtml(labelled)), 'no setting: a labelled minipage is "Minipage 1"');
+    assert.ok(!/Minipage\s*1/.test(processHtml(bare)), 'no setting: a minipage with no label is not numbered');
+    assert.ok(/Minipage\s*1/.test(processHtml(withConfig(bare, 'number-minipages=true'))),
+      'number-minipages=true: a minipage with no label is numbered (the key survives the gate and is read)');
+    assert.ok(!/Minipage\s*1/.test(processHtml(withConfig(labelled, 'number-minipages=false'))),
+      'number-minipages=false: even a labelled minipage is not numbered');
+    console.log('PASS: config: number-minipages true / false / absent, by the one rule (#455, #836)');
   }
 
   // --- number-equations: default numbers the display equation; =false suppresses ---
@@ -63,7 +66,7 @@ export function run() {
     console.log('PASS: config: hoverPreviewMode skip omits hover assets but keeps the footnote list');
   }
 
-  // ── #499: number-*=labeled — number only what carries an id ──────────────────
+  // ── #836: with no setting, what carries a label is numbered (the one rule, interpreter.md §3.7) ──
   // The decision is one call (numbering.js → readBoolKwarg); everything downstream (the
   // "(N)" span, the <ref> text) only reads its result. So each case below checks the two
   // things an author sees: which equations carry a number, and what a <ref> reads.
@@ -72,38 +75,33 @@ export function run() {
   // The document of #499 §3: an unlabelled equation, then a labelled one, then a reference.
   const issueDoc = (configLine) => `${configLine}\n\n<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>\n\nSee <ref @eqn:x>.\n`;
 
-  // --- the setting on: one number, (1), on the labelled equation; the ref reads "equation 1" ---
+  // --- no setting: one number, (1), on the labelled equation; the ref reads "equation 1". The retired
+  //     word `labeled` (#499), and its spelling `labelled`, mean exactly that, silently ---
   {
-    const file = new VFile({ value: issueDoc('<config number-equations=labeled />'), path: 'labeled.emd' });
-    const html = String(buildEnscribePipeline({ embedResources: false }).processSync(file));
-    assert.deepEqual(numbersOf(html), ['<equation-number>(1)</equation-number>'],
-      'number-equations=labeled: only the labelled equation is numbered, and it is (1)');
-    assert.ok(/id="eqn:x"[^]*?<equation-number>\(1\)/.test(html), 'the (1) is on eqn:x');
-    assert.equal(refTo(html, 'eqn:x'), 'equation 1', '<ref @eqn:x> reads "equation 1"');
-    assert.deepEqual(file.messages.filter((m) => m.ruleId === 'invalid-value').map((m) => m.reason), [],
-      '`labeled` is a recognized value: no config:invalid-value warning');
-    console.log('PASS: config: number-equations=labeled numbers only the labelled equation (#499 §3)');
-  }
-
-  // --- the standard spelling `labelled` does what `labeled` does, with no diagnostic (ruling on Q1) ---
-  {
-    const file = new VFile({ value: issueDoc('<config number-equations=labelled />'), path: 'labelled.emd' });
-    const html = String(buildEnscribePipeline({ embedResources: false }).processSync(file));
-    assert.deepEqual(numbersOf(html), ['<equation-number>(1)</equation-number>'],
-      'number-equations=labelled: only the labelled equation is numbered, and it is (1)');
-    assert.equal(refTo(html, 'eqn:x'), 'equation 1', '<ref @eqn:x> reads "equation 1"');
-    assert.deepEqual(file.messages.map((m) => m.reason), [], '`labelled` is read silently: no diagnostic of any kind');
-    console.log('PASS: config: number-equations=labelled is read as labeled, silently (#499, "Accept standard spellings")');
+    const pages = [];
+    for (const configLine of ['', '<config number-equations=labeled />', '<config number-equations=labelled />']) {
+      const file = new VFile({ value: issueDoc(configLine), path: 'rule.emd' });
+      const html = String(buildEnscribePipeline({ embedResources: false }).processSync(file));
+      const what = configLine || 'no setting';
+      assert.deepEqual(numbersOf(html), ['<equation-number>(1)</equation-number>'],
+        `${what}: only the labelled equation is numbered, and it is (1)`);
+      assert.ok(/id="eqn:x"[^]*?<equation-number>\(1\)/.test(html), `${what}: the (1) is on eqn:x`);
+      assert.equal(refTo(html, 'eqn:x'), 'equation 1', `${what}: <ref @eqn:x> reads "equation 1"`);
+      assert.deepEqual(file.messages.map((m) => m.reason), [], `${what}: no diagnostic of any kind`);
+      pages.push(html.replace(/<config[^>]*>/g, ''));
+    }
+    assert.ok(pages.every((p) => p === pages[0]), 'labeled and labelled give the page no setting gives');
+    console.log('PASS: config: with no setting only the labelled equation is numbered; labeled and labelled are the same page, silently (#836)');
   }
 
   // --- local still wins, both directions (L3) ---
   {
-    const plus = processHtml('<config number-equations=labeled />\n\n<$$ +numbered | a = b $$>\n\n<$$ #eqn:x | c = d $$>\n');
+    const plus = processHtml('<$$ +numbered | a = b $$>\n\n<$$ #eqn:x | c = d $$>\n');
     assert.deepEqual(numbersOf(plus), ['<equation-number>(1)</equation-number>', '<equation-number>(2)</equation-number>'],
-      'labeled + `+numbered` on an equation with no id: the flag wins, it is numbered');
-    const minus = processHtml('<config number-equations=labeled />\n\n<$$ #eqn:x -numbered | c = d $$>\n\n<$$ #eqn:y | e = f $$>\n\nSee <ref @eqn:x>.\n');
+      '`+numbered` on an equation with no id: the flag wins, it is numbered');
+    const minus = processHtml('<$$ #eqn:x -numbered | c = d $$>\n\n<$$ #eqn:y | e = f $$>\n\nSee <ref @eqn:x>.\n');
     assert.deepEqual(numbersOf(minus), ['<equation-number>(1)</equation-number>'],
-      'labeled + `-numbered` on a labelled equation: the flag wins, it is not numbered');
+      '`-numbered` on a labelled equation: the flag wins, it is not numbered');
     assert.ok(/id="eqn:y"[^]*?<equation-number>\(1\)/.test(minus), 'the next labelled equation is (1)');
     assert.equal(refTo(minus, 'eqn:x'), 'x', 'a <ref> to the unnumbered labelled equation reads its label tail');
     // The same order holds for the other two values: the flag beats `false` and `true` too.
@@ -111,58 +109,56 @@ export function run() {
       'false + `+numbered`: numbered');
     assert.equal(numbersOf(processHtml('<config number-equations=true />\n\n<$$ #eqn:x -numbered | a = b $$>\n')).length, 0,
       'true + `-numbered`: not numbered');
-    // Step 2 of the ladder — the kwarg form numbered=true / numbered=false — wins over `labeled`
-    // too (both steps 1 and 2 come before the config step), on a default-on and a default-off kind.
-    const kwTrue = processHtml('<config number-equations=labeled />\n\n<$$ numbered=true | a = b $$>\n');
-    assert.equal(numbersOf(kwTrue).length, 1, 'labeled + numbered=true on an equation with no id: numbered');
-    const kwFalse = processHtml('<config number-equations=labeled />\n\n<$$ #eqn:x numbered=false | a = b $$>\n');
-    assert.equal(numbersOf(kwFalse).length, 0, 'labeled + numbered=false on a labelled equation: not numbered');
-    const boxKw = processHtml('<config number-boxes=labeled />\n\n<aside numbered=true | One.>\n\n<aside #box:z numbered=false | Two.>\n');
+    // The value form numbered=true / numbered=false wins over the label too (step 1 of the rule).
+    const kwTrue = processHtml('<$$ numbered=true | a = b $$>\n');
+    assert.equal(numbersOf(kwTrue).length, 1, 'numbered=true on an equation with no id: numbered');
+    const kwFalse = processHtml('<$$ #eqn:x numbered=false | a = b $$>\n');
+    assert.equal(numbersOf(kwFalse).length, 0, 'numbered=false on a labelled equation: not numbered');
+    const boxKw = processHtml('<aside numbered=true | One.>\n\n<aside #box:z numbered=false | Two.>\n');
     assert.deepEqual(boxKw.match(/<box-label>[^<]*/g) ?? [], ['<box-label>Box 1.'],
-      'labeled + numbered=true numbers a box with no id; numbered=false leaves a labelled box unnumbered');
-    console.log('PASS: config: the tag\'s own flag wins over number-equations=labeled, in both directions (L3)');
+      'numbered=true numbers a box with no id; numbered=false leaves a labelled box unnumbered');
+    console.log('PASS: config: the tag\'s own flag wins over the label and over the setting, in both directions (L3)');
   }
 
   // --- an asset id adopted by <fig src=@id> counts as a label (asset resolution runs first) ---
   {
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     const html = processHtml([
-      '<config number-figures=labeled />', '',
       '<data>', `   <fig #fig:scatter png>${png}</fig>`, '</data>', '',
       '<fig src="@fig:scatter" | A placed asset: it answers to fig:scatter.>', '',
       '<fig src=chart.png | A figure with no id.>', '',
       'See <ref @fig:scatter>.',
     ].join('\n'));
     assert.deepEqual(html.match(/<figure-label>[^<]*/g) ?? [], ['<figure-label>Figure 1.'],
-      'labeled: the placed asset figure is numbered (it adopted the asset id); the figure with no id is not');
+      'the placed asset figure is numbered (it adopted the asset id); the figure with no id is not');
     assert.equal(refTo(html, 'fig:scatter'), 'figure 1', '<ref @fig:scatter> reads "figure 1"');
-    console.log('PASS: config: an asset id adopted by <fig src=@id> counts as a label under number-figures=labeled');
+    console.log('PASS: config: an asset id adopted by <fig src=@id> counts as a label');
   }
 
-  // --- off, on, bare and absent: numbers exactly as before #499 ---
+  // --- on, bare and off: true numbers every equation, false none, labelled or not ---
   {
-    for (const line of ['', '<config number-equations />', '<config number-equations=true />']) {
+    for (const line of ['<config number-equations />', '<config number-equations=true />']) {
       const html = processHtml(issueDoc(line));
       assert.deepEqual(numbersOf(html),
         ['<equation-number>(1)</equation-number>', '<equation-number>(2)</equation-number>'],
-        `${line || 'no <config>'}: every equation is numbered`);
-      assert.equal(refTo(html, 'eqn:x'), 'equation 2', `${line || 'no <config>'}: <ref @eqn:x> reads "equation 2"`);
+        `${line}: every equation is numbered`);
+      assert.equal(refTo(html, 'eqn:x'), 'equation 2', `${line}: <ref @eqn:x> reads "equation 2"`);
     }
     const off = processHtml(issueDoc('<config number-equations=false />'));
     assert.deepEqual(numbersOf(off), [], 'number-equations=false: no equation is numbered');
     assert.equal(refTo(off, 'eqn:x'), 'x', 'number-equations=false: <ref @eqn:x> reads its label tail');
-    console.log('PASS: config: number-equations true / bare / false / absent number exactly as before (#499)');
+    console.log('PASS: config: number-equations true / bare / false (#836)');
   }
 
-  // --- a kind whose default is OFF: boxes. `labeled` numbers the box with an id only ---
+  // --- boxes, a kind that had a default of its own (off) before #836: the same rule ---
   {
     const boxes = '<aside #box:a title="One" | First.>\n\n<aside title="Two" | Second.>\n\n<aside #box:c title="Three" | Third.>\n\nSee <ref @box:c>.\n';
-    const html = processHtml(`<config number-boxes=labeled />\n\n${boxes}`);
+    const html = processHtml(boxes);
     assert.deepEqual(html.match(/<box-label>[^<]*/g) ?? [], ['<box-label>Box 1.', '<box-label>Box 2.'],
-      'number-boxes=labeled: the two boxes with an id are numbered, the one without is not');
+      'no setting: the two boxes with an id are numbered, the one without is not');
     assert.equal(refTo(html, 'box:c'), 'box 2', 'the second labelled box is box 2 (the unlabelled one takes no number)');
-    assert.deepEqual(processHtml(boxes).match(/<box-label>[^<]*/g) ?? [], [],
-      'no setting: boxes stay unnumbered (the default is unchanged)');
-    console.log('PASS: config: number-boxes=labeled numbers only the labelled boxes (a kind whose default is off)');
+    assert.deepEqual(processHtml(`<config number-boxes=false />\n\n${boxes}`).match(/<box-label>[^<]*/g) ?? [], [],
+      'number-boxes=false: no box is numbered, labelled or not');
+    console.log('PASS: config: boxes follow the one rule (#836)');
   }
 }

@@ -21,12 +21,13 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: false
       notes: |
-        Whether this proof is numbered. Default false — proofs are
-        conventionally not numbered (a proof's identity comes from the
-        theorem it proves, not from a counter). An author who wants
-        numbering can opt-in per instance with +numbered.
+        Whether this proof is numbered; with no flag, it is numbered when it has
+        a label. Its own flag decides first (+numbered / -numbered, or
+        numbered=true / numbered=false), then its label: the one rule of every
+        counted kind (notes/specs/interpreter.md §3.7); no document setting
+        counts it. It runs on its own count. Unnumbered, it still prints its
+        word, "Proof.".
 content:
   shape:
     contains: [block]
@@ -61,7 +62,7 @@ shorthand_examples:
       <proof name="of Theorem 1.2">
       The argument follows from the preceding lemma.
       </proof>
-    ehtml: '<proof data-name="of Theorem 1.2"><proof-label>Proof.</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
+    ehtml: '<proof data-name="of Theorem 1.2"><proof-label>Proof (of Theorem 1.2).</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
     notes: |
       Optional `name` kwarg lets the proof identify what it proves
       (useful when the proof is separated from its theorem by
@@ -105,7 +106,7 @@ The peer pattern matches LaTeX and JATS; the parser does not enforce this conven
 
 ## Numbering
 
-`<proof>` is **not numbered by default**. A proof's identity comes from the theorem it proves, not from a counter; cross-references to a proof typically target the theorem, not the proof itself. An author who wants numbering can opt-in per instance with `+numbered`.
+`<proof>` is numbered by the one rule of every counted kind (`notes/specs/interpreter.md` §3.7): its flag, then its label (a proof has no document setting). A proof with no label is not numbered, and its head reads "Proof."; a labelled one reads "Proof 1." (write `-numbered` on a labelled proof to keep it "Proof."). A proof's identity usually comes from the theorem it proves, so most proofs carry no label.
 
 The optional `name` kwarg lets the proof identify what it proves (e.g. `<proof name="of Theorem 1.2">`), useful when the proof is separated from its theorem by intervening text. The Phase-2 handler renders the kwarg as "(of Theorem 1.2)" appended to the "Proof" label.
 
