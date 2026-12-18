@@ -1202,11 +1202,7 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => isEnscribeTag(node) && LINK_TAGNAMES.has(node.tagname),
     normalize: (node) => {
-      const target = linkTarget(node);
-      if (target !== undefined) {
-        node.kwargs = { ...node.kwargs, href: target };
-        node.positional = node.positional.slice(1);
-      }
+      readLinkTarget(node);
       if (Array.isArray(node.content) && !node.isOpaqueContent) node.content = addressesAsWords(node.content);
       return node;
     },
@@ -1504,8 +1500,23 @@ function isKnownBoolean(tagname, name) {
  * a URL or a page's name. The one statement of that rule, which the flags' promotion and the link's own step both ask.
  * @returns {string|undefined}
  */
-export function linkTarget(node) {
+function linkTarget(node) {
   return node.tagname === 'a' && node.kwargs?.href == null && (node.positional?.length ?? 0) > 0 ? node.positional[0] : undefined;
+}
+
+/**
+ * A link read as where it leads: its first word, where `linkTarget` says it is the link's target, becomes its `href`,
+ * placed after the attributes written beside it. The gate's link step calls it, and so does the writer, which asks
+ * whether a link written with its address first reads back as itself (lift-lower-round-trip.md, "A link's address as
+ * its first word"). Changes the node it is given, and returns it.
+ */
+export function readLinkTarget(node) {
+  const target = linkTarget(node);
+  if (target !== undefined) {
+    node.kwargs = { ...node.kwargs, href: target };
+    node.positional = node.positional.slice(1);
+  }
+  return node;
 }
 
 /** Promote a single node's bare known-boolean positionals (see header). */
