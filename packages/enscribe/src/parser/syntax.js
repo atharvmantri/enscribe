@@ -91,7 +91,8 @@ const OPEN_BRACE = charCode(SHORTCUT_BRACES.open)                          // {
 const CLOSE_BRACE = charCode(SHORTCUT_BRACES.close)                        // }
 
 // Registered sigil characters. The finder uses this to distinguish sigil tags
-// from named tags. Extend here when new sigils are added (e.g., $ for math).
+// from named tags. They are the first characters of the sign map's keys (core/tagname-sigil-map.js): a new sign is
+// added there.
 // NOTE: `-` / `*` are deliberately NOT here. The open list-item markers
 // (`<->` / `<*>`, and the named `<li>`) are recognized ONLY at flow (block)
 // position by their own tokenizer below — never inline like `<# … #>` /
