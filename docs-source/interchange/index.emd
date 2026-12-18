@@ -720,7 +720,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 7 cases, 2 degrade | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 9 cases, 3 degrade | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1218,6 +1218,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Math[type=DisplayMath]` | inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing) | `display-math` |
 | `Math[type=DisplayMath]` | holding one LaTeX math environment that Enscribe has a word for (`\begin{align} … \end{align}`) | `display-math[environment]` |
 | `Math[type=DisplayMath]` | whose TeX holds a `\label{…}` | `display-math[id]` |
+| `Math[type=DisplayMath]` | whose TeX holds a `\label{…}`, with `\nonumber` or `\notag` on each of its rows | `display-math[numbered=false]` |
 | `Link` |  | `a[href][title]` |
 | `Link.uri` |  | `a` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
@@ -1264,6 +1265,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Code` | with more than one class, or key-value attributes | `inline-code` | Inline code's classes after its language, and its key-value attributes, are not kept. (a limit of Enscribe) | each time |
 | `Math[type=DisplayMath]` | holding one `multline` environment, which the mathematics engine cannot draw | `display-math[environment=gather]` | A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right. (a limit of Enscribe) | each time |
 | `Math[type=DisplayMath]` | whose TeX holds more than one `\label{…}` (the rows of an aligned display) | `display-math[id]` | A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number. (a limit of Enscribe) | each time |
+| `Math[type=DisplayMath]` | whose TeX holds a `\label{…}` and a `\tag{…}` | `display-math[numbered=false]` | A display's `\tag` is printed in place of its number; a reference to it prints the display's label, not the tag. (a limit of Enscribe) | each time |
 | `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
 | `Link` | holding an image | `a` | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
 | `Image` |  | `a` | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
@@ -1338,7 +1340,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 11 cases, 4 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 13 cases, 5 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
@@ -1666,7 +1668,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 8 cases, 2 degrade | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
+| <ref @sec:sh-display-math> | maps; of its 10 cases, 3 degrade | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
 | <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |

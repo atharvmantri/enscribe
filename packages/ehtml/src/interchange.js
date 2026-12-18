@@ -20672,6 +20672,76 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "math-display-tex-label-tag",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}` and a `\\tag{…}`",
+          "example": "$$\na = b \\tag{$\\ast$} \\label{eq:one}\n$$",
+          "disposition": "degrades",
+          "to": "display-math[numbered=false]",
+          "message": "A display's `\\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-nonumber",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`, with `\\nonumber` or `\\notag` on each of its rows",
+          "example": "$$\na = b \\nonumber \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[numbered=false]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "link",
           "from": "Link",
           "example": "A [probe link](https://example.org \"A title\") here.",
@@ -32567,6 +32637,74 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "math-display-tex-label-tag",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}` and a `\\tag{…}`",
+          "example": "$$\na = b \\tag{$\\ast$} \\label{eq:one}\n$$",
+          "disposition": "degrades",
+          "to": "display-math[numbered=false]",
+          "message": "A display's `\\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "math-display-tex-label-nonumber",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`, with `\\nonumber` or `\\notag` on each of its rows",
+          "example": "$$\na = b \\nonumber \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[numbered=false]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "link",
           "from": "Link",
           "example": "A [probe link](https://example.org \"A title\") here.",
@@ -44068,6 +44206,76 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "math-display-tex-label-tag",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}` and a `\\tag{…}`",
+          "example": "$$\na = b \\tag{$\\ast$} \\label{eq:one}\n$$",
+          "disposition": "degrades",
+          "to": "display-math[numbered=false]",
+          "message": "A display's `\\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-nonumber",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`, with `\\nonumber` or `\\notag` on each of its rows",
+          "example": "$$\na = b \\nonumber \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[numbered=false]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "link",
           "from": "Link",
           "example": "A [probe link](https://example.org \"A title\") here.",
@@ -49469,6 +49677,76 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "id",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-tag",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}` and a `\\tag{…}`",
+          "example": "$$\na = b \\tag{$\\ast$} \\label{eq:one}\n$$",
+          "disposition": "degrades",
+          "to": "display-math[numbered=false]",
+          "message": "A display's `\\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-nonumber",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`, with `\\nonumber` or `\\notag` on each of its rows",
+          "example": "$$\na = b \\nonumber \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[numbered=false]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },
@@ -55068,6 +55346,76 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "id",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-tag",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}` and a `\\tag{…}`",
+          "example": "$$\na = b \\tag{$\\ast$} \\label{eq:one}\n$$",
+          "disposition": "degrades",
+          "to": "display-math[numbered=false]",
+          "message": "A display's `\\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "math-display-tex-label-nonumber",
+          "from": "Math[type=DisplayMath]",
+          "variant": "whose TeX holds a `\\label{…}`, with `\\nonumber` or `\\notag` on each of its rows",
+          "example": "$$\na = b \\nonumber \\label{eq:one}\n$$",
+          "disposition": "maps",
+          "to": "display-math[numbered=false]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "DisplayMath",
+                },
+              ],
+            },
+            "to": {
+              "name": "display-math",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },

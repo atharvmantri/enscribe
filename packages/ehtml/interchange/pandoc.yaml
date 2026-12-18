@@ -1035,6 +1035,28 @@ import:
     to: display-math[id]
     message: A display has one label, its first; a reference to the label of one of its other rows reaches the display, and prints its number.
     limit: language
+  # A labelled display whose TeX says it has no number of its own is not numbered, as LaTeX reads it (LaTeX's own rows,
+  # `latex-math-tag` and `latex-math-nonumber`, say so of every such display, since LaTeX numbers by environment).
+  - id: math-display-tex-label-tag
+    from: Math[type=DisplayMath]
+    variant: whose TeX holds a `\label{…}` and a `\tag{…}`
+    example: |-
+      $$
+      a = b \tag{$\ast$} \label{eq:one}
+      $$
+    disposition: degrades
+    to: display-math[numbered=false]
+    message: A display's `\tag` is printed in place of its number; a reference to it prints the display's label, not the tag.
+    limit: language
+  - id: math-display-tex-label-nonumber
+    from: Math[type=DisplayMath]
+    variant: whose TeX holds a `\label{…}`, with `\nonumber` or `\notag` on each of its rows
+    example: |-
+      $$
+      a = b \nonumber \label{eq:one}
+      $$
+    disposition: maps
+    to: display-math[numbered=false]
   - id: link
     from: Link
     example: A [probe link](https://example.org "A title") here.

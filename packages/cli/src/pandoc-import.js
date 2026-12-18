@@ -1009,11 +1009,41 @@ function outerEnvironment(tex) {
   if (!m || m[3].includes(`\\end{${m[1]}${m[2]}}`)) return null;
   return { name: m[1], star: m[2] === '*', body: m[3] };
 }
+/** Where a comment starts in a line of TeX: at its first `%` that no backslash escapes, or at the line's end. */
+function commentAt(line) {
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '\\') i++;
+    else if (line[i] === '%') return i;
+  }
+  return line.length;
+}
+/** TeX as TeX reads it, without its comments: a comment holds no command of the display's. */
+const withoutComments = (tex) => String(tex).split('\n').map((line) => line.slice(0, commentAt(line))).join('\n');
 /** The labels a display's TeX holds, in order. */
-const labelsIn = (tex) => [...String(tex).matchAll(/\\label\{([^}]*)\}/g)].map((m) => m[1]);
+const labelsIn = (tex) => [...withoutComments(tex).matchAll(/\\label\{([^}]*)\}/g)].map((m) => m[1]);
 const NONUMBER = /\\(?:nonumber|notag)\b/;
+const TAG = /\\tag\*?\{/;
 /** A display's rows: its body, split at `\\`. */
-const texRows = (n) => (outerEnvironment(n.c[1])?.body ?? n.c[1]).split(/\\\\/).filter((r) => r.trim() !== '');
+const texRows = (n) => withoutComments(outerEnvironment(n.c[1])?.body ?? n.c[1]).split(/\\\\/).filter((r) => r.trim() !== '');
+/**
+ * A display's TeX without its \label commands, leaving no trace ("A `\label` in a display's TeX"): inside a line each is
+ * one space, which mathematics ignores, so no two commands are joined; it leaves no space at a line's start or end, and a
+ * line it stood alone on goes. A comment keeps what it holds.
+ */
+function withoutLabels(tex) {
+  return tex.split(/(?<=\n)/).flatMap((line) => {
+    const end = /\r?\n$/.exec(line)?.[0] ?? '';
+    const text = line.slice(0, line.length - end.length);
+    const at = commentAt(text);
+    const code = text.slice(0, at);
+    const comment = text.slice(at);
+    if (!/\\label\{/.test(code)) return [line];
+    const indent = /^[ \t]*/.exec(code)[0];
+    let kept = code.slice(indent.length).replace(/[ \t]*\\label\{[^}]*\}[ \t]*/g, ' ').trimStart();
+    if (!comment) kept = kept.trimEnd();
+    return kept || comment ? [indent + kept + comment + end] : [];
+  }).join('');
+}
 const numberedRows = (n) => texRows(n).filter((r) => !NONUMBER.test(r)).length;
 /** A `multline` display, which the mathematics engine cannot draw (the row `math-display-multline`). */
 const isMultline = (n) => outerEnvironment(n.c[1])?.name === 'multline';
@@ -1279,8 +1309,8 @@ let _afterAppendix = false; // per run: whether a block the walk has passed took
 let _labelOf = new WeakMap();
 /** Per run: the \label commands a display's TeX holds, where its row takes them in (`math-display-tex-label`). */
 let _texLabels = new WeakMap();
-/** Per run: a display's id → its other labels, which reach the display (`math-display-tex-labels`; a TeX label beside Quarto's). */
-let _otherLabels = new Map();
+/** A display's labels that are not its id, which reach it (`math-display-tex-labels`; a TeX label beside Quarto's). */
+const OTHER_LABELS = Symbol('the labels of a display that are not its id');
 /** Take in the word at `i` of `list`: by its place, not its object, since a tree may share one node in two places. */
 function takeIn(list, i) {
   if (!_takenIn.has(list)) _takenIn.set(list, new Set());
@@ -1610,10 +1640,12 @@ const CASES = {
   'math-display-multline': (n) => isMultline(n),
   'math-display-tex-label': (n) => labelsIn(n.c[1]).length >= 1,
   'math-display-tex-labels': (n) => labelsIn(n.c[1]).length > 1,
+  'math-display-tex-label-tag': (n) => labelsIn(n.c[1]).length >= 1 && TAG.test(withoutComments(n.c[1])),
+  'math-display-tex-label-nonumber': (n) => labelsIn(n.c[1]).length >= 1 && numberedRows(n) === 0,
   // The LaTeX table's displays ("The LaTeX table").
   'latex-math-unnumbered': (n) => !latexNumbers(n),
   'latex-math-nonumber': (n) => latexNumbers(n) && numberedRows(n) === 0,
-  'latex-math-tag': (n) => /\\tag\*?\{/.test(n.c[1]),
+  'latex-math-tag': (n) => TAG.test(withoutComments(n.c[1])),
   'latex-math-rows': (n) => numbersRows(n) && numberedRows(n) > 1,
   'latex-ref-list': (n) => (kvs(n).find(([k]) => k === 'reference')?.[1] ?? '').includes(','),
   // A statement titled with markup: one test for every kind, read on the title the format's parts find.
@@ -2511,13 +2543,11 @@ const BUILDERS = {
     // \label taken in leaves it (`math-display-tex-label`), and each label that is not its id reaches the display.
     let body = attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
-    // With no trace: a line it stands alone on goes, one it ends loses the spaces before it, and one that goes on after
-    // it keeps them, so no two commands are joined (`\alpha \label{x}b`).
-    if (labels) body = body.replace(/^[ \t]*\\label\{[^}]*\}[ \t]*(?:\r?\n|$)|[ \t]*\\label\{[^}]*\}[ \t]*(?=\r?\n|$)|\\label\{[^}]*\}[ \t]*/gm, '');
+    if (labels) body = withoutLabels(body);
     const node = makeOpaqueTag('display-math', body, { contentHandler: 'math-display', ...placed('display-math', attrs) });
     if (labels) {
       const others = labels.filter((l) => l !== node.id);
-      if (others.length) _otherLabels.set(node.id, others);
+      if (others.length) node[OTHER_LABELS] = others;
       // An id written in LaTeX, in a document of another format, is renamed as the LaTeX table renames one
       // ("LaTeX written in Markdown", Labels).
       if (node.id === labels[0] && _table !== 'latex') node[READ_BY] ??= 'latex';
@@ -3338,7 +3368,7 @@ function* tagsOf(node) {
 /** The characters an Enscribe identifier never holds: whitespace and the structural delimiters (shorthand-syntax.md). */
 const NOT_IN_AN_ID = /[\s<>|"'\[\],]/g;
 
-export function renameLabels(root, labels, report = () => {}, othersOf = new Map(), cells = []) {
+export function renameLabels(root, labels, report = () => {}, cells = []) {
   // A label of an element another table read is renamed by that table's labels, unless the document's own map knows
   // its prefix ("LaTeX written in Markdown"); a document's table with none keeps its own labels as they are.
   const map = labels && typeof labels === 'object' ? labels : null;
@@ -3378,9 +3408,8 @@ export function renameLabels(root, labels, report = () => {}, othersOf = new Map
     }
     given.set(id, tag.id);
     renamed.set(tag.id, id);
-    // A display's other labels reach the display (`math-display-tex-labels`): `othersOf` maps a
-    // label to them.
-    for (const other of othersOf.get(tag.id) ?? []) if (!renamed.has(other)) renamed.set(other, id);
+    // A display's other labels reach that display (`math-display-tex-labels`).
+    for (const other of tag[OTHER_LABELS] ?? []) if (!renamed.has(other)) renamed.set(other, id);
     tag.id = id;
   }
   const follow = (label) => renamed.get(label) ?? (map ? renameLabel(label) : label);
@@ -3579,7 +3608,6 @@ export function convertPandoc(ast, opts = {}) {
   _fieldMarkup = false;
   _labelOf = new WeakMap();
   _texLabels = new WeakMap();
-  _otherLabels = new Map();
   _cellLines = new Map();
   _writtenTables = [];
   _ast = openGroups(ast);
@@ -3634,7 +3662,7 @@ export function convertPandoc(ast, opts = {}) {
     if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels || [...tagsOf(root)].some((t) => t[READ_BY])) {
-      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels ?? null, (m) => say(`labels:${m}`, m), _otherLabels, [..._cellLines.values()]);
+      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels ?? null, (m) => say(`labels:${m}`, m), [..._cellLines.values()]);
     }
     // Each table, written once its cells' labels are renamed; its id is its own, renamed with the rest.
     for (const { tag, write } of _writtenTables) {

@@ -17751,6 +17751,132 @@
    "log": []
   }
  },
+ "row math-display-tex-label-tag": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "f8fe40d909d8182f37e753754318a7cd3619a091f6f1aa447f5d22693a9c5e65",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Math",
+       "c": [
+        {
+         "t": "DisplayMath"
+        },
+        "\na = b \\tag{$\\ast$} \\label{eq:one}\n"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row math-display-tex-label-nonumber": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "343ec85d58bbe0a6ba9670e5ae4f3ded6628c8af0b403b31e7e2ad59cc13f7bd",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Math",
+       "c": [
+        {
+         "t": "DisplayMath"
+        },
+        "\na = b \\nonumber \\label{eq:one}\n"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row link": {
   "pandoc": "3.10",
   "from": "markdown",
