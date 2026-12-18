@@ -51,6 +51,7 @@ export function run_tests() {
     assert.ok(!emd.includes('\\label'), `the \\label leaves the TeX:\n${emd}`);
     assert.match(emd, /<\$\$ #eqn:line \|/, `\\label{eq:line} is eqn:line:\n${emd}`);
     assert.match(emd, /<\$\$ #eqn:eq-other \|/, `a label with no colon keeps it whole after the prefix:\n${emd}`);
+    assert.match(emd, /\na = b\n\$\$>/, `a \\label that ends a line takes the spaces before it:\n${JSON.stringify(emd)}`);
     assert.match(emd, /<ref @eqn:line format=number>/, `\\ref reaches the display:\n${emd}`);
     assert.deepEqual(numbers(html), ['(1)', '(2)'], 'each display is numbered by its label');
     assert.ok(!/label/i.test(said), `nothing is lost, and nothing is said: ${said}`);
@@ -87,6 +88,12 @@ export function run_tests() {
     assert.ok(!emd.includes('\\label'), emd);
     assert.match(emd, /<\$\$ #eqn:line \|/, emd);
     assert.match(emd, /See \(<ref @eqn:line format=number>\)\./, emd);
+  });
+
+  check('a \\label leaves the TeX without joining two commands: the spaces before it stay where the line goes on', () => {
+    const { code, emd, said } = imported({ 's.md': doc('$$', '\\alpha \\label{eq:s}b', '$$') }, 's.md');
+    assert.equal(code, 0, said);
+    assert.match(emd, /\\alpha b\n/, JSON.stringify(emd));
   });
 
   check('several labels in one display: one id, its first; a reference to another reaches the display, and that is said', () => {
