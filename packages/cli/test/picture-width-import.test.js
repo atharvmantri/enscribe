@@ -3,8 +3,9 @@
 //
 // Pandoc's LaTeX reader writes `0.8\textwidth` as `80%` itself, and leaves `\linewidth`, `\textwidth`,
 // `\columnwidth` and `.5\linewidth` as written, which a page cannot read. The importer reads a share of the line as
-// that share of the column; a share and a length are kept as they are; any other width is not kept, and the run says
-// so, by the table's row. On Pandoc trees the test writes (no Pandoc needed), for a figure and for an image alone.
+// that share of the column (a space before the backslash, as `0.5 \linewidth`, too); a share and a length are kept as
+// they are; any other width, zero among them, is not kept, and the run says so, by the table's row. On Pandoc trees
+// the test writes (no Pandoc needed), for a figure and for an image alone.
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
@@ -29,7 +30,7 @@ function imported(block) {
 export async function run_tests() {
   const read = [
     ['\\linewidth', '100%'], ['\\textwidth', '100%'], ['\\columnwidth', '100%'],
-    ['.5\\linewidth', '50%'], ['0.25\\textwidth', '25%'], ['.333\\columnwidth', '33.3%'],
+    ['.5\\linewidth', '50%'], ['0.25\\textwidth', '25%'], ['.333\\columnwidth', '33.3%'], ['0.5 \\linewidth', '50%'],
     ['50%', '50%'], ['5cm', '5cm'], ['300', '300'],
   ];
   for (const [written, expected] of read) {
@@ -41,10 +42,12 @@ export async function run_tests() {
   console.log('PASS: picture-width-import — a share of the line, as LaTeX writes it, is read as that share; a share and a length are kept');
 
   for (const make of [figure, alone]) {
-    const f = imported(make('half'));
-    assert.equal(f.width, null, `${make.name}: a width that is none is not kept (${f.emd.trim()})`);
-    assert.ok(f.reports.some((r) => /a width that is not a share of the column, a length or a share of the line, are not kept/.test(r)),
-      `${make.name}: and the run says so, by the row (${f.reports.join(' | ')})`);
+    for (const written of ['half', '0\\linewidth', '0']) {
+      const f = imported(make(written));
+      assert.equal(f.width, null, `${make.name}: a width that is none (${written}) is not kept (${f.emd.trim()})`);
+      assert.ok(f.reports.some((r) => /A picture's width that is not a share of the column, a length or a share of the line is not kept/.test(r)),
+        `${make.name}: and the run says so, by the row (${f.reports.join(' | ')})`);
+    }
   }
   console.log('PASS: picture-width-import — a width that is none is not kept, and the run says so');
 }
