@@ -58,7 +58,7 @@ export function run_tests() {
       'See @fig-curve.', ''].join('\n') }, 'b.qmd');
     assert.equal(byOptions.code, 0, byOptions.said);
     assert.equal(body(byOptions.emd), body(framed.emd), `the same figure, however it is written:\n${byOptions.emd}\n---\n${framed.emd}`);
-    assert.match(byOptions.emd, /<fig #fig:curve>\s*<``` \.cell python \|#\| echo: false\s*plot\(cooling\)\s*```>\s*<caption \| How fast a cup cools\.>\s*<\/fig>/, byOptions.emd);
+    assert.match(byOptions.emd, /<fig #fig:curve>\s*<``` \.cell python \|\n#\| echo: false\s*plot\(cooling\)\s*```>\s*<caption \| How fast a cup cools\.>\s*<\/fig>/, byOptions.emd);
     assert.deepEqual(unreached(byOptions.emd), [], byOptions.emd);
     assert.match(byOptions.said, NOT_RUN, byOptions.said);
   });
@@ -70,7 +70,7 @@ export function run_tests() {
       'See @fig-header and @fig-observed.', ''].join('\n') }, 'c.qmd');
     assert.equal(code, 0, said);
     assert.match(emd, /<fig #fig:header>\s*<``` \.cell r[^]*?plot\(1\)\s*```>\s*<caption \| From the header's label\.>\s*<\/fig>/, emd);
-    assert.match(emd, /<fig #fig:observed>\s*<``` \.cell ojs \|Plot\.dot\(data\)\.plot\(\)\s*```>\s*<caption \| Observed\.>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:observed>\s*<``` \.cell ojs \|\nPlot\.dot\(data\)\.plot\(\)\s*```>\s*<caption \| Observed\.>\s*<\/fig>/, emd);
     assert.ok(!/fig-cap|label: fig/.test(emd), `the options read leave the listing:\n${emd}`);
     assert.deepEqual(unreached(emd), [], emd);
   });
@@ -80,7 +80,7 @@ export function run_tests() {
       '```{r}', '#| label: tbl-cars', '#| tbl-cap: "The first cars."', 'knitr::kable(head(cars))', '```', '',
       'See @tbl-cars.', ''].join('\n') }, 'd.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<``` \.cell r \|#\| label: tbl-cars\s*#\| tbl-cap: "The first cars\."\s*knitr::kable\(head\(cars\)\)\s*```>/, emd);
+    assert.match(emd, /<``` \.cell r \|\n#\| label: tbl-cars\s*#\| tbl-cap: "The first cars\."\s*knitr::kable\(head\(cars\)\)\s*```>/, emd);
     assert.ok(!idsOf(emd).has('tab:cars'), emd);
     assert.match(said, /A table's cell[^.]*label/, said);
     assert.match(said, NOT_RUN, said);
@@ -89,7 +89,7 @@ export function run_tests() {
   check('a cell with a caption and no figure\'s label is not changed', true, () => {
     const { code, emd, said } = imported({ 'e.qmd': [...FRONT, '```{python}', '#| fig-cap: "No label."', 'plot(1)', '```', ''].join('\n') }, 'e.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<``` \.cell python \|#\| fig-cap: "No label\."\s*plot\(1\)\s*```>/, emd);
+    assert.match(emd, /<``` \.cell python \|\n#\| fig-cap: "No label\."\s*plot\(1\)\s*```>/, emd);
     assert.ok(!/<fig\b/.test(emd), emd);
   });
 
