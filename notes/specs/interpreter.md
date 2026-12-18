@@ -708,7 +708,9 @@ root
 downstream plugins; documented under each consumer):
 
 - `<config counter-reset-scope>` — `none` / `chapter` / `section`.
-  Default `chapter` for books, `none` for articles. See §3.7
+  Default `chapter` for a book whose chapters are numbered (`number-sections`), `none` otherwise:
+  in a book with unnumbered chapters a float's number has no chapter number to stand beside, so
+  floats count through the book (#246). See §3.7
   `enscribeNumbering` for the visitor's scope-tracking walk and
   per-scope renumbering logic.
 - `<config note-scope>` — `document` / `chapter` / `section`.

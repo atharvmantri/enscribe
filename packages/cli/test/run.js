@@ -48,6 +48,7 @@ import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
+import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
@@ -124,6 +125,7 @@ try {
   runJatsExportSilentTests(); // #576/#578/#591/#496: export-jats reads a document by render's route, and writes no empty or refused file in silence
   await runTableSrcTests(); // #413 L5: URL <table src> preload (mocked fetch), the library-src analog
   runDocsCleanGuardTests(); // #427: docs-clean guard rejects anonymous (input) messages categorically
+  runExamplePairsTests(); // #808: a docs example's source block and its box must be alike
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);

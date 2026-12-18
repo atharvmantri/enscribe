@@ -1,0 +1,316 @@
+Enscribe has several ways to write a table. Choose the one that fits your case:
+
+<list>
+<li> You type a few rows yourself: write the table in Markdown.
+<li> You have the data as CSV, TSV, JSON or YAML text: paste it inside a <`<table>`> tag.
+<li> Your data is in a separate file: load the table from the file.
+<li> You want the same data in more than one table: write the data once, and point each table to
+it.
+<li> Some cells span more than one row or column: write the table in HTML.
+</list>
+
+Each example shows what you write. The frame below it shows the table Enscribe makes from it.
+
+<# Writing a table in Markdown #>
+
+Write the table as you would in Markdown: a header row, a line of dashes, and then one line for
+each row.
+
+<``` #code:tb-markdown |
+| Crop  | Yield | Note               |
+|-------|-------|--------------------|
+| Wheat | 3.1   | a *dry* year       |
+| Rice  | 4.5   | grown in `paddies` |
+```>
+
+<minipage #mp:tb-markdown -numbered>
+| Crop  | Yield | Note               |
+|-------|-------|--------------------|
+| Wheat | 3.1   | a *dry* year       |
+| Rice  | 4.5   | grown in `paddies` |
+</minipage>
+
+You can use formatting in any cell, such as italics, bold, code or a link.
+
+To put a <` | |`> inside a cell, write <`\|`>. In an Enscribe tag, you write the text after a
+<` | |`>, as in <`<b | bold>`>. In a cell, write that <` | |`> as <`\|`> too:
+<`<a https://example.org \| a site>`>. The link still works.
+
+Enscribe does not yet align a column: it ignores the colons in a line such as <` | |---:|`>
+(<a https://github.com/enscribejs/enscribe/issues/514 | #514>).
+
+<# Adding a caption and a label #>
+
+To add a caption, or a label so that you can refer to the table, put the Markdown table inside a
+<`<table md>`> tag:
+
+<``` #code:tb-caption |
+<table #tab:yield md caption="Yield by crop">
+| Crop  | Yield |
+|-------|-------|
+| Wheat | 3.1   |
+| Rice  | 4.5   |
+</table>
+
+Rice gives more than wheat, as <ref @tab:yield> shows.
+```>
+
+<minipage #mp:tb-caption -numbered>
+<table #tab:yield md caption="Yield by crop">
+| Crop  | Yield |
+|-------|-------|
+| Wheat | 3.1   |
+| Rice  | 4.5   |
+</table>
+
+Rice gives more than wheat, as <ref @tab:yield> shows.
+</minipage>
+
+<list>
+<li> <`md`> tells Enscribe that the rows are a Markdown table.
+<li> <`#tab:yield`> is the table's label: a name you choose, written after <`#`>, so that you can
+refer to the table.
+<li> Because the label starts with <`tab:`>, Enscribe writes the word "table" when you refer to it.
+<li> <`caption="Yield by crop"`> is the caption. Enscribe shows it above the table.
+<li> <`<ref @tab:yield>`> is a reference to the table: <`@`> and then the label. Enscribe replaces
+it with "table 1", linked to the table.
+</list>
+
+Enscribe numbers every table that has a label.
+
+To show a labelled table without a number, add the flag <`-numbered`>. A flag is a word in the tag
+that turns a setting on with <`+`> or off with <`-`>
+(<a argument-conventions.html | Argument conventions>). A reference to such a table shows the part
+of the label after the colon, here "yield".
+
+The chapter <a cross-references.html | Cross-references> explains labels and references in full.
+
+<# Pasting data into a table #>
+
+If you have your data as CSV text, put it inside a <`<table csv>`> tag:
+
+<``` #code:tb-csv |
+<table csv caption="Yield by crop">
+crop,yield
+Wheat,3.1
+"Rice, paddy",4.5
+</table>
+```>
+
+<minipage #mp:tb-csv -numbered>
+<table csv caption="Yield by crop">
+crop,yield
+Wheat,3.1
+"Rice, paddy",4.5
+</table>
+</minipage>
+
+<list>
+<li> <`csv`> tells Enscribe the format of the data. The first line is the header row.
+<li> <`"Rice, paddy"`> is in double quotes because it contains a comma, as in any CSV file.
+</list>
+
+A table made from CSV, TSV, JSON or YAML is a data table. This is true whether you paste the data,
+load it from a file or use a dataset (described below).
+
+For other formats, write <`tsv`>, <`json`> or <`yaml`> instead of <`csv`>. In JSON, write a list
+with one object for each row: <`[{"crop": "Wheat", "yield": 3.1}]`>. Enscribe uses the keys, here
+crop and yield, as the column headings. In YAML, write the same list:
+
+<```
+- crop: Wheat
+  yield: 3.1
+- crop: Rice
+  yield: 4.5
+```>
+
+In JSON and YAML, <`5.0`> without quotes is a number, so Enscribe shows it as 5. To show 5.0, write
+<`"5.0"`>.
+
+In CSV, a value cannot yet contain a line break, even in quotes: Enscribe starts a new row at the
+line break (<a https://github.com/enscribejs/enscribe/issues/861 | #861>). If a row has fewer values
+than the header row, Enscribe shows a shorter row and does not warn you.
+
+<# Loading a table from a file #>
+
+If your data is in a separate file, use <`src=`> to tell the table where the file is:
+
+<``` #code:tb-file |
+<table csv src=yields.csv caption="Yield by crop" />
+```>
+
+<minipage #mp:tb-file -numbered>
+<table csv src=yields.csv caption="Yield by crop" />
+</minipage>
+
+<list>
+<li> <`csv`> is the format of the file.
+<li> <`src=yields.csv`> is the path to the file. If the path is relative, it starts from the
+folder containing the document you are writing in.
+</list>
+
+In this example, the file <`yields.csv`> contains:
+
+<```
+crop,yield
+Wheat,3.1
+Rice,4.5
+```>
+
+Always write the format, such as <`csv`>. Without it, Enscribe shows an empty table and does not
+warn you (<a https://github.com/enscribejs/enscribe/issues/860 | #860>).
+
+If Enscribe cannot find the file, it shows a warning on the page where the table would be. It does
+not yet show the warning in the terminal where you run Enscribe
+(<a https://github.com/enscribejs/enscribe/issues/862 | #862>).
+
+<# Writing data once for several tables #>
+
+A dataset is a block of data with a name. You write it once in the document, and any table can point
+to it. Put the dataset inside a <`<data>`> tag. Enscribe does not show what is inside <`<data>`>.
+The usual place for it is the end of the document:
+
+<``` #code:tb-dataset |
+<table src="@harvest" />
+
+<data>
+<dataset #harvest csv>
+year,tonnes
+2023,120
+2024,135
+</dataset>
+</data>
+```>
+
+<list>
+<li> <`#harvest`> is the name of the dataset, written after <`#`> as a label is.
+<li> <`csv`> tells Enscribe the format of the data. You can write it in the <`<dataset>`> tag or in
+the <`<table>`> tag.
+<li> <`src="@harvest"`> points the table to the dataset: <`@`> and then its name. The <`@`> tells
+Enscribe that harvest is a dataset, not a file.
+</list>
+
+Here is the table that this example makes:
+
+<table src="@harvest" />
+
+Write the quotes around <`@harvest`>. Without them it does not work yet: Enscribe shows an error
+where the table would be (<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
+
+Enscribe does not yet show a caption on a table that points to a dataset
+(<a https://github.com/enscribejs/enscribe/issues/859 | #859>).
+
+If no dataset has the name you wrote, Enscribe shows a warning on the page. It does not yet show the
+warning in the terminal (<a https://github.com/enscribejs/enscribe/issues/862 | #862>).
+
+<# Formatting in a data table #>
+
+In a data table, Enscribe shows each cell as plain text: <`a **dry** year`> shows with its stars. To
+show formatting in a column, write the column's heading in <`parse-columns`>:
+
+<``` #code:tb-parse |
+<table csv parse-columns="note">
+crop,note
+Wheat,a **dry** year
+Rice,grown in `paddies`
+</table>
+```>
+
+<minipage #mp:tb-parse -numbered>
+<table csv parse-columns="note">
+crop,note
+Wheat,a **dry** year
+Rice,grown in `paddies`
+</table>
+</minipage>
+
+<list>
+<li> <`parse-columns="note"`> tells Enscribe to show formatting in the column whose heading is
+note. The other columns show exactly what you wrote.
+<li> To show formatting in several columns, separate their headings with commas:
+<`parse-columns="note, crop"`>.
+<li> To show formatting in every column, add the flag <`+parse-text`> instead.
+<li> To show formatting in every data table of the document, write
+<`<config parse-data-tables />`> once, at the start or the end of the document. The <`<config>`>
+tag sets an option for the whole document.
+</list>
+
+Enscribe does not yet show formatting in the header row of a data table, even with
+<`+parse-text`> (<a https://github.com/enscribejs/enscribe/issues/516 | #516>).
+
+These options do not work yet on a table that uses a dataset: Enscribe shows its cells exactly as
+you wrote them (<a https://github.com/enscribejs/enscribe/issues/517 | #517>).
+
+<# A table without a header row #>
+
+Add the flag <`-headers`> to show every row as an ordinary row:
+
+<``` #code:tb-headers |
+<table csv -headers>
+Wheat,3.1
+Rice,4.5
+</table>
+```>
+
+<minipage #mp:tb-headers -numbered>
+<table csv -headers>
+Wheat,3.1
+Rice,4.5
+</table>
+</minipage>
+
+You can add <`-headers`> to a <`<table md>`> too. Enscribe then shows its first row as an ordinary
+row. Write the line of dashes under the first row as usual. Without it, Enscribe shows a warning
+instead of the table.
+
+<# Cells that span rows or columns #>
+
+Write the table in HTML, and add <`rowspan`> or <`colspan`> to a cell:
+
+<``` #code:tb-span |
+<table caption="Plots by site">
+<tr><th rowspan="2">Site</th><th colspan="2">Plots</th></tr>
+<tr><th>Wet</th><th>Dry</th></tr>
+<tr><td>North</td><td>4</td><td>6</td></tr>
+<tr><td>South</td><td>3</td><td>5</td></tr>
+</table>
+```>
+
+<minipage #mp:tb-span -numbered>
+<table caption="Plots by site">
+<tr><th rowspan="2">Site</th><th colspan="2">Plots</th></tr>
+<tr><th>Wet</th><th>Dry</th></tr>
+<tr><td>North</td><td>4</td><td>6</td></tr>
+<tr><td>South</td><td>3</td><td>5</td></tr>
+</table>
+</minipage>
+
+<list>
+<li> <`rowspan="2"`> makes the cell "Site" span two rows.
+<li> <`colspan="2"`> makes the cell "Plots" span two columns.
+<li> <`caption="Plots by site"`> is the caption, as for any table.
+</list>
+
+Inside a cell, you can use Enscribe tags, such as <`<b | bold>`>.
+
+Write each cell in HTML, as <`<td>North</td>`>. Enscribe does not yet show a cell written as
+<`<td | North>`>: the cell comes out empty
+(<a https://github.com/enscribejs/enscribe/issues/865 | #865>).
+
+Enscribe does not yet show an HTML <`<caption>`> tag written inside the table
+(<a https://github.com/enscribejs/enscribe/issues/515 | #515>). Use <`caption=`> instead.
+
+<# Wide tables #>
+
+A table wider than the text scrolls sideways. You do not need to do anything.
+
+Enscribe does not yet place two tables side by side
+(<a https://github.com/enscribejs/enscribe/issues/116 | #116>).
+
+<data>
+<dataset #harvest csv>
+year,tonnes
+2023,120
+2024,135
+</dataset>
+</data>

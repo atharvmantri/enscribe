@@ -74,7 +74,7 @@ shorthand_examples:
 
       <table src="@sales" />
     ehtml: |
-      <table id="tab:sales">
+      <table>
         <thead><tr><th>quarter</th><th>revenue</th></tr></thead>
         <tbody>
           <tr><td>Q1</td><td>100</td></tr>

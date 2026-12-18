@@ -6,8 +6,6 @@
 </author>
 </meta>
 
-<config number-tables=false />
-
 <chapter src="argument-conventions.emd" | Argument conventions>
 <chapter src="primary-prose.emd" | Primary prose>
 <chapter src="emphasis-and-marking.emd" | Emphasis & marking>
@@ -21,5 +19,8 @@
 <chapter src="declarations-and-metadata.emd" | Declarations & metadata>
 <chapter src="config-options.emd" | Config options>
 <chapter src="structural-scaffolding.emd" | Structural scaffolding>
+<chapter src="tables.emd" | Tables>
+<chapter src="cross-references.emd" | Cross-references>
+<chapter src="citations.emd" | Citations>
 <chapter src="tags-across-lines.emd" | Tags across lines>
 <chapter src="multi-file-documents.emd" | Multi-file documents>
