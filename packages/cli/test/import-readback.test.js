@@ -121,7 +121,7 @@ function checkStoredTrees(trees) {
     // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
     else if ((stored['media-filter-sha256'] ?? null) !== mediaFilterSha256(stored.from)) problems.push(`${docName(source)}: its pictures were written out by another version of the filter, or before it`);
     else if ((stored['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(stored.from)) problems.push(`${docName(source)}: what Pandoc leaves out of it was said by another version of the filter, or before it`);
-    else if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree)) problems.push(`${docName(source)}: the LaTeX written in it was read by another version of the filter or the macro file, or not read`);
+    else if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree)) problems.push(`${docName(source)}: the LaTeX or the attributes' Markdown written in it was read by another version of the filters or the macro file, or not read`);
     else if (!Array.isArray(stored.tree?.log)) problems.push(`${docName(source)}: its tree was made before Pandoc's log was kept beside it`);
     else if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) problems.push(`${docName(source)}: its tree was read with another macro file than its table's`);
     else if ((stored['restated-sha256'] ?? null) !== restatedSha256(stored.from, source)) problems.push(`${docName(source)}: its tree was made of other restated forms than the importer gives Pandoc now`);

@@ -114,8 +114,9 @@ export function run_tests() {
       'See \\@ref(fig:fig-y) and \\@ref(fig:four).', ''].join('\n') }, 'g.Rmd');
     assert.equal(rmd.code, 0, rmd.said);
     assert.equal([...rmd.emd.matchAll(/<fig\b/g)].length, 2, `one figure each, none inside another, and none for a fig- label alone:\n${rmd.emd}`);
-    assert.match(rmd.emd, /<fig #fig:fig-y>\s*<caption \| Header words\.>/, rmd.emd);
-    assert.match(rmd.emd, /<fig #fig:four>\s*<caption \| Dash only\.>/, rmd.emd);
+    // The caption after the listing, as every figure with a body has it (#828: the chunk's caption read as Markdown).
+    assert.match(rmd.emd, /<fig #fig:fig-y>[^]*?```>\s*<caption \| Header words\.>\s*<\/fig>/, rmd.emd);
+    assert.match(rmd.emd, /<fig #fig:four>[^]*?```>\s*<caption \| Dash only\.>\s*<\/fig>/, rmd.emd);
     assert.ok(!/-numbered/.test(rmd.emd), rmd.emd);
     assert.deepEqual(unreached(rmd.emd), [], rmd.emd);
     const qmd = imported({ 'h.qmd': [...FRONT,

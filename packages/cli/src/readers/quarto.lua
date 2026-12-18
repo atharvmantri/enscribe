@@ -21,6 +21,10 @@
 -- The extensions of Pandoc's Markdown, so the reader is named with them (`quarto.lua-smart`).
 Extensions = pandoc.format.extensions 'markdown'
 
+-- The fields of Pandoc's reader options the reader hands on to the import's second call (Reader, at its end).
+OPTION_FIELDS = { 'abbreviations', 'columns', 'default_image_extension', 'extensions', 'indented_code_classes',
+  'standalone', 'strip_comments', 'tab_stop', 'track_changes' }
+
 -- A cell's opening fence, by the rule Quarto's engines use to find a cell (breakQuartoMd, Quarto
 -- 1.8.27): spaces, three or more backticks, spaces, then braces holding a language of letters and,
 -- after a space or a comma, the cell's label and options; after the braces, nothing but spaces. A
@@ -381,8 +385,10 @@ local function passages(doc, written)
   return doc
 end
 
-function Reader(inputs, opts)
-  local pasted = paste_includes(inputs)
+-- The reading of texts (`pasted`: each `{ name, text }`) as Pandoc's Markdown reader reads them after the pre-pass, each
+-- placeholder put back: what Reader does for the document once the files it names are pasted in, and what ReadText does
+-- for a text written in an attribute.
+local function read_sources(pasted, opts)
   local texts = {}
   for i, source in ipairs(pasted) do texts[i] = source.text end
   local whole = table.concat(texts, '\n')
@@ -452,11 +458,7 @@ function Reader(inputs, opts)
     return (text:gsub(SHORTCODE, function(sc) return placeholder('shortcode', sc, sc) end))
   end
   local sources = {}
-  local written = {} -- the passages written in the text, by their condition: where each stands, in order
-  for i, source in ipairs(pasted) do
-    sources[i] = { name = source.name, text = prepass(source.text) }
-    passages_written(source.text, source.origins, written)
-  end
+  for i, source in ipairs(pasted) do sources[i] = { name = source.name, text = prepass(source.text) } end
 
   -- Every extension of Pandoc's Markdown, on or off as the reader was named: a list of only the
   -- enabled ones would leave Pandoc's defaults on (`-smart` would not reach the reader).
@@ -561,5 +563,38 @@ function Reader(inputs, opts)
     end,
     Header = restore_attr, Div = restore_attr, Span = restore_attr, Table = restore_attr, Figure = restore_attr,
   }
+  return doc
+end
+
+function Reader(inputs, opts)
+  local pasted = paste_includes(inputs)
+  local written = {} -- the passages written in the text, by their condition: where each stands, in order
+  for _, source in ipairs(pasted) do passages_written(source.text, source.origins, written) end
+  local doc = read_sources(pasted, opts)
+  -- The options Pandoc gave this reader for the file, handed on in the tree's metadata: the import takes them out at
+  -- once, and its second call reads the Markdown written in an attribute with them, so a caption is read as the body was
+  -- ("Markdown written in an attribute"). Each as plain data: a list for a set.
+  local options = {}
+  for _, key in ipairs(OPTION_FIELDS) do
+    local value = opts[key]
+    if type(value) == 'userdata' or type(value) == 'table' then
+      local list = {}
+      for _, x in ipairs(value) do list[#list + 1] = x end
+      for x in pairs(value) do if type(x) == 'string' then list[#list + 1] = x end end
+      value = list
+    end
+    options[key] = value
+  end
+  doc.meta['enscribe-reader-options'] = pandoc.json.encode(options)
   return passages(doc, written)
+end
+
+-- A text written in an attribute, read as Quarto reads one with its own reader (`string_to_quarto_ast_inlines`, Quarto
+-- 1.11.9), by the import's second call ("Markdown written in an attribute"): read as the body is, with no file pasted in
+-- (Quarto pastes a file only where a line of the document names it), and its passages kept or left out by the
+-- document's metadata (`meta`), each one left out written with no line, since the text stands in no line of its own.
+function ReadText(text, opts, meta)
+  local doc = read_sources({ { name = 'attribute', text = text } }, opts)
+  doc.meta = meta
+  return passages(doc, {})
 end

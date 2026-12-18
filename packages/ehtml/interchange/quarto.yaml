@@ -966,6 +966,21 @@ import:
     limit: language
     note: "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none."
 
+  # A cell's option lines that YAML cannot read ("Code cells"; reply 46, ruled 2026-12-18): they give no option and stay
+  # in the cell's code, and the import, finding the cell in the file, writes an entry of what YAML said, at its line.
+  # Quarto stops the whole render there; an import always renders, and says what happened.
+  - id: quarto-cell-options-unread
+    from: QuartoCellOptionsUnread
+    example: |-
+      ```{python}
+      #| label: fig-probe
+      #| fig-cap: "unclosed
+      print(1)
+      ```
+    disposition: none
+    message: A cell's option lines could not be read as YAML, and stay in its code.
+    note: "One line for each thing YAML said, with the lines it named: \"A cell's option lines could not be read as YAML, and stay in its code: unexpected end of the stream within a double quoted scalar (line 9).\" Quarto stops there, naming the same line; the import keeps the cell as a listing of its lines and reads none of its options."
+
   # ── Callouts (#820, ruled 2026-12-17) ─────────────────────────────────────────────────────────────────
   # A callout is an aside with its kind and its title, labelled or not. Its title is `title=`, or else a heading that is
   # its first block, taken in; with neither it has none (Quarto's word is not put in). A labelled one is numbered by its
