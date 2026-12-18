@@ -373,11 +373,13 @@ Site chrome is minimal and mostly metadata:
   it is (#782). In a wide window, 900 px and up, where the rails stay beside the page too, the website says so
   once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`), in the website's
   stylesheet (`WEBSITE_NAV_CSS`), the one place its value is written. The bar is at
-  least that tall, its menu wrapping inside it rather than adding a row below the brand; the rails and the
-  floating docks stick below it; and a heading opened by its address (from a contents list, a `#` link or
-  another page) stands below it with a little room, because the page, the element that scrolls, keeps that
-  much clear at its top (`scroll-padding-top`). One limit: a menu that needs a third row at that width makes
-  the bar taller than it says. In a narrower window the bar is as it was: it stays in place and takes as many
+  least that tall; the rails and the floating docks stick below it; and a heading opened by its address (from a
+  contents list, a `#` link or another page) stands below it with a little room, because the page, the element
+  that scrolls, keeps that much clear at its top (`scroll-padding-top`). The menu takes the width the site's name
+  and the corner leave it and wraps inside the bar, which holds two rows of it. That is the limit: a longer name
+  or menu needs more rows, and the bar grows past what it says by as much, so a heading opened by its address
+  stands that much under it. Where the name and the corner leave the menu less than its widest entry, the corner
+  takes a row of its own, as it always did, rather than pushing past the window's edge. In a narrower window the bar is as it was: it stays in place and takes as many
   rows as its menu needs, so it can cover a heading opened by its address. Whether it should stay in place
   there or scroll away with the page waits for Ariel (#782).
 
