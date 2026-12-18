@@ -125,11 +125,12 @@ atref           ::= "@" identifier
 class           ::= "." tag_name
 keyword         ::= tag_name "=" value
 value           ::= quoted_string | unquoted_value
-unquoted_value  ::= (identifier_start | "#" | ".") identifier_cont*
-                    (* #291: a keyword value may begin with "#" or "." —
-                       href=#anchor, href=.foo — matching the quoted form.
-                       Scoped to value position: id and positional still use
-                       identifier and may not start with "#" or "." *)
+unquoted_value  ::= (identifier_start | "#" | "." | "-" | "+" | "@") identifier_cont*
+                    (* #291, #849: a keyword value may begin with "#", ".",
+                       "-", "+" or "@" — href=#anchor, href=.foo,
+                       href=-notes.pdf, n=+5, data=@x — matching the quoted
+                       form. Scoped to value position: id and positional still
+                       use identifier and may not start with them *)
 
 quoted_string   ::= '"' ( '\' ( '"' | '\' ) | [^"\n] )* '"'
                   | "'" ( '\' ( "'" | '\' ) | [^'\n] )* "'"
@@ -194,7 +195,7 @@ The **default is chosen independently of the name** (naming ≠ default). A posi
 
 Identifiers are the values of `#id` attributes, `@ref` attributes, `key=value` keyword values (when unquoted), and positional arguments. An identifier is a sequence of non-delimiter characters where the first character is not a syntactic prefix (`+`, `-`, `#`, `.`, `@`, `=`). Mid-identifier, prefix characters including `=` are allowed as literal data — so `fig:body-cross-section`, `my-cool-id`, `v1.2.3`, and `https://example.com?q=value` are all valid identifiers. Whitespace and the structural delimiters (`<`, `>`, `|`, `"`, `'`, `[`, `]`, `,`) are never allowed in identifiers; values containing those characters must be quoted. A line ending is whitespace whichever way the file was saved: an identifier ends at a Windows line ending (`\r\n`) exactly as at a Unix one (`\n`), and no value holds a carriage return because of how its file was saved.
 
-The one exception is the **unquoted value in keyword position** (after `=`): it follows the identifier rule but may *additionally* begin with `#` or `.`, so `<a href=#section-2>` and `<a href=.foo>` parse as `href="#section-2"` / `href=".foo"` without quoting — matching the quoted form. This relaxation is scoped to value position; a bare `#id` or `.class` (no `=`) is still an id/class declaration, never a value (#291).
+The one exception is the **unquoted value in keyword position** (after `=`): it follows the identifier rule but may *additionally* begin with `#`, `.`, `-`, `+` or `@`, so `<a href=#section-2>`, `<a href=.foo>` and `<a href=-notes.pdf>` parse as `href="#section-2"` / `href=".foo"` / `href="-notes.pdf"` without quoting — matching the quoted form. A value begins straight after the `=` and ends at the first space, and `title = x`, with spaces round the `=`, is no setting at all, so a sign straight after `=` can only begin the value (#291; #849, ruled 2026-12-18). This relaxation is scoped to value position; a bare `#id`, `.class`, `-flag`, `+flag` or `@ref` (no `=`) is still what it was, never a value.
 
 An unquoted item of a bracketed list is read by its own rule (`list_item` above; `escape-rules-spec.md`, "Bracketed list items"): any characters but `,`, `[` and `]`, with the spaces and line breaks inside it kept and none at its edges.
 
@@ -1026,7 +1027,7 @@ These were open questions that were settled during implementation.
 
 - **Sigil tags without `|`: no attribute parsing; body type follows the sigil family.** When no `|` is present, the entire body between the opening sigil and the mirrored closer becomes the node's `content` and no attribute parsing occurs. Attributes on sigil tags always require `|`. Whether that body is opaque depends on the sigil family — math (`$`, `$$`) and code (`` ` ``, `` ``` ``) sigils carry opaque content (`isOpaqueContent: true`); hash sigils (`#`, `##`, `###`) carry prose-bearing content that is recursively parsed (`isOpaqueContent: false`). Examples: `<# Introduction #>` → `content: " Introduction "`, `isOpaqueContent: false`, content recursively parsed (no attributes). `<# #intro | Introduction #>` → `id: "intro"`, `content: " Introduction "`, same opacity rule. `<$ x + y $>` → `content: " x + y "`, `isOpaqueContent: true` (no attributes).
 
-- **Unquoted keyword values: `-` / `+` / `@` allowed mid-token, not at value-start.** After `=`, an unquoted value may *contain* `-`, `+`, or `@` as literal data — they are `identifier_cont` characters — so `src=my-file.jpg`, `key=a+b`, and `key=a@b` parse without quoting. But the value's **first** character may not be `-`, `+`, `@`, `[`, or `=`: those are excluded from `identifier_start` (and `[` is a structural delimiter), so a value that *starts* with one is **not admitted** — the `key=value` falls through and is mis-read as a positional (`<a href=-5>` → `href="href=-5"`, `<a href=@x>` → `href="href=@x"`). Such values **must be quoted**: `href="-5"`, `data="@x"`. The one relaxation: an unquoted value **may** start with `#` or `.` (`<a href=#section-2>`, `<a href=.foo>`), via `unquoted_value` (#291); the rare leading-`+`/`-`/`@`/`[` cases were deliberately left requiring quotes — no grammar change. (In positional or attribute-name position `-` is likewise excluded at the start, where it disambiguates `-flag`.)
+- **Unquoted keyword values: any character of a value may begin it** (#849, ruled 2026-12-18). After `=`, an unquoted value may begin with, and contain, `-`, `+` or `@` as literal data, as it may `#` and `.` (#291): `href=-notes.pdf`, `n=+5`, `data=@x`, `src=my-file.jpg`, `key=a+b`. The value begins straight after the `=` and ends at the first space; with spaces round the `=` (`title = x`) there is no setting. Until #849 a value beginning with `-`, `+` or `@` was not admitted: the `key=value` fell through and was misread as one positional (`<a href=-5>` → `href="href=-5"`), and on a tag that takes no positional it vanished (a figure's `src=-pic.png` lost its picture), with no message. A value still may not begin with `[` (a bracketed list), `=`, or a quote mark (a quoted value).
 
 - **`[` terminates a value; `key=[…]` is not a bracketed-value form (by design).** `[` is a structural delimiter, so after `=` it ends the value — `<a href=[#x]>` does **not** bind `[#x]` to `href` (the value comes out empty: `href="href="`). A literal value containing `[` must be **quoted**: `href="[#x]"`. There is deliberately no `key=[…]` list-value syntax: multi-value attributes use comma/space-separated tokens (e.g. `<cite smith2024, jones2024>`), and the bracketed-list form `<cite [a, b]>` is a **positional**, not a keyword value. Closed by design (#303): bracket-as-list-value is a data-format idiom (YAML/TOML), not an attribute-syntax one, no use case drove it, and enscribe already has the comma/space multi-value convention — no grammar change.
 
