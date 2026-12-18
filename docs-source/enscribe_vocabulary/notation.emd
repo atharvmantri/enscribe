@@ -91,11 +91,27 @@ whitespace in code is significant and visible to the reader. (#327)*
 its header's label and options in `options`, kept for export and not shown. Nothing
 runs.*
 
-<code #code:sh-code-block-3>
+<code-block #code:sh-code-block-3>
+```python #code:fence
+print(1)
+```
+</code-block>
+
+<minipage #mp:sh-code-block-3>
+```python #code:fence
+print(1)
+```
+</minipage>
+
+*A Markdown fence is the same code block. Its first line is read as the
+sign's opener, so it takes an id, classes and attributes as the sign does.
+Its text is the lines between the fences. (#480)*
+
+<code #code:sh-code-block-4>
 <``` this is all content ```>
 </code>
 
-<minipage #mp:sh-code-block-3>
+<minipage #mp:sh-code-block-4>
 <``` this is all content ```>
 </minipage>
 

@@ -677,8 +677,9 @@ function doRewrite(command, opts, diag) {
   const file = new VFile({ path: opts.input });
   // Only parse + recursive-content + the normalize-to-canonical gate run (the structural
   // plugins are intentionally NOT run — see liftToCanonicalMdast); the tree is then
-  // serialized back to source.
-  return writeSource(liftToCanonicalMdast(src), file, diag, target);
+  // serialized back to source. What the gate says goes on the run's file, as the importers' does
+  // (writeImported), and reaches the seam with what the writer says (#480).
+  return writeSource(liftToCanonicalMdast(src, { file }), file, diag, target);
 }
 
 function doImportJats(opts, diag) {
@@ -1407,7 +1408,10 @@ export function run(argv, io = {}) {
           }
           // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the
           // icons and the picture a page names are files the built site holds.
-          if (result.siteAssets) copyFolderGuarded(result.siteAssets, join(opts.output, 'assets'));
+          if (result.siteAssets) {
+            const notCopied = copyFolderGuarded(result.siteAssets, join(opts.output, 'assets'));
+            if (!opts.quiet) for (const { path, why } of notCopied) console.warn(`enscribe build (website): assets/${path} ${why}, so it was not copied`);
+          }
           if (!opts.quiet) {
             out.write(`Wrote ${result.pages.size} website pages to ${opts.output}/ (home at root; ${result.assets.length} page assets)\n`);
             for (const [path, copy] of result.copies) {

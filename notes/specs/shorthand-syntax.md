@@ -390,7 +390,7 @@ Inside opaque content:
 - `<` and `>` are not special.
 - `|` is not special.
 - The closer is the only escape from opaque mode.
-- Whitespace is preserved exactly.
+- Whitespace is preserved exactly, but for one line break: **a code block's text begins on the line after its opener.** Where the opener of a code block ends its line (`` <``` python | ``, `<code-block python>`), the line break after it (`\n`, or `\r\n` in a file whose lines end so) is not part of the text, in the sign as in the long form. It is one rule, asked by both (#480). Every other character is kept: a blank first line the author wrote, and the spaces around the text of a sign written on one line (#327). So the sign, the long form and a Markdown fence hold one text.
 
 This is what allows enscribe to embed CSV, TSV, LaTeX, code, mermaid, and other DSLs without any escaping mechanism.
 

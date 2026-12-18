@@ -1362,9 +1362,11 @@ const registersOnParser = () => unified().use(remarkParse).use(languageParser())
  * @param {object} [options]
  * @param {boolean} [options.recover=false] - read an unclosed tag as the page reads it (the render's
  *   recovery), not as typed: the Pandoc export's tree (#536); `lift` leaves it off.
+ * @param {import('vfile').VFile} [options.file] - the file what the gate says goes on; without one it goes on
+ *   a fresh file no one reads. `lift` and `lower` give their run's file (#480).
  * @returns {import('mdast').Root} the post-normalize mdast tree.
  */
-export function liftToCanonicalMdast(source, { recover = false } = {}) {
+export function liftToCanonicalMdast(source, { recover = false, file } = {}) {
   // Parse once registers-on so applyStrictModeReparse (which runs detectStrictMode) can
   // find <config strict-mode>.
   const tree = registersOnParser().parse(source);
@@ -1393,8 +1395,9 @@ export function liftToCanonicalMdast(source, { recover = false } = {}) {
     .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, ...(recover ? { recover: recoverUnclosed } : {}) })
     .runSync(outerTree);
   // Recursive content reads nothing from its file but a strict mode this path never flags, so the
-  // gate's steps run as a run of their own (#187: they are stated once, in canonicalizeTree).
-  return canonicalizeTree(outerTree);
+  // gate's steps run as a run of their own (#187: they are stated once, in canonicalizeTree). What the
+  // gate says goes on `file`, the caller's, when one is given: `lift` and `lower` report it (#480).
+  return canonicalizeTree(outerTree, file);
 }
 
 /**

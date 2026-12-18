@@ -29,7 +29,7 @@
 
 import { CliError } from './lib/cli-error.js';
 import { createHash } from 'node:crypto';
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, lstatSync, readdirSync } from 'node:fs';
 import { join, dirname, extname, basename } from 'node:path';
 import { VFile } from 'vfile';
 import {
@@ -380,10 +380,18 @@ const SHARED_PICTURE = 'icon-512.png';
  */
 function readSiteAssets(masterDir) {
   const dir = join(masterDir, 'assets');
+  let kind;
+  try { kind = statSync(dir); } catch {
+    // Not there, or a link to nothing: a site with no assets folder has none, and a link to nothing is said (reply 22).
+    let link = false;
+    try { link = lstatSync(dir).isSymbolicLink(); } catch { /* not there */ }
+    return { dir: null, files: new Set(), said: link ? 'assets is a link that points to nothing, so it was not copied' : null };
+  }
+  if (!kind.isDirectory()) return { dir: null, files: new Set(), said: 'assets is not a folder, so it was not copied' };
   let names;
-  try { names = readdirSync(dir); } catch { return { dir: null, files: new Set() }; }
+  try { names = readdirSync(dir); } catch (e) { throw new CliError(`cannot read ${dir}: ${e.code === 'EACCES' ? 'permission denied' : e.message}`); }
   const isFile = (name) => { try { return statSync(join(dir, name)).isFile(); } catch { return false; } };
-  return { dir, files: new Set(names.filter(isFile)) };
+  return { dir, files: new Set(names.filter(isFile)), said: null };
 }
 
 /** Escape a string for use inside an HTML double-quoted attribute value. */
@@ -437,6 +445,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   const warnings = [];
   // #727: the icons the site has, and its shared picture only at the address the build was told.
   const siteAssets = readSiteAssets(masterDir);
+  if (siteAssets.said) warnings.push(siteAssets.said);
   const icons = SITE_ICONS.filter((icon) => siteAssets.files.has(icon.file));
   const picture = siteBaseUrl && siteAssets.files.has(SHARED_PICTURE) ? `${siteBaseUrl}assets/${SHARED_PICTURE}` : null;
 

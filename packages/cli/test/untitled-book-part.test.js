@@ -135,6 +135,8 @@ export function run_tests() {
     // stored "before" is main at be41ee5f (fixtures/untitled-book-part/glossary-main-surfaces.json): every
     // surface must give main's bytes — except the separate pages of an untitled glossary, where main named
     // the glossary's page and rail entry from its whole text (the #506 defect); there the #506 rule is pinned.
+    // And the glossary that holds a fence: since #480 a fence is the code block, so its code reaches JATS (#762)
+    // and lift and lower write it as the sign; its jats, lift and lower surfaces were stored again then.
     block('A glossary holds its entries: unchanged from main', () => {
       const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @term:alpha> and <ref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";

@@ -36,8 +36,12 @@ export const CLASSES = {
     root: 'packages/cli/src/jats-import — `import-jats` refuses a book (BITS), so no book construct comes back',
     owner: 'import-jats: read a BITS book (#580)',
   },
+  D1: {
+    root: 'packages/enscribe/src/interpreter (a code block\'s `src="@id"`) — the code a dataset gives a code block has no final line break, which a code block written in the page has, so an import gives one back',
+    owner: 'Found while building fenced-code (#837)',
+  },
   G1: {
-    root: 'packages/enscribe/src/interpreter (the gate) — a Markdown fence is not made a <code-block>, nor a `>` quotation a <blockquote>, so the exporter never sees them',
+    root: 'packages/enscribe/src/interpreter (the gate) — a `>` quotation is not made a <blockquote>, nor `---` an <hr>, so the exporter never sees them',
     owner: 'gate-native-blocks (#480)',
   },
   M1: {
@@ -75,7 +79,7 @@ export const KNOWN_FAILURES = {
   'pandoc import figure-other-blocks': { from: ['K2'] },
   // The export rows of Pandoc's tree (#536).
   // LaTeX's own rows, run through the file Pandoc's LaTeX writer makes and the tree its reader reads back.
-  'pandoc export code-block-src': { 'round trip': ['G1'] },
+  'pandoc export code-block-src': { 'round trip': ['D1'] },
   'pandoc export bib-entry': { from: ['B1'] },
   'pandoc export minipage': { converter: ['E1'] },
   'pandoc export book-part-subtitle': { converter: ['E1'] },
@@ -111,7 +115,7 @@ export const KNOWN_FAILURES = {
   'jats export cite-two-keys': { 'round trip': ['X2', 'M1'] },
   'jats export code-block': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export code-block-caption': { to: ['X2'], back: ['X2', 'M1'] },
-  'jats export code-block-fence': { to: ['G1', 'X2'], 'round trip': ['G1', 'X2', 'M1'], back: ['G1', 'X2', 'M1'] },
+  'jats export code-block-fence': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export code-block-sigil': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export date-type': { to: ['X2'], 'round trip': ['X2', 'M1'], back: ['X2', 'M1'] },
   'jats export display-math-unnumbered': { back: ['M1'] },

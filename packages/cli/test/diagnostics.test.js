@@ -331,6 +331,31 @@ export async function run_tests() {
     }
   }
 
+  // What the gate says while the command reads the document reaches the seam too (#480): the commands that
+  // write the document again are where words the gate drops are lost for good (delivery-modes.md, "Commands that
+  // write source"). A fence whose first line the reader of the sign's opener cannot read: the code is kept, the
+  // words after its language are dropped, and each command names them, as render does.
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-rewrite-'));
+    try {
+      const fence = join(dir, 'fence-words.emd');
+      writeFileSync(fence, 'Alpha.\n\n```python title="demo\nx = 1\n```\n', 'utf8');
+      const rendered = invoke(['render', fence, '--fragment', '--no-embed']).err;
+      assert.ok(rendered.includes('title="demo') && rendered.includes('1 × code-block:fence-words'), `render names the words it did not read: ${rendered}`);
+      for (const argv of REWRITE_COMMANDS) {
+        const name = argv.join(' ');
+        const { out, err } = runBothWays(argv, fence, dir);
+        assert.ok(out.includes('x = 1') && !out.includes('demo'), `${name}: the code is written, the words are not: ${out}`);
+        assert.ok(err.includes('title="demo'), `${name}: channel 1 names the words it did not read: ${err}`);
+        assert.ok(err.includes('diagnostics summary — 1 message in 1 file') && err.includes('1 × code-block:fence-words'),
+          `${name}: channel 2 counts the one message under the gate's rule: ${err}`);
+      }
+      console.log('PASS: diagnostics — lift / lower: what the gate says while the command reads the document is reported (a fence\'s words not read)');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   // ── CLI: the importers' --emd — the same writer, the same file (#489) ────────────────
   // Their report now follows the write, so a serializer event would land on the file that
   // already holds the importer's own messages. No importer input yields a serializer event

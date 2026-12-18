@@ -99,6 +99,7 @@ import { run as runMasterWebsiteLive } from './master-website-live.test.js';
 import { run as runSingleFileDoc } from './single-file-doc.test.js';
 import { run as runAlwaysRenderRecovery } from './always-render-recovery.test.js';
 import { run as runCodeBlockFenceParity } from './code-block-fence-parity.test.js';
+import { run as runFencedCode } from './fenced-code.test.js';
 import { run as runSaveSingleFile } from './save-single-file.test.js';
 import { run as runLiveEditLoop } from './live-edit-loop.test.js';
 import { run as runLiveEditSmoke } from './live-edit-smoke.test.js';
@@ -154,6 +155,7 @@ const suites = [
   ['handlers/code-block',          runCodeBlockHandler],
   ['always-render-recovery',       runAlwaysRenderRecovery],
   ['code-block-fence-parity',      runCodeBlockFenceParity],
+  ['fenced-code',                  runFencedCode],
   ['handlers/inline-code',         runInlineCodeHandler],
   ['handlers/table',               runTableHandler],
   ['katex-css',                    runKatexCss],

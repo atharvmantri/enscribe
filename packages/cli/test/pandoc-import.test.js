@@ -150,15 +150,14 @@ export function run_tests() {
 
   // ── a code block keeps its classes: its first class is its language, and `<code-block>` has classes
   //    (packages/ehtml/elements/code-block.md), so the others are kept on the tag. A block with only a
-  //    language, and no id, is the Markdown fence it was.
+  //    language is the code block too: the gate keeps one for every spelling (#480).
   {
     const block = (classes, id = '') => convertPandoc({ meta: {}, blocks: [{ t: 'CodeBlock', c: [[id, classes, []], 'x = 1'] }] });
     const [tag] = tagged(block(['python', 'numberLines', 'probe']), 'code-block');
     assert.equal(tag?.positional?.[0], 'python', 'the first class is the language');
     assert.deepEqual(tag?.classes, ['numberLines', 'probe'], 'the other classes are kept');
-    const fence = block(['python']).children[0];
-    assert.equal(fence.type, 'code', 'a code block with only a language is a Markdown fence');
-    assert.equal(fence.lang, 'python');
+    const [plain] = tagged(block(['python']), 'code-block');
+    assert.ok(plain?.positional?.[0] === 'python' && plain.content === 'x = 1\n', 'a code block with only a language is the code block, its text its lines');
     const [withId] = tagged(block(['python'], 'listing-one'), 'code-block');
     assert.ok(withId?.id === 'listing-one' && withId.classes.length === 0, 'an id still makes the tag, with no class');
     console.log('PASS: pandoc-import — a code block keeps its classes');
@@ -658,7 +657,7 @@ export function run_tests() {
     assert.equal(tagged(tree, 'bibliography').length, 0, 'no <bibliography> is written: the pipeline places the list');
     assert.ok(tree.children.some((n) => n.type === 'thematicBreak'), 'HorizontalRule → thematic break');
     assert.ok(tree.children.some((n) => n.type === 'list'), 'BulletList → list');
-    assert.ok(tree.children.some((n) => n.type === 'code' && n.lang === 'python'), 'CodeBlock → code (lang)');
+    assert.ok(tagged(tree, 'code-block').some((n) => n.positional?.[0] === 'python'), 'CodeBlock → <code-block> (its language), the code block the gate keeps (#480)');
     console.log('PASS: pandoc structure + inline + metadata conversion');
   }
 

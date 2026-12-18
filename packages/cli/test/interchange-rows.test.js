@@ -432,8 +432,10 @@ const FALSE_ROWS = [
   // JATS has one `<bold>` for `<strong>` and `<b>`: `<b>` comes back, and renders differently.
   { label: 'F4', format: 'jats', direction: 'export', id: 'strong', check: 'round trip', what: 'a false `round-trip: maps`', change: withRow({ 'round-trip': 'maps' }) },
   { label: 'F5', format: 'jats', direction: 'export', id: 'em', check: 'back', what: '`back: em`, where `<i>` comes back', change: withRow({ back: 'em' }, { back: sel('em') }) },
-  { label: 'S1', format: 'jats', direction: 'export', id: 'code-block-fence', check: 'to', what: 'a lost fence said to degrade to `<p>`, which the example\'s other paragraphs make',
-    change: withRow({ disposition: 'degrades', to: 'p', back: 'p', 'round-trip': 'degrades' }, { to: sel('p'), back: sel('p') }) },
+  // A construct the export loses, between two paragraphs: only the word rule sees the claim is false. (Until #480 it
+  // was the fence, which the export lost; a fence is the code block now, and the Markdown quotation is still lost.)
+  { label: 'S1', format: 'jats', direction: 'export', id: 'blockquote-md', check: 'to', what: 'a lost quotation said to degrade to `<p>`, which the paragraphs round it make',
+    change: withRow({ example: 'Alpha.\n\n> A short quotation.\n\nBravo.', disposition: 'degrades', to: 'p', back: 'p', 'round-trip': 'degrades' }, { to: sel('p'), back: sel('p') }) },
   { label: 'S2', format: 'jats', direction: 'export', id: 'title', check: 'to', what: '`to: article-meta`, the element round the title', change: withRow({ to: 'article-meta' }, { to: sel('article-meta') }) },
   { label: 'S3', format: 'jats', direction: 'export', id: 'title-inline', check: 'to', what: '`to: article-meta` on a variant whose frame is only its example', change: withRow({ to: 'article-meta' }, { to: sel('article-meta') }) },
   { label: 'S4', format: 'jats', direction: 'export', id: 'note-margin', check: 'choice', what: 'the margin-notes default changed to `fn`',

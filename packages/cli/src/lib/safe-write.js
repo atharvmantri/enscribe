@@ -36,23 +36,52 @@ export function copyFileGuarded(src, dest) {
 }
 
 /** cpSync (recursive dir copy), but an fs failure becomes a clean CliError naming the destination. */
+/** A source that cannot be read, as a clean error naming it (the destination's words, in fsCliError, do not fit). */
+function readError(path, e) {
+  if (e.code === 'EACCES') return new CliError(`cannot read ${path}: permission denied`);
+  return new CliError(`could not read ${path}: ${e.message}`);
+}
+
 /**
  * Copy a folder as files (#727): each file inside, at any depth, and each link as the file or folder it points to, as
  * a page's own files are copied (copyFileGuarded follows a link). So a built site holds the files its pages name, not
- * links that lead outside it. A link to nothing is passed over; a folder reached twice through links is copied once.
+ * links that lead outside it. What cannot be copied is returned, with what it is, for the caller to say (reply 22:
+ * "Just report what actually happened"): a link that points to nothing, a link that leads round in a loop, a link to a
+ * folder that holds it (followed, it would never end), and an entry that is neither a file nor a folder. Anything
+ * else that cannot be read is a clean error, as a file that cannot be copied is.
  * (Node's cpSync copies a link inside a folder as a link, even when told to follow links.)
+ * @returns {Array<{ path: string, why: string }>} paths inside `src` (`sub/old.png`) and what each is
  */
-export function copyFolderGuarded(src, dest, seen = new Set()) {
+export function copyFolderGuarded(src, dest) {
+  const notCopied = [];
   let real;
-  try { real = realpathSync(src); } catch (e) { throw fsCliError('copy from', src, e); }
-  if (seen.has(real)) return;
-  seen.add(real);
+  try { real = realpathSync(src); } catch (e) { throw readError(src, e); }
+  copyInto(src, dest, '', [real], notCopied);
+  return notCopied;
+}
+
+// `above`: the real paths of this folder and the folders that hold it. A link back to one of them is not followed; a
+// link to a folder beside it is copied, under the link's name, as the folder itself is under its own.
+function copyInto(src, dest, inside, above, notCopied) {
+  let entries;
+  try { entries = readdirSync(src, { withFileTypes: true }); } catch (e) { throw readError(src, e); }
   mkdirGuarded(dest);
-  for (const name of readdirSync(src)) {
-    let entry;
-    try { entry = statSync(join(src, name)); } catch { continue; }   // a link to nothing
-    if (entry.isDirectory()) copyFolderGuarded(join(src, name), join(dest, name), seen);
-    else if (entry.isFile()) copyFileGuarded(join(src, name), join(dest, name));
+  for (const entry of entries) {
+    const from = join(src, entry.name);
+    const path = inside ? `${inside}/${entry.name}` : entry.name;
+    let target;
+    try { target = statSync(from); } catch (e) {
+      if (entry.isSymbolicLink() && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) { notCopied.push({ path, why: 'is a link that points to nothing' }); continue; }
+      if (entry.isSymbolicLink() && e.code === 'ELOOP') { notCopied.push({ path, why: 'is a link that leads round in a loop' }); continue; }
+      throw readError(from, e);
+    }
+    if (target.isDirectory()) {
+      let real;
+      try { real = realpathSync(from); } catch (e) { throw readError(from, e); }
+      if (above.includes(real)) { notCopied.push({ path, why: 'is a link to a folder that holds it' }); continue; }
+      copyInto(from, join(dest, entry.name), path, [...above, real], notCopied);
+    } else if (target.isFile()) copyFileGuarded(from, join(dest, entry.name));
+    else notCopied.push({ path, why: 'is neither a file nor a folder' });
   }
 }
 

@@ -121,7 +121,8 @@ where <$k$> depends on the cup. <ref @eqn:cooling> has one free constant, and <r
 
 <sub-section #fitting-the-constant | Fitting the constant>
 
-<``` .cell r |#| label: fit
+<``` .cell r |
+#| label: fit
 k <- log(2) / 6.5
 k
 ```>
@@ -158,7 +159,8 @@ where <$k$> depends on the cup. Equation (<ref @eqn:cooling format=number>) has 
 <fig #fig:curve>
 <caption | The temperature of one cup over twenty minutes.>
 
-<``` .cell r options='curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."' |knitr::include_graphics("cooling.png")
+<``` .cell r options='curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."' |
+knitr::include_graphics("cooling.png")
 ```>
 </fig>
 </code-block>

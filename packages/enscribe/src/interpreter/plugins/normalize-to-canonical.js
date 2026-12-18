@@ -60,7 +60,8 @@ import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
 import { walkNormalize } from '../../core/walkers/walk-normalize.js';
 import { discover } from '../../core/walkers/discover.js';
-import { SIGIL_TO_TAGNAME, isSigilTagname } from '../../core/tagname-sigil-map.js';
+import { SIGIL_TO_TAGNAME, TAGNAME_TO_SIGIL, isSigilTagname } from '../../core/tagname-sigil-map.js';
+import { textOfLines } from '../../core/code-block-text.js';
 import {
   STRUCTURED_ELEMENTS,
   isStructuredElement,
@@ -79,6 +80,7 @@ import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.j
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
+import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
@@ -233,6 +235,70 @@ if (_tableHandler !== 'table') {
   throw new Error(
     `normalize-to-canonical: expected getContentHandler('table') === 'table', got '${_tableHandler}'`,
   );
+}
+
+// ─── Markdown fence → the canonical code block (#480) ─────────────────────────
+//
+// A code block is ONE node in three spellings: a Markdown fence (``` or ~~~), the sign <``` … ```> and the
+// long form <code-block>…</code-block>. All three leave the gate as the `code-block` node, as the bare and the
+// tagged pipe table leave it as one table (below). A fence arrives with its text, read by the Markdown
+// library, and is given the rest by the reader of the sign's opener:
+//   text         the lines between the fences, each ending with a line break (textOfLines, core/code-block-text.js):
+//                what the sign and the long form hold, their code beginning on the line after the opener.
+//   attributes   its first line, read as the sign's opener is: the gate hands the document's inner parser the
+//                sign spelled with that line (as it hands a tagged table's rows to the same parser) and takes
+//                the fields the sign is read with (defaultEnscribeTagAttrs), its @ words among them. So an id,
+//                classes and attributes on a fence mean what they mean on the sign, and words the page does not
+//                show are kept.
+// A first line that reader cannot read loses nothing: its first word alone is asked of the same reader, and
+// gives the language where it is read; the code shows, and the run names the words not read. Every attribute
+// the block holds is one the sign's reader gave, so the sign the writer writes reads back as the same block. Indented code is the same node to the
+// Markdown library, so it is this code block too, with no first line (turning it off is #480's).
+// (interpreter.md, "Fenced code: one node in three spellings".)
+
+/**
+ * A Markdown `code` node as the canonical code block: its text, and the attributes its first line is read with.
+ * @param {object} node - the Markdown library's `code` node (`lang`: the first word of the first line, `meta`: the rest)
+ * @param {object} file - unified VFile (may be a plain object with .message)
+ * @param {object} [run] - the gate run, which holds the document's inner parser
+ * @returns {object} - a `code-block` enscribeTag
+ */
+function fencedCodeToCodeBlockTag(node, file, run) {
+  const tag = makeOpaqueTag('code-block', textOfLines(node.value ?? ''), { contentHandler: getContentHandler('code-block') });
+  return standingWhere(node, Object.assign(tag, fenceOpener(node, file, run)));
+}
+
+/** The attributes a fence's first line is read with, by the reader of the sign's opener. */
+function fenceOpener(node, file, run) {
+  if (node.lang == null) return {};
+  if (!run?.processor) {
+    throw new Error(
+      'normalize-to-canonical: a fence reached the gate with a first line, and the gate was given no parser ' +
+      'to read it with. Pass the document\'s inner parser: .use(enscribeNormalizeToCanonical, { processor }).',
+    );
+  }
+  const line = node.meta ? `${node.lang} ${node.meta}` : node.lang;
+  const read = signOpener(line, run);
+  if (read) return read;
+  const language = node.meta ? signOpener(node.lang, run) : null;
+  file?.message?.(language
+    ? `the words after this fence's language are not read, and are not kept: ${node.meta}. ` +
+      'A fence\'s first line is read as the opener of the code sign <``` … |>.'
+    : `this fence's first line is not read, so the code has no language: ${line}. ` +
+      'A fence\'s first line is read as the opener of the code sign <``` … |>.',
+    node, 'code-block:fence-words');
+  return language ?? {};
+}
+
+/**
+ * What the reader of the sign's opener reads `line` as: the attribute fields of the sign spelled with it and an
+ * empty text, or null where it is not read as an opener (the sign then holds more than that empty text).
+ */
+function signOpener(line, run) {
+  const sign = TAGNAME_TO_SIGIL['code-block'];
+  const [read, ...rest] = run.processor.parse(`<${sign} ${line} |\n${sign}>`).children ?? [];
+  if (read?.type !== 'enscribeTag' || read.content !== '' || rest.length > 0) return null;
+  return Object.fromEntries(Object.keys(defaultEnscribeTagAttrs()).map((field) => [field, read[field]]));
 }
 
 // ─── Markdown pipe table → the canonical <table md> node (#280, #478) ─────────
@@ -1054,6 +1120,12 @@ const NORMALIZATIONS = [
     predicate: (node) => node.type === 'math',
     normalize: (node) =>
       standingWhere(node, makeOpaqueTag('display-math', node.value, { contentHandler: _mathDisplayHandler })),
+  },
+
+  // Markdown: fenced (and indented) code → the code block, its first line read as the sign's opener (#480).
+  {
+    predicate: (node) => node.type === 'code',
+    normalize: (node, file, run) => fencedCodeToCodeBlockTag(node, file, run),
   },
 
   // remark-gfm: pipe table

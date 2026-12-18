@@ -373,6 +373,7 @@ The delegated-parser group's mapping:
 | `inlineMath`   | `remark-math` | `enscribeTag { tagname: '$',  isOpaqueContent: true,  contentHandler: 'math' }` |
 | `math`         | `remark-math` | `enscribeTag { tagname: '$$', isOpaqueContent: true,  contentHandler: 'math-display' }` |
 | `table`        | `remark-gfm`  | `enscribeTag { tagname: 'table', positional: ['md'], isOpaqueContent: true, contentHandler: 'table', content: <the pipe rows>, _parsedCells: <the cells> }` |
+| `code`         | Markdown      | `enscribeTag { tagname: 'code-block', isOpaqueContent: true, contentHandler: 'code-block', content: <the lines between the fences>, <the attributes its first line is read with> }` |
 
 A Markdown table is one node in two spellings. The bare table and
 `<table md>…</table>` both leave the gate holding the pipe rows as `content`
@@ -382,6 +383,11 @@ The bare table's rows come from the parser (the from-markdown extension keeps
 them on the mdast node); the tagged table's cells come from the gate handing
 its content to the same parser, which is the gate's `processor` option. Full
 detail, the pipe rule and the diagnostics: `interpreter.md` §3.1.5.
+
+A Markdown fence is the code block the sign and the long form give, in the same
+way: its text is the lines between the fences, and its first line is read by the
+reader of the sign's opener (`interpreter.md`, "Fenced code: one node in three
+spellings", #480).
 
 **Dependencies:** `remarkRecursiveContent` (both outer and inner parses must
 have completed).

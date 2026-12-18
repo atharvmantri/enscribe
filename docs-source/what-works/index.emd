@@ -3,7 +3,7 @@
   <author | The Enscribe Project>
 </meta>
 
-What the home page names, and where each stands today. Something that is planned links the issue that plans it. For each format's detail, see <a interchange | What translates>; for the rest, <a https://github.com/enscribejs/enscribe/blob/main/STATUS.md | the project's status>.
+What the home page names, and what is planned that a reader may ask about, and where each stands today. Something that is planned links the issue that plans it. For each format's detail, see <a interchange | What translates>; for the rest, <a https://github.com/enscribejs/enscribe/blob/main/STATUS.md | the project's status>.
 
 <table -numbered md>
 | What | Today |
@@ -15,7 +15,9 @@ What the home page names, and where each stands today. Something that is planned
 | Running code inside a document | Planned, not built yet (<a https://github.com/enscribejs/enscribe/issues/39 \| #39>, <a https://github.com/enscribejs/enscribe/issues/353 \| #353>). |
 | Markdown | Most everyday Markdown works. The <a authoring-guide \| Authoring Guide> says which forms are read. |
 | A document as one HTML file | Works: open it in a browser, read it, edit it and save it. In Chrome and Edge, Save writes the file again; in Firefox and Safari, Save downloads a copy. |
+| Editing a paragraph where it stands | Planned: a double click will turn a paragraph into its source, and it will turn back into the page when the author leaves it; today a page is edited through its whole source (<a https://github.com/enscribejs/enscribe/issues/842 \| #842>). |
 | A source file and one command | Works: keep the document as a `.emd` file, and `enscribe build` turns it into a page. |
 | Import | Works from Word, LaTeX, Quarto, R Markdown and JATS. |
 | Export | Works to LaTeX, Quarto and JATS, and to BITS for a book. Export to Word is planned (<a https://github.com/enscribejs/enscribe/issues/536 \| #536>). |
+| Import and export in the browser | Planned: a page will take in a Word, LaTeX or Quarto file, and write the page out as Quarto or LaTeX, with nothing installed; today both need the `enscribe` command and Pandoc (<a https://github.com/enscribejs/enscribe/issues/839 \| #839>). |
 </table>
