@@ -25,7 +25,7 @@ it there again; in Firefox and Safari, Save downloads a copy.
 
 <# Your first document #>
 
-An Enscribe document opens with a metadata block. Here is the one at the top of
+An Enscribe document opens with a metadata block, like the one at the top of
 this page:
 
 <```
@@ -47,9 +47,9 @@ parts you don't.
 
 <# If you would rather write Markdown #>
 
-This section is written in Markdown on purpose: press **Edit**, and you will see it as you would
-type it in any Markdown file. If you do not need the extra features, Markdown is enough. A heading,
-a block of code and a table work as you know them.
+Most of this section is written in Markdown on purpose: press **Edit**, and you will see its
+heading, its block of code and its table as you would type them in any Markdown file. If you do not
+need the extra features, these work as you know them.
 
 ## A smaller heading
 
@@ -95,13 +95,13 @@ day-to-day default: it is the lightest to type and still carries everything a
 section needs. The named <`<section>`> is the explicit form, and it is exactly what
 you would read if you converted the finished HTML back to shorthand. The Markdown
 <`#`> is there so muscle memory works on day one. This guide writes its own
-headings in the sigil form — the line just above this paragraph was
+headings in the sigil form, but for its section on Markdown — the line just above this paragraph was
 <`<# Sections come in three forms #>`>. Give a section an id when something will
 point back to it, by adding <`#name`> before a pipe:
 <`<# #sec:forms | Sections come in three forms #>`>. The three forms are not three
 parsers racing each other.<note | The Markdown heading is a <i | lossy> convenience:
-it lifts into the canonical section but has nowhere to put an id, so converting
-eHTML back to shorthand emits the canonical form, never the <`#`>. The sigil and
+it lifts into the canonical section but has nowhere to put an id, so <`lift`>
+writes it back in the canonical form, never as <`#`>. The sigil and
 canonical forms are co-equal and round-trip without loss — a distinction this
 guide's own headings rely on.> Their trade-offs are laid out in <ref @tab:layers>
 below.
@@ -267,12 +267,10 @@ writing, in a single source file you can read, edit, and archive.
 
 For the architecture behind the two-layer model — why eHTML is canonical, how
 the shorthand lifts to it, and where JATS fits — read the
-<a design | Design article>. The <b | Authoring Guide>, covering every element in
-depth, and the <b | eHTML Reference>, cataloguing the output vocabulary, are the
-next documents to land on this site. Until then, the best next step is one button
+<a design | Design article>. The <a authoring-guide | Authoring Guide>, covering every element in
+depth, and the <a ehtml | eHTML Reference>, cataloguing the output vocabulary, are on
+this site too. And the best next step is one button
 away: press <b | Edit>, keep editing, and watch what changes.
-
-<config number-tables=labeled />
 
 <data>
 <library>
