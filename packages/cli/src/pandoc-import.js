@@ -1598,10 +1598,16 @@ const CASES = {
   // Figures and images.
   'figure-image-attributes': (n) => {
     const img = figureImages(n)[0];
-    return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1] || widthUnread(img)));
+    return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
-  'latex-figure-width-line': (n) => LINE_SHARE.test(String(imageKv(figureImages(n)[0], 'width') ?? '').trim()),
+  // #748: a figure whose picture's width is none: said by a row of its own (the attribute rows keep their words, which
+  // the published 0.5.0 names in its cases).
+  'figure-width-unread': (n) => widthUnread(figureImages(n)[0]),
+  'latex-figure-width-line': (n) => {
+    const width = imageKv(figureImages(n)[0], 'width');
+    return LINE_SHARE.test(String(width ?? '').trim()) && importedWidth(width) != null;
+  },
   // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
   // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
   // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
@@ -1621,7 +1627,10 @@ const CASES = {
   // The Quarto table's picture alone in its paragraph (#187, C1): `figure-bare` where it meets that row's `from` (a
   // figure's label), else `quarto-image-alone` (the row of Pandoc's tree for a picture alone, overridden there).
   'quarto-image-alone figure-bare': (n, at) => (!imageAlone(n, at) ? null : meetsRowFrom('figure-bare', n) ? 'figure-bare' : 'quarto-image-alone'),
-  'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width') || widthUnread(n),
+  'image-attributes': (n) => Boolean(n.c[2][1]) || classesOf(n).length > 0 || kvs(n).some(([k]) => k !== 'width'),
+  // #748: an image whose width is none, alone or in running text: said by a row of its own, as image-attributes says
+  // its other attributes (that row's words stay, which the published 0.5.0 names in its cases).
+  'image-width-unread': (n) => widthUnread(n),
   // Citations.
   'cite-markup': (n) => n.c[0].some((it) => !plainWords(it.citationPrefix) || !plainWords(it.citationSuffix))
     || (n.c[0].length > 1 && n.c[0].some((it) => endsWithComma(line(wordsOf(it.citationPrefix))))),
@@ -1970,15 +1979,16 @@ const imageKv = (img, key) => (img ? kvs(img).find(([k]) => k === key)?.[1] ?? n
 
 // #748: an imported picture's width, as a page reads it (render-quality RQ-FRM-M11). A share or a length is kept as it
 // is (pictureWidth, the engine's one statement of a width); a share of the line as LaTeX writes it (`\linewidth`,
-// `\textwidth`, `\columnwidth`, `.5\linewidth`), which Pandoc's reader leaves as written, is that share of the
-// column. Any other is null: not kept, and the attribute rows of a figure and of an image say so (their cases).
-const LINE_SHARE = /^(\d+(?:\.\d+)?|\.\d+)?\\(?:linewidth|textwidth|columnwidth)$/;
+// `\textwidth`, `\columnwidth`, `.5\linewidth`, `0.5 \linewidth`), which Pandoc's reader leaves as written, is that
+// share of the column. Any other is null: not kept, and the rows figure-width-unread and image-width-unread say so.
+const LINE_SHARE = /^(\d+(?:\.\d+)?|\.\d+)?\s*\\(?:linewidth|textwidth|columnwidth)$/;
 function importedWidth(raw) {
   if (raw == null) return null;
   const text = String(raw).trim();
   if (pictureWidth(text) != null) return text;
   const share = text.match(LINE_SHARE);
-  return share ? `${Number((Number(share[1] ?? 1) * 100).toFixed(4))}%` : null;
+  const percent = share && `${Number((Number(share[1] ?? 1) * 100).toFixed(4))}%`;
+  return percent && pictureWidth(percent) != null ? percent : null;
 }
 const widthUnread = (img) => imageKv(img, 'width') != null && importedWidth(imageKv(img, 'width')) == null;
 

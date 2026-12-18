@@ -834,11 +834,19 @@ import:
     note: 'Its image, its caption, its id, the image''s `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\linewidth`, `\textwidth`, `\columnwidth`, `.5\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).'
   - id: figure-image-attributes
     from: Figure
-    variant: whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)
+    variant: whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title
     example: '![A probe caption](probe.png){height=2cm}'
     disposition: degrades
     to: fig
-    message: A figure's classes, and its image's title, `height` and other attributes, and a width that is not a share of the column, a length or a share of the line, are not kept.
+    message: A figure's classes, and its image's title, `height` and other attributes, are not kept.
+    limit: language
+  - id: figure-width-unread
+    from: Figure
+    variant: whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)
+    example: '![A probe caption](probe.png){#fig-probe width=half}'
+    disposition: degrades
+    to: fig[id]
+    message: A picture's width that is not a share of the column, a length or a share of the line is not kept.
     limit: language
   - id: figure-panels
     from: Figure
@@ -1105,13 +1113,22 @@ import:
     disposition: maps
     to: fig[numbered=false][width]
     note: It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.
+  - id: image-width-unread
+    from: Image
+    variant: whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)
+    example: Text ![probe icon](probe.png){width=half} more.
+    disposition: degrades
+    to: a
+    message: A picture's width that is not a share of the column, a length or a share of the line is not kept.
+    limit: language
+    note: Said of an image alone as of one in running text, as `image-attributes` is (#748).
   - id: image-attributes
     from: Image
-    variant: with a title, or attributes other than an id and `width`, or a `width` that is none (not a share, a length, nor a share of the line as LaTeX writes it)
+    variant: with a title, or attributes other than an id and `width`
     example: Text ![probe icon](probe.png "A title") more.
     disposition: degrades
     to: a
-    message: An image's title, its attributes other than `width`, and a width that is not a share of the column, a length or a share of the line, are not kept.
+    message: An image's title, and its attributes other than `width`, are not kept.
     limit: language
   - id: cite
     from: Cite

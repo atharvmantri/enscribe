@@ -15669,6 +15669,139 @@
    "log": []
   }
  },
+ "row figure-width-unread": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "c54bd1850f1be3eae4b13de53372833ee977ff77f48b8765f2a295861c65ea79",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Figure",
+     "c": [
+      [
+       "fig-probe",
+       [],
+       []
+      ],
+      [
+       null,
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "probe"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "caption"
+          }
+         ]
+        }
+       ]
+      ],
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Image",
+          "c": [
+           [
+            "",
+            [],
+            [
+             [
+              "width",
+              "half"
+             ]
+            ]
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "A"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "probe"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "caption"
+            }
+           ],
+           [
+            "probe.png",
+            ""
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row figure-panels": {
   "pandoc": "3.10",
   "from": "html",
@@ -18456,6 +18589,106 @@
          ""
         ]
        ]
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "row image-width-unread": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "3ae7017c65089e7df320c07f46c42223fa1904312a72a93a7eb3613cd663a311",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Text"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Image",
+       "c": [
+        [
+         "",
+         [],
+         [
+          [
+           "width",
+           "half"
+          ]
+         ]
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "probe"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "icon"
+         }
+        ],
+        [
+         "probe.png",
+         ""
+        ]
+       ]
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "more."
       }
      ]
     },
