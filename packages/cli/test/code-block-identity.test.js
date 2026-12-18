@@ -25,6 +25,8 @@ import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 import { makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { serializeCanonical, SERIALIZER_TARGETS } from '../src/serialize-canonical.js';
 import { enscribeToJats } from '../src/jats-export/index.js';
+import { writeImported } from '../src/cli.js';
+import { convertPandoc, tableFor } from '../src/pandoc-import.js';
 
 /** Each sample is the LINES of one code block (null: a block with no lines). */
 export const SAMPLES = {
@@ -38,6 +40,24 @@ export const SAMPLES = {
   'the sign\'s closer':     'print("```>")',
   'tags and signs':         '<b | x> and <note | y> and <$ z $>',
   'no lines':               null,
+};
+
+/**
+ * Code blocks where they stand inside tags and lines, and first lines the reader cannot read: each written by
+ * every command reads back as the same document (the review of fenced-code, findings 1a to 1e).
+ */
+export const STANDING = {
+  'a > in a code block among the blocks of a note in a sentence': 'A claim.<note | Para one.\n\n<``` |\nx > y\n```>> More.\n',
+  'the same note on its own':                    '<note | Para one.\n\n<``` |\nx > y\n```>>\n',
+  'a fence with a blank first line in a note':   'Words.<note | ```\n\nx\n```\n> More.\n',
+  'a sign with a blank first line in a line':    'A claim <``` |\n\nx\n```> more.\n',
+  'a sign with a blank first line in a note':    'A claim.<note | <``` |\n\nx\n```>> More.\n',
+  'a first line of R Markdown':                  '```{r, fig.cap="A > B"}\nx = 1\n```\n',
+  'a first word with a greater-than':            '```a>b\nx = 1\n```\n',
+  'a first word with a bar':                     '```a|b\nx = 1\n```\n',
+  'a first word with an equals sign':            '```=html\nx = 1\n```\n',
+  'an @ word on the first line':                 '```python @x\nx = 1\n```\n',
+  'code only a fence holds':                     '~~~\n<code-block>\nx\n</code-block>\n<``` python | y ```>\n~~~\n',
 };
 
 /** What stands after the fence on its first line, and before the bar of the sign. */
@@ -136,6 +156,17 @@ export function run_tests() {
     }
   }
 
+  // 3b. Where a code block stands, and first lines the reader cannot read: written back by each command, the same.
+  for (const [name, source] of Object.entries(STANDING)) {
+    for (const [i, target] of SERIALIZER_TARGETS.entries()) {
+      checked++;
+      const back = written(source)[i];
+      const out = differences(back, source).filter((d) => d !== 'lift / lower output');
+      if (back.includes('??serializer')) out.push('a marker in place of the code');
+      if (out.length) failures.push(`"${name}": written by the ${target} target (${JSON.stringify(back)}) and read again, differs in: ${out.join(', ')}`);
+    }
+  }
+
   // 4. What the commands write.
   const lift = (source, target) => serializeCanonical(liftToCanonicalMdast(source), { target });
   const WRITES = [
@@ -166,6 +197,16 @@ export function run_tests() {
     const back = nodesAfterGate(saved);
     if (back.length !== 1 || back[0].content !== 'x <- 1\n' || back[0].kwargs.options !== 'setup, echo=FALSE') failures.push(`an imported cell, written and read again, is ${JSON.stringify(back)}`);
   }
+
+  // 6. The importer's code blocks have one text, whatever Pandoc's block carries: an empty one is empty, with an id or not.
+  checked++;
+  const pandoc = { 'pandoc-api-version': [1, 23, 1], meta: {}, blocks: [
+    { t: 'CodeBlock', c: [['', ['python'], []], ''] }, { t: 'CodeBlock', c: [['code:b', ['python'], []], ''] },
+    { t: 'CodeBlock', c: [['', ['python'], []], 'x = 1'] }, { t: 'CodeBlock', c: [['code:c', ['python'], []], 'x = 1'] }] };
+  const importedTree = convertPandoc(pandoc, { table: tableFor('probe.md'), onDropped: () => {} });
+  const importedSource = writeImported(importedTree, new VFile({ path: 'probe.md' }), null);
+  const texts = nodesAfterGate(importedSource).map((node) => node.content);
+  if (JSON.stringify(texts) !== JSON.stringify(['', '', 'x = 1\n', 'x = 1\n'])) failures.push(`the importer's code blocks hold ${JSON.stringify(texts)}, not one text whatever they carry`);
 
   for (const line of failures) console.error(`  DIFFERS: ${line}`);
   console.log(`code-block identity: ${Object.keys(SAMPLES).length} samples × ${Object.keys(OPENERS).length} openers, the commands' forms and an imported cell = ${checked} checks; ${checked - failures.length} hold, ${failures.length} differ`);

@@ -50,6 +50,8 @@ export function run() {
     assert.deepEqual(text('<code-block python>\nx = 1\n</code-block>\n'), ['x = 1\n'], 'the long form: the same text');
     assert.deepEqual(text('<``` |\n\nx = 1\n```>\n'), ['\nx = 1\n'], 'a blank first line the author wrote is kept');
     assert.deepEqual(text('<``` python | x = 1 ```>\n'), [' x = 1 '], 'a sign written on one line keeps its text as typed, spaces included (#327)');
+    assert.deepEqual(text('<``` python |\r\nx = 1\r\n```>\r\n'), ['x = 1\r\n'], 'in a file whose lines end with \\r\\n, the sign\'s opener\'s line break is the opener\'s too');
+    assert.deepEqual(text('<code-block python>\r\nx = 1\r\n</code-block>\r\n'), ['x = 1\r\n'], '…and the long form\'s');
     const spellings = ['```python\nx = 1\n```\n', '<``` python |\nx = 1\n```>\n', '<code-block python>\nx = 1\n</code-block>\n'];
     const shown = spellings.map((source) => pre(render(source).html).join(''));
     assert.ok(shown.every((html) => html === '<pre><code class="language-python">x = 1\n</code></pre>'),
@@ -83,9 +85,10 @@ export function run() {
     const one = (source) => codeNodes(source).blocks[0];
     const fence = one('```python #code:a .wide caption="A demo."\nx = 1\n```\n');
     const sign = one('<``` python #code:a .wide caption="A demo." |\nx = 1\n```>\n');
-    for (const field of ['positional', 'booleans', 'kwargs', 'id', 'classes', 'content']) {
+    for (const field of ['positional', 'booleans', 'kwargs', 'id', 'classes', 'atRefs', 'content']) {
       assert.deepEqual(fence[field], sign[field], `the fence's first line is read as the sign's opener: ${field}`);
     }
+    assert.deepEqual(one('```python @x\nx = 1\n```\n').atRefs, one('<``` python @x |\nx = 1\n```>\n').atRefs, 'its @ words are kept as the sign keeps them');
     assert.equal(fence.id, 'code:a', 'the fence takes an id');
     const words = one('```python title="demo.py" linenos\nx = 1\n```\n');
     assert.deepEqual(words.positional, ['python', 'linenos'], 'words the page does not show are kept as the sign keeps them');
@@ -110,6 +113,17 @@ export function run() {
       const said = messages.filter(saysWordsNotRead);
       assert.equal(said.length, 1, `${what}: the run says once what it did not read`);
       assert.ok(said[0].reason.includes(words), `${what}: the message names the words not read: ${said[0].reason}`);
+    }
+    const FIRST_UNREAD = {
+      'a chunk header of R Markdown': ['```{r, fig.cap="A > B"}\nx = 1\n```\n', '{r, fig.cap="A > B"}'],
+      'one word with a greater-than': ['```a>b\nx = 1\n```\n', 'a>b'],
+    };
+    for (const [what, [source, words]] of Object.entries(FIRST_UNREAD)) {
+      const { html, messages } = render(`Before.\n\n${source}\nAfter.\n`);
+      assert.deepEqual(pre(html), ['<pre><code>x = 1\n</code></pre>'], `${what}: its first word is not read either, so the code shows with no language`);
+      const said = messages.filter(saysWordsNotRead);
+      assert.equal(said.length, 1, `${what}: the run says once what it did not read`);
+      assert.ok(said[0].reason.includes(words), `${what}: the message names the whole first line: ${said[0].reason}`);
     }
     const quiet = render('```python #code:a\nx = 1\n```\n').messages.filter(saysWordsNotRead);
     assert.equal(quiet.length, 0, 'a first line that is read says nothing');
