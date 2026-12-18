@@ -6795,6 +6795,76 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "fig-width",
+          "from": "fig[width]",
+          "example": "<fig src=elephant.png width=50% | An adult African elephant.>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A picture's width is not written: JATS has no width for a picture.",
+          "limit": "format",
+          "back": "fig",
+          "round-trip": "degrades",
+          "note": "The page draws the picture at that share of the column (render-quality RQ-FRM-S9, #832); the JATS file holds the picture at its own size. The exporter does not print this row's words yet (#496, #513).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "fig-align",
+          "from": "fig[align]",
+          "example": "<fig src=elephant.png align=right | An adult African elephant.>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A figure's place in the column (`align`) is not written: JATS has none.",
+          "limit": "format",
+          "back": "fig",
+          "round-trip": "degrades",
+          "note": "The exporter does not print this row's words yet (#496, #513).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "align",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "fig-table",
           "from": "fig[type=table]",
           "example": "<fig #fig:rev type=table |\n<table>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>100</td></tr>\n</table>\nQuarterly revenue.\n>",
@@ -19784,7 +19854,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -19829,6 +19899,35 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-width-unread",
+          "from": "Figure",
+          "variant": "whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "![A probe caption](probe.png){#fig-probe width=half}",
+          "disposition": "degrades",
+          "to": "fig[id]",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
           "inherited": "pandoc",
@@ -20637,7 +20736,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -20659,6 +20758,31 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-width-unread",
+          "from": "Image",
+          "variant": "whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "Text ![probe icon](probe.png){width=half} more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "note": "Said of an image alone as of one in running text, as `image-attributes` is (#748).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
             },
           },
           "inherited": "pandoc",
@@ -22434,6 +22558,37 @@ export const INTERCHANGE = deepFreeze({
                   "name": "toc",
                   "op": "=",
                   "value": "true",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "latex-figure-width-line",
+          "from": "Figure",
+          "variant": "whose picture's width is the line's, or a share of it, as LaTeX writes it (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`)",
+          "example": "\\begin{figure}\n\\includegraphics[width=.5\\linewidth]{probe.png}\n\\caption{A probe caption}\\label{fig:probe}\n\\end{figure}",
+          "disposition": "maps",
+          "to": "fig[width][id]",
+          "note": "The width is read as the same share of the column (`50%`; the line alone is `100%`), which a page draws (render-quality RQ-FRM-S9). Pandoc's reader writes `0.8\\textwidth` as `80%` itself; the forms it leaves as written are read here (#748).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
                 },
               ],
             },
@@ -31624,7 +31779,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31668,6 +31823,34 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "figure-width-unread",
+          "from": "Figure",
+          "variant": "whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "![A probe caption](probe.png){#fig-probe width=half}",
+          "disposition": "degrades",
+          "to": "fig[id]",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
         },
@@ -32443,7 +32626,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -32465,6 +32648,30 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+        },
+        {
+          "id": "image-width-unread",
+          "from": "Image",
+          "variant": "whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "Text ![probe icon](probe.png){width=half} more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "note": "Said of an image alone as of one in running text, as `image-attributes` is (#748).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
             },
           },
         },
@@ -42974,7 +43181,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43019,6 +43226,35 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-width-unread",
+          "from": "Figure",
+          "variant": "whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "![A probe caption](probe.png){#fig-probe width=half}",
+          "disposition": "degrades",
+          "to": "fig[id]",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
           "inherited": "pandoc",
@@ -43805,6 +44041,31 @@ export const INTERCHANGE = deepFreeze({
           "to": "a",
           "message": "An image in running text is imported as a link to the image; Enscribe has no image inside a line.",
           "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-width-unread",
+          "from": "Image",
+          "variant": "whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "Text ![probe icon](probe.png){width=half} more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "note": "Said of an image alone as of one in running text, as `image-attributes` is (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48243,7 +48504,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48288,6 +48549,35 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-width-unread",
+          "from": "Figure",
+          "variant": "whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "![A probe caption](probe.png){#fig-probe width=half}",
+          "disposition": "degrades",
+          "to": "fig[id]",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
           "inherited": "pandoc",
@@ -49074,6 +49364,31 @@ export const INTERCHANGE = deepFreeze({
           "to": "a",
           "message": "An image in running text is imported as a link to the image; Enscribe has no image inside a line.",
           "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-width-unread",
+          "from": "Image",
+          "variant": "whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "Text ![probe icon](probe.png){width=half} more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "note": "Said of an image alone as of one in running text, as `image-attributes` is (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -53702,7 +54017,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![A probe caption](probe.png){#fig-probe width=50%}",
           "disposition": "maps",
           "to": "fig[width][id]",
-          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own.",
+          "note": "Its image, its caption, its id, the image's `width` and its description (as `alt`) are kept; the image takes no row of its own. A width is kept as a share of the column or a length (render-quality RQ-FRM-M11); one written as LaTeX writes a share of the line (`\\linewidth`, `\\textwidth`, `\\columnwidth`, `.5\\linewidth`) is read as that share (`100%`, `50%`); any other is not kept, and the run says so (#748).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -53747,6 +54062,35 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-width-unread",
+          "from": "Figure",
+          "variant": "whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "![A probe caption](probe.png){#fig-probe width=half}",
+          "disposition": "degrades",
+          "to": "fig[id]",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
           "inherited": "pandoc",
@@ -54555,7 +54899,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "![](probe.png){width=40%}",
           "disposition": "maps",
           "to": "fig[numbered=false][width]",
-          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption.",
+          "note": "It takes in the paragraph it is alone in. Its description, if it has one, becomes the figure's `alt`. Pandoc's Markdown makes a figure of an image with a caption. Its width is read as a figure's is.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54577,6 +54921,31 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "image-width-unread",
+          "from": "Image",
+          "variant": "whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it)",
+          "example": "Text ![probe icon](probe.png){width=half} more.",
+          "disposition": "degrades",
+          "to": "a",
+          "message": "A picture's width that is not a share of the column, a length or a share of the line is not kept.",
+          "limit": "language",
+          "note": "Said of an image alone as of one in running text, as `image-attributes` is (#748).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Image",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "a",
+              "classes": [],
+              "attrs": [],
             },
           },
           "inherited": "pandoc",

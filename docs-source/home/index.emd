@@ -2,7 +2,7 @@
   <title .visually-hidden | Enscribe>
 </meta>
 
-<fig -numbered .logo src="enscribe-wordmark.svg" alt="" />
+<fig -numbered .logo src="enscribe-wordmark.svg" alt="" width=50% />
 
 Enscribe is a new concept in document authoring and publishing: auto-rendering, source-based authoring in an app everyone already has—the web browser.
 

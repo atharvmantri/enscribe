@@ -51,7 +51,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-doi> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-ref> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 10 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 10 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-diagram> | maps | maps with a choice | maps | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 8 cases, 2 degrade | maps; of its 8 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-table> | maps; of its 3 cases, 1 degrades | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-dl> | maps | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
 | <ref @sec:sh-glossary> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
@@ -253,6 +253,13 @@ One row for each construct both sides have. A cell says what the plain case does
 |---|---|---|
 | `diagram` | `fig[specific-use=enscribe-dsl-mermaid]` | `diagram` (maps) |
 | `diagram[engine=abc]` | `fig[specific-use=enscribe-dsl-abc]` | `diagram` (maps) |
+
+**Comes across changed (degrades)**
+
+| Enscribe | JATS | What is lost | After a round trip |
+|---|---|---|---|
+| `fig[width]` | `fig` | A picture's width is not written: JATS has no width for a picture. (a limit of JATS) | `fig` (degrades) |
+| `fig[align]` | `fig` | A figure's place in the column (`align`) is not written: JATS has none. (a limit of JATS) | `fig` (degrades) |
 
 <sub-sub-section | Formal statements>
 
@@ -703,12 +710,12 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 6 cases, 3 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 7 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
@@ -1245,6 +1252,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Table` | with more than one body, or head rows inside a body | `table` | A table's bodies are imported as one, and head rows inside a body as its rows. (a limit of Enscribe) | each time |
 | `Table` | with foot rows | `table` | A table's foot rows are imported as rows of its body. (a limit of Enscribe) | each time |
 | `Figure` | whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title | `fig` | A figure's classes, and its image's title, `height` and other attributes, are not kept. (a limit of Enscribe) | each time |
+| `Figure` | whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `fig[id]` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
 | `Figure` | holding more than one image | `fig` | Only the first image of a figure is kept; Enscribe has no figure of several panels. (a limit of Enscribe) | each time |
 | `Div` |  | its words only | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
 | `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
@@ -1257,6 +1265,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
 | `Link` | holding an image | `a` | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
 | `Image` |  | `a` | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
+| `Image` | whose `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `a` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
 | `Image` | with a title, or attributes other than an id and `width` | `a` | An image's title, and its attributes other than `width`, are not kept. (a limit of Enscribe) | each time |
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
 | `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
@@ -1308,13 +1317,13 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 8 cases, 3 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 10 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
@@ -1556,6 +1565,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Div.proof` |  | `proof[name]` |
 | `SkippedContent[command=\maketitle]` |  | `title` |
 | `SkippedContent[command=\tableofcontents]` |  | `config[toc=true]` |
+| `Figure` | whose picture's width is the line's, or a share of it, as LaTeX writes it (`\linewidth`, `\textwidth`, `\columnwidth`, `.5\linewidth`) | `fig[width][id]` |
 | `MacroAlreadyDefined[command=\pandocbounded]` |  | `fig` |
 | `Span[id=enscribe:printbibliography]` |  | `bibliography` |
 | `Span[id=enscribe:bibliography]` |  | `bibliography` |
@@ -1637,13 +1647,13 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-aside> | maps; of its 10 cases, 5 degrade | maps; of its 2 cases, 1 degrades | degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 11 cases, 3 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 12 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |

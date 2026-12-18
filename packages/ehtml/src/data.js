@@ -3340,13 +3340,13 @@ const _fig = Object.freeze({
             "center",
             "full-width",
           ],
-          "notes": "How the figure is positioned in the document flow. Affects\nrendering only; not exported to JATS.\n",
+          "notes": "Where the picture stands in the column, with no text flowing\nbeside it. It is centred (center, the default), at the column's\nleft or right edge, or as wide as the column (full-width, whatever\n`width` says). It places the picture on the page; what each export\ndoes with it is in the interchange tables. On a figure with no\npicture, the run says that it places a picture and this figure has\nnone (render-quality RQ-FRM-S9, #832).\n",
         },
         "width": {
           "maps_to": {
             "html": "data-width",
           },
-          "notes": "Suggested rendered width. Can be a CSS length (e.g., \"300px\",\n\"50%\") or a relative value.\n",
+          "notes": "The picture's width, as a share of the column or as a length. `50%`\nis half of the column; a length is in `cm`, `mm`, `in`, `pt`, `pc`,\n`px` or `em` (`5cm`, `300px`), the lengths a page and the files an\nexport writes both carry, and a bare number is pixels. The picture\ntakes it, not its caption, and it is never wider than the column,\nso on a phone a share shrinks with the screen. Anything else, and a\nwidth of zero, is not a width: the run says so, and the picture\nkeeps its own size. On a figure with no picture, the run says that\nthe width sizes a picture and this figure has none; beside\n`align=full-width` it is not used, and the run says so\n(render-quality RQ-FRM-M11, RQ-FRM-S9, #832).\n",
         },
         "type": {
           "maps_to": {
@@ -3418,6 +3418,11 @@ const _fig = Object.freeze({
         "source": "<fig #elephant src=elephant.jpg align=right alt=\"A photograph of an elephant\" | An adult African elephant photographed in Tanzania.>",
         "ehtml": "<figure data-align=\"right\" id=\"elephant\"><img alt=\"A photograph of an elephant\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>",
         "notes": "The `id` enables cross-referencing with `<ref @elephant>` (or the\ncanonical `<ref @fig:elephant>` colon-prefix form). Numbered by its\nlabel; the figcaption gets a \"Figure N.\" label span prepended.\n",
+      },
+      {
+        "source": "<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>",
+        "ehtml": "<figure data-width=\"50%\"><img alt=\"An adult African elephant, half as wide as the column.\" src=\"elephant.jpg\" style=\"--enscribe-picture-width: 50%\"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>",
+        "notes": "`width=50%` gives the picture half the column's width; its caption\nkeeps the column's. The width rides the <img> as one custom property,\nwhich the stylesheet applies; `data-width` keeps the document's word.\nWith no label it has no number.\n",
       },
       {
         "source": "<fig #revenue-table type=table |\n<table>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>$100M</td></tr>\n  <tr><td>Q2</td><td>$120M</td></tr>\n</table>\nQuarterly revenue for fiscal year 2024.\n>\n",

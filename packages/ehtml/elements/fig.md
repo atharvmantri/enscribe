@@ -70,13 +70,27 @@ enscribe_attributes:
       maps_to: data-align
       values: [left, right, center, full-width]
       notes: |
-        How the figure is positioned in the document flow. Affects
-        rendering only; not exported to JATS.
+        Where the picture stands in the column, with no text flowing
+        beside it. It is centred (center, the default), at the column's
+        left or right edge, or as wide as the column (full-width, whatever
+        `width` says). It places the picture on the page; what each export
+        does with it is in the interchange tables. On a figure with no
+        picture, the run says that it places a picture and this figure has
+        none (render-quality RQ-FRM-S9, #832).
     width:
       maps_to: data-width
       notes: |
-        Suggested rendered width. Can be a CSS length (e.g., "300px",
-        "50%") or a relative value.
+        The picture's width, as a share of the column or as a length. `50%`
+        is half of the column; a length is in `cm`, `mm`, `in`, `pt`, `pc`,
+        `px` or `em` (`5cm`, `300px`), the lengths a page and the files an
+        export writes both carry, and a bare number is pixels. The picture
+        takes it, not its caption, and it is never wider than the column,
+        so on a phone a share shrinks with the screen. Anything else, and a
+        width of zero, is not a width: the run says so, and the picture
+        keeps its own size. On a figure with no picture, the run says that
+        the width sizes a picture and this figure has none; beside
+        `align=full-width` it is not used, and the run says so
+        (render-quality RQ-FRM-M11, RQ-FRM-S9, #832).
     type:
       maps_to: data-figure-type
       values: [image, table, code, equation, diagram, multi-part, other]
@@ -171,6 +185,13 @@ shorthand_examples:
       The `id` enables cross-referencing with `<ref @elephant>` (or the
       canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
       label; the figcaption gets a "Figure N." label span prepended.
+  - source: '<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>'
+    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>'
+    notes: |
+      `width=50%` gives the picture half the column's width; its caption
+      keeps the column's. The width rides the <img> as one custom property,
+      which the stylesheet applies; `data-width` keeps the document's word.
+      With no label it has no number.
   - source: |
       <fig #revenue-table type=table |
       <table>
@@ -277,7 +298,7 @@ When the alt text should be different from the visible caption (more detailed, m
 <fig #fig:elephant src=elephant.jpg align=right width=400px | An adult African elephant.>
 ```
 
-The `id` enables cross-referencing with `<ref @fig:elephant>`. The `align` and `width` kwargs control rendering layout.
+The `id` enables cross-referencing with `<ref @fig:elephant>`, and numbers the figure. `align=right` puts the picture at the column's right edge, and `width=400px` makes it 400 pixels wide, never wider than the column.
 
 **Table figure.**
 
@@ -298,9 +319,9 @@ A figure without `src` whose caption is given apart: the table is its body, and 
 
 `alt` — alt text for the generated image. Recommended for accessibility. When not specified and `src` is present, the handler falls back to the figcaption text.
 
-`align` — `left`, `right`, `center`, or `full-width`. Layout positioning for the figure.
+`align` — `left`, `right`, `center` (the default) or `full-width`: where the picture stands in the column, with no text flowing beside it; `full-width` is the column's width, whatever `width` says.
 
-`width` — suggested rendered width. CSS length values or relative percentages.
+`width` — the picture's width: a share of the column (`50%`) or a length in `cm`, `mm`, `in`, `pt`, `pc`, `px` or `em` (`5cm`, `300px`; a bare number is pixels). The picture takes it, not its caption, and never more than the column.
 
 `type` — classifies the figure's content for rendering and JATS export. Common values: `image` (default), `table`, `code`, `equation`, `diagram`, `multi-part`.
 
@@ -329,19 +350,7 @@ The JATS exporter dispatches based on whether `src` is present:
 
 `<fig>` renders as HTML-native `<figure>` and `<figcaption>` — no lowering needed. Custom data attributes (`data-figure-type`, `data-align`, `data-width`) and the optional `frameable-border` class are preserved.
 
-In render mode, the layout attributes can drive CSS:
-
-```css
-figure[data-align="right"] {
-  float: right;
-  margin-left: 1em;
-}
-
-figure.frameable-border {
-  border: 1px solid #ccc;
-  padding: 1em;
-}
-```
+In render mode, the stylesheet sizes and places the picture by `data-width` and `data-align` (render-quality `RQ-FRM-S9`), and draws a border round a figure with the `frameable-border` class.
 
 ## Design context
 

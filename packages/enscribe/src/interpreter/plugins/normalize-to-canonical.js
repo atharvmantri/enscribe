@@ -55,6 +55,7 @@
 // (the historical job), then the lift-direction cipher (group A), then mdast
 // lift rules (groups B/C).
 
+import { pictureWidth } from '../lib/picture-width.js';
 import { getContentHandler } from '../../core/dsl-registry.js';
 import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
@@ -1418,6 +1419,31 @@ function hostFormatWord(node) {
   return null;
 }
 
+/**
+ * #832 (render-quality RQ-FRM-M11): what a figure's `width` and `align` cannot do is said once, here; the figure's
+ * handler writes only a width that is one (pictureWidth, the one statement). A figure has a picture when it has a
+ * `src`, as the handler reads it. With none, a width or an align is said first, whatever it says; with one, a width
+ * that is not a width, and a width beside align=full-width (the column's width), which is not used. No-op without a
+ * `file`, as the format-word check below.
+ */
+function validatePicturePlace(node, file) {
+  if (!file || typeof file.message !== 'function') return;
+  const { width, align, src } = node.kwargs ?? {};
+  if (!src) {
+    if (width != null) file.message(`<fig>: the width "${width}" sizes a picture, and this figure has none.`, node, 'fig:width-without-picture');
+    if (align != null) file.message(`<fig>: the align "${align}" places a picture, and this figure has none.`, node, 'fig:align-without-picture');
+  } else if (width != null && pictureWidth(width) == null) {
+    file.message(
+      `<fig>: the width "${width}" is not a width (a share of the column such as 50%, or a length such as 5cm or ` +
+      '300px), so the picture keeps its own size.',
+      node,
+      'fig:not-a-width',
+    );
+  } else if (width != null && align === 'full-width') {
+    file.message(`<fig>: align=full-width makes the picture as wide as the column, so the width "${width}" is not used.`, node, 'fig:width-beside-full-width');
+  }
+}
+
 // Validate one host node's format word against its accept-set. Emits a located,
 // non-fatal diagnostic on a miss; renders regardless. No-op without a `file`
 // (the gate is sometimes run file-less in unit tests).
@@ -1633,9 +1659,11 @@ export function enscribeNormalizeToCanonical(options = {}) {
       // already injected their format positional. Observe-only — `discover`
       // never mutates the tree, and host content is opaque so the walk does not
       // descend into payloads.
-      const hostValidators = new Map(
-        FORMAT_WORD_HOSTS.map((host) => [host, (node) => validateHostAcceptSet(node, file)]),
-      );
+      const hostValidators = new Map([
+        ...FORMAT_WORD_HOSTS.map((host) => [host, (node) => validateHostAcceptSet(node, file)]),
+        // #832: a figure's width and align, checked in the same walk (a figure has no format word).
+        ['fig', (node) => validatePicturePlace(node, file)],
+      ]);
       discover(tree, hostValidators);
     } finally {
       _bookContextFlag.isBook = false;

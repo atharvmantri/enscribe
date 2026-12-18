@@ -2835,6 +2835,26 @@ export:
     to: fig
     back: fig
     round-trip: maps
+  - id: fig-width
+    from: fig[width]
+    example: <fig src=elephant.png width=50% | An adult African elephant.>
+    disposition: degrades
+    to: fig
+    message: "A picture's width is not written: JATS has no width for a picture."
+    limit: format
+    back: fig
+    round-trip: degrades
+    note: "The page draws the picture at that share of the column (render-quality RQ-FRM-S9, #832); the JATS file holds the picture at its own size. The exporter does not print this row's words yet (#496, #513)."
+  - id: fig-align
+    from: fig[align]
+    example: <fig src=elephant.png align=right | An adult African elephant.>
+    disposition: degrades
+    to: fig
+    message: "A figure's place in the column (`align`) is not written: JATS has none."
+    limit: format
+    back: fig
+    round-trip: degrades
+    note: "The exporter does not print this row's words yet (#496, #513)."
   - id: fig-table
     from: fig[type=table]
     example: |-

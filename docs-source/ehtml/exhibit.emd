@@ -78,8 +78,8 @@ CDEFGABc
 |---|---|---|---|
 | `src` | kwarg |  | URL of an image to embed. |
 | `alt` | kwarg |  | Alt text for the generated &lt;img&gt; when src is present. |
-| `align` | kwarg | `left` `right` `center` `full-width` | How the figure is positioned in the document flow. |
-| `width` | kwarg |  | Suggested rendered width. |
+| `align` | kwarg | `left` `right` `center` `full-width` | Where the picture stands in the column, with no text flowing beside it. |
+| `width` | kwarg |  | The picture's width, as a share of the column or as a length. |
 | `type` | kwarg | `image` `table` `code` `equation` `diagram` `multi-part` `other` | Optional classification of the figure's content. |
 | `caption` | kwarg |  | Optional caption text. |
 | `+numbered` / `-numbered` | flag |  | Whether this figure is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
@@ -127,7 +127,20 @@ tagname to `fig` early; the rendered output is the same.*
 canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
 label; the figcaption gets a "Figure N." label span prepended.*
 
-<code-block #code:eh-fig-4>
+<code #code:eh-fig-4>
+<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
+</code>
+
+<minipage #mp:eh-fig-4>
+<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
+</minipage>
+
+*`width=50%` gives the picture half the column's width; its caption
+keeps the column's. The width rides the &lt;img&gt; as one custom property,
+which the stylesheet applies; `data-width` keeps the document's word.
+With no label it has no number.*
+
+<code-block #code:eh-fig-5>
 <fig #revenue-table type=table |
 <table>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -138,7 +151,7 @@ Quarterly revenue for fiscal year 2024.
 >
 </code-block>
 
-<minipage #mp:eh-fig-4>
+<minipage #mp:eh-fig-5>
 <fig #revenue-table type=table |
 <table>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -154,11 +167,11 @@ holds is its caption, the table included. To make the table the
 figure's body and the line its caption, give the caption apart
 (`caption=` or a &lt;caption&gt; child).*
 
-<code #code:eh-fig-5>
+<code #code:eh-fig-6>
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </code>
 
-<minipage #mp:eh-fig-5>
+<minipage #mp:eh-fig-6>
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </minipage>
 

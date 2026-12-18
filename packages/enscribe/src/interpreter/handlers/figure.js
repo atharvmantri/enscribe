@@ -17,6 +17,7 @@
 // Schema-mapped attributes (align, width, type) flow through the same
 // `aggregateHtmlProps(mapAttributes(...))` pair the schema dispatcher uses.
 
+import { pictureWidth } from '../lib/picture-width.js';
 import { mapAttributes } from '../../core/map-attributes.js';
 import { htmlEmit, aggregateHtmlProps } from '../lib/html-emit.js';
 import { extractPlainText, convertChildren } from '../lib/ast-helpers.js';
@@ -78,10 +79,13 @@ export function figureHandler(state, node, vocab) {
         altText = extractPlainText(bodyContent ?? []);
       }
     }
+    // #832: the picture's width, as one custom property the stylesheet applies (RQ-FRM-M11, RQ-FRM-S9); a `width`
+    // that says no width writes none, and the step that reads the tag has said so.
+    const width = pictureWidth(node.kwargs?.width);
     bodyHast.push({
       type: 'element',
       tagName: 'img',
-      properties: { src, alt: altText },
+      properties: { src, alt: altText, ...(width && { style: `--enscribe-picture-width: ${width}` }) },
       children: [],
     });
   }

@@ -1924,7 +1924,9 @@ to `<caption>` / `<title>` children by the gate; optional kwargs `src`, `alt`,
    (`frameable.md`, "What a frameable holds beside its caption"). The content is
    converted as the parse left it: a flow element keeps its one paragraph (#326).
 3. If `src` kwarg: an `<img src="..." alt="...">` first. The `alt` value is
-   `node.kwargs.alt`, else the caption's plain text.
+   `node.kwargs.alt`, else the caption's plain text. A `width` that is one
+   (`pictureWidth`, `interpreter/lib/picture-width.js`) is written on the `<img>` as
+   `style="--enscribe-picture-width: …"` (render-quality `RQ-FRM-M11`).
 4. The body: the `<img>`, then what the figure holds when a caption was given apart.
 5. `renderFrameable` builds the `<figure>`: the title, the body, then the
    `<figcaption>`, with `<figure-label>Figure N.</figure-label>` and a space before

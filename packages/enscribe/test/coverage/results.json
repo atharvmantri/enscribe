@@ -87,6 +87,10 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-FRM-S9": {
+    "kind": "S",
+    "pass": true
+  },
   "RQ-DSL-S1": {
     "kind": "S",
     "pass": true
@@ -193,6 +197,11 @@
     "status": "untested"
   },
   "RQ-FRM-M10": {
+    "kind": "M",
+    "pass": null,
+    "status": "untested"
+  },
+  "RQ-FRM-M11": {
     "kind": "M",
     "pass": null,
     "status": "untested"
