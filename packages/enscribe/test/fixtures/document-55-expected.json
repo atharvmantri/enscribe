@@ -407,19 +407,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "see ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 5,
-                                      "offset": 4
-                                    }
-                                  }
+                                  "value": "see "
                                 },
                                 {
                                   "type": "element",
@@ -428,37 +416,13 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the docs",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 6,
-                                          "offset": 5
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 14,
-                                          "offset": 13
-                                        }
-                                      }
+                                      "value": "the docs"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "text",
-                                  "value": " at ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 15,
-                                      "offset": 14
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 19,
-                                      "offset": 18
-                                    }
-                                  }
+                                  "value": " at "
                                 },
                                 {
                                   "type": "element",
@@ -469,19 +433,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the site",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 44,
-                                          "offset": 43
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 52,
-                                          "offset": 51
-                                        }
-                                      }
+                                      "value": "the site"
                                     }
                                   ]
                                 }
@@ -523,19 +475,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "compare with ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 14,
-                                      "offset": 13
-                                    }
-                                  }
+                                  "value": "compare with "
                                 },
                                 {
                                   "type": "element",
@@ -555,19 +495,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "value": " and ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 29,
-                                      "offset": 28
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 34,
-                                      "offset": 33
-                                    }
-                                  }
+                                  "value": " and "
                                 },
                                 {
                                   "type": "element",
@@ -623,19 +551,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "uses ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 6,
-                                      "offset": 5
-                                    }
-                                  }
+                                  "value": "uses "
                                 },
                                 {
                                   "type": "element",
@@ -650,19 +566,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "value": " and inline math ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 19,
-                                      "offset": 18
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 36,
-                                      "offset": 35
-                                    }
-                                  }
+                                  "value": " and inline math "
                                 },
                                 {
                                   "type": "element",
@@ -1036,19 +940,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "emphasised label",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 18,
-                                          "offset": 17
-                                        }
-                                      }
+                                      "value": "emphasised label"
                                     }
                                   ]
                                 }
@@ -1061,19 +953,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "a link to ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 11,
-                                      "offset": 10
-                                    }
-                                  }
+                                  "value": "a link to "
                                 },
                                 {
                                   "type": "element",
@@ -1084,19 +964,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the site",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 36,
-                                          "offset": 35
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 44,
-                                          "offset": 43
-                                        }
-                                      }
+                                      "value": "the site"
                                     }
                                   ]
                                 }

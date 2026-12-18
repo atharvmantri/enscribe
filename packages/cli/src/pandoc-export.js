@@ -1811,12 +1811,8 @@ function cites(tree) {
 
 // ─── The export ─────────────────────────────────────────────────────────────
 
-/**
- * A node's place in the source: its tag, its span and its arguments as typed, and its text (a sub-parse
- * counts from its own start, so its text tells two apart). `bare` leaves the text out: the render's
- * run fills some in (a table that places a dataset).
- */
-const placeOf = (n, bare = false) => `${n.tagname}:${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}${bare ? '' : `:${typeof n.content === 'string' ? n.content : ''}`}`;
+/** A node's place in the source: its tag, its span and its arguments as typed. Places are the file's (#524). */
+const placeOf = (n) => `${n.tagname}:${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}`;
 /** A node's span and its arguments as typed: where the render's run turned it into an error node in place (keeping them). */
 const spanAt = (n) => `${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}`;
 
@@ -1864,11 +1860,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const { tree: rendered, file } = runArticleFile({ value: source, path }, { assetsDir: folder });
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
-  // The render's node at each place in the source (both trees are parsed from it). What a tag holds
-  // counts its places from its own start, so two nodes can share one: the nodes of a place are paired
-  // in the order of the document, the n-th of the export's with the n-th of the render's, where the two
-  // trees hold as many there (else only where each holds one). An error node the run made in place of
-  // a node keeps its span and its arguments.
+  // The render's node at each place in the source (both trees are parsed from it, and a node at any depth
+  // stands where the file has it, #524): the one node each tree holds there. An error node the run made in
+  // place of a node keeps its span and its arguments.
   const byKey = (tree, key, keep) => {
     const map = new Map();
     (function walk(x) {
@@ -1887,13 +1881,11 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const pair = (mine, theirs) => (n, key) => {
     const r = theirs.get(key) ?? [];
     const c = mine.get(key) ?? [];
-    if (r.length === c.length) return r[c.indexOf(n)] ?? null;
     return r.length === 1 && c.length === 1 ? r[0] : null;
   };
-  const atPlace = pair(byKey(canonical, (x) => placeOf(x), any), byKey(rendered, (x) => placeOf(x), any));
-  const atBarePlace = pair(byKey(canonical, (x) => placeOf(x, true), any), byKey(rendered, (x) => placeOf(x, true), any));
+  const atPlace = pair(byKey(canonical, placeOf, any), byKey(rendered, placeOf, any));
   const errorAt = pair(byKey(canonical, spanAt, any), byKey(rendered, spanAt, isError));
-  const renderedOf = (n) => (n.position ? atPlace(n, placeOf(n)) ?? atBarePlace(n, placeOf(n, true)) : null);
+  const renderedOf = (n) => (n.position ? atPlace(n, placeOf(n)) : null);
   // The nodes inside `<data>`: what they declare is the render's store.
   const inData = new WeakSet();
   (function walk(x, inside) {

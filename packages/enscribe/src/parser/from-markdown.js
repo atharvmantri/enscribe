@@ -143,23 +143,25 @@ function enterEnscribeTag(token) {
   this.enter({ type: 'enscribeTag', _pieces: [] }, token)
 }
 
-/** One line's chunk of a short tag (#524). A line with nothing on it before its line ending has none. */
+/**
+ * One line's chunk of a short tag (#524). A line with nothing on it before its line ending has none. Whether a chunk
+ * is empty is told by where it starts and ends in the parser's stream, not by offsets: what is left of a tab that a
+ * list item or quotation took is in the stream and in the words, and moves no offset.
+ */
 function exitEnscribeTagRaw(token) {
   const node = this.stack[this.stack.length - 1]
-  if (token.start.offset === token.end.offset) return
+  if (token.start._index === token.end._index && token.start._bufferIndex === token.end._bufferIndex) return
   node._pieces.push({ text: this.sliceSerialize(token), start: token.start, end: token.end })
 }
 
 function exitEnscribeTag(token) {
   const node = this.stack[this.stack.length - 1]
-  // Serialize the entire span of the enscribeTag outer token. This span runs
-  // from `<` to just after `>` and includes embedded newlines regardless of
-  // whether the tag was parsed in flow or text position. Per-line chunk
-  // serialization (the former _rawChunks approach) does not work for text-
-  // position multi-line tags because sliceSerialize on cross-line text chunks
-  // returns "" for lines after the first. The outer token span is always
-  // correct: micromark tracks start/end offsets as absolute positions in the
-  // input buffer, and sliceSerialize reads directly from that buffer.
+  // Serialize the entire span of the enscribeTag outer token: what the grammar
+  // reads. This span runs from `<` to just after `>` and includes embedded
+  // newlines, whether the tag was parsed in flow or text position. The tag's
+  // lines are read one by one as well (exitEnscribeTagRaw), for its record of
+  // where its words stand: each line's chunk is entered at that line's first
+  // character (syntax.js, lineEndingInRaw), and serializes as that line's text.
   const raw = this.sliceSerialize(token)
   // What the tag's grammar reads. In a table cell that is `raw` without the table's escapes.
   const source = tableCellSource(this, raw)

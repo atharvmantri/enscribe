@@ -37,7 +37,8 @@
  * Where a node stands (#524; recursive-content-spec.md, "Where a node stands"): what is read from a
  * tag's words is moved into the frame of the tag's record of where they stand (`contentPlaces`), right
  * after it is read and before the tags in it are read in turn, so each level maps into its parent and
- * a node at any depth stands in the file. A tag with no record (one an importer built) is read as before.
+ * a node at any depth stands in the file. The record goes with the words it describes. A tag with no
+ * record (one an importer built, or one whose words were read already) is read as before.
  *
  * Option `recover`: a function `(tree, processor)` run on each tree the inner pipeline parses,
  * before its nodes are placed. The render pipeline passes the always-render recovery
@@ -123,6 +124,9 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags) {
     const keepParagraph = flowTagnames ? flowTagnames.has(node.tagname) : false
     const { content, paragraphUnwrapped } = parseContent(node.content, processor, keepParagraph, inlineTags, node.contentPlaces)
     node.content = content
+    // The record said where the words stand; what was read from them stands in the file now. A tree read again (a
+    // website's page body, run through the pipeline once more) has no words here to place a second time (#524).
+    delete node.contentPlaces
     node.isOpaqueContent = false
     // The one place the parser records what happened to a tag's content (#506): it was one
     // paragraph of running text, which the decision above unwrapped to its inline children.

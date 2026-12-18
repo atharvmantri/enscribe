@@ -146,9 +146,32 @@ function reparse(error, processor, inParagraph) {
     const before = error.content.slice(0, first.position.start.offset);
     if (!BLANK_LINE.test(before)) gap = before;
   }
-  // The escaped opener read ahead of the content stands before it, on its first line.
-  if (error.contentPlaces) placeIn(blocks, error.contentPlaces, -lead.length);
+  // What was read stands in the file: the escaped opener where the opener stands, the content where its record says.
+  if (error.contentPlaces) {
+    const read = opener === undefined ? [] : openerPlaces(opener, error.position.start);
+    placeIn(blocks, [...read, ...error.contentPlaces.map((entry) => ({ ...entry, at: entry.at + lead.length }))]);
+  }
   return { blocks, gap, joins };
+}
+
+/** CommonMark's escapable characters, one at a time. */
+const ESCAPABLE = /[!-/:-@[-`{-~]/;
+
+/**
+ * Where the escaped opener read ahead of the content stands (#524): each of its characters, and the backslash put
+ * before one, where that character of the opener stands. The opener is one line, from the tag's start.
+ * @param {string} opener - the opener as written
+ * @param {{line: number, column: number, offset: number}} start - where it stands
+ */
+function openerPlaces(opener, start) {
+  const places = [];
+  let at = 0;
+  for (let i = 0; i < opener.length; i++) {
+    const place = { line: start.line, column: start.column + i, offset: start.offset + i };
+    if (ESCAPABLE.test(opener[i])) places.push({ at: at++, ...place });
+    places.push({ at: at++, ...place });
+  }
+  return places;
 }
 
 /**

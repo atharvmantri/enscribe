@@ -33,19 +33,21 @@ export function placeAt(places, at) {
 /**
  * The record of words read from index `from` of other words whose record is `outer`, given the record they have
  * counted in the text that was read: each entry's offset is an index into that text. Each run of the inner record
- * is split where the outer record has an entry inside it (a line of the outer words begins there).
+ * is split where the outer record has an entry inside it (a line of the outer words begins there). The last run
+ * ends at `until`, where the inner words end in the text that was read: past it the outer entries are not theirs.
  *
  * @param {Array<{at: number, offset: number}>} inner
  * @param {Array<{at: number, line: number, column: number, offset: number}>} outer
  * @param {number} from - the index of the outer words where the text that was read begins
+ * @param {number} [until] - where the inner words end, in the text that was read
  * @returns {Array<{at: number, line: number, column: number, offset: number}>}
  */
-export function placesWithin(inner, outer, from = 0) {
+export function placesWithin(inner, outer, from = 0, until = Infinity) {
   const result = [];
   for (let k = 0; k < inner.length; k++) {
     const entry = inner[k];
     const start = from + entry.offset;
-    const end = k + 1 < inner.length ? start + (inner[k + 1].at - entry.at) : Infinity;
+    const end = k + 1 < inner.length ? start + (inner[k + 1].at - entry.at) : from + until;
     result.push({ at: entry.at, ...placeAt(outer, start) });
     for (const split of outer) {
       if (split.at > start && split.at < end) result.push({ at: entry.at + (split.at - start), line: split.line, column: split.column, offset: split.offset });
@@ -69,11 +71,32 @@ export function placeIn(nodes, places, from = 0) {
   const move = (point) => placeAt(places, from + point.offset);
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
+    // A tag's words end before the tag does.
+    if (Array.isArray(node.contentPlaces)) node.contentPlaces = placesWithin(node.contentPlaces, places, from, node.position?.end.offset);
     if (node.position) node.position = { start: move(node.position.start), end: move(node.position.end) };
-    if (Array.isArray(node.contentPlaces)) node.contentPlaces = placesWithin(node.contentPlaces, places, from);
     if (Array.isArray(node.children)) node.children.forEach(visit);
   };
   nodes.forEach(visit);
+}
+
+/**
+ * Take every place off what was read from text whose place in the file is not known (a data table's cell, read by
+ * the table's own reader, or from another file): a place that is not the file's is not kept. Through children and a
+ * tag's content.
+ *
+ * @param {Array<object>} nodes
+ * @returns {Array<object>} the same nodes
+ */
+export function withoutPlaces(nodes) {
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    delete node.position;
+    delete node.contentPlaces;
+    if (Array.isArray(node.children)) node.children.forEach(visit);
+    if (Array.isArray(node.content)) node.content.forEach(visit);
+  };
+  nodes.forEach(visit);
+  return nodes;
 }
 
 /**
