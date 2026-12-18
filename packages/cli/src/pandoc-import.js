@@ -1570,16 +1570,14 @@ const someLabels = (n) => n.c[0].some(isLabelItem) && !n.c[0].every(isLabelItem)
 /**
  * The Quarto table's statements, read from its own rows by their shape, so that a kind added to the table
  * needs no line of code (reply 29-13): a row whose `to` names a theorem-like element (the vocabulary's
- * `theorem-family`). Without a case, it makes the element (`quarto-thm`); with a case, it adds to it, and
- * its `to` tests `name` where the case is the title's markup (`quarto-thm-title`) and nothing where it is the
- * statement's classes and attributes (`quarto-thm-attributes`). A row with a `word` is a kind with no
- * element (read where the line is said, NAMED_IN_LINE).
+ * `theorem-family`). Without a case, it makes the element (`quarto-thm`); with a case, it adds to it: the
+ * statement's classes and attributes (`quarto-thm-attributes`). Its title is its `<name>`, read as any inline content
+ * is (buildStatement), so no row says anything of it. A row with a `word` is a kind with no element (read where the
+ * line is said, NAMED_IN_LINE).
  */
 const QUARTO_OWN_ROWS = (INTERCHANGE.quarto?.import ?? []).filter((r) => !(INTERCHANGE.pandoc?.import ?? []).some((p) => p.id === r.id));
 const isStatementRow = (r) => VOCABULARY[r.selectors?.to?.name]?.category === 'theorem-family';
-const testsName = (r) => r.selectors.to.attrs.some((a) => a.name === 'name');
-const QUARTO_TITLE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && testsName(r)).map((r) => r.id);
-const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && !testsName(r));
+const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined);
 /**
  * The Quarto table's callouts (#820), read from its own rows by their shape, as its statements are: a row whose `to` names
  * `aside`, one that maps and one that says the settings for the callout's looks, for each kind.
@@ -1648,8 +1646,6 @@ const CASES = {
   'latex-math-tag': (n) => TAG.test(withoutComments(n.c[1])),
   'latex-math-rows': (n) => numbersRows(n) && numberedRows(n) > 1,
   'latex-ref-list': (n) => (kvs(n).find(([k]) => k === 'reference')?.[1] ?? '').includes(','),
-  // A statement titled with markup: one test for every kind, read on the title the format's parts find.
-  ...Object.fromEntries(LATEX_STATEMENTS.map((kind) => [`latex-${kind}-title`, (n) => titleHasMarkup(latexStatementParts(n, kind).title)])),
   // A starred statement (`remark*`): its class seen without the `*`, with `starred` ("Selectors"). LaTeX's
   // proof has no starred form.
   // How LaTeX numbers a statement, decided together ("Cases decided together"): a starred one is
@@ -1665,8 +1661,6 @@ const CASES = {
       return ids.includes(id) ? id : null;
     } };
   })(),
-  // The Quarto table's: a statement whose title holds markup (its heading's, or what its name= reads as).
-  ...Object.fromEntries(QUARTO_TITLE_ROWS.map((id) => [id, quartoTitleMarkup])),
   // A statement's classes and attributes other than its element's own class (`proof`, `remark`, which a
   // `prf-` or a `rem-` block may carry too) and `name=`.
   ...Object.fromEntries(QUARTO_ATTRIBUTE_ROWS.map((r) => [r.id,
@@ -1732,7 +1726,7 @@ const CASES = {
   },
   'table-cell-blocks': (n) => { const cells = tableCells(tableParts(n)); return cells.length > 1 && cells.some((c) => !isLine(c[4])); },
   'table-layout': (n) => { const cells = tableCells(tableParts(n)); return cells.length === 1 && !isLine(cells[0][4]); },
-  'table-caption-markup': (n) => { const long = n.c[1][1] ?? []; return long.length > 1 || long.some((b) => !isLine([b]) || !plainWords(b.c)); },
+  'table-caption-blocks': (n) => !isLine(tableParts(n).caption[1] ?? []),
   'table-alignment': (n) => { const t = tableParts(n); return t.colspecs.some((cs) => cs[0].t !== 'AlignDefault') || tableCells(t).some((c) => c[1].t !== 'AlignDefault'); },
   'table-widths': (n) => tableParts(n).colspecs.some((cs) => cs[1].t !== 'ColWidthDefault'),
   'table-attributes': (n) => {
@@ -2074,7 +2068,6 @@ const NAMED_IN_LINE = {
  * format's row joins its group (session 29: Quarto's).
  */
 const SAME_LINE = {
-  'a statement titled with markup': [...LATEX_STATEMENTS.map((k) => `latex-${k}-title`), ...QUARTO_TITLE_ROWS],
   'a statement of a kind with no element': ['latex-theorem-unknown',
     ...Object.values(INTERCHANGE).flatMap((t) => t.import ?? []).filter((r) => r.word).map((r) => r.id).filter((id, i, all) => all.indexOf(id) === i)],
 };
@@ -2300,6 +2293,8 @@ const STANDS_ALONE = Symbol('stands alone in its paragraph');
 const TAKEN_IN = Symbol('a paragraph taken in by the node standing alone in it');
 /** Where a table's cell stands: a line of its own, in which nothing stands alone. */
 const IN_CELL = Object.freeze({ container: 'cell', wrappers: 0, paragraph: null });
+/** Where a table's caption stands: a line of its own too. */
+const IN_CAPTION = Object.freeze({ container: 'caption', wrappers: 0, paragraph: null });
 
 /**
  * A cell's line, mapped once where its table stands (so what it loses is said in order) and kept (`_cellLines`), so
@@ -2319,6 +2314,26 @@ function cellText(cell, parsed) {
   return line(inlineToCanonicalSource(cellLine(cell)));
 }
 let _cellLines = new Map(); // per run: a table's cell → its line, mapped
+let _captionLines = new Map(); // per run: a table → its caption, mapped (tableCaption)
+
+/**
+ * A table's caption, mapped once where its table stands, before its cells (as a cell's line is, cellLine), and kept, so
+ * that what it holds is read in document order and the renaming of labels reaches it before the table is written. It
+ * is content, read as any inline content is, its markup kept ("Attributes that are content", #515): the `<caption>` a
+ * table carries beside its rows (`parts`), holding one paragraph. A caption of more than one block is that one
+ * paragraph too (`table-caption-blocks`): a paragraph's inlines, then another's, a block that is not a paragraph by
+ * its words. None where it has none.
+ */
+function tableCaption(n) {
+  if (!_captionLines.has(n)) {
+    const blocks = tableParts(n).caption[1] ?? [];
+    const inlines = isLine(blocks) ? mapInlines(blocks[0]?.c ?? [], IN_CAPTION)
+      : merged(blocks.flatMap((b, i) => [...(i ? [text(' ')] : []),
+        ...(b.t === 'Para' || b.t === 'Plain' ? mapInlines(b.c, IN_CAPTION) : [text(line(wordsOf([b])))])]));
+    _captionLines.set(n, inlines.length ? [makeTag('caption', [{ type: 'paragraph', children: inlines }])] : []);
+  }
+  return _captionLines.get(n);
+}
 let _writtenTables = []; // per run: each table, and how to write it once the tree is mapped (writeTable)
 /** A cell holds markup: its line holds a node that is not a word. */
 const cellHasMarkup = (cell) => { const blocks = cell[4] ?? []; return !isLine(blocks) || !plainWords(blocks[0]?.c ?? []); };
@@ -2328,15 +2343,13 @@ const csvCell = (s) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
 /**
  * A table, written (`table` maps its cells where it stands): from its rows, its caption and its cells ("What a
  * table's cells take"). A table of HTML rows when it takes `table-spans`, which keeps the spans and the head rows;
- * otherwise a CSV table whose first row is its head row. Its caption is its words.
+ * otherwise a CSV table whose first row is its head row. Its caption is content, mapped where it stood (tableCaption),
+ * carried beside its rows as the reading carries one ("Attributes that are content", #515).
  */
 function writeTable(n, taken, attrs) {
   const t = tableParts(n);
-  const caption = line(wordsOf(t.caption[1] ?? []));
   const kwargs = {};
-  // Its caption is content, carried beside its rows as the reading carries one ("Attributes that are content", #515):
-  // here its words.
-  const parts = caption ? [makeTag('caption', [{ type: 'paragraph', children: [{ type: 'text', value: caption }] }])] : [];
+  const parts = tableCaption(n);
   if (taken.adding.some((r) => r.id === 'table-spans')) {
     // Every cell of an HTML row is read as Enscribe source.
     const rows = (list, cellTag) => list.map((row) => `<tr>${(row[1] ?? []).map((cell) => {
@@ -2647,12 +2660,14 @@ const BUILDERS = {
     const titled = title ? [{ ...makeTag('title', mapInlines(title, inAside)), paragraphUnwrapped: true }] : [];
     return { ...makeTag('aside', [...titled, ...mapBlocks(heading ? blocks.slice(1) : blocks, inAside)], placed('aside', attrs)), form: 'long' };
   },
-  // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
+  // A table: its caption and its cells' lines mapped where it stands (tableCaption, cellLine), so what they lose is said
+  // in order; it is written
   // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.
   table(n, at, taken, attrs) {
     // A labelled block that frames a table (`quarto-tbl`): the table it holds, by the table rows.
     if (n.t === 'Div') return framedFloat(n, at, attrs);
     const t = tableParts(n);
+    tableCaption(n);
     for (const row of [...t.headRows, ...t.bodyRows, ...t.footRows]) for (const cell of row[1] ?? []) cellLine(cell);
     const tag = makeOpaqueTag('table', '', { contentHandler: 'table', id: attrs.id ?? null });
     _writtenTables.push({ tag, write: () => writeTable(n, taken, attrs) });
@@ -2878,11 +2893,6 @@ export function quartoStatementParts(n) {
   if (blocks[0]?.t === 'Header') return { title: blocks[0].c[2], blocks: blocks.slice(1), headingId: blocks[0].c[1][0] || null, heading: blocks[0] };
   return { title: null, blocks };
 }
-/** Whether a Quarto statement's title holds markup: its heading's, or what its `name=` reads as. */
-function quartoTitleMarkup(n) {
-  const parts = quartoStatementParts(n);
-  return titleHasMarkup(parts.title);
-}
 
 /** How each format gives a statement's parts, by the name of the table that reads the file. */
 const STATEMENT_PARTS = { latex: latexStatementParts, quarto: quartoStatementParts };
@@ -2913,20 +2923,17 @@ function sayHeadingAttributes(heading) {
   say(`header-attributes:title:${classes.join(' ')}:${kv.map(([k]) => k).join(' ')}`, row.message);
 }
 
-/** Whether a statement's title holds markup (a reference, mathematics), which its `name` does not keep. */
-export const titleHasMarkup = (title) => Boolean(title?.length) && !plainWords(title);
-
 /**
  * A theorem-like element or a proof, one builder for every format: from its kind (`element`), its
  * attributes (its id), its title (inlines, or null) and its blocks, which take rows of their own. Its title
- * is its `name`, by its words, the same way for every format: markup in it is not kept, and each format's
- * `…-title` row says so, in one line (SAME_LINE).
+ * is its `<name>` child, first, read as any inline content is, its markup kept, the same way for every format
+ * ("Attributes that are content", #850): read before its blocks, in document order.
  */
 export function buildStatement(element, attrs, title, blocks) {
-  const name = title ? line(wordsOf(title)) : '';
-  const children = mapBlocks(blocks, { ...FLOW, container: 'theorem' });
-  // Its name is content, its `<name>` child, first ("Attributes that are content", #850): here its words.
-  const named = name ? [makeTag('name', [{ type: 'text', value: name }])] : [];
+  const inStatement = { ...FLOW, container: 'theorem' };
+  const name = title ? mapInlines(title, inStatement) : [];
+  const children = mapBlocks(blocks, inStatement);
+  const named = name.length ? [makeTag('name', name)] : [];
   // A row's `[name]` (the attribute its `to` reads) is this child, not an attribute as well.
   const { name: _attribute, ...placedAttrs } = attrs;
   return { ...makeTag(element, [...named, ...children], placed(element, placedAttrs)), form: 'long' };
@@ -3619,6 +3626,7 @@ export function convertPandoc(ast, opts = {}) {
   _labelOf = new WeakMap();
   _texLabels = new WeakMap();
   _cellLines = new Map();
+  _captionLines = new Map();
   _writtenTables = [];
   _ast = openGroups(ast);
   _rowsSaid = new WeakMap();
@@ -3672,7 +3680,7 @@ export function convertPandoc(ast, opts = {}) {
     if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels || [...tagsOf(root)].some((t) => t[READ_BY])) {
-      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels ?? null, (m) => say(`labels:${m}`, m), [..._cellLines.values()]);
+      renameLabels(root, INTERCHANGE[opts.table ?? 'pandoc'].labels ?? null, (m) => say(`labels:${m}`, m), [..._cellLines.values(), ..._captionLines.values()]);
     }
     // Each table, written once its cells' labels are renamed; its id is its own, renamed with the rest.
     for (const { tag, write } of _writtenTables) {
@@ -3686,6 +3694,7 @@ export function convertPandoc(ast, opts = {}) {
     _paths = null;
     _media = null;
     _cellLines = new Map();
+    _captionLines = new Map();
     _writtenTables = [];
     _rows = PANDOC_ROWS;
     _tables = PANDOC_TABLES;

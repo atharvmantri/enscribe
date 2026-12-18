@@ -621,16 +621,16 @@ function genericAttrs(node) {
 
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
- * of a caption. An attribute holds one line, so a caption of several blocks (an import's) is handed to the caller, who
- * says so, and its paragraphs are written one after another: none is dropped.
+ * of a caption. A part of more than one block has no such form. No reading makes one (an attribute is one line, and an
+ * HTML table's `<caption>` with a blank line in it is not read as its caption), and an importer gives a caption one
+ * paragraph (`table-caption-blocks`); should one come, it is the marker of a node with no source form (noSourceForm).
  */
 const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
 function partSource(part) {
   const content = Array.isArray(part.content) ? part.content : [];
   if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
-  CALL.onNoSourceForm?.(part);
-  return content.map((block) => serializeInline(block.type === 'paragraph' ? block.children ?? [] : [block], PROSE)).join(' ');
+  return noSourceForm(part);
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

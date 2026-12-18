@@ -655,7 +655,7 @@ import:
       : A probe table
     disposition: maps
     to: table[parse-columns][caption]
-    note: Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.
+    note: Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.
   - id: table-spans
     from: Table
     variant: with a cell spanning rows or columns, more than one head row, or markup in a head cell
@@ -682,6 +682,16 @@ import:
     to: table
     message: A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept.
     limit: language
+  - id: table-caption-blocks
+    from: Table
+    variant: whose caption holds anything but one paragraph (a second paragraph, a list)
+    frame: html
+    example: <table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>
+    disposition: degrades
+    to: table[caption]
+    message: A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.
+    limit: language
+    note: A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).
   - id: table-layout
     from: Table
     variant: of one cell, whose content is not a single paragraph of text
@@ -692,20 +702,6 @@ import:
     message: A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table.
     limit: language
     note: A table of one cell holding a single paragraph of text stays a table.
-  - id: table-caption-markup
-    from: Table
-    variant: with markup in its caption
-    example: |-
-      | A | B |
-      |---|---|
-      | 1 | 2 |
-
-      : A *probe* caption
-    disposition: degrades
-    to: table
-    message: The markup in a table's caption is not kept, nor raw content written for another format; its words are.
-    limit: language
-    note: '#515.'
   - id: table-alignment
     from: Table
     variant: with aligned columns or cells
