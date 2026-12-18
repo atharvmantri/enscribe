@@ -417,8 +417,10 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       for (const [side, values] of [['the format\'s', pairs.map(([t]) => t)], ['Enscribe\'s', pairs.map(([, o]) => o).filter((o) => o !== null)]]) {
         values.forEach((a, i) => values.forEach((b, j) => {
           if (i >= j || !a || !b) return;
-          if (a === b) err(13, `"labels" gives two prefixes ${side} prefix "${a}", so it cannot be read back`);
-          else if (a.startsWith(b) || b.startsWith(a)) err(13, `"labels": ${side} prefixes "${a}" and "${b}" begin alike, so which one an id has is not one answer`);
+          // Two of the format's prefixes may give one of Enscribe's, where Enscribe has one kind for both: it is written
+          // back as the last ("`labels`", ruled 2026-12-17, #820). A YAML map holds no prefix of the format's twice.
+          if (a === b) return;
+          if (a.startsWith(b) || b.startsWith(a)) err(13, `"labels": ${side} prefixes "${a}" and "${b}" begin alike, so which one an id has is not one answer`);
         }));
       }
     }

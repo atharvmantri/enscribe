@@ -105,7 +105,7 @@ It prints the same lines, and writes:
 <author | Rae Ostrander>
 </meta>
 
-<config number-equations=labeled number-figures=labeled number-tables=labeled ref-prefix-fig=Figure ref-prefix-tab=Table ref-prefix-eqn=Equation ref-prefix-sec=Section ref-prefix-thm=Theorem ref-prefix-lem=Lemma ref-prefix-cor=Corollary ref-prefix-prop=Proposition ref-prefix-def=Definition ref-prefix-ex=Example ref-prefix-prf=Proof ref-prefix-rem=Remark />
+<config number-equations=labeled number-figures=labeled number-tables=labeled number-boxes=labeled ref-prefix-fig=Figure ref-prefix-tab=Table ref-prefix-eqn=Equation ref-prefix-sec=Section ref-prefix-thm=Theorem ref-prefix-lem=Lemma ref-prefix-cor=Corollary ref-prefix-prop=Proposition ref-prefix-def=Definition ref-prefix-ex=Example ref-prefix-prf=Proof ref-prefix-rem=Remark ref-prefix-box=Box />
 
 <sub-section #introduction | Introduction>
 

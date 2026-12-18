@@ -17,6 +17,7 @@ import { run_tests as runPandocCallTests } from './pandoc-call.test.js';
 import { run_tests as runLatexSourceTests } from './latex-source.test.js';
 import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.js';
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
+import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -68,6 +69,7 @@ try {
   runPandocCallTests(); // #538: the call to Pandoc — one place, two limits, the input's folder, its warnings on the seam
   runLatexSourceTests(); // #744–#747, #671: the reading of a LaTeX file before Pandoc's, and the forms it restates
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
+  runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();

@@ -216,7 +216,7 @@ export function run_tests() {
         cite(cit('sec-methods')), SP, cite(cit('fig-river', 'NormalCitation')), SP, cite(cit('fig-river', 'SuppressAuthor')), SP,
         cite(cit('Fig-river')), SP, cite(cit('fig-river', 'NormalCitation'), cit('sec-methods', 'NormalCitation')), SP,
         cite(cit('fig-river', 'NormalCitation', [S('Fig.')])), SP,
-        cite(cit('fig-river', 'NormalCitation'), cit('knuth1984', 'NormalCitation')), SP, cite(cit('nte-main')), SP,
+        cite(cit('fig-river', 'NormalCitation'), cit('knuth1984', 'NormalCitation')), SP, cite(cit('rpt-main')), SP,
         cite(cit('fig-river', 'NormalCitation', [{ t: 'Emph', c: [S('Fig.')] }])), SP,
         cite(cit('fig-river', 'NormalCitation', [{ t: 'Emph', c: [S('see')] }]), cit('sec-methods', 'SuppressAuthor')), SP,
         { t: 'Link', c: [A(), [S('the'), SP, S('methods')], ['#sec-methods', '']] },
@@ -237,7 +237,7 @@ export function run_tests() {
     const two = para.children.findIndex((n) => n.tagname === 'ref' && n.atRefs[0] === 'sec:methods' && para.children.indexOf(n) > 0);
     assert.equal(para.children[two - 1]?.value?.endsWith(', '), true, 'two keys in one bracket are two references, separated by a comma');
     const cites = tagged(tree, 'cite');
-    assert.deepEqual(cites.map((c) => c.atRefs), [['knuth1984'], ['nte-main']], 'a bracket that mixes a label and a work keeps its work as a citation (#638), and a key that is no label of the table (a callout\'s, #657) stays one');
+    assert.deepEqual(cites.map((c) => c.atRefs), [['knuth1984'], ['rpt-main']], 'a bracket that mixes a label and a work keeps its work as a citation (#638), and a key whose prefix is no label of the table (`rpt-`) stays one');
     assert.equal(tagged(tree, 'a')[0].kwargs.href, '#sec:methods', 'a link to a label follows its renaming');
     const fig = para.children.findIndex((n) => n.type === 'text' && n.value.endsWith('Fig. '));
     assert.ok(fig >= 0 && para.children[fig + 1]?.tagname === 'ref', `the author's words beside a reference stand before it: ${JSON.stringify(para.children.map((n) => n.value ?? n.tagname))}`);
@@ -431,10 +431,10 @@ export function run_tests() {
     assert.equal(configs.length, 1, 'one <config>');
     assert.deepEqual(tree.children.slice(0, 2).map((n) => n.tagname), ['meta', 'config'], 'the <config> stands right after <meta>');
     assert.deepEqual(configs[0].kwargs, {
-      'number-equations': 'labeled', 'number-figures': 'labeled', 'number-tables': 'labeled',
+      'number-equations': 'labeled', 'number-figures': 'labeled', 'number-tables': 'labeled', 'number-boxes': 'labeled',
       'ref-prefix-fig': 'Figure', 'ref-prefix-tab': 'Table', 'ref-prefix-eqn': 'Equation', 'ref-prefix-sec': 'Section',
       'ref-prefix-thm': 'Theorem', 'ref-prefix-lem': 'Lemma', 'ref-prefix-cor': 'Corollary', 'ref-prefix-prop': 'Proposition',
-      'ref-prefix-def': 'Definition', 'ref-prefix-ex': 'Example', 'ref-prefix-prf': 'Proof', 'ref-prefix-rem': 'Remark',
+      'ref-prefix-def': 'Definition', 'ref-prefix-ex': 'Example', 'ref-prefix-prf': 'Proof', 'ref-prefix-rem': 'Remark', 'ref-prefix-box': 'Box',
       'number-sections': 'true', toc: 'false',
     }, `the document's settings, and the author's own values: ${JSON.stringify(configs[0].kwargs)}`);
     assert.deepEqual(said, [], `nothing is lost: ${JSON.stringify(said)}`);

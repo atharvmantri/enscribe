@@ -13,8 +13,10 @@
 --   - any other, wherever a string stands (code, math, raw content, a comment, an id, a class, an
 --     attribute, an address, a title, the metadata): the text it hid.
 -- Before the pre-pass, the files `{{< include … >}}` lines name are pasted in, as Quarto pastes them.
+-- After Pandoc has read the text, a passage written for one output (`.content-visible`, `.content-hidden`)
+-- is kept or left out as Quarto's web page keeps it, and each passage left out is written as an entry.
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
--- under its limits; it reads the files it pastes, and writes none.
+-- under its limits; it reads the files it pastes, and writes only the entries, into the file the call names.
 
 -- The extensions of Pandoc's Markdown, so the reader is named with them (`quarto.lua-smart`).
 Extensions = pandoc.format.extensions 'markdown'
@@ -114,13 +116,24 @@ local function paste_includes(sources)
   local count, capped, files, merged = 0, false, {}, {}
   local function seen(path) for _, f in ipairs(files) do if f == path then return true end end return false end
   -- `code`: the text starts inside a fenced block; `blank`: what stands before it is a blank line, or
-  -- nothing (the two things a block of front matter needs, besides its own form).
-  local function expand(text, chain, code, blank)
-    if not text:find('{{< include', 1, true) then return text end
-    local out = {}
+  -- nothing (the two things a block of front matter needs, besides its own form). `file`: the path of the
+  -- file the text is, nil for the main file. Returns the text, and where each of its lines came from:
+  -- `{ file = …, line = … }`, so that a passage left out is named at its line in its own file.
+  local function expand(text, chain, code, blank, file)
     local ends = text:sub(-1) == '\n'
+    local origins = {}
+    if not text:find('{{< include', 1, true) then
+      local n = 0
+      for _ in (ends and text or text .. '\n'):gmatch('(.-)\n') do n = n + 1; origins[n] = { file = file, line = n } end
+      return text, origins
+    end
+    local out = {}
     local fence -- the fence that opened the block the line stands in, when it was opened in this text
+    local n = 0
     for line in (ends and text or text .. '\n'):gmatch('(.-)\n') do
+      n = n + 1
+      local here = { file = file, line = n }
+      local before = #out
       local target, rest = include_target(line)
       local path = target and fold_path(target)
       local looped = false
@@ -157,13 +170,21 @@ local function paste_includes(sources)
             say('include: the front matter of `' .. path .. '` is merged into the document\'s.')
           end
           chain[#chain + 1] = path
-          local pasted = expand(body, chain, in_code, blank)
+          local pasted, from = expand(body, chain, in_code, blank, path)
           chain[#chain] = nil
           -- Quarto ends what it pastes with a line break and a blank line.
-          out[#out + 1] = (pasted:gsub('\n$', '')) .. '\n'
+          local k = 0
+          for pasted_line in ((pasted:gsub('\n$', '')) .. '\n'):gmatch('(.-)\n') do
+            k = k + 1
+            out[#out + 1] = pasted_line
+            origins[#out] = from[k] or here
+          end
+          out[#out + 1] = ''
           pasted_here = true
         end
       end
+      -- A line of this text kept as it stands is from here; the lines pasted are from their own files.
+      for j = before + 1, #out do origins[j] = origins[j] or here end
       if not pasted_here then
         local mark = line:match('^%s*(```+)') or line:match('^%s*(~~~+)')
         if fence == nil and not code and mark then fence = mark
@@ -172,11 +193,12 @@ local function paste_includes(sources)
       blank = pasted_here or line:match('^%s*$') ~= nil
     end
     local joined = table.concat(out, '\n')
-    return ends and joined .. '\n' or joined
+    return ends and joined .. '\n' or joined, origins
   end
   local out = {}
   for i, source in ipairs(sources) do
-    out[i] = { name = source.name, text = expand(source.text, { fold_path(source.name) }, false, true) }
+    local text, origins = expand(source.text, { fold_path(source.name) }, false, true, i > 1 and source.name or nil)
+    out[i] = { name = source.name, text = text, origins = origins }
   end
   if #files > 0 then
     local names = {}
@@ -185,6 +207,178 @@ local function paste_includes(sources)
     say('This document is pasted together from several files, as Quarto pastes them (' .. table.concat(names, ', ') .. '); the split into files is not kept.')
   end
   return out
+end
+
+-- A passage written for one output (notes/specs/interchange.md, "The Quarto reader"; #825), as Quarto's filter
+-- `content-hidden.lua` reads one (Quarto 1.11.9), for the page Quarto makes for the web: its conditions are the
+-- attributes CONDITIONS, each given one must hold, and a block, a span or a code block with `.content-visible` is
+-- shown where they hold, one with `.content-hidden` where they do not. A format holds where the web page is that
+-- format, which is `html` and `html:js` alone (`isFormat`); a key of the metadata where its value is `true`; no
+-- profile is active.
+local CONDITIONS = { ['when-format'] = true, ['unless-format'] = true, ['when-meta'] = true, ['unless-meta'] = true,
+  ['when-profile'] = true, ['unless-profile'] = true }
+local WEB_PAGE = { ['html'] = true, ['html:js'] = true }
+local PASSAGE = { ['content-visible'] = true, ['content-hidden'] = true }
+
+-- A passage's condition as the author wrote it, and as the run names it: its class, then its conditions in their
+-- order (`.content-visible when-format="pdf"`); nil for no passage. `class` and `pairs` as an attribute gives them.
+local function condition_of(classes, kvs)
+  local class
+  for _, c in ipairs(classes) do if PASSAGE[c] then class = c; break end end
+  if not class then return nil end
+  local out = { '.' .. class }
+  for _, kv in ipairs(kvs) do if CONDITIONS[kv[1]] then out[#out + 1] = kv[1] .. '="' .. kv[2] .. '"' end end
+  return table.concat(out, ' ')
+end
+
+-- An attribute block's classes and key-value pairs, in their order, as Pandoc reads `{…}`: `.class`, `#id`, and
+-- `key=value`, the value quoted or not.
+local function attributes_of(inner)
+  local classes, kvs, i = {}, {}, 1
+  while i <= #inner do
+    local _, e = inner:find('^%s+', i)
+    if e then i = e + 1 end
+    if i > #inner then break end
+    local class = inner:match('^%.([^%s]+)', i)
+    local key, from = inner:match('^([^%s=.#][^%s=]*)=()', i)
+    if class then
+      classes[#classes + 1] = class
+      i = i + 1 + #class
+    elseif key then
+      local q = inner:sub(from, from)
+      if q == '"' or q == "'" then
+        local close = inner:find(q, from + 1, true) or #inner + 1
+        kvs[#kvs + 1] = { key, inner:sub(from + 1, close - 1) }
+        i = close + 1
+      else
+        local value = inner:match('^[^%s]*', from)
+        kvs[#kvs + 1] = { key, value }
+        i = from + #value
+      end
+    else
+      i = i + math.max(#inner:match('^[^%s]*', i), 1)
+    end
+  end
+  return classes, kvs
+end
+
+-- The passages written in a text, as `{…}` attribute blocks that hold `.content-visible` or `.content-hidden`, outside
+-- code (a fenced block's lines and a code span), each added to `found[condition]` with where it stands (`origins`, by
+-- line). The tree gives a passage no line: the k-th passage of a condition in the tree is the k-th found here, where
+-- the text holds as many as the tree, as a piece of LaTeX is placed ("LaTeX written in Markdown"); else none is placed.
+local function passages_written(text, origins, found)
+  if not text:find('content-', 1, true) then return end
+  local fence
+  local n = 0
+  for line in (text .. '\n'):gmatch('(.-)\n') do
+    n = n + 1
+    local mark = line:match('^%s*(```+)') or line:match('^%s*(~~~+)')
+    if fence then
+      if mark and mark:sub(1, 1) == fence:sub(1, 1) and #mark >= #fence and line:match('^%s*[`~]+%s*$') then fence = nil end
+    else
+      if mark then fence = mark end
+      -- Where Quarto reads a passage: a fenced block's opening line (`:::`), a code block's fence, a span's attributes
+      -- (after `]`); not a heading's, which it does not hide. The line without its code spans, so a passage shown as
+      -- code is none.
+      local bare = line:gsub('(`+).-%1', '')
+      local opens = mark or line:match('^%s*:::')
+      for block in (opens and bare:gmatch('%b{}') or bare:gmatch('%](%b{})')) do
+        local condition = condition_of(attributes_of(block:sub(2, -2)))
+        if condition then
+          found[condition] = found[condition] or {}
+          table.insert(found[condition], origins[n] or { line = n })
+        end
+      end
+    end
+  end
+end
+
+-- Each passage of the tree, top down, kept or left out by Quarto's rule; each left out written as an entry,
+-- `QuartoPassageLeftOut`, with its condition and where it stands, into the file ENSCRIBE_LEFT_OUT names (the call's
+-- own; "What the Quarto reader leaves out"), or, with none named, said. `written`: the passages the text holds, by
+-- condition (passages_written).
+local function passages(doc, written)
+  local held, placed, left = {}, {}, {}
+  local function count(el) local c = condition_of(el.classes, el.attributes); if c then held[c] = (held[c] or 0) + 1 end end
+  doc:walk { Div = count, Span = count, CodeBlock = count }
+  -- Where the next passage of a condition stands, in the order of the document; nil where the text and the tree differ.
+  local function where_of(condition)
+    local k = (placed[condition] or 0) + 1
+    placed[condition] = k
+    local at = written[condition]
+    return at and #at == held[condition] and at[k] or nil
+  end
+  -- The passages inside one left out take their places too, so that each after it keeps its own.
+  local function pass(el) local c = condition_of(el.classes, el.attributes); if c then where_of(c) end end
+  local inside = { traverse = 'topdown', Div = pass, Span = pass, CodeBlock = pass }
+  -- The ids a passage left out holds, its own among them, so that a link or a reference to one is said to find no target.
+  local function ids_in(el)
+    local ids = {}
+    local function add(x) if x.identifier and x.identifier ~= '' then ids[#ids + 1] = x.identifier end end
+    add(el)
+    if el.content then
+      el.content:walk { Div = add, Span = add, Header = add, CodeBlock = add, Code = add, Figure = add, Table = add, Image = add, Link = add }
+    end
+    return ids
+  end
+  local function holds(key, value)
+    if key:match('format$') then return WEB_PAGE[value] == true end
+    if key:match('profile$') then return false end
+    local o = doc.meta
+    for part in value:gmatch('[^.]+') do
+      if type(o) ~= 'table' then return false end
+      o = o[part]
+    end
+    return o == true
+  end
+  local filter
+  local function resolve(el)
+    local condition = condition_of(el.classes, el.attributes)
+    if not condition then return nil end
+    local at = where_of(condition)
+    local class
+    for _, c in ipairs(el.classes) do if PASSAGE[c] then class = c; break end end
+    -- Each condition given must hold; one given twice holds where either value does.
+    local given, rest = {}, {}
+    for _, kv in ipairs(el.attributes) do
+      if CONDITIONS[kv[1]] then given[kv[1]] = given[kv[1]] or {}; table.insert(given[kv[1]], kv[2]) else rest[#rest + 1] = kv end
+    end
+    local match = true
+    for key, values in pairs(given) do
+      local any = false
+      for _, v in ipairs(values) do any = any or holds(key, v) end
+      match = match and (any ~= (key:sub(1, 7) == 'unless-'))
+    end
+    if (class == 'content-visible') ~= match then
+      if el.content then el.content:walk(inside) end
+      local ids = ids_in(el)
+      left[#left + 1] = { type = 'QuartoPassageLeftOut', words = condition, line = at and at.line, source = at and at.file, ids = #ids > 0 and ids or nil }
+      return {}
+    end
+    -- Shown: itself, without the class and the conditions; a block with nothing else of its own is its blocks.
+    el.classes = el.classes:filter(function(c) return c ~= class end)
+    el.attributes = rest
+    if el.t == 'Div' and el.identifier == '' and #el.classes == 0 and #el.attributes == 0 then
+      return el.content:walk(filter), false
+    end
+    if el.content then el.content = el.content:walk(filter) end
+    return el, false
+  end
+  filter = { traverse = 'topdown', Div = resolve, Span = resolve, CodeBlock = resolve }
+  doc = doc:walk(filter)
+  if #left == 0 then return doc end
+  local file = os.getenv('ENSCRIBE_LEFT_OUT')
+  if file then
+    local f = assert(io.open(file, 'w'))
+    f:write(pandoc.json.encode(left))
+    f:close()
+  else
+    for _, e in ipairs(left) do
+      local where = e.line and (' (' .. (e.source and (e.source .. ', ') or '') .. 'line ' .. e.line .. ')') or ''
+      io.stderr:write('[WARNING] A passage written for another output is left out: `' .. e.words .. '`' .. where .. '.\n')
+    end
+  end
+  return doc
 end
 
 function Reader(inputs, opts)
@@ -258,8 +452,10 @@ function Reader(inputs, opts)
     return (text:gsub(SHORTCODE, function(sc) return placeholder('shortcode', sc, sc) end))
   end
   local sources = {}
+  local written = {} -- the passages written in the text, by their condition: where each stands, in order
   for i, source in ipairs(pasted) do
     sources[i] = { name = source.name, text = prepass(source.text) }
+    passages_written(source.text, source.origins, written)
   end
 
   -- Every extension of Pandoc's Markdown, on or off as the reader was named: a list of only the
@@ -342,7 +538,7 @@ function Reader(inputs, opts)
     return out
   end
 
-  return doc:walk {
+  doc = doc:walk {
     Meta = restore_meta,
     Str = str,
     CodeBlock = function(el)
@@ -365,4 +561,5 @@ function Reader(inputs, opts)
     end,
     Header = restore_attr, Div = restore_attr, Span = restore_attr, Table = restore_attr, Figure = restore_attr,
   }
+  return passages(doc, written)
 end

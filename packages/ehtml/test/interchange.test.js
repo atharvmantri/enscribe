@@ -329,14 +329,21 @@ provoke('`extends` leading into a loop further up', 12, (f) => {
   check('check 7 fails on a choice key declared in a file and in one two files up', Boolean(hit), errorsOf(twice).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
 }
 
-// 13 — reader and labels: a file's own, only in a file that extends another; labels one to one.
+// 13 — reader and labels: a file's own, only in a file that extends another; labels read back one way.
 provoke('`reader` in a file that extends no other', 13, (f) => { f.base.reader = 'markdown'; }, { file: 'base' });
 provoke('`labels` in a file that extends no other', 13, (f) => { f.base.labels = { 'fig-': 'fig:' }; }, { file: 'base' });
 provoke('a `reader` that Pandoc\'s -f could not take', 13, (f) => { f.ext.reader = 'markdown smart'; }, { file: 'ext' });
 provoke('`labels` that is not a map of strings', 13, (f) => { f.ext.labels = ['fig-', 'fig:']; }, { file: 'ext' });
 provoke('`labels` with a value that is not a string', 13, (f) => { f.ext.labels = { 'fig-': 3 }; }, { file: 'ext' });
 provoke('`labels` with an empty prefix', 13, (f) => { f.ext.labels = { '': 'fig:' }; }, { file: 'ext' });
-provoke('`labels` giving two of the format\'s prefixes one Enscribe prefix', 13, (f) => { f.ext.labels = { 'fig-': 'fig:', 'figure-': 'fig:' }; }, { file: 'ext' });
+// Two of the format's prefixes may give one of Enscribe's, where Enscribe has one kind for both (Quarto's `lst-` and
+// `fig-`, ruled 2026-12-17, #820): an export writes the last ("`labels`"). It compiles.
+{
+  const files = valid();
+  files.ext.labels = { 'lst-': 'fig:', 'fig-': 'fig:' };
+  const errors = errorsOf(files, VOCAB).filter((e) => e.check === 13);
+  check('check 13 lets two of the format\'s prefixes give one Enscribe prefix', errors.length === 0, `errors: ${errors.map((e) => e.message).join(' | ')}`);
+}
 provoke('`labels` with a prefix of the format that begins with another', 13, (f) => { f.ext.labels = { 'fig-': 'fig:', 'fig-sub-': 'sub:' }; }, { file: 'ext' });
 provoke('`labels` with an Enscribe prefix that begins with another', 13, (f) => { f.ext.labels = { 'fig-': 'fig:', 'sub-': 'fig:sub:' }; }, { file: 'ext' });
 provoke('`labels` with an Enscribe prefix that does not end with a colon', 13, (f) => { f.ext.labels = { 'fig-': 'fig' }; }, { file: 'ext' });

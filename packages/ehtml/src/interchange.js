@@ -20003,6 +20003,30 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
           "limit": "language",
+          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-body",
+          "from": "Figure",
+          "variant": "with a body, a block other than its pictures, or no picture",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -32021,6 +32045,29 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
           "limit": "language",
+          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "figure-body",
+          "from": "Figure",
+          "variant": "with a body, a block other than its pictures, or no picture",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -33196,6 +33243,7 @@ export const INTERCHANGE = deepFreeze({
       "reader": "quarto.lua-smart",
       "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.",
       "labels": {
+        "lst-": "fig:",
         "fig-": "fig:",
         "tbl-": "tab:",
         "eq-": "eqn:",
@@ -33212,6 +33260,11 @@ export const INTERCHANGE = deepFreeze({
         "exr-": null,
         "alg-": null,
         "sol-": null,
+        "tip-": "box:",
+        "wrn-": "box:",
+        "cau-": "box:",
+        "imp-": "box:",
+        "nte-": "box:",
       },
       "text": [
         "Str",
@@ -43637,6 +43690,30 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
           "limit": "language",
+          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-body",
+          "from": "Figure",
+          "variant": "with a body, a block other than its pictures, or no picture",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -44771,7 +44848,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -44796,6 +44873,11 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "number-tables",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-boxes",
                   "op": "=",
                   "value": "labeled",
                 },
@@ -44858,6 +44940,11 @@ export const INTERCHANGE = deepFreeze({
                   "name": "ref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
+                },
+                {
+                  "name": "ref-prefix-box",
+                  "op": "=",
+                  "value": "Box",
                 },
               ],
             },
@@ -45091,6 +45178,531 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-fig",
+          "from": "Div[id^=fig-]",
+          "variant": "framing a figure, as Quarto reads a block labelled `fig-`",
+          "example": "::: {#fig-probe}\n![](probe.png)\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl",
+          "from": "Div[id^=tbl-]",
+          "variant": "framing a table, and holding nothing else but its caption",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "table[id]",
+          "note": "The table the block holds, a Markdown table or a LaTeX one, mapped by the table rows as `: A probe caption {#tbl-probe}` under it is: its caption the block's last paragraph, where the block holds more, or else `tbl-cap=`, or else the table's own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl-no-table",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding no table",
+          "example": "::: {#tbl-probe}\nWords in the probe block.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "The commonest such block holds a code cell whose output is the table; the import does not run it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-tbl-other-blocks",
+          "from": "Div[id^=tbl-]",
+          "variant": "framing a table, and holding blocks other than it and its caption (a second caption among them)",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nWords beside the probe table.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "table[id]",
+          "message": "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-lst",
+          "from": "Div[id^=lst-]",
+          "variant": "framing a listing, as Quarto reads a block labelled `lst-`",
+          "example": "::: {#lst-probe}\n```python\nprint(\"probe\")\n```\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id][type=code]",
+          "note": "A listing is a figure that holds its code (ruled 2026-12-17), mapped by the figure rows: its caption the block's last paragraph, where the block holds more, or else `lst-cap=`, of the block or of the code block in it. It is numbered among the figures, where Quarto numbers listings on their own (\"Listing 1\"), and a reference to it prints the figure's word and number (#827).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lst-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "code",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-passage-left-out",
+          "from": "QuartoPassageLeftOut",
+          "example": "::: {.content-visible when-format=\"pdf\"}\nWords of the probe for print.\n:::",
+          "disposition": "none",
+          "message": "A passage written for another output is left out.",
+          "limit": "language",
+          "note": "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoPassageLeftOut",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-note",
+          "from": "Div.callout-note",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-note #nte-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=note][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Note 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-note-settings",
+          "from": "Div.callout-note",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-note #nte-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=note][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-tip",
+          "from": "Div.callout-tip",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-tip #tip-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=tip][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Tip 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-tip-settings",
+          "from": "Div.callout-tip",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-tip #tip-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=tip][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-warning",
+          "from": "Div.callout-warning",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-warning #wrn-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=warning][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Warning 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-warning-settings",
+          "from": "Div.callout-warning",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-warning #wrn-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=warning][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-caution",
+          "from": "Div.callout-caution",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-caution #cau-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=caution][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Caution 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-caution-settings",
+          "from": "Div.callout-caution",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-caution #cau-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=caution][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-important",
+          "from": "Div.callout-important",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-important #imp-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=callout][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto's `important` is Enscribe's `callout`, its type for emphasis. Quarto numbers a labelled one as \"Important 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-callout-important-settings",
+          "from": "Div.callout-important",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-important #imp-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=callout][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
                   "op": "present",
                 },
               ],
@@ -48479,6 +49091,30 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
           "limit": "language",
+          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-body",
+          "from": "Figure",
+          "variant": "with a body, a block other than its pictures, or no picture",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -49613,7 +50249,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]",
+          "to": "config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -49638,6 +50274,11 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "number-tables",
+                  "op": "=",
+                  "value": "labeled",
+                },
+                {
+                  "name": "number-boxes",
                   "op": "=",
                   "value": "labeled",
                 },
@@ -49700,6 +50341,11 @@ export const INTERCHANGE = deepFreeze({
                   "name": "ref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
+                },
+                {
+                  "name": "ref-prefix-box",
+                  "op": "=",
+                  "value": "Box",
                 },
               ],
             },
@@ -49940,6 +50586,547 @@ export const INTERCHANGE = deepFreeze({
                 },
                 {
                   "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-fig",
+          "from": "Div[id^=fig-]",
+          "variant": "framing a figure, as Quarto reads a block labelled `fig-`",
+          "example": "::: {#fig-probe}\n![](probe.png)\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "The figure the block frames, mapped by the figure rows as `![A probe caption](probe.png){#fig-probe}` is: its caption the block's last paragraph, where the block holds more, or else `fig-cap=`; what else it holds (a code cell, a table, figures framed inside it) the figure's body (#826).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "fig-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl",
+          "from": "Div[id^=tbl-]",
+          "variant": "framing a table, and holding nothing else but its caption",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "table[id]",
+          "note": "The table the block holds, a Markdown table or a LaTeX one, mapped by the table rows as `: A probe caption {#tbl-probe}` under it is: its caption the block's last paragraph, where the block holds more, or else `tbl-cap=`, or else the table's own.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl-no-table",
+          "from": "Div[id^=tbl-]",
+          "variant": "holding no table",
+          "example": "::: {#tbl-probe}\nWords in the probe block.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "message": "A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing.",
+          "limit": "language",
+          "note": "The commonest such block holds a code cell whose output is the table; the import does not run it.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-tbl-other-blocks",
+          "from": "Div[id^=tbl-]",
+          "variant": "framing a table, and holding blocks other than it and its caption (a second caption among them)",
+          "example": "::: {#tbl-probe}\n| x | y |\n|---|---|\n| 1 | 2 |\n\nWords beside the probe table.\n\nA probe caption\n:::",
+          "disposition": "degrades",
+          "to": "table[id]",
+          "message": "A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "tbl-",
+                },
+              ],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-lst",
+          "from": "Div[id^=lst-]",
+          "variant": "framing a listing, as Quarto reads a block labelled `lst-`",
+          "example": "::: {#lst-probe}\n```python\nprint(\"probe\")\n```\n\nA probe caption\n:::",
+          "disposition": "maps",
+          "to": "fig[id][type=code]",
+          "note": "A listing is a figure that holds its code (ruled 2026-12-17), mapped by the figure rows: its caption the block's last paragraph, where the block holds more, or else `lst-cap=`, of the block or of the code block in it. It is numbered among the figures, where Quarto numbers listings on their own (\"Listing 1\"), and a reference to it prints the figure's word and number (#827).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "^=",
+                  "value": "lst-",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "code",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-passage-left-out",
+          "from": "QuartoPassageLeftOut",
+          "example": "::: {.content-visible when-format=\"pdf\"}\nWords of the probe for print.\n:::",
+          "disposition": "none",
+          "message": "A passage written for another output is left out.",
+          "limit": "language",
+          "note": "One line for each condition, as the author wrote it, with the lines of the passages it holds back, in the file each is in: \"A passage written for another output is left out: `.content-visible when-format=\"pdf\"` (line 12).\" Quarto's web page shows a passage for `html` or `html:js`, one for a key of the metadata that is `true`, and none for a profile, since an import has none.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "QuartoPassageLeftOut",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-note",
+          "from": "Div.callout-note",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-note #nte-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=note][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Note 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-note-settings",
+          "from": "Div.callout-note",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-note #nte-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=note][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-note",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "note",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-tip",
+          "from": "Div.callout-tip",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-tip #tip-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=tip][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Tip 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-tip-settings",
+          "from": "Div.callout-tip",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-tip #tip-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=tip][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-tip",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "tip",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-warning",
+          "from": "Div.callout-warning",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-warning #wrn-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=warning][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Warning 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-warning-settings",
+          "from": "Div.callout-warning",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-warning #wrn-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=warning][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-warning",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "warning",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-caution",
+          "from": "Div.callout-caution",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-caution #cau-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=caution][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto numbers a labelled one as \"Caution 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-caution-settings",
+          "from": "Div.callout-caution",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-caution #cau-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=caution][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-caution",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "caution",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-important",
+          "from": "Div.callout-important",
+          "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
+          "example": "::: {.callout-important #imp-probe}\n## A probe title\n\nWords in the probe callout.\n:::",
+          "disposition": "maps",
+          "to": "aside[type=callout][id]",
+          "note": "Its title is `title=`, or else its first heading, taken in with its markup; its other blocks are its content, a heading among them a paragraph. Quarto's `important` is Enscribe's `callout`, its type for emphasis. Quarto numbers a labelled one as \"Important 1\", Enscribe as a box (\"Box 1\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-callout-important-settings",
+          "from": "Div.callout-important",
+          "variant": "with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=`",
+          "example": "::: {.callout-important #imp-probe collapse=\"true\"}\nWords in the probe callout.\n:::",
+          "disposition": "degrades",
+          "to": "aside[type=callout][id]",
+          "message": "A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "callout-important",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "aside",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "callout",
+                },
+                {
+                  "name": "id",
                   "op": "present",
                 },
               ],
@@ -53526,6 +54713,30 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
           "limit": "language",
+          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
+          "selectors": {
+            "from": {
+              "name": "Figure",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "figure-body",
+          "from": "Figure",
+          "variant": "with a body, a block other than its pictures, or no picture",
+          "frame": "html",
+          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
+          "disposition": "maps",
+          "to": "fig",
+          "note": "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's.",
           "selectors": {
             "from": {
               "name": "Figure",

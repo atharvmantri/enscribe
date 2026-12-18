@@ -464,8 +464,9 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
     if (media) mkdirSync(media);
     // A Word file: a second filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
-    const leftOut = readsWord(fromFormat) ? join(own, 'left-out.json') : null;
-    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(leftOut ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
+    // The Quarto reader writes there the passages for another output it leaves out ("What the Quarto reader leaves out").
+    const leftOut = readsWord(fromFormat) || readsQuarto(fromFormat) ? join(own, 'left-out.json') : null;
+    const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(readsWord(fromFormat) ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
       { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
@@ -1040,12 +1041,24 @@ const tableCells = (t) => tableRows(t).flatMap((row) => row[1] ?? []);
 /** A cell's content is a line: one paragraph, or nothing. */
 const isLine = (blocks) => (blocks ?? []).length === 0 || (blocks.length === 1 && (blocks[0].t === 'Plain' || blocks[0].t === 'Para'));
 
-/** The images of a figure's body, at any depth, in order (its caption is not its body). */
+/**
+ * The images of a figure's body, in order, at any depth (its caption is not its body). A picture is the figure's nearest
+ * it ("What a figure takes in"): one inside a figure the body holds is that figure's, not this one's.
+ */
 function figureImages(n) {
   const out = [];
-  for (const { node } of pandocNodes({ meta: {}, blocks: n.c[2] ?? [] })) if (node.t === 'Image') out.push(node);
+  const walk = (list) => {
+    for (const node of list ?? []) {
+      if (!node || typeof node !== 'object' || isFigureOfItsOwn(node)) continue;
+      if (node.t === 'Image') out.push(node);
+      for (const [, inner] of PANDOC_CONTENT[node.t]?.(node.c) ?? []) walk(inner);
+    }
+  };
+  walk(n.c[2]);
   return out;
 }
+/** A block a figure's body holds that is a figure of its own, whose pictures are its own: a figure, or a block its rows make one of. */
+const isFigureOfItsOwn = (node) => node.t === 'Figure' || (node.t === 'Div' && _rows?.take(node, FLOW)?.deciding?.selectors?.to?.name === 'fig');
 /**
  * A tree with its brace groups opened: a group (`{\\small words}`) is to Pandoc a span of no id, class or attribute,
  * which keeps nothing of its own, so what it holds stands in its place, everywhere ("The table of Pandoc's tree").
@@ -1362,6 +1375,11 @@ const isStatementRow = (r) => VOCABULARY[r.selectors?.to?.name]?.category === 't
 const testsName = (r) => r.selectors.to.attrs.some((a) => a.name === 'name');
 const QUARTO_TITLE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && testsName(r)).map((r) => r.id);
 const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined && !testsName(r));
+/**
+ * The Quarto table's callouts (#820), read from its own rows by their shape, as its statements are: a row whose `to` names
+ * `aside`, one that maps and one that says the settings for the callout's looks, for each kind.
+ */
+const QUARTO_CALLOUT_ROWS = QUARTO_OWN_ROWS.filter((r) => r.selectors?.to?.name === 'aside' && r.variant !== undefined);
 /** A statement's own class: the class of the row that makes its element by a class (`Div.proof`, `proof`), if any. */
 const OWN_CLASS = Object.fromEntries(QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant === undefined && r.selectors.from.classes.length === 1)
   .map((r) => [r.selectors.to.name, r.selectors.from.classes[0]]));
@@ -1451,6 +1469,25 @@ const CASES = {
   // `prf-` or a `rem-` block may carry too) and `name=`.
   ...Object.fromEntries(QUARTO_ATTRIBUTE_ROWS.map((r) => [r.id,
     (n) => kvs(n).some(([k]) => k !== 'name') || classesOf(n).some((c) => c !== OWN_CLASS[r.selectors.to.name])])),
+  // Quarto's reading of its blocks (#820), one decider, so that its rows are decided together: a callout by its class
+  // (the row of its own kind, the one that says its settings where it has any: attributes other than `title=`, classes
+  // other than its own), else a float by its label's prefix (`parse_float_div`), and, for a table, whether the block holds
+  // one, and whether more. Each row has a case, so the published command 0.5.0, whose builders read no such block, leaves
+  // them out (#730). LIFESPAN: the cases are there for 0.5.0; with 0.6.0 a row that reads no more than its `from` could
+  // have none.
+  [['quarto-fig quarto-lst quarto-tbl quarto-tbl-other-blocks quarto-tbl-no-table', ...QUARTO_CALLOUT_ROWS.map((r) => r.id)].join(' ')]: (n) => {
+    const own = QUARTO_CALLOUT_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]))?.selectors.from.classes[0];
+    if (own) {
+      const settings = kvs(n).some(([k]) => k !== 'title') || classesOf(n).some((c) => c !== own);
+      return QUARTO_CALLOUT_ROWS.find((r) => r.selectors.from.classes[0] === own && (r.disposition !== 'maps') === settings)?.id ?? null;
+    }
+    const id = attrOf(n)[0];
+    if (id.startsWith('fig-')) return 'quarto-fig';
+    if (id.startsWith('lst-')) return 'quarto-lst';
+    if (!id.startsWith('tbl-')) return null;
+    const t = tableFrame(n);
+    return !t ? 'quarto-tbl-no-table' : t.extra.length ? 'quarto-tbl-other-blocks' : 'quarto-tbl';
+  },
   // Its kind as the view sees it (a starred one without its `*`): a kind with a row of its own is known.
   'latex-theorem-unknown': (n) => theoremShaped(n) && !_rows.rowsOf('Div')?.some((r) => r.variant === undefined
     && r.selectors.from.attrs.length === 0 && r.selectors.from.classes.length === 1 && r.selectors.from.classes[0] === pandocView(n).classes[0]),
@@ -1505,7 +1542,11 @@ const CASES = {
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
-  'figure-other-blocks': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
+  // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
+  // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
+  // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
+  'figure-other-blocks': () => false,
+  'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
   'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
@@ -1671,6 +1712,8 @@ export const MEDIA_FILTER = fileURLToPath(new URL('./pandoc-media.lua', import.m
 export const readsWord = (reader) => readerName(reader) === 'docx';
 /** The filter of Enscribe's that says what Pandoc's reader of Word files leaves out ("The Word table"); its hash is in each stored record it made. */
 export const LEFT_OUT_FILTER = fileURLToPath(new URL('./word-left-out.lua', import.meta.url));
+/** Whether a reader is the Quarto reader the importer ships, which writes the passages for another output it leaves out (#825). */
+export const readsQuarto = (reader) => shippedReader(String(reader ?? '')) !== null && readerName(reader) === 'quarto.lua';
 /** The files under a folder, by their paths from it, with `/` between their parts. */
 function filesUnder(dir, at = '') {
   return readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(dir, join(at, e.name)) : [join(at, e.name).split('\\').join('/')])).sort();
@@ -2108,6 +2151,72 @@ const noTarget = (what, ids) => `${what} (${ids.map((id) => `\`#${_labels ? rena
 /** The ids of `ids` that a link or a reference in the tree points at. */
 const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) => (t.tagname === 'ref' && (t.atRefs ?? []).includes(id)) || (t.tagname === 'a' && t.kwargs?.href === `#${id}`)));
 
+// ─── A float framed by a labelled block ("The Quarto table", notes/specs/interchange.md; #820) ─────────
+
+/**
+ * A labelled block's float as Quarto's filter reads it (`parse_float_div`, Quarto 1.11.9): its caption, its last block
+ * when that is a paragraph and the block holds more; else its attribute `<ref>-cap=` (`fig-cap=`, …), whose text is the
+ * caption's words as typed; else, for a listing, the attribute `lst-cap=` of a code block it holds. What remains is the
+ * float. The block's other classes and attributes are the float's. `caption` is null where none is given apart.
+ */
+function floatParts(div) {
+  const [id, classes, kv] = attrOf(div);
+  const key = `${id.slice(0, id.indexOf('-'))}-cap`;
+  let blocks = blocksOf(div);
+  let caption = null;
+  // The attribute is taken in where it is the caption; beside a caption paragraph it stays, and its float's rows say it.
+  const given = kv.find(([k]) => k === key)?.[1];
+  let taken = false;
+  if (blocks.length > 1 && blocks.at(-1).t === 'Para') { caption = [blocks.at(-1)]; blocks = blocks.slice(0, -1); }
+  else if (given !== undefined) { caption = [{ t: 'Plain', c: [{ t: 'Str', c: given }] }]; taken = true; }
+  else if (key === 'lst-cap') {
+    const code = blocks.find((b) => b.t === 'CodeBlock' && kvs(b).some(([k]) => k === key));
+    if (code) {
+      caption = [{ t: 'Plain', c: [{ t: 'Str', c: kvs(code).find(([k]) => k === key)[1] }] }];
+      blocks = blocks.map((b) => (b === code ? { t: 'CodeBlock', c: [[attrOf(b)[0], attrOf(b)[1], kvs(b).filter(([k]) => k !== key)], b.c[1]] } : b));
+    }
+  }
+  return { attr: [id, classes, taken ? kv.filter(([k]) => k !== key) : kv], caption, blocks };
+}
+/**
+ * The table a table's block frames, as Quarto reads it: the table it holds, or a piece of LaTeX that is one ("LaTeX written
+ * in Markdown"), with the block's caption, else its own. What else the block holds stands outside it, in its order
+ * (`extra`): the blocks before it and after it, and the table's own caption where the block gives one, which wins, as in
+ * Quarto. Null where the block holds no table.
+ */
+function tableFrame(div) {
+  const { attr, caption, blocks } = floatParts(div);
+  const i = blocks.findIndex((b) => b.t === 'Table' || (isPiece(b) && b.c[1].length === 1 && b.c[1][0].t === 'Table'));
+  if (i < 0) return null;
+  const piece = isPiece(blocks[i]);
+  const found = piece ? blocks[i].c[1][0] : blocks[i];
+  const [, own, ...rest] = found.c;
+  const second = caption !== null && own[1].length > 0 ? own[1] : [];
+  const table = { t: 'Table', c: [attr, caption !== null ? [null, caption] : own, ...rest] };
+  return { before: blocks.slice(0, i), framed: piece ? { t: 'Div', c: [attrOf(blocks[i]), [table]] } : table,
+    after: [...second, ...blocks.slice(i + 1)], extra: [...blocks.slice(0, i), ...second, ...blocks.slice(i + 1)] };
+}
+
+/**
+ * The float a labelled block frames, as the node Pandoc's tree gives that kind written the other way
+ * (`![A cup](cup.png){#fig-cup}`, `: Stops by town {#tbl-towns}`), with the block's label, classes, attributes and
+ * caption, handed to the rows of its kind: what they build is the block's. A figure holds what remains as its body
+ * (#826); a table is the table the block holds, its caption the block's where the block gives one (tableFrame), and what
+ * else the block holds stands outside it, in its order (`quarto-tbl-other-blocks`). The values the block's own row sets (a listing's
+ * `type=code`) are the float's.
+ */
+function framedFloat(div, at, attrs) {
+  const { attr, caption, blocks } = floatParts(div);
+  const own = (built) => {
+    const element = [built].flat().find((x) => x?.type === 'enscribeTag');
+    if (element) for (const [k, v] of Object.entries(attrs)) if (k !== 'id' && k !== 'classes' && element.kwargs?.[k] === undefined && VOCABULARY[element.tagname]?.enscribe_attributes?.kwargs?.[k]) element.kwargs[k] = v;
+    return built;
+  };
+  if (!attr[0].startsWith('tbl-')) return own(byRows({ t: 'Figure', c: [attr, [null, caption ?? []], blocks] }, at, BLOCKS));
+  const { before, framed, after } = tableFrame(div);
+  return mapBlocks([...before, framed, ...after], at);
+}
+
 const BUILDERS = {
   // Pandoc's `refs` block (div-refs): what it holds, then the marker where the list stands.
   bibliography: (n, at, taken, attrs) => {
@@ -2241,12 +2350,14 @@ const BUILDERS = {
     return makeTag('a', mapInlines(inlines, { ...at, wrappers: at.wrappers + 1 }), placed('a', attrs));
   },
   // A figure: built from its first image (its `src`, a path the document names for Enscribe to read,
-  // its `width`, and its description as the figure's `alt`) and its caption, the figure's content,
-  // whose blocks take rows of their own. Its
-  // other images are lost (`figure-panels`); its blocks other than its images stand after it
-  // (`figure-other-blocks`). An image alone in its paragraph is a figure built from the image: its
-  // description is its `alt` (the row's note), and it takes in the paragraph.
+  // its `width`, and its description as the figure's `alt`) and its caption, whose blocks take rows of
+  // their own. Its other images are lost (`figure-panels`); its other blocks are its body, inside it,
+  // and the caption is then a child of its own, after the body (`figure-body`, #826). An image
+  // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
+  // note), and it takes in the paragraph.
   fig(n, at, taken, attrs) {
+    // A labelled block that frames a figure or a listing (`quarto-fig`, `quarto-lst`): the figure it frames, by the figure rows.
+    if (n.t === 'Div') return framedFloat(n, at, attrs);
     // A chunk that draws a figure (`bookdown-figure-chunk`): a figure with the chunk's caption, holding the chunk's
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
     if (n.t === 'CodeBlock') {
@@ -2269,13 +2380,31 @@ const BUILDERS = {
     const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
-    const fig = caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
-    const after = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), at);
-    return [fig, ...after];
+    const body = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
+    if (body.length === 0) return caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
+    // With a body, the caption is given apart, so the body is not read as one: an empty caption where it has none.
+    const given = caption.length ? { ...makeTag('caption', caption), form: short ? 'short' : 'long' } : { ...makeTag('caption', []), selfClosing: true };
+    return { ...makeTag('fig', [...body, given], opts), form: 'long' };
+  },
+  // A callout (the Quarto table's `quarto-callout-…`, #820): an aside of its kind, titled by `title=`, or else by a heading
+  // that is its first block, taken in as Quarto takes it (a heading taken in keeps no id, as a statement's); with neither,
+  // it has no title. Its other blocks are its content, mapped where they stand in an aside, so a heading among them is a
+  // paragraph. The title is the aside's `<title>`, which keeps a heading's markup.
+  aside(n, at, taken, attrs) {
+    const typed = kvs(n).find(([k]) => k === 'title')?.[1];
+    const blocks = blocksOf(n);
+    const heading = !typed && blocks[0]?.t === 'Header' ? blocks[0] : null;
+    if (heading?.c[1][0]) _titleIds.push(heading.c[1][0]);
+    const title = typed ? [{ t: 'Str', c: typed }] : heading ? heading.c[2] : null;
+    const inAside = { ...FLOW, container: 'aside' };
+    const titled = title ? [{ ...makeTag('title', mapInlines(title, inAside)), paragraphUnwrapped: true }] : [];
+    return { ...makeTag('aside', [...titled, ...mapBlocks(heading ? blocks.slice(1) : blocks, inAside)], placed('aside', attrs)), form: 'long' };
   },
   // A table: its cells' lines mapped where it stands (cellLine), so what they lose is said in order; it is written
   // once the whole tree is mapped and its labels renamed (writeTable), since a reference in a cell follows them.
   table(n, at, taken, attrs) {
+    // A labelled block that frames a table (`quarto-tbl`): the table it holds, by the table rows.
+    if (n.t === 'Div') return framedFloat(n, at, attrs);
     const t = tableParts(n);
     for (const row of [...t.headRows, ...t.bodyRows, ...t.footRows]) for (const cell of row[1] ?? []) cellLine(cell);
     const tag = makeOpaqueTag('table', '', { contentHandler: 'table', id: attrs.id ?? null });
@@ -3275,6 +3404,10 @@ export function convertPandoc(ast, opts = {}) {
     const root = { type: 'root', children: [...front.slice(0, at), ...config, ...front.slice(at), ...body, ...tail.filter((el) => !isConfig(el))] };
     // The list of references: its heading taken in, once the whole tree is mapped ("The list of references").
     takeInListHeading(root);
+    // An entry of the log may name the ids of what a reader left out (a passage written for another output): a link or a
+    // reference to one finds no target, and the run says so, as for a heading taken in as a title.
+    const leftOutIds = pointedAt(root, log.flatMap((e) => (Array.isArray(e?.ids) ? e.ids : [])));
+    if (leftOutIds.length) say('left-out-ids', noTarget('The id of what a passage left out holds', leftOutIds));
     if (everyWork) placeListOfEveryWork(root, everyWork);
     // The table's labels: each label renamed, by its map or by the element it names, once the whole tree is mapped.
     if (INTERCHANGE[opts.table ?? 'pandoc']?.labels || [...tagsOf(root)].some((t) => t[READ_BY])) {

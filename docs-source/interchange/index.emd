@@ -708,7 +708,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 6 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 7 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
@@ -1198,6 +1198,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Table` |  | `table[parse-columns][caption]` |  |
 | `Table` | with a cell spanning rows or columns, more than one head row, or markup in a head cell | `table` |  |
 | `Figure` |  | `fig[width][id]` |  |
+| `Figure` | with a body, a block other than its pictures, or no picture | `fig` |  |
 | `Div[id=refs]` |  | `bibliography` |  |
 | `Emph` |  | `i` |  |
 | `Strong` |  | `b` |  |
@@ -1228,47 +1229,47 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 
 **Comes across changed (degrades)**
 
-| Pandoc's tree | Case | Enscribe | What is lost | Reported |
-|---|---|---|---|---|
-| `LineBlock` |  | `p` | A line block's line breaks are not kept; its lines join into one paragraph. (a limit of Enscribe) | each time |
-| `CodeBlock` | with a key-value attribute that no row it meets keeps | `code-block` | A code block's key-value attributes are not kept; its classes are. (a limit of Enscribe) | each time |
-| `BulletList` | loose, with blank lines between its items | `list` | The space between a list's items is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[delim=OneParen]` |  | `list[ordered=true]` | A list's number delimiter, `1)`, is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[delim=TwoParens]` |  | `list[ordered=true]` | A list's number delimiter, `(1)`, is not kept. (a limit of Enscribe) | each time |
-| `OrderedList[style=Example]` |  | `list[ordered=true]` | An example list's numbering across the document is not kept; the list counts from its own start. (a limit of Enscribe) | each time |
-| `OrderedList` | loose, with blank lines between its items | `list[ordered=true]` | The space between a list's items is not kept. (a limit of Enscribe) | each time |
-| `DefinitionList` | loose, its definitions paragraphs | `dl` | The space between a definition list's items is not kept. (a limit of Enscribe) | each time |
-| `Header[level>=4]` |  | `sub-sub-section` | A heading below the third level is imported as a third-level section. (a limit of Enscribe) | each time |
-| `Header` | inside a block quote, a list item, a definition, a note, an abstract or a statement | `p` | A heading inside a block quote, a list, a note, an abstract or a statement is imported as a paragraph; an imported document has sections only in the flow of the document. (a limit of Enscribe) | each time |
-| `Header[level>=5]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` | A heading below the third level of an appendix is imported as a third-level section. (a limit of Enscribe) | each time |
-| `Header` | with classes other than `unnumbered` and `unlisted`, or key-value attributes | `section` | A heading's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
-| `Table` | of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph) | `table` | A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept. (a limit of Enscribe) | each time |
-| `Table` | of one cell, whose content is not a single paragraph of text | its words only | A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table. (a limit of Enscribe) | each time |
-| `Table` | with markup in its caption | `table` | The markup in a table's caption is not kept, nor raw content written for another format; its words are. (a limit of Enscribe) | each time |
-| `Table` | with aligned columns or cells | `table` | The alignment of a table's columns and cells is not kept. (a limit of Enscribe) | each time |
-| `Table` | with column widths | `table` | A table's column widths are not kept. (a limit of Enscribe) | each time |
-| `Table` | with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell | `table` | The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept. (a limit of Enscribe) | each time |
-| `Table` | with cells that head their row | `table` | A cell that heads its row is imported as an ordinary cell. (a limit of Enscribe) | each time |
-| `Table` | with more than one body, or head rows inside a body | `table` | A table's bodies are imported as one, and head rows inside a body as its rows. (a limit of Enscribe) | each time |
-| `Table` | with foot rows | `table` | A table's foot rows are imported as rows of its body. (a limit of Enscribe) | each time |
-| `Figure` | whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title | `fig` | A figure's classes, and its image's title, `height` and other attributes, are not kept. (a limit of Enscribe) | each time |
-| `Figure` | holding more than one image | `fig` | Only the first image of a figure is kept; Enscribe has no figure of several panels. (a limit of Enscribe) | each time |
-| `Figure` | holding a block other than its images, or no image | `fig` | A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept. (a limit of Enscribe) | each time |
-| `Div` |  | its words only | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with classes or attributes | `bibliography` | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
-| `SmallCaps` |  | its words only | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
-| `Quoted[type=SingleQuote]` |  | `q` | Single quotation marks become double; Enscribe's `<q>` sets its own marks. (a limit of Enscribe) | each time |
-| `Code` | with more than one class, or key-value attributes | `inline-code` | Inline code's classes after its language, and its key-value attributes, are not kept. (a limit of Enscribe) | each time |
-| `Math[type=DisplayMath]` | holding one `multline` environment, which the mathematics engine cannot draw | `display-math[environment=gather]` | A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right. (a limit of Enscribe) | each time |
-| `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
-| `Link` | holding an image | `a` | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
-| `Image` |  | `a` | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
-| `Image` | with a title, or attributes other than an id and `width` | `a` | An image's title, and its attributes other than `width`, are not kept. (a limit of Enscribe) | each time |
-| `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
-| `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
-| `Span` |  | its words only | An inline span is not kept, nor its id, classes and attributes; its words are. (a limit of Enscribe) | each time |
+| Pandoc's tree | Case | Enscribe | Not working yet | What is lost | Reported |
+|---|---|---|---|---|---|
+| `LineBlock` |  | `p` |  | A line block's line breaks are not kept; its lines join into one paragraph. (a limit of Enscribe) | each time |
+| `CodeBlock` | with a key-value attribute that no row it meets keeps | `code-block` |  | A code block's key-value attributes are not kept; its classes are. (a limit of Enscribe) | each time |
+| `BulletList` | loose, with blank lines between its items | `list` |  | The space between a list's items is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[delim=OneParen]` |  | `list[ordered=true]` |  | A list's number delimiter, `1)`, is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[delim=TwoParens]` |  | `list[ordered=true]` |  | A list's number delimiter, `(1)`, is not kept. (a limit of Enscribe) | each time |
+| `OrderedList[style=Example]` |  | `list[ordered=true]` |  | An example list's numbering across the document is not kept; the list counts from its own start. (a limit of Enscribe) | each time |
+| `OrderedList` | loose, with blank lines between its items | `list[ordered=true]` |  | The space between a list's items is not kept. (a limit of Enscribe) | each time |
+| `DefinitionList` | loose, its definitions paragraphs | `dl` |  | The space between a definition list's items is not kept. (a limit of Enscribe) | each time |
+| `Header[level>=4]` |  | `sub-sub-section` |  | A heading below the third level is imported as a third-level section. (a limit of Enscribe) | each time |
+| `Header` | inside a block quote, a list item, a definition, a note, an abstract or a statement | `p` |  | A heading inside a block quote, a list, a note, an abstract or a statement is imported as a paragraph; an imported document has sections only in the flow of the document. (a limit of Enscribe) | each time |
+| `Header[level>=5]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |  | A heading below the third level of an appendix is imported as a third-level section. (a limit of Enscribe) | each time |
+| `Header` | with classes other than `unnumbered` and `unlisted`, or key-value attributes | `section` |  | A heading's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
+| `Table` | of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph) | `table` |  | A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept. (a limit of Enscribe) | each time |
+| `Table` | of one cell, whose content is not a single paragraph of text | its words only |  | A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table. (a limit of Enscribe) | each time |
+| `Table` | with markup in its caption | `table` |  | The markup in a table's caption is not kept, nor raw content written for another format; its words are. (a limit of Enscribe) | each time |
+| `Table` | with aligned columns or cells | `table` |  | The alignment of a table's columns and cells is not kept. (a limit of Enscribe) | each time |
+| `Table` | with column widths | `table` |  | A table's column widths are not kept. (a limit of Enscribe) | each time |
+| `Table` | with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell | `table` |  | The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept. (a limit of Enscribe) | each time |
+| `Table` | with cells that head their row | `table` |  | A cell that heads its row is imported as an ordinary cell. (a limit of Enscribe) | each time |
+| `Table` | with more than one body, or head rows inside a body | `table` |  | A table's bodies are imported as one, and head rows inside a body as its rows. (a limit of Enscribe) | each time |
+| `Table` | with foot rows | `table` |  | A table's foot rows are imported as rows of its body. (a limit of Enscribe) | each time |
+| `Figure` | whose figure or image has classes, or attributes other than an id and the image's `width`, or whose image has a title | `fig` |  | A figure's classes, and its image's title, `height` and other attributes, are not kept. (a limit of Enscribe) | each time |
+| `Figure` | holding more than one image | `fig` |  | Only the first image of a figure is kept; Enscribe has no figure of several panels. (a limit of Enscribe) | each time |
+| `Figure` | holding a block other than its images, or no image | `fig` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> | A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept. (a limit of Enscribe) | each time |
+| `Div` |  | its words only |  | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` |  | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` |  | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | with classes or attributes | `bibliography` |  | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
+| `SmallCaps` |  | its words only |  | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
+| `Quoted[type=SingleQuote]` |  | `q` |  | Single quotation marks become double; Enscribe's `<q>` sets its own marks. (a limit of Enscribe) | each time |
+| `Code` | with more than one class, or key-value attributes | `inline-code` |  | Inline code's classes after its language, and its key-value attributes, are not kept. (a limit of Enscribe) | each time |
+| `Math[type=DisplayMath]` | holding one `multline` environment, which the mathematics engine cannot draw | `display-math[environment=gather]` |  | A `multline` display is written as `gather`, which the mathematics engine can draw; its rows are centred, not set from left to right. (a limit of Enscribe) | each time |
+| `Link` | with classes (an autolink's own excepted) or key-value attributes (a cross-reference's own, `reference-type` and `reference`, excepted) | `a` |  | A link's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
+| `Link` | holding an image | `a` |  | An image inside a link is imported as its description, which becomes the link's words; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
+| `Image` |  | `a` |  | An image in running text is imported as a link to the image; Enscribe has no image inside a line. (a limit of Enscribe) | each time |
+| `Image` | with a title, or attributes other than an id and `width` | `a` |  | An image's title, and its attributes other than `width`, are not kept. (a limit of Enscribe) | each time |
+| `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` |  | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
+| `Cite` | whose items have different forms | `cite` |  | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
+| `Span` |  | its words only |  | An inline span is not kept, nor its id, classes and attributes; its words are. (a limit of Enscribe) | each time |
 
 **Not brought over (does not translate)**
 
@@ -1322,7 +1323,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 7 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 8 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
@@ -1641,6 +1642,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-sub> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-aside> | maps; of its 10 cases, 5 degrade | maps; of its 2 cases, 1 degrades | degrades | not measured yet |
 | <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-a> | maps; of its 6 cases, 4 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
@@ -1648,8 +1650,8 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 8 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 11 cases, 4 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/819" \| #819>) | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
 | <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
@@ -1685,6 +1687,7 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 
 | Quarto | Enscribe |
 |---|---|
+| `lst-` | `fig:` |
 | `fig-` | `fig:` |
 | `tbl-` | `tab:` |
 | `eq-` | `eqn:` |
@@ -1701,6 +1704,13 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `exr-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
 | `alg-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
 | `sol-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
+| `tip-` | `box:` |
+| `wrn-` | `box:` |
+| `cau-` | `box:` |
+| `imp-` | `box:` |
+| `nte-` | `box:` |
+
+Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Enscribe has one kind for them, and an export writes the last of them.
 
 <sub-section | From Enscribe to Quarto>
 
@@ -1847,12 +1857,20 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark]` |
+| `Pandoc` |  | `config[number-equations=labeled][number-figures=labeled][number-tables=labeled][number-boxes=labeled][ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |
 | `Figure` | with an id that is not a figure's label | `fig[numbered=false][width][id]` |
 | `Table` | with an id that is not a table's label | `table[numbered=false][parse-columns][caption]` |
+| `Div[id^=fig-]` | framing a figure, as Quarto reads a block labelled `fig-` | `fig[id]` |
+| `Div[id^=tbl-]` | framing a table, and holding nothing else but its caption | `table[id]` |
+| `Div[id^=lst-]` | framing a listing, as Quarto reads a block labelled `lst-` | `fig[id][type=code]` |
+| `Div.callout-note` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=note][id]` |
+| `Div.callout-tip` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=tip][id]` |
+| `Div.callout-warning` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=warning][id]` |
+| `Div.callout-caution` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=caution][id]` |
+| `Div.callout-important` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=callout][id]` |
 | `Cite` | each of whose keys is a label | `ref` |
 | `Cite` | some of whose keys are labels and some works | `ref` |
 | `Div[id^=thm-]` |  | `theorem[id][name]` |
@@ -1870,6 +1888,13 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 
 | Quarto | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
+| `Div[id^=tbl-]` | holding no table | its words only | A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing. (a limit of Enscribe) | each time |
+| `Div[id^=tbl-]` | framing a table, and holding blocks other than it and its caption (a second caption among them) | `table[id]` | A table's block keeps its blocks other than the table outside the table, in their order: an Enscribe table holds only its cells. (a limit of Enscribe) | each time |
+| `Div.callout-note` | with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=` | `aside[type=note][id]` | A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept. (a limit of Enscribe) | each time |
+| `Div.callout-tip` | with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=` | `aside[type=tip][id]` | A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept. (a limit of Enscribe) | each time |
+| `Div.callout-warning` | with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=` | `aside[type=warning][id]` | A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept. (a limit of Enscribe) | each time |
+| `Div.callout-caution` | with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=` | `aside[type=caution][id]` | A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept. (a limit of Enscribe) | each time |
+| `Div.callout-important` | with settings for its looks (`collapse`, `icon`, `appearance`), or classes or attributes other than its own and `title=` | `aside[type=callout][id]` | A callout's settings for its looks (collapsed, its icon, its appearance), and its other classes and attributes, are not kept. (a limit of Enscribe) | each time |
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
 | `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
 | `CodeBlock.cell` |  | `code-block.cell[options]` | A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (a limit of Enscribe) | each time |
@@ -1900,6 +1925,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div[id^=prf-]` | with classes or attributes other than its own and `name=` | `proof` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.proof` | with classes or attributes other than its own and `name=` | `proof` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.remark` | with classes or attributes other than its own and `name=` | `remark` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+
+**Not brought over (does not translate)**
+
+| Quarto | Enscribe | What is lost | Reported |
+|---|---|---|---|
+| `QuartoPassageLeftOut` | — | A passage written for another output is left out. (a limit of Enscribe) | in one line for each name, with its lines |
 
 <sub-section | Choices>
 

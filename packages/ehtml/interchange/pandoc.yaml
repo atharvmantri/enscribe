@@ -858,6 +858,15 @@ import:
     to: fig
     message: A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.
     limit: language
+    note: "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819)."
+  - id: figure-body
+    from: Figure
+    variant: with a body, a block other than its pictures, or no picture
+    frame: html
+    example: <figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>
+    disposition: maps
+    to: fig
+    note: "Its blocks other than its pictures (a table, a code block, words, a figure it holds) are its body, inside it, as the vocabulary's figure holds one, with the caption a `<caption>` child after them (an empty one where it has none, so the body is not read as its caption; #826). A picture is the figure's nearest it: one in a figure it holds is that figure's."
   - id: figure-short-caption
     from: Figure
     variant: with a short caption
