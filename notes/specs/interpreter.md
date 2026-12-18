@@ -398,16 +398,19 @@ of a fence has one reader:
   opener is. The gate hands the document's inner parser (its `processor`
   option, as for a tagged table's rows) the sign spelled with that line and an
   empty text, and takes the attributes the sign is read with: the fields
-  `defaultEnscribeTagAttrs` names. So ```` ```python #code:a .wide ```` is
+  `defaultEnscribeTagAttrs` names, its `@` words among them. So ```` ```python #code:a .wide ```` is
   `` <``` python #code:a .wide | ``, and can be referenced as the sign can.
   Words the page does not show (`title="demo.py" linenos`) are kept as the sign
   keeps them, and `lift` and `lower` write them back.
 - **A first line the sign's reader cannot read loses nothing.** It was read
   when the sign built from it holds exactly the empty text it was given.
-  Otherwise (a quotation mark never closed, a `>`, a second `|`) the code block
-  keeps the line's first word as its language, as Markdown reads it, the code
-  shows, and the gate says which words it did not read (rule id
-  `code-block:fence-words`, a located `file.message`).
+  Otherwise (a quotation mark never closed, a `>`, a second `|`) the line's
+  first word alone is asked of the same reader: read, it gives the block its
+  language; not read (`{r,`, `a>b`), the block has no language. The code shows
+  either way, and the gate says which words it did not read (rule id
+  `code-block:fence-words`, a located `file.message`). So every attribute the
+  block holds is one the sign's reader gave, and the sign that `lift` and
+  `lower` write reads back as the same block.
 - **Pandoc's braces** (```` ```{r} ````, ```` ```{.python #b} ````) are not
   Enscribe's syntax and are not read as Pandoc reads them: they are words of
   the first line like any other. The tip that belongs there is #817's.
