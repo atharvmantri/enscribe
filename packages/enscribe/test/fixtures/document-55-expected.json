@@ -973,21 +973,6 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 2."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
                           "type": "text",
                           "value": "Every cell parsed."
                         }
@@ -1233,21 +1218,6 @@
                       "tagName": "caption",
                       "properties": {},
                       "children": [
-                        {
-                          "type": "element",
-                          "tagName": "table-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Table 3."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
                         {
                           "type": "text",
                           "value": "Explicitly literal."

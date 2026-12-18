@@ -1808,7 +1808,7 @@ note-list > ol > li {
       </p>
       <figure>
         <img src="elephant.jpg" alt="An African elephant, photographed in Serengeti National Park.">
-        <figcaption><figure-label>Figure 1.</figure-label>
+        <figcaption>
           <p>An African elephant, photographed in <i>Serengeti National Park</i>.</p>
         </figcaption>
       </figure>
@@ -1818,7 +1818,7 @@ note-list > ol > li {
       </p>
       <figure id="fig:zebra">
         <img src="zebra.jpg" alt="A zebra in the savanna.">
-        <figcaption><figure-label>Figure 2.</figure-label>
+        <figcaption><figure-label>Figure 1.</figure-label>
           <p>A zebra in the savanna.</p>
         </figcaption>
       </figure>
@@ -1833,12 +1833,12 @@ note-list > ol > li {
           input data, with leave-one-out cross-validation for hyperparameter
           search.
         </p>
-        <figcaption><figure-label>Figure 3.</figure-label>
+        <figcaption><figure-label>Figure 2.</figure-label>
           <p>A summary of our <b>methods</b> section.</p>
         </figcaption>
       </figure>
       <p>
-        Cross-reference resolves: <a href="#fig:zebra" class="ref">figure 2</a> → figure 1, <a href="#fig:method" class="ref">figure 3</a>
+        Cross-reference resolves: <a href="#fig:zebra" class="ref">figure 1</a> → figure 1, <a href="#fig:method" class="ref">figure 2</a>
         → figure 2 (the frame opted in via +numbered).
       </p>
     </section>
@@ -1856,7 +1856,7 @@ note-list > ol > li {
       <p>This frame is numbered (the default) and cross-referenceable via its id:</p>
       <figure id="fig:opt-in" class="frameable-border">
         <p>Body content here.</p>
-        <figcaption><figure-label>Figure 4.</figure-label>
+        <figcaption><figure-label>Figure 3.</figure-label>
           <p>Numbered frame</p>
         </figcaption>
       </figure>
@@ -1873,7 +1873,7 @@ note-list > ol > li {
       <figure>
         <figcaption class="title">Figure title</figcaption>
         <img src="plot.png" alt="A plot caption.">
-        <figcaption><figure-label>Figure 5.</figure-label>
+        <figcaption>
           <p>A plot caption.</p>
         </figcaption>
       </figure>

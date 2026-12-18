@@ -1066,7 +1066,8 @@ const NORMALIZATIONS = [
   // the markup of every cell, header cells included (#478).
   {
     predicate: (node) => node.type === 'table',
-    normalize: (node, file, run) => gfmTableToParsedCellsTag(node, file, run),
+    // Where it stands, as every block the gate makes: the export asks the render about it by its place (#836).
+    normalize: (node, file, run) => standingWhere(node, gfmTableToParsedCellsTag(node, file, run)),
   },
 
   // ─── Group A: sigil tagname rewrite (the tagname↔sigil cipher, lift) ───

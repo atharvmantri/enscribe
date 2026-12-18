@@ -20,12 +20,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this definition participates in the definition counter.
-        <definition> runs on its own counter (separate from the
-        propositional theorem-family counter), matching amsthm's
-        conventional "definition" theorem-style family. Default true.
+        Whether this definition is numbered: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-definitions />`, or
+        `number-definitions=false`), then its label: with neither, a
+        definition is numbered when it has a label, and not otherwise. It
+        runs on its own count.
 content:
   shape:
     contains: [block]
@@ -38,8 +40,8 @@ jats_counterpart:
     JATS <statement content-type="definition">.
 shorthand_examples:
   - source: |
-      <definition | A *group* is a set with an associative binary operation, identity, and inverses.>
-    ehtml: '<definition><definition-label>Definition 1.</definition-label><p>A <i>group</i> is a set with an associative binary operation, identity, and inverses.</p></definition>'
+      <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
+    ehtml: '<definition id="def:group"><definition-label>Definition 1.</definition-label><p>A <i>group</i> is a set with an associative binary operation, identity, and inverses.</p></definition>'
   - source: |
       <definition name="Group" #def:group>
       A *group* is a set $G$ together with a binary operation

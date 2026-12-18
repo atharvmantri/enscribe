@@ -23,13 +23,14 @@
 //       numbered through the registry
 //
 // The numbering decision for numbered elements is ONE call (readBoolKwarg, in the visitor
-// below), in this priority order — specified in notes/specs/interpreter.md §3.7:
-//   1. +numbered / -numbered boolean kwarg on the tag itself
-//   2. numbered=true / numbered=false string kwarg on the tag
-//   3. Document-level config, the kind's CONFIG_KEY key: true | false | labeled (#499 —
-//      numbered iff the node carries an id when numbering runs)
-//   4. Default: the vocab's numbered.default (true for most kinds)
-// "Local still wins": 1 and 2 beat 3 in both directions.
+// below), the one rule of every counted kind — specified in notes/specs/interpreter.md §3.7
+// (#836, ruled 2026-12-17):
+//   1. the element's own flag: +numbered / -numbered, or numbered=true / numbered=false
+//   2. the document's setting for its kind (CONFIG_KEY): true or false (the retired word
+//      `labeled` is accepted and is no setting: config discovery leaves it out of the map)
+//   3. its label: numbered iff the node carries an id when numbering runs
+// "Locally always wins": 1 beats 2 and 3 in both directions; a document's false beats a label.
+// No kind has a default of its own, and a caption plays no part.
 //
 // The shared discover() walk checks !node.isOpaqueContent before recursing into
 // .content arrays, so numbered elements inside opaque-content nodes (e.g. a
@@ -48,7 +49,6 @@ import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { SECTION_TAGNAMES, findTitleNode } from '../lib/section-kinds.js';   // #506: the title rule's reader
 import { isBodyBookPart } from '../lib/book-regions.js';
 import { resolveConfigEnum } from '../lib/config-helpers.js';
-import { booleanConfigWords } from '../lib/apparatus-allowlists.js';
 import { buildNoteRegistration } from './notes.js';
 
 // Maps the canonical post-gate tagname to the registry type used for display
@@ -71,24 +71,17 @@ export const NUMBERED_TAGNAMES = new Map([
   //  become `display-math` carrying their word; their former entries are removed too.)
   // Theorem family (Phase 3 slice 3a, 2026-05-28): four propositional
   // tagnames share the 'theorem' counter (amsthm "plain" style);
-  // <definition> and <example> get their own counters. <remark> and
-  // <proof> are unnumbered BY DEFAULT (their vocab `numbered.default` is
-  // false, so they auto-join NUMBERED_DEFAULT_FALSE below and skip the
-  // registry when unnumbered + id-less) but opt IN per instance with
-  // +numbered — the documented flag (remark.md / proof.md) that was a
-  // no-op while they were absent here (spec-reconcile D4). Each gets its
-  // own counter; theorem.js already renders "Remark N."/"Proof N." from
-  // node.computedNumber, with a numberless "Remark."/"Proof." fallback
-  // when unnumbered. Cross-references resolve because the registry entry
-  // then exists.
+  // <definition>, <example>, <remark> and <proof> get their own counters.
+  // Each is numbered by the one rule (§3.7); theorem.js renders "Remark 1."
+  // from node.computedNumber, and the word alone ("Remark.") when unnumbered.
   ['theorem',      'theorem'],
   ['lemma',        'theorem'],
   ['corollary',    'theorem'],
   ['proposition',  'theorem'],
   ['definition',   'definition'],
   ['example',      'example'],
-  ['remark',       'remark'],   // D4: opt-in via +numbered (default false)
-  ['proof',        'proof'],    // D4: opt-in via +numbered (default false)
+  ['remark',       'remark'],
+  ['proof',        'proof'],
   // Figures and tables — original Phase 1 entries.
   // 'figure' kept as a NUMBERED_TAGNAMES entry for the pre-gate-rewrite
   // path: nodes reach this plugin AFTER normalize-to-canonical, where
@@ -108,59 +101,25 @@ export const NUMBERED_TAGNAMES = new Map([
   ['diagram', 'figure'],  // #22 slice 3: the diagram host (engine = format word); figure counter
   ['csv',     'table'],   // standalone CSV → table counter (parallel to <table csv>)
   ['tsv',     'table'],   // standalone TSV → table counter (parallel to <table tsv>)
-  // <frame> joins NUMBERED_TAGNAMES in slice 3c with opt-in semantics:
-  // it only registers when the author writes +numbered (or
-  // numbered=true). The DEFAULT_NUMBERED set below lists tagnames
-  // whose `numbered` kwarg defaults to FALSE rather than TRUE
-  // (slice 3c addition); the visitor consults that set to flip
-  // the default. Frame stays unregistered when no +numbered marker
-  // is present.
+  // <frame> shares the figure counter.
   ['frame',   'figure'],
   // #31: <aside> joins the frameable class with its OWN 'box' counter
   // ("Box N", config key number-boxes, ref-prefix box) — not the figure
-  // counter. Unnumbered by default (NUMBERED_DEFAULT_FALSE below); +numbered
-  // opts in. Per-type callout numbering ("Note 1"/"Tip 1") is deferred.
+  // counter. Per-type callout numbering ("Note 1"/"Tip 1") is deferred.
   ['aside',   'box'],
   // #115: <minipage> joins the frameable class with its OWN 'minipage' counter
   // ("Minipage N", config key number-minipages, ref-prefix mp) — not the figure
   // counter (Ariel's ruling: a sealed sub-document is distinct from a figure and
-  // must not consume document figure numbers). Unnumbered by default
-  // (NUMBERED_DEFAULT_FALSE, derived from vocab numbered.default:false); +numbered
-  // opts in. Like 'box', it is NOT in SCOPED_COUNTER_TYPES, so it counts flat
+  // must not consume document figure numbers). Like 'box', it is NOT in
+  // SCOPED_COUNTER_TYPES, so it counts flat
   // (globally) even in books. The minipage node's OWN label is what numbers
   // here; its sealed body is opaque (raw source) so the discover walk never
   // descends into it — body floats never reach this counter.
   ['minipage', 'minipage'],
 ]);
 
-// Phase 3 slice 3c (2026-05-28): registered tagnames whose `numbered` kwarg
-// defaults to FALSE rather than the universal TRUE. Most frameables (<fig>/
-// <table>/<frame>/<minipage>/…) default numbered, suppressed with -numbered;
-// #272 (2026-06-21) moved <frame> and <minipage> to numbered-by-default,
-// leaving <aside> (boxed prose callouts) as the lone unnumbered-by-default
-// frameable.
-//
-// #251: derived from the single declared source — the vocab `numbered` default —
-// rather than hand-listed. Scoped to NUMBERED_TAGNAMES (the tagnames this plugin
-// registers), so an element the vocab marks unnumbered-by-default but that this
-// plugin does not register (e.g. <remark>/<proof>, numbered by handlers/theorem.js,
-// never entered in NUMBERED_TAGNAMES) is correctly excluded. The set is computed,
-// so flipping a member's vocab `numbered.default` is the only edit needed — this
-// list updates with no parallel change here.
-//
-// Visitor logic: for tagnames in this set, an unset `numbered` kwarg
-// resolves to false → the entry registers as unnumbered (label-only
-// findability if the node has a colon-id) AND, additionally, frames
-// without any colon-id-derived label have no reason to be in the
-// registry. The visitor short-circuits and skips registration entirely
-// when the resolved numbered is false and the node has no id.
-const NUMBERED_DEFAULT_FALSE = new Set(
-  [...NUMBERED_TAGNAMES.keys()].filter(
-    (tagname) => VOCABULARY[tagname]?.enscribe_attributes?.booleans?.numbered?.default === false,
-  ),
-);
 
-// Maps registry type to its document-level setting (true | false | labeled — #499). Exported
+// Maps registry type to its document-level setting (true | false). Exported
 // (with NUMBERED_TAGNAMES) so the tests over the numbering keys iterate this table rather than
 // a list typed again.
 export const CONFIG_KEY = Object.freeze({
@@ -173,26 +132,6 @@ export const CONFIG_KEY = Object.freeze({
   box: 'number-boxes',
   minipage: 'number-minipages',  // #115: <minipage> own counter setting
 });
-
-// #499: what each config word a numbering key admits (beyond true/false) means for a node — the
-// one place the meaning is stated. `labeled`: the node carries an id when numbering runs (any id:
-// an authored #id, an importer's, or an asset id adopted by <fig src=@id>, since asset resolution
-// runs before numbering). The visitor passes this to readBoolKwarg, which knows no meanings.
-function numberingConfigWords(node) {
-  return { labeled: Boolean(node.id) };
-}
-
-// The words are DECLARED on each key's CONFIG_KWARGS entry (apparatus-allowlists.js). This
-// load-time check holds both directions: a CONFIG_KEY key that lacks a word defined above, and a
-// word declared for a key that is not defined above, both fail at load rather than silently at
-// render (a declared word with no meaning here would pass config discovery, then read as `true`).
-const NUMBERING_CONFIG_WORDS = Object.keys(numberingConfigWords({}));
-for (const key of Object.values(CONFIG_KEY)) {
-  const words = booleanConfigWords(key);
-  if (words.length !== NUMBERING_CONFIG_WORDS.length || NUMBERING_CONFIG_WORDS.some((w) => !words.includes(w))) {
-    throw new Error(`numbering.js: the numbering key '${key}' admits [${words.join(', ')}] in CONFIG_KWARGS (apparatus-allowlists.js); the numbering visitor defines [${NUMBERING_CONFIG_WORDS.join(', ')}]`);
-  }
-}
 
 // SECTION_TAGNAMES (the three section depths, registered for cross-reference
 // lookup — AUD-09) is the single source of truth in lib/section-kinds.js.
@@ -272,22 +211,12 @@ export function enscribeNumbering() {
     for (const [tagname, registryType] of NUMBERED_TAGNAMES) {
       visitors.set(tagname, (node) => {
         const configKey = CONFIG_KEY[registryType];
-        // Phase 3 slice 3c (2026-05-28): tagnames in NUMBERED_DEFAULT_FALSE
-        // (today: <frame>) default to numbered=false. Authors opt IN with
-        // +numbered / numbered=true. For those tags, also skip
-        // registration entirely when the resolved numbered is false AND
-        // the node has no id — without an id, an unnumbered registry
-        // entry has no findability use, and pollutes the registry's
-        // figure-type entry list with no-op entries that throw off
-        // sibling fixtures' counts.
-        const isDefaultFalse = NUMBERED_DEFAULT_FALSE.has(tagname);
-        const defaultNumbered = !isDefaultFalse;
-        // #499: the config words every CONFIG_KEY key admits (asserted at load), with their
-        // meaning for this node — `labeled`: the node carries an id.
-        const numbered = readBoolKwarg(
-          node, 'numbered', config, configKey, defaultNumbered, numberingConfigWords(node),
-        );
-        if (isDefaultFalse && !numbered && !node.id) {
+        // The one rule (§3.7; #836): the element's own flag, then the document's setting for its
+        // kind, then its label.
+        const labelled = Boolean(node.id);
+        const numbered = readBoolKwarg(node, 'numbered', config, configKey, labelled);
+        // An element with no number and no label is not registered: nothing could refer to it.
+        if (!numbered && !labelled) {
           return;
         }
         const entry = registry.assign(

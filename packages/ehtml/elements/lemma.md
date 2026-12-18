@@ -21,10 +21,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this lemma participates in the propositional theorem-
-        family shared counter. Default true; -numbered suppresses.
+        Whether this lemma is numbered: the one rule of every counted kind
+        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-theorems />`, or
+        `number-theorems=false`), then its label: with neither, a lemma is
+        numbered when it has a label, and not otherwise. It shares one count
+        with theorem, corollary and proposition.
 content:
   shape:
     contains: [block]
@@ -41,8 +45,8 @@ jats_counterpart:
     constructs <label> and (when `name` is set) <title> at export.
 shorthand_examples:
   - source: |
-      <lemma | Every continuous function on a compact set attains its maximum.>
-    ehtml: '<lemma><lemma-label>Lemma 1.</lemma-label><p>Every continuous function on a compact set attains its maximum.</p></lemma>'
+      <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
+    ehtml: '<lemma id="lem:max"><lemma-label>Lemma 1.</lemma-label><p>Every continuous function on a compact set attains its maximum.</p></lemma>'
   - source: |
       <lemma name="Zorn" #lem:zorn>
       Every non-empty partially-ordered set in which every chain has

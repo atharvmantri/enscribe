@@ -1909,6 +1909,21 @@
                   "children": [
                     {
                       "type": "element",
+                      "tagName": "theorem-label",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Theorem."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "value": " "
+                    },
+                    {
+                      "type": "element",
                       "tagName": "p",
                       "properties": {},
                       "children": [

@@ -20,10 +20,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this proposition participates in the propositional
-        theorem-family shared counter. Default true.
+        Whether this proposition is numbered: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-theorems />`, or
+        `number-theorems=false`), then its label: with neither, a
+        proposition is numbered when it has a label, and not otherwise. It
+        shares one count with theorem, lemma and corollary.
 content:
   shape:
     contains: [block]
@@ -36,8 +40,8 @@ jats_counterpart:
     JATS <statement content-type="proposition">.
 shorthand_examples:
   - source: |
-      <proposition | The sum of two even integers is even.>
-    ehtml: '<proposition><proposition-label>Proposition 1.</proposition-label><p>The sum of two even integers is even.</p></proposition>'
+      <proposition #prop:even | The sum of two even integers is even.>
+    ehtml: '<proposition id="prop:even"><proposition-label>Proposition 1.</proposition-label><p>The sum of two even integers is even.</p></proposition>'
   - source: |
       <proposition name="Cauchy-Schwarz">
       For any vectors $u$, $v$ in an inner-product space,

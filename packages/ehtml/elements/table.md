@@ -32,10 +32,15 @@ enscribe_attributes:
         Use -headers to suppress thead generation; rows render as tbody only.
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this table is counted in the numbered table sequence and
-        receives a "Table N." label prefix in its caption.
+        Whether this table is numbered: the one rule of every counted kind
+        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-tables />`, or
+        `number-tables=false`), then its label: with neither, a table is
+        numbered when it has a label, and not otherwise. It counts in the
+        table sequence, and a numbered table carries "Table N." in its
+        caption.
     parse-text:
       handled_by: plugin
       default: false
@@ -115,7 +120,7 @@ shorthand_examples:
       |------|-------|
       | foo  | 1     |
       | bar  | 2     |
-    ehtml: '<table><caption><table-label>Table 1.</table-label></caption><thead><tr><th>Name</th><th>Price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>'
+    ehtml: '<table><thead><tr><th>Name</th><th>Price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>'
     notes: |
       Plain markdown table syntax (via remark-gfm). The most common
       authoring path for simple tables. No explicit enscribe tags needed.
@@ -139,7 +144,7 @@ shorthand_examples:
       foo,1
       bar,2
       >
-    ehtml: '<table><caption><table-label>Table 1.</table-label></caption><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>'
+    ehtml: '<table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>'
     notes: |
       The `<csv>` shorthand lowers to `<table csv>` (the standalone `<csv>` /
       `<tsv>` tags were retired to these gate shorthands) and renders today —

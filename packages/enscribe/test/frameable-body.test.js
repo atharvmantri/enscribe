@@ -74,7 +74,7 @@ check('a frame and a box place the same input the same way', () => {
   equal(body('<frame #frm caption="Frame cap" | Frame body.>\n'),
     `<figure id="frm" class="frameable-border"><p>Frame body.</p>${CAPTION(1, 'Frame cap')}</figure>`, 'the frame');
   equal(body('<aside #asd caption="Aside cap" | Aside body.>\n'),
-    '<aside id="asd" class="frameable-border"><p>Aside body.</p><p class="caption">Aside cap</p></aside>', 'the box');
+    '<aside id="asd" class="frameable-border"><p>Aside body.</p><p class="caption"><box-label>Box 1.</box-label> Aside cap</p></aside>', 'the box (labelled, so numbered: the one rule, #836)');
 });
 
 // ─── #668: a <caption> written inside an opaque body is flagged, where the caption shows ────────

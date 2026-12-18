@@ -1640,17 +1640,6 @@
                           ]
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(1)"
-                        }
-                      ]
                     }
                   ]
                 }

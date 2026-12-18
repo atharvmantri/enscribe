@@ -35,12 +35,15 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: false
       notes: |
-        Whether this aside is numbered. **Off by default** (boxed prose is
-        usually a one-off callout). When +numbered, the aside counts in its
-        OWN "Box N" series (the `box` counter / ref-prefix `box`), not the
-        figure counter.
+        Whether this aside is numbered: the one rule of every counted kind
+        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-boxes />`, or
+        `number-boxes=false`), then its label: with neither, a aside is
+        numbered when it has a label, and not otherwise. A numbered aside
+        counts in its OWN "Box N" series (the `box` counter, ref-prefix
+        `box`), not the figure counter.
     border:
       handled_by: handler
       default: true

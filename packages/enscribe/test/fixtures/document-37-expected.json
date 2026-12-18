@@ -296,21 +296,6 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 1."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "element",
                           "tagName": "p",
                           "properties": {},
                           "children": [
@@ -450,7 +435,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 2."
+                              "value": "Figure 1."
                             }
                           ]
                         },
@@ -580,7 +565,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 3."
+                              "value": "Figure 2."
                             }
                           ]
                         },
@@ -699,7 +684,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "figure 2"
+                          "value": "figure 1"
                         }
                       ]
                     },
@@ -731,7 +716,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "figure 3"
+                          "value": "figure 2"
                         }
                       ]
                     },
@@ -1019,7 +1004,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 4."
+                              "value": "Figure 3."
                             }
                           ]
                         },
@@ -1227,21 +1212,6 @@
                       "tagName": "figcaption",
                       "properties": {},
                       "children": [
-                        {
-                          "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Figure 5."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "value": " "
-                        },
                         {
                           "type": "element",
                           "tagName": "p",

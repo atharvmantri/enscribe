@@ -34,14 +34,17 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this minipage is numbered. **On by default** (#272: floats are
-        numbered by default; use -numbered for a layout-only box). A numbered
-        minipage counts in its OWN "Minipage N" series (the `minipage` counter,
-        config key number-minipages, ref-prefix `mp`) — NOT the figure counter.
-        A sealed sub-document is distinct from a figure, and its private body
-        numbering must not touch the document's figure sequence (#115).
+        Whether this minipage is numbered: the one rule of every counted
+        kind (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-minipages />`, or
+        `number-minipages=false`), then its label: with neither, a minipage
+        is numbered when it has a label, and not otherwise. A numbered
+        minipage counts in its OWN "Minipage N" series (the `minipage`
+        counter, ref-prefix `mp`), NOT the figure counter: a sealed sub-
+        document is distinct from a figure, and its private body numbering
+        must not touch the document's figure sequence (#115).
     border:
       handled_by: handler
       default: true
@@ -73,7 +76,7 @@ jats_counterpart:
     export. The sealed body's resolved eHTML is the boxed-text content.
 shorthand_examples:
   - source: '<minipage | Two panels side by side.>'
-    ehtml: '<figure class="frameable-border"><p>Two panels side by side.</p><figcaption><minipage-label>Minipage 1.</minipage-label></figcaption></figure>'
+    ehtml: '<figure class="frameable-border"><p>Two panels side by side.</p></figure>'
     notes: |
       The simplest case. The handler emits a <figure> wrapper (the vocab
       html_output.element `minipage` is only the lookup key for handler-strategy
@@ -89,7 +92,7 @@ shorthand_examples:
       >
     ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
     notes: |
-      Numbered by default (#272). It counts in its own
+      Numbered by its label. It counts in its own
       "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
       inner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT
       the document's: a document <fig> elsewhere is unaffected, and an outside
@@ -97,17 +100,17 @@ shorthand_examples:
       references to the body).
   - source: |
       <minipage |
-      <config number-figures=false />
+      <config number-figures />
 
       <fig src="left.png" | A panel.>
       >
-    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><p>A panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label></figcaption></figure>'
+    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>A panel.</p></figcaption></figure></figure>'
     notes: |
       A minipage numbers its contents by its own numbering settings. The
       document's numbering settings (`number-figures`, `number-equations`, …) do
       not reach the contents of a box; a `<config>` written inside the box sets
-      them for its contents alone. Here the figure in the box is not numbered,
-      though figures are numbered by default.
+      them for its contents alone. Here the figure in the box is numbered, by the
+      box's own setting, though it has no label.
 interpreter_strategy: handler
 handler_module: ./handlers/minipage.js
 handler_responsibilities:
@@ -136,9 +139,9 @@ Everything a minipage does follows from "process the body as its own sealed sub-
 
 ## Frameable membership
 
-`<minipage>` is a frameable member. Like `<fig>`/`<svg>` it is **numbered by default** (#272), and like `<frame>`/`<aside>` it is **bordered by default**: **border default-true** (the box is the point) and **numbered default-true** (a layout-only box opts out with `-numbered`).
+`<minipage>` is a frameable member. Like `<frame>`/`<aside>` it is **bordered by default** (the box is the point), and like every counted kind it is numbered by the one rule (`notes/specs/interpreter.md` §3.7): its flag, then the document's `number-minipages`, then its label; a layout-only box has no label and no number.
 
-A numbered minipage counts in its OWN "Minipage N" series — the `minipage` counter and the `mp` ref-prefix — not the figure counter (a sealed sub-document is distinct from a figure, and must not consume document figure numbers). `<minipage #mp:setup>` makes `<ref @mp:setup>` resolve to "minipage N"; add `-numbered` for a layout box that is not numbered.
+A numbered minipage counts in its OWN "Minipage N" series — the `minipage` counter and the `mp` ref-prefix — not the figure counter (a sealed sub-document is distinct from a figure, and must not consume document figure numbers). `<minipage #mp:setup>` makes `<ref @mp:setup>` resolve to "minipage N".
 
 ## No external files
 
@@ -150,7 +153,7 @@ The body is sealed inline content with no outward pulls. `@src` / `<data>` (the 
 - `caption` — optional caption at the bottom (with "Minipage N." prefix when numbered).
 - `+border` / `-border` — the frameable surface. **Default: on.**
 - `border=<name>` — a named border look (`accent` / `thick` / `dashed` / `subtle`); implies the border on (#58).
-- `+numbered` / `-numbered` — the frameable surface. **Default: on** (#272). Use `-numbered` for a layout-only box.
+- `+numbered` / `-numbered` — the frameable surface. With neither, the one rule decides (`notes/specs/interpreter.md` §3.7): the document's `number-minipages`, then the box's label. A layout-only box has no label and no number.
 
 ## JATS mapping
 

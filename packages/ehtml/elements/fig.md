@@ -97,13 +97,14 @@ enscribe_attributes:
   booleans:
     numbered:
       handled_by: handler
-      default: true
       notes: |
-        Whether this figure participates in the document-wide figure
-        sequence. Use +numbered (default) to number, -numbered to suppress.
-        Can also be written as numbered=true / numbered=false.
-        The config key number-figures=false suppresses all figures unless
-        overridden per-element with +numbered.
+        Whether this figure is numbered: the one rule of every counted kind
+        (notes/specs/interpreter.md §3.7). Its own flag decides first
+        (+numbered / -numbered, or numbered=true / numbered=false), then the
+        document's setting for its kind (`<config number-figures />`, or
+        `number-figures=false`), then its label: with neither, a figure is
+        numbered when it has a label, and not otherwise. It counts in the
+        document's figure sequence.
     border:
       handled_by: handler
       default: false
@@ -150,8 +151,8 @@ shorthand_expansions:
       tagname-keyed downstream lookups (NUMBERED_TAGNAMES, handler
       routing) see the single canonical name.
 shorthand_examples:
-  - source: '<fig src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+  - source: '<fig #fig:elephant src=elephant.jpg | An adult African elephant.>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
     notes: |
       The simplest case. The src kwarg generates the <img>; the pipe
       content generates the figcaption. The alt text defaults to the
@@ -159,8 +160,8 @@ shorthand_examples:
       element is HTML-native <figure> (not the custom-element <fig>)
       because the HTML rendering surface is the HTML5 native element
       while the enscribe canonical name follows JATS's shorter <fig>.
-  - source: '<figure src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+  - source: '<figure #fig:elephant src=elephant.jpg | An adult African elephant.>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
     notes: |
       `<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the
       tagname to `fig` early; the rendered output is the same.
@@ -168,8 +169,8 @@ shorthand_examples:
     ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>'
     notes: |
       The `id` enables cross-referencing with `<ref @elephant>` (or the
-      canonical `<ref @fig:elephant>` colon-prefix form). Numbered by
-      default; the figcaption gets a "Figure N." label span prepended.
+      canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
+      label; the figcaption gets a "Figure N." label span prepended.
   - source: |
       <fig #revenue-table type=table |
       <table>
@@ -179,7 +180,7 @@ shorthand_examples:
       </table>
       Quarterly revenue for fiscal year 2024.
       >
-    ehtml: '<figure data-figure-type="table" id="revenue-table"><figcaption><figure-label>Figure 1.</figure-label><table><caption><table-label>Table 1.</table-label></caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table><p>Quarterly revenue for fiscal year 2024.</p></figcaption></figure>'
+    ehtml: '<figure data-figure-type="table" id="revenue-table"><figcaption><figure-label>Figure 1.</figure-label><table><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table><p>Quarterly revenue for fiscal year 2024.</p></figcaption></figure>'
     notes: |
       A figure without src and with no caption given apart: everything it
       holds is its caption, the table included. To make the table the
@@ -305,7 +306,7 @@ A figure without `src` whose caption is given apart: the table is its body, and 
 
 `+border` — opt-in frame outline box (the frameable surface). Off by default. When set, the rendered `<figure>` gains a `frameable-border` class.
 
-`+numbered` / `-numbered` — controls participation in the document-wide figure sequence. On by default.
+`+numbered` / `-numbered` — whether the figure is numbered. With neither flag nor a document setting (`number-figures`), a figure is numbered when it has a label (the one rule of every counted kind, `notes/specs/interpreter.md` §3.7: its own flag, then the document's setting, then its label).
 
 ## JATS mapping
 

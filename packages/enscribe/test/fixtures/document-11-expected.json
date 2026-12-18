@@ -2937,17 +2937,6 @@
                           ]
                         }
                       ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(1)"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -3819,17 +3808,6 @@
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(2)"
                         }
                       ]
                     }

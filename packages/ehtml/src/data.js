@@ -657,8 +657,7 @@ const _aside = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": false,
-          "notes": "Whether this aside is numbered. **Off by default** (boxed prose is\nusually a one-off callout). When +numbered, the aside counts in its\nOWN \"Box N\" series (the `box` counter / ref-prefix `box`), not the\nfigure counter.\n",
+          "notes": "Whether this aside is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-boxes />`, or\n`number-boxes=false`), then its label: with neither, a aside is\nnumbered when it has a label, and not otherwise. A numbered aside\ncounts in its OWN \"Box N\" series (the `box` counter, ref-prefix\n`box`), not the figure counter.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -2069,9 +2068,9 @@ const _config = Object.freeze({
         "notes": "More operational options, all from the live kwarg allowlist\n(citation-style, number-sections, number-figures, number-tables,\nnumber-equations, show-source, parse-data-tables, ref-prefix-*).\n",
       },
       {
-        "source": "<config number-equations=labeled number-figures=labeled />",
+        "source": "<config number-theorems number-figures=false />",
         "ehtml": "",
-        "notes": "Number only what carries an id: an equation or figure written with an\nid (`<$$ #eqn:x | … $$>`) is numbered, one with no id is not. Every\nnumbering key takes `labeled`; the rule is in notes/specs/interpreter.md §3.7.\n",
+        "notes": "With no setting, an element is numbered when it carries a label\n(`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every\nelement of the kind, labelled or not: here every theorem, lemma, corollary\nand proposition. `false` numbers none, even one with a label, which a\nreference still reaches. A flag on the element (`+numbered`, `-numbered`)\nwins over both; the rule is in notes/specs/interpreter.md §3.7.\n",
       },
     ],
     "interpreter_strategy": "schema",
@@ -2117,8 +2116,7 @@ const _corollary = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this corollary participates in the propositional\ntheorem-family shared counter. Default true.\n",
+          "notes": "Whether this corollary is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a corollary\nis numbered when it has a label, and not otherwise. It shares one\ncount with theorem, lemma and proposition.\n",
         },
       },
     },
@@ -2139,8 +2137,8 @@ const _corollary = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<corollary | Every prime greater than 2 is odd.>\n",
-        "ehtml": "<corollary><corollary-label>Corollary 1.</corollary-label><p>Every prime greater than 2 is odd.</p></corollary>",
+        "source": "<corollary #cor:odd | Every prime greater than 2 is odd.>\n",
+        "ehtml": "<corollary id=\"cor:odd\"><corollary-label>Corollary 1.</corollary-label><p>Every prime greater than 2 is odd.</p></corollary>",
       },
       {
         "source": "<corollary #cor:bounded>\nAny continuous function on a closed interval is bounded.\n</corollary>\n",
@@ -2480,8 +2478,7 @@ const _definition = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this definition participates in the definition counter.\n<definition> runs on its own counter (separate from the\npropositional theorem-family counter), matching amsthm's\nconventional \"definition\" theorem-style family. Default true.\n",
+          "notes": "Whether this definition is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-definitions />`, or\n`number-definitions=false`), then its label: with neither, a\ndefinition is numbered when it has a label, and not otherwise. It\nruns on its own count.\n",
         },
       },
     },
@@ -2502,8 +2499,8 @@ const _definition = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<definition | A *group* is a set with an associative binary operation, identity, and inverses.>\n",
-        "ehtml": "<definition><definition-label>Definition 1.</definition-label><p>A <i>group</i> is a set with an associative binary operation, identity, and inverses.</p></definition>",
+        "source": "<definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>\n",
+        "ehtml": "<definition id=\"def:group\"><definition-label>Definition 1.</definition-label><p>A <i>group</i> is a set with an associative binary operation, identity, and inverses.</p></definition>",
       },
       {
         "source": "<definition name=\"Group\" #def:group>\nA *group* is a set $G$ together with a binary operation\n$\\cdot$ satisfying associativity, identity, and inverses.\n</definition>\n",
@@ -2707,8 +2704,7 @@ const _display_math = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this equation participates in the document-wide numbered\nsequence. Use +numbered (default) to number, -numbered to suppress.\nCan also be written as numbered=true / numbered=false.\nWhen suppressed, the equation renders without a number and is not\nadded to the numbered counter. The flag on the equation wins over the\ndocument's number-equations setting (true, false or labeled); see\n\"Equation numbering\" below.\n",
+          "notes": "Whether this equation is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-equations />`, or\n`number-equations=false`), then its label: with neither, a equation\nis numbered when it has a label, and not otherwise. It counts in the\nequation sequence; see \"Equation numbering\" below.\n",
         },
       },
     },
@@ -2744,28 +2740,28 @@ const _display_math = Object.freeze({
     ],
     "shorthand_examples": [
       {
-        "source": "<$$ \\sum_{i=1}^{n} x_i = X $$>",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
-        "notes": "The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;\nnumbered by default (the equation number is appended after the KaTeX\noutput).\n",
+        "source": "<$$ #eqn:sum | \\sum_{i=1}^{n} x_i = X $$>",
+        "ehtml": "<display-math id=\"eqn:sum\"><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "notes": "The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;\nnumbered by its label (the equation number is appended after the KaTeX\noutput). A display with no label has no number.\n",
       },
       {
         "source": "<math>\nE = mc^2\n</math>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The long-form `<math>` alias — semantically identical to the `<$$ … $$>`\nsigil, rewritten to canonical `<display-math>` at the gate. Use the long\nform for multi-line source or explicit tag bounds; the sigil for brevity.\n",
       },
       {
-        "source": "<$$ align | x &= a + b \\\\ &= c $$>",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "source": "<$$ #eqn:sums align | x &= a + b \\\\ &= c $$>",
+        "ehtml": "<display-math id=\"eqn:sums\"><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
         "notes": "A leading word names the LaTeX environment: here two rows of `align`,\naligned at their equals signs. One number for the display.\n",
       },
       {
         "source": "<math gather>\na + b = c \\\\\nd = e\n</math>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The long form takes the word the same way. Write an environment's rows in\nthe sigil or the long form, which keep `\\\\` as typed.\n",
       },
       {
         "source": "<$$ pmatrix | 1 & 2 \\\\ 3 & 4 $$>",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The matrix and cases families are words too; the `environment` list\nabove holds every word.\n",
       },
       {
@@ -2775,22 +2771,22 @@ const _display_math = Object.freeze({
       },
       {
         "source": "<align>\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n</align>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The `align` shorthand: the same display as `<math align>`. The rows are\nthe environment's body, aligned at their equals signs.\n",
       },
       {
         "source": "<cases>\nx^2 & \\text{if } x \\ge 0 \\\\\n-x^2 & \\text{if } x < 0\n</cases>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The `cases` shorthand: a piecewise definition, each case a value and a\ncondition.\n",
       },
       {
         "source": "<matrix>\n1 & 2 \\\\\n3 & 4\n</matrix>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The `matrix` shorthand: a 2×2 matrix with no delimiters (`pmatrix` and\nits kin add them, as words).\n",
       },
       {
         "source": "<eqnarray>\nf(x) &=& x^2 \\\\\ng(x) &=& 2x\n</eqnarray>\n",
-        "ehtml": "<display-math><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The `eqnarray` shorthand, for LaTeX source that uses it; prefer `align`\nin new documents.\n",
       },
     ],
@@ -3263,8 +3259,7 @@ const _example = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this example participates in the example counter.\n<example> runs on its own counter (separate from theorem,\nlemma, definition counters), matching amsthm's conventional\n\"example\" theorem-style family. Default true.\n",
+          "notes": "Whether this example is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-examples />`, or\n`number-examples=false`), then its label: with neither, a example is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount.\n",
         },
       },
     },
@@ -3285,8 +3280,8 @@ const _example = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<example | The integers under addition form a group.>\n",
-        "ehtml": "<example><example-label>Example 1.</example-label><p>The integers under addition form a group.</p></example>",
+        "source": "<example #ex:addition | The integers under addition form a group.>\n",
+        "ehtml": "<example id=\"ex:addition\"><example-label>Example 1.</example-label><p>The integers under addition form a group.</p></example>",
       },
       {
         "source": "<example #ex:integers>\nThe integers $\\mathbb{Z}$ under addition form a group: the\noperation is associative, $0$ is the identity, and every\ninteger has an additive inverse.\n</example>\n",
@@ -3371,8 +3366,7 @@ const _fig = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this figure participates in the document-wide figure\nsequence. Use +numbered (default) to number, -numbered to suppress.\nCan also be written as numbered=true / numbered=false.\nThe config key number-figures=false suppresses all figures unless\noverridden per-element with +numbered.\n",
+          "notes": "Whether this figure is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a figure is\nnumbered when it has a label, and not otherwise. It counts in the\ndocument's figure sequence.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -3406,23 +3400,23 @@ const _fig = Object.freeze({
     ],
     "shorthand_examples": [
       {
-        "source": "<fig src=elephant.jpg | An adult African elephant.>",
-        "ehtml": "<figure><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
+        "source": "<fig #fig:elephant src=elephant.jpg | An adult African elephant.>",
+        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
         "notes": "The simplest case. The src kwarg generates the <img>; the pipe\ncontent generates the figcaption. The alt text defaults to the\nfigcaption text when not specified explicitly. The eHTML\nelement is HTML-native <figure> (not the custom-element <fig>)\nbecause the HTML rendering surface is the HTML5 native element\nwhile the enscribe canonical name follows JATS's shorter <fig>.\n",
       },
       {
-        "source": "<figure src=elephant.jpg | An adult African elephant.>",
-        "ehtml": "<figure><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
+        "source": "<figure #fig:elephant src=elephant.jpg | An adult African elephant.>",
+        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
         "notes": "`<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the\ntagname to `fig` early; the rendered output is the same.\n",
       },
       {
         "source": "<fig #elephant src=elephant.jpg align=right alt=\"A photograph of an elephant\" | An adult African elephant photographed in Tanzania.>",
         "ehtml": "<figure data-align=\"right\" id=\"elephant\"><img alt=\"A photograph of an elephant\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>",
-        "notes": "The `id` enables cross-referencing with `<ref @elephant>` (or the\ncanonical `<ref @fig:elephant>` colon-prefix form). Numbered by\ndefault; the figcaption gets a \"Figure N.\" label span prepended.\n",
+        "notes": "The `id` enables cross-referencing with `<ref @elephant>` (or the\ncanonical `<ref @fig:elephant>` colon-prefix form). Numbered by its\nlabel; the figcaption gets a \"Figure N.\" label span prepended.\n",
       },
       {
         "source": "<fig #revenue-table type=table |\n<table>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>$100M</td></tr>\n  <tr><td>Q2</td><td>$120M</td></tr>\n</table>\nQuarterly revenue for fiscal year 2024.\n>\n",
-        "ehtml": "<figure data-figure-type=\"table\" id=\"revenue-table\"><figcaption><figure-label>Figure 1.</figure-label><table><caption><table-label>Table 1.</table-label></caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table><p>Quarterly revenue for fiscal year 2024.</p></figcaption></figure>",
+        "ehtml": "<figure data-figure-type=\"table\" id=\"revenue-table\"><figcaption><figure-label>Figure 1.</figure-label><table><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table><p>Quarterly revenue for fiscal year 2024.</p></figcaption></figure>",
         "notes": "A figure without src and with no caption given apart: everything it\nholds is its caption, the table included. To make the table the\nfigure's body and the line its caption, give the caption apart\n(`caption=` or a <caption> child).\n",
       },
       {
@@ -3485,8 +3479,7 @@ const _frame = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this frame participates in the document-wide figure\nsequence. **On by default** (#272: captioned floats and frames are\nnumbered by default, consistent with <fig>/<table>/<svg>). Use\n-numbered to opt out for a one-off sidebar / callout / annotation.\n",
+          "notes": "Whether this frame is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a frame is\nnumbered when it has a label, and not otherwise. It shares the\nfigure count.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -3513,18 +3506,18 @@ const _frame = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<frame | A short callout.>",
-        "ehtml": "<figure class=\"frameable-border\"><p>A short callout.</p><figcaption><figure-label>Figure 1.</figure-label></figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\"><p>A short callout.</p></figure>",
         "notes": "The simplest case. The handler emits a <figure> wrapper (the vocab\nhtml_output.element `frame` is only the lookup key for handler-strategy\nentries — the handler controls the actual element). +border is default on\nfor <frame>, so the class appears automatically.\n",
       },
       {
         "source": "<frame type=note title=\"Important\" |\nMake sure to read this carefully.\n>\n",
-        "ehtml": "<figure class=\"frameable-border\" data-frame-type=\"note\"><figcaption class=\"title\">Important</figcaption><p>Make sure to read this carefully.</p><figcaption><figure-label>Figure 1.</figure-label></figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\" data-frame-type=\"note\"><figcaption class=\"title\">Important</figcaption><p>Make sure to read this carefully.</p></figure>",
         "notes": "With a title rendered at the top.\n",
       },
       {
         "source": "<frame #fig:method-box caption=\"Workflow steps\" |\n1. Collect data.\n2. Clean.\n3. Model.\n>\n",
         "ehtml": "<figure class=\"frameable-border\" id=\"fig:method-box\"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label><p>Workflow steps</p></figcaption></figure>",
-        "notes": "Numbered by default (#272). Shares the figure counter with\n<fig>/<svg>/<mermaid>/<abc>; use -numbered for a frame that is not numbered.\n",
+        "notes": "Numbered by its label, sharing the figure counter with\n<fig>/<svg>/<mermaid>/<abc>; a frame with no label is not numbered.\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -4108,8 +4101,7 @@ const _lemma = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this lemma participates in the propositional theorem-\nfamily shared counter. Default true; -numbered suppresses.\n",
+          "notes": "Whether this lemma is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a lemma is\nnumbered when it has a label, and not otherwise. It shares one count\nwith theorem, corollary and proposition.\n",
         },
       },
     },
@@ -4131,8 +4123,8 @@ const _lemma = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<lemma | Every continuous function on a compact set attains its maximum.>\n",
-        "ehtml": "<lemma><lemma-label>Lemma 1.</lemma-label><p>Every continuous function on a compact set attains its maximum.</p></lemma>",
+        "source": "<lemma #lem:max | Every continuous function on a compact set attains its maximum.>\n",
+        "ehtml": "<lemma id=\"lem:max\"><lemma-label>Lemma 1.</lemma-label><p>Every continuous function on a compact set attains its maximum.</p></lemma>",
       },
       {
         "source": "<lemma name=\"Zorn\" #lem:zorn>\nEvery non-empty partially-ordered set in which every chain has\nan upper bound contains a maximal element.\n</lemma>\n",
@@ -4529,8 +4521,7 @@ const _minipage = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this minipage is numbered. **On by default** (#272: floats are\nnumbered by default; use -numbered for a layout-only box). A numbered\nminipage counts in its OWN \"Minipage N\" series (the `minipage` counter,\nconfig key number-minipages, ref-prefix `mp`) — NOT the figure counter.\nA sealed sub-document is distinct from a figure, and its private body\nnumbering must not touch the document's figure sequence (#115).\n",
+          "notes": "Whether this minipage is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-minipages />`, or\n`number-minipages=false`), then its label: with neither, a minipage\nis numbered when it has a label, and not otherwise. A numbered\nminipage counts in its OWN \"Minipage N\" series (the `minipage`\ncounter, ref-prefix `mp`), NOT the figure counter: a sealed sub-\ndocument is distinct from a figure, and its private body numbering\nmust not touch the document's figure sequence (#115).\n",
         },
         "border": {
           "handled_by": "handler",
@@ -4551,18 +4542,18 @@ const _minipage = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<minipage | Two panels side by side.>",
-        "ehtml": "<figure class=\"frameable-border\"><p>Two panels side by side.</p><figcaption><minipage-label>Minipage 1.</minipage-label></figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\"><p>Two panels side by side.</p></figure>",
         "notes": "The simplest case. The handler emits a <figure> wrapper (the vocab\nhtml_output.element `minipage` is only the lookup key for handler-strategy\nentries — the handler controls the actual element). +border is default on\nfor <minipage>, so the class appears automatically. The body renders as\nsealed eHTML.\n",
       },
       {
         "source": "<minipage #mp:compare caption=\"Side-by-side comparison\" |\nA figure here counts privately.\n\n<fig #fig:left src=\"left.png\" | Left panel.>\n<fig #fig:right src=\"right.png\" | Right panel.>\n>\n",
         "ehtml": "<figure class=\"frameable-border\" id=\"mp:compare\"><p>A figure here counts privately.</p><figure id=\"mp-compare-fig:left\"><img alt=\"Left panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id=\"mp-compare-fig:right\"><img alt=\"Right panel.\" src=\"right.png\"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>",
-        "notes": "Numbered by default (#272). It counts in its own\n\"Minipage N\" series — `<ref @mp:compare>` resolves to \"minipage 1\". The two\ninner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT\nthe document's: a document <fig> elsewhere is unaffected, and an outside\n`<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound\nreferences to the body).\n",
+        "notes": "Numbered by its label. It counts in its own\n\"Minipage N\" series — `<ref @mp:compare>` resolves to \"minipage 1\". The two\ninner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT\nthe document's: a document <fig> elsewhere is unaffected, and an outside\n`<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound\nreferences to the body).\n",
       },
       {
-        "source": "<minipage |\n<config number-figures=false />\n\n<fig src=\"left.png\" | A panel.>\n>\n",
-        "ehtml": "<figure class=\"frameable-border\"><figure><img alt=\"A panel.\" src=\"left.png\"><figcaption><p>A panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label></figcaption></figure>",
-        "notes": "A minipage numbers its contents by its own numbering settings. The\ndocument's numbering settings (`number-figures`, `number-equations`, …) do\nnot reach the contents of a box; a `<config>` written inside the box sets\nthem for its contents alone. Here the figure in the box is not numbered,\nthough figures are numbered by default.\n",
+        "source": "<minipage |\n<config number-figures />\n\n<fig src=\"left.png\" | A panel.>\n>\n",
+        "ehtml": "<figure class=\"frameable-border\"><figure><img alt=\"A panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>A panel.</p></figcaption></figure></figure>",
+        "notes": "A minipage numbers its contents by its own numbering settings. The\ndocument's numbering settings (`number-figures`, `number-equations`, …) do\nnot reach the contents of a box; a `<config>` written inside the box sets\nthem for its contents alone. Here the figure in the box is numbered, by the\nbox's own setting, though it has no label.\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -5093,8 +5084,7 @@ const _proof = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": false,
-          "notes": "Whether this proof is numbered. Default false — proofs are\nconventionally not numbered (a proof's identity comes from the\ntheorem it proves, not from a counter). An author who wants\nnumbering can opt-in per instance with +numbered.\n",
+          "notes": "Whether this proof is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false); a proof\nhas no document setting, so then its label decides: a proof is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount. Unnumbered, it still prints its word, \"Proof.\".\n",
         },
       },
     },
@@ -5122,7 +5112,7 @@ const _proof = Object.freeze({
       },
       {
         "source": "<proof name=\"of Theorem 1.2\">\nThe argument follows from the preceding lemma.\n</proof>\n",
-        "ehtml": "<proof data-name=\"of Theorem 1.2\"><proof-label>Proof.</proof-label><p>The argument follows from the preceding lemma.</p></proof>",
+        "ehtml": "<proof data-name=\"of Theorem 1.2\"><proof-label>Proof (of Theorem 1.2).</proof-label><p>The argument follows from the preceding lemma.</p></proof>",
         "notes": "Optional `name` kwarg lets the proof identify what it proves\n(useful when the proof is separated from its theorem by\nintervening text).\n",
       },
     ],
@@ -5163,8 +5153,7 @@ const _proposition = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this proposition participates in the propositional\ntheorem-family shared counter. Default true.\n",
+          "notes": "Whether this proposition is numbered: the one rule of every counted\nkind (notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a\nproposition is numbered when it has a label, and not otherwise. It\nshares one count with theorem, lemma and corollary.\n",
         },
       },
     },
@@ -5185,8 +5174,8 @@ const _proposition = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<proposition | The sum of two even integers is even.>\n",
-        "ehtml": "<proposition><proposition-label>Proposition 1.</proposition-label><p>The sum of two even integers is even.</p></proposition>",
+        "source": "<proposition #prop:even | The sum of two even integers is even.>\n",
+        "ehtml": "<proposition id=\"prop:even\"><proposition-label>Proposition 1.</proposition-label><p>The sum of two even integers is even.</p></proposition>",
       },
       {
         "source": "<proposition name=\"Cauchy-Schwarz\">\nFor any vectors $u$, $v$ in an inner-product space,\n$|\\langle u, v \\rangle| \\le \\|u\\| \\, \\|v\\|$.\n</proposition>\n",
@@ -5475,8 +5464,7 @@ const _remark = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": false,
-          "notes": "Whether this remark is numbered. Default false — <remark> is\nconventionally not numbered (the \"remark\" theorem-style family\nin amsthm carries no number). An author who wants numbering can\nopt-in per instance with +numbered, but most usage relies on\nthe default.\n",
+          "notes": "Whether this remark is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false); a remark\nhas no document setting, so then its label decides: a remark is\nnumbered when it has a label, and not otherwise. It runs on its own\ncount. Unnumbered, it still prints its word, \"Remark.\".\n",
         },
       },
     },
@@ -6549,8 +6537,7 @@ const _svg = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this SVG participates in the document-wide figure\nsequence (shares the `figure` counter with <fig>, <mermaid>,\n<abc>). Use +numbered (default) to number, -numbered to\nsuppress.\n",
+          "notes": "Whether this SVG is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-figures />`, or\n`number-figures=false`), then its label: with neither, a SVG is\nnumbered when it has a label, and not otherwise. It shares the\nfigure count with <fig>, <mermaid> and <abc>.\n",
         },
         "border": {
           "handled_by": "handler",
@@ -6570,9 +6557,9 @@ const _svg = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<svg -numbered viewBox=\"0 0 100 100\" width=200 height=200 |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"blue\" />\n>\n",
+        "source": "<svg viewBox=\"0 0 100 100\" width=200 height=200 |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"blue\" />\n>\n",
         "ehtml": "<svg viewBox=\"0 0 100 100\" width=\"200\" height=\"200\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"blue\" />\n</svg>\n",
-        "notes": "A lone inline SVG. `<svg>` is numbered by default (it shares the\nfigure counter), so `-numbered` is what opts out of framing for a\npurely inline graphic. The source is opaque pipe content; the\nattributes pass through to the rendered <svg> element.\n",
+        "notes": "A lone inline SVG: with no label, no caption and no number, it is not\nframed, a purely inline graphic. The source is opaque pipe content; the\nattributes pass through to the rendered <svg> element.\n",
       },
       {
         "source": "<svg #fig:diagram viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>\n",
@@ -6586,7 +6573,7 @@ const _svg = Object.freeze({
       "Emit the <svg> element with the standard SVG attributes (width, height, viewBox).",
       "Preserve the pipe-content SVG source verbatim as the rendered <svg>'s inner content.",
       "When +border is set, add `frameable-border` to the class list.",
-      "When captioned or numbered, frame the <svg> by wrapping it in a <figure> with the <figcaption> as a sibling inside the wrapper (figcaption is not a valid child of <svg>); the figcaption carries the \"Figure N.\" label prefix and any caption text. A bare <svg -numbered> with no caption renders as a lone <svg>.",
+      "When captioned or numbered, frame the <svg> by wrapping it in a <figure> with the <figcaption> as a sibling inside the wrapper (figcaption is not a valid child of <svg>); the figcaption carries the \"Figure N.\" label prefix and any caption text. An <svg> with no caption and no number renders as a lone <svg>.",
     ],
     "_sourceFile": "svg.md",
   });
@@ -6635,8 +6622,7 @@ const _table = Object.freeze({
         },
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this table is counted in the numbered table sequence and\nreceives a \"Table N.\" label prefix in its caption.\n",
+          "notes": "Whether this table is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-tables />`, or\n`number-tables=false`), then its label: with neither, a table is\nnumbered when it has a label, and not otherwise. It counts in the\ntable sequence, and a numbered table carries \"Table N.\" in its\ncaption.\n",
         },
         "parse-text": {
           "handled_by": "plugin",
@@ -6683,7 +6669,7 @@ const _table = Object.freeze({
     "shorthand_examples": [
       {
         "source": "| Name | Price |\n|------|-------|\n| foo  | 1     |\n| bar  | 2     |\n",
-        "ehtml": "<table><caption><table-label>Table 1.</table-label></caption><thead><tr><th>Name</th><th>Price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>",
+        "ehtml": "<table><thead><tr><th>Name</th><th>Price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>",
         "notes": "Plain markdown table syntax (via remark-gfm). The most common\nauthoring path for simple tables. No explicit enscribe tags needed.\nEvery cell reads inline markup, and a header cell is a cell like any\nother: a column heading can hold emphasis, code or math.\n",
       },
       {
@@ -6693,7 +6679,7 @@ const _table = Object.freeze({
       },
       {
         "source": "<csv | name,price\nfoo,1\nbar,2\n>\n",
-        "ehtml": "<table><caption><table-label>Table 1.</table-label></caption><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>",
+        "ehtml": "<table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr><tr><td>bar</td><td>2</td></tr></tbody></table>",
         "notes": "The `<csv>` shorthand lowers to `<table csv>` (the standalone `<csv>` /\n`<tsv>` tags were retired to these gate shorthands) and renders today —\nthe table above is its output, parsed from the CSV source by the table\nhandler's csv engine. `<csv | ... >` and the qualifying form\n`<table csv | ... >` converge to the same parsed table; only the authoring\nshorthand differs. JSON data uses the qualifying `<table json | ... >` form\n— there is no standalone `<json>` shorthand.\n",
       },
       {
@@ -6792,8 +6778,7 @@ const _theorem = Object.freeze({
       "booleans": {
         "numbered": {
           "handled_by": "handler",
-          "default": true,
-          "notes": "Whether this theorem participates in the theorem-family\nshared counter (see \"Numbering\" below). Use +numbered\n(default) to number; -numbered to suppress. Can also be\nwritten as numbered=true / numbered=false.\n",
+          "notes": "Whether this theorem is numbered: the one rule of every counted kind\n(notes/specs/interpreter.md §3.7). Its own flag decides first\n(+numbered / -numbered, or numbered=true / numbered=false), then the\ndocument's setting for its kind (`<config number-theorems />`, or\n`number-theorems=false`), then its label: with neither, a theorem is\nnumbered when it has a label, and not otherwise. It shares one count\nwith lemma, corollary and proposition; see \"Numbering\" below.\n",
         },
       },
     },

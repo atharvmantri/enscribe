@@ -1009,28 +1009,6 @@
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "caption",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "element",
-                              "tagName": "table-label",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "Table 1."
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " "
-                            }
-                          ]
-                        },
-                        {
-                          "type": "element",
                           "tagName": "thead",
                           "properties": {},
                           "children": [
@@ -2813,17 +2791,6 @@
                               ]
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "equation-number",
-                      "properties": {},
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "(2)"
                         }
                       ]
                     }
