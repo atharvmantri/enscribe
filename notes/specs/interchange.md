@@ -1722,6 +1722,23 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
     says so (#827).
   - **A block with nothing but its caption**, or with nothing, frames an empty float, as
     Quarto makes one.
+- **A cell labelled by its own options** (#740; reply 45). Quarto names a figure or a
+  table that a cell draws by the cell's options as often as by a labelled block round it,
+  and one figure comes in as one thing, however it is written. A cell whose options give
+  a figure's label (`label: fig-…`) is read as the labelled block Quarto would have round
+  it: the block `::: {#fig-…}` holding the cell, its caption the option `fig-cap`
+  (`quarto-cell-fig`, which maps to the figure the block's row makes: the figure holding
+  the cell's listing, labelled, with that caption, numbered as such a block is). A cell
+  whose options give a table's label (`label: tbl-…`) draws a table the import does not
+  make, as a table's block that holds no table does: its listing stands as it is, with
+  its caption among its options, its label is not kept, and its row
+  (`quarto-cell-tbl`, which adds to `cell`) says so; a reference to it shows as missing
+  (ruled 2026-12-17). The options read leave the listing: the label and the caption are
+  the figure's now, as a chunk's header is not shown; every other option of the cell
+  stays in it as written. A cell's options are its header's and its option lines'
+  ("Code cells"). The rows have cases, so the published command 0.5.0 leaves them out
+  (#730). A cell with a caption and no figure's label is not changed: Quarto shows it as
+  a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
   its settings and one without, decided with the floats' rows (a callout by its class,
@@ -1806,7 +1823,16 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   `cell` ("The Quarto reader") and becomes a listing: a `<code-block>` with its language,
   the class `cell`, and its header's label and options as written in `options`; its `#|`
   lines and its code are the block's text. So an export can write it back as the same
-  cell. Nothing runs: the run says once, with a count, that cells were kept as listings
+  cell. **A cell's options** are in two places, both read (#740): its header's, in knitr's
+  form (`{r curve, fig.cap="…"}`), and its option lines, its first lines that begin with
+  its language's comment mark and `|` (`#|` in R, Python and Julia, `//|` in JavaScript
+  and Observable, `--|` in SQL; Quarto's table of the marks, `partitionCellOptionsText`,
+  1.11.9; a language it does not name takes `#`), read as YAML, up to the first line
+  that is not one. Where both give an option, the option line's wins, as knitr reads
+  them ("If the same option is provided in both the chunk body and in the chunk header,
+  the former will override the latter", knitr's options page). A row that reads an
+  option into an element takes its line out of the listing (a figure's label and
+  caption, "A cell labelled by its own options"); every other line stays. Nothing runs: the run says once, with a count, that cells were kept as listings
   and not run, so what they would print is not on the page, and the page carries no mark
   for it (ruled on #187, 2026-12-12). A cell its author hid (`echo: false`,
   `include=FALSE`) is shown like every cell, until running code is designed (ruled the
@@ -2023,7 +2049,8 @@ stay as typed, as Quarto shows them.
   aligned display, a label to each row) is read as LaTeX reads such a display: each label
   reaches its row's number.
 - **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
-  options give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
+  options, its header's or its option lines' (`#| fig.cap: "…"`, `#| label: curve`;
+  "Code cells", #740), give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
   chunk's label, with that caption, its words as written, and holding the chunk's
   listing where the picture would be (ruled on #187, 2026-12-13), one element. The row
   maps: the chunk also takes the Quarto table's `cell`, which adds to the listing, and
@@ -2031,7 +2058,8 @@ stay as typed, as Quarto shows them.
   once, as for every chunk. A chunk with no label is labelled as knitr labels it,
   `unnamed-chunk-` and its number among the document's chunks with no label, so that it
   is numbered as bookdown numbers it. A chunk whose `fig.cap` is R code that computes it
-  stays a listing.
+  stays a listing. The label and the caption read from its option lines leave the
+  listing, as its header's are not shown.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
