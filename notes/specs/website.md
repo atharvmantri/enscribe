@@ -203,19 +203,21 @@ is told its own (`--site-url` in the root `build:site` script), and the README's
 (`documentation.md`, "The README's words").
 
 The rule holds for every way of building a page. The folder for live editing (`--live`) and the one-file copy of a
-page (`--one-file`, `--single-file`) write none of these lines; a way of building that comes to write them follows
-the same rule.
+page (`--one-file`) write none of these lines; a way of building that comes to write them, such as a favicon for the
+live surface (below), follows the same rule: the site's own icons, or none.
+
 The site's domain is set in the repository's Pages settings: a site that a workflow publishes takes its name from
 there, and needs no CNAME file, so the deploy workflow writes none.
 
-The favicon/social assets live in **`docs-source/assets/`** and ship into `site/assets/` through the
-site build's author-assets copy (the same mechanism a page's co-located figures use) — not via any
-engine-package asset list, since they are a property of *this site*, not of the engine. The committed
+The docs site's icons and shared picture live in **`docs-source/assets/`**, its own `assets/` folder, and ship into
+`site/assets/` with the rest of that folder: the build reads the folder once, for what a page names, and the command
+copies the same folder, a link as the file it points to, so a page names only files the built site holds. They are
+not in any engine-package asset list, since they are a property of *this site*, not of the engine. The committed
 brand masters and the freeze rule for the rasters are recorded in `brand/README.md`.
 
 The **live surface** renders client-side and is document-type-agnostic at emit time, so a per-page
-description / OpenGraph card is not meaningful there; giving its shell a (self-contained) favicon is a
-tracked follow-on.
+description / OpenGraph card is not meaningful there; giving its shell a favicon is a tracked follow-on, under the
+rule above.
 
 ## The internal link layer
 

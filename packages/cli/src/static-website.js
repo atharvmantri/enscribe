@@ -318,8 +318,9 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
  * @param {string} opts.masterSource - the `<meta type=website>` master .emd source
  * @param {string} opts.masterDir    - the master's directory (page srcs resolve relative to it)
  * @param {string} opts.defaultCss   - default.css text, inlined into each page
- * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`); with it, and the site's
- *   assets/icon-512.png, a shared page names its picture (#727: no default address)
+ * @param {string} [opts.siteBaseUrl] - where the site is published (#824: `--site-url`), ending in `/` (the command's
+ *   siteAddress adds it); with it, and the site's assets/icon-512.png, a shared page names its picture (#727: no
+ *   default address)
  * @returns {{ pages: Map<string,string>, files: Map<string,string>, editable: boolean, assets: Array<{from,to}>, warnings: string[], site: object }}
  *   pages: outputPath → HTML; editable: the author asks for an editor on the pages (#719), and files: what is written
  *   beside them for it, outputPath → text; assets: co-located files to copy; warnings: non-fatal diagnostics;
@@ -369,6 +370,21 @@ const SITE_ICONS = [
 // so it needs the site's address: a page names it only when the build was told the address (`--site-url`, #824) and
 // the site has the picture. There is no default address: a site not told its own names no picture.
 const SHARED_PICTURE = 'icon-512.png';
+
+/**
+ * The site's own assets folder (#727): `assets/` beside the site's main file, which the command copies whole into the
+ * built site, and the names of the files at its top, as written there. The one place that says where it is: the build
+ * reads it for the icons and the shared picture, and the command copies the folder it names, a link as the file it
+ * points to, so every name a page links is a file the built site holds. A site with no such folder has none.
+ * @returns {{ dir: string|null, files: Set<string> }}
+ */
+function readSiteAssets(masterDir) {
+  const dir = join(masterDir, 'assets');
+  let names;
+  try { names = readdirSync(dir); } catch { return { dir: null, files: new Set() }; }
+  const isFile = (name) => { try { return statSync(join(dir, name)).isFile(); } catch { return false; } };
+  return { dir, files: new Set(names.filter(isFile)) };
+}
 
 /** Escape a string for use inside an HTML double-quoted attribute value. */
 function escAttr(s) {
@@ -420,9 +436,9 @@ function buildHeadMeta({ up, description, ogTitle, siteName, icons, picture }) {
 export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBaseUrl = null, diagnostics = null }) {
   const warnings = [];
   // #727: the icons the site has, and its shared picture only at the address the build was told.
-  const hasAsset = (name) => existsSync(join(masterDir, 'assets', name)) && statSync(join(masterDir, 'assets', name)).isFile();
-  const icons = SITE_ICONS.filter((icon) => hasAsset(icon.file));
-  const picture = siteBaseUrl && hasAsset(SHARED_PICTURE) ? `${siteBaseUrl}assets/${SHARED_PICTURE}` : null;
+  const siteAssets = readSiteAssets(masterDir);
+  const icons = SITE_ICONS.filter((icon) => siteAssets.files.has(icon.file));
+  const picture = siteBaseUrl && siteAssets.files.has(SHARED_PICTURE) ? `${siteBaseUrl}assets/${SHARED_PICTURE}` : null;
 
   // 1. Parse the master → the S1 nav model on file.data. (Nav-model extraction, not a page render —
   //    it just needs the structuring pass; it shares the one pipeline constructor all the same.)
@@ -852,7 +868,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     if (page != null) { pageMap.set(outPath, staticize(page, outPath)); continue; }
     // #393/W12 — the per-page head: the `<title>` suffixed with the site name (the home page stays the
     // bare site name, not "Home — Enscribe"), a meta description from the page's first paragraph, favicon
-    // links (depth-relative to site/assets/), and OpenGraph/Twitter cards for a rich link unfurl.
+    // links to the icons the site has (depth-relative to site/assets/), and OpenGraph/Twitter cards (#727).
     const up = '../'.repeat((outPath.match(/\//g) || []).length);
     const pageTitle = slug === homeSlug || title === masterTitle ? masterTitle : `${title} — ${masterTitle}`;
     const headMeta = buildHeadMeta({
@@ -884,5 +900,5 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   if (files.size > 0) files.set(REFERENCES_FILE, JSON.stringify(references));
   const sourceOf = new Map(pageData.map((d) => [d.slug, d.page?.src != null ? d.resolved?.sourcePath ?? null : null]));
   const look = { theme: KNOWN_THEMES.has(siteTheme) ? siteTheme : null, variant: themeVariant };
-  return { pages: pageMap, files, editable: files.size > 0, assets, warnings, site: { references, sourceOf, look } };
+  return { pages: pageMap, files, editable: files.size > 0, assets, siteAssets: siteAssets.dir, warnings, site: { references, sourceOf, look } };
 }

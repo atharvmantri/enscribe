@@ -9,10 +9,14 @@
 // Every site here is written by the test (Tier 1; no browser).
 
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, readdirSync, statSync, lstatSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
+
+const CLI = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 
 const ICONS = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'];
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -35,6 +39,8 @@ function site(dir, assets) {
 }
 
 const head = (html) => html.slice(0, html.indexOf('</head>'));
+// Any spelling of an icon link or a shared picture (used where the website's own markup is not the writer).
+const anyIconOrPicture = /og:image|twitter:image|rel=["']?[^>"']*icon/i;
 const iconsOf = (h) => [...h.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)].map((m) => m[1]);
 const pictureOf = (h) => [...h.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]+)">/g)].map((m) => m[1]);
 
@@ -51,8 +57,9 @@ export async function run_tests() {
   try {
     // ── A site with no icons, not told its address: no icon links, no shared picture, and nothing of Enscribe's ──
     {
-      const r = invoke(['build', site(join(dir, 'bare'), []), '-o', join(dir, 'bare-out')]);
-      assert.equal(r.code, 0, r.err);
+      // Run as a reader runs it, so all it prints is seen (a website build prints its warnings with console.warn).
+      const r = spawnSync(process.execPath, [CLI, 'build', site(join(dir, 'bare'), []), '-o', join(dir, 'bare-out')], { encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
       for (const f of htmlFiles(join(dir, 'bare-out'))) {
         const h = head(readFileSync(f, 'utf8'));
         assert.deepEqual(iconsOf(h), [], `${f}: a site with no icons links none`);
@@ -60,7 +67,7 @@ export async function run_tests() {
         assert.ok(!h.includes('enscribe.org'), `${f}: an author's site never names Enscribe's address`);
         assert.match(h, /<meta property="og:title" content="[^"]+">/, `${f}: the preview lines made from the page stay`);
       }
-      assert.ok(!/site-url|shared picture|address/i.test(r.out + r.err), `a build not told its address says nothing about it (${r.out + r.err})`);
+      assert.ok(!/site-url|picture|address/i.test(r.stdout + r.stderr), `a build not told its address says nothing about it (${r.stdout + r.stderr})`);
       console.log('PASS: site-head — a site with no icons, not told its address: no icon link, no shared picture, nothing said');
     }
 
@@ -90,6 +97,8 @@ export async function run_tests() {
       const h = head(readFileSync(join(dir, 'all-out', 'more', 'about', 'index.html'), 'utf8'));
       assert.deepEqual(iconsOf(h), ['../../assets/favicon.svg', '../../assets/favicon.ico', '../../assets/apple-touch-icon.png'], 'each icon the site has');
       assert.deepEqual(pictureOf(h), ['https://a.example/site/assets/icon-512.png', 'https://a.example/site/assets/icon-512.png'], 'the shared picture, at the address the build was told');
+      for (const href of iconsOf(h)) assert.ok(lstatSync(join(dir, 'all-out', 'more', 'about', href)).isFile(), `${href}: a file the built site holds`);
+      assert.ok(lstatSync(join(dir, 'all-out', 'assets', 'icon-512.png')).isFile(), 'the shared picture: a file the built site holds');
       // The same site, not told its address: the icons, and no picture.
       const untold = invoke(['build', src, '-o', join(dir, 'all-untold')]);
       assert.equal(untold.code, 0, untold.err);
@@ -107,10 +116,24 @@ export async function run_tests() {
       const copy = invoke(['build', src, '-o', join(dir, 'ways-out'), '--site-url', 'https://a.example/site/', '--one-file', 'about']);
       assert.equal(copy.code, 0, copy.err);
       for (const f of [...htmlFiles(join(dir, 'ways-live')), join(dir, 'ways-out', 'more', 'about', 'about.html')]) {
-        const h = head(readFileSync(f, 'utf8'));
-        assert.deepEqual([...iconsOf(h), ...pictureOf(h)], [], `${f}: writes no icon link and no shared picture`);
+        assert.ok(!anyIconOrPicture.test(head(readFileSync(f, 'utf8'))), `${f}: writes no icon link and no shared picture, in any spelling`);
       }
       console.log('PASS: site-head — the folder for live editing and the one-file copy write none of these lines');
+    }
+
+    // ── What a page links is what the built site holds: a folder named like an icon is not one, and an icon kept as
+    //    a link to a file elsewhere is linked and copied as that file ──
+    {
+      const src = site(join(dir, 'odd'), ['favicon.svg']);
+      mkdirSync(join(dir, 'odd', 'assets', 'favicon.ico'));                            // a folder, not an icon
+      writeFileSync(join(dir, 'elsewhere.png'), Buffer.from(PNG, 'base64'));
+      symlinkSync(join(dir, 'elsewhere.png'), join(dir, 'odd', 'assets', 'apple-touch-icon.png'));   // a link to a file elsewhere
+      const r = invoke(['build', src, '-o', join(dir, 'odd-out')]);
+      assert.equal(r.code, 0, r.err);
+      const linked = iconsOf(head(readFileSync(join(dir, 'odd-out', 'index.html'), 'utf8')));
+      assert.deepEqual(linked, ['assets/favicon.svg', 'assets/apple-touch-icon.png'], 'the icons that are files; not the folder');
+      for (const href of linked) assert.ok(lstatSync(join(dir, 'odd-out', href)).isFile(), `${href}: a file in the built site, not a link`);
+      console.log('PASS: site-head — a page links only files the built site holds: not a folder; a link is copied as its file');
     }
 
     // ── The help of --site-url says what the address gives ──

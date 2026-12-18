@@ -56,9 +56,8 @@ jobs:
         # a CNAME file is not needed then, and is ignored. So this workflow writes none (#394 W10's step
         # stays dropped). The address the build is given is `--site-url` in package.json's build:site (#824),
         # and `npm run docs:gen` makes the README's links from it. If the domain ever changes, change it in
-        # the settings and there, and in the places that write it by hand: the build's default address
-        # (DEFAULT_SITE_BASE_URL in packages/cli/src/static-website.js, #727, and the test that holds it),
-        # packages/cli/README.md (a test holds its links to the build's address) and CITATION.cff.
+        # the settings and there, and in the places that write it by hand: packages/cli/README.md (a test
+        # holds its links to the build's address) and CITATION.cff. (A build has no default address, #727.)
         run: |
           touch site/.nojekyll
       - name: Setup Pages

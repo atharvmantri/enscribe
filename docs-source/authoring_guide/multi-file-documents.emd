@@ -84,12 +84,6 @@ In a website, a nav entry names its page's file:
 *(Source only — these forms assemble across real files, which a sealed preview box
 cannot do.)*
 
-A website is built with `enscribe build index.emd -o site`. Its pages link the icons
-the site has in an `assets/` folder beside its main file: `favicon.svg`, `favicon.ico`
-and `apple-touch-icon.png`. When a page is shared, in a chat or a post, the picture
-shown with it is the site's `assets/icon-512.png`, and it is named only when the build
-is told where the site is published: `--site-url https://example.org/`.
-
 All three behave identically. The entry opens the element, splices the child as its
 initial content, and **stays open** — so anything you type after it, up to the next
 peer, belongs to it, by the pasted-in-place rule above. The pipe title overrides the
@@ -158,6 +152,13 @@ chapters renders with the chapter it belongs to, a figure in that interlude numb
 within that chapter, and a cross-reference to it resolves wherever the reader is.
 Splitting a document into files and splitting a rendering into pages are independent
 choices — assembly reconciles them so you don't have to.
+
+**A website's icons and its picture.** A website is built with
+`enscribe build index.emd -o site`. Its pages link the icons the site has in an
+`assets/` folder beside its main file: `favicon.svg`, `favicon.ico` and
+`apple-touch-icon.png`. When a page is shared, in a chat or a post, the picture shown
+with it is the site's `assets/icon-512.png`, and it is named only when the build is
+told where the site is published: `--site-url https://example.org/`.
 
 # Going deeper
 
