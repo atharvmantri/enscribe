@@ -62,7 +62,7 @@ export async function run_tests() {
       const said = r.err.split('\n');
       assert.equal(said.filter((l) => /"half"/.test(l) && /not a width/.test(l)).length, 1, `a word is said once, named (${r.err})`);
       assert.equal(said.filter((l) => /sizes a picture/.test(l) && /has none/.test(l)).length, 1, `a figure with a width and no picture is said (${r.err})`);
-      assert.ok(!said.some((l) => /"50%"|"5cm"|"300"/.test(l)), 'a width is not said');
+      assert.equal(said.filter((l) => /not a width/.test(l)).length, 1, 'a share, a length and a bare number are not called "not a width"');
       console.log('PASS: picture-width — a share, a length and a bare number reach the picture; the run names what is not a width, and a width with no picture');
     }
 

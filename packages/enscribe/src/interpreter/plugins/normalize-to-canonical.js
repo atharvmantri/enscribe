@@ -55,6 +55,7 @@
 // (the historical job), then the lift-direction cipher (group A), then mdast
 // lift rules (groups B/C).
 
+import { pictureWidth } from '../lib/picture-width.js';
 import { getContentHandler } from '../../core/dsl-registry.js';
 import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
@@ -1420,6 +1421,25 @@ function hostFormatWord(node) {
 // Validate one host node's format word against its accept-set. Emits a located,
 // non-fatal diagnostic on a miss; renders regardless. No-op without a `file`
 // (the gate is sometimes run file-less in unit tests).
+/**
+ * #832 (render-quality RQ-FRM-M11): a figure's `width` that says no width, and a width on a figure with no picture,
+ * are each said once, here; the figure's handler writes only a width that is one (pictureWidth, the one statement).
+ */
+function validatePictureWidth(node, file) {
+  const width = node.kwargs?.width;
+  if (width == null || !file || typeof file.message !== 'function') return;
+  if (pictureWidth(width) == null) {
+    file.message(
+      `<fig>: the width "${width}" is not a width (a share of the column such as 50%, or a length such as 5cm or ` +
+      '300px), so the picture keeps its own size.',
+      node,
+      'fig:not-a-width',
+    );
+  } else if (node.kwargs?.src == null) {
+    file.message(`<fig>: the width "${width}" sizes a picture, and this figure has none.`, node, 'fig:width-without-picture');
+  }
+}
+
 function validateHostAcceptSet(node, file) {
   const format = hostFormatWord(node);
   if (format == null) return;                            // no format word → nothing to check
@@ -1635,6 +1655,9 @@ export function enscribeNormalizeToCanonical(options = {}) {
       const hostValidators = new Map(
         FORMAT_WORD_HOSTS.map((host) => [host, (node) => validateHostAcceptSet(node, file)]),
       );
+      // #832: a figure's width is checked in the same walk (validatePictureWidth).
+      const figFormat = hostValidators.get('fig');
+      hostValidators.set('fig', (node) => { figFormat?.(node); validatePictureWidth(node, file); });
       discover(tree, hostValidators);
     } finally {
       _bookContextFlag.isBook = false;

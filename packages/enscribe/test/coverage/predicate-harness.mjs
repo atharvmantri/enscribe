@@ -110,6 +110,10 @@ const S_CHECKS = {
   // #829: a one-colour mark drawn light under both dark scopes (the site's switch; the reader's setting unless the switch says light).
   'RQ-FRM-S8': () => cssRuleHas(':root[data-theme-variant="dark"] :is(figure.logo, .enscribe-site-brand.logo) img', /filter\s*:\s*invert\(1\)/) &&
     /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme-variant="light"\]\) :is\(figure\.logo, \.enscribe-site-brand\.logo\) img \{\s*filter: invert\(1\);/.test(CSS),
+  // #832: a picture takes its width (the custom property the handler writes) and align places it.
+  'RQ-FRM-S9': () => /width\s*:\s*var\(--enscribe-picture-width,\s*auto\)/.test(cssRuleBody('figure[data-width] > img')) &&
+    /margin-left\s*:\s*0/.test(cssRuleBody('figure[data-align="left"] > img')) && /margin-right\s*:\s*0/.test(cssRuleBody('figure[data-align="right"] > img')) &&
+    /width\s*:\s*100%/.test(cssRuleBody('figure[data-align="full-width"] > img')),
   'RQ-DSL-S1': () => cssHasSelector(/\.mermaid|pre/),
   'RQ-DSL-SOURCE-S1': () => cssHasSelector(/enscribe-source/),
   'RQ-MATH-S1': () => cssRuleHas(/display-math/, /display\s*:\s*flex|margin/) &&

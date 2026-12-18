@@ -732,6 +732,29 @@ figure img {
   margin: 0 auto;
 }
 
+/* RQ-FRM-S9 (#832): a picture's width, what an author expects: width=50% is half of the box the picture stands in
+ * (the column, or a box with a width of its own), a length is that length, and never wider than the column (the
+ * max-width above), so on a phone a share shrinks with the column. The figure's handler writes the width on the
+ * picture as --enscribe-picture-width; a width that says none leaves the picture its own size. The caption keeps the
+ * column's width, as in LaTeX and Quarto. */
+figure[data-width] > img {
+  width: var(--enscribe-picture-width, auto);
+}
+
+/* RQ-FRM-S9: align places the picture in the column (centred by the margins above when it says nothing, or center);
+ * no text flows beside it. full-width is the column's width, the same as width=100%. */
+figure[data-align="left"] > img {
+  margin-left: 0;
+  margin-right: auto;
+}
+figure[data-align="right"] > img {
+  margin-left: auto;
+  margin-right: 0;
+}
+figure[data-align="full-width"] > img {
+  width: 100%;
+}
+
 figure > svg {
   display: block;
   margin: 0 auto;
