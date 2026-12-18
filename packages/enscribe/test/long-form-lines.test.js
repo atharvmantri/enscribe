@@ -180,6 +180,29 @@ check('#810: the closer after a blank line is not reached (#669)', () => {
   ok(!page.includes('<p>Four<sup') || !region(L('Four<note>', 'words', '', '</note> here.'), 'note-list').includes('words'), `the footnote does not reach past the blank line: ${page}`);
 });
 
+// #811 — at block position, words after the closer on its line begin a paragraph, as if they began the next line.
+check('#811: a tag written right after a block\'s closer is read, as it is after a space', () => {
+  const tight = body(L('<aside>', 'A side note.', '</aside><b | Next> sentence.'));
+  const spaced = body(L('<aside>', 'A side note.', '</aside> <b | Next> sentence.'));
+  ok(tight.endsWith('</aside><p><b>Next</b> sentence.</p>'), `the box, then the paragraph with its bold: ${tight}`);
+  equal(tight, spaced, 'the same page as with a space after the closer');
+});
+check('#811: the paragraph after the closer begins at its first word, not one character late', () => {
+  const src = L('<aside>', 'A side note.', '</aside><b | Next> sentence.');
+  const para = liftToCanonicalMdast(src).children.find((n) => n.type === 'paragraph');
+  equal(para?.position?.start?.offset, src.indexOf('<b | Next>'), 'where the paragraph starts in the source');
+});
+check('#811: the words after the closer and the next line are one paragraph', () => {
+  equal(body(L('<aside>', 'A.', '</aside>Words', 'go on here.')), '<aside class="frameable-border"><p>A.</p></aside><p>Words go on here.</p>', 'one paragraph after the box');
+});
+check('#811: spaces alone after the closer change nothing', () => {
+  equal(body(L('<aside>', 'A.', '</aside>  ', '', 'After.')), '<aside class="frameable-border"><p>A.</p></aside><p>After.</p>', 'the box, then the paragraph after the blank line');
+});
+check('#811: words after a list\'s closer', () => {
+  const page = body(L('<list>', '<li> one', '</list>Then words.'));
+  ok(/<\/ul><p>Then words\.<\/p>$/.test(page), `the list, then the paragraph: ${page}`);
+});
+
 if (failures.length) {
   console.error(`FAIL: ${failures.length} of ${passed + failures.length} long-form-lines (#596) checks do not hold:\n  ${failures.join('\n  ')}`);
   process.exit(1);
