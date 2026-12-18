@@ -879,8 +879,7 @@ import:
   # figure, a table or a listing frames that float, whose caption is the block's last paragraph, where it holds more,
   # or its `<ref>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
   # of its own kind, as Pandoc's tree gives it when it is written the other way. These rows and the callouts' are decided
-  # together, by one decider, Quarto's reading of its blocks; each has a case, so the published command 0.5.0, whose
-  # builders read no such block, leaves them out (#730).
+  # together, by one decider, Quarto's reading of its blocks.
   - id: quarto-fig
     from: Div[id^=fig-]
     variant: framing a figure, as Quarto reads a block labelled `fig-`

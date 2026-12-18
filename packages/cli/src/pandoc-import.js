@@ -1502,9 +1502,7 @@ const CASES = {
   // Quarto's reading of its blocks (#820), one decider, so that its rows are decided together: a callout by its class
   // (the row of its own kind, the one that says its settings where it has any: attributes other than `title=`, classes
   // other than its own), else a float by its label's prefix (`parse_float_div`), and, for a table, whether the block holds
-  // one, and whether more. Each row has a case, so the published command 0.5.0, whose builders read no such block, leaves
-  // them out (#730). LIFESPAN: the cases are there for 0.5.0; with 0.6.0 a row that reads no more than its `from` could
-  // have none.
+  // one, and whether more.
   [['quarto-fig quarto-lst quarto-tbl quarto-tbl-other-blocks quarto-tbl-no-table', ...QUARTO_CALLOUT_ROWS.map((r) => r.id)].join(' ')]: (n) => {
     const own = QUARTO_CALLOUT_ROWS.find((r) => classesOf(n).includes(r.selectors.from.classes[0]))?.selectors.from.classes[0];
     if (own) {
@@ -1543,7 +1541,7 @@ const CASES = {
   // together with a reference to what a chunk that stays a listing makes.
   'bookdown-figure-chunk': (n) => optionText(cellOptions(n), 'fig.cap') !== null,
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
-  // (`fig-`, `tbl-`). Each has a case, so the published command 0.5.0 leaves the rows out (#730).
+  // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
   // R Markdown's place for it, where a chunk's figure is bookdown's (`bookdown-figure-chunk`): a `fig-` label makes none.
