@@ -94,6 +94,8 @@ When more than one lossless idiom maps to a node, lower takes one by a fixed pre
 
 Otherwise the node keeps its tag, and a section keeps its sigil.
 
+**A link's address as its first word.** `lower`, with or without `--markdown`, writes a link with its address as its first word, `<a https://example.org | words>`, the short form authors write, wherever the step that reads a tag reads that word back as where the link leads: its one statement of the rule, `linkTarget` (`normalize-to-canonical.js`), is asked, not restated. Where it is not (an address with a space in it, which a word cannot hold), the address stays `href=`. `lift` writes the canonical `href=`.
+
 **This default is provisional.** The preferred long-term direction is the reverse — lean toward the canonical form and sugar only where the author opts in, rather than auto-minimizing — expressed as an author-controlled style policy. The laws above hold for either direction (any deterministic, lossless policy), so this is a choice of *default*, not a change to the contract. To be settled together with strict mode (#36), since both turn on what counts as a document's intended normal form.
 
 ## Whitespace policy
