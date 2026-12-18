@@ -110,5 +110,32 @@ check('render: <section #sec:intro> → id="sec:intro" (declaration unaffected)'
 check('render: <frame .wide> → class includes "wide" (declaration unaffected)',
   /class="wide(\s|")/.test(r('<frame .wide | body>')));
 
+// ─── #849: a value may begin with `-`, `+` or `@` too ───────────────────────────────────────────────────
+// A value begins straight after the `=` and ends at the first space, so a sign there can only begin the value
+// (ruled 2026-12-18). Before, `href=-notes.pdf` was one positional word: a link led to "href=-notes.pdf", and a
+// figure's `src=-pic.png` vanished with its picture.
+for (const [source, key, value] of [
+  ['<a href=-notes.pdf | x>', 'href', '-notes.pdf'],
+  ['<a href=+x | x>', 'href', '+x'],
+  ['<a href=@x | x>', 'href', '@x'],
+  ['<a href=-1 | x>', 'href', '-1'],
+  ['<fig src=-pic.png | A caption.>', 'src', '-pic.png'],
+]) {
+  const n = parse(source);
+  check(`parse: ${source} → kwargs.${key} === ${JSON.stringify(value)}`, n.kwargs[key] === value);
+  check(`parse: ${source} → no stray positional`, n.positional.length === 0);
+}
+check('render: <a href=-notes.pdf> → href="-notes.pdf" (not doubled)', link('<a href=-notes.pdf | x>') === '<a href="-notes.pdf">');
+check('render: <fig src=-pic.png> keeps its picture', /<img[^>]*src="-pic\.png"/.test(r('<fig src=-pic.png | A caption.>')));
+// What is not a value stays what it was: a bare `-flag`, `+flag`, `@ref`; `title = x` is no setting.
+{
+  const n = parse('<a x -numbered +listed @key | t>');
+  check('parse: bare -numbered / +listed stay switches', n.booleans.numbered === false && n.booleans.listed === true);
+  check('parse: bare @key stays a reference', (n.atRefs ?? []).includes('key'));
+  let spaced = null;
+  try { spaced = parse('<b title = x | t>'); } catch { spaced = null; }   // a lone `=` begins no attribute: no tag at all
+  check('parse: title = x (spaces round =) is no setting', spaced === null || spaced.kwargs.title === undefined);
+}
+
 console.log(`\n${pass}/${pass + fail} unquoted-value (#291) tests passed`);
 if (fail > 0) process.exit(1);
