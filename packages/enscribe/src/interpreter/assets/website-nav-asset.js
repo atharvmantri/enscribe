@@ -140,7 +140,7 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
   display: flex; align-items: center; gap: var(--enscribe-space-6, 1.5rem); flex-wrap: wrap;
   padding: var(--enscribe-space-3, 0.6rem) var(--enscribe-space-5, 1.25rem);
   border-bottom: 1px solid var(--enscribe-border, #d8dee4);
-  position: sticky; top: 0; z-index: 100; background: var(--enscribe-bg, #fff);
+  z-index: 100; background: var(--enscribe-bg, #fff);
 }
 .enscribe-site-brand {
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -204,8 +204,9 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
      (a contents list, a # link, another page) stands below the bar. On the root and not on .enscribe-site: scroll
      padding counts only on the element that scrolls, and what reads the height inherits it from the root as from
      .enscribe-site. A standalone book has no .enscribe-site, so BOOK_FLOAT_CSS's 0px fallback ("no bar") holds.
-     The bar keeps its own layout. Below 900 px nothing reads the height, and a heading opened by its address can
-     stand under the bar; whether the bar stays in place there waits for Ariel (#782). */
+     The bar keeps its own layout. It stays in place only here, in the wide window: below 900 px it scrolls away with
+     the page (ruled 2026-12-18), so nothing covers a heading opened by its address and nothing reads the height. */
+  .enscribe-site-header { position: sticky; top: 0; }
   :root:has(.enscribe-site) {
     --enscribe-site-nav-height: 3.75rem;
     scroll-padding-top: calc(var(--enscribe-site-nav-height) + var(--enscribe-space-4));
