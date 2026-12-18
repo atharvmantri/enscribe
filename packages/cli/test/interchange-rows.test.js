@@ -154,6 +154,8 @@ const WORD_RULE_LIST = {
   'jats export figure': { to: 'W2' },
   'jats export fig-alt': { to: 'W2' },
   'jats export fig-unnumbered': { to: 'W2' },
+  'jats export fig-width': { to: 'W2' },
+  'jats export fig-align': { to: 'W2' },
   'jats export article-untitled': { to: 'W3' },
   'latex import latex-ref': { to: 'W3' },
   'latex import latex-autoref': { to: 'W3' },

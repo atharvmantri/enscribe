@@ -51,7 +51,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-doi> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-ref> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 10 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 10 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-diagram> | maps | maps with a choice | maps | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <ref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 8 cases, 2 degrade | maps; of its 8 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-table> | maps; of its 3 cases, 1 degrades | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-dl> | maps | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
 | <ref @sec:sh-glossary> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
@@ -253,6 +253,13 @@ One row for each construct both sides have. A cell says what the plain case does
 |---|---|---|
 | `diagram` | `fig[specific-use=enscribe-dsl-mermaid]` | `diagram` (maps) |
 | `diagram[engine=abc]` | `fig[specific-use=enscribe-dsl-abc]` | `diagram` (maps) |
+
+**Comes across changed (degrades)**
+
+| Enscribe | JATS | What is lost | After a round trip |
+|---|---|---|---|
+| `fig[width]` | `fig` | A picture's width is not written: JATS has no width for a picture. (a limit of JATS) | `fig` (degrades) |
+| `fig[align]` | `fig` | A figure's place in the column (`align`) is not written: JATS has none. (a limit of JATS) | `fig` (degrades) |
 
 <sub-sub-section | Formal statements>
 

@@ -6795,6 +6795,76 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "fig-width",
+          "from": "fig[width]",
+          "example": "<fig src=elephant.png width=50% | An adult African elephant.>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A picture's width is not written: JATS has no width for a picture.",
+          "limit": "format",
+          "back": "fig",
+          "round-trip": "degrades",
+          "note": "The page draws the picture at that share of the column (render-quality RQ-FRM-S9, #832); the JATS file holds the picture at its own size. The exporter does not print this row's words yet (#496, #513).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "width",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "fig-align",
+          "from": "fig[align]",
+          "example": "<fig src=elephant.png align=right | An adult African elephant.>",
+          "disposition": "degrades",
+          "to": "fig",
+          "message": "A figure's place in the column (`align`) is not written: JATS has none.",
+          "limit": "format",
+          "back": "fig",
+          "round-trip": "degrades",
+          "note": "The exporter does not print this row's words yet (#496, #513).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "align",
+                  "op": "present",
+                },
+              ],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "fig-table",
           "from": "fig[type=table]",
           "example": "<fig #fig:rev type=table |\n<table>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>100</td></tr>\n</table>\nQuarterly revenue.\n>",
