@@ -2511,7 +2511,9 @@ const BUILDERS = {
     // \label taken in leaves it (`math-display-tex-label`), and each label that is not its id reaches the display.
     let body = attrs.environment ? outerEnvironment(n.c[1]).body : n.c[1];
     const labels = _texLabels.get(n);
-    if (labels) body = body.replace(/\\label\{[^}]*\}[ \t]*/g, '');
+    // With no trace: a line it stands alone on goes, one it ends loses the spaces before it, and one that goes on after
+    // it keeps them, so no two commands are joined (`\alpha \label{x}b`).
+    if (labels) body = body.replace(/^[ \t]*\\label\{[^}]*\}[ \t]*(?:\r?\n|$)|[ \t]*\\label\{[^}]*\}[ \t]*(?=\r?\n|$)|\\label\{[^}]*\}[ \t]*/gm, '');
     const node = makeOpaqueTag('display-math', body, { contentHandler: 'math-display', ...placed('display-math', attrs) });
     if (labels) {
       const others = labels.filter((l) => l !== node.id);
