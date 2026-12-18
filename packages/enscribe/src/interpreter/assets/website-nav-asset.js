@@ -130,13 +130,6 @@ ${SETTINGS_PANEL_CSS}`;
 
 // The website chrome CSS. Modeled on the original docs-site site.css (now in notes/archive/old-docs-site/), retoken'd to --enscribe-*.
 export const WEBSITE_NAV_CSS = `${SHELL_ACTIONS_CSS}
-/* #459: DECLARE the site-nav height on the website root (it was only ever referenced with per-rule
-   fallbacks, so BOOK_FLOAT_CSS's var(--enscribe-site-nav-height, 0px) fell back to 0 and a floating
-   book-nav dock rendered UNDER the sticky site bar). Declaring it here — website-scoped, the docks
-   inherit it via DOM ancestry — resolves that fallback to the real bar height so the docks tuck under
-   the bar; a STANDALONE book has no .enscribe-site, so its var stays unset (BOOK_FLOAT_CSS's 0px is
-   correct there). Byte-neutral for the other references, which already assumed this 3.25rem value. */
-.enscribe-site { --enscribe-site-nav-height: 3.25rem; scroll-padding-top: var(--enscribe-site-nav-height); }
 /* #246: a website mounts its FULL app shell (header + multi-column layout) inside the document
    <body>. default.css sizes <body> for a single reading column (a centred content-width column with
    side padding), which traps the whole site at article width — the content collapses to a sliver. The
@@ -202,6 +195,21 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
   font-size: 0.85rem; color: var(--enscribe-text-muted, #57606a);
 }
 @media (min-width: 900px) {
+  /* #782, #459: the top bar's height, said once (master-document.md, the site chrome). The bar stays at the top of
+     the window while the page scrolls, so what stands below it asks how tall it is. In a wide window, where the
+     rails stay beside the page too, the page's root says so: bindBarHeight (below) measures the bar, whatever its
+     name, menu and corner make of it, and writes its height here; the value below is a one-row bar's, for the time
+     before that and where scripts do not run. The rails, the sidebar and the floating book docks stick below it,
+     and the page, the element that scrolls, keeps that much clear at its top, so a heading opened by its address
+     (a contents list, a # link, another page) stands below the bar. On the root and not on .enscribe-site: scroll
+     padding counts only on the element that scrolls, and what reads the height inherits it from the root as from
+     .enscribe-site. A standalone book has no .enscribe-site, so BOOK_FLOAT_CSS's 0px fallback ("no bar") holds.
+     The bar keeps its own layout. Below 900 px nothing reads the height, and a heading opened by its address can
+     stand under the bar; whether the bar stays in place there waits for Ariel (#782). */
+  :root:has(.enscribe-site) {
+    --enscribe-site-nav-height: 3.75rem;
+    scroll-padding-top: calc(var(--enscribe-site-nav-height) + var(--enscribe-space-4));
+  }
   /* Sidebar opt-in (config sidebar): a left nav column + the content. The content column is
      UNCONSTRAINED (minmax(0,1fr)) so the page lays ITSELF out within it (no 46rem crush). Without a
      sidebar there is no wrapper at all — the content is the plain .content block (static parity). */
@@ -210,8 +218,8 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
     grid-template-columns: 14rem minmax(0, 1fr); max-width: 84rem; margin: 0 auto;
   }
   .enscribe-site-sidebar {
-    position: sticky; top: calc(var(--enscribe-site-nav-height, 3.25rem) + 0.5rem);
-    max-height: calc(100vh - var(--enscribe-site-nav-height, 3.25rem) - 1rem); overflow: auto;
+    position: sticky; top: calc(var(--enscribe-site-nav-height) + 0.5rem);
+    max-height: calc(100vh - var(--enscribe-site-nav-height) - 1rem); overflow: auto;
   }
 }
 `;
@@ -356,6 +364,40 @@ export function bindWebsiteNavDismiss() {
 // book-nav-asset.js derives BACK_TO_TOP_JS from bindBackToTop. The live path cannot use this string (its
 // chrome is innerHTML-set, where a <script> stays inert) and calls bindWebsiteNavDismiss() directly instead.
 export const WEBSITE_DROPDOWN_JS = `(${bindWebsiteNavDismiss.toString()})();`;
+
+// #782: the top bar's height, measured and said once. The bar stays at the top of the window and takes as many rows
+// as its name, menu and corner need, so its height is read from the bar itself and written on the page's root,
+// `--enscribe-site-nav-height`, where the page's scroll padding, the rails and the floating docks read it
+// (WEBSITE_NAV_CSS states a one-row bar's height there for the time before this runs, and where scripts do not).
+// A ResizeObserver keeps it true as the window or the bar changes; a bar the page no longer holds stops it. The bar
+// can grow after the page went to a heading's address (its corner's controls appear once the page's editor is ready,
+// a font arrives): then the element the address names, if it now stands under the bar, is brought below it again —
+// only where the page keeps a top clear (its computed scroll-padding-top; below 900 px it keeps none). The same dual
+// delivery as bindWebsiteNavDismiss: the live shell calls this once its chrome stands; a static page runs
+// BAR_HEIGHT_JS, the IIFE form, inline, right after the bar. Idempotent per bar.
+export function bindBarHeight() {
+  if (typeof document === 'undefined') return;
+  var bar = document.querySelector('.enscribe-site-header');
+  if (!bar || bar.__enscribeHeightBound) return;
+  bar.__enscribeHeightBound = true;
+  var root = document.documentElement;
+  var watch = null;
+  function say() {
+    if (!bar.isConnected) { if (watch) watch.disconnect(); return; }
+    var height = bar.getBoundingClientRect().height;
+    var was = parseFloat(root.style.getPropertyValue('--enscribe-site-nav-height'));
+    root.style.setProperty('--enscribe-site-nav-height', height + 'px');
+    if (!(height > was) || !location.hash || !(parseFloat(getComputedStyle(root).scrollPaddingTop) > 0)) return;
+    var named = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var top = named ? named.getBoundingClientRect().top : -1;
+    if (top >= 0 && top < height) named.scrollIntoView();
+  }
+  say();
+  if (typeof ResizeObserver === 'function') { watch = new ResizeObserver(say); watch.observe(bar); }
+}
+
+// The IIFE-wrapped string form for STATIC pages, derived from the one function above (as WEBSITE_DROPDOWN_JS is).
+export const BAR_HEIGHT_JS = `(${bindBarHeight.toString()})();`;
 
 // The former bindWebsiteNav (a JS click-toggle of aria-expanded/hidden) is gone — the dropdown opens
 // natively now; only the dismissal above is scripted. setActivePage (above) is the other runtime helper.
