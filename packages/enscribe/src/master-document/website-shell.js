@@ -74,22 +74,6 @@ export const WEBSITE_SHELL_CSS = `
   }
 }`;
 
-// The link "Open in playground" (`playgroundHref`), for the command published as 0.5.0 only. 0.6.0 drops it (#730).
-const PLAYGROUND_LINK_CSS = `.enscribe-site .content .enscribe-playground-cta {
-  max-width: var(--enscribe-content-width);
-  margin: 0 auto var(--enscribe-space-4);
-  padding: 0 var(--enscribe-content-padding);
-  text-align: right;
-  font-family: var(--enscribe-font-sans);
-  font-size: 0.875rem;
-}
-.enscribe-site .content .enscribe-playground-cta a {
-  color: var(--enscribe-link);
-  text-decoration: none;
-  font-weight: 600;
-}
-.enscribe-site .content .enscribe-playground-cta a:hover { text-decoration: underline; }`;
-
 /** The ONE universal website head — the union of every page type's current head-assets. Article
  *  heads carry default.css + WEBSITE_NAV_CSS; book heads (pageShell) carry default.css +
  *  BOOK_HOME_CSS (+ conditional book-nav CSS) and the website added WEBSITE_NAV_CSS. This union
@@ -224,8 +208,6 @@ export function buildWebsiteDslHead(dslNames) {
  *        put last in the body, after the shell's scripts; '' (the default) for a page with none. #298, #717.
  * @param {object} [o.pageEditor] - what the page's editor needs to know (pageEditorScripts), on a site whose author
  *        asks for one (#719); the buttons are the top bar's (`buildShellActions({ modes: true })`).
- * @param {string} [o.playgroundHref] - the page's counterpart in a live copy of the site: a link "Open in playground"
- *        at the top of the content. Only the command published as 0.5.0 passes it. 0.6.0 drops it (#730).
  * @param {string} [o.headMeta] - a pre-composed block of extra `<head>` tags (favicon links, meta
  *        description, OpenGraph/Twitter cards — #393/W12), emitted right after `<title>` and before
  *        HEAD_ASSET_LINKS. The caller owns the content (per-page title suffix, depth-relative favicon
@@ -239,7 +221,7 @@ export function buildWebsiteDslHead(dslNames) {
  *        reader-tier switch overrides locally on top, unchanged.
  * @returns {string} a standalone `<html>` document.
  */
-export function composeWebsiteShellPage({ defaultCss, title, topBar, content, dslHead = '', playgroundHref, headMeta = '', themeVariant, sidebar = '', themeCss = '', pageEditor = null }) {
+export function composeWebsiteShellPage({ defaultCss, title, topBar, content, dslHead = '', headMeta = '', themeVariant, sidebar = '', themeCss = '', pageEditor = null }) {
   const variantAttr = themeVariant === 'light' || themeVariant === 'dark'
     ? ` data-theme-variant="${themeVariant}"` : '';
   // #452: the site MASTER's `<config theme>` tokens — a separate <style> AFTER the universal head style so its
@@ -247,14 +229,11 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
   // / no master theme) ⇒ the head is byte-unchanged. A page's OWN theme, rendered inside its content fragment,
   // still wins locally over this site default.
   const themeStyle = themeCss ? `\n<style>\n${themeCss}\n</style>` : '';
-  const cta = playgroundHref
-    ? `<div class="enscribe-playground-cta"><a href="${escapeHtml(playgroundHref)}">Open in playground ↗</a></div>\n`
-    : '';
   // #456: the opt-in `<config sidebar>` left nav — parity with the live shell (composeWebsiteShell), which
   // wraps `${sidebar}${content}` in `.enscribe-site-withsidebar`. Absent (default) ⇒ the byte-unchanged
   // single-column body. The sidebar's `?page=` links are relativized per page by the caller's `staticize`.
   const editor = pageEditor ? pageEditorScripts(pageEditor) : { content: (html) => html, open: '' };
-  const contentBlock = `<div class="content">\n${cta}${editor.content(content)}\n</div>`;
+  const contentBlock = `<div class="content">\n${editor.content(content)}\n</div>`;
   const body = sidebar
     ? `<div class="enscribe-site-withsidebar">\n${sidebar}\n${contentBlock}\n</div>`
     : contentBlock;
@@ -266,7 +245,7 @@ export function composeWebsiteShellPage({ defaultCss, title, topBar, content, ds
 <title>${escapeHtml(title || 'Enscribe')}</title>
 ${headMeta ? headMeta + '\n' : ''}${HEAD_ASSET_LINKS}
 <style>
-${universalHeadStyle(defaultCss)}${playgroundHref ? `\n${PLAYGROUND_LINK_CSS}` : ''}
+${universalHeadStyle(defaultCss)}
 </style>${themeStyle}
 </head>
 <body>
