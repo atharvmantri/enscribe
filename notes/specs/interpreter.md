@@ -479,18 +479,20 @@ naming the key, the offending value, and the accepted values, anchored at the
 authored position — and **does not enter the map** (#529, ruled 2026-12-18): like a
 retired word, it is no setting, and like any later entry of the same key it replaces an
 earlier one, so the key is unset. Every reader then applies its own default, which is
-what the warning says ("the default applies"): a reader is only ever given a value its key
-accepts. (`strict-mode` is the one setting read before the map exists, from the `<config>`
-tag itself, since it chooses how the source is read; its reader takes only the modes it
-knows, so a wrong word there is the default too.) Nothing is marked in the page,
+what the warning says ("the default applies"): a reader of a key this gate checks is only
+ever given a value its key accepts. (`strict-mode` is the one setting read before the map
+exists, from the `<config>` tag itself, since it chooses how the source is read. Its reader
+follows the same rule: a word that is not a mode is no setting, so, like a later entry, it
+puts the mode back to its default, `off`.) Nothing is marked in the page,
 as for every bad setting (`principles.md`, "Always both channels"), and the build never
 stops. (Before #529, the warned value stayed in the map, and the shared boolean read
 took any word but `false` as `true`, against the warning.)
 Free-valued keys (`toc-title`, `bibliography-heading`, the reserved keys) and the
 `ref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
-checked at a different layer** (#436): its value space is the CSL templates
-registered at bibliography-build time — unknowable at the config gate — so an
-unrecognized style is caught there, emitting one `cite:unknown-style` warning
+checked at a different layer** (#436), so a wrong style does enter the map: its readers
+(the bibliography's build, the export's choice of style) each check it against the styles
+the render knows (`KNOWN_CITATION_STYLES`, a fixed list since #445, which this gate could
+now check too: a follow-up). An unrecognized style is caught there, emitting one `cite:unknown-style` warning
 (mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`) while the built-in
 default style still applies. The warned-default guarantee holds; only the layer
 differs, so no `<config>` value silently becomes a wrong default.
