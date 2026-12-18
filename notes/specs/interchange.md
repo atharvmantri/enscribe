@@ -1327,14 +1327,17 @@ nor adds one it does not:
   by the chunk's name, and an equation only when it has `(\#eq:…)`: labels both, so the
   rule gives bookdown's numbers, and the import writes no numbering setting.
 - **JATS** states an element's number in its `<label>` ("Figure 1", "(1)", "Table S1"). A
-  label holds a number when one of its words is a number or a tag, and every word before
-  it begins with a capital ("Extended Data Fig. 1"): a word that starts with a digit, or
-  with a capital and a digit ("S1"); a tag in parentheses that starts with a digit, or is
-  a roman numeral or one letter ("(1)", "(i)", "(A)"); or, after another word, a lone
-  capital or roman numeral ("Figure A"). A label of words only holds none: "Theorem.", as
-  the JATS export writes a statement with no number, "Key points", "Proof of Theorem 1".
-  The import writes `+numbered` on an element with no id whose label holds a number, and
-  `-numbered` on one with an id whose label holds none, or that has no label.
+  label holds a number when one of its words is a number, and every word before it begins
+  with a capital ("Extended Data Fig. 1"). A number is a word that holds a digit ("1",
+  "S1", "A.1", "(2)"), a roman numeral or one letter in parentheses ("(i)", "(A)"), or,
+  after another word, a lone capital or roman numeral ("Table A", "TABLE II"). A label of
+  words only holds none: "Theorem.", as the JATS export writes a statement with no number,
+  "Key points". Where a word that does not begin with a capital comes before the number
+  ("Proof of Theorem 1"), the label is read as holding none: the number names something
+  else, and an import that is unsure leaves an element unnumbered rather than print a
+  number its source never printed. The import writes `+numbered` on an element with no id
+  whose label holds a number, and `-numbered` on one with an id whose label holds none, or
+  that has no label.
 - **Word** writes a caption's number into the caption's own words, as a field it fills
   in ("Figure 1: A cup"); the import keeps the words, and a figure with no label has no
   number of Enscribe's, so the number shows once. Whether Word's number is read as the
