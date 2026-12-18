@@ -120,11 +120,6 @@ jobs:
       - name: Pipeline roster ⇄ contract lockstep
         run: npm run check:roster
 
-      # #730: one test runs the published 0.5.0 command, from its tag, against this tree. The checkout
-      # holds no tags; without this one the test says that it was not run. It goes with that test, at 0.6.0.
-      - name: Fetch the published 0.5.0 for the published-command test (#730)
-        run: git fetch --depth=1 origin tag v0.5.0
-
       - name: Run workspace test suites
         run: npm test --workspaces --if-present
 

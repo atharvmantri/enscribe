@@ -407,56 +407,6 @@ import:
     example: <!-- A comment in the probe. -->
     disposition: maps
     to: comment
-  - id: raw-block-math-latex
-    from: RawBlock[format=latex]
-    variant: holding one LaTeX math environment
-    example: |-
-      ```{=latex}
-      \begin{align}
-      q &= r
-      \end{align}
-      ```
-    disposition: maps
-    to: display-math[environment]
-    note: The environment is the display's leading word (`equation`, Enscribe's default, is not written). Decided together with `raw-block-appendix-latex`.
-  - id: raw-block-appendix-latex
-    from: RawBlock[format=latex]
-    variant: holding only `\appendix`, in the flow of the document
-    example: |-
-      ```{=latex}
-      \appendix
-      ```
-
-      # Notation
-
-      Appendix text.
-    disposition: maps
-    to: book-part[type=appendix]
-    note: The command written in a `{=latex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-latex`.
-  - id: raw-block-math-tex
-    from: RawBlock[format=tex]
-    variant: holding one LaTeX math environment
-    example: |-
-      ```{=tex}
-      \begin{gather}
-      q = r
-      \end{gather}
-      ```
-    disposition: maps
-    to: display-math[environment]
-    note: Decided together with `raw-block-appendix-tex`.
-  - id: raw-block-appendix-tex
-    from: RawBlock[format=tex]
-    variant: holding only `\appendix`, in the flow of the document
-    example: |-
-      \appendix
-
-      # Notation
-
-      Appendix text.
-    disposition: maps
-    to: book-part[type=appendix]
-    note: The command written on a line of its own, or in a `{=tex}` block. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). Inside a block quote, a list or a note, it is raw content (`raw-block`). Decided together with `raw-block-math-tex`.
   - id: block-quote
     from: BlockQuote
     example: '> A quoted line of the probe.'
@@ -849,16 +799,6 @@ import:
     to: fig
     message: Only the first image of a figure is kept; Enscribe has no figure of several panels.
     limit: language
-  - id: figure-other-blocks
-    from: Figure
-    variant: holding a block other than its images, or no image
-    frame: html
-    example: <figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>
-    disposition: degrades
-    to: fig
-    message: A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.
-    limit: language
-    note: "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819)."
   - id: figure-body
     from: Figure
     variant: with a body, a block other than its pictures, or no picture
@@ -1174,35 +1114,6 @@ import:
     example: Text <!-- a probe comment --> more.
     disposition: maps
     to: comment
-  - id: raw-inline-math-tex
-    from: RawInline[format=tex]
-    variant: holding one LaTeX math environment, not alone in a paragraph or a tight block
-    example: Text \begin{align}q &= r\end{align} more.
-    disposition: maps
-    to: display-math[environment]
-  - id: raw-inline-math-tex-alone
-    from: RawInline[format=tex]
-    variant: holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only
-    example: |-
-      \begin{align}
-      q &= r
-      \end{align}
-    disposition: maps
-    to: display-math[environment]
-    note: It takes in the paragraph it is alone in, as `math-display-alone` does.
-  - id: raw-inline-math-latex
-    from: RawInline[format=latex]
-    variant: holding one LaTeX math environment, not alone in a paragraph or a tight block
-    example: Text `\begin{gather}q = r\end{gather}`{=latex} more.
-    disposition: maps
-    to: display-math[environment]
-  - id: raw-inline-math-latex-alone
-    from: RawInline[format=latex]
-    variant: holding one LaTeX math environment, alone in a paragraph or a tight block, or beside other display equations only
-    example: '`\begin{gather}q = r\end{gather}`{=latex}'
-    disposition: maps
-    to: display-math[environment]
-    note: It takes in the paragraph it is alone in, as `math-display-alone` does.
   - id: line-break
     from: LineBreak
     example: |-
@@ -3888,7 +3799,7 @@ export:
     to: RawBlock[format=latex]
     back: book-part[type=appendix]
     round-trip: maps
-    note: "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back (`raw-block-appendix-latex`, or `raw-block-appendix-tex` on a line of its own). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c)."
+    note: "An article's appendix: a first-level heading, with its id and classes, and before the first appendix LaTeX's `\\appendix`, once, as raw LaTeX, which Quarto hands to LaTeX and leaves out of HTML. It is the line the import reads back, as LaTeX written in Markdown (`latex-appendix`). What follows it, up to the next appendix or list of references, is in it, as on the page: a section after it is a heading one level down, which the Quarto import reads a level up, as the appendix's section (#187, part 5b). A book's appendices are a book's (step 2c)."
   - id: book-part-not-numbered
     from: book-part
     variant: "not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth)"

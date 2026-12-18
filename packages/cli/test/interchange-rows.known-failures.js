@@ -52,31 +52,10 @@ export const CLASSES = {
     root: 'packages/cli/src/jats-import — a footnote in <back> that no marker points at is not imported',
     owner: '#119',
   },
-  // LaTeX's export rows write LaTeX's own forms (#536, step 2b); LaTeX's import rows read them back (#188, L4).
-  K2: {
-    root: 'packages/cli/src/pandoc-import.js — a figure\'s blocks are its body, inside it, since #826 (`figure-body`); the row that put them after it keeps its meaning for the published command 0.5.0, which asks for ^0.5 of the tables and names it, and the importer takes it nowhere',
-    owner: 'remove with 0.6.0 (#819)',
-  },
-  K1: {
-    root: 'packages/cli/src/pandoc-import.js — the second call reads the LaTeX a Quarto, R Markdown or Markdown file holds as LaTeX ("LaTeX written in Markdown", #741), so no raw node of LaTeX reaches these rows; they stay while the published command 0.5.0, which asks for ^0.5 of the tables, names them',
-    owner: 'remove with 0.6.0 (#819)',
-  },
 };
 
 // KNOWN_FAILURES: "<format> <list> <row id>" → check → the classes that block it.
 export const KNOWN_FAILURES = {
-  // Rows kept for the published command 0.5.0, whose examples are read as LaTeX now (#741).
-  'pandoc import raw-block-math-latex': { from: ['K1'] },
-  'pandoc import raw-block-appendix-latex': { from: ['K1'] },
-  'pandoc import raw-block-math-tex': { from: ['K1'] },
-  'pandoc import raw-block-appendix-tex': { from: ['K1'] },
-  'pandoc import raw-inline-math-tex': { from: ['K1'] },
-  'pandoc import raw-inline-math-tex-alone': { from: ['K1'] },
-  'pandoc import raw-inline-math-latex': { from: ['K1'] },
-  'pandoc import raw-inline-math-latex-alone': { from: ['K1'] },
-  'rmarkdown import bookdown-math-label': { from: ['K1'] },
-  // The row a figure's body took before #826, kept for the published command 0.5.0.
-  'pandoc import figure-other-blocks': { from: ['K2'] },
   // The export rows of Pandoc's tree (#536).
   // LaTeX's own rows, run through the file Pandoc's LaTeX writer makes and the tree its reader reads back.
   'pandoc export code-block-src': { 'round trip': ['D1'] },

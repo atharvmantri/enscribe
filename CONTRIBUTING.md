@@ -240,14 +240,6 @@ follow again. Setting a version makes no commit and no tag (`.npmrc`), and leave
 engine and of the vocabulary, and the engine for its own version of the vocabulary, so an install never mixes two.
 They are published in that order reversed: the vocabulary, the engine, the command.
 
-**Version 0.5.0 is published, and it is not exact.** Its command and its engine accept any later 0.5 version of
-what they need. So within 0.5 the engine and the vocabulary keep every name that 0.5.0 takes from them, and what
-each name and each of its options means. `packages/cli/test/published-command.test.js` holds the names, and runs
-the published command with the engine and the vocabulary of the tree, and the published engine with its vocabulary.
-A name or an option that should go is listed on [#730](https://github.com/enscribejs/enscribe/issues/730), for
-0.6.0. That version deletes this paragraph, the test, and what is there only for 0.5.0: the loader's `complete`
-(`packages/ehtml/src/rows.js`, its two callers, and the sentence in `notes/specs/interchange.md`).
-
 ## Maintenance
 
 - A prior observation is a lead, not a fact. When a documentation pass

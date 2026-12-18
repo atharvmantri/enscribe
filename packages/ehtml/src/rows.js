@@ -86,7 +86,7 @@ function decision(row, side) {
  * a tie between two rows of one kind is refused, naming both; every row with a case has one in
  * `cases`, or is named by one decider there, and every case and decider names such rows.
  *
- * @param {object[]} tableRows - one list of a table (`INTERCHANGE.<format>.import` or `.export`)
+ * @param {object[]} rows - one list of a table (`INTERCHANGE.<format>.import` or `.export`)
  * @param {object} how
  * @param {Record<string, Function>} how.cases - row id → (node, at) => boolean; and, for rows decided
  *   together, their ids with a space between them → (node, at) => the id of the one that holds, or null
@@ -98,14 +98,8 @@ function decision(row, side) {
  * @param {string} how.converter - how they name the converter ("the importer")
  * @param {string[]} [how.text] - the kinds of the format's text (the table's `text`): they need no main row, and a
  *   node of one that meets none of its rows takes none (`take` gives no deciding row), and is the converter's words
- * @param {boolean} [how.complete] - that the converter has code for every row with a case, so that one without is
- *   refused. Each converter of this repository says so. The command published as 0.5.0 does not, and it can be
- *   given a later 0.5 table: a row it has no code for is left out (#730; CONTRIBUTING.md, "Versions"). 0.6.0
- *   drops this: every converter is then held to its table.
  */
-export function loadRows(tableRows, { cases, view, from, to, table, converter, text = [], complete = false }) {
-  const named = new Set(Object.keys(cases).flatMap(namedRows));
-  const rows = complete ? tableRows : tableRows.filter((r) => r.variant === undefined || named.has(r.id));
+export function loadRows(rows, { cases, view, from, to, table, converter, text = [] }) {
   const textKinds = new Set(text.map((k) => from.key(k)));
   const byKind = new Map();
   for (const row of rows) {
