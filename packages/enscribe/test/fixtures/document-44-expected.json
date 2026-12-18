@@ -2461,7 +2461,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Just-intonation interval ratios."
+                          "value": "Just-intonation interval ratios.",
+                          "position": {
+                            "start": {
+                              "line": 41,
+                              "column": 1,
+                              "offset": 1661
+                            },
+                            "end": {
+                              "line": 47,
+                              "column": 7,
+                              "offset": 1807
+                            }
+                          }
                         }
                       ]
                     },
@@ -4098,8 +4110,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "From pitch to perceived interval."
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "From pitch to perceived interval.",
+                              "position": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 1,
+                                  "offset": 2202
+                                },
+                                "end": {
+                                  "line": 67,
+                                  "column": 11,
+                                  "offset": 2373
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 62,
+                              "column": 1,
+                              "offset": 2202
+                            },
+                            "end": {
+                              "line": 67,
+                              "column": 11,
+                              "offset": 2373
+                            }
+                          }
                         }
                       ]
                     }
@@ -4181,8 +4224,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "Twinkle, Twinkle, Little Star."
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "Twinkle, Twinkle, Little Star.",
+                              "position": {
+                                "start": {
+                                  "line": 71,
+                                  "column": 1,
+                                  "offset": 2410
+                                },
+                                "end": {
+                                  "line": 78,
+                                  "column": 7,
+                                  "offset": 2549
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 71,
+                              "column": 1,
+                              "offset": 2410
+                            },
+                            "end": {
+                              "line": 78,
+                              "column": 7,
+                              "offset": 2549
+                            }
+                          }
                         }
                       ]
                     }

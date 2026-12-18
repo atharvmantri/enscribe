@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Minipage: a sealed frameable (#115)"
+                          "value": "Minipage: a sealed frameable (#115)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "offset": 0
+                            },
+                            "end": {
+                              "line": 2,
+                              "column": 8,
+                              "offset": 71
+                            }
+                          }
                         }
                       ]
                     }
@@ -412,8 +424,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "A sealed box with a private figure"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "A sealed box with a private figure",
+                              "position": {
+                                "start": {
+                                  "line": 14,
+                                  "column": 1,
+                                  "offset": 460
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 2,
+                                  "offset": 673
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 14,
+                              "column": 1,
+                              "offset": 460
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 2,
+                              "offset": 673
+                            }
+                          }
                         }
                       ]
                     }
@@ -673,8 +716,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "The first box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "The first box",
+                              "position": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 1,
+                                  "offset": 1101
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 71,
+                                  "offset": 1171
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 30,
+                              "column": 1,
+                              "offset": 1101
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 71,
+                              "offset": 1171
+                            }
+                          }
                         }
                       ]
                     }
@@ -746,8 +820,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "The second box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "The second box",
+                              "position": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 1,
+                                  "offset": 1173
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 73,
+                                  "offset": 1245
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 32,
+                              "column": 1,
+                              "offset": 1173
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 73,
+                              "offset": 1245
+                            }
+                          }
                         }
                       ]
                     }
@@ -1128,8 +1233,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "A box with a footnote"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "A box with a footnote",
+                              "position": {
+                                "start": {
+                                  "line": 42,
+                                  "column": 1,
+                                  "offset": 1487
+                                },
+                                "end": {
+                                  "line": 44,
+                                  "column": 2,
+                                  "offset": 1630
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 42,
+                              "column": 1,
+                              "offset": 1487
+                            },
+                            "end": {
+                              "line": 44,
+                              "column": 2,
+                              "offset": 1630
+                            }
+                          }
                         }
                       ]
                     }
@@ -1410,8 +1546,39 @@
                               "value": " "
                             },
                             {
-                              "type": "text",
-                              "value": "Inner box"
+                              "type": "element",
+                              "tagName": "p",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Inner box",
+                                  "position": {
+                                    "start": {
+                                      "line": 4,
+                                      "column": 1,
+                                      "offset": 17
+                                    },
+                                    "end": {
+                                      "line": 6,
+                                      "column": 2,
+                                      "offset": 163
+                                    }
+                                  }
+                                }
+                              ],
+                              "position": {
+                                "start": {
+                                  "line": 4,
+                                  "column": 1,
+                                  "offset": 17
+                                },
+                                "end": {
+                                  "line": 6,
+                                  "column": 2,
+                                  "offset": 163
+                                }
+                              }
                             }
                           ]
                         }
@@ -1438,8 +1605,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "Outer box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "Outer box",
+                              "position": {
+                                "start": {
+                                  "line": 51,
+                                  "column": 1,
+                                  "offset": 1776
+                                },
+                                "end": {
+                                  "line": 57,
+                                  "column": 2,
+                                  "offset": 1992
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 51,
+                              "column": 1,
+                              "offset": 1776
+                            },
+                            "end": {
+                              "line": 57,
+                              "column": 2,
+                              "offset": 1992
+                            }
+                          }
                         }
                       ]
                     }

@@ -76,7 +76,7 @@ import {
   CONFIG_KWARGS, isConfigKwarg, isBooleanConfigKwarg,
 } from '../lib/apparatus-allowlists.js';
 import { createShorthandRegistry } from '../lib/shorthand-expansions.js';
-import { FLOW_TAGNAMES, INLINE_TAGNAMES } from '../lib/content-model.js';
+import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
 import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.js';
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
@@ -194,6 +194,21 @@ shorthandRegistry.register('abc', { tagname: 'diagram', positional: ['abc'] });
 // no longer core-vocabulary names and the reservation policy admits them.
 shorthandRegistry.register('csv', { tagname: 'table', positional: ['csv'] });
 shorthandRegistry.register('tsv', { tagname: 'table', positional: ['tsv'] });
+
+/**
+ * The attributes that are content for a tag, as `[attribute, child]` pairs (CONTENT_ATTRIBUTES, from the vocabulary): a
+ * tag written under a name this gate later rewrites (`<csv>`, `<mermaid>`, `<figure>`) is read by its host's entry, since
+ * the attributes are read before the gate runs (parser/recursive-content.js, "Attributes that are content").
+ *
+ * @param {string} tagname
+ * @returns {ReadonlyArray<[string, string]>}
+ */
+export function contentAttributesOf(tagname) {
+  return CONTENT_ATTRIBUTES.get(tagname)
+    ?? CONTENT_ATTRIBUTES.get(TAGNAME_ALIASES.get(tagname))
+    ?? CONTENT_ATTRIBUTES.get(shorthandRegistry.map.get(tagname)?.tagname)
+    ?? [];
+}
 
 // Math-environment family (#543): `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` are loadable
 // shorthands of display math, injecting the environment word (`<align>` → `<display-math align>`).
@@ -897,7 +912,12 @@ function liftStructuredKwargs(node, file) {
   // directly).
   if (liftedChildren.length > 0) {
     const existingContent = Array.isArray(node.content) ? node.content : [];
-    node.content = [...liftedChildren, ...existingContent];
+    // The children already read from the attributes that are content (a document's title and subtitle: the reading,
+    // parser/recursive-content.js) stand first, as they head the record; the fields lifted here follow them.
+    const read = new Set(contentAttributesOf(node.tagname).map(([, child]) => child));
+    let lead = 0;
+    while (lead < existingContent.length && isEnscribeTag(existingContent[lead]) && read.has(existingContent[lead].tagname)) lead++;
+    node.content = [...existingContent.slice(0, lead), ...liftedChildren, ...existingContent.slice(lead)];
   }
 
   // Optional child-tag validation. Opt-in per spec.validateChildren — off for
@@ -1015,6 +1035,23 @@ function flagCaptionInside(node, file) {
   if (node.tagname === 'table' && !node.positional?.[0]) return;  // a table written in HTML: <caption> is HTML's
   file?.message?.(`<${node.tagname}>: ${CAPTION_INSIDE}.`, node, CAPTION_INSIDE_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: CAPTION_INSIDE, warnedAs: CAPTION_INSIDE_RULE };
+}
+
+// #850: a statement is named by its `<name>` (`name=` is read as one); the theorem family is the vocabulary's
+// `theorem-family`. A `<title>` written inside a statement is flagged: a warning at the statement, and a mark before its
+// words, which stay in the statement as a paragraph. Plain words: a flag is rendered as text.
+const TITLE_INSIDE = 'a <title> written inside is not its name (write its name in the name attribute or a <name> child)';
+const TITLE_INSIDE_RULE = 'statement:title-inside';
+const isStatement = (tagname) => VOCABULARY[tagname]?.category === 'theorem-family';
+function flagTitleInStatement(node, file) {
+  node.content = node.content.flatMap((child) => {
+    if (!isEnscribeTag(child, 'title')) return [child];
+    file?.message?.(`<${node.tagname}>: ${TITLE_INSIDE}.`, node, TITLE_INSIDE_RULE);
+    const mark = { type: 'enscribeTagError', source: '<title>', error: TITLE_INSIDE, warnedAs: TITLE_INSIDE_RULE };
+    const words = Array.isArray(child.content) ? child.content : [];
+    return [{ type: 'paragraph', children: [mark, { type: 'text', value: ' ' }, ...words] }];
+  });
+  return node;
 }
 
 function liftConfigKwargs(node, file) {
@@ -1309,6 +1346,12 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => isEnscribeTag(node) && isFrameableLiftable(node.tagname),
     normalize: (node, file) => liftFrameableKwargs(node, file),
+  },
+  // A statement's name is its `<name>` (#850): a `<title>` written inside one is not its name. Flagged on both
+  // channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
+  {
+    predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && Array.isArray(node.content) && node.content.some((c) => isEnscribeTag(c, 'title')),
+    normalize: (node, file) => flagTitleInStatement(node, file),
   },
 
   // ─── Group B: bare markdown heading → section ─────────────────────────
@@ -1654,7 +1697,7 @@ export function enscribeNormalizeToCanonical(options = {}) {
   // remarkRecursiveContent itself, on the same parser and with the document's content model.
   const run = {
     processor,
-    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES }) : null,
+    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf: options.contentAttributesOf ?? null }) : null,
   };
   return function normalizeToCanonical(tree, file) {
     // Phase 4 slice 4a (2026-05-29): set per-document book-context flag

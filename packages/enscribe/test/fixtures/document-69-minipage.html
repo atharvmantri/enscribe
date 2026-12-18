@@ -1834,7 +1834,9 @@ note-list > ol > li {
             <p>An inner figure, numbered privately.</p>
           </figcaption>
         </figure>
-        <figcaption><minipage-label>Minipage 1.</minipage-label> A sealed box with a private figure</figcaption>
+        <figcaption><minipage-label>Minipage 1.</minipage-label>
+          <p>A sealed box with a private figure</p>
+        </figcaption>
       </figure>
       <p>
         The document figure is <a href="#fig:doc" class="ref">figure 1</a>. An inbound reference to the box’s
@@ -1853,11 +1855,15 @@ note-list > ol > li {
       </p>
       <figure id="mp:a" class="frameable-border">
         <p>First sealed box.</p>
-        <figcaption><minipage-label>Minipage 2.</minipage-label> The first box</figcaption>
+        <figcaption><minipage-label>Minipage 2.</minipage-label>
+          <p>The first box</p>
+        </figcaption>
       </figure>
       <figure id="mp:b" class="frameable-border">
         <p>Second sealed box.</p>
-        <figcaption><minipage-label>Minipage 3.</minipage-label> The second box</figcaption>
+        <figcaption><minipage-label>Minipage 3.</minipage-label>
+          <p>The second box</p>
+        </figcaption>
       </figure>
       <p>The boxes are <a href="#mp:a" class="ref">minipage 2</a> and <a href="#mp:b" class="ref">minipage 3</a>.</p>
     </section>
@@ -1879,7 +1885,9 @@ note-list > ol > li {
             </li>
           </ol>
         </note-list>
-        <figcaption><minipage-label>Minipage 4.</minipage-label> A box with a footnote</figcaption>
+        <figcaption><minipage-label>Minipage 4.</minipage-label>
+          <p>A box with a footnote</p>
+        </figcaption>
       </figure>
     </section>
     <section id="sec:nested-minipages">
@@ -1900,9 +1908,13 @@ note-list > ol > li {
               <p>Nested figure.</p>
             </figcaption>
           </figure>
-          <figcaption><minipage-label>Minipage 1.</minipage-label> Inner box</figcaption>
+          <figcaption><minipage-label>Minipage 1.</minipage-label>
+            <p>Inner box</p>
+          </figcaption>
         </figure>
-        <figcaption><minipage-label>Minipage 5.</minipage-label> Outer box</figcaption>
+        <figcaption><minipage-label>Minipage 5.</minipage-label>
+          <p>Outer box</p>
+        </figcaption>
       </figure>
     </section>
     <section id="sec:external-pulls-are-forbidden">

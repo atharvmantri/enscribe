@@ -22,6 +22,9 @@ export const CLASSES = {
   U1: { root: 'packages/enscribe/src/interpreter/index.js liftToCanonicalMdast() — a drifted hand copy of the render pipeline\'s opening steps', owner: 'lift-assembly (#486)' },
   U2: { root: 'gate (the markdown list path keeps remark\'s blank-line flag) and plugins/list-structuring.js (a nested list counts as a second block) — two looseness rules', owner: 'list-one-shape (#484)' },
   U10: { root: 'language — a task-list item (`- [ ]`, `- [x]`) has no canonical form: no form of <li> carries the checkbox', owner: 'gate-rulings (#481)' },
+  // LIFESPAN: within branch caption-and-name, until its commit for lift and lower, where the lift path reads these
+  // attributes as content too and the entries below go.
+  C1: { root: 'interpreter/index.js liftToCanonicalMdast() — the lift path does not yet read an attribute that is content (a title holding an escaped sign, `\\<code>`), which the render reads', owner: 'caption-and-name (#515)' },
 };
 
 // KNOWN_FAILURES: document → command → the classes that block it.
@@ -32,4 +35,6 @@ export const KNOWN_FAILURES = {
   'packages/cli/test/fixtures/register-roundtrip/unknown-tag-echo.emd': { 'lift': ['X1'], 'lower': ['X1'], 'lower --markdown': ['X1'] },
   'docs-source/design/index.emd': { 'lift': ['U2'], 'lower': ['U2'], 'lower --markdown': ['U2'] },
   'docs-source/index.emd': { 'lift': ['U1'], 'lower': ['U1'], 'lower --markdown': ['U1'] },
+  'packages/enscribe/test/fixtures/document-30-csv-tsv-code-handlers.emd': { 'lift': ['C1'], 'lower': ['C1'], 'lower --markdown': ['C1'] },
+  'packages/enscribe/test/fixtures/document-72-dataset-consumers.emd': { 'lift': ['C1'], 'lower': ['C1'], 'lower --markdown': ['C1'] },
 };

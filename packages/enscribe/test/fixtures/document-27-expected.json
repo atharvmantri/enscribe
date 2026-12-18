@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Structured-author interface fixture"
+                          "value": "Structured-author interface fixture",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "offset": 0
+                            },
+                            "end": {
+                              "line": 9,
+                              "column": 8,
+                              "offset": 300
+                            }
+                          }
                         }
                       ]
                     }

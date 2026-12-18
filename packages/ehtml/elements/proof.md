@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The proof's name, the "(…)" of "Proof (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
@@ -68,7 +67,7 @@ shorthand_examples:
       <proof name="of Theorem 1.2">
       The argument follows from the preceding lemma.
       </proof>
-    ehtml: '<proof data-name="of Theorem 1.2"><proof-label>Proof (of Theorem 1.2).</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
+    ehtml: '<proof><proof-label>Proof (<proof-name>of Theorem 1.2</proof-name>).</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
     notes: |
       Optional `name` kwarg lets the proof identify what it proves
       (useful when the proof is separated from its theorem by

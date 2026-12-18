@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The theorem's name, the "(…)" of "Theorem 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
@@ -71,13 +70,22 @@ shorthand_examples:
       is right-angled.
       </theorem>
     ehtml: |
-      <theorem id="thm:pyth" data-name="Pythagoras">If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$ is right-angled.</theorem>
+      <theorem id="thm:pyth"><theorem-label>Theorem 1 (<theorem-name>Pythagoras</theorem-name>).</theorem-label><p>If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$ is right-angled.</p></theorem>
     notes: |
-      Long-form with the optional name kwarg. Cross-referenceable
-      via id (the "thm:" colon-prefix convention is consistent with
-      "fig:", "eqn:", "sec:" elsewhere in enscribe). The name
-      kwarg lifts to `data-name`; the Phase-2 handler will render
-      it as the "(Pythagoras)" suffix to the label "Theorem N".
+      Long-form with the optional name. Cross-referenceable via id
+      (the "thm:" colon-prefix convention is consistent with "fig:",
+      "eqn:", "sec:" elsewhere in enscribe). The name stands in the
+      head, as the "(Pythagoras)" after "Theorem N", in
+      <theorem-name>. (Each $…$ stands for KaTeX's markup.)
+  - source: |
+      <theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
+    ehtml: |
+      <theorem id="thm:bound"><theorem-label>Theorem 1 (<theorem-name>Bound on (KaTeX-rendered x)</theorem-name>).</theorem-label><p>For every (KaTeX-rendered n), (KaTeX-rendered x_n \le 1).</p></theorem>
+    notes: |
+      A name holds what text holds (#850): `name="Bound on $x$"` is read
+      as the same words in the text are, so its mathematics is set, in
+      the head. Written as a child, `<name | Bound on $x$>` on the
+      theorem's first line, it is the same.
 interpreter_strategy: handler
 handler_module: ./handlers/theorem.js
 ---

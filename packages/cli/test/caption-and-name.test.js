@@ -197,7 +197,7 @@ export function run_tests() {
         assert.ok(one != null, `the ${a.child} shows: ${render(forms.attribute).html.slice(0, 400)}`);
         assert.strictEqual(one, two);
       });
-      check('jats', `${label}, its body kept as written, exports a figure's ${a.child} from the same words`, () => {
+      check('reading', `${label}, its body kept as written, exports a figure's ${a.child} from the same words`, () => {
         const mine = inner(jats(forms.attribute), [a.child === 'title' ? 'title' : 'caption']);
         const fig = inner(jats(figureFrom(a.child, W)), [a.child === 'title' ? 'title' : 'caption']);
         assert.ok(mine && /inline-formula/.test(mine), `the JATS holds the mathematics: ${mine}`);
@@ -215,7 +215,7 @@ export function run_tests() {
   const library = '<data>\n<library |\n@article{smith2020, title={A study}, author={Smith, Jane}, year={2020}, journal={J}}\n>\n</data>\n';
   const tableWith = (caption) => `<table md #tab:t caption="${caption}">\n| A |\n|---|\n| 1 |\n</table>\n`;
   check('reading', 'a table\'s caption from an attribute holds mathematics, emphasis, code and a link', () => {
-    const { html } = render(tableWith('Cost in $\\alpha$ *units*, `code` and [a link](https://example.org)'));
+    const { html } = render(tableWith('Cost in $\\alpha$ *units*, `code` and <a https://example.org | a link>'));
     const cap = inner(html, ['caption']);
     assert.ok(setsMaths(cap) && keepsEmphasis(cap), cap);
     assert.match(cap, /<code>code<\/code>/);
@@ -361,7 +361,7 @@ export function run_tests() {
   });
 
   // ── JATS, both ways ──
-  check('jats', 'JATS: a table\'s caption and a theorem\'s name are exported as content', () => {
+  check('reading', 'JATS: a table\'s caption and a theorem\'s name are exported as content', () => {
     const out = jats(`${tableWith('Cost in $\\alpha$ *units*')}\n<theorem #thm:b name="Bound on $x$" | Body.>\n`);
     assert.match(inner(out, ['caption']) ?? '', /inline-formula/, out);
     assert.match(/<statement[\s\S]*?<title>([\s\S]*?)<\/title>/.exec(out)?.[1] ?? '', /inline-formula/, out);

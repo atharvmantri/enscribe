@@ -3,7 +3,15 @@ import { tableHandler, parseCsv } from '../../src/interpreter/handlers/table.js'
 
 // State mock is not used by tableHandler (it builds hast directly from data),
 // but we pass a minimal object in case future code checks for properties.
-const STATE = {};
+// A converter state as the pipeline's, for the content a caption holds: a paragraph and its words (#515).
+const STATE = {
+  one(node) {
+    if (!node) return null;
+    if (node.type === 'text') return { type: 'text', value: node.value };
+    if (node.type === 'paragraph') return { type: 'element', tagName: 'p', properties: {}, children: (node.children ?? []).map((c) => this.one(c)).filter(Boolean) };
+    return null;
+  },
+};
 const VOCAB = {};
 
 function makeNode({
@@ -14,6 +22,7 @@ function makeNode({
   booleans = {},
   content = '',
   computedNumber = null,
+  parts = undefined,
 } = {}) {
   return {
     type: 'enscribeTag',
@@ -25,8 +34,13 @@ function makeNode({
     booleans,
     content,
     computedNumber,
+    ...(parts ? { parts } : {}),
   };
 }
+
+/** A caption as the reading carries one beside a table's data: a <caption> child holding one paragraph (#515). */
+const captionPart = (words) => ({ type: 'enscribeTag', tagname: 'caption', kwargs: {}, booleans: {}, positional: [], classes: [], id: null,
+  content: [{ type: 'paragraph', children: [{ type: 'text', value: words }] }] });
 
 // ─── CSV ──────────────────────────────────────────────────────────────────────
 
@@ -295,9 +309,10 @@ export function run() {
 
   // Caption without numbering
   {
+    // A caption= is read as the <caption> child the table carries beside its data (`parts`; #515).
     const node = makeNode({
       positional: ['csv'],
-      kwargs: { caption: 'My caption' },
+      parts: [captionPart('My caption')],
       content: 'h\n1',
     });
     const hast = tableHandler(STATE, node, VOCAB);
@@ -313,7 +328,7 @@ export function run() {
   {
     const node = makeNode({
       positional: ['csv'],
-      kwargs: { caption: 'Numbered caption' },
+      parts: [captionPart('Numbered caption')],
       content: 'h\n1',
       computedNumber: 3,
     });

@@ -127,7 +127,7 @@ import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
-import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown } from './plugins/normalize-to-canonical.js';
+import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf } from './plugins/normalize-to-canonical.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
 import { enscribeConfigDiscovery } from './plugins/config-discovery.js';
 import { enscribeArticleStructuring } from './plugins/article-structuring.js';
@@ -689,7 +689,7 @@ export function enscribeInterpreter(options = {}) {
   //    inside pipe bodies too); recursive-content selects it via the file.data mode.
   //    Each content it parses is recovered as the document was (step 0.5): an unclosed tag inside
   //    a tag's content flags at its opener and the rest of that content renders (#562).
-  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed });
+  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed, contentAttributesOf });
 
   // 1.2 (#408): the universal child-relative src rebase. Runs after recursive-content
   //     (a child's nested tags exist as nodes) and before the gate (nothing downstream
@@ -713,7 +713,7 @@ export function enscribeInterpreter(options = {}) {
   this.use(enscribeDocTypeResolve);
   // The gate is handed the inner parser (#478): it reads the rows of a tagged Markdown table,
   // `<table md>…</table>`, with the same parser that reads a bare pipe table in tag content.
-  this.use(enscribeNormalizeToCanonical, { processor: innerProcessor });
+  this.use(enscribeNormalizeToCanonical, { processor: innerProcessor, contentAttributesOf });
 
   // 2–4. Structural transformation.
   this.use(enscribeConfigDiscovery);

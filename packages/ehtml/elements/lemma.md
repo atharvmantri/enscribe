@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The lemma's name, the "(…)" of "Lemma 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
@@ -58,7 +57,7 @@ shorthand_examples:
       Every non-empty partially-ordered set in which every chain has
       an upper bound contains a maximal element.
       </lemma>
-    ehtml: '<lemma data-name="Zorn" id="lem:zorn"><lemma-label>Lemma 1 (Zorn).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>'
+    ehtml: '<lemma id="lem:zorn"><lemma-label>Lemma 1 (<lemma-name>Zorn</lemma-name>).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>'
 interpreter_strategy: handler
 handler_module: ./handlers/theorem.js
 ---

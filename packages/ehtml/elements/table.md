@@ -169,10 +169,24 @@ shorthand_examples:
         <tr><td>Q1</td><td>$100M</td></tr>
         <tr><td>Q2</td><td>$120M</td></tr>
       </table>
-    ehtml: '<table id="revenue"><caption><table-label>Table 1.</table-label></caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>'
+    ehtml: '<table id="revenue"><caption><table-label>Table 1.</table-label> Quarterly revenue</caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>'
     notes: |
       Explicit table with cells, used when fine control over structure
-      or attributes is needed.
+      or attributes is needed. Its body is content, so the <caption> that
+      opens it is its caption, read as content (#515).
+  - source: |
+      <table md #tab:cost caption="Cost in $\alpha$ *units*">
+      | Item | Cost |
+      |------|------|
+      | Tea  | 3    |
+      </table>
+    ehtml: |
+      <table id="tab:cost"><caption><table-label>Table 1.</table-label> Cost in (KaTeX-rendered α) <i>units</i></caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td>Tea</td><td>3</td></tr></tbody></table>
+    notes: |
+      A caption holds what text holds (#515): `caption=` is read as the
+      same words in the text are, so its mathematics is set and its
+      emphasis kept. A table written as data or in Markdown takes its
+      caption from this attribute only.
 ---
 
 # `<table>`

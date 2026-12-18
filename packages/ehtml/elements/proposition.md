@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The proposition's name, the "(…)" of "Proposition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
@@ -55,7 +54,7 @@ shorthand_examples:
       $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
       </proposition>
     ehtml: |
-      <proposition data-name="Cauchy-Schwarz">For any vectors $u$, $v$ in an inner-product space, $|\langle u, v \rangle| \le \|u\| \, \|v\|$.</proposition>
+      <proposition><proposition-label>Proposition (<proposition-name>Cauchy-Schwarz</proposition-name>).</proposition-label><p>For any vectors $u$, $v$ in an inner-product space, $|\langle u, v \rangle| \le \|u\| \, \|v\|$.</p></proposition>
 interpreter_strategy: handler
 handler_module: ./handlers/theorem.js
 ---

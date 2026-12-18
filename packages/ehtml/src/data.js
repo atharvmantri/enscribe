@@ -2116,9 +2116,6 @@ const _corollary = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The corollary's name, the \"(…)\" of \"Corollary 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<corollary-name>`,\ninside `<corollary-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -2480,9 +2477,6 @@ const _definition = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The definition's name, the \"(…)\" of \"Definition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<definition-name>`,\ninside `<definition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -2515,7 +2509,7 @@ const _definition = Object.freeze({
       },
       {
         "source": "<definition name=\"Group\" #def:group>\nA *group* is a set $G$ together with a binary operation\n$\\cdot$ satisfying associativity, identity, and inverses.\n</definition>\n",
-        "ehtml": "<definition id=\"def:group\" data-name=\"Group\">A <em>group</em> is a set $G$ together with a binary operation $\\cdot$ satisfying associativity, identity, and inverses.</definition>\n",
+        "ehtml": "<definition id=\"def:group\"><definition-label>Definition 1 (<definition-name>Group</definition-name>).</definition-label><p>A <i>group</i> is a set $G$ together with a binary operation $\\cdot$ satisfying associativity, identity, and inverses.</p></definition>\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -3269,9 +3263,6 @@ const _example = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The example's name, the \"(…)\" of \"Example 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<example-name>`,\ninside `<example-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -4126,9 +4117,6 @@ const _lemma = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The lemma's name, the \"(…)\" of \"Lemma 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<lemma-name>`,\ninside `<lemma-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -4162,7 +4150,7 @@ const _lemma = Object.freeze({
       },
       {
         "source": "<lemma name=\"Zorn\" #lem:zorn>\nEvery non-empty partially-ordered set in which every chain has\nan upper bound contains a maximal element.\n</lemma>\n",
-        "ehtml": "<lemma data-name=\"Zorn\" id=\"lem:zorn\"><lemma-label>Lemma 1 (Zorn).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>",
+        "ehtml": "<lemma id=\"lem:zorn\"><lemma-label>Lemma 1 (<lemma-name>Zorn</lemma-name>).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>",
       },
     ],
     "interpreter_strategy": "handler",
@@ -4593,7 +4581,7 @@ const _minipage = Object.freeze({
       },
       {
         "source": "<minipage #mp:compare caption=\"Side-by-side comparison\" |\nA figure here counts privately.\n\n<fig #fig:left src=\"left.png\" | Left panel.>\n<fig #fig:right src=\"right.png\" | Right panel.>\n>\n",
-        "ehtml": "<figure class=\"frameable-border\" id=\"mp:compare\"><p>A figure here counts privately.</p><figure id=\"mp-compare-fig:left\"><img alt=\"Left panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id=\"mp-compare-fig:right\"><img alt=\"Right panel.\" src=\"right.png\"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\" id=\"mp:compare\"><p>A figure here counts privately.</p><figure id=\"mp-compare-fig:left\"><img alt=\"Left panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id=\"mp-compare-fig:right\"><img alt=\"Right panel.\" src=\"right.png\"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label><p>Side-by-side comparison</p></figcaption></figure>",
         "notes": "Numbered by its label. It counts in its own\n\"Minipage N\" series — `<ref @mp:compare>` resolves to \"minipage 1\". The two\ninner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT\nthe document's: a document <fig> elsewhere is unaffected, and an outside\n`<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound\nreferences to the body).\n",
       },
       {
@@ -5123,9 +5111,6 @@ const _proof = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The proof's name, the \"(…)\" of \"Proof (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proof-name>`,\ninside `<proof-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -5160,7 +5145,7 @@ const _proof = Object.freeze({
       },
       {
         "source": "<proof name=\"of Theorem 1.2\">\nThe argument follows from the preceding lemma.\n</proof>\n",
-        "ehtml": "<proof data-name=\"of Theorem 1.2\"><proof-label>Proof (of Theorem 1.2).</proof-label><p>The argument follows from the preceding lemma.</p></proof>",
+        "ehtml": "<proof><proof-label>Proof (<proof-name>of Theorem 1.2</proof-name>).</proof-label><p>The argument follows from the preceding lemma.</p></proof>",
         "notes": "Optional `name` kwarg lets the proof identify what it proves\n(useful when the proof is separated from its theorem by\nintervening text).\n",
       },
     ],
@@ -5194,9 +5179,6 @@ const _proposition = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The proposition's name, the \"(…)\" of \"Proposition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proposition-name>`,\ninside `<proposition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -5229,7 +5211,7 @@ const _proposition = Object.freeze({
       },
       {
         "source": "<proposition name=\"Cauchy-Schwarz\">\nFor any vectors $u$, $v$ in an inner-product space,\n$|\\langle u, v \\rangle| \\le \\|u\\| \\, \\|v\\|$.\n</proposition>\n",
-        "ehtml": "<proposition data-name=\"Cauchy-Schwarz\">For any vectors $u$, $v$ in an inner-product space, $|\\langle u, v \\rangle| \\le \\|u\\| \\, \\|v\\|$.</proposition>\n",
+        "ehtml": "<proposition><proposition-label>Proposition (<proposition-name>Cauchy-Schwarz</proposition-name>).</proposition-label><p>For any vectors $u$, $v$ in an inner-product space, $|\\langle u, v \\rangle| \\le \\|u\\| \\, \\|v\\|$.</p></proposition>\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -5507,9 +5489,6 @@ const _remark = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The remark's name, the \"(…)\" of \"Remark (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<remark-name>`,\ninside `<remark-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -6621,7 +6600,7 @@ const _svg = Object.freeze({
       },
       {
         "source": "<svg #fig:diagram viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>\n",
-        "ehtml": "<figure><svg id=\"fig:diagram\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label> A simple circle</figcaption></figure>",
+        "ehtml": "<figure><svg id=\"fig:diagram\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label><p>A simple circle</p></figcaption></figure>",
         "notes": "Captioned and numbered → framed by the ordinary frameable rule: the\nhandler wraps the <svg> in a <figure> with the <figcaption> as a\nsibling inside the wrapper (figcaption is not a valid child of <svg>).\nShares the figure counter with <fig>; `<ref @fig:diagram>` resolves\nto \"Figure N\".\n",
       },
     ],
@@ -6749,8 +6728,13 @@ const _table = Object.freeze({
       },
       {
         "source": "<table #revenue type=results>\n  <caption | Quarterly revenue>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>$100M</td></tr>\n  <tr><td>Q2</td><td>$120M</td></tr>\n</table>\n",
-        "ehtml": "<table id=\"revenue\"><caption><table-label>Table 1.</table-label></caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>",
-        "notes": "Explicit table with cells, used when fine control over structure\nor attributes is needed.\n",
+        "ehtml": "<table id=\"revenue\"><caption><table-label>Table 1.</table-label> Quarterly revenue</caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>",
+        "notes": "Explicit table with cells, used when fine control over structure\nor attributes is needed. Its body is content, so the <caption> that\nopens it is its caption, read as content (#515).\n",
+      },
+      {
+        "source": "<table md #tab:cost caption=\"Cost in $\\alpha$ *units*\">\n| Item | Cost |\n|------|------|\n| Tea  | 3    |\n</table>\n",
+        "ehtml": "<table id=\"tab:cost\"><caption><table-label>Table 1.</table-label> Cost in (KaTeX-rendered α) <i>units</i></caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td>Tea</td><td>3</td></tr></tbody></table>\n",
+        "notes": "A caption holds what text holds (#515): `caption=` is read as the\nsame words in the text are, so its mathematics is set and its\nemphasis kept. A table written as data or in Markdown takes its\ncaption from this attribute only.\n",
       },
     ],
     "_sourceFile": "table.md",
@@ -6836,9 +6820,6 @@ const _theorem = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "maps_to": {
-            "html": "data-name",
-          },
           "notes": "The theorem's name, the \"(…)\" of \"Theorem 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<theorem-name>`,\ninside `<theorem-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
         },
       },
@@ -6873,8 +6854,13 @@ const _theorem = Object.freeze({
       },
       {
         "source": "<theorem name=\"Pythagoras\" #thm:pyth>\nIf $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$\nis right-angled.\n</theorem>\n",
-        "ehtml": "<theorem id=\"thm:pyth\" data-name=\"Pythagoras\">If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$ is right-angled.</theorem>\n",
-        "notes": "Long-form with the optional name kwarg. Cross-referenceable\nvia id (the \"thm:\" colon-prefix convention is consistent with\n\"fig:\", \"eqn:\", \"sec:\" elsewhere in enscribe). The name\nkwarg lifts to `data-name`; the Phase-2 handler will render\nit as the \"(Pythagoras)\" suffix to the label \"Theorem N\".\n",
+        "ehtml": "<theorem id=\"thm:pyth\"><theorem-label>Theorem 1 (<theorem-name>Pythagoras</theorem-name>).</theorem-label><p>If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$ is right-angled.</p></theorem>\n",
+        "notes": "Long-form with the optional name. Cross-referenceable via id\n(the \"thm:\" colon-prefix convention is consistent with \"fig:\",\n\"eqn:\", \"sec:\" elsewhere in enscribe). The name stands in the\nhead, as the \"(Pythagoras)\" after \"Theorem N\", in\n<theorem-name>. (Each $…$ stands for KaTeX's markup.)\n",
+      },
+      {
+        "source": "<theorem #thm:bound name=\"Bound on $x$\" | For every $n$, $x_n \\le 1$.>\n",
+        "ehtml": "<theorem id=\"thm:bound\"><theorem-label>Theorem 1 (<theorem-name>Bound on (KaTeX-rendered x)</theorem-name>).</theorem-label><p>For every (KaTeX-rendered n), (KaTeX-rendered x_n \\le 1).</p></theorem>\n",
+        "notes": "A name holds what text holds (#850): `name=\"Bound on $x$\"` is read\nas the same words in the text are, so its mathematics is set, in\nthe head. Written as a child, `<name | Bound on $x$>` on the\ntheorem's first line, it is the same.\n",
       },
     ],
     "interpreter_strategy": "handler",

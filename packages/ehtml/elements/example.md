@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The example's name, the "(…)" of "Example 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),

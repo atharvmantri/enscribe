@@ -23,7 +23,7 @@
 // now delegate here.
 
 import { isEnscribeTag } from '../tag.js';
-import { descendCellArrays } from './cell-descent.js';
+import { descendCarried } from './cell-descent.js';
 
 /**
  * Walk a node array in-place, replacing enscribeTag nodes of a given tagname.
@@ -63,7 +63,7 @@ function walkReplaceNodes(nodes, tagname, process) {
       // authored inside a table cell — the cell's inline array is mutated in place
       // and the handler reads the same array. Shared with discover.js (#170).
       // No-op without a stamp → byte-identical.
-      descendCellArrays(node, (inline) => walkReplaceNodes(inline, tagname, process));
+      descendCarried(node, (inline) => walkReplaceNodes(inline, tagname, process));
       i++;
     }
   }

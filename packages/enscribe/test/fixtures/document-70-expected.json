@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Minipage outbound references (#115)"
+                          "value": "Minipage outbound references (#115)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 1,
+                              "offset": 0
+                            },
+                            "end": {
+                              "line": 2,
+                              "column": 8,
+                              "offset": 71
+                            }
+                          }
                         }
                       ]
                     }
@@ -441,8 +453,39 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "A box that references the document"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "A box that references the document",
+                              "position": {
+                                "start": {
+                                  "line": 11,
+                                  "column": 1,
+                                  "offset": 291
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 2,
+                                  "offset": 676
+                                }
+                              }
+                            }
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 11,
+                              "column": 1,
+                              "offset": 291
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 2,
+                              "offset": 676
+                            }
+                          }
                         }
                       ]
                     }

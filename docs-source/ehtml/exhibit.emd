@@ -250,7 +250,7 @@ Make sure to read this carefully.
 
 <sub-section | Specification>
 
-`category` `frameables` · eHTML `<minipage>` · JATS `boxed-text` (maps), not working yet (#496) · `content` `empty` → `<sealed-subdocument>`
+`category` `frameables` · eHTML `<minipage>` · JATS `boxed-text` (maps) · `content` `empty` → `<sealed-subdocument>`
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
@@ -483,4 +483,26 @@ shorthand differs. JSON data uses the qualifying `<table json | ... >` form
 </minipage>
 
 *Explicit table with cells, used when fine control over structure
-or attributes is needed.*
+or attributes is needed. Its body is content, so the &lt;caption&gt; that
+opens it is its caption, read as content (#515).*
+
+<code-block #code:eh-table-5>
+<table md #tab:cost caption="Cost in $\alpha$ *units*">
+| Item | Cost |
+|------|------|
+| Tea  | 3    |
+</table>
+</code-block>
+
+<minipage #mp:eh-table-5 -numbered>
+<table md #tab:cost caption="Cost in $\alpha$ *units*">
+| Item | Cost |
+|------|------|
+| Tea  | 3    |
+</table>
+</minipage>
+
+*A caption holds what text holds (#515): `caption=` is read as the
+same words in the text are, so its mathematics is set and its
+emphasis kept. A table written as data or in Markdown takes its
+caption from this attribute only.*

@@ -89,7 +89,7 @@ shorthand_examples:
       <fig #fig:left src="left.png" | Left panel.>
       <fig #fig:right src="right.png" | Right panel.>
       >
-    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
+    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label><p>Side-by-side comparison</p></figcaption></figure>'
     notes: |
       Numbered by its label. It counts in its own
       "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two

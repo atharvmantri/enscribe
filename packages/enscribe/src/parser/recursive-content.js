@@ -41,6 +41,13 @@
  * level (#562). Without it (the lift path), an unclosed tag keeps its whole source, as it is written
  * back.
  *
+ * Option `contentAttributesOf`: `(tagname) => [attribute, child][]`, the attributes that are content (a caption, a title,
+ * a name), which the vocabulary names (notes/specs/recursive-content-spec.md, "Attributes that are content"). This is
+ * the one place one becomes content: on every tag, whatever its body, before its body is parsed or skipped, the value is
+ * parsed as a tag's content is, into the child of that name, which stands first in a content body or is carried beside a
+ * body kept as written (`parts`). A table written in HTML takes a `<caption>` that opens its body the same way (#515).
+ * Every node so read has its tag's place. Without the option, attributes are left as they are.
+ *
  * @param {{ processor: import('unified').Processor, inlineTags?: ReadonlySet<string>, recover?: (tree: object, processor: import('unified').Processor) => void }} options
  * @returns {(tree: import('mdast').Root) => void}
  */
@@ -48,11 +55,12 @@
 import { visit, SKIP } from 'unist-util-visit'
 import { phrasing } from 'mdast-util-phrasing'
 import { ENSCRIBE_STRICT_MODE } from '../core/file-data-keys.js'
+import { makeTag } from '../core/tag.js'
 
 const MAX_DEPTH = 10
 
 export default function remarkRecursiveContent(options = {}) {
-  const { processor, processorSigil, processorCanonical, flowTagnames, inlineTags, recover } = options
+  const { processor, processorSigil, processorCanonical, flowTagnames, inlineTags, recover, contentAttributesOf } = options
   if (!processor) {
     throw new Error(
       'remarkRecursiveContent requires a { processor } option — ' +
@@ -73,7 +81,7 @@ export default function remarkRecursiveContent(options = {}) {
     const parser = recover
       ? { parse: (source) => { const parsed = proc.parse(source); recover(parsed, proc); return parsed } }
       : proc
-    processNodes(tree, parser, 0, flowTagnames, inlineTags)
+    processNodes(tree, parser, 0, flowTagnames, inlineTags, contentAttributesOf)
   }
 }
 
@@ -87,10 +95,22 @@ export default function remarkRecursiveContent(options = {}) {
  *   (a <p> is valid inside): their single-paragraph pipe body KEEPS its <p>
  *   wrapper (#326). Absent/non-member tagnames unwrap, the prior behavior.
  */
-function processNodes(subtree, processor, depth, flowTagnames, inlineTags) {
+function processNodes(subtree, processor, depth, flowTagnames, inlineTags, attributesOf) {
   visit(subtree, 'enscribeTag', (node) => {
-    if (node.contentHandler !== 'default') return SKIP
-    if (node.content === null) return SKIP
+    // The attributes that are content are read first, on every tag, whatever its body ("Attributes that are content").
+    const read = depth < MAX_DEPTH ? readContentAttributes(node, processor, depth, flowTagnames, inlineTags, attributesOf) : []
+    if (node.contentHandler !== 'default') {
+      // A body kept as written: what was read is carried beside it, and a table written in HTML gives up the
+      // <caption> that opens its body, read the same way.
+      const caption = depth < MAX_DEPTH ? takeLeadingCaption(node, processor, depth, flowTagnames, inlineTags, attributesOf) : null
+      const carried = [...read, ...(caption ? [caption] : [])]
+      if (carried.length) node.parts = [...(node.parts ?? []), ...carried]
+      return SKIP
+    }
+    if (node.content === null) {
+      if (read.length) node.content = read
+      return SKIP
+    }
 
     if (depth >= MAX_DEPTH) {
       // Reduce the offending tag to the canonical sparse `enscribeParseError`
@@ -132,10 +152,80 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags) {
       depth + 1,
       flowTagnames,
       inlineTags,
+      attributesOf,
     )
+    // What was read from an attribute stands first, as the child of its name would, written there.
+    if (read.length) node.content = [...read, ...node.content]
 
     return SKIP
   })
+}
+
+/**
+ * Read a tag's attributes that are content (`attributesOf`) as the children of their names: each value is parsed as a
+ * tag's content is (the same pipeline, the child's own content model), the tags in it parsed in turn, and every node
+ * given the tag's place; the attribute leaves the tag.
+ *
+ * @returns {object[]} the children read, in the order the vocabulary names the attributes
+ */
+function readContentAttributes(node, processor, depth, flowTagnames, inlineTags, attributesOf) {
+  const pairs = attributesOf ? attributesOf(node.tagname) : []
+  if (!pairs.length || !node.kwargs) return []
+  const read = []
+  for (const [attribute, child] of pairs) {
+    const value = node.kwargs[attribute]
+    if (typeof value !== 'string') continue
+    delete node.kwargs[attribute]
+    read.push(readAsChild(child, value, node.position, processor, depth, flowTagnames, inlineTags, attributesOf))
+  }
+  return read
+}
+
+/** The child `child` holding `source`, parsed as its content, every node at `position`. */
+function readAsChild(child, source, position, processor, depth, flowTagnames, inlineTags, attributesOf) {
+  const keepParagraph = flowTagnames ? flowTagnames.has(child) : false
+  const { content, paragraphUnwrapped } = parseContent(source, processor, keepParagraph, inlineTags)
+  const tag = makeTag(child, content)
+  if (paragraphUnwrapped) tag.paragraphUnwrapped = true
+  processNodes({ type: 'root', children: tag.content }, processor, depth + 1, flowTagnames, inlineTags, attributesOf)
+  placeAt([tag], position)
+  return tag
+}
+
+// A table written in HTML: no format word, and a body that holds rows (as interpreter/plugins/html-table-cells.js reads it).
+const OPENS_WITH_CAPTION = /^\s*<caption[\s|>/]/
+const HOLDS_ROWS = /<tr[\s/>]/i
+
+/**
+ * A table written in HTML takes a `<caption>` that opens its body as its caption (#515): its body is content, its cells
+ * read as text. The caption is read as a written `<caption>` child is, given the table's place, and leaves the body.
+ *
+ * @returns {object|null} the caption read, or null
+ */
+function takeLeadingCaption(node, processor, depth, flowTagnames, inlineTags, attributesOf) {
+  if (node.tagname !== 'table' || node.positional?.[0] || typeof node.content !== 'string') return null
+  if (!OPENS_WITH_CAPTION.test(node.content) || !HOLDS_ROWS.test(node.content)) return null
+  const first = processor.parse(node.content).children?.[0]
+  const tag = first?.type === 'enscribeTag' ? first
+    : first?.type === 'paragraph' && first.children?.length === 1 && first.children[0].type === 'enscribeTag' ? first.children[0] : null
+  const end = (first ?? tag)?.position?.end?.offset
+  if (!tag || tag.tagname !== 'caption' || typeof end !== 'number') return null
+  node.content = node.content.slice(end)
+  processNodes({ type: 'root', children: [tag] }, processor, depth + 1, flowTagnames, inlineTags, attributesOf)
+  placeAt([tag], node.position)
+  return tag
+}
+
+/** Give each node of `nodes`, and all they hold, the place `position` (none, where it is absent). */
+function placeAt(nodes, position) {
+  for (const n of Array.isArray(nodes) ? nodes : []) {
+    if (!n || typeof n !== 'object') continue
+    if (position) n.position = { start: { ...position.start }, end: { ...position.end } }
+    else delete n.position
+    placeAt(n.content, position)
+    placeAt(n.children, position)
+    placeAt(n.parts, position)
+  }
 }
 
 /**

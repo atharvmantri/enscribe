@@ -224,8 +224,8 @@ One row for each construct both sides have. A cell says what the plain case does
 
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
-| `minipage` |  | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `minipage` | holding two figures, with a caption | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `minipage` |  | `boxed-text` |  | `aside` (degrades) |
+| `minipage` | holding two figures, with a caption | `boxed-text` |  | `aside` (degrades) |
 | `frame` |  | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `frame[type=note]` |  | `boxed-text[content-type=note]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `fig` |  | `fig` |  | `fig` (maps) |

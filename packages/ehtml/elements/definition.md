@@ -16,7 +16,6 @@ enscribe_attributes:
     name:
       role: content
       lifts_to_child: name
-      maps_to: data-name
       notes: |
         The definition's name, the "(…)" of "Definition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
         `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
@@ -55,7 +54,7 @@ shorthand_examples:
       $\cdot$ satisfying associativity, identity, and inverses.
       </definition>
     ehtml: |
-      <definition id="def:group" data-name="Group">A <em>group</em> is a set $G$ together with a binary operation $\cdot$ satisfying associativity, identity, and inverses.</definition>
+      <definition id="def:group"><definition-label>Definition 1 (<definition-name>Group</definition-name>).</definition-label><p>A <i>group</i> is a set $G$ together with a binary operation $\cdot$ satisfying associativity, identity, and inverses.</p></definition>
 interpreter_strategy: handler
 handler_module: ./handlers/theorem.js
 ---
