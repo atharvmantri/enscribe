@@ -1695,21 +1695,23 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   `prf-` to `prf:`, `rem-` to `rem:`), and its title is its `name`. A proof or a remark
   labelled by its prefix (`prf-`, `rem-`) carries `-numbered`: Quarto prints no number
   for one, and its label would number it ("Numbering on import"). Quarto's own step
-  finds the title (`STATEMENT_PARTS.quarto`): `name=`, or else a heading that is the
-  block's first block, which is taken in and opens no section. With both, `name=` is the
+  finds the title (`STATEMENT_PARTS.quarto`): `name=`, read as Markdown ("Markdown written
+  in an attribute"), or else a heading that is the block's first block, which is taken in
+  and opens no section, its classes and attributes said as a callout's heading's are. With both, `name=` is the
   title and the heading stays in the statement, as Quarto shows (measured, Quarto
   1.11.9); there it is a paragraph, and `header-nested` says so in one line. A heading
   taken in as the title keeps no id, as in Quarto, where it is removed: a link or a
   reference to it finds no target, and the run says so, once. A title with markup (a
-  heading's mathematics or reference, or Markdown typed in `name=`) keeps its words, and
-  its row says the line of every format (`quarto-…-title`). A statement's classes and
+  heading's mathematics or reference, or the mathematics or other markup `name=` reads
+  as) keeps its words, and its row says the line of every format (`quarto-…-title`): a
+  statement's name holds words only, a gap of its own (#850). A statement's classes and
   attributes other than `name=` are not kept, and its row says so (`quarto-…-attributes`).
   **A kind Enscribe
   has no element for** (`cnj-` a conjecture, `exr-` an exercise, `alg-` an algorithm,
   `sol-` and `.solution` a solution) keeps its text, headed by its kind's `word`
   (Quarto's English word) and its title in bold ("**Conjecture (A guess).**"), with no
   number; its blocks stand as a statement's do (a heading among them is a paragraph), and
-  Markdown typed in its `name=` says the title's line. It loses its label: `labels` maps its prefix to nothing, so a reference to it
+  markup its `name=` reads as says the title's line. It loses its label: `labels` maps its prefix to nothing, so a reference to it
   shows as missing and a link to it finds no target. Its row says the line of every
   format for a statement of a kind with no element, naming the kind by its `word`. **A
   block marked as two kinds** (`::: {#thm-x .proof}`, where Quarto prints both heads) is a
@@ -1726,8 +1728,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   reading of its blocks) reads it
   as Quarto's filter does (`parse_float_div`): the block's last block is its caption when
   it is a paragraph and the block holds more than it; else the attribute `fig-cap=`
-  (`tbl-cap=`, `lst-cap=`), whose text is the caption's words as typed; else, for a
-  listing, the attribute `lst-cap=` of the code block it holds; else, for a table, the
+  (`tbl-cap=`, `lst-cap=`), whose text is read as Markdown, as Quarto reads it ("Markdown
+  written in an attribute"); else, for a listing, the attribute `lst-cap=` of the code
+  block it holds, read the same way; else, for a table, the
   caption of the table it holds. What remains is the float. A caption attribute beside a
   caption paragraph is not the caption, and stays one of the float's attributes, which its
   rows say. The row
@@ -1767,8 +1770,8 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   it: the block `::: {#fig-…}` holding the cell, its caption the option `fig-cap`
   (`quarto-cell-fig`, which maps to the figure the block's row makes: the figure holding
   the cell's listing, labelled, with that caption, numbered as such a block is). Its
-  caption is read as an attribute's is, its words as typed; Markdown typed in it is read
-  as Markdown with the attributes', by the ruling of 2026-12-17 on #828. A cell
+  caption is read as an attribute's is, as Markdown ("Markdown written in an attribute"),
+  whether it is written in the option lines or in the header. A cell
   whose options give a table's label (`label: tbl-…`) draws a table the import does not
   make, as a table's block that holds no table does: its listing stands as it is, with
   its caption among its options, its label is not kept, and its row
@@ -1786,9 +1789,11 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   then a float by its label),
   `callout-note`, `callout-tip`, `callout-warning` and `callout-caution` to the types of
   the same name, and `callout-important` to `callout`, Enscribe's type for emphasis, which
-  its row's note says. Its **title** is `title=`, as typed, or else a heading that is its
-  first block, taken in with its markup (an aside's title is a `<title>` child), as Quarto
-  takes it; a heading taken in keeps no id, as for a statement. A callout with neither has
+  its row's note says. Its **title** is `title=`, read as Markdown ("Markdown written in
+  an attribute"), or else a heading that is its first block, taken in with its markup (an
+  aside's title is a `<title>` child), as Quarto takes it; a heading taken in keeps no id,
+  as for a statement, and where it has classes or attributes the run says they are not
+  kept, in the words of a heading's (`header-attributes`; ruled 2026-12-17, #828). A callout with neither has
   no title: Quarto's word ("Note") is not put in as a title the author did not write. Its
   other blocks are its content, mapped where they stand in an aside, so a heading among
   them is a paragraph and opens no section of the document. A **labelled** callout
@@ -1868,7 +1873,11 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   its language's comment mark and `|` (`#|` in R, Python and Julia, `//|` in JavaScript
   and Observable, `--|` in SQL; Quarto's table of the marks, `partitionCellOptionsText`,
   1.11.9; a language it does not name takes `#`), read as YAML, up to the first line
-  that is not one; lines that do not read as a YAML map give no option. An option's name
+  that is not one; lines that do not read as a YAML map give no option, and stay the
+  cell's code. Where YAML cannot read them at all, the run says so at the line YAML names,
+  with what YAML said and that the lines stay in the cell's code (reply 46; ruled
+  2026-12-18, reply 51: "Why be clever. Just report what actually happened."). Quarto
+  stops the whole render there, naming the line; an import always renders. An option's name
   is read as knitr reads it, a dash as a dot (`fig-cap` is `fig.cap`, knitr 1.44, "for
   compatibility with Quarto"). Where both places give an option, the option line's
   wins, as knitr reads them ("If the same option is provided in both the chunk body and
@@ -2047,6 +2056,13 @@ does not keep is not Pandoc's and not a row's: the number of backticks of a cell
 its indentation in a list item, the spaces around its braces, and the space or comma
 after its language. Pandoc keeps none of these for any fence, and knitr and Quarto read
 a cell the same whichever was written.
+
+The reader hands on the options Pandoc gave it for the file (the extensions on and off,
+and the rest of Pandoc's reader options), in the metadata entry `enscribe-reader-options`
+of the tree it returns, which the import takes out at once: the second call reads the
+Markdown written in an attribute with the same reader and those same options ("Markdown
+written in an attribute"), so the options are stated once, in the reader's name the table
+gives (`reader: quarto.lua-smart`).
 
 ### The R Markdown table
 
@@ -3146,7 +3162,9 @@ it says of a piece.
   (`header-includes`) defines, as LaTeX reads the body after its preamble: its commands,
   environments, kinds of theorem (`\newtheorem`) and operators, read by the parser of
   "Restated forms"; not its packages and settings, which set nothing a piece holds. The
-  call runs only when the tree holds a piece. A file a piece reads in (`\input`) is found
+  call runs only when the tree holds a piece, of LaTeX or of Markdown written in an
+  attribute (the next section): **one second call for a file at most**, which reads both
+  kinds. A file a piece reads in (`\input`) is found
   and restated as from a `.tex`. A piece that the reader cannot read stays the raw node it
   was, and the row `raw-block` or `raw-inline` says so: a marker stands in its place. So
   does a piece that holds an expression knitr or Jupyter runs first (`` `r n` ``, "Inline
@@ -3197,6 +3215,40 @@ it says of a piece.
   passages for one output (`.content-visible when-format="pdf"`) come in for every output,
   so a table written for the page and again in LaTeX for the PDF comes in twice (#825). A line
   of the run can quote what Pandoc was given, restated, not what the author wrote (#821).
+
+### Markdown written in an attribute
+
+**The rule** (ruled 2026-12-17 on #828; the way, reply 51, 2026-12-18). Quarto reads some
+texts written in an attribute, or in a cell's options, as Markdown, with its own reader of
+the whole document (`string_to_quarto_ast_inlines`, which reads with `readqmd`, Quarto
+1.11.9). An import follows what the author's file means in its own tool, so in a file the
+Quarto reader reads (Quarto's and R Markdown's tables), the import reads each such text the
+same way, with the reader that read the file.
+
+- **The texts.** A block's or a code block's attribute `title`, `name`, `fig-cap`, `tbl-cap`
+  and `lst-cap`; and a cell's caption option, `fig-cap`, `tbl-cap` or `lst-cap`, by knitr's
+  names `fig.cap`, `tbl.cap`, `lst.cap` ("Code cells"), in its option lines or in its header
+  (`{r curve, fig.cap="…"}`). The list stands once, where the second call is made
+  (`MARKDOWN_TEXTS`, `pandoc-import.js`): it belongs to the reader the two tables name, not
+  to one table, since a table's own fields are not inherited. **Every text on it is read**,
+  one of plain words too: nothing guesses from a text's signs whether it holds Markdown
+  (reply 51). Each is read wherever it stands; it is used where a title or a caption is
+  built (a callout's title, a statement's name, a float's caption, a cell's caption).
+- **The reading.** The second call ("LaTeX written in Markdown") reads each text by the
+  shipped Quarto reader, with the options Pandoc gave that reader when it read the file:
+  the reader hands them on in the tree it returns (the metadata entry
+  `enscribe-reader-options`, which the import takes out at once), so a caption is read as
+  the body is, and an option added to the reader reaches both. A text is read on its own,
+  as Quarto reads it, so a text reads the same wherever it stands: what each text reads
+  as is kept beside the tree, text by text (`markdown`, beside its `log`), and stored with
+  it. Its inlines are the title's or the caption's. Where a text has no reading (the call
+  did not run, or the tree was stored before), it keeps its words, as typed.
+- **One call.** Markdown texts and LaTeX pieces are read by the one second call, made
+  when the tree holds either. A call that does not finish changes nothing: each text keeps
+  its words, and the run says why, once.
+- **What a reading keeps** is what the element keeps: a callout's title keeps its markup (an
+  aside's `<title>`), a float's caption keeps it, and a statement's name keeps its words, its
+  row saying the line of every format where it held markup (#850).
 
 ## Relationship to existing subsystems
 
