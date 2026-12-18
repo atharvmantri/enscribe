@@ -103,6 +103,8 @@ export function run_tests() {
       '<fig><label>Figure 2</label><caption><p>A label and no id.</p></caption><graphic xlink:href="c.png"/></fig>',
       '<fig id="F3"><label>Extended Data Fig. 1</label><caption><p>Words before the number.</p></caption><graphic xlink:href="d.png"/></fig>',
       '<disp-formula id="E1"><label>(i)</label><tex-math>a = b</tex-math></disp-formula>',
+      '<disp-formula id="E2"><label>(A.1)</label><tex-math>c = d</tex-math></disp-formula>',
+      '<statement content-type="lemma"><label>Lemma A.1</label><p>An appendix lemma with no id.</p></statement>',
       '<table-wrap id="T1"><label>Key resources table</label><table><tr><td>x</td></tr></table></table-wrap>',
       '<boxed-text><label>Key points</label><p>A box whose label is words.</p></boxed-text>',
       '<statement content-type="proof"><label>Proof of Theorem 1.</label><p>A proof whose label names another.</p></statement>',
@@ -115,7 +117,8 @@ export function run_tests() {
     assert.match(out, /<fig[^>|]*\+numbered[^>|]*src=c\.png|<fig src=c\.png[^>|]*\+numbered/, out);
     // Words before the number, and a tag in parentheses: the label holds a number, so the id numbers it, with no mark.
     assert.ok(!/<fig #fig:F3[^>|]*numbered/.test(out), `Extended Data Fig. 1 is a number:\n${out}`);
-    assert.ok(!/<\$\$[^|]*-numbered/.test(out), `(i) is a number:\n${out}`);
+    assert.ok(!/<\$\$[^|]*-numbered/.test(out), `(i) and (A.1) are numbers:\n${out}`);
+    assert.match(out, /<lemma[^>|]*\+numbered/, `Lemma A.1 is a number:\n${out}`);
     // A label of words only holds no number: with an id, -numbered; with none, nothing is added.
     assert.match(out, /<table #[\w:-]*T1[^>|]*-numbered/, out);
     assert.ok(!/<aside[^>|]*\+numbered/.test(out), `"Key points" is no number:\n${out}`);
