@@ -89,18 +89,17 @@ cap keeps the vocabulary small and the output predictable.
 
 <# Inline formatting, and math #>
 
-Inside a paragraph, <`**bold**`> is <b | bold>, <`*italic*`> is <i | italic>, and backticks
-give <`inline code`> — all plain Markdown, unchanged. Enscribe does not reinvent
+Inside a paragraph, <`<b | bold>`> is <b | bold>, <`<i | italic>`> is <i | italic>, and <inline-code><`code`></inline-code>
+gives <`code`>; Markdown's <`**bold**`>, <`*italic*`> and backticks give the same. Enscribe does not reinvent
 the things Markdown already does well; it delegates them and adds only what is
 missing. The first addition you reach for in scholarly prose is mathematics.
-Inline math uses LaTeX dollar signs: typing <`$\varphi = (1 + \sqrt{5})/2$`> sets
+Inline math is written between dollar signs: typing <`<$\varphi = (1 + \sqrt{5})/2$>`> sets
 the golden ratio, <$\varphi = (1 + \sqrt{5})/2$>, right in the run of text.
 Everything between the dollars is handed to KaTeX, the same engine many journals
 use.<note | KaTeX renders math to HTML and CSS rather than to an image or to
 MathML, so the result is selectable, searchable text that scales with the
-surrounding type. The canonical tag form of inline math is <`<$ ... $>`>; the
-<`$...$`> you just saw is the Markdown-style shorthand for it, and the two produce
-identical output.> Delegating the hard parts — math, syntax highlighting,
+surrounding type. The tag form of inline math is <`<$ ... $>`>, as you just saw;
+Markdown's <`$...$`> is a shorthand for it, and the two produce identical output.> Delegating the hard parts — math, syntax highlighting,
 citation formatting — is a deliberate stance: Enscribe owns the vocabulary, not
 the typesetting of every embedded language.
 
@@ -145,11 +144,11 @@ scaffolding — the element, the header row, the cells — for you. The source b
 produced <ref @tab:layers>:
 
 <```
-<table #tab:layers csv caption="..." |
+<table #tab:layers csv caption="...">
 Form,Keystrokes,Carries an id,Round-trips from eHTML
 Canonical,most,yes,yes
 ...
->
+</table>
 ```>
 
 The first line is the header; each line after it is a row. The <`caption`>
@@ -169,7 +168,7 @@ fit it.
 
 <# A figure #>
 
-A <`<figure>`> interrupts the text flow, carries an optional caption, and is
+A <`<fig>`> interrupts the text flow, carries an optional caption, and is
 numbered automatically — you never type the number. Figures, tables, code blocks,
 and the rest share this one <i | frameable> capability, so they all behave the same
 way: caption below, number folded in, an optional border. The image source can be
