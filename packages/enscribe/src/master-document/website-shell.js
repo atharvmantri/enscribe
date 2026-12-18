@@ -17,7 +17,7 @@
 // This module is a PURE string builder (no fs), like composeBookBody / pageShell — the caller
 // (the CLI static-website build) reads default.css and passes it in.
 
-import { WEBSITE_NAV_CSS, WEBSITE_DROPDOWN_JS } from '../interpreter/assets/website-nav-asset.js';
+import { WEBSITE_NAV_CSS, WEBSITE_DROPDOWN_JS, BAR_HEIGHT_JS } from '../interpreter/assets/website-nav-asset.js';
 import { SETTINGS_PANEL_JS } from '../interpreter/assets/settings-panel.js';
 import { pageEditorScripts } from '../interpreter/assets/page-editor-asset.js';
 import {
@@ -220,6 +220,10 @@ export function buildWebsiteDslHead(dslNames) {
  *        other value ('auto'/absent/invalid) stamps nothing: the page follows prefers-color-scheme. The
  *        reader-tier switch overrides locally on top, unchanged.
  * @returns {string} a standalone `<html>` document.
+ *
+ * The top bar's height is measured right after the bar (#782; BAR_HEIGHT_JS, the static counterpart of the live
+ * shell's bindBarHeight() call): the page below it is laid out, and scrolled to a heading's address, with that
+ * height already said; a script at the end of the body ran after the browser had scrolled.
  */
 export function composeWebsiteShellPage({ defaultCss, title, topBar, content, dslHead = '', headMeta = '', themeVariant, sidebar = '', themeCss = '', pageEditor = null }) {
   const variantAttr = themeVariant === 'light' || themeVariant === 'dark'
@@ -251,6 +255,7 @@ ${universalHeadStyle(defaultCss)}
 <body>
 <div class="enscribe-site">
 ${topBar}
+<script>${BAR_HEIGHT_JS}</script>
 ${body}
 </div>
 ${SHELL_BODY_SCRIPTS}${editor.open ? `\n${editor.open}` : ''}${dslHead ? `\n${dslHead}` : ''}

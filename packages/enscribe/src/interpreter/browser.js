@@ -61,7 +61,7 @@ import { classifyDocType } from './lib/classify-doc-type.js';
 import { injectBookNavStyles, bindBackToTop } from './assets/book-nav-asset.js';
 import {
   injectWebsiteNavStyles, buildWebsiteTopBar, buildWebsiteSidebar, composeWebsiteShell,
-  setActivePage, bindWebsiteNavDismiss, buildShellActions, SHELL_ACTIONS_CSS,
+  setActivePage, bindWebsiteNavDismiss, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
 import { bindSettingsPanel, buildDocumentTier, gearControlSpecs, readerVariant } from './assets/settings-panel.js';
 import { readersState, readersChange, sayStatus } from './assets/page-editor-asset.js';
@@ -1880,6 +1880,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // across every content swap and never double-binds (the static shell gets the same via WEBSITE_DROPDOWN_JS).
   bindWebsiteNavDismiss();
   bindSettingsPanel();   // #430: the reader-tier gear (settings live on documentElement → survive page swaps)
+  bindBarHeight();   // #782: the persistent bar's height, measured, for the scroll padding and the rails (the static shell runs BAR_HEIGHT_JS)
   const contentRegion = root.querySelector('[data-enscribe-content]');
 
   // Per-page render (website.md Phase 2, lazy). An ARTICLE page renders its source over a FRESH read-through
