@@ -19,7 +19,7 @@ It isn't another Markdown flavor or another app. Instead, Enscribe leverages HTM
 * Tables
 * Equations
 * Drawings<note | Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. <a what-works | What works today>.>
-* External artifacts (data, images, code files, etc.)
+* External artifacts (data, images, code files, etc.)<note | Showing code kept in a file of its own is planned; today a listing's code is written in the document. <a what-works | What works today>.>
 
 # Why not just HTML or Markdown?
 

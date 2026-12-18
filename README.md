@@ -26,7 +26,7 @@ It isn't another Markdown flavor or another app. Instead, Enscribe leverages HTM
 * Tables
 * Equations
 * Drawings[^1]
-* External artifacts (data, images, code files, etc.)
+* External artifacts (data, images, code files, etc.)[^2]
 
 ## Why not just HTML or Markdown?
 
@@ -42,7 +42,7 @@ If you prefer your own text editor, you can also keep the document as a plain .e
 
 ## What works today, and what is coming
 
-Enscribe supports a growing list of features and will eventually run code inside the document.[^2] Most everyday Markdown works too. You can import documents you already have from MS Word, LaTeX, Quarto, R Markdown, and JATS, and Enscribe faithfully exports to major formats such as LaTeX, Quarto, JATS, BITS, and MS Word.[^3]
+Enscribe supports a growing list of features and will eventually run code inside the document.[^3] Most everyday Markdown works too. You can import documents you already have from MS Word, LaTeX, Quarto, R Markdown, and JATS, and Enscribe faithfully exports to major formats such as LaTeX, Quarto, JATS, BITS, and MS Word.[^4]
 
 ## Where to start
 
@@ -50,37 +50,39 @@ Read more details in the [authoring guide][authoring-guide], or [try it now!][tr
 
 [^1]: Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. [What works today][what-works].
 
-[^2]: Running code inside a document is planned, not built yet. [What works today][what-works].
+[^2]: Showing code kept in a file of its own is planned; today a listing's code is written in the document. [What works today][what-works].
 
-[^3]: Import from Word works today. Export to Word is planned: today Enscribe exports to Quarto, LaTeX and JATS, and to BITS for a book. [What works today][what-works].
+[^3]: Running code inside a document is planned, not built yet. [What works today][what-works].
+
+[^4]: Import from Word works today. Export to Word is planned: today Enscribe exports to Quarto, LaTeX and JATS, and to BITS for a book. [What works today][what-works].
 
 <!-- The site's pages, for links in the words above and in the rest of this file: write [words][page name]. Their addresses are made from the address the docs build is given (--site-url, in the root package.json's build:site script). -->
 
-[home]: https://enscribejs.github.io/enscribe/
+[home]: https://enscribe.org/
 
-[bring-your-document]: https://enscribejs.github.io/enscribe/import-and-export/bring-your-document/
+[bring-your-document]: https://enscribe.org/import-and-export/bring-your-document/
 
-[import-export]: https://enscribejs.github.io/enscribe/import-and-export/import-export/
+[import-export]: https://enscribe.org/import-and-export/import-export/
 
-[interchange]: https://enscribejs.github.io/enscribe/import-and-export/interchange/
+[interchange]: https://enscribe.org/import-and-export/interchange/
 
-[jats]: https://enscribejs.github.io/enscribe/import-and-export/jats/
+[jats]: https://enscribe.org/import-and-export/jats/
 
-[design]: https://enscribejs.github.io/enscribe/design/
+[design]: https://enscribe.org/design/
 
-[authoring-guide]: https://enscribejs.github.io/enscribe/authoring-guide/
+[authoring-guide]: https://enscribe.org/authoring-guide/
 
-[enscribe-vocabulary]: https://enscribejs.github.io/enscribe/reference/enscribe-vocabulary/
+[enscribe-vocabulary]: https://enscribe.org/reference/enscribe-vocabulary/
 
-[ehtml]: https://enscribejs.github.io/enscribe/reference/ehtml/
+[ehtml]: https://enscribe.org/reference/ehtml/
 
-[theming]: https://enscribejs.github.io/enscribe/theming/
+[theming]: https://enscribe.org/theming/
 
-[try-it]: https://enscribejs.github.io/enscribe/try-it/
+[try-it]: https://enscribe.org/try-it/
 
-[what-works]: https://enscribejs.github.io/enscribe/about/what-works/
+[what-works]: https://enscribe.org/about/what-works/
 
-[contributors]: https://enscribejs.github.io/enscribe/about/contributors/
+[contributors]: https://enscribe.org/about/contributors/
 
 <!-- END made from the home page -->
 

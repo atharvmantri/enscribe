@@ -11,6 +11,7 @@
 //   3. pageAddresses() gives each page the path the static build writes it at (one rule, the build's).
 //   4. The committed README: its marked lines say where to edit, and what stands between them is what the home
 //      page makes.
+//   4a. The page "What Works Today": every row works or is planned, a planned row links its issue; its table has no number.
 //   5. A website's <meta> classes go on the top bar's brand: buildWebsiteTopBar, every page of the static build,
 //      and the live site (jsdom). One way to say "this is a one-colour mark" (render-quality RQ-FRM-S8).
 //
@@ -231,11 +232,47 @@ export async function run_tests() {
     });
     assert.equal(readmeRegion(readme), made, 'between the marked lines stands what the home page makes');
     checkReferenceLabels(readme);   // every [words][page] the README uses names a page
+    // The command package's README links to the site by hand (it is not generated): it links to the address the docs
+    // build is given, so a change of address cannot leave it behind unseen.
+    const cliReadme = readFileSync(join(ROOT, 'packages', 'cli', 'README.md'), 'utf8');
+    const site = siteUrlOfBuild(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    // A link whose path is a page's path is a link to that page: it must be the page's address at the build's address.
+    const sitePages = pageAddresses({ masterSource: readFileSync(join(docs, 'index.emd'), 'utf8'), masterDir: docs }).filter((p) => p.path !== '');
+    const siteLinks = [...cliReadme.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1])
+      .map((u) => ({ u, page: sitePages.find((p) => new URL(u).pathname.endsWith(`/${p.path}/`)) })).filter((l) => l.page);
+    assert.ok(siteLinks.length > 0, 'the command package\'s README links to pages of the site');
+    for (const { u, page } of siteLinks) assert.equal(u, `${site}${page.path}/`, `the command package's README links to "${page.title}" at the build's address`);
     throwsNaming(() => checkReferenceLabels(`${readme}\nSee [the guide][no-such-page].\n`), /no-such-page/, 'a hand-written link to no page: it fails, naming it');
     const outside = readme.replace(readmeRegion(readme), '');
     assert.ok(!outside.includes(siteUrlOfBuild(readFileSync(join(ROOT, 'package.json'), 'utf8'))),
       'the site\'s address is not written by hand outside the marked part: the hand-written parts link through its definitions');
     console.log('PASS: front-door — the committed README holds the home page\'s words, and says where to edit them');
+  }
+
+  // ── 4a. The page "What Works Today" (notes/specs/documentation.md, its row) ────────────────────
+  // Every row says that it works or that it is planned, and a planned row links the issue that plans it: a row that
+  // says something is not there ("not", "n't") must say it is planned. Its table carries no number: a "Table 1." with
+  // nothing after it reads as a mistake (reply 19).
+  {
+    const page = join(ROOT, 'docs-source', 'what-works', 'index.emd');
+    const lines = readFileSync(page, 'utf8').split('\n');
+    const first = lines.findIndex((l) => l.startsWith('|'));
+    const table = lines.slice(first, lines.findIndex((l, i) => i > first && !l.startsWith('|')));   // the table: its lines, together
+    const rows = table.slice(1).filter((l) => !/^\|[\s:|-]*$/.test(l));   // past the header, without the delimiter row (`|---|`, `|:--|`)
+    assert.ok(first >= 0 && rows.length > 0, 'the page has its table');
+    for (const row of rows) {
+      const [, what, today] = row.split(/(?<!\\)\|/).map((c) => c.trim());
+      const planned = /\bplanned\b/i.test(today);
+      assert.ok(/\bworks?\b/i.test(today) || planned, `"${what}": says that it works or that it is planned (${today})`);
+      assert.ok(planned || !/\bnot\b|n't\b/i.test(today), `"${what}": says something is not there, so it says it is planned (${today})`);
+      if (planned) assert.match(today, /issues\/\d+/, `"${what}": planned, so it links the issue that plans it`);
+    }
+    const r = invoke(['render', page]);
+    assert.equal(r.code, 0, r.err);
+    const body = r.out.slice(r.out.indexOf('<article-body'), r.out.indexOf('</article-body>'));   // the stylesheet inlined above names <table-label> too
+    assert.ok(body.includes('<table'), 'the body holds the table');
+    assert.ok(!body.includes('<table-label'), 'its table carries no number');
+    console.log(`PASS: front-door — What Works Today: ${rows.length} rows, each working or planned with its issue; the table has no number`);
   }
 
   // ── 5. A website's <meta> classes go on the top bar's brand ────────────────────────────────────

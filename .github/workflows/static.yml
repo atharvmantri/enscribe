@@ -51,12 +51,14 @@ jobs:
         # .nojekyll stops Pages Jekyll-processing the built tree (which has underscore-prefixed paths a
         # Jekyll build would drop).
         #
-        # #394 W10: the CNAME step (`echo 'enscribe.org' > site/CNAME`) is intentionally DROPPED for now.
-        # This send serves on the default `*.github.io` URL ("github for now"). Stamping a CNAME for a
-        # domain that does not resolve is a latent 301-to-dead-domain landmine the moment a custom domain
-        # is ever set in Settings → Pages. Re-add the CNAME line (and set the domain in Settings → Pages)
-        # ONLY when DNS for enscribe.org points at Pages — Ariel's enscribe.org-at-release-time decision.
-        # With it, change the site's address the build is given (`--site-url` in package.json's build:site, #824).
+        # The site's domain, enscribe.org, is set in the repository's Pages settings (Settings → Pages).
+        # A site that a workflow publishes takes its name from there: GitHub's guide to custom domains says
+        # a CNAME file is not needed then, and is ignored. So this workflow writes none (#394 W10's step
+        # stays dropped). The address the build is given is `--site-url` in package.json's build:site (#824),
+        # and `npm run docs:gen` makes the README's links from it. If the domain ever changes, change it in
+        # the settings and there, and in the places that write it by hand: the build's default address
+        # (DEFAULT_SITE_BASE_URL in packages/cli/src/static-website.js, #727, and the test that holds it),
+        # packages/cli/README.md (a test holds its links to the build's address) and CITATION.cff.
         run: |
           touch site/.nojekyll
       - name: Setup Pages

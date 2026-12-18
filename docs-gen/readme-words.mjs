@@ -144,8 +144,9 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
 }
 
 /**
- * The site's address: the one the docs build is given, `--site-url` in the root `build:site` script — the one
- * place it is written (#829) — read as the command reads it (`--site-url <address>`, through its siteAddress).
+ * The site's address: the one the docs build is given, `--site-url` in the root `build:site` script — the place
+ * the README's links take it from (#829) — read as the command reads it (`--site-url <address>`, through its
+ * siteAddress).
  * Ends in `/`.
  * @param {string} packageJson - the root package.json's text
  */
