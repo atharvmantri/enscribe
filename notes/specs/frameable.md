@@ -358,7 +358,11 @@ the construct, never an inner element nested in an outer one:
   with the title as `<figcaption class="title">` (top) and the caption as
   `<figcaption>` (bottom, with the number-label folded in). Table-family members
   (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`; external DSLs
-  (`<diagram>`) place a sibling `<figcaption>`.
+  (`<diagram>`) place a sibling `<figcaption>`. A table's caption of one paragraph
+  stands on its label's line, "Table 1. Its caption", whichever spelling gave it
+  (`caption=` on a table that ends in `/>` or in `</table>`, a `<caption>`); a
+  caption of several paragraphs keeps them (#859). A figure's caption keeps its
+  paragraph.
 - **`<aside>`** keeps the semantic `<aside>` element. Its title and caption are
   `<p class="title">` (top) and `<p class="caption">` (bottom) — the same
   `.title` / `.caption` styling hooks the figure family uses, because

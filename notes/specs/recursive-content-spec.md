@@ -79,7 +79,9 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   tag whose body is kept as written (a table's data or rows, a drawing, a diagram's source, a
   minipage's own document), the child is carried on the tag, in `parts`, as a data table carries
   its parsed cells: the shared walkers descend it, so a note, a reference or a citation in it is
-  found where the document's are, and in its order.
+  found where the document's are, and in its order. Being beside the body, it stays when what
+  the body is changes: a table whose rows are stored data (`src="@id"`) keeps its caption when
+  the rows are put in its body (#859).
 - **A table written in HTML.** Its body is content (its cells are read as text), so a `<caption>`
   that opens it is its caption: it is taken out of the body and read the same way, into `parts`
   (#515). A table written as data or in Markdown keeps #668's rule: a `<caption>` written inside
