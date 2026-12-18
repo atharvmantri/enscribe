@@ -185,6 +185,13 @@ shorthand_examples:
       The `id` enables cross-referencing with `<ref @elephant>` (or the
       canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
       label; the figcaption gets a "Figure N." label span prepended.
+  - source: '<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>'
+    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>'
+    notes: |
+      `width=50%` gives the picture half the column's width; its caption
+      keeps the column's. The width rides the <img> as one custom property,
+      which the stylesheet applies; `data-width` keeps the document's word.
+      With no label it has no number.
   - source: |
       <fig #revenue-table type=table |
       <table>

@@ -3420,6 +3420,11 @@ const _fig = Object.freeze({
         "notes": "The `id` enables cross-referencing with `<ref @elephant>` (or the\ncanonical `<ref @fig:elephant>` colon-prefix form). Numbered by its\nlabel; the figcaption gets a \"Figure N.\" label span prepended.\n",
       },
       {
+        "source": "<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>",
+        "ehtml": "<figure data-width=\"50%\"><img alt=\"An adult African elephant, half as wide as the column.\" src=\"elephant.jpg\" style=\"--enscribe-picture-width: 50%\"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>",
+        "notes": "`width=50%` gives the picture half the column's width; its caption\nkeeps the column's. The width rides the <img> as one custom property,\nwhich the stylesheet applies; `data-width` keeps the document's word.\nWith no label it has no number.\n",
+      },
+      {
         "source": "<fig #revenue-table type=table |\n<table>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>$100M</td></tr>\n  <tr><td>Q2</td><td>$120M</td></tr>\n</table>\nQuarterly revenue for fiscal year 2024.\n>\n",
         "ehtml": "<figure data-figure-type=\"table\" id=\"revenue-table\"><figcaption><figure-label>Figure 1.</figure-label><table><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table><p>Quarterly revenue for fiscal year 2024.</p></figcaption></figure>",
         "notes": "A figure without src and with no caption given apart: everything it\nholds is its caption, the table included. To make the table the\nfigure's body and the line its caption, give the caption apart\n(`caption=` or a <caption> child).\n",
