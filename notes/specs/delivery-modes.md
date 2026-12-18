@@ -653,13 +653,17 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   background, and the help that closes a tag, which stays out of literal text. It knows the signs from the parser's
   own table of them (`core/tagname-sigil-map.js`), which the parser's tag finder reads too, so the two cannot differ
   on what a sign is: the signs of sections, math and code, the footnote's `^`, the list items' `-` and `*`, and the
-  shortcuts' `^` and `_` with their braces. It ends a tag's words by the finder's rule (`shorthand-syntax.md`,
-  "Closing rules — Short form"): a backslash makes the next character one with it, a span of code or math is read
-  whole, a nested sign is read to its mirrored closer, any other `<` that begins a construct opens one, which a `>`
-  closes, and a `>` at the top closes the tag. An opening ends at its first bar or `>` outside quotation marks. It is
-  tested against the parser on every stored document (the docs, both packages' fixtures, the imported ones), as the
-  literal places are: every tag the parser reads has its opening and its closer grey, and its words not; nothing
-  outside a tag is grey.
+  shortcuts' `^` and `_` with their braces; and the void tags and the containers that nest in their own name
+  (`core/tag-forms.js`). It ends a tag's words by the finder's rule (`shorthand-syntax.md`, "Closing rules — Short
+  form"): a backslash makes the next character one with it, a span of code or math is read whole, a nested sign is read
+  to its mirrored closer, any other `<` that begins a construct opens one, which a `>` closes, and a `>` at the top
+  closes the tag. In a list item, a tag's words stop at the next item, where a tag left open is unclosed (#484). A named
+  tag's opening ends at its first bar or `>` outside quotation marks; a sign's holds arguments and a bar only where the
+  grammar reads arguments (`<$$ #eqn:x | …`), which the reading asks the grammar itself, so a bar in math stays math.
+  Every long form ends by one rule, the literal elements' (below), and its words are read again as the parser reads
+  them again; a closer that closes no long form is not a mark. It is tested against the parser on every stored document
+  (the docs, both packages' fixtures, the imported ones), as the literal places are: every tag the parser reads has its
+  opening and its closer grey, and its words not; nothing outside a tag is grey.
 - **Math has no background, as the page does not show it as code, but nothing begins in it either.** The parser reads
   it as it stands, so a backtick or a `<b>` in it is math: in a sigil (`<$ … $>`, `<$$ … $$>`) and in a tag named for
   it, long (`<inline-math>…</inline-math>`) or with a bar (`<inline-math | …>`).
