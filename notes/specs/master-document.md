@@ -371,7 +371,8 @@ Site chrome is minimal and mostly metadata:
   not per-page).
 - The **top bar** stays at the top of the window while the page scrolls, so what stands below it asks how tall
   it is (#782). In a wide window, 900 px and up, where the rails stay beside the page too, the website says so
-  once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`), 3.75rem. The bar is at
+  once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`), in the website's
+  stylesheet (`WEBSITE_NAV_CSS`), the one place its value is written. The bar is at
   least that tall, its menu wrapping inside it rather than adding a row below the brand; the rails and the
   floating docks stick below it; and a heading opened by its address (from a contents list, a `#` link or
   another page) stands below it with a little room, because the page, the element that scrolls, keeps that
