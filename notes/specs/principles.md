@@ -64,8 +64,8 @@ The rules that follow from it:
   nothing is marked in the page (#401, #561). A few `<config>` keys decide
   how the source is read rather than how it looks (`strict-mode`, which chooses the registers read,
   is one): a bad value there also gets only the warning, and the page shows the source as the default
-  reads it. (Most boolean `<config>` keys read an unrecognized word as `true` instead of the default:
-  a fault, #529.) A document's type and a book part's type are not settings: they say what the
+  reads it. A value that was warned about is no setting at all (#529), so every reader applies its
+  default, as the warning says. A document's type and a book part's type are not settings: they say what the
   document is, so a mistyped one is a mistake in the content and owes both channels (#586).
 
 - **Something a tag may not hold → a flag, and nothing refused.** A tag given content its declaration

@@ -58,7 +58,8 @@ There are exactly two places a person changes display settings, and they are dif
   other pick writes the explicit value. Read-back holds in the other direction too: each control
   initializes from the document's current `<config>`, and a pinned value the picker does not offer
   (say `toc-depth=9`) shows as a one-off option — the control never misreports a real pin as
-  "Default". Each control carries an **info affordance** whose text (description, accepted values,
+  "Default". A value its key does not take (`toc=yes`) is no setting (#529), so it shows as
+  "Default", which is what the page does. Each control carries an **info affordance** whose text (description, accepted values,
   default) comes from `config-options-doc.js` — the same source the docs-site options reference
   generates from, so the two cannot drift; no external docs link is used (the shipped chrome knows
   no docs-site URL, and the options page has no per-key anchors).

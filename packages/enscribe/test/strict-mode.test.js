@@ -149,4 +149,11 @@ export async function run() {
     assert.ok(!h.includes('*foo*') && !hasFlagCss(h), 'an invalid strict-mode value falls back to off');
     console.log('PASS: #36 — an unrecognized strict-mode value falls back to off');
   }
+
+  // ── #529: a later wrong word is no setting, so the mode goes back to off, as its warning says ──
+  {
+    const h = html(cfg('sigil') + '<config strict-mode=tue />\n\n*foo*');
+    assert.ok(!h.includes('*foo*') && !hasFlagCss(h), 'sigil, then a wrong word: the default, off, applies (Markdown is read)');
+    console.log('PASS: #529 — a later wrong strict-mode word puts the mode back to off');
+  }
 }
