@@ -45,6 +45,33 @@ After the metadata you simply write. A blank line starts a new paragraph,
 exactly as in Markdown. That part you know — so the rest of this guide is the
 parts you don't.
 
+<# If you would rather write Markdown #>
+
+This section is written in Markdown on purpose: press **Edit**, and you will see it as you would
+type it in any Markdown file. If you do not need the extra features, Markdown is enough. A heading,
+a block of code and a table work as you know them.
+
+## A smaller heading
+
+A block of code, between two lines of three backticks:
+
+```python
+rate = 0.107
+print(rate)
+```
+
+A table, its rows between bars:
+
+| You write | You get |
+|---|---|
+| `#` at the start of a line | a heading |
+| three backticks on a line of their own | a block of code |
+| rows between bars, and a line of dashes under the first | a table |
+
+What Markdown alone does not give are the extra features: a label to refer to, numbers, captions,
+citations. For those you write Enscribe's tags, as the rest of this page does; the
+<a authoring-guide | Authoring Guide> shows each.
+
 <# Sections come in three forms #>
 
 A heading can be written three ways, and all three compile to the <i | same> thing —
@@ -244,6 +271,8 @@ the shorthand lifts to it, and where JATS fits — read the
 depth, and the <b | eHTML Reference>, cataloguing the output vocabulary, are the
 next documents to land on this site. Until then, the best next step is one button
 away: press <b | Edit>, keep editing, and watch what changes.
+
+<config number-tables=labeled />
 
 <data>
 <library>
