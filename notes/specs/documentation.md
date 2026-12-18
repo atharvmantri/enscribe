@@ -105,6 +105,12 @@ deliberately narrow:
 - Such a chapter is still bound by the docs-clean guard — it must build with zero unexplained
   diagnostics, in pure Enscribe shorthand (no raw HTML) — its own text; its examples may show any
   form an author may write ("Generation rules", the paragraph before rule 1).
+- Its examples are typed twice: the source in a code block labelled `#code:<name>`, and what the
+  source makes in a box labelled `#mp:<name>`. A check in `docs:check`
+  (`docs-gen/check-example-pairs.mjs`, #808) pairs each code block with the box of the same name, on
+  every docs page, and fails when their texts differ. A box that shows something other than its
+  source takes a name of its own (the multi-file chapter's `#mp:mf-model-1-as-one-file`, which shows
+  the one file its source stands for), so the check has no list of exceptions.
 
 This is the *only* exception to "generated, never hand-edited," reserved for genuinely conceptual
 material — a mental model, a worked cross-cutting example — that has no per-element home.
