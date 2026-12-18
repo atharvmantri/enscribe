@@ -25,7 +25,7 @@ The schematic in <ref @fig:map> sketches the iteration, and equation <ref @eqn:f
 <fig #fig:map src=iteration.png | The iteration approaching its fixed point.>
 </code-block>
 
-<minipage #mp:sh-showcase-1>
+<minipage #mp:sh-showcase-1 -numbered>
 <meta type=article>
 <title | On the Convergence of Iterative Maps>
 <author | A. Researcher>
@@ -73,7 +73,7 @@ sd,0.98>
 <aside type=tip | Standardize residuals before comparing across models.>
 </code-block>
 
-<minipage #mp:sh-showcase-2>
+<minipage #mp:sh-showcase-2 -numbered>
 <section #sec:method | Method>
 
 <definition #def:residual | The *residual* is the difference between observed and predicted values.>
