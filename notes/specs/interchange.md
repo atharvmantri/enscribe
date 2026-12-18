@@ -3247,8 +3247,10 @@ same way, with the reader that read the file.
   when the tree holds either. A call that does not finish changes nothing: each text keeps
   its words, and the run says why, once.
 - **What a reading keeps** is what the element keeps: a callout's title keeps its markup (an
-  aside's `<title>`), a float's caption keeps it, and a statement's name keeps its words, its
-  row saying the line of every format where it held markup (#850).
+  aside's `<title>`), a figure's and a listing's caption keep it, a table's caption written as
+  its data's `caption=` keeps its words, as for any table whose caption holds markup
+  (`table-caption-markup` says so), and a statement's name keeps its words, its row saying
+  the line of every format where it held markup (#850).
 
 ## Relationship to existing subsystems
 
