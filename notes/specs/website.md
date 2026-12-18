@@ -209,11 +209,24 @@ live surface (below), follows the same rule: the site's own icons, or none.
 The site's domain is set in the repository's Pages settings: a site that a workflow publishes takes its name from
 there, and needs no CNAME file, so the deploy workflow writes none.
 
-The docs site's icons and shared picture live in **`docs-source/assets/`**, its own `assets/` folder, and ship into
-`site/assets/` with the rest of that folder: the build reads the folder once, for what a page names, and the command
-copies the same folder, a link as the file it points to, so a page names only files the built site holds. They are
-not in any engine-package asset list, since they are a property of *this site*, not of the engine. The committed
-brand masters and the freeze rule for the rasters are recorded in `brand/README.md`.
+**A site's own `assets/` folder** (beside its main file) is read once, by the build, for what a page names, and the
+command copies that same folder into the built site, a link as the file or folder it points to, so a page names only
+files the built site holds. What cannot be copied is said, one line each, naming it and what it is, and nothing else is
+done about it (reply 22: "Just report what actually happened"; a file the author put there and that does not arrive on
+the site does not vanish without a word):
+
+- a link that points to nothing: "assets/old-logo.png is a link that points to nothing, so it was not copied";
+- a link that leads round in a loop, and a link to a folder that holds it (followed, it would never end);
+- an entry that is neither a file nor a folder;
+- `assets` itself when it is a link to nothing, or not a folder.
+
+`--quiet` silences these lines, as it does the build's other warnings. A link to a folder beside it is copied, under
+its own name, as the folder is under its. A file or folder the build may not read stops it, with a clean error naming
+it, as any file that cannot be copied does.
+
+The docs site's icons and shared picture live in **`docs-source/assets/`**, its own `assets/` folder, and ship with
+it. They are not in any engine-package asset list, since they are a property of *this site*, not of the engine. The
+committed brand masters and the freeze rule for the rasters are recorded in `brand/README.md`.
 
 The **live surface** renders client-side and is document-type-agnostic at emit time, so a per-page
 description / OpenGraph card is not meaningful there; giving its shell a favicon is a tracked follow-on, under the
