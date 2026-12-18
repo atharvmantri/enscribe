@@ -5,8 +5,9 @@
 import { markdownLineEnding, markdownSpace } from 'micromark-util-character'
 import { factorySpace } from 'micromark-factory-space'
 import { makeHeldParagraph } from './held-paragraph.js'
-import { SIGIL_TO_TAGNAME } from '../core/tagname-sigil-map.js'
+import { SIGIL_TO_TAGNAME, FOOTNOTE_SIGN, ITEM_SIGNS, SHORTCUT_SIGNS, SHORTCUT_BRACES } from '../core/tagname-sigil-map.js'
 import { FOOTNOTE_SIGIL_TAGNAME } from './from-markdown.js'
+import { VOID_ELEMENTS, SELF_NESTABLE_CONTAINERS } from '../core/tag-forms.js'
 
 /**
  * The one close rule of every construct the finder claims: its source ends at its closer
@@ -79,11 +80,15 @@ const PIPE = 124      // |
 const SLASH = 47      // /
 const SQUOTE = 39     // '
 const DQUOTE = 34     // "
-const CARET = 94      // ^
-const UNDERSCORE = 95 // _
-const OPEN_BRACE = 123  // {
-const CLOSE_BRACE = 125 // }
 const BACKSLASH = 92    // \
+
+// The signs, read from the one table of them (core/tagname-sigil-map.js), which the editor's reading of
+// a source reads too (#815): the two cannot differ on what a sign is.
+const charCode = (sign) => sign.charCodeAt(0)
+const FOOTNOTE = charCode(FOOTNOTE_SIGN)                                   // ^ after a <: `<^ …>`
+const SHORTCUT_CHARS = new Set(Object.keys(SHORTCUT_SIGNS).map(charCode))  // ^ and _ before a brace
+const OPEN_BRACE = charCode(SHORTCUT_BRACES.open)                          // {
+const CLOSE_BRACE = charCode(SHORTCUT_BRACES.close)                        // }
 
 // Registered sigil characters. The finder uses this to distinguish sigil tags
 // from named tags. Extend here when new sigils are added (e.g., $ for math).
@@ -92,33 +97,14 @@ const BACKSLASH = 92    // \
 // position by their own tokenizer below — never inline like `<# … #>` /
 // `<$ … $>`. That block-scoping is what keeps prose `<-`/`->` (R `x <- y`,
 // arrows) safe. See notes/specs/lists.md §"Recognition".
-const SIGIL_CHARS = new Set([35, 36, 96]) // #, $, `
+const SIGIL_CHARS = new Set(Object.keys(SIGIL_TO_TAGNAME).map(charCode)) // #, $, `
 
-// Void elements (#275): a void tag renders to a NATIVE HTML void element (no closing-tag form) —
-// `<hr>` today. Its bare form (`<hr>`, `<hr type=scene-break>`) must self-close, NOT be read as a
-// long-form opener awaiting a `</hr>` that never comes (which would greedily swallow the rest of the
-// document and error). The long-form tokenizer rejects a void tag name so the named-tag tokenizer
-// claims the short form (bare / slash / kwargs), exactly as it already does for the `<hr />` slash
-// form. NOTE this is NARROWER than the vocab's `content: none` set: `<config>` is also content:none
-// but is a NON-native apparatus element that IS authored in long-form (`<config attrs>…</config>`),
-// so it must stay long-form-eligible — only native HTML voids (is_html_native + an HTML void element)
-// belong here. Hardcoded (the boundary finder stays registry-free); `test/void-elements.test.js`
-// guards it against the vocab so a newly-added native-HTML-void element fails loudly until listed.
-export const VOID_ELEMENTS = new Set(['hr'])
-
-// Long-form containers whose SAME-NAME nesting is depth-counted by the boundary finder: a nested
-// `<tag>…</tag>` balances so the inner `</tag>` binds to the inner open, not the outer (#292). Every
-// other long-form tag keeps first-close-closes-outer (`<b>a<b>b</b>c</b>` → the first `</b>` closes the
-// outer). One source of truth for the gate; the depth-count machinery downstream is generic over the
-// opener's tag name. TRAJECTORY (coding-conventions §1/§3): two members is the right size for an explicit,
-// commented set; if it grows beyond {list, nav-group}, derive it from a vocab property (e.g.
-// `self_nestable`) with a load-time equality guard rather than hand-encode a larger literal — flagged here,
-// not built, for two members.
-export const SELF_NESTABLE_CONTAINERS = new Set(['list', 'nav-group'])
+// Void elements and the self-nestable containers: the finder's tables of tag forms, in core/tag-forms.js, which the
+// editor's reading of a source reads too (#815). Passed on for those who read them here.
+export { VOID_ELEMENTS, SELF_NESTABLE_CONTAINERS }
 
 // Open list-item marker chars for the flow-only `<li>` / `<->` / `<*>` tokenizer.
-const DASH = 45  // -
-const STAR = 42  // *
+const ITEM_CHARS = new Set(ITEM_SIGNS.map(charCode)) // - *
 const LI_L = 108 // l
 const LI_I = 105 // i
 
@@ -136,7 +122,7 @@ function isAsciiAlphaCode(code) {
  */
 function opensConstruct(code, sigils) {
   if (isAsciiAlphaCode(code)) return true
-  return sigils && code !== null && (SIGIL_CHARS.has(code) || code === CARET)
+  return sigils && code !== null && (SIGIL_CHARS.has(code) || code === FOOTNOTE)
 }
 
 /** @param {Code} code */
@@ -233,8 +219,7 @@ export function enscribeSyntax({ sigils = true, inlineTags = NO_TAGS } = {}) {
       [LT]: textConstructs,
       // `^{}` / `_{}` sup/sub shortcuts stay live in EVERY mode (incl. canonical):
       // they are TeX shortcuts, not part of the sigil register (#36 design call).
-      [CARET]: [{ tokenize: tokenizeShortcutTag }],
-      [UNDERSCORE]: [{ tokenize: tokenizeShortcutTag }],
+      ...Object.fromEntries([...SHORTCUT_CHARS].map((char) => [char, [{ tokenize: tokenizeShortcutTag }]])),
     },
   }
 }
@@ -433,7 +418,7 @@ function tagContent(effects, { close, eof }) {
       const [two, one] = code === DOLLAR ? [SPAN_DOLLAR_2, SPAN_DOLLAR_1] : [SPAN_GRAVE_2, SPAN_GRAVE_1]
       return effects.attempt(two, content, effects.attempt(one, content, literal))(code)
     }
-    if ((code === CARET || code === UNDERSCORE) && depth === 0) {
+    if (SHORTCUT_CHARS.has(code) && depth === 0) {
       effects.consume(code)
       return afterShortcutChar
     }
@@ -486,7 +471,7 @@ function tagContent(effects, { close, eof }) {
     if (
       isAsciiAlphaCode(code) ||
       (code !== null && SIGIL_CHARS.has(code)) ||
-      code === CARET ||   // a nested `<^ …>` footnote sigil (#416) balances like any tag
+      code === FOOTNOTE ||   // a nested `<^ …>` footnote sigil (#416) balances like any tag
       code === SLASH
     ) {
       return nestedConstruct(code)
@@ -854,7 +839,7 @@ function makeCaretTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
 
     /** @param {Code} code — char after `<` */
     function afterLt(code) {
-      if (code !== CARET) return nok(code)
+      if (code !== FOOTNOTE) return nok(code)
       // The footnote sigil means a note, which may sit in a line of text: then never a whole-line
       // block (#483).
       if (multiLine && inlineTags.has(FOOTNOTE_SIGIL_TAGNAME)) return nok(code)
@@ -942,7 +927,7 @@ function makeItemContainer({ sigils = true } = {}) {
     }
     /** @param {Code} code — the character after `<` */
     function afterLt(code) {
-      if (sigils && (code === DASH || code === STAR)) { effects.consume(code); return expectGt }
+      if (sigils && ITEM_CHARS.has(code)) { effects.consume(code); return expectGt }
       if (code === LI_L) { effects.consume(code); return afterL }
       return nok(code)
     }
@@ -1063,7 +1048,7 @@ function tokenizeShortcutTag(effects, ok, nok) {
 
   /** @param {Code} code */
   function start(code) {
-    if (code !== CARET && code !== UNDERSCORE) return nok(code)
+    if (!SHORTCUT_CHARS.has(code)) return nok(code)
     effects.enter('enscribeTag')
     effects.consume(code)
     return afterTrigger
