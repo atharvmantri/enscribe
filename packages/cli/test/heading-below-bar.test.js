@@ -24,10 +24,11 @@ const CLI = join(dirname(fileURLToPath(import.meta.url)), '../bin/enscribe.js');
 const WIDE = [1600, 1300, 1100, 1000, 950, 900];
 const NARROW = [700, 390];
 
-// The test's website: a master with a menu long enough to wrap in a narrower wide window, and two long pages, the
-// second with a contents rail.
+// The test's website: a master with a menu that takes two rows of the bar at 900 px (as the docs site's does) and
+// one at 1600, and two long pages, the second with a contents rail. A menu that needs a third row makes the bar
+// taller than it says: the limit master-document.md states.
 function writeSite(dir) {
-  const more = ['Getting Started Quickly', 'Writing Long Documents', 'Figures and Tables', 'Citations and Notes', 'Publishing a Website'];
+  const more = ['Getting Started', 'Long Documents', 'Figures and Tables', 'Citations'];
   writeFileSync(join(dir, 'index.emd'), [
     '<meta type=website>', '<title | Bar Test Site>', '</meta>', '',
     '<config repo="https://example.org/repo" editable />', '',

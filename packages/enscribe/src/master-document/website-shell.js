@@ -47,7 +47,8 @@ import { escapeHtml } from './book-scaffold.js';
 //     never has at the top level);
 //   - push the book's full-height chapter rail / an article ToC / the right on-this-page rail
 //     BELOW the sticky nav (default.css sticks them at `top: space-8` ≈ 2rem, which would slide
-//     them UNDER the 3.25rem nav — these overrides clear it). Same `@media` + higher specificity
+//     them UNDER the top bar — these overrides clear it, by the bar's height, which the website states
+//     once: WEBSITE_NAV_CSS, #782). Same `@media` + higher specificity
 //     (0,3,0 > 0,1,0) so they win the cascade.
 export const WEBSITE_SHELL_CSS = `
 /* Static website shell (#295): each page's content fragment sits below the sticky top nav. */
@@ -60,8 +61,8 @@ export const WEBSITE_SHELL_CSS = `
 @media (min-width: 900px) {
   .enscribe-site .content .enscribe-toc,
   .enscribe-site .content .enscribe-onthispage {
-    top: calc(var(--enscribe-site-nav-height, 3.25rem) + var(--enscribe-space-4));
-    max-height: calc(100vh - var(--enscribe-site-nav-height, 3.25rem) - var(--enscribe-space-8));
+    top: calc(var(--enscribe-site-nav-height) + var(--enscribe-space-4));
+    max-height: calc(100vh - var(--enscribe-site-nav-height) - var(--enscribe-space-8));
   }
   /* Cover↔chapter jump: the book COVER has no right rail (a 2-col grid), the chapters have one (a
      3-col grid), so the centred grid recenters wider on a chapter and the chapter rail + reading
