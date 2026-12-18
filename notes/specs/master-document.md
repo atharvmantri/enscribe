@@ -369,6 +369,16 @@ Site chrome is minimal and mostly metadata:
   `RQ-FRM-S8`; #829). One way to say "this is a one-colour mark".
 - `<footer src="footer.emd">` is the **site-wide** footer, declared once in the master (like the nav, it is
   not per-page).
+- The **top bar** stays at the top of the window while the page scrolls, so what stands below it asks how tall
+  it is (#782). In a wide window, 900 px and up, where the rails stay beside the page too, the website says so
+  once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`), 3.75rem. The bar is at
+  least that tall, its menu wrapping inside it rather than adding a row below the brand; the rails and the
+  floating docks stick below it; and a heading opened by its address (from a contents list, a `#` link or
+  another page) stands below it with a little room, because the page, the element that scrolls, keeps that
+  much clear at its top (`scroll-padding-top`). One limit: a menu that needs a third row at that width makes
+  the bar taller than it says. In a narrower window the bar is as it was: it stays in place and takes as many
+  rows as its menu needs, so it can cover a heading opened by its address. Whether it should stay in place
+  there or scroll away with the page waits for Ariel (#782).
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections

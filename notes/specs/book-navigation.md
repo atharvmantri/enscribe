@@ -92,8 +92,9 @@ The **scrollable expanding combined nav** (bookdown/Quarto style, where the curr
 entry expands to its sections) is #459 **part 2** — see "The combined expanding nav" below.
 
 *(Website tuck — #459.)* On a website book page the floating docks anchor `top:` to
-`--enscribe-site-nav-height`, which the website shell now **declares** (`3.25rem`, on `.enscribe-site`)
-so the docks tuck **under** the sticky top bar. A standalone book has no `.enscribe-site`, so the
+`--enscribe-site-nav-height`, the height of the website's top bar, which the website **declares** once in a
+wide window, where the docks float (`master-document.md`, the site chrome; #782), so the docks tuck **under**
+the sticky top bar. A standalone book has no `.enscribe-site`, so the
 value stays `0` and the docks anchor to the viewport top. (Part 1 referenced the variable but never
 declared it, so the docks fell back to `0` and rendered *behind* the website bar; part 2 declares it.)
 
