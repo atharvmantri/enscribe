@@ -49,11 +49,12 @@ export function gearControlSpecs() {
   return CONFIG_OPTIONS_DOC.filter((e) => e.gear && !e.reserved && e.scope === 'all');
 }
 
-// A cog/gear (currentColor so every theme + dark render it with no per-theme asset, like GITHUB_MARK_SVG).
+// A gear (#856): eight square teeth and a round hole, drawn from its geometry to read as a gear at 16 pixels;
+// currentColor so every theme + dark render it with no per-theme asset, like GITHUB_MARK_SVG.
 export const GEAR_SVG =
   '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">' +
-  '<path d="M8 4.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Zm0 1.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z"/>' +
-  '<path d="M6.94.5a1.5 1.5 0 0 0-1.47 1.2l-.13.64a5.6 5.6 0 0 0-.9.52l-.62-.2a1.5 1.5 0 0 0-1.77.68l-.53.92a1.5 1.5 0 0 0 .3 1.87l.49.43a5.7 5.7 0 0 0 0 1.04l-.49.43a1.5 1.5 0 0 0-.3 1.87l.53.92a1.5 1.5 0 0 0 1.77.68l.62-.2c.28.2.58.38.9.52l.13.64A1.5 1.5 0 0 0 6.94 15.5h1.12a1.5 1.5 0 0 0 1.47-1.2l.13-.64c.32-.14.62-.32.9-.52l.62.2a1.5 1.5 0 0 0 1.77-.68l.53-.92a1.5 1.5 0 0 0-.3-1.87l-.49-.43a5.7 5.7 0 0 0 0-1.04l.49-.43a1.5 1.5 0 0 0 .3-1.87l-.53-.92a1.5 1.5 0 0 0-1.77-.68l-.62.2a5.6 5.6 0 0 0-.9-.52l-.13-.64A1.5 1.5 0 0 0 8.06.5H6.94Z" opacity=".55"/></svg>';
+  '<path fill-rule="evenodd" d="M6.55 2.59L6.7 0.61A7.5 7.5 0 0 1 9.3 0.61L9.45 2.59A5.6 5.6 0 0 1 10.8 3.15L12.3 1.86A7.5 7.5 0 0 1 14.14 3.7L12.85 5.2A5.6 5.6 0 0 1 13.41 6.55L15.39 6.7A7.5 7.5 0 0 1 15.39 9.3L13.41 9.45A5.6 5.6 0 0 1 12.85 10.8L14.14 12.3A7.5 7.5 0 0 1 12.3 14.14L10.8 12.85A5.6 5.6 0 0 1 9.45 13.41L9.3 15.39A7.5 7.5 0 0 1 6.7 15.39L6.55 13.41A5.6 5.6 0 0 1 5.2 12.85L3.7 14.14A7.5 7.5 0 0 1 1.86 12.3L3.15 10.8A5.6 5.6 0 0 1 2.59 9.45L0.61 9.3A7.5 7.5 0 0 1 0.61 6.7L2.59 6.55A5.6 5.6 0 0 1 3.15 5.2L1.86 3.7A7.5 7.5 0 0 1 3.7 1.86L5.2 3.15A5.6 5.6 0 0 1 6.55 2.59ZM10.3 8A2.3 2.3 0 1 0 5.7 8A2.3 2.3 0 1 0 10.3 8Z"/>' +
+  '</svg>';
 
 // The reader-tier knobs: the three token overrides. Names come from the token contract (default.css):
 // text size = --enscribe-text-base (1rem), line spacing = --enscribe-line-height (1.65), text width =
