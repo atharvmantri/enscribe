@@ -1906,10 +1906,10 @@ export function run_tests() {
     const P = (words) => ({ t: 'Para', c: [S(words)] });
     const DIV = (id, classes, kvs, blocks) => ({ t: 'Div', c: [[id, classes, kvs], blocks] });
     const CITE = (key, mode = 'AuthorInText') => ({ t: 'Cite', c: [[{ citationId: key, citationPrefix: [], citationSuffix: [], citationMode: { t: mode }, citationNoteNum: 1, citationHash: 0 }], [S(`@${key}`)]] });
-    const run = (blocks, meta = {}) => {
+    const run = (blocks, meta = {}, markdown = undefined) => {
       const reports = [];
       const taken = [];
-      const tree = convertPandoc({ meta, blocks }, { table: 'quarto', onDropped: (m) => reports.push(m),
+      const tree = convertPandoc({ meta, blocks, ...(markdown ? { markdown } : {}) }, { table: 'quarto', onDropped: (m) => reports.push(m),
         onTaken: (node, t) => { if (node.t === 'Div') taken.push(t.deciding.id); } });
       const html = String(renderArticleTreeFile(structuredClone(tree), {}));
       return { tree, reports, taken, html, emd: writeImported(structuredClone(tree), new VFile({ path: 'thm.emd' }), null) };
@@ -1941,9 +1941,11 @@ export function run_tests() {
     assert.ok(tagged(twice.tree, 'theorem')[0].children?.some?.((c) => c.tagname === 'p') ?? JSON.stringify(tagged(twice.tree, 'theorem')[0]).includes('"tagname":"p"'), 'the heading stays inside, a paragraph');
     assert.deepEqual(twice.reports, [message('pandoc', 'header-nested')], `said once: ${JSON.stringify(twice.reports)}`);
 
-    // A title with markup keeps its words, with the line of every format; so does Markdown typed in name=.
-    const marked = run([DIV('thm-bound', [], [], [H(2, 'bound', [S('Bound'), SP, S('on'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }]), P('A statement.')]),
-      DIV('lem-typed', [], [['name', 'Bound on $x$']], [P('Another.')])]);
+    // A title with markup keeps its words, with the line of every format; so does the markup name= reads as (#828: read by
+    // the second call, whose reading the tree keeps beside it, `markdown`).
+    const boundOnX = [S('Bound'), SP, S('on'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }];
+    const marked = run([DIV('thm-bound', [], [], [H(2, 'bound', boundOnX), P('A statement.')]),
+      DIV('lem-typed', [], [['name', 'Bound on $x$']], [P('Another.')])], {}, { 'Bound on $x$': boundOnX });
     assert.deepEqual(marked.taken, ['quarto-thm', 'quarto-lem'], 'still the kinds\' rows');
     assert.deepEqual(marked.reports.filter((m) => m === message('latex', 'latex-theorem-title')).length, 2, `each says the shared line: ${JSON.stringify(marked.reports)}`);
 
@@ -1995,9 +1997,14 @@ export function run_tests() {
     const noKind = run([DIV('cnj-x', [], [['name', 'A guess']], [H(2, 'why', 'Why'), P('Text.')]), P('After.')]);
     assert.equal(['section', 'sub-section', 'sub-sub-section'].reduce((k, t) => k + tagged(noKind.tree, t).length, 0), 0, 'its heading opens no section');
     assert.ok(noKind.reports.includes(message('pandoc', 'header-nested')), `and header-nested says so: ${JSON.stringify(noKind.reports)}`);
-    // Markdown typed in a kind with no element's name= says the title's line.
-    const typedNoKind = run([DIV('cnj-y', [], [['name', 'On $x$']], [P('T.')]), DIV('thm-h', [], [['name', 'H~2~O']], [P('W.')])]);
-    assert.equal(typedNoKind.reports.filter((m) => m === message('latex', 'latex-theorem-title')).length, 2, `Markdown in name= says the title's line, ~ included: ${JSON.stringify(typedNoKind.reports)}`);
+    // What name= reads as (#828: by the second call, its reading kept beside the tree): a theorem's name keeps its words
+    // and says the title's line, a subscript included; a kind with no element keeps the markup in its bold head, and says
+    // nothing of it.
+    const onX = [S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }];
+    const typedNoKind = run([DIV('cnj-y', [], [['name', 'On $x$']], [P('T.')]), DIV('thm-h', [], [['name', 'H~2~O']], [P('W.')])], {},
+      { 'On $x$': onX, 'H~2~O': [S('H'), { t: 'Subscript', c: [S('2')] }, S('O')] });
+    assert.equal(typedNoKind.reports.filter((m) => m === message('latex', 'latex-theorem-title')).length, 1, `the theorem's name says the title's line, the conjecture's does not: ${JSON.stringify(typedNoKind.reports)}`);
+    assert.ok(/<(b|strong)>Conjecture \(On <inline-math><span class="katex">/.test(typedNoKind.html), 'the conjecture\'s head keeps the mathematics its name reads as');
     // One block of two rows that say the same line says it once.
     const once = run([DIV('prf-x', ['proof'], [], [H(2, 'b', [S('Bound'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }]), P('P.')]), DIV('sol-x', ['solution'], [], [P('S.')])]);
     assert.deepEqual(once.reports, [message('latex', 'latex-theorem-title'), statementOfNoKindLine('Solution')], `each line once for one block: ${JSON.stringify(once.reports)}`);
@@ -2299,8 +2306,9 @@ export function run_tests() {
     assert.equal(figs.length, 1, `one figure, the chunk that draws one: ${figs.length}`);
     const [fig] = figs;
     assert.equal(fig?.id, 'fig:curve', `the figure is labelled fig: and the chunk's label: ${JSON.stringify(fig?.id)}`);
-    // Its caption as the parser gives one (`caption=`), which the gate makes the figure's <caption>.
-    assert.equal(fig?.kwargs?.caption, 'The temperature of one cup.', `its caption is the chunk's fig.cap: ${JSON.stringify(fig?.kwargs)}`);
+    // Its caption, the chunk's fig.cap read as Markdown (#828), the figure's <caption>, after the listing it holds.
+    const caption = (fig?.content ?? []).find((c) => c?.tagname === 'caption');
+    assert.ok(caption && JSON.stringify(caption).includes('The temperature of one cup.') && fig.content.at(-1) === caption, `its caption is the chunk's fig.cap: ${JSON.stringify(fig?.content?.map((c) => c?.tagname))}`);
     const inFig = tagged({ children: [fig] }, 'code-block');
     assert.equal(inFig.length, 1, 'the figure holds the chunk\'s listing');
     assert.equal(inFig[0]?.kwargs?.options, 'curve, echo=FALSE, fig.cap="The temperature of one cup."', 'the listing keeps the chunk\'s options as written');

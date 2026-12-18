@@ -157,11 +157,11 @@ $$>
 where <$k$> depends on the cup. Equation (<ref @eqn:cooling format=number>) has one free constant, and Figure <ref @fig:curve format=number> shows the curve it gives.
 
 <fig #fig:curve>
-<caption | The temperature of one cup over twenty minutes.>
-
 <``` .cell r options='curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."' |
 knitr::include_graphics("cooling.png")
 ```>
+
+<caption | The temperature of one cup over twenty minutes.>
 </fig>
 </code-block>
 
