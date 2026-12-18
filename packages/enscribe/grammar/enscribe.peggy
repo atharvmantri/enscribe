@@ -38,11 +38,6 @@
 {{
   // ─── Global initializer — runs once when the module is loaded ───────────
 
-  // The tags whose words are read as they stand, by name (#812): the parser's table, whose keys also hold the
-  // sigils. The tag finder reads the same set (src/parser/syntax.js, VERBATIM_LONG).
-  import { VERBATIM_KINDS } from '../../core/dsl-registry.js'
-  const VERBATIM_NAMES = new Set([...VERBATIM_KINDS.keys()].filter((name) => /^[a-zA-Z]/.test(name)))
-
   function makeNode(tagname, extra) {
     return {
       type: 'enscribeTag',
@@ -314,7 +309,6 @@ ContentItem
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil
-  / NestedVerbatimLong
   / $("<" [a-zA-Z#$`/^] ContentChar* ">")
   / OpaqueSpan
   / $[^>\\]
@@ -325,22 +319,9 @@ ContentItem
 ContentChar
   = $("\\" AnyChar)
   / NestedSigil
-  / NestedVerbatimLong
   / "<" [a-zA-Z#$`/^] ContentChar* ">"
   / OpaqueSpan
   / [^>]
-
-// The long form of a tag whose words are read as they stand (VERBATIM_NAMES), read to the first closer of its name as
-// one unit, its content opaque, as a nested sign is (#812; shorthand-syntax.md, "Closing rules — Short form"), and not
-// past a blank line, as a long form opened in a line does not (#669). Its opener is a long-form opener (no `|` before
-// its `>`, no `/>`). The tag finder reads it the same way (VERBATIM_LONG).
-NestedVerbatimLong
-  = $("<" name:TagName &{ return VERBATIM_NAMES.has(name) } Attributes ">"
-      (!("</" closer:TagName ">" &{ return closer === name }) !BlankLineNext AnyChar)*
-      "</" end:TagName &{ return end === name } ">")
-
-// A line ending, then a blank line (spaces or tabs, then a line ending or the end).
-BlankLineNext = ("\r\n" / "\n" / "\r") [ \t]* ("\r\n" / "\n" / "\r" / !.)
 
 // A nested math or code sigil, read to its mirrored closer (its content is opaque).
 NestedSigil
@@ -449,7 +430,6 @@ BraceContentItem
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil
-  / NestedVerbatimLong
   / $("<" [a-zA-Z#$`/^] ContentChar* ">")
   / $[^>}\\]
 

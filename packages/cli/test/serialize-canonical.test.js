@@ -509,7 +509,7 @@ const CODE_PLACES = {
   'a quotation in a quotation': (n) => documentOf({ type: 'blockquote', children: [{ type: 'blockquote', children: [paragraph(text('see '), n)] }] }),
 };
 // The two places where only pipe content reads: a long form does not reach past a blank line in a sentence
-// (#669), nor hold a tag of its own name. Code in its long form stands there, read whole (#812), unless it holds its closer.
+// (#669), nor hold a tag of its own name. Code with a `<`, a `>` or a `\` in its long form may not stand there.
 const ONLY_PIPE_CONTENT = ['a note of two paragraphs', 'a quotation in a quotation'];
 
 /** Write `tree` in `target`: the source, and the nodes it says have no source form. */
@@ -533,7 +533,7 @@ function codeReadsBackWhateverItHolds() {
     tried++;
     if (lost.length > 0) {
       const longOnly = code.includes('`>') || code.startsWith('`');
-      const hasNoForm = longOnly && ((code.includes('`>') && code.includes('</inline-code>')) || (ONLY_PIPE_CONTENT.includes(place) && code.includes('</inline-code>')));
+      const hasNoForm = longOnly && ((code.includes('`>') && code.includes('</inline-code>')) || (ONLY_PIPE_CONTENT.includes(place) && /[<>\\]/.test(code)));
       assert.ok(hasNoForm && lost.length === 1 && lost[0].tagname === 'inline-code', `only code that no form holds is said to have none: ${label}`);
       assert.ok(written.includes('??serializer: no source form for a "inline-code" tag??'), `…and a marker stands in its place: ${label}`);
       continue;
@@ -608,8 +608,7 @@ function rawTextAsAuthorsWriteItReadsBack() {
 // Where no form holds a text written as it stands, that text alone is marked, and said: the tag around it is kept.
 function onlyWhatNoFormHoldsIsMarked() {
   const cases = [
-    // Code whose long form holds its own closer (#812: a long form without one is read whole in pipe content).
-    ['Words<note | x> y.\n', paragraph(text('one '), makeOpaqueTag('code', 'a </code> > b', { contentHandler: 'code' }), text(' two')), 'one ??serializer: no source form for a "code" tag?? two'],
+    ['Words<note | x> y.\n', paragraph(text('one '), makeOpaqueTag('code', 'a > b', { contentHandler: 'code' }), text(' two')), 'one ??serializer: no source form for a "code" tag?? two'],
     ['Words<note | x> y.\n', paragraph(text('one '), { type: 'html', value: '<!-- c -->' }, text(' two')), 'one ??serializer: no source form for a "html" node?? two'],
   ];
   for (const [source, block, expected] of cases) for (const target of TARGETS) {
