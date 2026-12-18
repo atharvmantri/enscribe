@@ -376,8 +376,10 @@ Site chrome is minimal and mostly metadata:
   scripts do not run, the website's stylesheet (`WEBSITE_NAV_CSS`) gives the height of a bar of one row, the one
   place a value is written. The rails and the floating docks stick below it, and a heading opened by its address
   (from a contents list, a `#` link or another page) stands below it with a little room, because the page, the
-  element that scrolls, keeps that much clear at its top (`scroll-padding-top`). The bar itself is as it always
-  was: it takes as many rows as its name, menu and corner need. The measuring is one function, `bindBarHeight`
+  element that scrolls, keeps that much clear at its top (`scroll-padding-top`). The bar can grow after the page
+  went to a heading's address: its corner's controls appear once the page's editor is ready, a font arrives. Then
+  the element the address names, if it now stands under the bar, is brought below it again. The bar itself is as
+  it always was: it takes as many rows as its name, menu and corner need. The measuring is one function, `bindBarHeight`
   in `website-nav-asset.js`, delivered as the dropdown's dismissal is: the live site calls it once its chrome
   stands, and a static page runs it as an inline script (`BAR_HEIGHT_JS`). In a narrower window nothing reads
   the height: the bar stays in place and can cover a heading opened by its address. Whether it should stay in
