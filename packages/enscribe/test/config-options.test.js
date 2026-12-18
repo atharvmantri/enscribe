@@ -161,4 +161,28 @@ export function run() {
       'number-boxes=false: no box is numbered, labelled or not');
     console.log('PASS: config: boxes follow the one rule (#836)');
   }
+
+  // --- #529: a wrong word in a setting warns, and then the default applies, as the warning says ---
+  {
+    const run = (source) => {
+      const file = new VFile({ value: source, path: 'wrong.emd' });
+      const html = String(buildEnscribePipeline({ embedResources: false }).processSync(file));
+      return { html, said: file.messages.map((m) => `${m.ruleId}: ${m.reason}`) };
+    };
+    const headings = '<section | Alpha>\n\nText.\n\n<section | Beta>\n\nText.\n';
+    // toc is off by default: a wrong word leaves it off.
+    const toc = run(`<config toc=yes />\n\n${headings}`);
+    assert.ok(!/enscribe-contents/.test(toc.html), 'toc=yes: no contents listing, as with no setting');
+    assert.equal(toc.said.filter((m) => /invalid-value/.test(m)).length, 1, `toc=yes: one warning: ${toc.said}`);
+    // number-figures=yes: the label decides, as with no setting.
+    const figs = run('<config number-figures=yes />\n\n<fig src=a.png | One.>\n\n<fig #fig:b src=a.png | Two.>\n');
+    assert.deepEqual(figs.html.match(/<figure-label>[^<]*/g) ?? [], ['<figure-label>Figure 1.'], 'number-figures=yes: only the labelled figure is numbered');
+    // quiet=yes: quiet stays off, so the warning about it is seen, and so are the others.
+    const quiet = run('<config quiet=yes />\n\nSee <ref @fig:none>.\n');
+    assert.ok(quiet.said.some((m) => /quiet="yes"/.test(m)) && quiet.said.some((m) => /fig:none/.test(m)), `quiet=yes: both warnings are said: ${quiet.said}`);
+    // theme=zzz: said once, where the setting is read, not again by the theme's reader.
+    const theme = run('<config theme=zzz />\n\nText.\n');
+    assert.deepEqual(theme.said.filter((m) => /zzz/.test(m)).length, 1, `theme=zzz: said once: ${theme.said}`);
+    console.log('PASS: config: a wrong word in a setting warns, and the default applies (#529)');
+  }
 }

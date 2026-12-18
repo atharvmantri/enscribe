@@ -128,8 +128,8 @@ export function run() {
     };
 
     // The misty middle: before #401 these silently became defaults; now each warns
-    // (key, offending value, accepted set) and the value still lands in the map (the
-    // reader's default/coercion applies downstream, unchanged).
+    // (key, offending value, accepted set), and (#529) the value does not land in the map,
+    // so every reader applies its default, as the warning says.
     const bad = runOn({ 'strict-mode': 'tue', 'toc-depth': 'three', 'number-sections': 'yes' });
     assert.equal(bad.messages.length, 3, 'one warning per bad value');
     assert.ok(bad.messages.every((m) => m.origin === 'config:invalid-value'), 'seam kind is config:invalid-value');
@@ -137,7 +137,25 @@ export function run() {
     assert.ok(text.includes('strict-mode="tue"') && text.includes('off, sigil, canonical'), 'names key, value, accepted enum');
     assert.ok(text.includes('toc-depth="three"') && text.includes('integer'), 'int spec named');
     assert.ok(text.includes('number-sections="yes"') && text.includes('true or false'), 'boolean spec named');
-    assert.equal(bad.config.get('strict-mode'), 'tue', 'the raw value still lands in the map (warned-default, not rejected)');
+    assert.deepEqual(['strict-mode', 'toc-depth', 'number-sections'].filter((k) => bad.config.has(k)), [],
+      'a warned value does not land in the map: it is no setting (#529)');
+
+    // #529, for every yes/no setting (driven by CONFIG_KWARGS): a wrong word warns once and is no setting,
+    // and like any later entry it replaces an earlier setting of the key, so the key is unset.
+    for (const [key, e] of CONFIG_KWARGS) {
+      if (e.type !== 'boolean') continue;
+      const wrong = runOn({ [key]: 'yes' });
+      assert.equal(wrong.messages.length, 1, `${key}=yes warns once`);
+      assert.equal(wrong.config.has(key), false, `${key}=yes is no setting`);
+      const messages = [];
+      const file = { data: {}, message: (reason) => messages.push(reason) };
+      enscribeConfigDiscovery()({ type: 'root', children: [
+        { type: 'enscribeTag', tagname: 'config', kwargs: { [key]: 'false' }, content: null },
+        { type: 'enscribeTag', tagname: 'config', kwargs: { [key]: 'yes' }, content: null },
+      ] }, file);
+      assert.equal(file.data.enscribeConfig.has(key), false, `${key}=false, then ${key}=yes: the later, warned word leaves the key unset`);
+    }
+    console.log('PASS: config-discovery (#529) — a warned value is no setting, for every yes/no setting and the valued ones');
 
     // Good values, free-valued keys, either-form specs, and wildcards warn nothing.
     const good = runOn({
