@@ -1,0 +1,113 @@
+// A cell labelled by its own options (notes/specs/interchange.md, "The Quarto table", "A cell labelled by its own
+// options", "Code cells", and "The R Markdown table"; #740, reply 45). Each case imports a file of its own with Pandoc,
+// as an author does.
+//
+//   framed        a figure's cell (`#| label: fig-…`, `#| fig-cap:`) comes in exactly as the same cell in a labelled
+//                 block does: the figure holding its listing, labelled and captioned; its other options stay;
+//   header        a label in the cell's header counts, and so does an option line in another language's comment mark;
+//   table         a table's cell keeps its listing as it is, and says its label is not kept;
+//   caption only  a cell with a caption and no figure's label is not changed;
+//   R Markdown    a chunk's `fig.cap` and label in its option lines make bookdown's figure, the option line winning
+//                 over the header, as knitr reads them.
+//
+// The cases that need Pandoc are skipped with none, and each is named.
+import assert from 'node:assert';
+import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { run } from '../src/cli.js';
+import { pandocVersion } from '../src/pandoc-import.js';
+
+/** Import `name` of `files` to `.emd`, written beside the source, as an author does: `{ code, emd, said }`. */
+function imported(files, name) {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-cell-options-'));
+  try {
+    for (const [file, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, file)), { recursive: true }); writeFileSync(join(dir, file), text); }
+    const said = { text: '', write(s) { this.text += s; return true; } };
+    const out = { text: '', write(s) { this.text += s; return true; } };
+    const target = join(dir, 'imported.emd');
+    const code = run(['import', join(dir, name), '--emd', '-o', target], { stdout: out, stderr: said });
+    return { code, emd: existsSync(target) ? readFileSync(target, 'utf8') : out.text, said: said.text.replace(/\s+/g, ' ') };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+/** The ids a document gives, and the references that reach none. */
+const idsOf = (emd) => new Set([...emd.matchAll(/(?:<[\w$-]+|\|) ?#([^\s|>]+)/g)].map((m) => m[1]));
+const unreached = (emd) => { const ids = idsOf(emd); return [...emd.matchAll(/<ref @([^\s>|]+)/g)].map((m) => m[1]).filter((r) => !ids.has(r)); };
+/** The body of an import: what follows its `<config>`. */
+const body = (emd) => emd.slice(emd.indexOf('/>', emd.indexOf('<config')) + 2).trim();
+const FRONT = ['---', 'title: "Cells"', '---', ''];
+const NOT_RUN = /A code cell is kept as a listing of its code and not run/;
+
+export function run_tests() {
+  const version = pandocVersion();
+  const failures = [];
+  const passed = [];
+  const skipped = [];
+  const check = (name, needsPandoc, body_) => {
+    if (needsPandoc && !version) { skipped.push(name); return; }
+    try { const note = body_(); passed.push(note ? `${name} (${note})` : name); } catch (e) { failures.push(`${name}: ${e?.message ?? e}`); }
+  };
+
+  check('a figure\'s cell comes in exactly as the same cell in a labelled block does', true, () => {
+    const byOptions = imported({ 'a.qmd': [...FRONT,
+      '```{python}', '#| label: fig-curve', '#| fig-cap: "How fast a cup cools."', '#| echo: false', 'plot(cooling)', '```', '',
+      'See @fig-curve.', ''].join('\n') }, 'a.qmd');
+    const framed = imported({ 'b.qmd': [...FRONT,
+      '::: {#fig-curve}', '```{python}', '#| echo: false', 'plot(cooling)', '```', '', 'How fast a cup cools.', ':::', '',
+      'See @fig-curve.', ''].join('\n') }, 'b.qmd');
+    assert.equal(byOptions.code, 0, byOptions.said);
+    assert.equal(body(byOptions.emd), body(framed.emd), `the same figure, however it is written:\n${byOptions.emd}\n---\n${framed.emd}`);
+    assert.match(byOptions.emd, /<fig #fig:curve>\s*<``` \.cell python \|#\| echo: false\s*plot\(cooling\)\s*```>\s*<caption \| How fast a cup cools\.>\s*<\/fig>/, byOptions.emd);
+    assert.deepEqual(unreached(byOptions.emd), [], byOptions.emd);
+    assert.match(byOptions.said, NOT_RUN, byOptions.said);
+  });
+
+  check('a label in the cell\'s header counts; so does an option line in another language\'s comment mark', true, () => {
+    const { code, emd, said } = imported({ 'c.qmd': [...FRONT,
+      '```{r fig-header}', '#| fig-cap: "From the header\'s label."', 'plot(1)', '```', '',
+      '```{ojs}', '//| label: fig-observed', '//| fig-cap: "Observed."', 'Plot.dot(data).plot()', '```', '',
+      'See @fig-header and @fig-observed.', ''].join('\n') }, 'c.qmd');
+    assert.equal(code, 0, said);
+    assert.match(emd, /<fig #fig:header>\s*<``` \.cell r[^]*?plot\(1\)\s*```>\s*<caption \| From the header's label\.>\s*<\/fig>/, emd);
+    assert.match(emd, /<fig #fig:observed>\s*<``` \.cell ojs \|Plot\.dot\(data\)\.plot\(\)\s*```>\s*<caption \| Observed\.>\s*<\/fig>/, emd);
+    assert.ok(!/fig-cap|label: fig/.test(emd), `the options read leave the listing:\n${emd}`);
+    assert.deepEqual(unreached(emd), [], emd);
+  });
+
+  check('a table\'s cell keeps its listing as it is, and says its label is not kept', true, () => {
+    const { code, emd, said } = imported({ 'd.qmd': [...FRONT,
+      '```{r}', '#| label: tbl-cars', '#| tbl-cap: "The first cars."', 'knitr::kable(head(cars))', '```', '',
+      'See @tbl-cars.', ''].join('\n') }, 'd.qmd');
+    assert.equal(code, 0, said);
+    assert.match(emd, /<``` \.cell r \|#\| label: tbl-cars\s*#\| tbl-cap: "The first cars\."\s*knitr::kable\(head\(cars\)\)\s*```>/, emd);
+    assert.ok(!idsOf(emd).has('tab:cars'), emd);
+    assert.match(said, /A table's cell[^.]*label/, said);
+    assert.match(said, NOT_RUN, said);
+  });
+
+  check('a cell with a caption and no figure\'s label is not changed', true, () => {
+    const { code, emd, said } = imported({ 'e.qmd': [...FRONT, '```{python}', '#| fig-cap: "No label."', 'plot(1)', '```', ''].join('\n') }, 'e.qmd');
+    assert.equal(code, 0, said);
+    assert.match(emd, /<``` \.cell python \|#\| fig-cap: "No label\."\s*plot\(1\)\s*```>/, emd);
+    assert.ok(!/<fig\b/.test(emd), emd);
+  });
+
+  check('R Markdown: a chunk\'s fig.cap and label in its option lines make bookdown\'s figure, the option line winning', true, () => {
+    const { code, emd, said } = imported({ 'f.Rmd': [...FRONT,
+      '```{r}', '#| label: two', '#| fig.cap: "From the lines."', 'plot(2)', '```', '',
+      '```{r three, fig.cap="From the header."}', '#| fig.cap: "The line wins."', 'plot(3)', '```', '',
+      'See Figure \\@ref(fig:two) and \\@ref(fig:three).', ''].join('\n') }, 'f.Rmd');
+    assert.equal(code, 0, said);
+    const captioned = (id, words) => new RegExp(`<fig #${id}\\b[^>]*caption="${words}"|<fig #${id}\\b[^]*?<caption \\| ${words}>`);
+    assert.match(emd, captioned('fig:two', 'From the lines\\.'), emd);
+    assert.match(emd, captioned('fig:three', 'The line wins\\.'), emd);
+    assert.ok(!/#\| (label|fig\.cap)/.test(emd), `the options read leave the listing:\n${emd}`);
+    assert.deepEqual(unreached(emd), [], emd);
+  });
+
+  for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
+  for (const f of failures) console.error(`  FAILED: ${f}`);
+  console.log(`cell-options: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);
+  assert.equal(failures.length, 0, `cell-options: ${failures.length} case(s) failed`);
+}
