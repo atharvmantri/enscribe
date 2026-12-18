@@ -15,11 +15,17 @@ const COMMENT_MARKS = {
 
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** An option's name as knitr reads it: a dash is a dot (`fig-cap` is `fig.cap`; knitr 1.44, "for compatibility with Quarto"). */
+export const optionName = (name) => String(name).replace(/-/g, '.');
+
 /**
- * A cell's option lines, read: `values`, what their YAML gives (nothing where it is not a map, or does not read), and
- * `linesOf`, for each option, the indices of the code's lines it stands on (a value written over several lines takes them
- * all). An option line begins with the language's comment mark, spaces and `|`, and one space after it is not the
- * option's; it ends with the mark's end where the language has one; the lines end at the first that is not one.
+ * A cell's option lines, read: `values`, what their YAML gives, by each option's name as knitr reads it (optionName);
+ * nothing where the YAML is not a map or does not read, and then no line is any option's, so they all stay its code. And
+ * `linesOf`, for each option, the indices of the code's lines it stands on: the line its name begins (at the left of the
+ * lines' common indentation), and each after it that is indented further, begins a list item there (`- `), or is blank. A
+ * YAML comment line is no option's. An option line begins with the language's comment mark, spaces and `|`, and one space
+ * after it is not the option's; it ends with the mark's end where the language has one; the lines end at the first that is
+ * not one.
  */
 export function cellLineOptions(language, code) {
   const [mark, end = ''] = [COMMENT_MARKS[String(language).toLowerCase()] ?? '#'].flat();
@@ -34,17 +40,20 @@ export function cellLineOptions(language, code) {
     at.push(i);
     texts.push(text);
   }
-  let values = {};
-  try {
-    const read = yaml.load(texts.join('\n'));
-    if (read && typeof read === 'object' && !Array.isArray(read)) values = read;
-  } catch { /* not YAML: the cell has no options here, as its lines stay its code */ }
-  // Each option's lines: from the line its name begins, at the left, to the line before the next such.
+  let read = null;
+  try { read = yaml.load(texts.join('\n')); } catch { /* not YAML: no option is read */ }
+  if (!read || typeof read !== 'object' || Array.isArray(read)) return { values: {}, linesOf: new Map() };
+  const values = Object.fromEntries(Object.entries(read).map(([k, v]) => [optionName(k), v]));
+  const indents = texts.filter((t) => t.trim() !== '').map((t) => t.length - t.trimStart().length);
+  const left = indents.length ? Math.min(...indents) : 0;
   const linesOf = new Map();
   let name = null;
   texts.forEach((text, k) => {
-    const m = /^([^\s#'"][^:]*?):(?:\s|$)/.exec(text);
-    if (m) name = m[1].trim();
+    const body = text.slice(left);
+    const begins = /^([^\s#'"-][^:]*?):(?:\s|$)/.exec(body);
+    if (begins) name = optionName(begins[1].trim());
+    else if (body.startsWith('#')) { name = null; return; }
+    else if (!(text.trim() === '' || /^\s/.test(body) || body.startsWith('- '))) name = null;
     if (name === null) return;
     if (!linesOf.has(name)) linesOf.set(name, []);
     linesOf.get(name).push(at[k]);

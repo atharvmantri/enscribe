@@ -133,6 +133,21 @@ import:
     to: fig
     note: The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).
 
+  # A chunk's figure is bookdown's in an R Markdown file (`bookdown-figure-chunk`): its `fig.cap` makes it. The Quarto
+  # table reads a cell whose label starts `fig-` as a figure (`quarto-cell-fig`, #740); here that row is overridden, so a
+  # `fig-` label alone makes none, as bookdown reads it, and a chunk with both is bookdown's figure, once.
+  - id: rmarkdown-cell-fig
+    from: CodeBlock.cell
+    variant: "whose options give a figure's label (`label: fig-…`)"
+    example: |-
+      ```{r}
+      #| label: fig-probe
+      plot(probe)
+      ```
+    disposition: maps
+    to: code-block.cell
+    note: "In R Markdown a chunk is a figure by its `fig.cap`, as bookdown makes one (`bookdown-figure-chunk`), labelled `fig:` and its label; a `fig-` label alone leaves it a listing, and this row holds there. It takes the place of the Quarto table's `quarto-cell-fig`, which reads a `.qmd`'s cells."
+
   # ── The output format: whether it numbers the sections (`number_sections`, or the format's default).
   - id: output-number-sections
     from: Meta[key=output]

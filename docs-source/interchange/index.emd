@@ -1986,6 +1986,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |  |
 | `RawInline[format=tex]` | holding one LaTeX math environment whose TeX holds one label of bookdown's, `(\#eq:…)` | `display-math[id]` | <a href="https://github.com/enscribejs/enscribe/issues/819" \| #819> |
 | `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |  |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |  |
 
 **Comes across changed (degrades)**
 

@@ -1728,7 +1728,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   a figure's label (`label: fig-…`) is read as the labelled block Quarto would have round
   it: the block `::: {#fig-…}` holding the cell, its caption the option `fig-cap`
   (`quarto-cell-fig`, which maps to the figure the block's row makes: the figure holding
-  the cell's listing, labelled, with that caption, numbered as such a block is). A cell
+  the cell's listing, labelled, with that caption, numbered as such a block is). Its
+  caption is read as an attribute's is, its words as typed; Markdown typed in it is read
+  as Markdown with the attributes', by the ruling of 2026-12-17 on #828. A cell
   whose options give a table's label (`label: tbl-…`) draws a table the import does not
   make, as a table's block that holds no table does: its listing stands as it is, with
   its caption among its options, its label is not kept, and its row
@@ -1737,7 +1739,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   the figure's now, as a chunk's header is not shown; every other option of the cell
   stays in it as written. A cell's options are its header's and its option lines'
   ("Code cells"). The rows have cases, so the published command 0.5.0 leaves them out
-  (#730). A cell with a caption and no figure's label is not changed: Quarto shows it as
+  (#730). In an R Markdown file a chunk's figure is bookdown's ("The R Markdown table"):
+  the R Markdown table overrides `quarto-cell-fig` (`rmarkdown-cell-fig`), so a `fig-`
+  label alone leaves a chunk a listing there, as bookdown reads it. A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -1828,11 +1832,18 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   its language's comment mark and `|` (`#|` in R, Python and Julia, `//|` in JavaScript
   and Observable, `--|` in SQL; Quarto's table of the marks, `partitionCellOptionsText`,
   1.11.9; a language it does not name takes `#`), read as YAML, up to the first line
-  that is not one. Where both give an option, the option line's wins, as knitr reads
-  them ("If the same option is provided in both the chunk body and in the chunk header,
-  the former will override the latter", knitr's options page). A row that reads an
-  option into an element takes its line out of the listing (a figure's label and
-  caption, "A cell labelled by its own options"); every other line stays. Nothing runs: the run says once, with a count, that cells were kept as listings
+  that is not one; lines that do not read as a YAML map give no option. An option's name
+  is read as knitr reads it, a dash as a dot (`fig-cap` is `fig.cap`, knitr 1.44, "for
+  compatibility with Quarto"). Where both places give an option, the option line's
+  wins, as knitr reads them ("If the same option is provided in both the chunk body and
+  in the chunk header, the former will override the latter", knitr's options page). A
+  row that reads an option into an element takes it out of the place it came from, the
+  option's lines (the line its name begins, and those after it indented further, or
+  beginning a list item, or blank) or its part of the header; an option it does not
+  read (a caption given as a list), the other place's, which lost, and every other
+  option, a YAML comment line among them, stay as written. A cell's options are read
+  once: the listing made from a cell inside the figure its options frame is not read
+  as a labelled cell again, nor says the cell's lines again. Nothing runs: the run says once, with a count, that cells were kept as listings
   and not run, so what they would print is not on the page, and the page carries no mark
   for it (ruled on #187, 2026-12-12). A cell its author hid (`echo: false`,
   `include=FALSE`) is shown like every cell, until running code is designed (ruled the

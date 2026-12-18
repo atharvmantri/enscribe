@@ -106,6 +106,34 @@ export function run_tests() {
     assert.deepEqual(unreached(emd), [], emd);
   });
 
+  check('what the review found: R Markdown\'s fig- chunk is one figure; a caption not read stays; a lost header label stays; dash and dot are one option', true, () => {
+    const rmd = imported({ 'g.Rmd': [...FRONT,
+      '```{r fig-y, fig.cap="Header words."}', 'plot(1)', '```', '',
+      '```{r}', '#| label: four', '#| fig-cap: "Dash only."', 'plot(4)', '```', '',
+      '```{r fig-nocap}', 'plot(5)', '```', '',
+      'See \\@ref(fig:fig-y) and \\@ref(fig:four).', ''].join('\n') }, 'g.Rmd');
+    assert.equal(rmd.code, 0, rmd.said);
+    assert.equal([...rmd.emd.matchAll(/<fig\b/g)].length, 2, `one figure each, none inside another, and none for a fig- label alone:\n${rmd.emd}`);
+    assert.match(rmd.emd, /<fig #fig:fig-y>\s*<caption \| Header words\.>/, rmd.emd);
+    assert.match(rmd.emd, /<fig #fig:four>\s*<caption \| Dash only\.>/, rmd.emd);
+    assert.ok(!/-numbered/.test(rmd.emd), rmd.emd);
+    assert.deepEqual(unreached(rmd.emd), [], rmd.emd);
+    const qmd = imported({ 'h.qmd': [...FRONT,
+      '```{r}', '#| label: fig-panels', '#| fig-cap:', '#|   - "First panel words."', '#|   - "Second panel words."', 'plot(1)', '```', '',
+      '```{r}', '#| label: fig-remark', '#| # a remark the author keeps', '#| fig-cap: "Remarked."', 'plot(2)', '```', '',
+      '```{r fig-hdr}', '#| label: fig-line', 'plot(3)', '```', '',
+      '```{r fig-knitr, fig.cap="Knitr header words.", echo=FALSE}', 'plot(4)', '```', ''].join('\n') }, 'h.qmd');
+    assert.equal(qmd.code, 0, qmd.said);
+    // A caption given as a list is not read: its lines stay in the listing, and nothing of them is lost.
+    assert.match(qmd.emd, /<fig #fig:panels>[^]*?#\| fig-cap:\s*#\|\s+- "First panel words\."\s*#\|\s+- "Second panel words\."/, qmd.emd);
+    // A YAML comment among the options is no option's, and stays.
+    assert.match(qmd.emd, /<fig #fig:remark>[^]*?#\| # a remark the author keeps[^]*?<caption \| Remarked\.>/, qmd.emd);
+    // A label in both places: the line's wins, as knitr reads them; the header's stays, as written.
+    assert.match(qmd.emd, /<fig #fig:line>\s*<``` \.cell r options=fig-hdr/, qmd.emd);
+    // knitr's `fig.cap` in the header is the caption, as `fig-cap` is.
+    assert.match(qmd.emd, /<fig #fig:knitr>[^]*?<caption \| Knitr header words\.>/, qmd.emd);
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`cell-options: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);
