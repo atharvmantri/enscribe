@@ -181,8 +181,10 @@ function isTagNameContinueCode(code) {
 export function enscribeSyntax({ sigils = true, inlineTags = NO_TAGS } = {}) {
   // The open list-item markers `<li>` / `<->` / `<*>` are a container (`document`, below), claimed
   // at the start of a line ahead of every flow construct, as Markdown's `-` is (#484).
+  // Words after a block's closer on its line begin a paragraph (#811): the long form reads them with the paragraph
+  // construct below, made after it, so it is handed a way to reach it.
   const flowConstructs = [
-    { tokenize: makeLongFormTokenizer({ multiLine: true, inlineTags }), concrete: true },
+    { tokenize: makeLongFormTokenizer({ multiLine: true, inlineTags, paragraph: () => heldParagraph.anywhere }), concrete: true },
   ]
   // Sigil tags `<# #>` / `<$ $>` / `` <` `> `` and the `<^ …>` footnote sigil (#416)
   // — admitted only when the sigil register is on. Each whole-line construct is made with the set
@@ -1257,17 +1259,19 @@ function tokenizeShortcutTag(effects, ok, nok) {
  * free — the inner `<i>…</i>` is captured verbatim as content and re-parsed
  * downstream by remarkRecursiveContent. See DESIGN.md §"Tag forms".
  *
- * @param {{ multiLine: boolean, inlineTags?: ReadonlySet<string> }} opts
+ * @param {{ multiLine: boolean, inlineTags?: ReadonlySet<string>, paragraph?: () => import('micromark-util-types').Construct }} opts
  *   multiLine: flow position (true) rejects a same-line tag with trailing
  *              non-whitespace content after the close, so the paragraph forms
  *              and the text-position tokenizer (false) claims it inline.
+ *   paragraph: in flow position, the paragraph construct that reads words after a closer at the start of a
+ *              later line (#811).
  *   inlineTags: in flow position the same-line form of a tag that sits in a line of
  *              text is declined once its content is seen to begin on the opener's
  *              line, so `<b>Warning.</b>` alone is paragraph text (#483). The
  *              multi-line form is a block form and is not declined (#596).
  * @returns {Tokenizer}
  */
-function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
+function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS, paragraph }) {
   return function tokenizeLongFormTag(effects, ok, nok) {
     const self = this
     /** @type {number[]} */
@@ -1665,10 +1669,31 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       return content
     }
 
-    /** @param {Code} code */
+    /** @param {Code} code — the char after a closer at the start of a later line */
     function afterClose(code) {
       effects.exit('enscribeLongFormTag')
-      return ok(code)
+      // At block position words may follow the closer on its line (#811): they begin a paragraph, as if they began
+      // the next line, and the lines after them go on with it. A construct on lines of its own ends at a line ending
+      // (Markdown's flow takes the next character for one, and lost it here), so the paragraph is read here, by the
+      // paragraph construct itself; spaces or tabs before the words are part of neither. In a line, words after the
+      // closer go on in the paragraph the tag stands in.
+      if (!multiLine || !paragraph || code === null || markdownLineEnding(code)) return ok(code)
+      if (markdownSpace(code)) {
+        effects.enter('whitespace')
+        return spaceAfterClose(code)
+      }
+      return effects.attempt(paragraph(), ok, ok)(code)
+    }
+
+    /** @param {Code} code */
+    function spaceAfterClose(code) {
+      if (markdownSpace(code)) {
+        effects.consume(code)
+        return spaceAfterClose
+      }
+      effects.exit('whitespace')
+      if (code === null || markdownLineEnding(code)) return ok(code)
+      return effects.attempt(paragraph(), ok, ok)(code)
     }
 
     // ── In a line: an opener alone on its line, its closer at the start of a later line (#596) ──
