@@ -51,7 +51,9 @@ export function run_tests() {
     assert.ok(!/\\\*|\\\$/.test(emd), `no sign is kept as typed:\n${emd}`);
     assert.match(html, em('this'), 'the callout\'s title: emphasis');
     assert.match(html, em('cup'), 'the figure\'s caption: emphasis');
-    assert.match(html, /<(strong|b)>dollars<\/(strong|b)>/, 'the table\'s caption: bold');
+    // A table's caption keeps its words (its data's caption=), as for any table: the bold is read, and the run says it is not kept.
+    assert.match(emd, /caption="Prices in dollars"/, 'the table\'s caption: its words, read');
+    assert.match(said, /The markup in a table's caption is not kept/, said);
     assert.match(html, /<code>main<\/code>/, 'the listing\'s caption: code');
     assert.ok((html.match(/class="katex"/g) ?? []).length >= 2, 'the title\'s and the caption\'s mathematics are set');
   });
@@ -90,7 +92,7 @@ export function run_tests() {
     assert.match(emd, /#\| fig-cap: "unclosed/, `the lines stay in the cell's code:\n${emd}`);
     // The line YAML names is the file's: the title block, a blank line, "Words.", a blank line, the fence, the label's line,
     // then the caption's, line 9, where the string is not closed (Quarto names the same line).
-    assert.match(said, /A cell's option lines could not be read as YAML, and stay in its code: unexpected end of the stream within a double quoted scalar \(line 9\)\./, said);
+    assert.match(said, /A cell's option lines could not be read as YAML, and stay in its code: `unexpected end of the stream within a double quoted scalar` \(line 9\)\./, said);
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);

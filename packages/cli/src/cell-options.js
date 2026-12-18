@@ -20,7 +20,9 @@ export const optionName = (name) => String(name).replace(/-/g, '.');
 
 /**
  * A cell's option lines, read: `values`, what their YAML gives, by each option's name as knitr reads it (optionName);
- * nothing where the YAML is not a map or does not read, and then no line is any option's, so they all stay its code. And
+ * nothing where the YAML is not a map or does not read, and then no line is any option's, so they all stay its code;
+ * where YAML cannot read them, `unread` says what it said and where, the index of the code's line, for
+ * the run to say ("Code cells": "Why be clever. Just report what actually happened."). And
  * `linesOf`, for each option, the indices of the code's lines it stands on: the line its name begins (at the left of the
  * lines' common indentation), and each after it that is indented further, begins a list item there (`- `), or is blank. A
  * YAML comment line is no option's. An option line begins with the language's comment mark, spaces and `|`, and one space
@@ -41,8 +43,13 @@ export function cellLineOptions(language, code) {
     texts.push(text);
   }
   let read = null;
-  try { read = yaml.load(texts.join('\n')); } catch { /* not YAML: no option is read */ }
-  if (!read || typeof read !== 'object' || Array.isArray(read)) return { values: {}, linesOf: new Map() };
+  let unread = null;
+  try { read = yaml.load(texts.join('\n')); } catch (e) {
+    // The line YAML names, as the code's: its option line (the last where it names the end of the lines).
+    const k = Math.min(e.mark?.line ?? 0, at.length - 1);
+    unread = { reason: e.reason ?? String(e.message ?? e), line: at[k] ?? 0 };
+  }
+  if (!read || typeof read !== 'object' || Array.isArray(read)) return { values: {}, linesOf: new Map(), ...(unread ? { unread } : {}) };
   const values = Object.fromEntries(Object.entries(read).map(([k, v]) => [optionName(k), v]));
   const indents = texts.filter((t) => t.trim() !== '').map((t) => t.length - t.trimStart().length);
   const left = indents.length ? Math.min(...indents) : 0;

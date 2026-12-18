@@ -402,6 +402,25 @@ function readerFromCaller(fromFormat, folder) {
   return relative(realpathSync(folder), join(realpathSync(dirname(resolve(m[1]))), basename(m[1]))) + m[2];
 }
 
+/** The file of the custom reader that read the input, as Pandoc was given it in `folder` (readerFromCaller), or null. */
+function readerFileOf(fromFormat, folder) {
+  const m = CUSTOM_READER.exec(fromFormat);
+  if (!m) return null;
+  const given = readerFromCaller(fromFormat, folder);
+  return given.slice(0, given.length - m[2].length);
+}
+
+/**
+ * The options a reader hands on in the tree it returns (`enscribe-reader-options`, the Quarto reader's; "Markdown
+ * written in an attribute"), taken out of the metadata, which they are not part of: their text, or null.
+ */
+function takeReaderOptions(tree) {
+  const entry = tree.meta?.['enscribe-reader-options'];
+  if (entry === undefined) return null;
+  delete tree.meta['enscribe-reader-options'];
+  return entry.t === 'MetaString' ? entry.c : null;
+}
+
 /**
  * The macro file of a table ("The macro file", notes/specs/interchange.md): its rows' `macro` lines, in
  * the order of its rows, one to a line; '' for a table with none. The compiler holds each line to its
@@ -483,8 +502,11 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
     let tree = JSON.parse(run.stdout);
     tree.log = log;
-    // The LaTeX written in a file of another format, read as LaTeX by a second call ("LaTeX written in Markdown").
-    if (readerName(fromFormat) !== 'latex') tree = withLatexRead(tree, { inputPath, folder, own, limits, onMessage, table });
+    // The options the Quarto reader was given for the file, which it hands on ("Markdown written in an attribute").
+    const readerOptions = takeReaderOptions(tree);
+    // The LaTeX written in a file of another format, read as LaTeX, and the Markdown written in an attribute, read as
+    // Quarto reads it: one second call for both ("LaTeX written in Markdown", "Markdown written in an attribute").
+    if (readerName(fromFormat) !== 'latex') tree = withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table, readerOptions, readerFile: readerFileOf(fromFormat, folder) });
     // Beside the tree, the pictures the file holds inside: each its path in the file and its bytes.
     if (media) tree.media = filesUnder(media).map((path) => ({ path, bytes: readFileSync(join(media, path)) }));
     return tree;
@@ -499,6 +521,59 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
 export const PIECES_FILTER = fileURLToPath(new URL('./latex-pieces.lua', import.meta.url));
 /** The class of the root of a piece's own tree: a block, or a span for a piece in a sentence. */
 export const PIECE = 'enscribe-latex';
+
+// ─── Markdown written in an attribute ("Markdown written in an attribute", notes/specs/interchange.md; #828) ────────
+
+/** The filter of the second call that reads each Markdown text by the Quarto reader (markdown-pieces.lua). */
+export const MARKDOWN_FILTER = fileURLToPath(new URL('./markdown-pieces.lua', import.meta.url));
+/** The class of the block that holds a Markdown text for the second call to read. */
+const MARKDOWN_PIECE = 'enscribe-markdown';
+/**
+ * The texts Quarto reads as Markdown, with its own reader of the whole document (`string_to_quarto_ast_inlines`, Quarto
+ * 1.11.9): a block's or a code block's attributes, and a cell's options by knitr's names ("Code cells"), in its option
+ * lines or its header. Every one is read, words only too: nothing guesses from its signs. One list, beside the call, for
+ * the reader the Quarto and R Markdown tables name (a table's own fields are not inherited).
+ */
+const MARKDOWN_TEXTS = {
+  attributes: ['title', 'name', 'fig-cap', 'tbl-cap', 'lst-cap'],
+  cellOptions: ['fig.cap', 'tbl.cap', 'lst.cap'],
+};
+const isCell = (n) => n?.t === 'CodeBlock' && classesOf(n).includes('cell');
+/** Each Markdown text of a tree, once, in the order of the document: its blocks' attributes, and its cells' captions. */
+function markdownTextsOf(tree) {
+  const texts = new Set();
+  for (const { node } of pandocNodes({ blocks: tree.blocks ?? [] })) {
+    if (node?.t !== 'Div' && node?.t !== 'CodeBlock') continue;
+    for (const [key, value] of kvs(node)) if (MARKDOWN_TEXTS.attributes.includes(key) && value !== '') texts.add(value);
+    if (!isCell(node)) continue;
+    const cell = cellOptions(node);
+    for (const name of MARKDOWN_TEXTS.cellOptions) {
+      const text = optionText(cell, name);
+      if (text) texts.add(text);
+    }
+  }
+  return [...texts];
+}
+/**
+ * Pandoc's tree's Markdown text, read as Quarto reads it, where the second call read it (`markdown`, beside the tree);
+ * else its words, as typed.
+ */
+const readMarkdown = (text) => _ast?.markdown?.[text] ?? [{ t: 'Str', c: text }];
+/**
+ * The entries of the log for the cells of a tree whose option lines YAML cannot read ("Code cells"): what YAML said, at
+ * the line of the author's file it names, where the cell is found there (`placesOf`, by its code).
+ */
+function unreadOptionLines(tree, placesOf) {
+  const cells = [...pandocNodes({ blocks: tree.blocks ?? [] })].map(({ node }) => node).filter(isCell);
+  const placeOf = placesOf(cells.map((n) => n.c[1]));
+  const entries = [];
+  for (const n of cells) {
+    const where = placeOf(n.c[1]);
+    const { unread } = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
+    if (unread) entries.push({ type: 'QuartoCellOptionsUnread', contents: unread.reason, ...(where.line === undefined ? {} : { line: where.line + unread.line }) });
+  }
+  return entries;
+}
 const isTeX = (n) => (n?.t === 'RawBlock' || n?.t === 'RawInline') && (n.c[0] === 'tex' || n.c[0] === 'latex');
 export const isPiece = (n) => (n?.t === 'Div' || n?.t === 'Span') && n.c[0][1].includes(PIECE);
 /** Whether a tree of another format than LaTeX's holds a piece of LaTeX, read or not: its second call ran. */
@@ -519,72 +594,116 @@ function* piecesUnder(list) {
 const asBookdownWritesIt = (tex) => tex.replace(BOOKDOWN_LABEL, '\\label{$1}');
 
 /**
- * A tree of another format than LaTeX's with each piece of LaTeX of its body read ("LaTeX written in Markdown"): each
- * piece, restated (latex-source.js), in the root of a tree of its own (`PIECE`), read by a second call to Pandoc with the
- * LaTeX table's macro file and the LaTeX of the document's header before it. A piece that cannot be read stays the raw
- * node it was. What a piece's reading said (its messages, the forms restated in it, its comments) joins the tree's log,
- * at the author's lines, as entries the LaTeX table reads (`table: 'latex'`). The tree as it was where it holds none.
+ * A tree of another format than LaTeX's with each piece of LaTeX of its body read ("LaTeX written in Markdown"), and,
+ * in a file the Quarto reader read, the Markdown it writes in an attribute read as Quarto reads it ("Markdown written in
+ * an attribute"): one second call to Pandoc for both, made when the tree holds either.
+ *
+ * Each piece of LaTeX, restated (latex-source.js), stands in the root of a tree of its own (`PIECE`), read with the LaTeX
+ * table's macro file and the LaTeX of the document's header before it. A piece that cannot be read stays the raw node it
+ * was. What a piece's reading said (its messages, the forms restated in it, its comments) joins the tree's log, at the
+ * author's lines, as entries the LaTeX table reads (`table: 'latex'`).
+ *
+ * Each Markdown text (`markdownTextsOf`) is read by the Quarto reader (`readerFile`), with the options it handed on
+ * (`readerOptions`): what it reads as is kept beside the tree, text by text (`markdown`). A cell's option lines that
+ * YAML cannot read join the log, at their lines. The tree as it was where it holds neither.
  */
-function withLatexRead(tree, { inputPath, folder, own, limits, onMessage, table }) {
+function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table, readerOptions = null, readerFile = null }) {
+  // Where a text begins in the author's file, found by the text: where the file holds it as often as the document has
+  // such texts, the k-th of them at the k-th place; else it is named with no line.
+  let source = '';
+  try { source = readFileSync(inputPath, 'utf8').replace(/\r\n?/g, '\n'); } catch { /* named with no line */ }
+  const placesOf = (texts) => {
+    const places = new Map();
+    for (const text of texts) {
+      if (places.has(text)) { places.get(text).pieces += 1; continue; }
+      const at = [];
+      for (let k = source.indexOf(text); k >= 0 && text; k = source.indexOf(text, k + 1)) at.push(k);
+      places.set(text, { at, pieces: 1, next: 0 });
+    }
+    return (text) => {
+      const p = places.get(text);
+      const k = p.at.length === p.pieces ? p.at[p.next++] : undefined;
+      return k === undefined ? {} : { line: source.slice(0, k).split('\n').length, column: k - source.lastIndexOf('\n', k - 1) };
+    };
+  };
+  // Of a file the Quarto reader read (it hands on its options): the Markdown written in its attributes, and its cells'
+  // option lines that YAML cannot read, each said at its line ("Code cells").
+  const quarto = readerOptions !== null && readerFile !== null;
+  const markdown = quarto ? markdownTextsOf(tree) : [];
+  if (quarto) tree.log = [...(tree.log ?? []), ...unreadOptionLines(tree, placesOf)];
   // A piece that holds an expression knitr or Jupyter runs first (`r n`) is LaTeX only once that run has replaced it,
   // which the import does not make: it stays the marker it was.
   const knitted = table === 'quarto' || table === 'rmarkdown';
   const found = [...piecesUnder(tree.blocks ?? [])]
     .filter(({ node }) => !(knitted && [...node.c[1].matchAll(/`([^`\n]+)`/g)].some((m) => isExpression(m[1]))));
-  if (!found.length) return tree;
-  // Where each piece begins in the author's file, found by its text: where the file holds it as often as the document
-  // has such pieces, the k-th of them at the k-th place; else it is named with no line.
-  let source = '';
-  try { source = readFileSync(inputPath, 'utf8').replace(/\r\n?/g, '\n'); } catch { /* the pieces are named with no line */ }
-  const places = new Map();
-  for (const { node } of found) {
-    if (places.has(node.c[1])) { places.get(node.c[1]).pieces += 1; continue; }
-    const at = [];
-    for (let k = source.indexOf(node.c[1]); k >= 0 && node.c[1]; k = source.indexOf(node.c[1], k + 1)) at.push(k);
-    places.set(node.c[1], { at, pieces: 1, next: 0 });
+  if (!found.length && !markdown.length) return tree;
+  let pieces = [];
+  let copies = { entries: [] };
+  let lines = 0;
+  const env = {};
+  if (found.length) {
+    const placeOf = placesOf(found.map(({ node }) => node.c[1]));
+    // The files the pieces read in, given as from a `.tex`: each restated, in a folder of the call's met first.
+    const text = found.map(({ node }) => node.c[1]).join('\n');
+    const files = readInFiles(inputPath, text);
+    copies = restatedFiles(inputPath, text);
+    Object.assign(env, writeCopies(copies, own, folder).env);
+    // Each piece, restated, in the root of a tree of its own, which carries its number.
+    pieces = found.map(({ list, i, node }, n) => {
+      const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
+      const restated = restateLatex(written, files);
+      list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
+      return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
+    });
+    // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it.
+    const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
+      .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
+    const preamble = `${macroFileText('latex')}${header}`;
+    lines = preamble.split('\n').length - 1;
+    writeFileSync(join(own, 'preamble.tex'), preamble);
+    Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
   }
-  const placeOf = (text) => {
-    const p = places.get(text);
-    const k = p.at.length === p.pieces ? p.at[p.next++] : undefined;
-    return k === undefined ? {} : { line: source.slice(0, k).split('\n').length, column: k - source.lastIndexOf('\n', k - 1) };
-  };
-  // The files the pieces read in, given as from a `.tex`: each restated, in a folder of the call's met first.
-  const text = found.map(({ node }) => node.c[1]).join('\n');
-  const files = readInFiles(inputPath, text);
-  const copies = restatedFiles(inputPath, text);
-  const { env } = writeCopies(copies, own, folder);
-  // Each piece, restated, in the root of a tree of its own, which carries its number.
-  const pieces = found.map(({ list, i, node }, n) => {
-    const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
-    const restated = restateLatex(written, files);
-    list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
-    return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
-  });
-  // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it.
-  const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
-    .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
-  const preamble = `${macroFileText('latex')}${header}`;
-  const lines = preamble.split('\n').length - 1;
-  writeFileSync(join(own, 'preamble.tex'), preamble);
+  // Each Markdown text in a block of its own (`MARKDOWN_PIECE`) after the document's, which carries its number.
+  const blocks = tree.blocks ?? [];
+  const first = blocks.length;
+  if (markdown.length) {
+    for (const [n, text] of markdown.entries()) blocks.push({ t: 'Div', c: [['', [MARKDOWN_PIECE], [['n', String(n)]]], [{ t: 'RawBlock', c: ['markdown', text] }]] });
+    writeFileSync(join(own, 'reader-options.json'), readerOptions);
+    Object.assign(env, { ENSCRIBE_QUARTO_READER: readerFile, ENSCRIBE_READER_OPTIONS: join(own, 'reader-options.json') });
+  }
+  tree.blocks = blocks;
+  const filters = [...(found.length ? [PIECES_FILTER] : []), ...(markdown.length ? [MARKDOWN_FILTER] : [])].map((f) => `--lua-filter=${f}`);
   const logFile = join(own, 'pieces-log.json');
-  const run = startPandoc(['-f', 'json', '-t', 'json', `--log=${logFile}`, `--lua-filter=${PIECES_FILTER}`], {
-    cwd: folder, limits, input: JSON.stringify(tree),
-    env: { ...env, ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader },
-  });
+  const run = startPandoc(['-f', 'json', '-t', 'json', `--log=${logFile}`, ...filters], { cwd: folder, limits, input: JSON.stringify(tree), env });
   if (run.error?.code === 'ENOENT') throw new PandocMissingError();
   const end = endingOf(run);
   const said = new Set(readLog(logFile).filter((e) => rowKindsOf('latex').has(e.type)).map((e) => e.pretty));
   const { messages, error } = readStderr(run.stderr, end);
   for (const message of messages) if (!said.has(message.text)) onMessage(message);
-  // A second call that does not finish changes nothing: each piece stays the marker it was, and the run says why.
+  // A second call that does not finish changes nothing: each piece stays the marker it was, each text keeps its words,
+  // and the run says why.
   if (end) {
     for (const { list, i, node } of pieces) list[i] = node;
-    onMessage({ level: 'WARNING', text: `The LaTeX written in the document was not read as LaTeX: ${reasonOf(run, error)}; each piece of it stays a marker`, count: 1 });
+    tree.blocks = blocks.slice(0, first);
+    if (found.length) onMessage({ level: 'WARNING', text: `The LaTeX written in the document was not read as LaTeX: ${reasonOf(run, error)}; each piece of it stays a marker`, count: 1 });
+    if (markdown.length) onMessage({ level: 'WARNING', text: `The captions and titles written in attributes were not read as Markdown: ${reasonOf(run, error)}; each keeps its words as typed`, count: 1 });
     return tree;
   }
   const read = JSON.parse(run.stdout);
   read.log = [...(tree.log ?? []), ...copies.entries.map((entry) => ({ ...entry, table: 'latex' }))];
   read.meta ??= {};
+  // The Markdown texts, read: taken off the end of the document, each kept by its text. One the reader could not read
+  // keeps its words, and the run says so.
+  if (markdown.length) {
+    read.markdown = {};
+    for (const root of (read.blocks ?? []).splice(first)) {
+      const text = markdown[Number(Object.fromEntries(root.c[0][2]).n)];
+      const [block] = root.c[1];
+      if (block?.t === 'Plain') read.markdown[text] = block.c;
+    }
+    const kept = markdown.filter((text) => !Object.hasOwn(read.markdown, text));
+    if (kept.length) onMessage({ level: 'WARNING', text: `A caption or a title written in an attribute could not be read as Markdown, and keeps its words as typed: ${kept.map((t) => `“${line(t)}”`).join(', ')}`, count: kept.length });
+  }
   for (const { list, i, node: root } of [...piecesUnder(read.blocks ?? [])]) {
     if (!isPiece(root)) continue;
     const kv = Object.fromEntries(root.c[0][2]);
@@ -617,7 +736,7 @@ export function readLatexPieces(tree, { table = 'pandoc', limits = PANDOC_LIMITS
   requirePandocMinimum(limits, 'import');
   const own = mkdtempSync(join(tmpdir(), 'enscribe-pandoc-'));
   try {
-    return withLatexRead(tree, { inputPath: join(own, 'no-file'), folder: own, own, limits, onMessage: () => {}, table });
+    return withPiecesRead(tree, { inputPath: join(own, 'no-file'), folder: own, own, limits, onMessage: () => {}, table });
   } finally {
     rmSync(own, { recursive: true, force: true });
   }
@@ -2225,11 +2344,11 @@ function floatParts(div) {
   const given = kv.find(([k]) => k === key)?.[1];
   let taken = false;
   if (blocks.length > 1 && blocks.at(-1).t === 'Para') { caption = [blocks.at(-1)]; blocks = blocks.slice(0, -1); }
-  else if (given !== undefined) { caption = [{ t: 'Plain', c: [{ t: 'Str', c: given }] }]; taken = true; }
+  else if (given !== undefined) { caption = [{ t: 'Plain', c: readMarkdown(given) }]; taken = true; }
   else if (key === 'lst-cap') {
     const code = blocks.find((b) => b.t === 'CodeBlock' && kvs(b).some(([k]) => k === key));
     if (code) {
-      caption = [{ t: 'Plain', c: [{ t: 'Str', c: kvs(code).find(([k]) => k === key)[1] }] }];
+      caption = [{ t: 'Plain', c: readMarkdown(kvs(code).find(([k]) => k === key)[1]) }];
       blocks = blocks.map((b) => (b === code ? { t: 'CodeBlock', c: [[attrOf(b)[0], attrOf(b)[1], kvs(b).filter(([k]) => k !== key)], b.c[1]] } : b));
     }
   }
@@ -2421,8 +2540,10 @@ const BUILDERS = {
       const chunk = withoutOptions(n, options, ['label', 'fig.cap']);
       const { id: _own, ...listingAttrs } = cell ? attributesFor(chunk, { deciding: cell, also: [], adding: [] }, 'code-block') : {};
       const listing = BUILDERS['code-block'](chunk, at, taken, listingAttrs);
+      // Its caption, read as Markdown, as bookdown reads it ("Markdown written in an attribute").
       const caption = optionText(options, 'fig.cap');
-      return { ...makeTag('fig', [listing], placed('fig', { ...attrs, ...(caption ? { caption } : {}) })), form: 'long' };
+      const given = caption ? [{ ...makeTag('caption', mapBlocks([{ t: 'Plain', c: readMarkdown(caption) }], { ...FLOW, container: 'figure' })), form: 'short' }] : [];
+      return { ...makeTag('fig', [listing, ...given], placed('fig', attrs)), form: 'long' };
     }
     if (n.t === 'Image') {
       lookForPicture(n.c[2][0]);
@@ -2452,7 +2573,8 @@ const BUILDERS = {
     const blocks = blocksOf(n);
     const heading = !typed && blocks[0]?.t === 'Header' ? blocks[0] : null;
     if (heading?.c[1][0]) _titleIds.push(heading.c[1][0]);
-    const title = typed ? [{ t: 'Str', c: typed }] : heading ? heading.c[2] : null;
+    if (heading) sayHeadingAttributes(heading);
+    const title = typed ? readMarkdown(typed) : heading ? heading.c[2] : null;
     const inAside = { ...FLOW, container: 'aside' };
     const titled = title ? [{ ...makeTag('title', mapInlines(title, inAside)), paragraphUnwrapped: true }] : [];
     return { ...makeTag('aside', [...titled, ...mapBlocks(heading ? blocks.slice(1) : blocks, inAside)], placed('aside', attrs)), form: 'long' };
@@ -2684,16 +2806,14 @@ const PLAIN_STYLE = new Set([...NUMBERED_TAGNAMES].filter(([, counter]) => count
 export function quartoStatementParts(n) {
   const blocks = blocksOf(n);
   const typed = kvs(n).find(([k]) => k === 'name')?.[1];
-  if (typed) return { title: [{ t: 'Str', c: typed }], blocks, typed };
-  if (blocks[0]?.t === 'Header') return { title: blocks[0].c[2], blocks: blocks.slice(1), headingId: blocks[0].c[1][0] || null };
+  if (typed) return { title: readMarkdown(typed), blocks, typed };
+  if (blocks[0]?.t === 'Header') return { title: blocks[0].c[2], blocks: blocks.slice(1), headingId: blocks[0].c[1][0] || null, heading: blocks[0] };
   return { title: null, blocks };
 }
-/** Markdown typed in a Quarto `name=` (mathematics, emphasis, code, a reference, a link): markup the title does not keep. */
-const MARKDOWN_IN_NAME = /[$*_`@\\[\]<~^]/;
-/** Whether a Quarto statement's title holds markup: its heading's, or Markdown typed in `name=`. */
+/** Whether a Quarto statement's title holds markup: its heading's, or what its `name=` reads as. */
 function quartoTitleMarkup(n) {
   const parts = quartoStatementParts(n);
-  return parts.typed !== undefined ? MARKDOWN_IN_NAME.test(parts.typed) : titleHasMarkup(parts.title);
+  return titleHasMarkup(parts.title);
 }
 
 /** How each format gives a statement's parts, by the name of the table that reads the file. */
@@ -2706,15 +2826,23 @@ const STATEMENT_PARTS = { latex: latexStatementParts, quarto: quartoStatementPar
  */
 function headedByItsWord(n, word) {
   const parts = STATEMENT_PARTS[_table]?.(n) ?? { title: null, blocks: blocksOf(n) };
-  // Markdown typed in its name= is shown as typed: the title's line of every format says so.
-  if (parts.typed !== undefined && MARKDOWN_IN_NAME.test(parts.typed)) {
-    const row = ALL_IMPORT_ROWS.find((r) => r.id === SAME_LINE['a statement titled with markup'][0]);
-    say(`${row.id}:${word}`, row.message);
-  }
+  // Its title, a heading's or what its name= reads as, keeps its markup in the bold head; a heading's classes do not.
+  if (parts.heading) sayHeadingAttributes(parts.heading);
   const head = { t: 'Strong', c: [{ t: 'Str', c: word }, ...(parts.title ? [{ t: 'Space' }, { t: 'Str', c: '(' }, ...parts.title, { t: 'Str', c: ').' }] : [{ t: 'Str', c: '.' }])] };
   const [first, ...rest] = parts.blocks;
   if (first && (first.t === 'Para' || first.t === 'Plain')) return [{ t: first.t, c: [head, { t: 'Space' }, ...first.c] }, ...rest];
   return [{ t: 'Para', c: [head] }, ...parts.blocks];
+}
+
+/**
+ * A heading taken in as a title (a callout's, a statement's) keeps its words and loses its classes and attributes, which
+ * the run says in the words of a heading's (`header-attributes`; ruled 2026-12-17, #828).
+ */
+function sayHeadingAttributes(heading) {
+  const [, classes, kv] = attrOf(heading);
+  if (!classes.length && !kv.length) return;
+  const row = ALL_IMPORT_ROWS.find((r) => r.id === 'header-attributes');
+  say(`header-attributes:title:${classes.join(' ')}:${kv.map(([k]) => k).join(' ')}`, row.message);
 }
 
 /** Whether a statement's title holds markup (a reference, mathematics), which its `name` does not keep. */
@@ -2794,8 +2922,10 @@ function replaceInlines(x, inlines) {
 for (const name of LATEX_STATEMENTS) {
   BUILDERS[name] = (n, at, taken, attrs) => {
     const parts = STATEMENT_PARTS[_table]?.(n, name) ?? { title: null, blocks: blocksOf(n) };
-    // A heading taken in as the title keeps no id: the step says so where a link or reference points at it.
+    // A heading taken in as the title keeps no id: the step says so where a link or reference points at it. Its classes
+    // and attributes are not kept, and the run says so.
     if (parts.headingId) _titleIds.push(parts.headingId);
+    if (parts.heading) sayHeadingAttributes(parts.heading);
     return buildStatement(name, attrs, parts.title, parts.blocks);
   };
 }

@@ -21,6 +21,10 @@
 -- The extensions of Pandoc's Markdown, so the reader is named with them (`quarto.lua-smart`).
 Extensions = pandoc.format.extensions 'markdown'
 
+-- The fields of Pandoc's reader options the reader hands on to the import's second call (Reader, at its end).
+OPTION_FIELDS = { 'abbreviations', 'columns', 'default_image_extension', 'extensions', 'indented_code_classes',
+  'standalone', 'strip_comments', 'tab_stop', 'track_changes' }
+
 -- A cell's opening fence, by the rule Quarto's engines use to find a cell (breakQuartoMd, Quarto
 -- 1.8.27): spaces, three or more backticks, spaces, then braces holding a language of letters and,
 -- after a space or a comma, the cell's label and options; after the braces, nothing but spaces. A
@@ -561,5 +565,20 @@ function Reader(inputs, opts)
     end,
     Header = restore_attr, Div = restore_attr, Span = restore_attr, Table = restore_attr, Figure = restore_attr,
   }
+  -- The options Pandoc gave this reader for the file, handed on in the tree's metadata: the import takes them out at
+  -- once, and its second call reads the Markdown written in an attribute with them, so a caption is read as the body was
+  -- ("Markdown written in an attribute"). Each as plain data: a list for a set.
+  local options = {}
+  for _, key in ipairs(OPTION_FIELDS) do
+    local value = opts[key]
+    if type(value) == 'userdata' or type(value) == 'table' then
+      local list = {}
+      for _, x in ipairs(value) do list[#list + 1] = x end
+      for x in pairs(value) do if type(x) == 'string' then list[#list + 1] = x end end
+      value = list
+    end
+    options[key] = value
+  end
+  doc.meta['enscribe-reader-options'] = pandoc.json.encode(options)
   return passages(doc, written)
 end
