@@ -1579,10 +1579,6 @@ const CASES = {
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
-  // A figure's body is inside it since #826 (`figure-body`). LIFESPAN: until 0.6.0. The published command 0.5.0, which asks
-  // for `^0.5` of the tables, names `figure-other-blocks` and puts such blocks after the figure, so the row keeps its meaning
-  // for it and the importer takes it nowhere (#730, #819). Delete it, and this case, with published-command.test.js.
-  'figure-other-blocks': () => false,
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
   'figure-short-caption': (n) => n.c[1][0] != null,
   'image-alone': (n, at) => imageAlone(n, at),

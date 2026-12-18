@@ -19856,31 +19856,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -31630,30 +31605,6 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -43007,31 +42958,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "figure-body",
           "from": "Figure",
           "variant": "with a body, a block other than its pictures, or no picture",
@@ -48178,31 +48104,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
           "limit": "language",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -53550,31 +53451,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "fig",
           "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
           "limit": "language",
-          "selectors": {
-            "from": {
-              "name": "Figure",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "figure-other-blocks",
-          "from": "Figure",
-          "variant": "holding a block other than its images, or no image",
-          "frame": "html",
-          "example": "<figure><p>Words in the probe figure.</p><figcaption>A probe caption</figcaption></figure>",
-          "disposition": "degrades",
-          "to": "fig",
-          "message": "A figure's blocks other than its image are imported as they stand, after it; its caption and its image, if it has one, are kept.",
-          "limit": "language",
-          "note": "Kept for the published command 0.5.0, which reads this table and puts such blocks after the figure (#730). The importer takes `figure-body` instead, since #826; this row goes with 0.6.0 (#819).",
           "selectors": {
             "from": {
               "name": "Figure",
