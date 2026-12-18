@@ -1873,8 +1873,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   its language's comment mark and `|` (`#|` in R, Python and Julia, `//|` in JavaScript
   and Observable, `--|` in SQL; Quarto's table of the marks, `partitionCellOptionsText`,
   1.11.9; a language it does not name takes `#`), read as YAML, up to the first line
-  that is not one; lines that do not read as a YAML map give no option, and stay the
-  cell's code. Where YAML cannot read them at all, the run says so at the line YAML names,
+  that is not one, with the tag `!expr`, which knitr and Quarto's schema read as R code
+  (`fig.cap: !expr paste("A", "b")`): such an option gives no words, as R code in a header
+  does; lines that do not read as a YAML map give no option, and stay the cell's code. Where YAML cannot read them at all, the run says so at the line YAML names,
   with what YAML said and that the lines stay in the cell's code (reply 46; ruled
   2026-12-18, reply 51: "Why be clever. Just report what actually happened."). Quarto
   stops the whole render there, naming the line; an import always renders. An option's name
@@ -2059,7 +2060,10 @@ a cell the same whichever was written.
 
 The reader hands on the options Pandoc gave it for the file (the extensions on and off,
 and the rest of Pandoc's reader options), in the metadata entry `enscribe-reader-options`
-of the tree it returns, which the import takes out at once: the second call reads the
+of the tree it returns, which the import takes out at once. Beside its `Reader` it has the
+reading of a text (`ReadText`): the same pre-pass, Pandoc's reading and placeholders put
+back, with none of the document's steps (no file pasted in, no options handed on), and its
+passages decided by the metadata it is given: the second call reads the
 Markdown written in an attribute with the same reader and those same options ("Markdown
 written in an attribute"), so the options are stated once, in the reader's name the table
 gives (`reader: quarto.lua-smart`).
@@ -3235,17 +3239,33 @@ same way, with the reader that read the file.
   (reply 51). Each is read wherever it stands; it is used where a title or a caption is
   built (a callout's title, a statement's name, a float's caption, a cell's caption).
 - **The reading.** The second call ("LaTeX written in Markdown") reads each text by the
-  shipped Quarto reader, with the options Pandoc gave that reader when it read the file:
-  the reader hands them on in the tree it returns (the metadata entry
-  `enscribe-reader-options`, which the import takes out at once), so a caption is read as
-  the body is, and an option added to the reader reaches both. A text is read on its own,
-  as Quarto reads it, so a text reads the same wherever it stands: what each text reads
-  as is kept beside the tree, text by text (`markdown`, beside its `log`), and stored with
-  it. Its inlines are the title's or the caption's. Where a text has no reading (the call
-  did not run, or the tree was stored before), it keeps its words, as typed.
+  shipped Quarto reader's reading of a text (`ReadText`, beside its `Reader`), with the
+  options Pandoc gave that reader when it read the file: the reader hands them on in the
+  tree it returns (the metadata entry `enscribe-reader-options`, which the import takes out
+  at once), so a caption is read as the body is, and an option added to the reader reaches
+  both. A text is read as the body is read, but as a text and not a document: no file is
+  pasted into it (Quarto pastes a file only where a line of the document names one, so
+  `{{< include >}}` in a caption stays a shortcode, kept as written, as in the body), and a
+  passage written in it for one output (`.content-visible`) is kept or left out by the
+  document's metadata, as Quarto decides it, and one left out is said with no line, since
+  the text stands in no line of its own. A text is read on its own, as Quarto reads it, so
+  a text reads the same wherever it stands: what each text reads as is kept beside the
+  tree, text by text, any text (`markdown`, beside its `log`), and stored with it; the
+  stored tree's hash of the second call (`pieces-sha256`) covers the list of texts too, so
+  a text added to it makes a tree stale. Its inlines are the title's or the caption's.
+  Where a text has no reading (the call did not run, or the tree was stored before), it
+  keeps its words, as typed.
+- **The LaTeX written in a text** is LaTeX written in Markdown (the section above), read
+  in the same call: the Markdown filter runs first and wraps each piece of raw LaTeX its
+  reading holds as a piece, and the LaTeX filter reads it as it reads the body's
+  (`fig-cap="Speed in \textbf{metres}"` gives a caption with "metres" in bold). Such a
+  piece is named with no line, and it is not restated: the restated forms are those of
+  tables, boxes and addresses in tables ("Restated forms"), which a caption does not hold.
 - **One call.** Markdown texts and LaTeX pieces are read by the one second call, made
-  when the tree holds either. A call that does not finish changes nothing: each text keeps
-  its words, and the run says why, once.
+  when the tree holds either. A call that does not finish changes nothing: each piece stays
+  a marker, each text keeps its words, and the run says why, in one line. A reader the call
+  cannot load (one Pandoc found only in its data folder, not by its path) reads no text,
+  and the run says so once; the LaTeX is read all the same.
 - **What a reading keeps** is what the element keeps: a callout's title keeps its markup (an
   aside's `<title>`), a figure's and a listing's caption keep it, a table's caption written as
   its data's `caption=` keeps its words, as for any table whose caption holds markup
