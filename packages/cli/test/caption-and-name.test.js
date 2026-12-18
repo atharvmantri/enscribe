@@ -260,6 +260,27 @@ export function run_tests() {
     assert.ok(cap && setsMaths(cap) && keepsEmphasis(cap), `the caption shows: ${html.slice(0, 500)}`);
   });
 
+  // ── #859: a table's caption stands on its label's line, and stays with stored rows ──
+  check('reading', 'a table\'s caption stands on its label\'s line, written with /> or a closing tag, its rows from a file or stored (#859)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-caption-and-name-'));
+    try {
+      writeFileSync(join(dir, 'yields.csv'), 'crop,yield\nWheat,3.1\n');
+      const source = ['<table #tab:a csv src=yields.csv caption="From a file, self-closing" />', '',
+        '<table #tab:b csv src=yields.csv caption="From a file, closing tag"></table>', '',
+        '<table #tab:c src="@h" caption="Stored, self-closing" />', '',
+        '<table #tab:d src="@h" caption="Stored, closing tag"></table>', '',
+        '<data>', '<dataset #h csv>', 'year,tonnes', '2024,135', '</dataset>', '</data>', ''].join('\n');
+      const { html } = render(source, { assetsDir: dir });
+      const captions = [...html.matchAll(/<caption>([\s\S]*?)<\/caption>/g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
+      assert.deepStrictEqual(captions, [
+        '<table-label>Table 1.</table-label> From a file, self-closing',
+        '<table-label>Table 2.</table-label> From a file, closing tag',
+        '<table-label>Table 3.</table-label> Stored, self-closing',
+        '<table-label>Table 4.</table-label> Stored, closing tag',
+      ]);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   // ── Condition 8: a statement's name ──
   check('reading', 'a theorem\'s name is content, in its head as <theorem-name>, with no data-name', () => {
     const { html } = render('<theorem #thm:b name="Bound on $x$" | Body.>\n');
