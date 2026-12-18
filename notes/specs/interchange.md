@@ -1377,7 +1377,9 @@ are kept.
 - **A `\label` in a display's TeX** (ruled 2026-12-17 on #822). A display whose TeX holds
   a `\label{…}`, in whatever format it was written (`$$ a = b \label{eq:one} $$` in
   Markdown, Quarto or R Markdown; an `equation` as Pandoc's LaTeX reader keeps it), takes
-  the label as its id, and the `\label` leaves the TeX: the author means to refer to it,
+  the label as its id, and the `\label` leaves the TeX, with the spaces after it, and
+  those before it where it ends a line (so no line of the TeX ends in a space it did not
+  end in, and no two commands are joined): the author means to refer to it,
   though LaTeX itself refuses a `\label` in a display it does not number. The label is
   one written in LaTeX, so it is renamed as one ("LaTeX written in Markdown", Labels):
   by what it stands on, `\label{eq:one}` as `eqn:one`, in every format; in Quarto,
