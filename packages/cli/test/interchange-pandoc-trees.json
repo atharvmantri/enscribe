@@ -25357,6 +25357,208 @@
    "log": []
   }
  },
+ "quarto row quarto-proof-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "2e7ec90f7946c46dc400523c07926a7da769c75412404070d6646c6f507bb018",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "pf-probe",
+       [
+        "proof"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "proof"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
+ "quarto row quarto-remark-labelled": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "c18efc60e86f649a4a9e543826302f6703dbf9658f0f9ed55b0b2eee260a1ac6",
+  "source-sha256": "3a44fe10ed89f39a3cf2078f3c921fc9fe51af74697802d52df2a2169d1b2f59",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "note-probe",
+       [
+        "remark"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "remark"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "label."
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "quarto row quarto-thm-title": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",

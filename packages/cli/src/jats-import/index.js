@@ -1110,17 +1110,31 @@ const STATEMENT_TYPE = Object.fromEntries(
 STATEMENT_TYPE.proof = { tag: 'proof', prefix: null };
 
 /**
- * An element's number is its `<label>` in JATS ("Numbering on import", notes/specs/interchange.md; #836). Under Enscribe's
- * rule (the element's flag, the document's setting, its label: interpreter.md §3.7) an id numbers an element and none does
- * not, so one with an id and no number in its `<label>` says it is not numbered, and one with a number and no id says it
- * is. A `<label>` holds a number when it holds a digit or more than one word ("Figure 1", "(1)", "Figure A"); a single
- * word ("Theorem.", "Proof.", as a statement with no number is written) holds none.
+ * Whether a JATS `<label>` holds a number ("Numbering on import", notes/specs/interchange.md; #836): one of its words is
+ * a number or a tag, and every word before it begins with a capital ("Extended Data Fig. 1"). A number or a tag is a
+ * word that starts with a digit, or with a capital and a digit ("S1"); a tag in parentheses that starts with a digit, or
+ * is a roman numeral or one letter ("(1)", "(i)", "(A)"); or, after another word, a lone capital or roman numeral
+ * ("Figure A"). A label of words only holds none: "Theorem.", as the JATS export writes a statement with no number,
+ * "Key points", "Proof of Theorem 1".
+ */
+function labelHoldsNumber(text) {
+  const words = text.split(/\s+/).map((w) => w.replace(/[.:,;]+$/, '')).filter(Boolean);
+  for (const [i, w] of words.entries()) {
+    if (/^[A-Z]?\d/.test(w) || /^\((\d|[ivxlcdm]+\)|[A-Za-z]\))/.test(w) || (i > 0 && /^([A-Z]|[IVXLCDM]+)$/.test(w))) return true;
+    if (!/^[A-Z(]/.test(w)) return false;
+  }
+  return false;
+}
+
+/**
+ * An element's number is its `<label>` in JATS. Under Enscribe's rule (the element's flag, the document's setting, its
+ * label: interpreter.md §3.7) an id numbers an element and none does not, so one with an id whose `<label>` holds no
+ * number (or that has none) says it is not numbered, and one with no id whose `<label>` holds a number says it is.
  */
 function numberedAsJats(built, el) {
   if (!built || built.type !== 'enscribeTag') return built;
   const labelEl = childEl(el, 'label');
-  const text = labelEl ? textOf(labelEl).replace(/\s+/g, ' ').trim() : '';
-  const shown = /\d/.test(text) || text.split(' ').length > 1;
+  const shown = labelEl ? labelHoldsNumber(textOf(labelEl).trim()) : false;
   if (Boolean(built.id) !== shown) built.booleans = { ...built.booleans, numbered: shown };
   return built;
 }

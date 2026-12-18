@@ -1612,6 +1612,9 @@ const CASES = {
   // Quarto prints no number for a proof or a remark, even with its label: the label would number it here.
   'quarto-prf-labelled': (n) => Boolean(attrOf(n)[0]),
   'quarto-rem-labelled': (n) => Boolean(attrOf(n)[0]),
+  // The same, labelled by its class with any id (`::: {.proof #x}`; bookdown's `::: {.remark #my-remark}`).
+  'quarto-proof-labelled': (n) => Boolean(attrOf(n)[0]),
+  'quarto-remark-labelled': (n) => Boolean(attrOf(n)[0]),
   // LIFESPAN: until 0.6.0, with the rows they decide (appendixCommand).
   'raw-inline-math-tex': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && !alone(at),
   'raw-inline-math-tex-alone': (n, at) => mathEnvironment(n.c[0], n.c[1]) !== null && alone(at),

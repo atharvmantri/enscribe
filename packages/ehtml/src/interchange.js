@@ -46416,6 +46416,66 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-proof-labelled",
+          "from": "Div.proof",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.proof #pf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof labelled in either form, by its prefix or by its class with any id; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "quarto-remark-labelled",
+          "from": "Div.remark",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.remark #note-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark labelled in either form, nor bookdown for `::: {.remark #my-remark}`; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "quarto-thm-title",
           "from": "Div[id^=thm-]",
           "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
@@ -51930,6 +51990,68 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "name",
                   "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-proof-labelled",
+          "from": "Div.proof",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.proof #pf-probe}\nA proof with a label.\n:::",
+          "disposition": "maps",
+          "to": "proof[numbered=false]",
+          "note": "Quarto prints no number for a proof labelled in either form, by its prefix or by its class with any id; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proof",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proof",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
+          "id": "quarto-remark-labelled",
+          "from": "Div.remark",
+          "variant": "with an id, which Quarto does not number",
+          "example": "::: {.remark #note-probe}\nA remark with a label.\n:::",
+          "disposition": "maps",
+          "to": "remark[numbered=false]",
+          "note": "Quarto prints no number for a remark labelled in either form, nor bookdown for `::: {.remark #my-remark}`; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\").",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "remark",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "remark",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "numbered",
+                  "op": "=",
+                  "value": "false",
                 },
               ],
             },

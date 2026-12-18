@@ -1659,9 +1659,9 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
 | <ref @sec:sh-example> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-lemma> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 7 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-proof> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-proposition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 7 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-remark> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
@@ -1888,6 +1888,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div[id^=prf-]` | with its label, which Quarto does not number | `proof[numbered=false]` |
 | `Div.proof` |  | `proof[name]` |
 | `Div.remark` |  | `remark[name]` |
+| `Div.proof` | with an id, which Quarto does not number | `proof[numbered=false]` |
+| `Div.remark` | with an id, which Quarto does not number | `remark[numbered=false]` |
 
 **Comes across changed (degrades)**
 

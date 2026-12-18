@@ -40,7 +40,6 @@
 // fillNumbering(file) (exported):
 //   - Reads enscribeNumberingPending and sets node.computedNumber from entry.number
 
-import { VOCABULARY } from '@enscribejs/ehtml';
 import { ensureRegistry } from '../../core/registry.js';
 import { discover } from '../../core/walkers/discover.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_NUMBERING_PENDING, ENSCRIBE_COUNTER_RESET_SCOPE } from '../../core/file-data-keys.js';
@@ -117,7 +116,6 @@ export const NUMBERED_TAGNAMES = new Map([
   // descends into it — body floats never reach this counter.
   ['minipage', 'minipage'],
 ]);
-
 
 // Maps registry type to its document-level setting (true | false). Exported
 // (with NUMBERED_TAGNAMES) so the tests over the numbering keys iterate this table rather than

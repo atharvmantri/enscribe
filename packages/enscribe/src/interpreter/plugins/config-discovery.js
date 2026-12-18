@@ -66,8 +66,9 @@ export function enscribeConfigDiscovery() {
       for (const [key, value] of Object.entries(kwargs)) {
         // #836: a word the key once took and no longer means anything by (the numbering keys'
         // `labeled` and its spelling `labelled`) is accepted, says nothing, and is no setting:
-        // it does not enter the map. The tree is not touched, so lift / lower write it back.
-        if (isRetiredConfigValue(key, value)) continue;
+        // like any later entry it replaces an earlier one, leaving the key unset. The tree is not
+        // touched, so lift / lower write it back.
+        if (isRetiredConfigValue(key, value)) { config.delete(key); continue; }
         // #401: value validation, at the one place config enters the system. A recognized
         // key with an unusable value is a WARNED default — the message rides the #402
         // seam with the authored position; the reader's existing default still applies

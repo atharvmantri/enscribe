@@ -104,7 +104,7 @@
     </sec>
     <sec>
       <title>Boxes</title>
-      <p>A box is unnumbered by default. Under <monospace>labeled</monospace>, a box with an id is numbered and a box without one is not.</p>
+      <p>A box with an id is numbered and a box without one is not, as for every counted kind (#836); <monospace>labeled</monospace> says the same.</p>
       <boxed-text content-type="aside" id="box:key">
         <label>Box 1.</label>
         <caption><title>A labelled box</title></caption>
