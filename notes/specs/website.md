@@ -183,19 +183,28 @@ of per-page discovery/social metadata so a shared link unfurls richly rather tha
   the **bare site name** (not `"Home — <site>"`). The site name is the master document's `<meta><title>`.
 - a **`<meta name="description">`** derived from the page's **first prose paragraph** (tags stripped,
   whitespace collapsed, truncated at a word boundary); omitted when the page has no paragraph.
-- **favicon links** — an SVG favicon with an `.ico` fallback and an `apple-touch-icon`, their hrefs
-  **depth-relative** to `assets/` (the same relative scheme every other intra-site URL uses), so the
-  head is subpath-agnostic like the rest of the site.
-- **OpenGraph + Twitter-card** tags (`og:type`/`og:site_name`/`og:title`/`og:description`/`og:image`,
-  `twitter:card`/`twitter:title`/`twitter:description`/`twitter:image`).
+- **icon links** — for each icon file the site has: `favicon.svg` (an SVG icon), `favicon.ico` (its fallback) and
+  `apple-touch-icon.png`, in the site's own `assets/` folder (beside its main file; the build copies that folder
+  whole). Their hrefs are **depth-relative** to `assets/` (the same relative scheme every other intra-site URL
+  uses), so the head is subpath-agnostic like the rest of the site. A site with none links none.
+- **OpenGraph + Twitter-card** tags (`og:type`/`og:site_name`/`og:title`/`og:description`,
+  `twitter:card`/`twitter:title`/`twitter:description`), made from the page and the site's name, and the **shared
+  picture** (`og:image`, `twitter:image`) under the rule below.
 
-`og:image` is the **one absolute URL** in the head — a share crawler fetches it out of page context, so
-a depth-relative href will not do. It is formed from the site's **base URL + the deployed social mark**
-(`assets/icon-512.png`). The base URL is where the build command says the site is published (`--site-url`,
-#824), which a one-file copy of a page uses too; a build not told keeps the default, `https://enscribe.org/`, the
-address the docs site is published at (a site built without `--site-url` takes it, which #727 is about). The docs
-build says it too (`--site-url` in the root `build:site` script), and the README's links to the site are made from it
+**A build puts on a page only what it made or was told of** (#727; the rule of #716, which gave every page a link to
+an editor that was not there). The icons are the site's own files, so a page links those the site has. The shared
+picture is the **one absolute URL** in the head — a share crawler fetches it out of page context, so a depth-relative
+href will not do — so a page names one only when the build was told where the site is published (`--site-url`, #824)
+and the site has the picture, `assets/icon-512.png`: the address followed by `assets/icon-512.png`. There is **no
+default address**: a build not told it names no shared picture, so an author's site never names Enscribe's, and it
+says nothing about it, since a site that is not published needs no address. The help of `--site-url` and the
+Authoring Guide ("Multi-file documents") say that the address is what gives a shared page its picture. The docs build
+is told its own (`--site-url` in the root `build:site` script), and the README's links to the site are made from it
 (`documentation.md`, "The README's words").
+
+The rule holds for every way of building a page. The folder for live editing (`--live`) and the one-file copy of a
+page (`--one-file`, `--single-file`) write none of these lines; a way of building that comes to write them follows
+the same rule.
 The site's domain is set in the repository's Pages settings: a site that a workflow publishes takes its name from
 there, and needs no CNAME file, so the deploy workflow writes none.
 
