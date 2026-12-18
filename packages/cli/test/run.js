@@ -53,6 +53,7 @@ import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
 import { run_tests as runSiteHeadTests } from './site-head.test.js';
 import { run_tests as runPictureWidthTests } from './picture-width.test.js';
+import { run_tests as runPictureWidthImportTests } from './picture-width-import.test.js';
 import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
 import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
@@ -105,6 +106,7 @@ try {
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
   await runSiteHeadTests(); // #727: a built page names only the icons the site has, and a shared picture only at the address it was told
   await runPictureWidthTests(); // #832: a picture's width is a share of the column, and align places it (Tier 2)
+  await runPictureWidthImportTests(); // #748: an imported width written as LaTeX's share of the line is read as that share
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
