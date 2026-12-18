@@ -93,6 +93,31 @@ The outer parse can leave a node's `content` as a **`(string | Node)[]` array** 
 
 **A segment that is one tag is read as the document reads it.** Each string segment is parsed as a document, so a segment that holds only a tag which sits in a line of text is a paragraph and joins the run (`Text <u | \z<b | x>> more.` stays one paragraph); a segment that holds only a block tag is a block, as anywhere else (`shorthand-syntax.md`, §"A tag that sits in a line of text").
 
+## Where a node stands
+
+Every node read from a tag's words stands where its characters stand in the file. Its `position` gives the line, the column and the offset that one reading of the whole file would give, at any depth (#524). An editor, a message and the writer all take places from the tree. A place counted from the tag instead of the file sends each of them to the wrong line.
+
+**The finder records where each line of the words begins.** A tag's words are not always one piece of the file. When they run onto a new line inside a block quotation or a list item, the parser cuts that line's `>` or indentation out of them; a line indented in running text keeps its spaces. So the finder starts each new line's piece of the tag at that line's first character, once the parser has stepped over the container's marks. The parse turns those pieces into a record, on the tag, of where its words stand.
+
+**`contentPlaces`: where the words stand.** Each tag that holds words carries `contentPlaces`, a list of entries `{ at, line, column, offset }`, with `at` rising from 0. A tag holds words when its `content` is a string, or the mixed array the grammar leaves (below). The entry says that the character at index `at` of the words stands at that line, column and offset. Each character after it, up to the next entry, stands one column and one offset further on, on the same line. There is an entry where the words begin, one at each line ending, and one where each new line's characters begin. A character the parser put in the words that is not in the file stands where the file has the character it came from. The one case is the part of a tab that a list item or quotation did not take, which the parser keeps as spaces: those spaces stand where the tab stands, and the next real character has an entry of its own. An unclosed tag's error carries the same record, starting where its content begins; the record replaces the error's former `contentStart` (`shorthand-syntax.md`, "Error nodes").
+
+The record is counted in the frame the tag was read in. A tag read from the file has its words' places in the file. A tag read from another tag's words has them in those words, until the reading moves it.
+
+**One function moves the places, wherever a tag's words are read again.** A reading of words gives places counted in those words: line 1, column 1, offset 0 is their first character. Right after each such reading, one function (`core/content-places.js`) moves every place in what the reading made into the frame of the tag whose words were read. That means the `position` of each node, and the `contentPlaces` of each tag among them. It reads only a place's offset, which is an index into the words, and takes the line and the column from the tag's entries. The readings that call it:
+
+- this plugin, for each string of words, and for each string of a mixed array, from the index where that string stands in the words;
+- the always-render recovery, when it reads an unclosed tag's content again as flow. The escaped opener it reads ahead of the content stands before index 0, on the line where the content begins;
+- a minipage's box, read in a run of its own;
+- a `<table md>`'s rows (`normalize-to-canonical.js`).
+
+Each reading moves what it made into the frame of the words it read, and those words are already in the frame of the tag that holds them. So each level maps into its parent, and a node three tags deep stands in the file.
+
+**What the grammar builds is placed in the words.** Before the words are read, the grammar builds some pieces out of them: a `^{…}` or `_{…}`, and an escape error. These carry places counted in the tag's words, and a `^{…}` or `_{…}` carries its own `contentPlaces` counted in them too. The reading moves them with the rest. In a mixed array, a string of words begins where the piece before it ends.
+
+**Held by a check on every stored document.** For each tag in each stored document, its words, sliced from the file at the places its record gives, are exactly the words the parser kept.
+
+**What is not placed.** A node read from text that is not a tag's words keeps the places of that text. A cell of a data table (`interpreter/lib/parse-inline.js`) is read from the table's own format, or from another file, and is counted from the cell. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
+
 ## Recursion bottom-out
 
 The plugin walks the tree depth-first. For each node with string content and `contentHandler: "default"`, it re-parses. The result may contain new nested `enscribeTag` nodes, which themselves have string content. The plugin recurses into these.
