@@ -944,9 +944,11 @@ injected at the top of the body) and makes a `file.message` with the same senten
 The partial block carries `partial: true`, so that its sentence does not say "could not
 load". Each unread entry also gets one more descriptive stream message,
 `"<src>" line L: an entry could not be read and was skipped (<reason>)` (for inline:
-`the inline <library>, line L (counting its tag as line 1): …`), under
-`library:unread-entry`. For an inline payload, lines count from the `<library>` tag's
-line: the untrimmed content's first line.
+`the inline <library>, line L: …`), under `library:unread-entry`. For an inline
+payload, L is the document's own line where the entry starts, as every other message
+names a line: the `<library>` tag's record of where its words stand gives it
+(`recursive-content-spec.md`, "Where a node stands"). A tag with no such record (one
+built by code, not read from a file) has its entries named with no line.
 
 **Format selection:** The payload language is named by the leading format word —
 the positional `<library bibtex | …>` (the canonical format-word form) or the
