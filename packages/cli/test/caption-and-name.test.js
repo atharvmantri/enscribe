@@ -238,12 +238,14 @@ export function run_tests() {
     assert.deepStrictEqual(order, ['1', '2', '3'], html);
     assert.match(inner(html, ['caption']), /id="noteref-2"/);
   });
-  check('reading', 'a tag in error in a table\'s caption from an attribute shows its mark there, and the run says it at the table\'s line', () => {
+  // A node read from an attribute has no place, as a data table's cell has none (#524, "What is not placed"): the run
+  // says it, and names no line (recursive-content-spec.md, "Attributes that are content", "Places").
+  check('reading', 'a tag in error in a table\'s caption from an attribute shows its mark there, and the run says it', () => {
     const { html, messages } = render(`Line one.\n\nLine three.\n\n${tableWith('a <bogus-tag | x> b')}`);
     assert.match(inner(html, ['caption']) ?? '', /bogus-tag/, 'the mark shows in the caption');
     const said = messages.find((m) => /bogus-tag/.test(String(m.reason ?? m.message)));
     assert.ok(said, `the run says it: ${messages.map((m) => m.reason).join(' | ')}`);
-    assert.strictEqual(said.line, 5, `at the table's line: ${said.line}`);
+    assert.ok(said.line == null, `with no line, as a table cell's: ${said.line}`);
   });
 
   // ── Condition 1: the document's own reading, its strictness included ──
