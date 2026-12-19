@@ -100,6 +100,25 @@ export function withoutPlaces(nodes) {
 }
 
 /**
+ * The record of words in which a step put `inserted` characters in place of the `removed` characters at index
+ * `start` (assembly writing a library's `src=` from the master's folder). The characters the step put in are not in
+ * the file: they stand where the ones they replace stood, from the first. Every character after them stands where it
+ * stood before.
+ *
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {number} start
+ * @param {number} removed
+ * @param {number} inserted
+ * @returns {Array<{at: number, line: number, column: number, offset: number}>}
+ */
+export function placesSpliced(places, start, removed, inserted) {
+  const before = places.filter((entry) => entry.at < start);
+  const after = places.filter((entry) => entry.at > start + removed)
+    .map((entry) => ({ ...entry, at: entry.at + inserted - removed }));
+  return [...before, { at: start, ...placeAt(places, start) }, { at: start + inserted, ...placeAt(places, start + removed) }, ...after];
+}
+
+/**
  * The record of the words that begin at index `start` of the words whose record is `places`: what a tag keeps
  * when a step takes the front of its words off (a code block's first line).
  *
