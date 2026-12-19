@@ -407,7 +407,10 @@ of a fence has one reader:
   `defaultEnscribeTagAttrs` names, its `@` words among them. So ```` ```python #code:a .wide ```` is
   `` <``` python #code:a .wide | ``, and can be referenced as the sign can.
   Words the page does not show (`title="demo.py" linenos`) are kept as the sign
-  keeps them, and `lift` and `lower` write them back.
+  keeps them, and `lift` and `lower` write them back. A code block has no caption
+  and no title (`frameable.md`): a `caption=` or a `title=` on a fence or a sign is
+  kept, and the run says it is not shown, and how to write one (rule id
+  `code-block:caption-not-shown`; #857).
 - **A first line the sign's reader cannot read: the code loses nothing, and
   the words not read are dropped and named.** It was read
   when the sign built from it holds exactly the empty text it was given.

@@ -280,7 +280,8 @@ if (_tableHandler !== 'table') {
  */
 function fencedCodeToCodeBlockTag(node, file, run) {
   const tag = makeOpaqueTag('code-block', textOfLines(node.value ?? ''), { contentHandler: getContentHandler('code-block') });
-  return standingWhere(node, Object.assign(tag, fenceOpener(node, file, run)));
+  // The gate runs one rule a node: a fence's caption or title is said here, as a code block's is (flagCodeBlockCaption).
+  return flagCodeBlockCaption(standingWhere(node, Object.assign(tag, fenceOpener(node, file, run))), file);
 }
 
 /** The attributes a fence's first line is read with, by the reader of the sign's opener. */
@@ -988,6 +989,20 @@ function flagTitleInStatement(node, file) {
   return node;
 }
 
+// #857: a code block has no caption and no title (#820: a listing with a caption is a figure that holds its code). One
+// written on it is not shown, and the run says so, and how to write one; the attribute is kept, so `lift` and `lower`
+// write it back and the author's words stay in the source.
+const CODE_CAPTION_RULE = 'code-block:caption-not-shown';
+const CODE_CAPTION_ATTRIBUTES = ['caption', 'title'];
+const holdsCodeCaption = (node) => CODE_CAPTION_ATTRIBUTES.some((a) => node.kwargs?.[a] !== undefined);
+function flagCodeBlockCaption(node, file) {
+  for (const attribute of CODE_CAPTION_ATTRIBUTES) {
+    if (node.kwargs?.[attribute] === undefined) continue;
+    file?.message?.(`<code-block>: a code block has no ${attribute}, so its ${attribute}= is not shown; a listing with a ${attribute} is a figure that holds its code: <fig ${attribute}="…" | <code-block …>>.`, node, CODE_CAPTION_RULE);
+  }
+  return node;
+}
+
 function liftConfigKwargs(node, file) {
   const kwargs = node.kwargs ?? {};
   const newKwargs = {};
@@ -1286,6 +1301,11 @@ const NORMALIZATIONS = [
   {
     predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && Array.isArray(node.content) && node.content.some((c) => isEnscribeTag(c, 'title')),
     normalize: (node, file) => flagTitleInStatement(node, file),
+  },
+  // A code block's caption or title is not shown, and the run says so (#857); a fence's is said where it is read.
+  {
+    predicate: (node) => isEnscribeTag(node, 'code-block') && holdsCodeCaption(node),
+    normalize: (node, file) => flagCodeBlockCaption(node, file),
   },
 
   // ─── Group B: bare markdown heading → section ─────────────────────────

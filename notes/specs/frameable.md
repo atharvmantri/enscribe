@@ -170,7 +170,11 @@ argument (the traditional "figure", "table", "listing"):
 Today it renders as a plain code element — `<code>` (inline) or `<pre><code>`
 (block), carrying only `id`, language, and classes — via `codeHandler` /
 `codeBlockHandler`, which do **not** call `renderFrameable` and accept no
-`title` / `caption` / `border`. The full frameable surface for code (a title, a
+`title` / `caption` / `border`. A `caption=` or a `title=` written on a code
+block is kept in the source but not shown, and the run says so, and how to
+write one (rule id `code-block:caption-not-shown`; #857): a listing with a
+caption is a figure that holds its code, `<fig caption="…" | <code-block …>>`
+(#820). The full frameable surface for code (a title, a
 caption, a border) *and* its numbered "Listing N." (a `listing` counter,
 cross-referenceable) are **future work** — the runnable-/numbered-listing design
 that also resolves #158's numbering question. The code handler registers code
