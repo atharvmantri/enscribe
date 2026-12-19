@@ -281,9 +281,10 @@ For most use cases, authors don't need to think about these — markdown produce
 
 ## Captions
 
-A table can be captioned in two ways:
-
-**Native HTML caption.**
+A table's caption is written in `caption=` (the `caption` keyword above), and is content, as the
+words of the text are: mathematics, emphasis, a reference, a citation or a note work in it (#515).
+In a table written in HTML (no format word), a `<caption>` that opens its body is its caption, read
+the same way:
 
 ```
 <table>
@@ -292,25 +293,13 @@ A table can be captioned in two ways:
 </table>
 ```
 
-The `<caption>` is the table's own caption, rendered with the table.
+The `<caption>` is the table's own caption, rendered with the table. A table has one caption: with
+`caption=` written too, the attribute's is its caption, and a `<caption>` in its body is flagged.
 
-**Wrapped in figure.**
-
-```
-<figure type=table |
-<table>
-  <tr>...</tr>
-</table>
-Quarterly revenue.
->
-```
-
-The table is wrapped in a `<figure>` and gets a `<figcaption>` instead of a `<caption>`. This is appropriate when the table should be numbered alongside other figures (Figure 3, Figure 4, etc.).
-
-The choice depends on the author's intent:
-
-- Use `<caption>` for tables that are tables — content displayed in tabular form, captioned in place, not necessarily numbered.
-- Use `<figure>` wrapping for tables that are figures — content presented as a numbered, cross-referenceable item in a figure series.
+A table needs no `<figure>` around it to be captioned or numbered. It is a frameable element of its
+own: a numbered table counts in the table sequence and carries "Table N." in its caption. The
+earlier form that wrapped a table in a figure, `<figure type=table | <table>…</table> …>`, was
+replaced when the frameable class was built (`DESIGN.md`, "What this supersedes").
 
 ## Attributes
 
@@ -418,5 +407,4 @@ directions (§"Design directions (discovered through implementation)"):
 ## See also
 
 - `<table csv>` / `<table tsv>` — CSV / TSV data parsed into this table (the format word rides on `<table>` itself; the standalone `<csv>` / `<tsv>` tags were retired to these shorthands).
-- [`<figure>`](figure.md) — wrapping element for captioned content (use when tables should be numbered as figures).
 - Plain markdown tables (via remark-gfm) — the natural authoring path for simple tables.

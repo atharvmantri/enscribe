@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Frameable build fixture (Phase 3 slice 3b)",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 78
-                            }
-                          }
+                          "value": "Frameable build fixture (Phase 3 slice 3b)"
                         }
                       ]
                     }
@@ -79,14 +67,14 @@
                           "value": "The frameable class",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 91
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 4,
+                              "column": 31,
+                              "offset": 110
                             }
                           }
                         }
@@ -406,14 +394,14 @@
                               "value": "The ",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 13,
+                                  "column": 16,
+                                  "offset": 484
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 6,
-                                  "offset": 5
+                                  "line": 13,
+                                  "column": 20,
+                                  "offset": 488
                                 }
                               }
                             },
@@ -433,14 +421,14 @@
                               "value": " canonical form",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 13,
-                                  "offset": 12
+                                  "line": 13,
+                                  "column": 27,
+                                  "offset": 495
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 28,
-                                  "offset": 27
+                                  "line": 13,
+                                  "column": 42,
+                                  "offset": 510
                                 }
                               }
                             }
@@ -606,28 +594,28 @@
                                   "value": "An African elephant.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 18,
+                                      "column": 39,
+                                      "offset": 683
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 22,
-                                      "offset": 21
+                                      "line": 18,
+                                      "column": 59,
+                                      "offset": 703
                                     }
                                   }
                                 }
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 18,
+                                  "column": 39,
+                                  "offset": 683
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 22,
-                                  "offset": 21
+                                  "line": 18,
+                                  "column": 59,
+                                  "offset": 703
                                 }
                               }
                             }
@@ -716,28 +704,28 @@
                                   "value": "A zebra in the savanna.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 22,
+                                      "column": 36,
+                                      "offset": 758
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 25,
-                                      "offset": 24
+                                      "line": 22,
+                                      "column": 59,
+                                      "offset": 781
                                     }
                                   }
                                 }
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 22,
+                                  "column": 36,
+                                  "offset": 758
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 25,
-                                  "offset": 24
+                                  "line": 22,
+                                  "column": 59,
+                                  "offset": 781
                                 }
                               }
                             }
@@ -861,14 +849,14 @@
                               "value": "DSL counter assignments",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 28,
+                                  "column": 16,
+                                  "offset": 968
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 25,
-                                  "offset": 24
+                                  "line": 28,
+                                  "column": 39,
+                                  "offset": 991
                                 }
                               }
                             }
@@ -1203,19 +1191,7 @@
                             },
                             {
                               "type": "text",
-                              "value": "Software engineer salary by level",
-                              "position": {
-                                "start": {
-                                  "line": 37,
-                                  "column": 1,
-                                  "offset": 1305
-                                },
-                                "end": {
-                                  "line": 42,
-                                  "column": 7,
-                                  "offset": 1453
-                                }
-                              }
+                              "value": "Software engineer salary by level"
                             }
                           ]
                         },
@@ -1477,33 +1453,9 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "Compilation flow",
-                                  "position": {
-                                    "start": {
-                                      "line": 46,
-                                      "column": 1,
-                                      "offset": 1497
-                                    },
-                                    "end": {
-                                      "line": 51,
-                                      "column": 11,
-                                      "offset": 1620
-                                    }
-                                  }
+                                  "value": "Compilation flow"
                                 }
-                              ],
-                              "position": {
-                                "start": {
-                                  "line": 46,
-                                  "column": 1,
-                                  "offset": 1497
-                                },
-                                "end": {
-                                  "line": 51,
-                                  "column": 11,
-                                  "offset": 1620
-                                }
-                              }
+                              ]
                             }
                           ]
                         }
@@ -1689,14 +1641,14 @@
                               "value": "Theorem-family label rendering",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 59,
+                                  "column": 16,
+                                  "offset": 1977
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 32,
-                                  "offset": 31
+                                  "line": 59,
+                                  "column": 46,
+                                  "offset": 2007
                                 }
                               }
                             }
@@ -1774,19 +1726,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "Fundamental Theorem of Arithmetic",
-                                  "position": {
-                                    "start": {
-                                      "line": 65,
-                                      "column": 1,
-                                      "offset": 2187
-                                    },
-                                    "end": {
-                                      "line": 68,
-                                      "column": 11,
-                                      "offset": 2401
-                                    }
-                                  }
+                                  "value": "Fundamental Theorem of Arithmetic"
                                 }
                               ]
                             },
@@ -1810,28 +1750,28 @@
                               "value": "Every integer greater than 1 either is prime itself or is the product\nof prime numbers, and that this product is unique up to ordering.",
                               "position": {
                                 "start": {
-                                  "line": 2,
+                                  "line": 66,
                                   "column": 1,
-                                  "offset": 1
+                                  "offset": 2255
                                 },
                                 "end": {
-                                  "line": 3,
+                                  "line": 67,
                                   "column": 66,
-                                  "offset": 136
+                                  "offset": 2390
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 66,
                               "column": 1,
-                              "offset": 1
+                              "offset": 2255
                             },
                             "end": {
-                              "line": 3,
+                              "line": 67,
                               "column": 66,
-                              "offset": 136
+                              "offset": 2390
                             }
                           }
                         }
@@ -1869,28 +1809,28 @@
                               "value": "Every nonempty subset of the natural numbers has a least element.",
                               "position": {
                                 "start": {
-                                  "line": 2,
+                                  "line": 71,
                                   "column": 1,
-                                  "offset": 1
+                                  "offset": 2423
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 71,
                                   "column": 66,
-                                  "offset": 66
+                                  "offset": 2488
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 71,
                               "column": 1,
-                              "offset": 1
+                              "offset": 2423
                             },
                             "end": {
-                              "line": 2,
+                              "line": 71,
                               "column": 66,
-                              "offset": 66
+                              "offset": 2488
                             }
                           }
                         }
@@ -1926,28 +1866,28 @@
                               "value": "By induction on the size of the subset.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 74,
+                                  "column": 10,
+                                  "offset": 2508
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 41,
-                                  "offset": 40
+                                  "line": 74,
+                                  "column": 49,
+                                  "offset": 2547
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 74,
+                              "column": 10,
+                              "offset": 2508
                             },
                             "end": {
-                              "line": 1,
-                              "column": 41,
-                              "offset": 40
+                              "line": 74,
+                              "column": 49,
+                              "offset": 2547
                             }
                           }
                         }
@@ -2047,14 +1987,14 @@
                               "value": "The +border frameable surface",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 78,
+                                  "column": 16,
+                                  "offset": 2633
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 31,
-                                  "offset": 30
+                                  "line": 78,
+                                  "column": 45,
+                                  "offset": 2662
                                 }
                               }
                             }
@@ -2223,28 +2163,28 @@
                                   "value": "A plot with a frame around it.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 83,
+                                      "column": 29,
+                                      "offset": 2789
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 32,
-                                      "offset": 31
+                                      "line": 83,
+                                      "column": 59,
+                                      "offset": 2819
                                     }
                                   }
                                 }
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 83,
+                                  "column": 29,
+                                  "offset": 2789
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 32,
-                                  "offset": 31
+                                  "line": 83,
+                                  "column": 59,
+                                  "offset": 2819
                                 }
                               }
                             }

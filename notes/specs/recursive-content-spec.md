@@ -90,9 +90,11 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   body is not taken, and is flagged as below. A table written as data or in Markdown keeps #668's
   rule: a `<caption>` written inside it is flagged (`frameable.md`, "What a frameable holds
   beside its caption").
-- **Places.** A node read from an attribute has its tag's place, so a message about it names the
-  tag's line, as a table's cells read from a tag's content do. It will have a place of its own
-  when the nodes of a tag's content have theirs (#524).
+- **Places.** A node read from an attribute has no place: the parse records where a tag's words
+  stand, not where an attribute's value stands, so what is read from one is not placed, as what
+  is read from a data table's cell is not ("What is not placed", below; #524). A message about
+  it names no line. A `<caption>` that opens a table written in HTML is read from the tag's
+  words, and stands where the file has it; the table's record then holds the rest of its words.
 
 ## The inner parse pipeline
 
@@ -131,6 +133,33 @@ The outer parse can leave a node's `content` as a **`(string | Node)[]` array** 
 **A tag that is already built stands where the parser would put it.** A content array that is all built and holds no bare words (every node in it a block, a tag, an error mark or raw HTML) is the container's list of blocks, as an importer builds it or a parse left it. There a tag stands where the parser puts a tag that fills its line (`shorthand-syntax.md`, §"A tag that sits in a line of text"): a tag that sits in a line of text joins a run of words, which becomes a paragraph, and any other tag stands as a block. Which tags sit in a line is the one set the parser is handed (`inlineTags`, derived from the vocabulary's `source_position`); recursive content is handed that same set and names no tag. Where built words stand in the array (text, emphasis, inline code, …), it is a run of words, and every tag in it joins the run, as a tag the outer parse resolved does: an italic holding words, a display and words stays one run. So a theorem an importer built with a paragraph and a display holds the paragraph and the display, as its saved source reads (#666).
 
 **A segment that is one tag is read as the document reads it.** Each string segment is parsed as a document, so a segment that holds only a tag which sits in a line of text is a paragraph and joins the run (`Text <u | \z<b | x>> more.` stays one paragraph); a segment that holds only a block tag is a block, as anywhere else (`shorthand-syntax.md`, §"A tag that sits in a line of text").
+
+## Where a node stands
+
+Every node read from a tag's words stands where its characters stand in the file. Its `position` gives the line, the column and the offset that one reading of the whole file would give, at any depth (#524). An editor, a message and the writer all take places from the tree. A place counted from the tag instead of the file sends each of them to the wrong line.
+
+**The finder records where each line of the words begins.** A tag's words are not always one piece of the file. When they run onto a new line inside a block quotation or a list item, the parser cuts that line's `>` or indentation out of them; a line indented in running text keeps its spaces. So the finder starts each new line's piece of the tag at that line's first character, once the parser has stepped over the container's marks. The parse turns those pieces into a record, on the tag, of where its words stand.
+
+**`contentPlaces`: where the words stand.** Each tag the parse makes that holds words carries `contentPlaces`, a list of entries `{ at, line, column, offset }`, with `at` rising from 0. A tag holds words when its `content` is a string, or the mixed array the grammar leaves (below). A tag the gate makes from a Markdown idiom (a bare table, a fence) is not read from words of its own, and has none: what is in it was placed by the parse that read the idiom. The entry says that the character at index `at` of the words stands at that line, column and offset. Each character after it, up to the next entry, stands one column and one offset further on, on the same line. There is an entry where the words begin, one at each line ending, and one where each new line's characters begin. Two kinds of character have entries of their own. A character the parser put in the words that is not in the file stands where the file has the character it came from: the part of a tab that a list item or quotation did not take, which the parser keeps as spaces, stands where the tab stands, each space with an entry, and the next real character has an entry of its own. And a character the parser took out of the words leaves the next one an entry: in a table cell a tag is read without the table's escape `\|`, so the character after each backslash taken off has one. An unclosed tag's error carries the same record, starting where its content begins; the record replaces the error's former `contentStart` (`shorthand-syntax.md`, "Error nodes").
+
+The record is counted in the frame the tag was read in. A tag read from the file has its words' places in the file. A tag read from another tag's words has them in those words, until the reading moves it. A tag's record ends with its words: moved into its parent's frame, it takes the parent's entries that fall inside its words, and none after.
+
+**The record goes with the words.** This plugin reads a tag's words in place of them, and takes the record off with them: what it read stands in the file. So a tree that is read again (a website's page body is a copy of nodes already read, and the pipeline runs on it once more) has no words left to place a second time, and is read as it stands. A tag whose words are not read in place keeps its record: code, mathematics, data, another language, a minipage's box and a `<table md>`'s rows, which are read in a run of their own each time.
+
+**One function moves the places, wherever a tag's words are read again.** A reading of words gives places counted in those words: line 1, column 1, offset 0 is their first character. Right after each such reading, one function (`core/content-places.js`) moves every place in what the reading made into the frame of the tag whose words were read. That means the `position` of each node, and the `contentPlaces` of each tag among them. It reads only a place's offset, which is an index into the words, and takes the line and the column from the tag's entries. The readings that call it:
+
+- this plugin, for each string of words, and for each string of a mixed array, from the index where that string stands in the words;
+- the always-render recovery, when it reads an unclosed tag's content again as flow. The escaped opener it reads ahead of the content stands where the opener does: each of its characters, and the backslash put before one, where that character of the opener stands;
+- a minipage's box, read in a run of its own;
+- a `<table md>`'s rows (`normalize-to-canonical.js`).
+
+Each reading moves what it made into the frame of the words it read, and those words are already in the frame of the tag that holds them. So each level maps into its parent, and a node three tags deep stands in the file.
+
+**What the grammar builds is placed in the words.** Before the words are read, the grammar builds some pieces out of them: a `^{…}` or `_{…}`, and an escape error. These carry places counted in the tag's words, and a `^{…}` or `_{…}` carries its own `contentPlaces` counted in them too. The reading moves them with the rest. In a mixed array, a string of words begins where the piece before it ends.
+
+**Held by a check on every stored document.** For each tag that this plugin's reading reaches in each stored document, at every depth, its words, sliced at the places its record gives in the text it was read from, are exactly the words the parser kept; after the reading every tag stands on its signs in the file, and a tag that keeps its record slices its words from the file. A minipage's box and a `<table md>`'s rows are read in a run of their own, and are held by cases of their own.
+
+**What is not placed.** A place is the file's, or there is none. What is read from an attribute that is content is not placed ("Attributes that are content"). A cell of a data table is read by the table's own reader (CSV, TSV, JSON, HTML), from its words or from another file, and that reader does not say where a cell stands: what is read from a cell (`interpreter/lib/parse-inline.js`) has no place, and a message about it names none. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
 
 ## Recursion bottom-out
 

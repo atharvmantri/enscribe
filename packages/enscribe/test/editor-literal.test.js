@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as editor from '../src/shell/editor-codemirror.js';
-import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { readAsTheRender } from './the-reading.mjs';
 import { getContentHandler, LANGUAGES } from '../src/core/dsl-registry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -73,11 +73,11 @@ export async function run() {
   assert.deepEqual(LITERAL_ELEMENTS.filter((name) => getContentHandler(name) === 'default'), [], 'each of those elements is opaque to the parser too');
 
   // The parser's word, on every document of the docs and of both packages' fixtures, imported ones among them: what it
-  // takes for code is literal to the editor; its tags and its prose are not. Only outside tags: inside one, the parser
-  // counts places from the tag (#524). Code by indentation has no marks to go by, and is left out.
+  // takes for code is literal to the editor; its tags and its prose are not. Inside tags too: the render's reading
+  // reads a tag's words, and what it reads stands in the file (#524). Code by indentation has no marks to go by, and
+  // is left out.
   const under = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((n) => n.endsWith('.emd')).map((n) => join(dir, n));
   const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
-  const proc = buildEnscribePipeline({});
   const seen = { code: 0, tags: 0, prose: 0, math: 0 }; const differ = [];
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
@@ -96,14 +96,15 @@ export async function run() {
         }
         if (src.startsWith('<`')) ask('code', true, from, to);
         else if (/^<[a-z]/i.test(src)) ask('tags', false, from, from + 1);
+        if (Array.isArray(node.content)) for (const child of node.content) if (typeof child === 'object') walk(child);
         return;
       }
       if (node.type === 'inlineCode' || (node.type === 'code' && /^[`~]{3}/.test(src))) ask('code', true, from, to);
       else if (node.type === 'text' && src) ask('prose', false, from, to);
       for (const child of node.children ?? []) walk(child);
-    })(proc.parse(text));
+    })(readAsTheRender(text));
   }
   assert.ok(files.length > 200 && seen.code > 500 && seen.tags > 1000 && seen.prose > 5000 && seen.math > 80, `there is something to compare: ${files.length} documents, ${JSON.stringify(seen)}`);
   assert.deepEqual(differ, [], 'the editor and the parser agree where literal text is');
-  console.log(`PASS: editor-literal — on ${files.length} documents, outside their tags, the editor and the parser agree: ${seen.code} pieces of code are literal, ${seen.tags} tags and ${seen.prose} pieces of prose are not; none begins in ${seen.math} pieces of math`);
+  console.log(`PASS: editor-literal — on ${files.length} documents, inside tags too, the editor and the parser agree: ${seen.code} pieces of code are literal, ${seen.tags} tags and ${seen.prose} pieces of prose are not; none begins in ${seen.math} pieces of math`);
 }

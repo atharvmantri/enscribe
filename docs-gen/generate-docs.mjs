@@ -735,17 +735,12 @@ function guideSection(name) {
   return out;
 }
 
-// ── failure-demonstration passage (#395 D1b, documentation.md rule 7) ────────
-// The always-renders rule is part of the authored surface: a <cite> that cannot resolve
-// renders a visible ??cite: …?? marker, and the docs demonstrate that the way they show
-// every other rendered result. Keyed by surface slug → family. The no-library case runs
-// in a sealed <minipage> (which genuinely has no <library> in scope — stated honestly);
-// the missing-key case renders live in the chapter body against the chapter's own small
-// library, whose resolved cite also demonstrates the auto-placed References list.
-// Renamed from FAILURE_PASSAGES when the notation chapter gained its sigil-inventory
-// extra (#416 caret docs): ONE per-(surface slug, family) extra-section mechanism for
-// hand-authored chapter tails — the failure-demonstration passage and the sigil entry
-// ride the same hook.
+// ── chapter tails (CHAPTER_EXTRAS) ────────────────────────────────────────────
+// ONE per-(surface slug, chapter) extra-section mechanism for a passage the per-element template
+// cannot write: the math environments (read from the engine) and the footnote sigil's entry.
+// The passage that demonstrated citation failures (#395 D1b, documentation.md rule 7) rode this
+// hook until #808; it is now the last section of the hand-written chapter "Citations", its one
+// home, and the generator keeps no prose for it.
 // ── the <config> options reference (generated from config-options-doc.js) ──────────────────────────
 // The gap Ariel found (twice): config-options-doc.js was built to be published (38 keys, 8 families,
 // guarded in lockstep with CONFIG_KWARGS) but first rendered into no page, and then (#441) only as the
@@ -848,89 +843,6 @@ A claim<^ A footnote written with the sigil.>.
 id or attributes inside the sigil); see \`<note>\` in the Aside chapter for
 the attributed and long forms, numbering, and margin placement.*
 `,
-    'quotation-and-sourcing': `<section #ag-when-cites-fail | When citation resolution fails>
-
-An authored citation never silently disappears: a \`<cite>\` that cannot resolve renders a
-visible \`??cite: …??\` marker in place — the same marker family as the \`??ref: …??\` an
-unresolved cross-reference renders.
-
-A citation whose key is in no library in scope renders its marker:
-
-<code #code:ag-cite-fail-1>
-Prior work <cite adams2019> anticipated this result.
-</code>
-
-<minipage #mp:ag-cite-fail-1 -numbered>
-Prior work <cite adams2019> anticipated this result.
-</minipage>
-
-*(A preview box resolves citations against this page's own library — the seal reads
-citations through (#411) — and \`adams2019\` is in none of this page's libraries, so the
-marker shown is the real unknown-key render. In a document with no \`<library>\` at all,
-every citation renders this same marker.)*
-
-When a \`<library>\` is in scope but a key is missing from it, found keys resolve and each
-missing key renders its own marker:
-
-<code-block #code:ag-cite-fail-2>
-<data>
-<library bibtex>
-@book{mead1972,
-  author    = {Mead, Margaret},
-  title     = {Blackberry Winter: My Earlier Years},
-  publisher = {William Morrow},
-  year      = {1972}
-}
-</library>
-</data>
-
-Known <cite mead1972>, unknown <cite bateson1904>.
-</code-block>
-
-That source, rendered live on this page against this chapter's own library:
-
-<data>
-<library bibtex>
-@book{mead1972,
-  author    = {Mead, Margaret},
-  title     = {Blackberry Winter: My Earlier Years},
-  publisher = {William Morrow},
-  year      = {1972}
-}
-</library>
-</data>
-
-Known <cite mead1972>, unknown <cite bateson1904>.
-
-*(The found key renders its formatted citation; the missing key renders its marker beside
-it — a failure never hides a neighboring success.)*
-
-A third failure looks like the first but has a placement cause: a \`<library>\` may not
-live inside an example box at all — one document, one library (#411; a box's citations
-resolve against the *document's* library instead). A boxed library is never loaded, and
-the box flags it, counting the box's citations that cannot resolve against it, so the
-real cause reads from the page rather than from the keys:
-
-<code-block #code:ag-cite-fail-3>
-Prior work <cite adams2019> anticipated this result.
-
-<library bibtex>
-@book{adams2019, author={Adams, Riley}, title={Anticipations}, year={2019}}
-</library>
-</code-block>
-
-<minipage #mp:ag-cite-fail-3 -numbered>
-Prior work <cite adams2019> anticipated this result.
-
-<library bibtex>
-@book{adams2019, author={Adams, Riley}, title={Anticipations}, year={2019}}
-</library>
-</minipage>
-
-*(Declare the library in the document's \`<data>\` block instead; the box's citation then
-resolves through the seal. The same not-loaded rule applies to a body-level \`<library>\`
-outside a \`<data>\` block — see the \`<library>\` reference's Placement section.)*
-`,
   },
 };
 
@@ -946,7 +858,7 @@ function familyChapter(fam, title, sectionFn, extraSection, { keep = null, intro
   // #411: a chapter whose previews cite needs the docs example library on the page —
   // the sealed previews resolve against it through the seal's citation read-through.
   // (Multiple <data> libraries on a page merge into one registry, so this coexists
-  // with a chapter's own curated library, e.g. the failure passage's.)
+  // with a library a chapter carries of its own.)
   if (/<minipage[^>]*>[\s\S]*?<cite\b[\s\S]*?<\/minipage>/.test(out)) {
     out += `\n${DOCS_EXAMPLE_LIBRARY}\n`;
   }
@@ -955,7 +867,6 @@ function familyChapter(fam, title, sectionFn, extraSection, { keep = null, intro
 
 function bookIndex({ slug, title, subtitle, introChapter = null, chapters, extraChapters = [] }) {
   let out = `<meta type=book slug=${slug}>\n<title | ${title}>\n<subtitle | ${subtitle}>\n<author>\n<name | Generated from the Enscribe vocabulary source (docs-gen/generate-docs.mjs)>\n</author>\n</meta>\n\n`;
-  out += `<config number-tables=false />\n\n`;
   // The book cover renders a fixed template (book-scaffold.js coverBodyHtml), not authored body
   // prose, so a shared teaching lives in a real leading CHAPTER, not on the cover (#230/boolean-docs).
   if (introChapter) out += `<chapter src="${introChapter[0]}" | ${introChapter[1]}>\n`;
@@ -995,12 +906,17 @@ const surfaces = [
     subtitle: 'The common path, family by family — lighter than the full reference',
     intro: ARGUMENT_CONVENTIONS,
     sectionFn: guideSection,
-    // Preserve the curated hand-authored chapters if they exist — conceptual chapters the
-    // per-element template cannot express, appended after the family chapters: "Tags across lines"
-    // (how far any tag reaches: lines, blank lines, a missing `>`, #562) and "Multi-file documents"
-    // (the src / <include> transclusion path, #429). Same preserved-extra mechanism as the
-    // vocabulary Showcase; documentation.md §"Preserved hand-authored chapters" records them.
+    // Preserve the curated hand-authored chapters if they exist — chapters the per-element template
+    // cannot express, appended after the family chapters: "Tables" (every way to write a table, #808),
+    // "Cross-references" (labels and references, #808), "Citations" (libraries, citing, the list
+    // of references, and what a reader sees when a work cannot be found, #808), "Tags across lines" (how far any tag reaches: lines, blank lines, a missing `>`, #562) and
+    // "Multi-file documents" (the src / <include> transclusion path, #429). Same preserved-extra
+    // mechanism as the vocabulary Showcase; documentation.md §"Preserved hand-authored chapters"
+    // records them.
     extra: [
+      ['tables.emd', 'Tables'],
+      ['cross-references.emd', 'Cross-references'],
+      ['citations.emd', 'Citations'],
       ['tags-across-lines.emd', 'Tags across lines'],
       ['multi-file-documents.emd', 'Multi-file documents'],
     ].filter(([file]) => existsSync(join(DOCS, 'authoring_guide', file))),

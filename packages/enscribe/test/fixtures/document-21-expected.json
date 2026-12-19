@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Equivalent metadata via kwarg form",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 92
-                            }
-                          }
+                          "value": "Equivalent metadata via kwarg form"
                         }
                       ]
                     }
@@ -90,14 +78,14 @@
                           "value": "Convergence of kwarg and child-tag ",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 105
                             },
                             "end": {
-                              "line": 1,
-                              "column": 37,
-                              "offset": 36
+                              "line": 4,
+                              "column": 47,
+                              "offset": 140
                             }
                           }
                         },
@@ -112,14 +100,14 @@
                           "value": " forms",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 43,
-                              "offset": 42
+                              "line": 4,
+                              "column": 53,
+                              "offset": 146
                             },
                             "end": {
-                              "line": 1,
-                              "column": 49,
-                              "offset": 48
+                              "line": 4,
+                              "column": 59,
+                              "offset": 152
                             }
                           }
                         }

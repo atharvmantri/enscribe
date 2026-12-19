@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Dataset consumers — one <data> store, three readers (#313)",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 95
-                            }
-                          }
+                          "value": "Dataset consumers — one <data> store, three readers (#313)"
                         }
                       ]
                     }
@@ -79,14 +67,14 @@
                           "value": "One store, three readers",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 108
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 4,
+                              "column": 36,
+                              "offset": 132
                             }
                           }
                         }
@@ -271,14 +259,14 @@
                               "value": "A table from a CSV dataset",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 12,
+                                  "column": 16,
+                                  "offset": 520
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 28,
-                                  "offset": 27
+                                  "line": 12,
+                                  "column": 42,
+                                  "offset": 546
                                 }
                               }
                             }
@@ -586,14 +574,14 @@
                               "value": "A diagram from a Mermaid dataset",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 20,
+                                  "column": 16,
+                                  "offset": 769
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 34,
-                                  "offset": 33
+                                  "line": 20,
+                                  "column": 48,
+                                  "offset": 801
                                 }
                               }
                             }
@@ -784,14 +772,14 @@
                               "value": "A code listing from a dataset",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 29,
+                                  "column": 16,
+                                  "offset": 1127
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 31,
-                                  "offset": 30
+                                  "line": 29,
+                                  "column": 45,
+                                  "offset": 1156
                                 }
                               }
                             }

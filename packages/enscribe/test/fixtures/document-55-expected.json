@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Opt-in Enscribe markup in data-table cells (#21)",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 84
-                            }
-                          }
+                          "value": "Opt-in Enscribe markup in data-table cells (#21)"
                         }
                       ]
                     }
@@ -79,14 +67,14 @@
                           "value": "A parsed prose column",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 97
                             },
                             "end": {
-                              "line": 1,
-                              "column": 23,
-                              "offset": 22
+                              "line": 4,
+                              "column": 33,
+                              "offset": 118
                             }
                           }
                         }
@@ -292,33 +280,9 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "A reference plot, cross-referenced from a table cell.",
-                              "position": {
-                                "start": {
-                                  "line": 12,
-                                  "column": 1,
-                                  "offset": 515
-                                },
-                                "end": {
-                                  "line": 12,
-                                  "column": 97,
-                                  "offset": 611
-                                }
-                              }
+                              "value": "A reference plot, cross-referenced from a table cell."
                             }
-                          ],
-                          "position": {
-                            "start": {
-                              "line": 12,
-                              "column": 1,
-                              "offset": 515
-                            },
-                            "end": {
-                              "line": 12,
-                              "column": 97,
-                              "offset": 611
-                            }
-                          }
+                          ]
                         }
                       ]
                     }
@@ -353,19 +317,7 @@
                         },
                         {
                           "type": "text",
-                          "value": "Results — only the notes column parses.",
-                          "position": {
-                            "start": {
-                              "line": 14,
-                              "column": 1,
-                              "offset": 613
-                            },
-                            "end": {
-                              "line": 19,
-                              "column": 9,
-                              "offset": 903
-                            }
-                          }
+                          "value": "Results — only the notes column parses."
                         }
                       ]
                     },
@@ -455,19 +407,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "see ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 5,
-                                      "offset": 4
-                                    }
-                                  }
+                                  "value": "see "
                                 },
                                 {
                                   "type": "element",
@@ -476,37 +416,13 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the docs",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 6,
-                                          "offset": 5
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 14,
-                                          "offset": 13
-                                        }
-                                      }
+                                      "value": "the docs"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "text",
-                                  "value": " at ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 15,
-                                      "offset": 14
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 19,
-                                      "offset": 18
-                                    }
-                                  }
+                                  "value": " at "
                                 },
                                 {
                                   "type": "element",
@@ -517,19 +433,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the site",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 10,
-                                          "offset": 9
-                                        }
-                                      }
+                                      "value": "the site"
                                     }
                                   ]
                                 }
@@ -571,19 +475,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "compare with ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 14,
-                                      "offset": 13
-                                    }
-                                  }
+                                  "value": "compare with "
                                 },
                                 {
                                   "type": "element",
@@ -603,19 +495,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "value": " and ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 29,
-                                      "offset": 28
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 34,
-                                      "offset": 33
-                                    }
-                                  }
+                                  "value": " and "
                                 },
                                 {
                                   "type": "element",
@@ -671,19 +551,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "uses ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 6,
-                                      "offset": 5
-                                    }
-                                  }
+                                  "value": "uses "
                                 },
                                 {
                                   "type": "element",
@@ -698,19 +566,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "value": " and inline math ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 19,
-                                      "offset": 18
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 36,
-                                      "offset": 35
-                                    }
-                                  }
+                                  "value": " and inline math "
                                 },
                                 {
                                   "type": "element",
@@ -921,14 +777,14 @@
                           "value": "Parsing every cell",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 21,
+                              "column": 12,
+                              "offset": 916
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 21,
+                              "column": 30,
+                              "offset": 934
                             }
                           }
                         }
@@ -1022,19 +878,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Every cell parsed.",
-                          "position": {
-                            "start": {
-                              "line": 25,
-                              "column": 1,
-                              "offset": 1000
-                            },
-                            "end": {
-                              "line": 28,
-                              "column": 9,
-                              "offset": 1138
-                            }
-                          }
+                          "value": "Every cell parsed."
                         }
                       ]
                     },
@@ -1096,19 +940,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "emphasised label",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 18,
-                                          "offset": 17
-                                        }
-                                      }
+                                      "value": "emphasised label"
                                     }
                                   ]
                                 }
@@ -1121,19 +953,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "a link to ",
-                                  "position": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1,
-                                      "offset": 0
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 11,
-                                      "offset": 10
-                                    }
-                                  }
+                                  "value": "a link to "
                                 },
                                 {
                                   "type": "element",
@@ -1144,19 +964,7 @@
                                   "children": [
                                     {
                                       "type": "text",
-                                      "value": "the site",
-                                      "position": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 2,
-                                          "offset": 1
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 10,
-                                          "offset": 9
-                                        }
-                                      }
+                                      "value": "the site"
                                     }
                                   ]
                                 }
@@ -1195,14 +1003,14 @@
                           "value": "Explicit opt-out",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 30,
+                              "column": 12,
+                              "offset": 1151
                             },
                             "end": {
-                              "line": 1,
-                              "column": 18,
-                              "offset": 17
+                              "line": 30,
+                              "column": 28,
+                              "offset": 1167
                             }
                           }
                         }
@@ -1280,19 +1088,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Explicitly literal.",
-                          "position": {
-                            "start": {
-                              "line": 36,
-                              "column": 1,
-                              "offset": 1370
-                            },
-                            "end": {
-                              "line": 39,
-                              "column": 9,
-                              "offset": 1515
-                            }
-                          }
+                          "value": "Explicitly literal."
                         }
                       ]
                     },

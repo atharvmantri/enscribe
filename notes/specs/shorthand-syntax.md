@@ -548,6 +548,8 @@ For tags with opaque content, `content` is the raw string. For tags with parsed 
 
 `isOpaqueContent` is set at parse time by `from-markdown.js`. Prose-bearing nodes (`contentHandler: "default"`) get `false`; their `content` starts as a string and becomes `Node[]` after the recursive-content plugin runs. DSL-handler nodes remain `isOpaqueContent: true` permanently.
 
+`contentPlaces` is added by the parse to every tag that holds words (a string `content`, or the mixed array the grammar leaves; a long form too; `from-markdown.js`, and the grammar for a `^{…}` it builds): a list of entries `{ at, line, column, offset }`, each saying where the character at index `at` of the words stands, the characters after it following one by one on its line. It is how a node read from the words gets its place in the file, at any depth (`recursive-content-spec.md`, "Where a node stands"; #524). The recursive-content plugin takes it off when it reads the words in place of them; a tag whose words are not read so (code, mathematics, data) keeps it. It is not part of the grammar's `makeNode` shape, so it is absent on a tag with no content (an item marker holds none) and on one an importer built, and the serializer does not write it. A piece the grammar builds inside a tag's words (a `^{…}`, an escape error) carries places counted in those words until they are read.
+
 `paragraphUnwrapped: true` is added by the recursive-content plugin, and only there, to a prose-bearing tag whose content was one paragraph of running text — one paragraph, as the parser reads it — which it unwrapped to that paragraph's inline children (`recursive-content-spec.md`, "Single-paragraph unwrap"; that section says what the parser reads as one paragraph today). It records what happened to the content, not what the tag is: it is set on any tag alike, in either form, and is absent (never `false`) when nothing was unwrapped — a flow tag that keeps its one `<p>`, content of several blocks, a block alone, or no content. It is not part of the grammar's `makeNode` shape, so, like `marker` on a list item, it is not present on every node, and the serializer does not write it: `lift` and `lower` give the same source with or without it. Its one reader is the title rule of a glossary's long form, where it is what "a phrase alone" means (`interpreter.md` §3.4).
 
 **Error nodes.** Three error-node shapes are produced, depending on what failed.
@@ -571,7 +573,7 @@ For tags with opaque content, `content` is the raw string. For tags with parsed 
   source: "<b | …",       // the whole span, opener and content: an error writes back as typed
   form: "short",
   content: " …",          // what followed the opener: the always-render recovery reads it as flow
-  contentStart: { line, column, offset },  // where `content` begins in the document
+  contentPlaces: [{ at: 0, line, column, offset }, …],  // where `content` stands in the document
   error: "tag has no closing `>`",         // a sigil names its own closer: "sigil has no closing `$$>`"
   position: { ... }
 }
@@ -597,7 +599,7 @@ One unclosed tag is not flagged: the long form of a tag that sits in a line of t
   isOpaqueContent: true,   // or false, per the tag's content handler
   contentHandler: "csv",   // the resolved handler for the opener's tag name
   error: "long-form tag has no closing tag",
-  contentStart: { line, column, offset },  // where `content` begins in the document (#562)
+  contentPlaces: [{ at: 0, line, column, offset }, …],  // where `content` stands in the document (#562, #524)
   position: { ... }
 }
 ```

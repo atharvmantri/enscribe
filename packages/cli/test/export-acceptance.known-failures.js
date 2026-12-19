@@ -31,6 +31,8 @@ export const CLASSES = {
 // The run of 2026-12-13 on Pandoc 3.10, Quarto 1.11.9 and TeX Live 2023, at the commit of step 2b.
 export const KNOWN_FAILURES = {
   'docs-source/authoring_guide/aside.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/authoring_guide/citations.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/authoring_guide/cross-references.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/declarations-and-metadata.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/emphasis-and-marking.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/exhibit.emd': { latex: ['N1'], quarto: ['N1'] },
@@ -42,6 +44,7 @@ export const KNOWN_FAILURES = {
   'docs-source/authoring_guide/quotation-and-sourcing.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/sigil-tag-shorthand.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/structural-scaffolding.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/authoring_guide/tables.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/tags-across-lines.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/bring-your-document/index.emd': { latex: ['Q1'] },
   'docs-source/design/index.emd': { latex: ['Q1'] },

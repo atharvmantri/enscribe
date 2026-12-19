@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Section numbering",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 53
-                            }
-                          }
+                          "value": "Section numbering"
                         }
                       ]
                     }
@@ -90,14 +78,14 @@
                           "value": "Introduction",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 5,
+                              "column": 23,
+                              "offset": 109
                             },
                             "end": {
-                              "line": 1,
-                              "column": 14,
-                              "offset": 13
+                              "line": 5,
+                              "column": 35,
+                              "offset": 121
                             }
                           }
                         }
@@ -217,14 +205,14 @@
                               "value": "Background",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 9,
+                                  "column": 16,
+                                  "offset": 189
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 12,
-                                  "offset": 11
+                                  "line": 9,
+                                  "column": 26,
+                                  "offset": 199
                                 }
                               }
                             }
@@ -319,14 +307,14 @@
                           "value": "Methods",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 13,
+                              "column": 25,
+                              "offset": 244
                             },
                             "end": {
-                              "line": 1,
-                              "column": 9,
-                              "offset": 8
+                              "line": 13,
+                              "column": 32,
+                              "offset": 251
                             }
                           }
                         }

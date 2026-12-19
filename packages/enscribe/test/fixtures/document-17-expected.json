@@ -33,14 +33,14 @@
                           "value": "Parser edge-case fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 2,
+                              "column": 36,
+                              "offset": 55
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Test Author",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 69
                         },
                         "end": {
-                          "line": 1,
-                          "column": 13,
-                          "offset": 12
+                          "line": 3,
+                          "column": 24,
+                          "offset": 80
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Self-closing DSL-registry tag",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 102
                             },
                             "end": {
-                              "line": 1,
-                              "column": 31,
-                              "offset": 30
+                              "line": 6,
+                              "column": 41,
+                              "offset": 131
                             }
                           }
                         }
@@ -311,14 +311,14 @@
                           "value": "Visible parse-error rendering",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 17,
+                              "column": 12,
+                              "offset": 490
                             },
                             "end": {
-                              "line": 1,
-                              "column": 31,
-                              "offset": 30
+                              "line": 17,
+                              "column": 41,
+                              "offset": 519
                             }
                           }
                         }
@@ -419,14 +419,14 @@
                           "value": "This aside has an unknown escape: ",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
+                              "line": 24,
+                              "column": 10,
+                              "offset": 755
                             },
                             "end": {
-                              "line": 1,
-                              "column": 34,
-                              "offset": 33
+                              "line": 24,
+                              "column": 43,
+                              "offset": 788
                             }
                           }
                         },
@@ -442,21 +442,33 @@
                                 "verbatim": true
                               }
                             }
-                          ]
+                          ],
+                          "position": {
+                            "start": {
+                              "line": 24,
+                              "column": 44,
+                              "offset": 789
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 46,
+                              "offset": 791
+                            }
+                          }
                         },
                         {
                           "type": "text",
                           "value": " and then more prose.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
+                              "line": 24,
+                              "column": 47,
+                              "offset": 792
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 24,
+                              "column": 67,
+                              "offset": 812
                             }
                           }
                         }

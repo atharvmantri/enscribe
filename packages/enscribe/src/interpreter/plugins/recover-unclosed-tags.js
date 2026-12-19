@@ -14,7 +14,8 @@
 // The marker keeps the inline `<tag-error>` flag and shows the opener alone; its position ends where
 // the opener ends. The swallowed content is read again as the document would read it had the tag's
 // `<` been plain text, and spliced in after the marker, carrying its places in the document (the
-// error records where its content began: `contentStart`):
+// error records where its content stands, `contentPlaces`, and the one mover places what is read from
+// it: core/content-places.js; #524):
 //   - Where the content continues the opener's line (a short form opened in running text, or one
 //     with words after it on its line), it is not the start of a line: `- item`, `# x` or three
 //     backticks right after `<b |` are words of that line. So it is read behind the opener itself,
@@ -38,6 +39,7 @@ import { visit } from 'unist-util-visit';
 import { ENSCRIBE_STRICT_MODE } from '../../core/file-data-keys.js';
 import { INLINE_TAGNAMES } from '../lib/content-model.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
+import { placeAt, placeIn } from '../../core/content-places.js';
 
 /**
  * @param {object} opts
@@ -144,8 +146,32 @@ function reparse(error, processor, inParagraph) {
     const before = error.content.slice(0, first.position.start.offset);
     if (!BLANK_LINE.test(before)) gap = before;
   }
-  if (error.contentStart) place(reparsed, error.contentStart, lead.length);
+  // What was read stands in the file: the escaped opener where the opener stands, the content where its record says.
+  if (error.contentPlaces) {
+    const read = opener === undefined ? [] : openerPlaces(opener, error.position.start);
+    placeIn(blocks, [...read, ...error.contentPlaces.map((entry) => ({ ...entry, at: entry.at + lead.length }))]);
+  }
   return { blocks, gap, joins };
+}
+
+/** CommonMark's escapable characters, one at a time. */
+const ESCAPABLE = /[!-/:-@[-`{-~]/;
+
+/**
+ * Where the escaped opener read ahead of the content stands (#524): each of its characters, and the backslash put
+ * before one, where that character of the opener stands. The opener is one line, from the tag's start.
+ * @param {string} opener - the opener as written
+ * @param {{line: number, column: number, offset: number}} start - where it stands
+ */
+function openerPlaces(opener, start) {
+  const places = [];
+  let at = 0;
+  for (let i = 0; i < opener.length; i++) {
+    const place = { line: start.line, column: start.column + i, offset: start.offset + i };
+    if (ESCAPABLE.test(opener[i])) places.push({ at: at++, ...place });
+    places.push({ at: at++, ...place });
+  }
+  return places;
 }
 
 /**
@@ -197,30 +223,6 @@ function takeOffOpener(tree, opener, length, inParagraph) {
 }
 
 /**
- * Move every position in a tree parsed from a tag's content to where that content stands in the
- * document. `lead` characters of source were read ahead of the content (its escaped opener). Lines
- * are exact. On the content's first line columns are offset by where it begins; on later lines they
- * are exact outside a block quote or list item, whose prefixes the content does not hold (there,
- * columns and offsets on later lines are short by the prefix).
- */
-function place(tree, start, lead = 0) {
-  const shift = (point) => {
-    if (!point) return;
-    if (point.line === 1) point.column += start.column - 1 - lead;
-    point.line += start.line - 1;
-    if (typeof point.offset === 'number') point.offset += start.offset - lead;
-  };
-  visit(tree, (node) => {
-    if (node === tree || !node.position) return;
-    // A point object can be shared between nodes; shift each once.
-    const { start: s, end: e } = node.position;
-    node.position = { start: { ...s }, end: { ...e } };
-    shift(node.position.start);
-    shift(node.position.end);
-  });
-}
-
-/**
  * The long form of a tag that sits in a line of text, opened alone on its line with no closer, and with
  * something written after its name (#596, reply 35-2): its arguments say what it means, so it is not a
  * mistake to flag but the tag with no content, as it is in a line of text, where `<cite @key>` and
@@ -237,7 +239,7 @@ function withNoContent(error) {
   const tag = { type: 'enscribeTag', form: 'short', tagname: error.tagname };
   for (const key of Object.keys(defaultEnscribeTagAttrs())) tag[key] = error[key] ?? defaultEnscribeTagAttrs()[key];
   Object.assign(tag, { content: null, isOpaqueContent: false, contentHandler: error.contentHandler });
-  if (error.position && error.contentStart) tag.position = { start: error.position.start, end: { ...error.contentStart } };
+  if (error.position && error.contentPlaces) tag.position = { start: error.position.start, end: placeAt(error.contentPlaces, 0) };
   return tag;
 }
 
@@ -249,12 +251,12 @@ function withNoContent(error) {
  */
 function marker(error) {
   const flagged = { ...error, content: '' };
-  delete flagged.contentStart;
+  delete flagged.contentPlaces;
   if (error.form === 'short' && typeof error.source === 'string') {
     flagged.source = error.source.slice(0, error.source.length - error.content.length);
   }
-  if (error.position && error.contentStart) {
-    flagged.position = { start: error.position.start, end: { ...error.contentStart } };
+  if (error.position && error.contentPlaces) {
+    flagged.position = { start: error.position.start, end: placeAt(error.contentPlaces, 0) };
   }
   return flagged;
 }

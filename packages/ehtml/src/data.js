@@ -2298,7 +2298,7 @@ const _dataset = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<data>\n  <dataset #sales csv>\nquarter,revenue\nQ1,100\nQ2,120\nQ3,145\n  </dataset>\n</data>\n\n<table src=\"@sales\" />\n",
-        "ehtml": "<table id=\"tab:sales\">\n  <thead><tr><th>quarter</th><th>revenue</th></tr></thead>\n  <tbody>\n    <tr><td>Q1</td><td>100</td></tr>\n    <tr><td>Q2</td><td>120</td></tr>\n    <tr><td>Q3</td><td>145</td></tr>\n  </tbody>\n</table>\n",
+        "ehtml": "<table>\n  <thead><tr><th>quarter</th><th>revenue</th></tr></thead>\n  <tbody>\n    <tr><td>Q1</td><td>100</td></tr>\n    <tr><td>Q2</td><td>120</td></tr>\n    <tr><td>Q3</td><td>145</td></tr>\n  </tbody>\n</table>\n",
         "notes": "A CSV dataset is stored once under #sales and a <table src=\"@sales\" /> pulls\nit in and renders it as a grid. The dataset itself renders nothing; the\nconsuming element decides how to present the opaque bytes.\n",
       },
     ],

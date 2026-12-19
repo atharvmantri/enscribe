@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Mixed footnote placement — article-back fallback for residual notes",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 103
-                            }
-                          }
+                          "value": "Mixed footnote placement — article-back fallback for residual notes"
                         }
                       ]
                     }
@@ -153,14 +141,14 @@
                           "value": "Body section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 493
                             },
                             "end": {
-                              "line": 1,
-                              "column": 14,
-                              "offset": 13
+                              "line": 6,
+                              "column": 24,
+                              "offset": 505
                             }
                           }
                         }
@@ -374,14 +362,14 @@
                                   "value": "In-section footnote — collects into the section's per-section list.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 8,
+                                      "column": 63,
+                                      "offset": 570
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 69,
-                                      "offset": 68
+                                      "line": 8,
+                                      "column": 130,
+                                      "offset": 637
                                     }
                                   }
                                 },
@@ -409,14 +397,14 @@
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 8,
+                                  "column": 63,
+                                  "offset": 570
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 69,
-                                  "offset": 68
+                                  "line": 8,
+                                  "column": 130,
+                                  "offset": 637
                                 }
                               }
                             }
@@ -453,14 +441,14 @@
                           "value": "A second body section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 12,
+                              "column": 12,
+                              "offset": 770
                             },
                             "end": {
-                              "line": 1,
-                              "column": 23,
-                              "offset": 22
+                              "line": 12,
+                              "column": 33,
+                              "offset": 791
                             }
                           }
                         }
@@ -584,14 +572,14 @@
                                   "value": "Second in-section footnote. Per-section.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 14,
+                                      "column": 52,
+                                      "offset": 845
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 42,
-                                      "offset": 41
+                                      "line": 14,
+                                      "column": 92,
+                                      "offset": 885
                                     }
                                   }
                                 },
@@ -619,14 +607,14 @@
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 14,
+                                  "column": 52,
+                                  "offset": 845
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 42,
-                                  "offset": 41
+                                  "line": 14,
+                                  "column": 92,
+                                  "offset": 885
                                 }
                               }
                             }
@@ -694,14 +682,14 @@
                               "value": "Pre-section footnote — authored before any section starts. The outermost-section collection rule doesn't apply (no containing top-level section), so this collects into the article-back residual list.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 4,
+                                  "column": 85,
+                                  "offset": 189
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 201,
-                                  "offset": 200
+                                  "line": 4,
+                                  "column": 284,
+                                  "offset": 388
                                 }
                               }
                             },
@@ -729,14 +717,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 85,
+                              "offset": 189
                             },
                             "end": {
-                              "line": 1,
-                              "column": 201,
-                              "offset": 200
+                              "line": 4,
+                              "column": 284,
+                              "offset": 388
                             }
                           }
                         }
@@ -774,14 +762,14 @@
                               "value": "An endnote. Goes to article-back.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 10,
+                                  "column": 24,
+                                  "offset": 694
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 35,
-                                  "offset": 34
+                                  "line": 10,
+                                  "column": 57,
+                                  "offset": 727
                                 }
                               }
                             },
@@ -809,14 +797,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 10,
+                              "column": 24,
+                              "offset": 694
                             },
                             "end": {
-                              "line": 1,
-                              "column": 35,
-                              "offset": 34
+                              "line": 10,
+                              "column": 57,
+                              "offset": 727
                             }
                           }
                         }

@@ -147,8 +147,8 @@ paper.emd
   computes: the words each `<ref>` prints, from the one function that makes them
   (`computeRefText`); whether it numbered each construct (`computedNumber`, the one
   decision of numbering.js, read by the node's place in the source, which both trees
-  are parsed from; what a tag holds counts its places from its own start, so the nodes
-  that share a place are paired in the order of the document; an error node the run
+  are parsed from, and where a node at any depth stands in the file
+  (`recursive-content-spec.md`, "Where a node stands"); an error node the run
   made in place of a node keeps its span and its arguments; a node it cannot be
   matched to counts as numbered, so a loss is
   said rather than missed); a table's cells, as its handler reads them (the cells the
@@ -217,9 +217,8 @@ paper.emd
   the page's: a path is written relative to the folder the output is written to (the
   current folder for standard output), so that it names the same file; an address
   (`https:`, `data:`) is written as it is. A picture the export cannot find is said,
-  with its path as the document names it, `file not found`, at the line of the
-  construct it stands in (what a tag holds is parsed apart, and its places count from
-  its own start). It is still written, so the format's tool says so too. A picture the
+  with its path as the document names it, `file not found`, at its line. It is still
+  written, so the format's tool says so too. A picture the
   render cannot resolve (an asset in a format it does not show) is said in the render's
   words, and its caption is written. A picture the document holds (an asset, which the
   page shows from a `data:` address) is written as a file: the export writes it into a

@@ -30,19 +30,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Code indentation — authored code renders verbatim through a code block (Option A)",
-                          "position": {
-                            "start": {
-                              "line": 1,
-                              "column": 1,
-                              "offset": 0
-                            },
-                            "end": {
-                              "line": 2,
-                              "column": 8,
-                              "offset": 117
-                            }
-                          }
+                          "value": "Code indentation — authored code renders verbatim through a code block (Option A)"
                         }
                       ]
                     }
@@ -79,14 +67,14 @@
                           "value": "Authored code renders verbatim",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 130
                             },
                             "end": {
-                              "line": 1,
-                              "column": 32,
-                              "offset": 31
+                              "line": 4,
+                              "column": 42,
+                              "offset": 160
                             }
                           }
                         }
@@ -376,14 +364,14 @@
                               "value": "A code block from a stored dataset",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 12,
+                                  "column": 16,
+                                  "offset": 553
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 36,
-                                  "offset": 35
+                                  "line": 12,
+                                  "column": 50,
+                                  "offset": 587
                                 }
                               }
                             }

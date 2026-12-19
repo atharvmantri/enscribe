@@ -43,7 +43,7 @@ when the line is read. *Section 2* then peer-closes *Section 1*, exactly as a se
 `<section>` always closes the first. Paste the two children in place and this is the
 single file the master is equivalent to — and it renders the same way:
 
-<minipage #mp:mf-model-1>
+<minipage #mp:mf-model-1-as-one-file -numbered>
 <section | Section 1>
 The first section, from its own file.
 

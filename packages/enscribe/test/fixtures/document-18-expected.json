@@ -33,14 +33,14 @@
                           "value": "Config edge-case fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 2,
+                              "column": 36,
+                              "offset": 55
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Test Author",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 69
                         },
                         "end": {
-                          "line": 1,
-                          "column": 13,
-                          "offset": 12
+                          "line": 3,
+                          "column": 24,
+                          "offset": 80
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Trailing whitespace after a sigil close",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 12,
+                              "offset": 135
                             },
                             "end": {
-                              "line": 1,
-                              "column": 41,
-                              "offset": 40
+                              "line": 8,
+                              "column": 51,
+                              "offset": 174
                             }
                           }
                         }
@@ -240,14 +240,14 @@
                               "value": "A sigil with trailing whitespace",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 15,
+                                  "column": 5,
+                                  "offset": 453
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 34,
-                                  "offset": 33
+                                  "line": 15,
+                                  "column": 37,
+                                  "offset": 485
                                 }
                               }
                             }
@@ -334,14 +334,14 @@
                           "value": "Cross-reference using the ref-prefix override",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 19,
+                              "column": 12,
+                              "offset": 575
                             },
                             "end": {
-                              "line": 1,
-                              "column": 47,
-                              "offset": 46
+                              "line": 19,
+                              "column": 57,
+                              "offset": 620
                             }
                           }
                         }
@@ -712,14 +712,14 @@
                           "value": "Nested config block is now read",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 31,
+                              "column": 12,
+                              "offset": 1085
                             },
                             "end": {
-                              "line": 1,
-                              "column": 33,
-                              "offset": 32
+                              "line": 31,
+                              "column": 43,
+                              "offset": 1116
                             }
                           }
                         }
