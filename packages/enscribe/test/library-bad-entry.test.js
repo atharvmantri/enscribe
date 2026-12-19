@@ -227,18 +227,25 @@ export async function run() {
     console.log('PASS: #539 — a non-BibTeX library is never localized: it fails whole, on both channels');
   }
 
-  // ── 8. Inline entries: kept and named, lines counted from the <library> tag ──
-  {
-    // line 1: `<library bibtex |`; GOOD_A lines 2-6; blank 7; the bad entry at line 8.
-    const lib = `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`;
-    const { html, stream } = render(docWith(lib));
+  // ── 8. Inline entries: kept, and the bad one named by the document's own line ──
+  // The line is the one where the bad entry starts in the document (library.md, "An entry the reader cannot read").
+  // Found in each document below, not counted by hand: blank lines inside the tag before the entries, and a document
+  // whose lines end in CRLF, move it.
+  for (const [what, lib, lineEnd] of [
+    ['right after the tag', `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`, '\n'],
+    ['after blank lines inside the tag', `<library bibtex |\n\n  \n${between(BAD_KINDS['an entry with no key'])}>`, '\n'],
+    ['in a document whose lines end in CRLF', `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`, '\r\n'],
+  ]) {
+    const doc = docWith(lib).replace(/\n/g, lineEnd);
+    const line = doc.split(lineEnd).indexOf('@Manual{,') + 1;
+    const { html, stream } = render(doc);
     resolves(html, 'knuth1984', '(Knuth, 1984)');
     resolves(html, 'lamport1986', '(Lamport, 1986)');
-    assert.ok(stream.some((m) => m.startsWith('library-load: the inline <library>, line 8 (counting its tag as line 1): an entry could not be read and was skipped (')),
-      `the inline entry is named by its line — got ${JSON.stringify(stream)}`);
-    assert.deepEqual(blocks(html), ['⚠ the inline <library>: 1 entry could not be read and was skipped (line 8); 2 entries loaded']);
-    console.log('PASS: #539 — inline entries: the good ones kept, the bad one named on both channels');
+    assert.ok(stream.some((m) => m.startsWith(`library-load: the inline <library>, line ${line}: an entry could not be read and was skipped (`)),
+      `${what}: the inline entry is named by its line in the document, ${line} — got ${JSON.stringify(stream)}`);
+    assert.deepEqual(blocks(html), [`⚠ the inline <library>: 1 entry could not be read and was skipped (line ${line}); 2 entries loaded`], what);
   }
+  console.log('PASS: #539 — inline entries: the good ones kept, the bad one named on both channels by its line in the document');
 
   // ── 9. The pre-loaded path (CLI URL sources, browser) and renderAsync with a stubbed fetch ──
   {
