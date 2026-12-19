@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, liftToCanonicalMdast, extractDocumentTitle } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, extractDocumentTitle, plainWords } from '@enscribejs/enscribe';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { serializeCanonical } from '../src/serialize-canonical.js';
@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['export']);
+const NOT_YET = new Set(['export', 'review']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -432,6 +432,50 @@ export function run_tests() {
       assert.doesNotMatch(html, /The main loop/);
       assert.ok(messages.some((m) => /code block/i.test(String(m.reason)) && new RegExp(attr).test(String(m.reason))), `${attr}: ${messages.map((m) => m.reason).join(' | ')}`);
     }
+  });
+
+  // ── What the bounded review of the hand-over found ──
+  const captionOf = (html) => /<caption>([\s\S]*?)<\/caption>/.exec(html)?.[1]?.replace(/\s+/g, ' ').trim() ?? null;
+  const reasons = (messages) => messages.map((m) => String(m.reason)).join(' | ');
+  check('review', 'a note in a caption carried beside a table is listed with its section\'s notes, as a figure\'s is', () => {
+    const { html } = render('# One\n\n<table csv #tab:a caption="Data<note placement=foot | the table note>" |\na,b\n1,2\n>\n\n# Two\n\nText.\n');
+    const one = html.slice(html.indexOf('id="sec:one"'), html.indexOf('id="sec:two"'));
+    assert.match(one, /<note-list[\s\S]*the table note/, one);
+  });
+  check('review', 'notes in a title and a caption written as attributes are numbered in the order written, as children are', () => {
+    const { html } = render('<fig #fig:a src="x.png" title="Top<note | t>" caption="Bottom<note | c>" />\n');
+    assert.match(html, /Top<sup[^>]*><a href="#note-1">1</, html);
+  });
+  check('review', 'a <title> in a statement\'s one-paragraph body is flagged, as in its long form', () => {
+    const { html, messages } = render('<theorem #thm:a | <title | Foo> Body text.>\n');
+    assert.ok(messages.some((m) => /<title> written inside is not its name/.test(String(m.reason))), reasons(messages));
+    assert.doesNotMatch(html, /<title>Foo<\/title>/, html);
+  });
+  check('review', 'a statement named twice: the second name is not dropped in silence', () => {
+    const { html, messages } = render('<lemma #lem:c name="From attribute">\n<name | From child>\n\nBody.\n</lemma>\n');
+    assert.match(html, /From child/, html);
+    assert.ok(messages.some((m) => /twice/.test(String(m.reason))), reasons(messages));
+  });
+  check('review', 'a data table\'s caption stays on its label\'s line beside the flag of a <caption> written inside (#859)', () => {
+    const { html } = render('<table csv #tab:f caption="Given caption" |\n<caption | inside>\na,b\n1,2\n>\n');
+    assert.match(html, /<\/table-label>\s*Given caption\s*<tag-error>/, html);
+  });
+  check('review', 'lift writes back an HTML table\'s caption of two paragraphs, where the reading takes it', () => {
+    const written = lift('<table #tab:h>\n<caption>\nFirst para.\n\nSecond para.\n</caption>\n<tr><th>a</th><th>b</th></tr>\n<tr><td>1</td><td>2</td></tr>\n</table>\n');
+    assert.doesNotMatch(written, /\?\?serializer/, written);
+    assert.match(render(written).html, /<p>First para\.<\/p>\s*<p>Second para\.<\/p>/, written);
+  });
+  check('review', 'an HTML table with caption= and a <caption> opening its body: one caption, the other flagged, and lift keeps the page', () => {
+    const source = '<table #tab:h caption="From the attribute">\n<caption | From the child>\n<tr><td>1</td></tr>\n</table>\n';
+    const before = render(source);
+    assert.ok(before.messages.some((m) => /<caption> written inside is not its caption/.test(String(m.reason))), reasons(before.messages));
+    const written = lift(source);
+    assert.equal((written.match(/caption=/g) ?? []).length, 1, written);
+    assert.equal(captionOf(render(written).html), captionOf(before.html), written);
+  });
+  check('review', 'a caption\'s plain words: two paragraphs are two runs of words, a space between them', () => {
+    const para = (value) => ({ type: 'paragraph', children: [{ type: 'text', value }] });
+    assert.equal(plainWords([para('First para.'), para('Second para.')]), 'First para. Second para.');
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
