@@ -412,10 +412,16 @@ export function run_tests() {
     assert.match(text, /\\caption\{Cost in \\\(\\alpha\\\) units\}/, text);
     assert.match(text, /\\begin\{theorem\}\[Bound on \\\(x\\\)\]/, text);
   }, { pandoc: true });
-  check('export', 'Quarto: a table\'s caption and a theorem\'s name are written as Markdown, their mathematics set', () => {
-    const { code, text, said } = exported(`<meta type=article title="T" />\n\n${tableWith('Cost in $\\alpha$ units')}\n<theorem #thm:b name="Bound on $x$" | Body.>\n`, 'quarto');
+  // The export reads the lift tree: a table's caption, read as content, is written as Quarto's Markdown.
+  check('lift', 'Quarto: a table\'s caption is written as Markdown, its mathematics set', () => {
+    const { code, text, said } = exported(`<meta type=article title="T" />\n\n${tableWith('Cost in $\\alpha$ units')}\n`, 'quarto');
     assert.strictEqual(code, 0, said);
     assert.match(text, /: Cost in \$\\alpha\$ units/, text);
+  }, { pandoc: true });
+  // A theorem's name is an attribute of Quarto's block (`name=`), a string: its Markdown has to be written (commit 8).
+  check('export', 'Quarto: a theorem\'s name is written as Markdown, its mathematics set', () => {
+    const { code, text, said } = exported(`<meta type=article title="T" />\n\n<theorem #thm:b name="Bound on $x$" | Body.>\n`, 'quarto');
+    assert.strictEqual(code, 0, said);
     assert.match(text, /name="Bound on \$x\$"/, text);
   }, { pandoc: true });
 
