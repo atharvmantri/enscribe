@@ -406,11 +406,14 @@ directions (§"Design directions (discovered through implementation)"):
   such.
 - **"Caption-bearing elements support two equivalent forms"** — both
   the compact form (`caption="..."` kwarg) and the explicit form
-  (`<caption>...</caption>` child) produce identical output. An earlier change (`a90a0d2`) implemented the kwarg-form lift to child-tag at the
-  normalize-to-canonical gate. For `<table>` (opaque-
-  content frameable), the lift is skipped to preserve the body
-  data string; the handler reads the caption kwarg directly via
-  `extractFrameableChildren`'s opaque-content fallback.
+  (`<caption>...</caption>` child) produce identical output: the
+  attribute is read as the child of its name, as content, where the
+  content of tags is read (notes/specs/recursive-content-spec.md,
+  "Attributes that are content"; #515). A table whose body is kept as
+  written (`csv`, `tsv`, `md`, its rows stored) carries that child
+  beside its body (`parts`), and the handler reads it there
+  (`extractFrameableChildren`), as it reads a child in a body of
+  content.
 
 ## See also
 
