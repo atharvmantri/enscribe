@@ -2116,7 +2116,7 @@ const _corollary = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The corollary's name, the \"(…)\" of \"Corollary 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<corollary-name>`,\ninside `<corollary-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The corollary's name, the \"(…)\" of \"Corollary 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<corollary-name>`,\ninside `<corollary-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -2477,7 +2477,7 @@ const _definition = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The definition's name, the \"(…)\" of \"Definition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<definition-name>`,\ninside `<definition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The definition's name, the \"(…)\" of \"Definition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<definition-name>`,\ninside `<definition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -3263,7 +3263,7 @@ const _example = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The example's name, the \"(…)\" of \"Example 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<example-name>`,\ninside `<example-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The example's name, the \"(…)\" of \"Example 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<example-name>`,\ninside `<example-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -4117,7 +4117,7 @@ const _lemma = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The lemma's name, the \"(…)\" of \"Lemma 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<lemma-name>`,\ninside `<lemma-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The lemma's name, the \"(…)\" of \"Lemma 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<lemma-name>`,\ninside `<lemma-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -5111,7 +5111,7 @@ const _proof = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The proof's name, the \"(…)\" of \"Proof (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proof-name>`,\ninside `<proof-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The proof's name, the \"(…)\" of \"Proof (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proof-name>`,\ninside `<proof-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -5179,7 +5179,7 @@ const _proposition = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The proposition's name, the \"(…)\" of \"Proposition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proposition-name>`,\ninside `<proposition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The proposition's name, the \"(…)\" of \"Proposition 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<proposition-name>`,\ninside `<proposition-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -5489,7 +5489,7 @@ const _remark = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The remark's name, the \"(…)\" of \"Remark (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<remark-name>`,\ninside `<remark-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The remark's name, the \"(…)\" of \"Remark (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<remark-name>`,\ninside `<remark-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {
@@ -6820,7 +6820,7 @@ const _theorem = Object.freeze({
         "name": {
           "role": "content",
           "lifts_to_child": "name",
-          "notes": "The theorem's name, the \"(…)\" of \"Theorem 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<theorem-name>`,\ninside `<theorem-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run.\n",
+          "notes": "The theorem's name, the \"(…)\" of \"Theorem 1 (…)\"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).\n`name=\"…\"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, \"Attributes that are content\"),\nso `name=\"Bound on $x$\"` sets x. It stands in the head as `<theorem-name>`,\ninside `<theorem-label>`, and is the `<statement>`'s `<title>` in JATS:\nnever a person's name. A `<title>` written inside is not its name: it is\nflagged, on the page and in the run; so is a second name (`name=` and a\n`<name>` child): the first is its name.\n",
         },
       },
       "booleans": {

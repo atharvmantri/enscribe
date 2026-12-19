@@ -32,8 +32,10 @@ A caption, a title and a name are content in the tree, whichever spelling the au
 body that is content as the child of its name (`<caption | …>`, `<title | …>`, `<name | …>`), its
 markup as written; one carried beside a body kept as written (a table's data, a drawing, a
 diagram, a minipage), as the attribute, its content written as text and quoted, so that it reads
-back through both readings (`escape-rules-spec.md`, "Escapes in attributes"). `lower` makes the
-same choice. Law 4 holds for both: the attribute and the child are one thing in the tree.
+back through both readings (`escape-rules-spec.md`, "Escapes in attributes"). An attribute holds
+one paragraph: the caption of several paragraphs that a table written in HTML takes from the head
+of its body is written back there, as the `<caption>` it was. `lower` makes the same choice.
+Law 4 holds for both: the attribute and the child are one thing in the tree.
 
 ## The laws
 

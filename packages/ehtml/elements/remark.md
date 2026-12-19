@@ -22,7 +22,8 @@ enscribe_attributes:
         so `name="Bound on $x$"` sets x. It stands in the head as `<remark-name>`,
         inside `<remark-label>`, and is the `<statement>`'s `<title>` in JATS:
         never a person's name. A `<title>` written inside is not its name: it is
-        flagged, on the page and in the run.
+        flagged, on the page and in the run; so is a second name (`name=` and a
+        `<name>` child): the first is its name.
   booleans:
     numbered:
       handled_by: handler

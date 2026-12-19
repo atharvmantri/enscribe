@@ -74,6 +74,8 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   and an unclosed tag in it recovered as in any content. The child's own content model shapes the
   result: a caption is flow (a single paragraph keeps its `<p>`), a title and a name are phrasing.
   A tag inside it is parsed in turn, as in any content. The attribute then leaves the tag.
+  A tag's attributes that are content are read in the order they were written, as children
+  written in that order are, so a note in each is numbered in that order.
 - **Where the child goes.** In a tag whose body is content, the child stands first in its
   content, before what the author wrote there: the attribute and the child give one tree. In a
   tag whose body is kept as written (a table's data or rows, a drawing, a diagram's source, a
@@ -84,8 +86,10 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   the rows are put in its body (#859).
 - **A table written in HTML.** Its body is content (its cells are read as text), so a `<caption>`
   that opens it is its caption: it is taken out of the body and read the same way, into `parts`
-  (#515). A table written as data or in Markdown keeps #668's rule: a `<caption>` written inside
-  it is flagged (`frameable.md`, "What a frameable holds beside its caption").
+  (#515). A table has one caption: where one was read from its attribute, a `<caption>` in its
+  body is not taken, and is flagged as below. A table written as data or in Markdown keeps #668's
+  rule: a `<caption>` written inside it is flagged (`frameable.md`, "What a frameable holds
+  beside its caption").
 - **Places.** A node read from an attribute has its tag's place, so a message about it names the
   tag's line, as a table's cells read from a tag's content do. It will have a place of its own
   when the nodes of a tag's content have theirs (#524).

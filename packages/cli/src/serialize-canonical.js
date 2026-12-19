@@ -365,6 +365,10 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
+    // A table written in HTML gives its body's opening <caption> to the reading (takeLeadingCaption): one an attribute
+    // cannot hold goes back there.
+    const opening = bodyCaptionSource(node);
+    if (opening) node = { ...node, content: opening + node.content };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -613,7 +617,7 @@ function genericAttrs(node) {
   // names"), so that it reads back through both readings of such an attribute (escape-rules-spec.md).
   for (const part of node.parts ?? []) {
     const attribute = contentAttributesOf(node.tagname).find(([, child]) => child === part?.tagname)?.[0];
-    if (attribute) s += ` ${attribute}=${kwargValue(oneLine(partSource(part)))}`;
+    if (attribute && !inBody(node, part)) s += ` ${attribute}=${kwargValue(oneLine(partSource(part)))}`;
   }
   for (const [k, v] of Object.entries(node.booleans ?? {})) s += flag(k, v);
   return s;
@@ -621,16 +625,30 @@ function genericAttrs(node) {
 
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
- * of a caption. A part of more than one block has no such form. No reading makes one (an attribute is one line, and an
- * HTML table's `<caption>` with a blank line in it is not read as its caption), and an importer gives a caption one
- * paragraph (`table-caption-blocks`); should one come, it is the marker of a node with no source form (noSourceForm).
+ * of a caption. A part of more than one block has no such form. The one reading that makes one is a table written in
+ * HTML whose body opens with a <caption> of several paragraphs, and that caption is written back there (inBody,
+ * bodyCaptionSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it is
+ * the marker of a node with no source form (noSourceForm).
  */
 const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+const fitsAnAttribute = (part) => {
+  const content = Array.isArray(part.content) ? part.content : [];
+  return !content.some((c) => PART_BLOCKS.has(c?.type)) || (content.length === 1 && content[0].type === 'paragraph');
+};
 function partSource(part) {
   const content = Array.isArray(part.content) ? part.content : [];
   if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
+}
+/** A table written in HTML (no format word, its body a string): the reading takes a <caption> that opens its body. */
+const isHtmlTable = (node) => node.tagname === 'table' && !node.positional?.[0] && typeof node.content === 'string';
+/** A part written back in the body, not as an attribute: an HTML table's caption an attribute cannot hold. */
+const inBody = (node, part) => isHtmlTable(node) && part?.tagname === 'caption' && !fitsAnAttribute(part);
+/** The <caption> an HTML table's body opens with, written back where the reading took it from, or ''. */
+function bodyCaptionSource(node) {
+  const part = (node.parts ?? []).find((p) => inBody(node, p));
+  return part ? `<caption>\n${serializeBlocks(part.content, PROSE)}\n</caption>\n` : '';
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

@@ -967,24 +967,42 @@ const CAPTION_OPENER_FIRST = /^\s*<caption[\s|>/]/;
 function flagCaptionInside(node, file) {
   if (!CAPTION_OPENER_FIRST.test(node.content)) return;
   if (node._parsedCells) return;                                  // a Markdown table: its own flag
-  if (node.tagname === 'table' && !node.positional?.[0]) return;  // a table written in HTML: <caption> is HTML's
+  // A table written in HTML: the reading takes the <caption> that opens its body as its caption, unless one was read
+  // from its attribute (recursive-content.js); then the one in its body is flagged as a data table's is.
+  if (node.tagname === 'table' && !node.positional?.[0] && !node.parts?.some((part) => isEnscribeTag(part, 'caption'))) return;
   file?.message?.(`<${node.tagname}>: ${CAPTION_INSIDE}.`, node, CAPTION_INSIDE_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: CAPTION_INSIDE, warnedAs: CAPTION_INSIDE_RULE };
 }
 
 // #850: a statement is named by its `<name>` (`name=` is read as one); the theorem family is the vocabulary's
-// `theorem-family`. A `<title>` written inside a statement is flagged: a warning at the statement, and a mark before its
-// words, which stay in the statement as a paragraph. Plain words: a flag is rendered as text.
+// `theorem-family`. What is not its name is flagged: a warning at the statement, and a mark before its words, which stay
+// in the statement. A `<title>` written inside it, in its body or in a paragraph of it (a one-paragraph body keeps its
+// <p>); and a second `<name>` (`name=` and a <name> child, or two children): the first is its name.
 const TITLE_INSIDE = 'a <title> written inside is not its name (write its name in the name attribute or a <name> child)';
 const TITLE_INSIDE_RULE = 'statement:title-inside';
+const NAMED_TWICE = 'its name is written twice (the name attribute and a <name> child, or two children): the first is its name, and the other is not';
+const NAMED_TWICE_RULE = 'statement:named-twice';
 const isStatement = (tagname) => VOCABULARY[tagname]?.category === 'theorem-family';
-function flagTitleInStatement(node, file) {
+const holdsTitle = (nodes) => (nodes ?? []).some((c) => isEnscribeTag(c, 'title'));
+const namesIn = (nodes) => (nodes ?? []).filter((c) => isEnscribeTag(c, 'name')).length;
+const flagsStatement = (node) => Array.isArray(node.content)
+  && (holdsTitle(node.content) || node.content.some((c) => c?.type === 'paragraph' && holdsTitle(c.children)) || namesIn(node.content) > 1);
+function flagStatement(node, file) {
+  const flag = (child, error, rule, source) => {
+    file?.message?.(`<${node.tagname}>: ${error}.`, node, rule);
+    const mark = { type: 'enscribeTagError', source, error, warnedAs: rule };
+    return [mark, { type: 'text', value: ' ' }, ...(Array.isArray(child.content) ? child.content : [])];
+  };
+  const inLine = (children) => children.flatMap((c) => (isEnscribeTag(c, 'title') ? flag(c, TITLE_INSIDE, TITLE_INSIDE_RULE, '<title>') : [c]));
+  let named = false;
   node.content = node.content.flatMap((child) => {
-    if (!isEnscribeTag(child, 'title')) return [child];
-    file?.message?.(`<${node.tagname}>: ${TITLE_INSIDE}.`, node, TITLE_INSIDE_RULE);
-    const mark = { type: 'enscribeTagError', source: '<title>', error: TITLE_INSIDE, warnedAs: TITLE_INSIDE_RULE };
-    const words = Array.isArray(child.content) ? child.content : [];
-    return [{ type: 'paragraph', children: [mark, { type: 'text', value: ' ' }, ...words] }];
+    if (isEnscribeTag(child, 'title')) return [{ type: 'paragraph', children: flag(child, TITLE_INSIDE, TITLE_INSIDE_RULE, '<title>') }];
+    if (isEnscribeTag(child, 'name')) {
+      if (!named) { named = true; return [child]; }
+      return [{ type: 'paragraph', children: flag(child, NAMED_TWICE, NAMED_TWICE_RULE, '<name>') }];
+    }
+    if (child?.type === 'paragraph' && holdsTitle(child.children)) return [{ ...child, children: inLine(child.children) }];
+    return [child];
   });
   return node;
 }
@@ -1296,11 +1314,11 @@ const NORMALIZATIONS = [
     predicate: (node) => isEnscribeTag(node) && isFrameable(node.tagname),
     normalize: (node, file) => settleFrameable(node, file),
   },
-  // A statement's name is its `<name>` (#850): a `<title>` written inside one is not its name. Flagged on both
-  // channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
+  // A statement's name is its `<name>` (#850): a `<title>` written inside one, or a second name, is not its name.
+  // Flagged on both channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
   {
-    predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && Array.isArray(node.content) && node.content.some((c) => isEnscribeTag(c, 'title')),
-    normalize: (node, file) => flagTitleInStatement(node, file),
+    predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && flagsStatement(node),
+    normalize: (node, file) => flagStatement(node, file),
   },
   // A code block's caption or title is not shown, and the run says so (#857); a fence's is said where it is read.
   {

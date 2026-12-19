@@ -11,6 +11,8 @@
 
 const LEFT_OUT = new Set(['note', '__note-marker', '__ref-error', '__cite-error']);
 const VALUE_HOLDERS = new Set(['inlineCode', 'inlineMath', 'math', 'code']);
+// A block's words are a run of their own: two paragraphs are two runs, a space between them.
+const BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'list', 'listItem', 'table', 'tableRow', 'tableCell']);
 
 /** The text of a citation's formatted HTML: its tags left out, its few character references read. */
 const htmlText = (html) => String(html)
@@ -33,7 +35,8 @@ function wordsOf(node) {
   if (VALUE_HOLDERS.has(node.type)) return String(node.value ?? '').trim();
   if (node.type === 'html') return '';
   const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
-  return kids.map(wordsOf).join('');
+  const words = kids.map(wordsOf).join('');
+  return BLOCKS.has(node.type) ? ` ${words} ` : words;
 }
 
 /**

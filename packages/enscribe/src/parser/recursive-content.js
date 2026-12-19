@@ -101,8 +101,10 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags, attri
     const read = depth < MAX_DEPTH ? readContentAttributes(node, processor, depth, flowTagnames, inlineTags, attributesOf) : []
     if (node.contentHandler !== 'default') {
       // A body kept as written: what was read is carried beside it, and a table written in HTML gives up the
-      // <caption> that opens its body, read the same way.
-      const caption = depth < MAX_DEPTH ? takeLeadingCaption(node, processor, depth, flowTagnames, inlineTags, attributesOf) : null
+      // <caption> that opens its body, read the same way. A table has one caption: with one read from its attribute,
+      // a <caption> in its body is not taken, and the gate flags it (flagCaptionInside).
+      const hasCaption = read.some((tag) => tag.tagname === 'caption')
+      const caption = depth < MAX_DEPTH && !hasCaption ? takeLeadingCaption(node, processor, depth, flowTagnames, inlineTags, attributesOf) : null
       const carried = [...read, ...(caption ? [caption] : [])]
       if (carried.length) node.parts = [...(node.parts ?? []), ...carried]
       return SKIP
@@ -171,10 +173,13 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags, attri
 function readContentAttributes(node, processor, depth, flowTagnames, inlineTags, attributesOf) {
   const pairs = attributesOf ? attributesOf(node.tagname) : []
   if (!pairs.length || !node.kwargs) return []
+  const childOf = new Map(pairs)
   const read = []
-  for (const [attribute, child] of pairs) {
+  // In the order they were written, as children written in that order are read: a note in each is numbered so.
+  for (const attribute of Object.keys(node.kwargs)) {
+    const child = childOf.get(attribute)
     const value = node.kwargs[attribute]
-    if (typeof value !== 'string') continue
+    if (child === undefined || typeof value !== 'string') continue
     delete node.kwargs[attribute]
     read.push(readAsChild(child, value, node.position, processor, depth, flowTagnames, inlineTags, attributesOf))
   }
