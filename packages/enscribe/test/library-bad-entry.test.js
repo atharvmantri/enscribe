@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { buildEnscribePipeline, ENSCRIBE_LOADED_SOURCES } from '../src/interpreter/index.js';
+import { assembleMasterDocument } from '../src/master-document/assemble.js';
 import { renderAsync } from '../src/interpreter/browser.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -246,6 +247,24 @@ export async function run() {
     assert.deepEqual(blocks(html), [`⚠ the inline <library>: 1 entry could not be read and was skipped (line ${line}); 2 entries loaded`], what);
   }
   console.log('PASS: #539 — inline entries: the good ones kept, the bad one named on both channels by its line in the document');
+
+  // ── 8b. In a file a master includes, from a folder of its own: assembly rewrites the `src=` of a library before the
+  // inline one so that it names the file from the master's folder, and the inline entry keeps its line in its own file.
+  {
+    const chapter = `${CITES}\n\n<data>\n<library src=extra.bib />\n<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>\n</data>\n`;
+    const files = { 'master.emd': 'Before.\n\n<include src=parts/one/chapter.emd />\n', 'parts/one/chapter.emd': chapter };
+    const proc = buildEnscribePipeline({});
+    const tree = assembleMasterDocument({
+      source: files['master.emd'], readFile: (p) => files[p], resolve: (rel) => rel,
+      parse: (text) => proc.parse(text), warn: () => {}, selfSrc: 'master.emd',
+    });
+    const file = { data: {}, messages: [], message(reason) { this.messages.push(String(reason)); } };
+    proc.runSync(tree, file);
+    const line = chapter.split('\n').indexOf('@Manual{,') + 1;
+    assert.ok(file.messages.some((m) => m.startsWith(`library-load: the inline <library>, line ${line}: an entry could not be read`)),
+      `the entry is named by its line in its own file, ${line} — got ${JSON.stringify(file.messages)}`);
+    console.log('PASS: #539 — in an included file whose <data> assembly rewrote, the entry keeps its line in that file');
+  }
 
   // ── 9. The pre-loaded path (CLI URL sources, browser) and renderAsync with a stubbed fetch ──
   {
