@@ -101,7 +101,7 @@ export function run_tests() {
       assert.ok(html.includes('data-keys="knuth1984">(Knuth, 1984)') && html.includes('data-keys="lamport1986">(Lamport, 1986)'),
         'import: both good entries resolve');
       // The library names paper.bib, so the bad entry is named at paper.bib's own line 7 (#188's
-      // comment from #539). An inline copy would be named at its line in the document.
+      // comment from #539). A library written in a document file names an entry by its line in that file instead.
       assert.ok(file.messages.some((m) => String(m.reason) ===
         'library-load: "paper.bib" line 7: an entry could not be read and was skipped (expected "label", got "comma")'),
         `import: the bad entry is named on the stream, at paper.bib's line — got ${JSON.stringify(file.messages.map((m) => String(m.reason)))}`);

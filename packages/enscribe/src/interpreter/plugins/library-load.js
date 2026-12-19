@@ -100,7 +100,7 @@ const BIBTEX_TEXT = /^@bib(?:la)?tex\/text$/;
 const ENTRY_START = /(^|\r\n|\r|\n)[^\S\r\n]*@/g;
 
 /** Where line `n` (counted from 1) of `s` begins, by the same line ends as countLines. */
-const lineStart = (s, n) => {
+const startOfLine = (s, n) => {
   let at = 0;
   for (let line = 1; line < n && at < s.length; line++) {
     const end = s.slice(at).search(/\r\n|\r|\n/);
@@ -398,7 +398,7 @@ export function buildCitationIndex(tree, file, options = {}) {
         content = raw.trim();
         const lead = raw.length - raw.trimStart().length;
         const places = libraryNode.contentPlaces;
-        lineOf = (line) => (places ? placeAt(places, lead + lineStart(content, line)).line : null);
+        lineOf = (line) => (places ? placeAt(places, lead + startOfLine(content, line)).line : null);
       }
 
       // #539 (L6): ONE emptiness check for every path — a source that yields nothing is named.
@@ -435,7 +435,8 @@ export function buildCitationIndex(tree, file, options = {}) {
       // the headline (both channels); one more stream message per entry gives its line and
       // the reader's reason.
       const { cite, unread } = read;
-      const lines = unread.map((u) => lineOf(u.line)).filter((line) => line !== null);
+      const unreadLines = unread.map((u) => lineOf(u.line));
+      const lines = unreadLines.filter((line) => line !== null);
       const linesSaid = lines.length > 0 ? ` (line${lines.length === 1 ? '' : 's'} ${lines.join(', ')})` : '';
       const loadedCount = cite.data.length;
       if (loadedCount === 0) {
@@ -446,8 +447,8 @@ export function buildCitationIndex(tree, file, options = {}) {
           `${n} ${n === 1 ? 'entry' : 'entries'} could not be read and ${n === 1 ? 'was' : 'were'} skipped${linesSaid}; ` +
           `${loadedCount} ${loadedCount === 1 ? 'entry' : 'entries'} loaded`), PARTIAL_LOAD, true);
       }
-      unread.forEach((u) => {
-        const line = lineOf(u.line);
+      unread.forEach((u, i) => {
+        const line = unreadLines[i];
         const where = src ? `"${src}" line ${line}` : `the inline <library>${line === null ? '' : `, line ${line}`}`;
         file?.message?.(`library-load: ${where}: an entry could not be read and was skipped (${u.reason})`, libraryNode, UNREAD_ENTRY);
       });

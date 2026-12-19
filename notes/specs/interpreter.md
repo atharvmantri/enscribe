@@ -948,7 +948,9 @@ load". Each unread entry also gets one more descriptive stream message,
 payload, L is the document's own line where the entry starts, as every other message
 names a line: the `<library>` tag's record of where its words stand gives it
 (`recursive-content-spec.md`, "Where a node stands"). A tag with no such record (one
-built by code, not read from a file) has its entries named with no line.
+built by code, not read from a file, as the JATS importer builds one) has its entries
+named with no line: `the inline <library>: an entry could not be read and was skipped
+(<reason>)`, and the page's block names no line either.
 
 **Format selection:** The payload language is named by the leading format word —
 the positional `<library bibtex | …>` (the canonical format-word form) or the

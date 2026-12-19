@@ -19,6 +19,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { buildEnscribePipeline, ENSCRIBE_LOADED_SOURCES } from '../src/interpreter/index.js';
 import { assembleMasterDocument } from '../src/master-document/assemble.js';
+import { makeTag, makeOpaqueTag } from '../src/core/tag.js';
 import { renderAsync } from '../src/interpreter/browser.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -235,10 +236,12 @@ export async function run() {
   for (const [what, lib, lineEnd] of [
     ['right after the tag', `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`, '\n'],
     ['after blank lines inside the tag', `<library bibtex |\n\n  \n${between(BAD_KINDS['an entry with no key'])}>`, '\n'],
+    ['on the tag\'s own line', `<library bibtex | ${BAD_KINDS['an entry with no key']}\n${GOOD_A}\n${GOOD_B}>`, '\n'],
     ['in a document whose lines end in CRLF', `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`, '\r\n'],
+    ['in a document whose lines end in a lone CR', `<library bibtex |\n${between(BAD_KINDS['an entry with no key'])}>`, '\r'],
   ]) {
     const doc = docWith(lib).replace(/\n/g, lineEnd);
-    const line = doc.split(lineEnd).indexOf('@Manual{,') + 1;
+    const line = doc.split(lineEnd).findIndex((text) => text.endsWith('@Manual{,')) + 1;
     const { html, stream } = render(doc);
     resolves(html, 'knuth1984', '(Knuth, 1984)');
     resolves(html, 'lamport1986', '(Lamport, 1986)');
@@ -247,6 +250,21 @@ export async function run() {
     assert.deepEqual(blocks(html), [`⚠ the inline <library>: 1 entry could not be read and was skipped (line ${line}); 2 entries loaded`], what);
   }
   console.log('PASS: #539 — inline entries: the good ones kept, the bad one named on both channels by its line in the document');
+
+  // ── 8c. A library tag built by code, not read from a file (as the JATS importer builds one), has no record of where
+  // its words stand: its entry is named with no line, on both channels (library.md; interpreter.md). ──
+  {
+    const proc = buildEnscribePipeline({});
+    const tree = proc.parse(`${CITES}\n`);
+    const library = makeOpaqueTag('library', between(BAD_KINDS['an entry with no key']), { contentHandler: 'library', positional: ['bibtex'] });
+    tree.children.push({ ...makeTag('data', [library]), form: 'long' });
+    const file = { data: {}, messages: [], message(reason) { this.messages.push(String(reason)); } };
+    const html = plain(String(proc.stringify(proc.runSync(tree, file), file)));
+    assert.ok(file.messages.includes('library-load: the inline <library>: an entry could not be read and was skipped (expected "label", got "comma")'),
+      `named with no line — got ${JSON.stringify(file.messages)}`);
+    assert.deepEqual(blocks(html), ['⚠ the inline <library>: 1 entry could not be read and was skipped; 2 entries loaded'], 'the block names no line');
+    console.log('PASS: #539 — a library tag with no record names its entry with no line');
+  }
 
   // ── 8b. In a file a master includes, from a folder of its own: assembly rewrites the `src=` of a library before the
   // inline one so that it names the file from the master's folder, and the inline entry keeps its line in its own file.
