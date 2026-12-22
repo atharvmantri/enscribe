@@ -32,6 +32,7 @@
 import { isEnscribeTag } from '../core/tag.js';
 import { composeRel, dirOf } from '../core/paths.js';
 import { QUOTED_VALUE } from '../core/quoted-value.js';
+import { placesSpliced } from '../core/content-places.js';
 import { BOOK_PART_SHORTHANDS } from '../interpreter/plugins/normalize-to-canonical.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
 import { SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
@@ -380,14 +381,23 @@ function stripSrc(kwargs) {
 // file gets). At parse stage <data> content is a raw string (the recursive
 // parser structures it later), so the rewrite is a string transform over the src
 // ATTRIBUTES of src-bearing apparatus only (DATA_SRC_RE's pipe guard skips inline content).
+// The words change, so their record of where they stand changes with them (#524;
+// recursive-content-spec.md, "Where a node stands"): each value written in place of another
+// stands where that one stood, and everything after it stands where it stood.
 function rebaseChildData(dataNode, childSrc) {
   if (typeof dataNode.content !== 'string') return dataNode;
-  const content = dataNode.content.replace(DATA_SRC_RE, (_m, pre, val) => {
+  let places = dataNode.contentPlaces;
+  let shift = 0;
+  const content = dataNode.content.replace(DATA_SRC_RE, (_m, pre, val, at) => {
     const q = (val[0] === '"' || val[0] === "'") ? val[0] : '';
     const raw = q ? val.slice(1, -1) : val;
-    return `${pre}${q}${composeRel(childSrc, raw)}${q}`;
+    const written = `${q}${composeRel(childSrc, raw)}${q}`;
+    if (places) places = placesSpliced(places, at + shift + pre.length, val.length, written.length);
+    shift += written.length - val.length;
+    return `${pre}${written}`;
   });
-  return content === dataNode.content ? dataNode : { ...dataNode, content };
+  if (content === dataNode.content) return dataNode;
+  return places ? { ...dataNode, content, contentPlaces: places } : { ...dataNode, content };
 }
 
 /**

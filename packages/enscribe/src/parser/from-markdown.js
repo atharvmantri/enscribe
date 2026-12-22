@@ -146,7 +146,9 @@ function enterEnscribeTag(token) {
 /**
  * One line's chunk of a short tag (#524). A line with nothing on it before its line ending has none. Whether a chunk
  * is empty is told by where it starts and ends in the parser's stream, not by offsets: what is left of a tab that a
- * list item or quotation took is in the stream and in the words, and moves no offset.
+ * list item or quotation took is in the stream and in the words, and moves no offset. `_index` and `_bufferIndex` are
+ * micromark's own fields, not part of its public API: if a version of micromark changes them, the case "a line that
+ * holds only part of a tab keeps its place in the record" in test/content-places.test.js fails.
  */
 function exitEnscribeTagRaw(token) {
   const node = this.stack[this.stack.length - 1]
