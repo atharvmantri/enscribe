@@ -251,13 +251,15 @@ function exitEnscribeTag(token) {
   try {
     // `contentAt`: where the grammar began reading the tag's words, in `parseSource` (#524).
     const { typedContent, contentAt, ...parsed } = peggyParse(parseSource)
+    // Markdown's marks recorded on the tag while it was open (a quotation's `>` on its later lines) are its too.
+    const marks = node.constructs ?? []
     Object.assign(node, parsed)
     const record = recordOf(pieces, this.data.inTable)
     // The footnote sign's words stand where they stand in `source`, behind `<^` where the grammar read `<note |`.
     const shift = parseSource.length - source.length
     if (contentAt && node.content != null) node.contentPlaces = placesFrom(record, contentAt.offset - shift)
     // The tag's parts, as the grammar read them, placed in the file (#815). The footnote sign's opening is its `<^`.
-    node.constructs = partsInFile(node.constructs ?? [], record, shift, this.data.inTable)
+    node.constructs = [...marks, ...partsInFile(parsed.constructs ?? [], record, shift, this.data.inTable)]
     if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) })
     // Set contentHandler for all short-form tags (named and sigil). The grammar
     // doesn't call getContentHandler; we do it here, mirroring the long-form path.
@@ -396,14 +398,15 @@ function partsInFile(parts, record, shift, inTable) {
 }
 
 /**
- * The pieces of a long form's opening, for its record: its lines, and the line endings between them. In the flow, a
- * line ending's token ends where the next line begins, after a quotation's or a list item's marks.
+ * The pieces of a long form's opening, for its record: its lines, and the line endings between them. A line ending's
+ * token ends at the start of the next line, before a quotation's `>` or a list item's indent; where that line's own
+ * text begins, the finder notes on it (`next`; syntax.js, scanOpenAttrs), as a short tag's lines begin at their chunks.
  */
 function openerPieces(raw, token, ends) {
   const lines = raw.split(/\r\n|\r|\n/)
   const pieces = []
   lines.forEach((text, i) => {
-    const start = i === 0 ? token.start : ends[i - 1].end
+    const start = i === 0 ? token.start : (ends[i - 1].next ?? ends[i - 1].end)
     const end = i < ends.length ? ends[i].start : token.end
     pieces.push({ text, start, end })
     if (i < ends.length) pieces.push({ text: ends[i].text, start: ends[i].start, lineEnding: true })
@@ -572,7 +575,8 @@ function exitEnscribeLongFormOpen(token) {
     // Parse it with Peggy to extract tagname and all attribute fields.
     const parsed = peggyParse(openSource)
     // Its parts, placed in the file by the opening's own record: its lines, and the line endings between them (#815).
-    node.constructs = partsInFile(parsed.constructs ?? [], recordOf(openerPieces(rawOpen, token, openEnds), this.data.inTable), 0, this.data.inTable)
+    // Markdown's marks recorded on it while it was open (a quotation's `>` on its later lines) are its too.
+    node.constructs = [...(node.constructs ?? []), ...partsInFile(parsed.constructs ?? [], recordOf(openerPieces(rawOpen, token, openEnds), this.data.inTable), 0, this.data.inTable)]
     node.tagname = parsed.tagname
     node.positional = parsed.positional
     node.booleans = parsed.booleans
@@ -629,7 +633,7 @@ function exitLineEnding(token) {
 
   // Case 1a: inside a long form's opening — where its lines end and begin, for its parts' places (#815).
   if (node?.type === 'enscribeTag' && node.form === 'long' && node._inOpener) {
-    ;(node._openEnds ??= []).push({ text: this.sliceSerialize(token), start: token.start, end: token.end })
+    ;(node._openEnds ??= []).push({ text: this.sliceSerialize(token), start: token.start, end: token.end, next: token._enscribeNextLine })
     return
   }
 

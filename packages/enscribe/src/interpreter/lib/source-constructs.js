@@ -22,8 +22,17 @@ const WORDS = {
   code: 'tag-code', 'code-block': 'tag-code',
   math: 'tag-math', 'math-display': 'tag-math',
   csv: 'tag-data', tsv: 'tag-data', table: 'tag-data', library: 'tag-data', dataset: 'tag-data',
-  minipage: 'tag-words',
 };
+
+/**
+ * What a tag holds when its words are the author's own Enscribe and Markdown, read as a document's are: a minipage's
+ * box, a `<table md>`'s rows. Their words are words, and the walk reads them.
+ */
+function writingIn(node) {
+  if (node.tagname === 'minipage') return 'box';
+  if (node.tagname === 'table' && node.positional?.[0] === 'md') return 'rows';
+  return null;
+}
 
 /** Whether a tag is known: the vocabulary has the name the gate gives it, or it is the list the list step reads. */
 function known(tagname) {
@@ -42,9 +51,10 @@ const MARKDOWN_WORDS = {
  *
  * @param {import('mdast').Root} tree - what the reading stage made of the source
  * @param {object} [o]
- * @param {(text: string, places: object[]) => import('mdast').Root} [o.read] - the reading stage, for what a minipage's
- *   box and a `<table md>` hold: it parses the text, places what it parsed by `places`, and reads it (the order the
- *   render's own box takes); without it, what they hold is words
+ * @param {(text: string, places: object[], what: 'box'|'rows') => import('mdast').Root} [o.read] - the reading stage, for
+ *   what a minipage's box and a `<table md>`'s rows hold: it parses the text as the render parses a box (`box`) or as
+ *   the gate parses a table's rows (`rows`), places what it parsed by `places`, and reads it (the order the render's
+ *   own box takes); without it, what they hold is words
  * @returns {Array<{ kind: string, from: number, to: number }>}
  */
 export function sourceConstructs(tree, { read } = {}) {
@@ -53,6 +63,7 @@ export function sourceConstructs(tree, { read } = {}) {
   const span = (kind, start, end) => add(kind, start.offset, end.offset);
 
   function words(node) {
+    if (writingIn(node)) return 'tag-words';
     const handler = node.contentHandler ?? getContentHandler(node.tagname);
     return WORDS[handler] ?? 'tag-language';
   }
@@ -68,9 +79,9 @@ export function sourceConstructs(tree, { read } = {}) {
 
   /** What a box or a `<table md>` holds, read and placed in the file, then walked. */
   function inside(node) {
-    if (typeof node.content !== 'string' || !node.contentPlaces) return;
-    if (!read || !(node.tagname === 'minipage' || (node.tagname === 'table' && node.positional?.[0] === 'md'))) return;
-    const tree = read(node.content, node.contentPlaces);
+    const what = writingIn(node);
+    if (!read || !what || typeof node.content !== 'string' || !node.contentPlaces) return;
+    const tree = read(node.content, node.contentPlaces, what);
     for (const child of tree.children ?? []) walk(child);
   }
 
@@ -83,6 +94,8 @@ export function sourceConstructs(tree, { read } = {}) {
       const errors = (node.constructs ?? []).filter((part) => part.kind === 'error');
       if (errors.length) for (const part of errors) span('error', part.start, part.end);
       else if (position) span('error', position.start, position.end);
+      // Markdown's marks recorded on it while it was open (a quotation's `>` on its later lines) stay marks.
+      for (const part of node.constructs ?? []) if (part.kind === 'md-mark') span('md-mark', part.start, part.end);
     } else if (node.type === 'enscribeTag') {
       if (position) span('tag', position.start, position.end);
       for (const part of node.constructs ?? []) {
@@ -103,12 +116,16 @@ export function sourceConstructs(tree, { read } = {}) {
     if (Array.isArray(node.content)) for (const child of node.content) walk(child);
   }
 
-  /** Markdown's words: between a node's first and last mark, or from its first child to its last. */
+  /**
+   * Markdown's words: from its first child to its last, or between its first and last mark. A fence or a `$$` with no
+   * closer yet has one mark, and its code or mathematics runs to the node's end, the end of what holds it.
+   */
   function markdownWords(node, kind) {
     const marks = (node.constructs ?? []).filter((p) => p.kind === 'md-mark').sort((a, b) => a.start.offset - b.start.offset);
     const kids = (node.children ?? []).filter((c) => c.position);
     if (kids.length) span(kind, kids[0].position.start, kids[kids.length - 1].position.end);
     else if (marks.length >= 2) span(kind, marks[0].end, marks[marks.length - 1].start);
+    else if (marks.length === 1 && (node.type === 'code' || node.type === 'math')) span(kind, marks[0].end, node.position.end);
   }
 
   walk(tree);

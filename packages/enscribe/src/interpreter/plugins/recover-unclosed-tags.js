@@ -242,6 +242,8 @@ function withNoContent(error) {
   for (const key of Object.keys(defaultEnscribeTagAttrs())) tag[key] = error[key] ?? defaultEnscribeTagAttrs()[key];
   Object.assign(tag, { content: null, isOpaqueContent: false, contentHandler: error.contentHandler });
   if (error.position && error.contentPlaces) tag.position = { start: error.position.start, end: placeAt(error.contentPlaces, 0) };
+  // Its parts: those its opening was read with, and the marks recorded on it (#815; source-constructs.md).
+  if (error.constructs) tag.constructs = error.constructs;
   return tag;
 }
 

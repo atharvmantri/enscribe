@@ -1398,10 +1398,12 @@ export function buildReadingPipeline(options = {}) {
  */
 export function readSourceConstructs(source, options = {}, processor = buildReadingPipeline(options)) {
   // A box's words are parsed, placed in the file, then read: the order the render's own box takes (its minipage
-  // step), since the one mover moves only what is not read yet.
-  const read = (text, places) => {
+  // step), since the one mover moves only what is not read yet. A `<table md>`'s rows are parsed as the gate parses
+  // them, with the inner reader, which reads no indented code (normalize-to-canonical.js, readMarkdownRows).
+  const rows = innerReader();
+  const read = (text, places, what) => {
     const file = new VFile({ value: text });
-    const tree = processor.parse(file);
+    const tree = (what === 'rows' ? rows : processor).parse(file);
     placeIn(tree.children, places);
     return processor.runSync(tree, file);
   };
