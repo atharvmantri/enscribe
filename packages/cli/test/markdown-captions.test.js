@@ -109,7 +109,8 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!/Pasted words/.test(emd), `the file is not pasted in: ${emd}`);
     // The shortcode stays as written, as in the body (the .emd escapes its signs; the page shows it).
-    assert.match(html, /<p>\{\{(&lt;|&#x3C;) include _cap\.md (&gt;|>)\}\}<\/p>/, `the shortcode stays as written: ${emd}`);
+    // A caption of one paragraph stands on its label's line (reply 55): its words end the caption.
+    assert.match(html, /\{\{(&lt;|&#x3C;) include _cap\.md (&gt;|>)\}\}\s*<\/figcaption>/, `the shortcode stays as written: ${emd}`);
     assert.match(said, /A Quarto shortcode is not expanded; it is kept as written/, said);
     assert.ok(!/pasted together/.test(said), said);
   });
