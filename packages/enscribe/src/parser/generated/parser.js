@@ -72,7 +72,11 @@
   function along(p, n) {
     return { line: p.line, column: p.column + n, offset: p.offset + n }
   }
-  /** The parts of a tag's arguments. A setting gives two: its name, and its value after the `=`. */
+  /**
+   * The parts of a tag's arguments. A setting gives two: its name, and its `=` and value, which carries the setting's
+   * name, the quote mark it is written in, and where each character of the value was read (`chars`, for its record;
+   * from-markdown.js takes it off once it has made the record).
+   */
   function argumentConstructs(attrList) {
     const parts = []
     let n = 0
@@ -85,7 +89,7 @@
       else if (a.t === 'pos') parts.push(part('positional', start, end, { n: n++ }))
       else if (a.t === 'kwarg') {
         parts.push(part('setting-name', start, along(start, a.k.length)))
-        parts.push(part('setting-value', along(start, a.k.length + 1), end))
+        parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, quote: a.quote, chars: a.at }))
       }
     }
     return parts
@@ -619,7 +623,7 @@ function peg$parse(input, options) {
   var peg$f50 = function(v) { return { t: 'class', v, loc: location() } };
   var peg$f51 = function(k) { return { t: 'bool', k, v: true, loc: location() } };
   var peg$f52 = function(k) { return { t: 'bool', k, v: false, loc: location() } };
-  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v, loc: location() } };
+  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v: v.text, at: v.at, quote: v.quote, loc: location() } };
   var peg$f54 = function(items) { return { t: 'pos', v: items, loc: location() } };
   var peg$f55 = function(v) { return { t: 'pos', v, loc: location() } };
   var peg$f56 = function(head, tail) {
@@ -631,12 +635,17 @@ function peg$parse(input, options) {
     };
   var peg$f59 = function(c) { return c };
   var peg$f60 = function() { return text() };
-  var peg$f61 = function(v) { return v.join('') };
+  var peg$f61 = function(u) { const start = location().start.offset; return { text: u, at: Array.from(u, (_, i) => start + i), quote: null } };
   var peg$f62 = function(v) { return v.join('') };
-  var peg$f63 = function(c) { return c };
+  var peg$f63 = function(v) { return v.join('') };
   var peg$f64 = function(c) { return c };
   var peg$f65 = function(c) { return c };
   var peg$f66 = function(c) { return c };
+  var peg$f67 = function(c) { return c };
+  var peg$f68 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), quote: '"' } };
+  var peg$f69 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), quote: "'" } };
+  var peg$f70 = function(c) { return { c, at: location().end.offset - 1 } };
+  var peg$f71 = function(c) { return { c, at: location().end.offset - 1 } };
   var peg$currPos = options.peg$currPos | 0;
   var peg$savedPos = peg$currPos;
   var peg$posDetailsCache = [{ line: 1, column: 1 }];
@@ -804,7 +813,7 @@ function peg$parse(input, options) {
   function peg$parseEnscribeConstruct() {
     var s0;
 
-    var key = peg$currPos * 57 + 0;
+    var key = peg$currPos * 60 + 0;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -847,7 +856,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTag3() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 1;
+    var key = peg$currPos * 60 + 1;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -977,7 +986,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTag2() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 2;
+    var key = peg$currPos * 60 + 2;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1107,7 +1116,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTag1() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 3;
+    var key = peg$currPos * 60 + 3;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1237,7 +1246,7 @@ function peg$parse(input, options) {
   function peg$parseHashSigilBodyItem1() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 4;
+    var key = peg$currPos * 60 + 4;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1297,7 +1306,7 @@ function peg$parse(input, options) {
   function peg$parseHashSigilBodyItem2() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 5;
+    var key = peg$currPos * 60 + 5;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1357,7 +1366,7 @@ function peg$parse(input, options) {
   function peg$parseHashSigilBodyItem3() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 6;
+    var key = peg$currPos * 60 + 6;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1417,7 +1426,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTagDollar2() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 7;
+    var key = peg$currPos * 60 + 7;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1541,7 +1550,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTagDollar1() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 8;
+    var key = peg$currPos * 60 + 8;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1665,7 +1674,7 @@ function peg$parse(input, options) {
   function peg$parseSigilBodyDollar2() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 9;
+    var key = peg$currPos * 60 + 9;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1777,7 +1786,7 @@ function peg$parse(input, options) {
   function peg$parseSigilBodyDollar1() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 10;
+    var key = peg$currPos * 60 + 10;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -1889,7 +1898,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTagBt3() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 11;
+    var key = peg$currPos * 60 + 11;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2013,7 +2022,7 @@ function peg$parse(input, options) {
   function peg$parseSigilTagBt1() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 12;
+    var key = peg$currPos * 60 + 12;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2137,7 +2146,7 @@ function peg$parse(input, options) {
   function peg$parseSigilBodyBt3() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 13;
+    var key = peg$currPos * 60 + 13;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2249,7 +2258,7 @@ function peg$parse(input, options) {
   function peg$parseSigilBodyBt1() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 14;
+    var key = peg$currPos * 60 + 14;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2361,7 +2370,7 @@ function peg$parse(input, options) {
   function peg$parseSelfClosingNamedTag() {
     var s0, s1, s2, s3, s4, s5;
 
-    var key = peg$currPos * 57 + 15;
+    var key = peg$currPos * 60 + 15;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2430,7 +2439,7 @@ function peg$parse(input, options) {
   function peg$parseNamedTag() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 16;
+    var key = peg$currPos * 60 + 16;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2542,7 +2551,7 @@ function peg$parse(input, options) {
   function peg$parseTagName() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 17;
+    var key = peg$currPos * 60 + 17;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2599,7 +2608,7 @@ function peg$parse(input, options) {
   function peg$parseHere() {
     var s0, s1;
 
-    var key = peg$currPos * 57 + 18;
+    var key = peg$currPos * 60 + 18;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2622,7 +2631,7 @@ function peg$parse(input, options) {
   function peg$parsePipeContent() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 19;
+    var key = peg$currPos * 60 + 19;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2650,7 +2659,7 @@ function peg$parse(input, options) {
   function peg$parseContentItem() {
     var s0, s1, s2, s3, s4, s5;
 
-    var key = peg$currPos * 57 + 20;
+    var key = peg$currPos * 60 + 20;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2813,7 +2822,7 @@ function peg$parse(input, options) {
   function peg$parseContentChar() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 21;
+    var key = peg$currPos * 60 + 21;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -2920,7 +2929,7 @@ function peg$parse(input, options) {
   function peg$parseNestedSigil() {
     var s0, s1, s2, s3, s4, s5, s6;
 
-    var key = peg$currPos * 57 + 22;
+    var key = peg$currPos * 60 + 22;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -3332,7 +3341,7 @@ function peg$parse(input, options) {
   function peg$parseAnyChar() {
     var s0;
 
-    var key = peg$currPos * 57 + 23;
+    var key = peg$currPos * 60 + 23;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -3366,7 +3375,7 @@ function peg$parse(input, options) {
   function peg$parseOpaqueSpan() {
     var s0, s1, s2, s3, s4, s5, s6;
 
-    var key = peg$currPos * 57 + 24;
+    var key = peg$currPos * 60 + 24;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -3826,7 +3835,7 @@ function peg$parse(input, options) {
   function peg$parseSuperscriptShortcut() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 25;
+    var key = peg$currPos * 60 + 25;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -3974,7 +3983,7 @@ function peg$parse(input, options) {
   function peg$parseSubscriptShortcut() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 26;
+    var key = peg$currPos * 60 + 26;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4122,7 +4131,7 @@ function peg$parse(input, options) {
   function peg$parseHashShortcut1() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 27;
+    var key = peg$currPos * 60 + 27;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4270,7 +4279,7 @@ function peg$parse(input, options) {
   function peg$parseHashBraceItem1() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 28;
+    var key = peg$currPos * 60 + 28;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4330,7 +4339,7 @@ function peg$parse(input, options) {
   function peg$parseHashShortcut2() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 29;
+    var key = peg$currPos * 60 + 29;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4478,7 +4487,7 @@ function peg$parse(input, options) {
   function peg$parseHashBraceItem2() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 30;
+    var key = peg$currPos * 60 + 30;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4538,7 +4547,7 @@ function peg$parse(input, options) {
   function peg$parseHashShortcut3() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 31;
+    var key = peg$currPos * 60 + 31;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4686,7 +4695,7 @@ function peg$parse(input, options) {
   function peg$parseHashBraceItem3() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 32;
+    var key = peg$currPos * 60 + 32;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4746,7 +4755,7 @@ function peg$parse(input, options) {
   function peg$parseBraceContentItem() {
     var s0, s1, s2, s3, s4, s5;
 
-    var key = peg$currPos * 57 + 33;
+    var key = peg$currPos * 60 + 33;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4906,7 +4915,7 @@ function peg$parse(input, options) {
   function peg$parseAttributes() {
     var s0, s1, s2, s3, s4, s5, s6, s7, s8;
 
-    var key = peg$currPos * 57 + 34;
+    var key = peg$currPos * 60 + 34;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -4988,7 +4997,7 @@ function peg$parse(input, options) {
   function peg$parseAttribute() {
     var s0;
 
-    var key = peg$currPos * 57 + 35;
+    var key = peg$currPos * 60 + 35;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5028,7 +5037,7 @@ function peg$parse(input, options) {
   function peg$parseId() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 36;
+    var key = peg$currPos * 60 + 36;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5067,7 +5076,7 @@ function peg$parse(input, options) {
   function peg$parseAtRef() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 37;
+    var key = peg$currPos * 60 + 37;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5106,7 +5115,7 @@ function peg$parse(input, options) {
   function peg$parseClass() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 38;
+    var key = peg$currPos * 60 + 38;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5145,7 +5154,7 @@ function peg$parse(input, options) {
   function peg$parseBoolTrue() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 39;
+    var key = peg$currPos * 60 + 39;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5184,7 +5193,7 @@ function peg$parse(input, options) {
   function peg$parseBoolFalse() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 40;
+    var key = peg$currPos * 60 + 40;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5223,7 +5232,7 @@ function peg$parse(input, options) {
   function peg$parseKeyword() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 41;
+    var key = peg$currPos * 60 + 41;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5268,7 +5277,7 @@ function peg$parse(input, options) {
   function peg$parseBracketedList() {
     var s0, s1, s2, s3, s4, s5;
 
-    var key = peg$currPos * 57 + 42;
+    var key = peg$currPos * 60 + 42;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5321,7 +5330,7 @@ function peg$parse(input, options) {
   function peg$parsePositional() {
     var s0, s1, s2, s3, s4, s5;
 
-    var key = peg$currPos * 57 + 43;
+    var key = peg$currPos * 60 + 43;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5407,7 +5416,7 @@ function peg$parse(input, options) {
   function peg$parseListItems() {
     var s0, s1, s2, s3, s4, s5, s6, s7;
 
-    var key = peg$currPos * 57 + 44;
+    var key = peg$currPos * 60 + 44;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5484,7 +5493,7 @@ function peg$parse(input, options) {
   function peg$parseListItem() {
     var s0;
 
-    var key = peg$currPos * 57 + 45;
+    var key = peg$currPos * 60 + 45;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5506,7 +5515,7 @@ function peg$parse(input, options) {
   function peg$parseEscapedListItem() {
     var s0, s1, s2, s3, s4, s5, s6;
 
-    var key = peg$currPos * 57 + 46;
+    var key = peg$currPos * 60 + 46;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5595,7 +5604,7 @@ function peg$parse(input, options) {
   function peg$parseEscapedListItemChar() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 47;
+    var key = peg$currPos * 60 + 47;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5653,9 +5662,9 @@ function peg$parse(input, options) {
   }
 
   function peg$parseValue() {
-    var s0;
+    var s0, s1;
 
-    var key = peg$currPos * 57 + 48;
+    var key = peg$currPos * 60 + 48;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5664,9 +5673,15 @@ function peg$parse(input, options) {
       return cached.result;
     }
 
-    s0 = peg$parseQuotedStringValue();
+    s0 = peg$parseQuotedValue();
     if (s0 === peg$FAILED) {
-      s0 = peg$parseUnquotedValue();
+      s0 = peg$currPos;
+      s1 = peg$parseUnquotedValue();
+      if (s1 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s1 = peg$f61(s1);
+      }
+      s0 = s1;
     }
 
     peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
@@ -5677,7 +5692,7 @@ function peg$parse(input, options) {
   function peg$parseUnquotedValue() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 49;
+    var key = peg$currPos * 60 + 49;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5725,7 +5740,7 @@ function peg$parse(input, options) {
   function peg$parseQuotedStringValue() {
     var s0, s1, s2, s3;
 
-    var key = peg$currPos * 57 + 50;
+    var key = peg$currPos * 60 + 50;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5758,7 +5773,7 @@ function peg$parse(input, options) {
       }
       if (s3 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f61(s2);
+        s0 = peg$f62(s2);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -5792,7 +5807,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f62(s2);
+          s0 = peg$f63(s2);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -5811,7 +5826,7 @@ function peg$parse(input, options) {
   function peg$parseDoubleQuotedChar() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 51;
+    var key = peg$currPos * 60 + 51;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5838,7 +5853,7 @@ function peg$parse(input, options) {
       }
       if (s2 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f63(s2);
+        s0 = peg$f64(s2);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -5858,7 +5873,7 @@ function peg$parse(input, options) {
       }
       if (s1 !== peg$FAILED) {
         peg$savedPos = s0;
-        s1 = peg$f64(s1);
+        s1 = peg$f65(s1);
       }
       s0 = s1;
     }
@@ -5871,7 +5886,7 @@ function peg$parse(input, options) {
   function peg$parseSingleQuotedChar() {
     var s0, s1, s2;
 
-    var key = peg$currPos * 57 + 52;
+    var key = peg$currPos * 60 + 52;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5898,7 +5913,7 @@ function peg$parse(input, options) {
       }
       if (s2 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f65(s2);
+        s0 = peg$f66(s2);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -5918,7 +5933,7 @@ function peg$parse(input, options) {
       }
       if (s1 !== peg$FAILED) {
         peg$savedPos = s0;
-        s1 = peg$f66(s1);
+        s1 = peg$f67(s1);
       }
       s0 = s1;
     }
@@ -5928,10 +5943,146 @@ function peg$parse(input, options) {
     return s0;
   }
 
+  function peg$parseQuotedValue() {
+    var s0, s1, s2, s3;
+
+    var key = peg$currPos * 60 + 53;
+    var cached = peg$resultsCache[key];
+
+    if (cached) {
+      peg$currPos = cached.nextPos;
+
+      return cached.result;
+    }
+
+    s0 = peg$currPos;
+    if (input.charCodeAt(peg$currPos) === 34) {
+      s1 = peg$c36;
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e53); }
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = [];
+      s3 = peg$parseDoubleQuotedUnit();
+      while (s3 !== peg$FAILED) {
+        s2.push(s3);
+        s3 = peg$parseDoubleQuotedUnit();
+      }
+      if (input.charCodeAt(peg$currPos) === 34) {
+        s3 = peg$c36;
+        peg$currPos++;
+      } else {
+        s3 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e53); }
+      }
+      if (s3 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f68(s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    if (s0 === peg$FAILED) {
+      s0 = peg$currPos;
+      if (input.charCodeAt(peg$currPos) === 39) {
+        s1 = peg$c37;
+        peg$currPos++;
+      } else {
+        s1 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e54); }
+      }
+      if (s1 !== peg$FAILED) {
+        s2 = [];
+        s3 = peg$parseSingleQuotedUnit();
+        while (s3 !== peg$FAILED) {
+          s2.push(s3);
+          s3 = peg$parseSingleQuotedUnit();
+        }
+        if (input.charCodeAt(peg$currPos) === 39) {
+          s3 = peg$c37;
+          peg$currPos++;
+        } else {
+          s3 = peg$FAILED;
+          if (peg$silentFails === 0) { peg$fail(peg$e54); }
+        }
+        if (s3 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f69(s2);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    }
+
+    peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
+
+    return s0;
+  }
+
+  function peg$parseDoubleQuotedUnit() {
+    var s0, s1;
+
+    var key = peg$currPos * 60 + 54;
+    var cached = peg$resultsCache[key];
+
+    if (cached) {
+      peg$currPos = cached.nextPos;
+
+      return cached.result;
+    }
+
+    s0 = peg$currPos;
+    s1 = peg$parseDoubleQuotedChar();
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f70(s1);
+    }
+    s0 = s1;
+
+    peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
+
+    return s0;
+  }
+
+  function peg$parseSingleQuotedUnit() {
+    var s0, s1;
+
+    var key = peg$currPos * 60 + 55;
+    var cached = peg$resultsCache[key];
+
+    if (cached) {
+      peg$currPos = cached.nextPos;
+
+      return cached.result;
+    }
+
+    s0 = peg$currPos;
+    s1 = peg$parseSingleQuotedChar();
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f71(s1);
+    }
+    s0 = s1;
+
+    peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
+
+    return s0;
+  }
+
   function peg$parseIdentifier() {
     var s0, s1, s2, s3, s4;
 
-    var key = peg$currPos * 57 + 53;
+    var key = peg$currPos * 60 + 56;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -5970,7 +6121,7 @@ function peg$parse(input, options) {
   function peg$parseIdentifierStart() {
     var s0;
 
-    var key = peg$currPos * 57 + 54;
+    var key = peg$currPos * 60 + 57;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -6013,7 +6164,7 @@ function peg$parse(input, options) {
   function peg$parseIdentifierCont() {
     var s0;
 
-    var key = peg$currPos * 57 + 55;
+    var key = peg$currPos * 60 + 58;
     var cached = peg$resultsCache[key];
 
     if (cached) {
@@ -6056,7 +6207,7 @@ function peg$parse(input, options) {
   function peg$parse_() {
     var s0, s1;
 
-    var key = peg$currPos * 57 + 56;
+    var key = peg$currPos * 60 + 59;
     var cached = peg$resultsCache[key];
 
     if (cached) {

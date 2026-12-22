@@ -2442,7 +2442,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Just-intonation interval ratios."
+                          "value": "Just-intonation interval ratios.",
+                          "position": {
+                            "start": {
+                              "line": 41,
+                              "column": 27,
+                              "offset": 1687
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 59,
+                              "offset": 1719
+                            }
+                          }
                         }
                       ]
                     },
@@ -4080,7 +4092,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "From pitch to perceived interval."
+                          "value": "From pitch to perceived interval.",
+                          "position": {
+                            "start": {
+                              "line": 62,
+                              "column": 31,
+                              "offset": 2232
+                            },
+                            "end": {
+                              "line": 62,
+                              "column": 64,
+                              "offset": 2265
+                            }
+                          }
                         }
                       ]
                     }
@@ -4163,7 +4187,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Twinkle, Twinkle, Little Star."
+                          "value": "Twinkle, Twinkle, Little Star.",
+                          "position": {
+                            "start": {
+                              "line": 71,
+                              "column": 25,
+                              "offset": 2434
+                            },
+                            "end": {
+                              "line": 71,
+                              "column": 55,
+                              "offset": 2464
+                            }
+                          }
                         }
                       ]
                     }

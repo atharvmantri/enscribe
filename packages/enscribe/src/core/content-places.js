@@ -58,7 +58,8 @@ export function placesWithin(inner, outer, from = 0, until = Infinity) {
 
 /**
  * Move every place in `nodes`, read from the words whose record is `places` starting at their index `from`, into
- * the frame of that record: the `position` of each node, its parts (`constructs`) and the `contentPlaces` of each tag, through the
+ * the frame of that record: the `position` of each node, its parts (`constructs`), and the `contentPlaces` and `valuePlaces`
+ * of each tag, through the
  * children of what was read. A place read from those words gives its offset as an index into the text that was
  * read; its line and column are taken from the record. What a tag in it holds is not moved: its words, and the
  * pieces the grammar built from them, are counted in the tag's own words until they are read in turn.
@@ -73,6 +74,14 @@ export function placeIn(nodes, places, from = 0) {
     if (!node || typeof node !== 'object') return;
     // A tag's words end before the tag does.
     if (Array.isArray(node.contentPlaces)) node.contentPlaces = placesWithin(node.contentPlaces, places, from, node.position?.end.offset);
+    // Each setting's value ends with its last character, on its one line.
+    if (node.valuePlaces) {
+      for (const [name, record] of Object.entries(node.valuePlaces)) {
+        const last = record[record.length - 1];
+        const value = node.kwargs?.[name];
+        node.valuePlaces[name] = last && typeof value === 'string' ? placesWithin(record, places, from, last.offset + (value.length - last.at)) : [];
+      }
+    }
     if (node.position) node.position = { start: move(node.position.start), end: move(node.position.end) };
     // A node's parts are places too (#815; source-constructs.md).
     if (Array.isArray(node.constructs)) node.constructs = node.constructs.map((part) => ({ ...part, start: move(part.start), end: move(part.end) }));
@@ -94,6 +103,7 @@ export function withoutPlaces(nodes) {
     if (!node || typeof node !== 'object') return;
     delete node.position;
     delete node.contentPlaces;
+    delete node.valuePlaces;
     delete node.constructs;
     if (Array.isArray(node.children)) node.children.forEach(visit);
     if (Array.isArray(node.content)) node.content.forEach(visit);

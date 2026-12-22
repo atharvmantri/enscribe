@@ -167,7 +167,7 @@ Each reading moves what it made into the frame of the words it read, and those w
 
 **Held by a check on every stored document.** For each tag that this plugin's reading reaches in each stored document, at every depth, its words, sliced at the places its record gives in the text it was read from, are exactly the words the parser kept; after the reading every tag stands on its signs in the file, and a tag that keeps its record slices its words from the file. Each node read from a setting that is content stands where the file has it. A minipage's box and a `<table md>`'s rows are read in a run of their own, and are held by cases of their own.
 
-**What is not placed.** A place is the file's, or there is none. A cell of a data table is read by the table's own reader (CSV, TSV, JSON, HTML), from its words or from another file, and that reader does not say where a cell stands: what is read from a cell (`interpreter/lib/parse-inline.js`) has no place, and a message about it names none. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
+**What is not placed.** A place is the file's, or there is none. A setting an importer put on a tag (the Pandoc importer copies a block's attributes into its tag's settings) was not read from a file and has no record: what is read from it has no place. A cell of a data table is read by the table's own reader (CSV, TSV, JSON, HTML), from its words or from another file, and that reader does not say where a cell stands: what is read from a cell (`interpreter/lib/parse-inline.js`) has no place, and a message about it names none. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
 
 ## Recursion bottom-out
 

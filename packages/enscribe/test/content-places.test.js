@@ -37,12 +37,14 @@ const where = (node) => (node?.position ? `${fmt(node.position.start)}-${fmt(nod
 
 // ─── The tree, at every depth ────────────────────────────────────────────────
 
-/** Every node of a read tree: children, a tag's content, a box's run, a Markdown table's cells. */
+/** Every node of a read tree: children, a tag's content, what it carries beside a body kept as written (`parts`), a
+ *  box's run, a Markdown table's cells. */
 function* nodes(node) {
   if (!node || typeof node !== 'object') return;
   yield node;
   for (const child of node.children ?? []) yield* nodes(child);
   if (Array.isArray(node.content)) for (const item of node.content) yield* nodes(item);
+  if (Array.isArray(node.parts)) for (const item of node.parts) yield* nodes(item);
   for (const child of node.minipageResolved ?? []) yield* nodes(child);
   const cells = node._parsedCells;
   if (cells) for (const row of [cells.headers ?? [], ...(cells.rows ?? [])]) for (const cell of row) for (const child of cell.inline ?? []) yield* nodes(child);

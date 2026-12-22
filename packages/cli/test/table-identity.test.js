@@ -10,7 +10,8 @@
 //   - the same output from `lift`, `lower` and `lower --markdown`.
 //
 // WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and the places (`position`, a tag's
-// record of where its words stand, `contentPlaces`, and the parts of its spelling, `constructs`)
+// records of where its words and its settings' values stand, `contentPlaces` and `valuePlaces`, and the parts of its
+// spelling, `constructs`)
 // record how and where a node was spelled, not what it is: they differ between `*x*` and `<i>x</i>`. Inside the cells only the places
 // are dropped: the same cell stands at another place in each spelling.
 //
@@ -127,8 +128,8 @@ function nodeAfterGate(source) {
   const found = [];
   discover(liftToCanonicalMdast(source), new Map([['table', (node) => found.push(node)]]));
   if (found.length !== 1) return { tables: found.length };
-  const { form, rawArgs, position, contentPlaces, constructs, ...what } = found[0];
-  return dropKey(dropKey(dropKey(what, 'position'), 'contentPlaces'), 'constructs');
+  const { form, rawArgs, position, contentPlaces, valuePlaces, constructs, ...what } = found[0];
+  return ['position', 'contentPlaces', 'valuePlaces', 'constructs'].reduce(dropKey, what);
 }
 
 function rendered(source) {

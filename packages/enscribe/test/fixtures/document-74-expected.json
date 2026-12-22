@@ -903,7 +903,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "The same rows, tagged"
+                          "value": "The same rows, tagged",
+                          "position": {
+                            "start": {
+                              "line": 23,
+                              "column": 32,
+                              "offset": 1078
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 53,
+                              "offset": 1099
+                            }
+                          }
                         }
                       ]
                     },
@@ -1710,7 +1722,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "With -parse-text"
+                          "value": "With -parse-text",
+                          "position": {
+                            "start": {
+                              "line": 41,
+                              "column": 32,
+                              "offset": 1965
+                            },
+                            "end": {
+                              "line": 41,
+                              "column": 48,
+                              "offset": 1981
+                            }
+                          }
                         }
                       ]
                     },
@@ -1819,7 +1843,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "With +parse-text"
+                          "value": "With +parse-text",
+                          "position": {
+                            "start": {
+                              "line": 47,
+                              "column": 32,
+                              "offset": 2106
+                            },
+                            "end": {
+                              "line": 47,
+                              "column": 48,
+                              "offset": 2122
+                            }
+                          }
                         }
                       ]
                     },

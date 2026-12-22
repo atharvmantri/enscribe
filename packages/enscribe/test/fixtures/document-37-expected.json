@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Caption-as-content + unified frameable helper (Phase 3 slice 3c)"
+                          "value": "Caption-as-content + unified frameable helper (Phase 3 slice 3c)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 91,
+                              "offset": 90
+                            }
+                          }
                         }
                       ]
                     }
@@ -426,7 +438,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A zebra in the savanna."
+                          "value": "A zebra in the savanna.",
+                          "position": {
+                            "start": {
+                              "line": 25,
+                              "column": 40,
+                              "offset": 845
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 63,
+                              "offset": 868
+                            }
+                          }
                         }
                       ]
                     }
@@ -488,7 +512,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Methodology"
+                          "value": "Methodology",
+                          "position": {
+                            "start": {
+                              "line": 30,
+                              "column": 37,
+                              "offset": 992
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 48,
+                              "offset": 1003
+                            }
+                          }
                         }
                       ]
                     },
@@ -969,7 +1005,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Numbered frame"
+                          "value": "Numbered frame",
+                          "position": {
+                            "start": {
+                              "line": 49,
+                              "column": 29,
+                              "offset": 1694
+                            },
+                            "end": {
+                              "line": 49,
+                              "column": 43,
+                              "offset": 1708
+                            }
+                          }
                         }
                       ]
                     }
@@ -1142,7 +1190,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Figure title"
+                          "value": "Figure title",
+                          "position": {
+                            "start": {
+                              "line": 60,
+                              "column": 13,
+                              "offset": 1976
+                            },
+                            "end": {
+                              "line": 60,
+                              "column": 25,
+                              "offset": 1988
+                            }
+                          }
                         }
                       ]
                     },

@@ -260,6 +260,9 @@ function exitEnscribeTag(token) {
     if (contentAt && node.content != null) node.contentPlaces = placesFrom(record, contentAt.offset - shift)
     // The tag's parts, as the grammar read them, placed in the file (#815). The footnote sign's opening is its `<^`.
     node.constructs = [...marks, ...partsInFile(parsed.constructs ?? [], record, shift, this.data.inTable)]
+    // Where each setting's value stands (recursive-content-spec.md, "valuePlaces"): read as content, it is placed so.
+    const values = valuePlacesOf(parsed.constructs ?? [], record, shift)
+    if (values) node.valuePlaces = values
     if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) })
     // Set contentHandler for all short-form tags (named and sigil). The grammar
     // doesn't call getContentHandler; we do it here, mirroring the long-form path.
@@ -387,7 +390,7 @@ function recordOf(pieces, inTable) {
  */
 function partsInFile(parts, record, shift, inTable) {
   const placed = []
-  for (const part of parts) {
+  for (const { chars, ...part } of parts) {
     if (shift && part.start.offset < shift + 2) continue
     let start = placeAt(record, part.start.offset - shift)
     const end = placeAt(record, part.end.offset - shift)
@@ -395,6 +398,29 @@ function partsInFile(parts, record, shift, inTable) {
     placed.push({ ...part, start, end })
   }
   return placed
+}
+
+/**
+ * Where each setting's value stands (recursive-content-spec.md, "valuePlaces"), by its name: the record of the
+ * characters the grammar read the value from (a setting's part's `chars`), placed by the tag's record. Characters next
+ * to each other in the file share an entry; the one after a backslash the grammar took off, or after the table's `\|`
+ * in a cell, starts one of its own.
+ *
+ * @returns {Object<string, Array<{at: number, line: number, column: number, offset: number}>>|null}
+ */
+function valuePlacesOf(parts, record, shift) {
+  let values = null
+  for (const part of parts) {
+    if (part.kind !== 'setting-value' || !Array.isArray(part.chars)) continue
+    const places = []
+    part.chars.forEach((offset, at) => {
+      const here = placeAt(record, offset - shift)
+      const last = places[places.length - 1]
+      if (!last || here.line !== last.line || here.offset !== last.offset + (at - last.at)) places.push({ at, ...here })
+    })
+    ;(values ??= {})[part.name] = places
+  }
+  return values
 }
 
 /**
@@ -576,7 +602,10 @@ function exitEnscribeLongFormOpen(token) {
     const parsed = peggyParse(openSource)
     // Its parts, placed in the file by the opening's own record: its lines, and the line endings between them (#815).
     // Markdown's marks recorded on it while it was open (a quotation's `>` on its later lines) are its too.
-    node.constructs = [...(node.constructs ?? []), ...partsInFile(parsed.constructs ?? [], recordOf(openerPieces(rawOpen, token, openEnds), this.data.inTable), 0, this.data.inTable)]
+    const openRecord = recordOf(openerPieces(rawOpen, token, openEnds), this.data.inTable)
+    node.constructs = [...(node.constructs ?? []), ...partsInFile(parsed.constructs ?? [], openRecord, 0, this.data.inTable)]
+    const values = valuePlacesOf(parsed.constructs ?? [], openRecord, 0)
+    if (values) node.valuePlaces = values
     node.tagname = parsed.tagname
     node.positional = parsed.positional
     node.booleans = parsed.booleans
