@@ -1377,24 +1377,13 @@ export function buildEnscribePipeline(options = {}) {
 
 /**
  * The reading alone (pipeline.md, "Stages 1 and 2: the reading"): a processor whose run is the reading stage of the
- * interpreter, and no more. `buildRenderingPipeline` is the rest; together they are `buildEnscribePipeline`.
+ * interpreter, and no more.
  *
  * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
  * @returns {import('unified').Processor}
  */
 export function buildReadingPipeline(options = {}) {
   return unified().use(remarkParse).use(enscribeReading, options);
-}
-
-/**
- * The rendering alone: a processor that runs the rest of the pipeline on a tree the reading made, and writes the page.
- * Give it the file the reading ran on: the reading leaves on it what the rendering reads (the document's strictness).
- *
- * @param {object} [options] - enscribeInterpreter's
- * @returns {import('unified').Processor}
- */
-export function buildRenderingPipeline(options = {}) {
-  return unified().use(remarkParse).use(languageParser()).use(enscribeRendering, options);
 }
 
 /**

@@ -202,8 +202,7 @@ interpreter is the two, one after the other. The reading runs alone where only
 the source's shape is wanted: the editor's colours, after each pause
 (`delivery-modes.md`, §"One control"; `source-constructs.md`), through
 `readSource`. It reads the text it is given and nothing else: it follows no
-include and fetches nothing. A one-file page that is drawn after a pause is
-drawn by the rendering stage from that same reading, so its text is read once.
+include and fetches nothing.
 
 ---
 

@@ -94,8 +94,8 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
   assert.deepEqual(sites, {
     // buildEnscribePipeline, the inner (recursive-content) processor, the recovery processor, and
     // registersOnParser (lift's first parse, and the gate's steps in canonicalizeTree), and the
-    // reading and the rendering alone (buildReadingPipeline, buildRenderingPipeline; #815)
-    'interpreter/index.js': 6,
+    // reading alone (buildReadingPipeline; #815)
+    'interpreter/index.js': 5,
     // the interpreter's own registration on the outer processor
     'interpreter/index.js (this.use)': 1,
     // the table-cell parser and its inner processor
@@ -103,7 +103,7 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
     // the strict modes' registers-off processor
     'interpreter/lib/strict-mode.js': 1,
   }, 'the parser assemblies in src/');
-  console.log('PASS: every parser assembly in src/ uses languageParser() (9 sites, named)');
+  console.log('PASS: every parser assembly in src/ uses languageParser() (8 sites, named)');
 }
 
 // ─── Each assembly reads a tag that sits in a line as the document does ────────────────────

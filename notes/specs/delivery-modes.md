@@ -645,9 +645,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 - **The colours come from the parse.** After each pause, in every state, the page runs the reading stage
   (`pipeline.md`, "Stages 1 and 2: the reading") on the text of the file being edited, and gives the editor the parts it
   finds (`sourceConstructs`). It reads that text and nothing else: no other file, nothing fetched. In a book or on a
-  website, that is the chapter's or the page's own file. A one-file page drawn in Side by side or View is drawn from that
-  same reading, so its text is read once; a book's chapter and a website's page are drawn as before. When the editor
-  opens, it has the parts at once.
+  website, that is the chapter's or the page's own file. The page, drawn after the same pause in Side by side or View,
+  is drawn as before, so there the file's text is read twice after a pause: once for the page, once for the colours.
+  When the editor opens, it has the parts at once.
 - **Between two pauses the colours move with the text.** What was typed since the last pause takes no colour of its own
   until the next.
 - **A tag left open is coloured as the page reads it** (`recursive-content-spec.md`, "Error recovery"): its opening is
