@@ -431,7 +431,57 @@ export function latexSourceFacts(text, files = []) {
     stands,
     comments: [...commentsOf(text).map((line) => ({ line })),
       ...files.filter((f) => stands.get(f.name) === 'body').flatMap((f) => commentsOf(f.text).map((line) => ({ source: f.name, line })))],
+    notes: droppedNoteWords(text, files),
   };
+}
+
+/**
+ * The key of the number in brackets after the command at `i` of `list` (`\footnotetext[3]`), as Pandoc reads it
+ * (measured): digits, with spaces before them or none, are that number (`[03]` and `[ 3]` are 3); any other text of
+ * the text (`[3 ]`) a key of its own. Null for none.
+ */
+function noteNumberAfter(text, list, i) {
+  let k = i + 1;
+  while (['whitespace', 'comment'].includes(list[k]?.type)) k += 1;
+  if (!isWord(list[k], '[')) return null;
+  const close = list.findIndex((node, j) => j > k && isWord(node, ']'));
+  if (close < 0) return null;
+  const written = text.slice(stop(list[k]), start(list[close]));
+  return /^\s*\d+$/.test(written) ? Number(written) : `[${written}]`;
+}
+
+/**
+ * The words of each `\footnotetext` Pandoc drops (#766; "The LaTeX table"), by its own count, measured with Pandoc 3.10:
+ * each `\footnote` and each `\footnotemark` with no number adds one; a `\footnotetext` is filed under its number, or
+ * under the count where it stands; each mark takes the last words filed under its number (`\footnotemark` the count's,
+ * `\footnotemark[3]` its own). Words filed under a number no mark has, or that later words under the same number
+ * replace, are dropped. Read in the body, and in each file read in there, where it is read in; not in mathematics,
+ * where Pandoc keeps the TeX. Each `{ line }`, or `{ source, line }` in a file read in, in the order read.
+ */
+export function droppedNoteWords(text, files = []) {
+  let count = 0;
+  const marks = new Set();
+  const filed = [];
+  const read = (fileText, source, within) => {
+    for (const { node, list, i, math } of walk(bodyOf(nodesOf(fileText)).list)) {
+      if (math) continue;
+      if (isMacro(node, { footnote: '' })) count += 1;
+      else if (isMacro(node, { footnotemark: '', footnotetext: '' })) {
+        const number = noteNumberAfter(fileText, list, i);
+        if (node.content === 'footnotemark') {
+          if (number === null) count += 1;
+          marks.add(number ?? count);
+        } else filed.push({ key: number ?? count, line: node.position.start.line, ...(source ? { source } : {}) });
+      }
+      const found = fileNameAfter(fileText, list, i);
+      const file = found && !within.includes(found.file) ? files.find((f) => f.name === found.file) : null;
+      if (file) read(file.text, file.name, [...within, file.name]);
+    }
+  };
+  read(text, null, []);
+  const last = new Map(filed.map((words, k) => [words.key, k]));
+  return filed.filter((words, k) => last.get(words.key) !== k || !marks.has(words.key))
+    .map(({ source, line }) => (source ? { source, line } : { line }));
 }
 
 // ─── The files ──────────────────────────────────────────────────────────────

@@ -296,12 +296,12 @@ export function run_tests() {
     }
   });
 
-  check('what the source says: \\begin{document}, the files read in and where they stand, the comments', false, () => {
+  check('what the source says: \\begin{document}, the files read in and where they stand, the comments, the notes Pandoc drops', false, () => {
     const at = (text, files) => latexSourceFacts(text, files);
     assert.deepEqual(at('A\n').begin, null);
     assert.deepEqual(at('\\documentclass{a}\n% \\begin{document}\n  \\begin{document}\n\\end{document}\n').begin, { line: 3, column: 3 });
     assert.deepEqual(at('\\documentclass{a}\n\\begin{document}\nno end\n').begin, { line: 2, column: 1 }, 'one that is never closed');
-    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }] }, 'lines that end in two characters');
+    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }], notes: [] }, 'lines that end in two characters');
     assert.deepEqual(at('\\documentclass{a}\n\\begin {document}\n').begin, { line: 2, column: 1 }, 'one with a space');
     const main = '\\input{defs}\n\\begin{document}\n\\include{sections/one} % why\n\\input{"a b"}\n% \\input{not}\n\\verb|\\input{nor}|\n\\subfile{two.tex}\n\\end{document}\n';
     const files = [{ name: 'defs.tex', text: '\\input{more}\n% in the preamble\n' }, { name: 'more.tex', text: '% too\n' }, { name: 'sections/one.tex', text: 'x\n% here\n\\input{deep}\n' }, { name: 'deep.tex', text: '% deep\n' }];
@@ -478,7 +478,10 @@ export function run_tests() {
     'two marks, then the words of both': ['A\\footnotemark{} b\\footnotemark.\n\\footnotetext{Words one.}\n\\footnotetext{Words two.}', [5]],
     'the same with the counter set back': ['A\\footnotemark{} b\\footnotemark.\n\\addtocounter{footnote}{-1}\\footnotetext{Words one.}\n\\stepcounter{footnote}\\footnotetext{Words two.}', [5]],
     'each mark and its words': ['A\\footnotemark{} b.\n\\footnotetext{Words one.}\nC\\footnotemark.\n\\footnotetext{Words two.}', []],
-    'numbered marks and words': ['A\\footnotemark[2]{} b\\footnotemark[3].\n\\footnotetext[2]{Words one.}\n\\footnotetext[ 3 ]{Words two.}', []],
+    'numbered marks and words': ['A\\footnotemark[2]{} b\\footnotemark[3].\n\\footnotetext[2]{Words one.}\n\\footnotetext[03]{Words two.}', []],
+    // Pandoc reads digits with spaces before them as the number, and any other text as a key of its own (measured).
+    'a number with spaces after it is a key of its own': ['A\\footnotemark[2]{} b\\footnotemark[3].\n\\footnotetext[ 2]{Words one.}\n\\footnotetext[ 3 ]{Words two.}', [6]],
+    'a mark and words with the same key': ['A\\footnotemark[ 3 ]{} b.\n\\footnotetext[ 3 ]{Words one.}', []],
     'words with no mark': ['A title.\\footnotetext{Words one.}\n\nWords\\footnote{Words two.}.', [4]],
     'words after a footnote': ['A\\footnotemark{} b\\footnote{Words two.} c.\n\\footnotetext{Words one.}', [5]],
     'words under a number no mark gives': ['A\\footnotemark{} b.\n\\footnotetext[5]{Words one.}\n\\footnotetext{Words two.}', [5]],

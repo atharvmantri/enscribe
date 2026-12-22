@@ -719,7 +719,10 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
       else if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1, c), table: 'latex' });
     }
     for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
-    for (const { line: l } of latexSourceFacts(piece.written).comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+    const pieceFacts = latexSourceFacts(piece.written);
+    for (const { line: l } of pieceFacts.comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+    // A note's words Pandoc drops in the piece, which it reads on its own (#766).
+    for (const { line: l } of pieceFacts.notes) read.log.push({ type: 'NoteWordsDropped', ...at(l), table: 'latex' });
   };
   // The Markdown texts, read: taken off the end of the document, each kept by its text, whatever the text. One the
   // reader could not read keeps its words, and the run says so.
@@ -3600,6 +3603,8 @@ function mapOutside(log, source) {
     nodes.push({ t: entry.type, entry, stands: entry.line === undefined ? 'body' : standsIn(entry, factsOf(), main) });
   }
   if (_rows.rowsOf('Comment') && factsOf()) for (const comment of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, ...comment }, stands: 'body' });
+  // The words of each `\footnotetext` Pandoc drops, by its own count (#766), as the source's comments are counted.
+  if (_rows.rowsOf('NoteWordsDropped') && factsOf()) for (const words of facts.notes) nodes.push({ t: 'NoteWordsDropped', entry: { source: main, ...words }, stands: 'body' });
   const groups = new Map();
   const settings = [];
   const places = new Set();

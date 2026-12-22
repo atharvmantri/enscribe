@@ -1597,6 +1597,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `CouldNotLoadIncludeFile` |  | — | A file the document reads in is not found, and nothing of it is imported. | in one line for each name, with its lines |
 | `MacroAlreadyDefined` |  | — | A command the document defines twice keeps its first definition; the second is not used. | in one line for each name, with its lines |
 | `Comment` |  | — | A comment is not kept. (a limit of the outside reader) | once per run, in one line |
+| `NoteWordsDropped` |  | — | The words of a note written apart from its mark (`\footnotetext`) are not kept, where Pandoc gives them no mark or gives their mark later words. (a limit of the outside reader) | once per run, in one line |
 
 <sub-section | Choices>
 

@@ -22657,6 +22657,24 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "latex-footnotetext-dropped",
+          "from": "NoteWordsDropped",
+          "frame": "plain",
+          "example": "Alpha\\footnotemark{} and bravo\\footnotemark.\n\n\\footnotetext{Charlie words.}\n\\footnotetext{Delta words.}",
+          "disposition": "none",
+          "message": "The words of a note written apart from its mark (`\\footnotetext`) are not kept, where Pandoc gives them no mark or gives their mark later words.",
+          "report": "summary",
+          "limit": "reader",
+          "note": "Pandoc pairs a note's words with a mark by a count of its own, and drops, logging nothing, words filed under a number no mark has (written before any mark, after a `\\footnote`, under a number no mark gives) and words that later words under the same number replace; the importer reads the same count in the source. LaTeX's own count (`\\addtocounter`, `\\setcounter`), by which the words would be carried, is not followed: that waits (#766, ruled 2026-12-22, reply 59).",
+          "selectors": {
+            "from": {
+              "name": "NoteWordsDropped",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "latex-appendix",
           "from": "Span[id=enscribe:appendix]",
           "example": "\\section*{Appendices}\n\\appendix\n\n\\section{Notation}\n\nAppendix text.",
