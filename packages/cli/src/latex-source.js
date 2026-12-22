@@ -170,9 +170,13 @@ export function restateLatex(source, files = [], stands = 'body') {
   }
   for (const { node, list, i, math, rows } of walk(stands === 'preamble' ? [] : bodyOf(nodes).list, false, stands === 'rows')) {
     if (math) continue;
-    if (rows && node.type === 'macro' && RESTATED.addresses.includes(node.content)) {
+    if (node.type === 'macro' && RESTATED.addresses.includes(node.content)) {
       const at = start(node);
-      for (const sign of addressAt(text, at).matchAll(/(?<!\\)[%&]/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
+      const whole = addressAt(text, at);
+      // Between two signs, and with no brace that would end the braces early: the two signs, braces.
+      const signs = RESTATED.signs.includes(node.content) && /^(\\[A-Za-z]+\s*)([^{}])([^{}\n]*)\2$/.exec(whole);
+      if (signs) pieces.push([at + signs[1].length, at + signs[1].length + 1, '{'], [at + whole.length - 1, at + whole.length, '}']);
+      if (rows) for (const sign of whole.matchAll(/(?<!\\)[%&]/g)) pieces.push([at + sign.index, at + sign.index, '\\']);
     } else if (rows && isMacro(node, RESTATED.rules)) {
       const its = argumentsAfter(list, i, RESTATED.rules[node.content]);
       // A row that begins with a bracket would be the option of an `\\hline`: `\/`, which sets nothing, ends it.
