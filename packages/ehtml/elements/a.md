@@ -43,6 +43,7 @@ enscribe_attributes:
         page named download.
   positional:
     - name: href
+      kind: address
       notes: |
         The link target as the first positional argument:
         `<a https://example.com | text>`. The normalize-to-canonical gate

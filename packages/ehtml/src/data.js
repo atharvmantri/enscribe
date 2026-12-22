@@ -76,6 +76,7 @@ const _a = Object.freeze({
       "positional": [
         {
           "name": "href",
+          "kind": "address",
           "notes": "The link target as the first positional argument:\n`<a https://example.com | text>`. The normalize-to-canonical gate\npromotes it to the `href` kwarg (the explicit `href=` form wins if\nboth are given). Covers ordinary absolute/relative URLs and query\nstrings unquoted; a fragment-only target (`#sec`) must use\n`href=\"#sec\"` because a leading `#` is the id sigil, and a URL\ncontaining `>` or spaces must use the `href=\"...\"` kwarg (there is no\nquoted-positional form).\n",
         },
       ],
@@ -2256,6 +2257,7 @@ const _dataset = Object.freeze({
       "positional": [
         {
           "name": "format",
+          "kind": "word",
           "values": [
             "csv",
             "tsv",
@@ -2617,6 +2619,7 @@ const _diagram = Object.freeze({
       "positional": [
         {
           "name": "engine",
+          "kind": "word",
           "values": [
             "mermaid",
             "abc",
@@ -2692,6 +2695,7 @@ const _display_math = Object.freeze({
       "positional": [
         {
           "name": "environment",
+          "kind": "word",
           "values": [
             "equation",
             "align",
@@ -4182,6 +4186,7 @@ const _library = Object.freeze({
       "positional": [
         {
           "name": "format",
+          "kind": "word",
           "values": [
             "bibtex",
             "csl-json",
@@ -6641,6 +6646,7 @@ const _table = Object.freeze({
       "positional": [
         {
           "name": "format",
+          "kind": "word",
           "values": [
             "csv",
             "tsv",
