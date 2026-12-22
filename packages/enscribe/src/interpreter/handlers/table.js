@@ -29,6 +29,7 @@
 // code (browser defaults never call them); tsup aliases both the node: and bare
 // forms to a throwing stub. See packages/enscribe/src/interpreter/tsup.config.js.
 import yaml from 'js-yaml';
+import Papa from 'papaparse';
 import { readNamedFile } from '../lib/named-files.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
@@ -368,11 +369,16 @@ function makeErrorTable(errorMsg, id) {
 /** The format word of Markdown pipe rows: what a bare pipe table is, and what `<table md>` names. */
 export const MARKDOWN_TABLE_FORMAT = 'md';
 
+//   read      The reader of the one read (plugins/table-cell-parse.js): text → { headers, rows, problems }.
+//   endings   The file endings that name the format (format-words.md, "A file's ending names a format"):
+//             a table that loads a file and names no format takes the one its ending names (#860).
+// LIFESPAN: `parse` is the handler's own read (readTableData), which goes in the next commit of
+// table-faults, when the page and both exports draw from the one read only.
 const TABLE_LANGUAGES = {
-  csv: { rows: 'data', parse: parseCsv },
-  tsv: { rows: 'data', parse: parseTsv },
-  json: { rows: 'data', parse: parseJson },
-  yaml: { rows: 'data', parse: parseYaml },
+  csv: { rows: 'data', parse: parseCsv, read: readCsvText, endings: ['.csv'] },
+  tsv: { rows: 'data', parse: parseTsv, read: readTsvText, endings: ['.tsv'] },
+  json: { rows: 'data', parse: parseJson, read: readJsonText, endings: ['.json'] },
+  yaml: { rows: 'data', parse: parseYaml, read: readYamlText, endings: ['.yaml', '.yml'] },
   [MARKDOWN_TABLE_FORMAT]: { rows: 'markdown' },
 };
 
@@ -403,6 +409,148 @@ export function parseTableData(format, rawData, { hasHeaders }) {
   const parserFn = TABLE_LANGUAGES[format]?.parse;
   if (!parserFn) throw new Error(`unknown format "${format}"`);
   return parserFn(rawData, { hasHeaders });
+}
+
+// ─── The readers of the one read (table.md, "Reading a data table") ─────────────────────────────
+//
+// Each data format's reader turns a table's text into `{ headers, rows, problems }`: string cells, and what the
+// reader met, in the words the spec lists. The one read (plugins/table-cell-parse.js) asks `readTableText`.
+
+const BYTE_ORDER_MARK = '\ufeff';
+
+/**
+ * Delimited text (CSV, TSV), read by Papa Parse (the delegation principle, notes/specs/idioms.md). The rows are
+ * handed over one at a time (`step`), each with the errors met in it and where it ends in the text (`meta.cursor`).
+ * A row whose own text is blank or only spaces is not a row (a blank line); a row of empty values is (`,,`, or `""`
+ * in one column, as the importer writes an empty row). Papa Parse's `skipEmptyLines` is not used: it drops `""` in
+ * one column under either value (table.md, "Reading a data table"). The rows kept are counted as they come: that
+ * count is the row's number in a message (from 1, a skipped line not counted, a value holding a line break one
+ * row). Each value is trimmed. A value that starts with a space and then a quote is text to Papa Parse (the CSV
+ * standard), so the read says so (#271).
+ *
+ * @param {string} text
+ * @param {string} delimiter
+ * @returns {{ rows: string[][], problems: string[] }}
+ */
+function readDelimited(text, delimiter) {
+  const rows = [];
+  const problems = [];
+  let from = 0;
+  Papa.parse(text, {
+    delimiter,
+    step: ({ data, errors, meta }) => {
+      const own = text.slice(from, meta.cursor);
+      from = meta.cursor;
+      if (/^\s*$/.test(own)) return;   // a blank line, or one of spaces: not a row
+      const number = rows.length + 1;
+      for (const error of errors) problems.push(quoteProblem(error, number));
+      if (data.some((value) => /^\s+"/.test(value))) {
+        problems.push(`Table: in row ${number}, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value.`);
+      }
+      rows.push(data.map((value) => value.trim()));
+    },
+  });
+  return { rows, problems: [...new Set(problems)] };
+}
+
+/** What a Papa Parse error says, in the spec's words, with the row's number. */
+function quoteProblem(error, number) {
+  if (error.code === 'MissingQuotes') return `Table: a quote opened in row ${number} is never closed.`;
+  if (error.code === 'InvalidQuotes') return `Table: in row ${number}, a quoted value has more text after its closing quote.`;
+  return `Table: in row ${number}, the CSV reader reports: ${error.message}`;
+}
+
+/** The header row and the body rows, as the table's `headers` boolean says. */
+function headerAndRows(allRows, hasHeaders) {
+  if (allRows.length === 0) return { headers: null, rows: [] };
+  return hasHeaders ? { headers: allRows[0], rows: allRows.slice(1) } : { headers: null, rows: allRows };
+}
+
+function readCsvText(text, { hasHeaders }) {
+  const { rows, problems } = readDelimited(text, ',');
+  return { ...headerAndRows(rows, hasHeaders), problems };
+}
+
+function readTsvText(text, { hasHeaders }) {
+  const { rows, problems } = readDelimited(text, '\t');
+  return { ...headerAndRows(rows, hasHeaders), problems };
+}
+
+/**
+ * Records read by JSON's or YAML's reader: a list with one record (its keys are the columns, in the order first
+ * met) or one list for each row.
+ *
+ * @param {*} data   - what the reader gave
+ * @param {string} what - 'JSON' or 'YAML', for the message
+ */
+function recordsToRows(data, what, hasHeaders) {
+  const notRows = { headers: null, rows: [], problems: [`Table: the ${what} is not a list of rows.`] };
+  if (!Array.isArray(data)) return notRows;
+  if (data.length === 0) return { headers: null, rows: [], problems: [] };
+  const cell = (value) => (value === undefined ? '' : String(value));   // as before: a missing key is empty, a null is 'null'
+  if (data.every((row) => row !== null && typeof row === 'object' && !Array.isArray(row))) {
+    const keys = [...new Set(data.flatMap((row) => Object.keys(row)))];
+    return { headers: hasHeaders ? keys : null, rows: data.map((row) => keys.map((k) => cell(row[k]))), problems: [] };
+  }
+  if (data.every(Array.isArray)) return { ...headerAndRows(data.map((row) => row.map(cell)), hasHeaders), problems: [] };
+  return notRows;
+}
+
+function readJsonText(text, { hasHeaders }) {
+  let data;
+  try {
+    data = JSON.parse(text.trim());   // the text around the data, as before (a pipe form's leading space)
+  } catch (err) {
+    // The reader's reason on one line: it may quote the data, line breaks and all.
+    return { headers: null, rows: [], problems: [`Table: Enscribe cannot read the JSON: ${err.message.replace(/\s+/g, ' ')}`] };
+  }
+  return recordsToRows(data, 'JSON', hasHeaders);
+}
+
+function readYamlText(text, { hasHeaders }) {
+  let data;
+  try {
+    data = yaml.load(text.trim());   // as before: a pipe form's first line starts with a space
+  } catch (err) {
+    // js-yaml's message holds a picture of the lines over several lines; its reason and line are the words.
+    const where = err.mark ? `, at line ${err.mark.line + 1}` : '';
+    return { headers: null, rows: [], problems: [`Table: Enscribe cannot read the YAML: ${err.reason ?? err.message}${where}`] };
+  }
+  return recordsToRows(data, 'YAML', hasHeaders);
+}
+
+/**
+ * Read a data table's text in its format: the reader the format map names. A byte-order mark at the start is
+ * removed first.
+ *
+ * @param {string} format - a data format (DATA_TABLE_FORMATS)
+ * @param {string} text
+ * @param {{ hasHeaders: boolean }} opts
+ * @returns {{ headers: string[]|null, rows: string[][], problems: string[] }}
+ */
+export function readTableText(format, text, { hasHeaders }) {
+  const read = TABLE_LANGUAGES[format]?.read;
+  if (!read) throw new Error(`unknown format "${format}"`);
+  return read(text.startsWith(BYTE_ORDER_MARK) ? text.slice(1) : text, { hasHeaders });
+}
+
+/**
+ * The data format a file's ending names, from the format map (format-words.md, "A file's ending names a format"):
+ * read without regard to case, from the name's path (a web address's `?` and `#` parts are not the name). Null for
+ * a name whose ending the map does not hold, and for a store reference (`@id`).
+ *
+ * @param {*} name
+ * @returns {string|null}
+ */
+export function formatOfFile(name) {
+  if (typeof name !== 'string' || name.startsWith('@')) return null;
+  const path = name.replace(/[?#].*$/, '');
+  const last = path.slice(path.lastIndexOf('/') + 1);
+  const dot = last.lastIndexOf('.');
+  if (dot < 0) return null;
+  const ending = last.slice(dot).toLowerCase();
+  const found = Object.entries(TABLE_LANGUAGES).find(([, language]) => (language.endings ?? []).includes(ending));
+  return found ? found[0] : null;
 }
 
 // ─── #21: parsed-cell rendering ────────────────────────────────────────────
@@ -589,21 +737,13 @@ export function tableHandler(state, node, _vocab, options) {
     });
   }
 
-  // No format word → raw HTML pass-through (escape-hatch form).
-  // Caption/title not rendered in this escape-hatch path (author wrote
-  // raw HTML and controls the entire output). Preserves slice 2a's
-  // behavior.
-  if (!format) {
-    return { type: 'raw', value: rawTableHtml(node) };
-  }
-
   // Carried cells. Either the gate read a Markdown table's rows (#280, #478), or the
-  // table-cell-parse plugin parsed a data table's opted-in cells (#21) — in both
-  // cases before the resolution passes, so refs/cites in cells could resolve in the
-  // mdast phase. Render straight from the carried structure. A Markdown table ALWAYS
-  // arrives this way (one the gate could not read carries no rows and a flag that says
-  // why), so nothing below this branch concerns Markdown rows. Literal-cell data tables
-  // are never stamped, so they fall through to the parse path below unchanged.
+  // one read of a data table (table-cell-parse.js) read its rows (#860, #861), with any
+  // cells opted into markup (#21) — in both cases before the resolution passes, so
+  // refs/cites in cells could resolve in the mdast phase. Render straight from the
+  // carried structure, with a flag row for each flag. A Markdown table ALWAYS arrives
+  // this way (one the gate could not read carries no rows and a flag that says why),
+  // and so does every data table the one read took.
   if (node._parsedCells) {
     return renderFrameable({
       kind: 'table',
@@ -615,6 +755,13 @@ export function tableHandler(state, node, _vocab, options) {
       computedNumber: node.computedNumber ?? null,
       scope: node._scope ?? null,
     });
+  }
+
+  // No format word and no cells → raw HTML pass-through (escape-hatch form). Caption/title not rendered in this
+  // escape-hatch path (author wrote raw HTML and controls the entire output). Asked after the carried cells: a table
+  // that loads a file and names no format carries the cells its one read took, by the file's ending (#860).
+  if (!format) {
+    return { type: 'raw', value: rawTableHtml(node) };
   }
 
   const parsed = readTableData(node, options);

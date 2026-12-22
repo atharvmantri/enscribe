@@ -1347,6 +1347,8 @@ function emitTableInner(node, indent) {
   // <ext-link>, <inline-formula>, …) via the shared emitInlines. Works for every
   // format the plugin parsed (incl. json/yaml), not just csv/tsv. A Markdown table
   // always arrives here with its cells: the gate carried them (#280, #478).
+  // A table whose rows the one read could not have (the render said why, at the table): no inner <table>.
+  if (node._parsedCells?.unread) return '';
   if (node._parsedCells) {
     return emitParsedCellsTable(node._parsedCells, indent);
   }

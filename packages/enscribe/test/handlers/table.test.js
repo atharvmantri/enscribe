@@ -257,7 +257,7 @@ export function run() {
     node._parsedCells = {
       headers: [{ text: 'A' }, { text: 'B' }],
       rows: [[{ text: '1' }, { text: '2' }, { text: '3' }]],
-      flags: ['body row 1 has 3 cells; the header row has 2 — an unescaped | in a cell is a column boundary'],
+      flags: ['row 2 has 3 cells; the header (row 1) has 2 — an unescaped | in a cell is a column boundary'],
     };
     const hast = tableHandler(STATE, node, VOCAB);
     const tbody = hast.children[1];
@@ -267,7 +267,7 @@ export function run() {
     assert.deepEqual(flag.properties.className, ['enscribe-table-error'], 'flag cell class');
     assert.equal(flag.properties.role, 'alert', 'flag cell role');
     assert.equal(flag.properties.colSpan, 3, 'the flag spans the widest row');
-    assert.match(flag.children[0].value, /^⚠ body row 1 has 3 cells/, 'the flag says what is wrong');
+    assert.match(flag.children[0].value, /^⚠ row 2 has 3 cells/, 'the flag says what is wrong');
     console.log('PASS: table handler: a flag on a Markdown table renders as a flag row (the table still renders)');
   }
 

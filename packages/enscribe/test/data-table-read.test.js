@@ -39,7 +39,7 @@ function tablesOf(html) {
     const tbody = (inner.match(/<tbody>([\s\S]*?)<\/tbody>/) || [null, ''])[1];
     const trs = [...tbody.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => r[1]);
     const flags = trs.filter((r) => /enscribe-table-error/.test(r))
-      .map((r) => plain(r.replace(/^[\s\S]*?<td[^>]*>/, '').replace(/<\/td>[\s\S]*$/, '')).replace(/^⚠ /, ''));
+      .map((r) => plain(r.replace(/^[\s\S]*?<td[^>]*>/, '').replace(/<\/td>[\s\S]*$/, '')).replace(/\s+/g, ' ').trim().replace(/^⚠ /, ''));
     const rows = trs.filter((r) => !/enscribe-table-error/.test(r)).map((r) => cells(r, 'td'));
     return { caption: caption && plain(caption.replace(/<[^>]+>/g, '')).trim(), headers: head ? cells(head, 'th') : null, rows, flags, inner };
   });
@@ -94,11 +94,11 @@ test('rows are counted from 1, header first; a blank line is not counted and a v
   const r = render('<table csv>\na,b\n\n"l1\nl2",x\n1,2,3\n</table>\n');
   saidTwice(r, 'Table: row 3 has 3 cells; the header (row 1) has 2.');
 });
-test("a line with no content (blank, spaces, or empty values) is not counted in an error's row", () => {
+test("a blank line and a line of spaces are not counted in an error's row; a row of empty values is", () => {
   const r = render('<table csv>\na,b\n"x,y\n</table>\n');
   saidTwice(r, 'Table: a quote opened in row 2 is never closed.');
   const r2 = render('<table csv>\na,b\n\n   \n,\n"x,y\n</table>\n');
-  saidTwice(r2, 'Table: a quote opened in row 2 is never closed.');
+  saidTwice(r2, 'Table: a quote opened in row 3 is never closed.');   // `,` is row 2: a row of empty values
 });
 test('the spaces around a value are dropped, so parse-columns finds its column', () => {
   const r = render('<table csv parse-columns="note">\nname, note\nAda, <b | bold>\n</table>\n');
@@ -114,10 +114,12 @@ test('#271 — a quote after a space is text, and the read says so', () => {
   assert.deepEqual(r2.tables[0].rows, [['Smith', '"John"']]);
   saidTwice(r2, 'Table: in row 2, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value.');
 });
-test('a line with no content is not a row', () => {
+test('a blank line and a line of spaces are not rows; a row of empty values is, in one column too', () => {
   const r = render('<table csv>\na,b\n,\n   \n1,2\n</table>\n');
-  assert.deepEqual(r.tables[0].rows, [['1', '2']], 'a line of empty values, and one of spaces, is not a row');
+  assert.deepEqual(r.tables[0].rows, [['', ''], ['1', '2']], 'a line of spaces is not a row; a line of empty values is');
   noTableMessages(r);
+  const one = render('<table csv>\nSite\nnorth\n""\nsouth\n</table>\n');
+  assert.deepEqual(one.tables[0].rows, [['north'], [''], ['south']], 'in one column, `""` is a row with an empty cell');
 });
 
 // ── The reader's edges (condition 4), each from a file ─────────────────────────────────────
@@ -184,7 +186,7 @@ test('#862 — a file that cannot be found is said twice', () => {
 test('a table that cannot be read keeps its caption, its number and its references', () => {
   const r = render('<table #tab:g src=gone.csv caption="Gone" />\n\nSee <ref @tab:g>.\n');
   assert.equal(r.tables[0].caption, 'Table 1. Gone', 'the table keeps its caption and number');
-  assert.ok(/<a [^>]*href="#tab:g"[^>]*>Table 1<\/a>/.test(r.html), 'a reference to it resolves');
+  assert.ok(/<a [^>]*href="#tab:g"[^>]*>table 1<\/a>/.test(r.html), 'a reference to it resolves');
 });
 test('JSON of another shape, and JSON the reader cannot read, are said twice', () => {
   const r = render('<table json>\n{"crop": "Rice"}\n</table>\n');
@@ -221,7 +223,7 @@ test('#860 — a dataset with both a file and words keeps the file and is said',
 });
 test('a diagram given a dataset kept in a file says so', () => {
   const r = render('<diagram mermaid src="@d" />\n\n<data>\n<dataset #d src=d.mmd />\n</data>\n', { files: { 'd.mmd': 'graph TD; A-->B' } });
-  assert.ok(/enscribe-asset-error[^>]*>[^<]*kept in a file/.test(plain(r.html)), 'a diagram says it reads a dataset\'s own words only');
+  assert.ok(/class="enscribe-asset-error"[^>]*>[^\n]*is a &#x3C;dataset> kept in a file/.test(r.html), 'a diagram says it reads a dataset\'s own words only');
 });
 test('#517 — a table from a dataset or a file takes +parse-text and parse-columns', () => {
   const r = render('<table src="@h" +parse-text />\n\n<data>\n<dataset #h csv>\nname,note\nAda,<b | bold>\n</dataset>\n</data>\n');

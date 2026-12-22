@@ -27,7 +27,7 @@ import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscr
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
 import { citationForm } from '@enscribejs/enscribe/interpreter/plugins/cite-resolution';
 import { ensureRegistry } from '@enscribejs/enscribe/core/registry';
-import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS } from '@enscribejs/enscribe/core/file-data-keys';
 import { PANDOC_SIDE, PANDOC_FIELDS, PANDOC_ATTR_KINDS, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tieLine } from './pandoc-import.js';
 import { runArticleFile } from './render-document.js';
 
@@ -813,6 +813,7 @@ function tableUnread(n, at) {
   if (at.doc.renderedError(n)) return true;
   const rendered = at.doc.rendered(n) ?? n;
   const cells = tableCells(n, rendered, at);
+  if (cells.carried?.unread) return true;
   return !cells.grid && !cells.carried && readTableData(rendered, { assetsDir: at.doc.folder }).error !== undefined;
 }
 
@@ -1401,6 +1402,9 @@ const BUILDERS = {
       return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
     }
     const cells = tableCells(n, rendered, at);
+    // A table whose rows the one read could not have (table.md, "Reading a data table"): the render said why, at
+    // the table, so the export keeps its caption alone and says nothing beside it.
+    if (cells.carried?.unread) return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
     const markup = (c) => tidy(asInlines(mapNodes(c.inline, inLine(at)), n));
     const cellOf = (c) => (Array.isArray(c?.inline) ? markup(c) : textInlines(c?.text == null ? '' : String(c.text)));
     let rows;
@@ -1513,7 +1517,7 @@ function keepAddress(link, at) {
 function tableCells(n, rendered, at) {
   if (n._parsedCells) return { carried: n._parsedCells };
   const copy = structuredClone({ ...rendered, _parsedCells: undefined, _htmlTable: undefined });
-  enscribeTableCellParse({ assetsDir: at.doc.folder })({ type: 'root', children: [copy] }, { data: { [ENSCRIBE_CONFIG]: at.doc.config } });
+  enscribeTableCellParse({ assetsDir: at.doc.folder })({ type: 'root', children: [copy] }, { data: { [ENSCRIBE_CONFIG]: at.doc.config, [ENSCRIBE_ASSETS]: at.doc.assets } });
   return { carried: copy._parsedCells ?? null, grid: copy._htmlTable ?? null };
 }
 
@@ -1932,7 +1936,7 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   // The libraries the render's loader read, in the document's order (library-load.js: sources).
   const sources = file.data[ENSCRIBE_CITATIONS]?.sources ?? [];
   const doc = {
-    meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config,
+    meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config, assets: file.data[ENSCRIBE_ASSETS] ?? null,
     // The pictures the document holds, written beside the output: the path the output names them by.
     media: new Map(),
     hold(mime, bytes) {

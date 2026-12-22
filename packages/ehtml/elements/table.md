@@ -404,9 +404,12 @@ Enscribe cannot tell the format of yields.dat. Write it on the table: `<table cs
 `notes/specs/idioms.md`): a value in double quotes may hold the delimiter, a line break, or a
 doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list with one record
 or one list for each row. A byte-order mark at the start of the data is removed before any format is
-read. **A blank line in the data is not a row.** Papa Parse's setting for this
-(`skipEmptyLines: 'greedy'`) skips every line with no content: a blank line, a line of spaces, and
-a line of empty values such as `,,` (a row Enscribe kept before, as a row of empty cells). Spaces at
+read. **A blank line in the data is not a row**, nor is a line of spaces: the read asks Papa Parse
+where each row ends (`step`, `meta.cursor`) and skips a row whose own text is blank. A row of empty
+values is a row: `,,`, and `""`, which is how a one-column table writes an empty cell (the importer
+writes it so). Papa Parse's own setting (`skipEmptyLines`) is not used: under either of its values it
+drops `""` in a one-column table, and under `'greedy'` it drops `,,` too, rows Enscribe and its
+importer keep (found while building, 2026-12-22). Spaces at
 the start and end of a value are dropped, in a quoted value too: a page never showed them, and
 `parse-columns` names a column by its header without them. A quote starts a quoted value only as
 the value's first character, as the CSV standard says: in `label, "x, y"` the space comes first,

@@ -281,7 +281,7 @@ const suites = [
 // green from the next commit on). A test written before its code runs here and says its result, but does
 // not fail the suite while it is on this list; the commit that makes it pass takes it off, and the list
 // is gone by the end of the branch.
-const WAITING = new Set(['data-table-read', 'plugins/html-table-skips']);
+const WAITING = new Set(['plugins/html-table-skips']);
 
 let failed = 0;
 for (const [name, fn] of suites) {

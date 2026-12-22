@@ -47,7 +47,7 @@ const PAPER = `<meta type=article>
 <dataset #harvest src=data/harvest.csv />
 </data>
 `;
-const GONE_LINE = 19;
+const GONE_LINE = 18;
 const GONE = 'Table: Enscribe cannot find the file nothere.csv.';
 const FILES = {
   'paper.emd': PAPER,
@@ -83,6 +83,19 @@ test('the command line: a file named by its ending is read, and a missing file i
   assert.match(err.text, new RegExp(`\\b${GONE_LINE}:\\d+(-\\d+:\\d+)? warning ${GONE.replace(/\./g, '\\.')}`), 'at the table\'s line');
 });
 
+test('a dataset kept in a file, declared in an included file in another folder, reads its file from that folder', () => {
+  const dir = folder();
+  mkdirSync(join(dir, 'parts'), { recursive: true });
+  writeFileSync(join(dir, 'parts/more.emd'), '<table #tab:x src="@extra" caption="Extra" />\n\n<data>\n<dataset #extra src=extra.csv />\n</data>\n');
+  writeFileSync(join(dir, 'parts/extra.csv'), 'crop,yield\nSpelt,2.2\n');
+  writeFileSync(join(dir, 'book.emd'), '<meta type=article>\n<title | Included>\n</meta>\n\n<include src=parts/more.emd />\n');
+  const out = sink();
+  const err = sink();
+  assert.equal(run(['render', join(dir, 'book.emd')], { stdout: out, stderr: err }), 0, err.text);
+  assert.ok(out.text.includes('>Spelt</td>'), `the rows of parts/extra.csv are shown:\n${err.text}`);
+  assert.ok(!/Table:/.test(err.text), `nothing is said about the table:\n${err.text}`);
+});
+
 test('the JATS export writes the rows of a file, JSON, YAML and dataset table, and stays valid when a file is missing (#871)', () => {
   const dir = folder();
   const out = sink();
@@ -105,7 +118,8 @@ test('the Pandoc export draws the same rows, and says nothing of its own for a t
   const cells = JSON.stringify(tables);
   for (const cell of ROWS) assert.ok(cells.includes(`"${cell}"`), `the tree holds the row of ${cell}`);
   assert.equal(tables.length, 4, 'four tables have rows; the missing file\'s table keeps its caption alone');
-  assert.ok(tree.blocks.some((b) => b.t === 'Para' && /Gone/.test(textOf(b.c))), 'its caption is kept');
+  const gone = tree.blocks.find((b) => b.t === 'Div' && b.c[0][0] === 'tab:g');
+  assert.ok(gone && gone.c[1].some((b) => b.t === 'Para' && /Gone/.test(textOf(b.c))), 'its caption is kept, under its id');
   assert.equal(file.messages.filter((m) => m.reason === GONE).length, 1, 'the render says it once');
   assert.deepEqual(reports.filter((m) => /nothere|table/i.test(m)), [], 'the export says nothing of its own about it');
 });

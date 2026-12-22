@@ -485,7 +485,7 @@ export function render(source, options = {}) {
 async function fetchSourceText(src, baseUrl) {
   const url = baseUrl ? new URL(src, baseUrl).href : src;
   const res = await fetch(url, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
   return res.text();
 }
 
