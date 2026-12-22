@@ -227,7 +227,10 @@ export async function run() {
     assert.deepEqual(parts('| h |\n|---|\n| <fig src=a.png caption="A"\\| x> |\n', kinds2),
       ['bracket:<', 'setting-value:=a.png', 'setting-value:="', 'tag-words:A', 'setting-value:"', 'bar:\\|', 'tag-words: x', 'bracket:>'], 'a caption in a table\'s cell, before its bar');
     assert.ok(!parts('<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />', kinds2).includes('bracket:>\\'), 'a tag\'s > just before an escaped quote is the > alone');
-    console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting');
+    // An escape in a quoted value is an escape: Enscribe reads that backslash as one (reply 35).
+    assert.deepEqual(parts('<fig src=a.png caption="The \\"best\\" cup" | x>', new Set(['escape'])), ['escape:\\"', 'escape:\\"'], 'the escapes in a caption setting');
+    assert.deepEqual(parts("<fig src=a.png caption='Smith\\'s \\\\ cup' | x>", new Set(['escape'])), ["escape:\\'", 'escape:\\\\'], 'in single quotes, and a backslash escaped');
+    console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting, its escapes as escapes');
   }
 
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──
