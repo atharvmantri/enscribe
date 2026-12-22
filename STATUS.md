@@ -154,6 +154,7 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] Rendering guide — the three orthogonal axes (rendering · file-structure · editing), a yes/no render-choice flowchart, and the generated `<config>` option grid (one row per `CONFIG_KWARGS` key, guarded in lockstep so it cannot drift from what the engine accepts) (#239)
 - [x] Vocabulary intros — the two curated register introductions (Enscribe Shorthand · eHTML): the conceptual idea plus a few featured constructs rendered live from the vocab source (the guarded `FEATURED_*` lists, so they can't drift), each linking into its comprehensive catalog. The eHTML intro shows each construct's shorthand → canonical `ehtml` → live render (#241)
 - [x] Site build (`npm run build:site-all`: `docs-source/` → `site/`, each page with its own editor; `site/live/` forwards the addresses of the live copy it once had)
+- [x] Every page in signs (#772): a reader who presses Edit sees `<# … #>`, `<b | …>`, `` <`…`> ``, not Markdown. The generator writes each page it makes as `enscribe lower` does; the hand-written pages were rewritten once by `lower`. Markdown stays in a table's cells, an example's box, code, and Try It!'s Markdown section, and a check in `docs:check` holds the rest. Not yet: the backslashes `lower` writes that no reader needs (`\#147`, `html\_output`) and `toc=true` for `toc` go when the writer is mended (#555, #490); #879 lists the pages `lower` then writes again
 
 ## Packaging & infrastructure
 

@@ -120,7 +120,7 @@ A reader who presses Edit on a page sees the notation the pages teach.
   words (`\#147`), a backslash before `_` inside a word (`html\_output`), and `toc=true` for `toc`.
   Ariel accepted them (2026-12-22): a page looks the same with them. They go when the writer is
   mended (#555, #490). The generated pages then lose them on the next `npm run docs:gen`, and
-  `lower` is run again on the hand-written pages.
+  `lower` is run again on the hand-written pages, which #879 lists.
 - **The check.** `docs-gen/check-signs.mjs`, in `docs:check`, reads each page with the parser's own
   walk of a source (`readSourceConstructs`, which the editor's colours come from) and fails on
   Markdown anywhere but the four places. For each line it names the page, the line and the first
