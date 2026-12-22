@@ -32,7 +32,7 @@
 import { picturesFolder } from '../src/picture-files.js';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
-import { basename, dirname, extname, join, relative, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SaxesParser } from 'saxes';
@@ -99,7 +99,7 @@ function rootElement(xml) {
 /** The files pasted into a stored tree's source (#665) that are gone, or not the ones its tree was made from. */
 function changedIncludes(source, stored) {
   return Object.entries(stored['included-sha256'] ?? {}).filter(([path, hash]) => {
-    const file = join(dirname(source), path);
+    const file = resolve(dirname(source), path); // a child's path that starts with `/` stands as it is (#674)
     return !existsSync(file) || sourceSha256(file) !== hash;
   }).map(([path]) => path);
 }

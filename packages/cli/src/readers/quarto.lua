@@ -12,7 +12,8 @@
 --     written; an escaped shortcode's (`{{{< … >}}}`, `{{</* … */>}}`) is its text, `{{< … >}}`;
 --   - any other, wherever a string stands (code, math, raw content, a comment, an id, a class, an
 --     attribute, an address, a title, the metadata): the text it hid.
--- Before the pre-pass, the files `{{< include … >}}` lines name are pasted in, as Quarto pastes them.
+-- Before the pre-pass, the files `{{< include … >}}` lines name are pasted in, as Quarto pastes them, and
+-- the child documents knitr's chunks name (`child="part.Rmd"`), as knitr pastes them.
 -- After Pandoc has read the text, a passage written for one output (`.content-visible`, `.content-hidden`)
 -- is kept or left out as Quarto's web page keeps it, and each passage left out is written as an entry.
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
@@ -107,6 +108,185 @@ local function front_matter(text)
   local rest = text:gsub('^[^\n]*\n', '', 1) .. '\n'
   return rest:find('\n%-%-%-[ \t]*\n') ~= nil or rest:find('\n%.%.%.[ \t]*\n') ~= nil
 end
+-- Child documents (notes/specs/interchange.md, "The Quarto reader", "Child documents"; #674), as knitr 1.51 and
+-- Quarto 1.11.9 paste them. The reader reads two options of a chunk, `child` and `eval`, in the forms below and
+-- no others: a second reading beside the importer's (`chunkOptions`, `cellLineOptions`), which one list of chunk
+-- headers, run through both, holds to this one (test/quarto-reader.test.js).
+local function trim(text) return (text:gsub('^%s+', ''):gsub('%s+$', '')) end
+-- A chunk header's options split at the commas outside quotes and brackets, as the importer splits them
+-- (`chunkOptions`): `{ name = value }` for each part with a `=`, its name as knitr reads it (a dash is a dot).
+local function header_options(header)
+  local parts, cur, quote, depth, i = {}, {}, nil, 0, 1
+  while i <= #header do
+    local c = header:sub(i, i)
+    if quote then
+      cur[#cur + 1] = c
+      if c == '\\' and i < #header then i = i + 1; cur[#cur + 1] = header:sub(i, i)
+      elseif c == quote then quote = nil end
+    elseif c == ',' and depth == 0 then
+      parts[#parts + 1] = trim(table.concat(cur)); cur = {}
+    else
+      if c == '"' or c == "'" then quote = c
+      elseif c == '(' or c == '[' or c == '{' then depth = depth + 1
+      elseif c == ')' or c == ']' or c == '}' then depth = depth - 1 end
+      cur[#cur + 1] = c
+    end
+    i = i + 1
+  end
+  if trim(table.concat(cur)) ~= '' then parts[#parts + 1] = trim(table.concat(cur)) end
+  local options = {}
+  for _, part in ipairs(parts) do
+    local eq = part:find('=', 1, true)
+    if eq then options[(trim(part:sub(1, eq - 1)):gsub('%-', '.'))] = trim(part:sub(eq + 1)) end
+  end
+  return options
+end
+-- An R string literal's value (`"…"` or `'…'`, with R's backslash escapes), as the importer reads one (`rString`);
+-- nil where the text is R code.
+local ESCAPES = { n = '\n', t = '\t', r = '\r', ['0'] = '\0' }
+local function r_string(code)
+  code = trim(code)
+  local q = code:sub(1, 1)
+  if (q ~= '"' and q ~= "'") or #code < 2 or code:sub(-1) ~= q then return nil end
+  local out, i = {}, 2
+  while i < #code do
+    local c = code:sub(i, i)
+    if c == '\\' then
+      if i + 1 >= #code then return nil end
+      local e = code:sub(i + 1, i + 1)
+      out[#out + 1] = ESCAPES[e] or e
+      i = i + 2
+    elseif c == q then return nil
+    else out[#out + 1] = c; i = i + 1 end
+  end
+  return table.concat(out)
+end
+-- A list's items: its text split at the commas outside quotes, a backslash keeping the character after it.
+local function items_of(text)
+  local list, cur, quote, k = {}, {}, nil, 1
+  while k <= #text do
+    local c = text:sub(k, k)
+    if quote then
+      cur[#cur + 1] = c
+      if c == '\\' and k < #text then k = k + 1; cur[#cur + 1] = text:sub(k, k)
+      elseif c == quote then quote = nil end
+    elseif c == ',' then list[#list + 1] = table.concat(cur); cur = {}
+    else
+      if c == '"' or c == "'" then quote = c end
+      cur[#cur + 1] = c
+    end
+    k = k + 1
+  end
+  list[#list + 1] = table.concat(cur)
+  return list
+end
+-- The strings an R value gives: one string literal, or `c()` of string literals; nil for any other R code.
+local function r_strings(code)
+  local one = r_string(code)
+  if one then return { one } end
+  local inner = trim(code):match('^c%((.*)%)$')
+  if not inner then return nil end
+  local values = {}
+  for _, part in ipairs(items_of(inner)) do
+    local v = r_string(part)
+    if not v then return nil end
+    values[#values + 1] = v
+  end
+  return #values > 0 and values or nil
+end
+-- A YAML scalar of an option line, as YAML reads it: a quoted string, or a plain one without its comment; `code` for
+-- `!expr`, an option given as R code.
+local function yaml_scalar(text)
+  text = trim(text)
+  if text:match('^!expr%f[%s]') or text == '!expr' then return nil, text:gsub('^!expr%s*', '') end
+  local q = text:sub(1, 1)
+  if q == '"' and text:sub(-1) == '"' and #text >= 2 then return (text:sub(2, -2):gsub('\\(.)', function(e) return ESCAPES[e] or e end)) end
+  if q == "'" and text:sub(-1) == "'" and #text >= 2 then return (text:sub(2, -2):gsub("''", "'")) end
+  return (text:gsub('%s+#.*$', ''))
+end
+-- `child` and `eval` of a chunk's option lines (their texts after `#|`), as YAML gives them: `child` a list of strings or
+-- `{ code = … }`; `eval` true, false, or `{ code = … }`; nil where the lines do not give it.
+local function line_options(texts)
+  local left
+  for _, t in ipairs(texts) do if t:match('%S') then local w = #t:match('^%s*'); left = left and math.min(left, w) or w end end
+  local child, eval
+  for k, t in ipairs(texts) do
+    local body = t:sub((left or 0) + 1)
+    local name, value = body:match('^([%w%._-]+)%s*:%s*(.-)%s*$')
+    name = name and name:gsub('%-', '.')
+    if name == 'child' then
+      if value == '' then
+        child = {}
+        for j = k + 1, #texts do
+          local item = texts[j]:sub((left or 0) + 1):match('^%s*%- (.*)$')
+          if not item then break end
+          child[#child + 1] = yaml_scalar(item)
+        end
+      elseif value:match('^%[.*%]$') then
+        child = {}
+        for _, item in ipairs(items_of(value:sub(2, -2))) do
+          if trim(item) ~= '' then child[#child + 1] = yaml_scalar(item) end
+        end
+      else
+        local one, code = yaml_scalar(value)
+        child = one and { one } or { code = code }
+      end
+    elseif name == 'eval' then
+      local one, code = yaml_scalar(value)
+      if code then eval = { code = code }
+      elseif one == 'false' or one == 'False' or one == 'FALSE' then eval = false
+      elseif one == 'true' or one == 'True' or one == 'TRUE' then eval = true
+      else eval = { code = value } end
+    end
+  end
+  return child, eval
+end
+-- A chunk's child documents, as knitr reads its options, the option line's winning: nil for a chunk that names none;
+-- else `{ files = … }`, the files in order (one string split at its commas and semicolons, as knitr's `sc_split`
+-- splits it), with `eval` false or true, or `{ code = … }` for a child or an `eval` given as R code.
+local function child_of(header, texts)
+  local lines_child, lines_eval = line_options(texts)
+  local options = header_options(header)
+  local child = lines_child
+  if child == nil and options.child then child = r_strings(options.child) or { code = options.child } end
+  if child == nil then return nil end
+  local eval = lines_eval
+  if eval == nil then
+    local e = options.eval and trim(options.eval)
+    if e == nil or e == 'TRUE' or e == 'T' then eval = true
+    elseif e == 'FALSE' or e == 'F' then eval = false
+    else eval = { code = options.eval } end
+  end
+  if child.code then return { code = child.code, eval = eval } end
+  local files = child
+  if #files == 1 then
+    files = {}
+    for part in (child[1] .. ';'):gmatch('([^;,]*)[;,]') do if trim(part) ~= '' then files[#files + 1] = trim(part) end end
+  end
+  return { files = files, eval = eval }
+end
+-- The path a child is read from: in an `.Rmd`, from the folder of the file its chunk stands in, as knitr reads it;
+-- in a `.qmd`, from the main file's folder, as Quarto reads it; one that starts with `/` as it stands.
+local function child_path(target, file, knitr)
+  if target:sub(1, 1) == '/' then return target end
+  local folder = knitr and file and file:match('^(.*/)[^/]*$') or ''
+  return fold_path(folder .. target)
+end
+-- A child's text without its front matter, as knitr leaves it out: its lines blank, so the others keep their numbers.
+local function without_front_matter(text)
+  if not front_matter(text) then return text end
+  local out, open = {}, true
+  local k = 0
+  for line in (text:sub(-1) == '\n' and text or text .. '\n'):gmatch('(.-)\n') do
+    k = k + 1
+    if open then
+      out[#out + 1] = ''
+      if k > 1 and (line:match('^%-%-%-[ \t]*$') or line:match('^%.%.%.[ \t]*$')) then open = false end
+    else out[#out + 1] = line end
+  end
+  return table.concat(out, '\n') .. '\n'
+end
+
 -- A line for the run, in the form Pandoc gives its own messages (`[WARNING] …`), which the importer reads
 -- (pandoc-import.js, readStderr): pandoc.log.warn would put the reader's own path and line before it.
 local function say(text)
@@ -114,6 +294,9 @@ local function say(text)
 end
 local function paste_includes(sources)
   local count, capped, files, merged = 0, false, {}, {}
+  local pasted_by = {} -- who pasted the files: Quarto (an include) and knitr (a child)
+  -- A child's path is read as knitr reads it in an `.Rmd`, as Quarto reads it in a `.qmd` ("Child documents").
+  local knitr = (sources[1] and sources[1].name or ''):lower():match('%.rmd$') ~= nil
   local function seen(path) for _, f in ipairs(files) do if f == path then return true end end return false end
   -- `code`: the text starts inside a fenced block; `blank`: what stands before it is a blank line, or
   -- nothing (the two things a block of front matter needs, besides its own form). `file`: the path of the
@@ -122,17 +305,100 @@ local function paste_includes(sources)
   local function expand(text, chain, code, blank, file)
     local ends = text:sub(-1) == '\n'
     local origins = {}
-    if not text:find('{{< include', 1, true) then
+    if not text:find('{{< include', 1, true) and not text:find('child', 1, true) then
       local n = 0
       for _ in (ends and text or text .. '\n'):gmatch('(.-)\n') do n = n + 1; origins[n] = { file = file, line = n } end
       return text, origins
     end
     local out = {}
     local fence -- the fence that opened the block the line stands in, when it was opened in this text
+    local lines = {}
+    for line in (ends and text or text .. '\n'):gmatch('(.-)\n') do lines[#lines + 1] = line end
     local n = 0
-    for line in (ends and text or text .. '\n'):gmatch('(.-)\n') do
+    while n < #lines do
       n = n + 1
+      local line = lines[n]
       local here = { file = file, line = n }
+      -- A chunk that names a child document, outside any fenced block: its lines, to its closing fence.
+      local opener = fence == nil and not code and { cell_opener(line) } or {}
+      local close
+      if opener[1] then
+        local ticks = #opener[1]:match('`+')
+        for j = n + 1, #lines do
+          local mark = lines[j]:match('^%s*(```+)%s*$')
+          if mark and #mark >= ticks then close = j; break end
+        end
+      end
+      local texts, codes = {}, {}
+      if close then
+        local j = n + 1
+        while j < close and lines[j]:match('^#%s*|') do texts[#texts + 1] = lines[j]:gsub('^#%s*| ?', '', 1); j = j + 1 end
+        for k = j, close - 1 do if lines[k]:match('%S') then codes[#codes + 1] = lines[k] end end
+      end
+      local childs = close and child_of(opener[5], texts)
+      if childs then
+        local paste = {}
+        local keep = childs.eval == false
+        if not keep and childs.code then
+          say('child: the chunk names its child document by R code, `' .. childs.code .. '`, which is not run; the chunk is kept as typed.')
+          keep = true
+        elseif not keep and childs.eval ~= true then
+          say('child: the chunk\'s `eval` is R code, `' .. trim(childs.eval.code) .. '`, which is not run, so `' .. table.concat(childs.files, '`, `') .. '` is not read; the chunk is kept as typed.')
+          keep = true
+        elseif not keep then
+          for _, target in ipairs(childs.files) do
+            local path = child_path(target, file, knitr)
+            local looped = false
+            for _, c in ipairs(chain) do if c == path then looped = true end end
+            local body, why
+            if looped then
+              local names = {}
+              for _, c in ipairs(chain) do names[#names + 1] = c end
+              names[#names + 1] = path
+              say('child: cycle detected — the child is skipped: `' .. table.concat(names, ' → ') .. '`; the chunk is kept as typed.')
+            elseif count + #paste >= INCLUDE_CAP then
+              if not capped then
+                say('include: more than ' .. INCLUDE_CAP .. ' includes in one document, the cap; the include lines past it are kept as typed.')
+                capped = true
+              end
+            else
+              body, why = read_file(path)
+              if not body then say('child: could not load `' .. target .. '`: ' .. why .. '; the chunk is kept as typed.') end
+            end
+            if not body then keep = true; break end
+            paste[#paste + 1] = { path = path, body = body }
+          end
+        end
+        if keep then
+          -- The chunk as typed: its lines, each from here.
+          for k = n, close do out[#out + 1] = lines[k]; origins[#out] = { file = file, line = k } end
+        else
+          if #codes > 0 then
+            say('child: the chunk that reads `' .. table.concat(childs.files, '`, `') .. '` holds code, which knitr does not run; it is not kept.')
+          end
+          -- knitr puts each child's output where the chunk stood, after a blank line; a blank line after it.
+          for _, child in ipairs(paste) do
+            count = count + 1
+            if not seen(child.path) then files[#files + 1] = child.path end
+            pasted_by.knitr = true
+            chain[#chain + 1] = child.path
+            local pasted, from = expand(without_front_matter(child.body), chain, false, true, child.path)
+            chain[#chain] = nil
+            out[#out + 1] = ''; origins[#out] = here
+            local k = 0
+            for pasted_line in ((pasted:gsub('\n$', '')) .. '\n'):gmatch('(.-)\n') do
+              k = k + 1
+              out[#out + 1] = pasted_line
+              origins[#out] = from[k] or here
+            end
+          end
+          out[#out + 1] = ''; origins[#out] = here
+        end
+        n = close
+        blank = true
+        goto continue
+      end
+      do
       local before = #out
       local target, rest = include_target(line)
       local path = target and fold_path(target)
@@ -162,6 +428,7 @@ local function paste_includes(sources)
         else
           count = count + 1
           if not seen(path) then files[#files + 1] = path end
+          pasted_by.quarto = true
           if rest ~= '' then
             say('include: the rest of the line after the include of `' .. target .. '` is not kept: `' .. rest .. '`')
           end
@@ -191,6 +458,8 @@ local function paste_includes(sources)
         elseif fence ~= nil and mark and mark:sub(1, 1) == fence:sub(1, 1) and #mark >= #fence and line:match('^%s*[`~]+%s*$') then fence = nil end
       end
       blank = pasted_here or line:match('^%s*$') ~= nil
+      end
+      ::continue::
     end
     local joined = table.concat(out, '\n')
     return ends and joined .. '\n' or joined, origins
@@ -204,7 +473,8 @@ local function paste_includes(sources)
     local names = {}
     for _, source in ipairs(sources) do names[#names + 1] = '`' .. source.name .. '`' end
     for _, f in ipairs(files) do names[#names + 1] = '`' .. f .. '`' end
-    say('This document is pasted together from several files, as Quarto pastes them (' .. table.concat(names, ', ') .. '); the split into files is not kept.')
+    local as = pasted_by.quarto and pasted_by.knitr and 'as Quarto and knitr paste them' or pasted_by.knitr and 'as knitr pastes them' or 'as Quarto pastes them'
+    say('This document is pasted together from several files, ' .. as .. ' (' .. table.concat(names, ', ') .. '); the split into files is not kept.')
   end
   return out
 end
