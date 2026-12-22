@@ -431,15 +431,16 @@ export function run() {
     console.log('PASS: table handler: parseCsv no phantom trailing cell (quoted final field)');
   }
 
-  // ─── #271, as Papa Parse reads it (table.md, "Reading a data table") ─────────
-  // A quote starts a quoted value only as its first character (the CSV standard): after a space it is text, and
-  // the one read says so (data-table-read.test.js). Written right after the comma, it quotes.
+  // ─── #271: a space after the comma must not defeat a quoted field ─────────────
+  // `, "x, y"` is standard-CSV-tolerant and should parse the quote exactly as
+  // `,"x, y"` does — the leading space is skipped before the quote test.
   {
     const row = (text) => parseCsv(text, { hasHeaders: false }).rows[0];
-    assert.deepEqual(row('label, "x, y"'), ['label', '"x', 'y"'], 'a quote after a space is text');
-    assert.deepEqual(row('label,"x, y"'), ['label', 'x, y'], 'a quote right after the comma quotes');
-    assert.deepEqual(row('a, plain, c'), ['a', 'plain', 'c'], 'the spaces around a value are dropped');
-    console.log('PASS: table handler: #271 — a quote after a space is text; right after the comma it quotes');
+    assert.deepEqual(row('label, "x, y"'), ['label', 'x, y'], 'space-after-comma: quote honored, no inner split');
+    assert.deepEqual(row('label,"x, y"'), ['label', 'x, y'], 'no-space form still parses identically');
+    assert.deepEqual(row('a,  "b, c",  "d"'), ['a', 'b, c', 'd'], 'multiple spaces, multiple quoted fields');
+    assert.deepEqual(row('a, plain, c'), ['a', 'plain', 'c'], 'unquoted fields after a space are unaffected (still trimmed)');
+    console.log('PASS: table handler: #271 space-after-comma does not defeat a quoted CSV field');
   }
 
   // ─── render: a quoted comma-bearing last column → header width == body width ──

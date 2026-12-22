@@ -64,7 +64,7 @@ const noTableMessages = (result) => assert.deepEqual(result.messages.filter((m) 
 const CASES = [];
 const test = (name, fn) => CASES.push([name, fn]);
 
-// ── #861: CSV and TSV are read by Papa Parse ───────────────────────────────────────────────
+// ── #861: CSV and TSV are read by csv-parse (reply 7) ───────────────────────────────────────────────
 test('#861 — a quoted CSV value keeps its line break, and the row stays one row', () => {
   const r = render('<table csv>\ncrop,note\nWheat,"first line\nsecond line"\nRice,plain\n</table>\n');
   assert.deepEqual(r.tables[0].headers, ['crop', 'note']);
@@ -87,14 +87,20 @@ test('#861 — under -headers the first row is row 1', () => {
   assert.equal(r.tables[0].headers, null);
   saidTwice(r, 'Table: row 2 has 2 cells; row 1 has 3.');
 });
-test('#861 — a quote that is never closed is said, with its row', () => {
-  const r = render('<table csv>\ncrop,note\nWheat,"never closed\nRice,plain\n</table>\n');
-  saidTwice(r, 'Table: a quote opened in row 2 is never closed.');
+test('#861 — a quote that is never closed is said, with its row; the rows before it are shown, and it says so', () => {
+  const r = render('<table csv>\ncrop,note\nOats,dry\nWheat,"never closed\nRice,plain\n</table>\n');
+  assert.deepEqual(r.tables[0].rows, [['Oats', 'dry']], 'the rows before the quote');
+  saidTwice(r, 'Table: a quote opened in row 3 is never closed. Enscribe shows the rows before it.');
 });
-test('#861 — each different error of the reader is said once', () => {
-  const r = render('<table csv>\na,b\n"b"c,d\n</table>\n');
-  saidTwice(r, 'Table: in row 2, a quoted value has more text after its closing quote.');
-  saidTwice(r, 'Table: a quote opened in row 2 is never closed.');
+test('text after a closing quote: the reader stops there; the rows before it are shown, and the message says so', () => {
+  // csv-parse 7.0.3 reads no row after it (a later version that does would make this red, and the words change).
+  const r = render('<table csv>\na,b\n1,2\n"x" y,2\n3,4\n</table>\n');
+  assert.deepEqual(r.tables[0].rows, [['1', '2']], 'the rows before it; 3,4 is not shown');
+  saidTwice(r, 'Table: in row 3, a quoted value has more text after its closing quote. Enscribe shows the rows before it.');
+});
+test('one fault, one message: a row the reader cannot read is not also counted for its cells', () => {
+  const r = render('<table csv>\na,b\n"x,y\n</table>\n');
+  assert.deepEqual(r.messages.filter((m) => /^Table:/.test(m.reason)).map((m) => m.reason), ['Table: a quote opened in row 2 is never closed. Enscribe shows the rows before it.']);
 });
 test('rows are counted from 1, header first; a blank line is not counted and a value with a line break is one row', () => {
   const r = render('<table csv>\na,b\n\n"l1\nl2",x\n1,2,3\n</table>\n');
@@ -102,23 +108,26 @@ test('rows are counted from 1, header first; a blank line is not counted and a v
 });
 test("a blank line and a line of spaces are not counted in an error's row; a row of empty values is", () => {
   const r = render('<table csv>\na,b\n"x,y\n</table>\n');
-  saidTwice(r, 'Table: a quote opened in row 2 is never closed.');
+  saidTwice(r, 'Table: a quote opened in row 2 is never closed. Enscribe shows the rows before it.');
   const r2 = render('<table csv>\na,b\n\n   \n,\n"x,y\n</table>\n');
-  saidTwice(r2, 'Table: a quote opened in row 3 is never closed.');   // `,` is row 2: a row of empty values
+  saidTwice(r2, 'Table: a quote opened in row 3 is never closed. Enscribe shows the rows before it.');   // `,` is row 2: a row of empty values
 });
 test('the spaces around a value are dropped, so parse-columns finds its column', () => {
   const r = render('<table csv parse-columns="note">\nname, note\nAda, <b | bold>\n</table>\n');
   assert.deepEqual(r.tables[0].headers, ['name', 'note'], 'the spaces around a value are dropped');
   assert.ok(/<td><b>bold<\/b><\/td>/.test(r.tables[0].inner), 'parse-columns names the column without its spaces');
 });
-test('#271 — a quote after a space is text, and the read says so', () => {
-  const r = render('<table csv>\nlabel,value\nx, "a, b"\n</table>\n');
-  assert.deepEqual(r.tables[0].rows, [['x', '"a', 'b"']], 'a quote after a space is text (the CSV standard)');
-  saidTwice(r, 'Table: in row 2, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value.');
-  saidTwice(r, 'Table: row 2 has 3 cells; the header (row 1) has 2.');
+test('#271 — a quote after a space quotes, as the author means (reply 7)', () => {
+  const r = render('<table csv>\nname,place\nSmith, "Portland, OR"\n</table>\n');
+  assert.deepEqual(r.tables[0].rows, [['Smith', 'Portland, OR']]);
+  noTableMessages(r);
   const r2 = render('<table csv>\nfamily,given\n"Smith", "John"\n</table>\n');
-  assert.deepEqual(r2.tables[0].rows, [['Smith', '"John"']]);
-  saidTwice(r2, 'Table: in row 2, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value.');
+  assert.deepEqual(r2.tables[0].rows, [['Smith', 'John']]);
+  const indented = render('<table csv>\n  name,place\n  "Ada, L",London\n</table>\n');
+  assert.deepEqual(indented.tables[0].rows, [['Ada, L', 'London']], 'an indented line that starts with a quoted value');
+  const inch = render('<table csv>\nsize,part\n5" pipe,2\n</table>\n');
+  assert.deepEqual(inch.tables[0].rows, [['5" pipe', '2']], 'a quote inside a value that does not start with one is text');
+  noTableMessages(inch);
 });
 test('a blank line and a line of spaces are not rows; a row of empty values is, in one column too', () => {
   const r = render('<table csv>\na,b\n,\n   \n1,2\n</table>\n');
@@ -269,7 +278,9 @@ test('review 6 — a flag shows the run\'s words on the page: smart typography l
 test('review 10 — a table with a src= and words of its own says the words are not shown', () => {
   const r = render('<table src="h.csv">\n<tr><td>North</td></tr>\n</table>\n', { files: { 'h.csv': 'a,b\n1,2\n' } });
   assert.deepEqual(r.tables[0].rows, [['1', '2']], 'the rows src= names');
-  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words.');
+  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `caption="…"`.');
+  const bar = render('<table #tab:a src=yields.csv | Yields from a file.>\n', { files: { 'yields.csv': 'a,b\n1,2\n' } });
+  saidTwice(bar, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `caption="…"`.');
 });
 test('review 11 — JSON that holds only empty rows holds no rows', () => {
   saidTwice(render('<table json>\n[[]]\n</table>\n'), 'Table: the table holds no rows.');

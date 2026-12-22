@@ -1032,11 +1032,12 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    `csv-parse/browser/esm/sync`, which runs in Node and in a browser alike: the Node entry needs
    Node's `Buffer`), the platform's JSON reader, js-yaml. A byte-order mark at the start of the data
    is removed first. `csv-parse` is asked with `ltrim`, `rtrim`, `relax_quotes`, `skip_empty_lines`,
-   `relax_column_count`, `info`, and `skip_records_with_error` with `on_skip`: a quote after a space
-   quotes (#271); a blank line or one of spaces is not a row; a row of empty values is. A row's
-   number is `csv-parse`'s count of the records it read (`info.records`): from 1, a skipped line not
-   counted, a value holding a line break one row. At a quote it cannot read it stops: `on_skip` is
-   told once, with the count of records before it, and the rest of the text is not read.
+   `relax_column_count`, and `skip_records_with_error` with `on_skip`: a quote after a space
+   quotes (#271); a blank line or one of spaces is not a row; a row of empty values is. At a quote
+   it cannot read it stops: `on_skip` is told once, with the count of records before it, and the
+   rest of the text is not read. So a shown row's number is its place among the records (from 1, a
+   skipped line not counted, a value holding a line break one row), and the row it stopped at is the
+   next number.
 3. **The rows**, carried as `node._parsedCells = { headers, rows, flags }`, the shape a Markdown table
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >

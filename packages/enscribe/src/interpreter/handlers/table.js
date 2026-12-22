@@ -18,19 +18,21 @@
 //
 // This module also holds the table host's format map (TABLE_LANGUAGES: each format word, the kind of rows it
 // names, its reader, its file endings) and the readers the one read asks (`readTableText`, `formatOfFile`), and
-// exports `parseCsv` / `parseTsv`, which read with Papa Parse as the one read does.
+// exports `parseCsv` / `parseTsv`, which read with csv-parse as the one read does.
 
 import yaml from 'js-yaml';
-import Papa from 'papaparse';
+// csv-parse's browser entry brings its own Buffer, so it runs in Node and in a browser alike (its Node entry
+// needs Node's Buffer, which a browser has not).
+import { parse as readCsvRecords } from 'csv-parse/browser/esm/sync';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
 
 // ─── Format parsers ───────────────────────────────────────────────────────────
 
 /**
- * Read CSV text into {headers, rows}, with Papa Parse, as the one read of a data table reads it (table.md, "Reading
- * a data table"): a quoted value may hold a comma, a line break or a doubled quote; a blank line is not a row; each
- * value is trimmed. The problems the read says are not returned here. An engine export (`@enscribejs/enscribe`).
+ * Read CSV text into {headers, rows}, with csv-parse, as the one read of a data table reads it (table.md, "Reading
+ * a data table"): a quoted value may hold a comma, a line break or a doubled quote; a quote after a space quotes; a
+ * blank line is not a row. The problems the read says are not returned here. An engine export (`@enscribejs/enscribe`).
  *
  * @param {string} text
  * @param {object} opts
@@ -155,48 +157,46 @@ export function isMarkdownTableFormat(format) {
 const BYTE_ORDER_MARK = '\ufeff';
 
 /**
- * Delimited text (CSV, TSV), read by Papa Parse (the delegation principle, notes/specs/idioms.md). The rows are
- * handed over one at a time (`step`), each with the errors met in it and where it ends in the text (`meta.cursor`).
- * A row whose own text is blank or only spaces is not a row (a blank line); a row of empty values is (`,,`, or `""`
- * in one column, as the importer writes an empty row). Papa Parse's `skipEmptyLines` is not used: it drops `""` in
- * one column under either value (table.md, "Reading a data table"). The rows kept are counted as they come: that
- * count is the row's number in a message (from 1, a skipped line not counted, a value holding a line break one
- * row). Each value is trimmed. A value that starts with a space and then a quote is text to Papa Parse (the CSV
- * standard), so the read says so (#271).
+ * Delimited text (CSV, TSV), read by csv-parse (the delegation principle, notes/specs/idioms.md; reply 7 to session
+ * 41), asked so that a value reads as the author means it (table.md, "Reading a data table"):
+ *   ltrim, rtrim          a quote after a space quotes (#271); the spaces around a value are not part of it, and a
+ *                         quoted value keeps the spaces inside its quotes
+ *   relax_quotes          a quote inside a value that does not start with one is text (`5" pipe`)
+ *   skip_empty_lines      a blank line, or one of spaces, is not a row; a row of empty values (`,,`, a TSV line of
+ *                         tabs, `""` in one column) is
+ *   relax_column_count    a row of another length is kept as written (the row rule says it, lib/table-rows.js)
+ *   skip_records_with_error, on_skip
+ *                         at a quote it cannot read (never closed, or text after a closing quote) csv-parse stops: it
+ *                         tells on_skip once, with the count of records before it, and reads nothing after. So a
+ *                         shown row's number is its place, and the row it stopped at is the next number.
  *
  * @param {string} text
  * @param {string} delimiter
  * @returns {{ rows: string[][], problems: string[] }}
  */
 function readDelimited(text, delimiter) {
-  const rows = [];
   const problems = [];
-  // A row whose own text is only spaces (and line ends; in CSV, tabs too) is a blank line. In TSV a tab is the
-  // delimiter, so a line of tabs is a row of empty values.
-  const blank = delimiter === '\t' ? /^[ \r\n]*$/ : /^[ \t\r\n]*$/;
-  let from = 0;
-  Papa.parse(text, {
+  const rows = readCsvRecords(text, {
     delimiter,
-    step: ({ data, errors, meta }) => {
-      const own = text.slice(from, meta.cursor);
-      from = meta.cursor;
-      if (blank.test(own)) return;   // a blank line, or one of spaces: not a row
-      const number = rows.length + 1;
-      for (const error of errors) problems.push(quoteProblem(error, number));
-      if (data.some((value) => /^\s+"/.test(value))) {
-        problems.push(`Table: in row ${number}, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value.`);
-      }
-      rows.push(data.map((value) => value.trim()));
-    },
+    ltrim: true,
+    rtrim: true,
+    relax_quotes: true,
+    skip_empty_lines: true,
+    relax_column_count: true,
+    skip_records_with_error: true,
+    on_skip: (error) => problems.push(stopProblem(error, (error.records ?? 0) + 1)),
   });
   return { rows, problems: [...new Set(problems)] };
 }
 
-/** What a Papa Parse error says, in the spec's words, with the row's number. */
-function quoteProblem(error, number) {
-  if (error.code === 'MissingQuotes') return `Table: a quote opened in row ${number} is never closed.`;
-  if (error.code === 'InvalidQuotes') return `Table: in row ${number}, a quoted value has more text after its closing quote.`;
-  return `Table: in row ${number}, the CSV reader reports: ${error.message}`;
+/** What csv-parse says at the row it stopped at, in the spec's words: the rows before it are shown, and no other. */
+function stopProblem(error, number) {
+  const rest = 'Enscribe shows the rows before it.';
+  if (error.code === 'CSV_QUOTE_NOT_CLOSED') return `Table: a quote opened in row ${number} is never closed. ${rest}`;
+  if (error.code === 'CSV_NON_TRIMABLE_CHAR_AFTER_CLOSING_QUOTE' || error.code === 'CSV_INVALID_CLOSING_QUOTE') {
+    return `Table: in row ${number}, a quoted value has more text after its closing quote. ${rest}`;
+  }
+  return `Table: Enscribe cannot read row ${number}: ${error.message}. ${rest}`;
 }
 
 /** The header row and the body rows, as the table's `headers` boolean says. */
@@ -205,17 +205,13 @@ function headerAndRows(allRows, hasHeaders) {
   return hasHeaders ? { headers: allRows[0], rows: allRows.slice(1) } : { headers: null, rows: allRows };
 }
 
-// The spaces at the very start of the text are not data: they are the space a pipe form writes after its `|`
-// (`<table csv | "a, b",c>`), which would put a space before the first value's quote.
-const afterThePipe = (text) => text.replace(/^ +/, '');
-
 function readCsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(afterThePipe(text), ',');
+  const { rows, problems } = readDelimited(text, ',');
   return { ...headerAndRows(rows, hasHeaders), problems };
 }
 
 function readTsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(afterThePipe(text), '\t');
+  const { rows, problems } = readDelimited(text, '\t');
   return { ...headerAndRows(rows, hasHeaders), problems };
 }
 
