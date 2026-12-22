@@ -16,7 +16,7 @@ A construct is a kind of part of the source. Each has one name, used as the key 
 | `class` | `.wide` | the grammar | `entity.other.attribute-name.class` | `@attribute` | `className` |
 | `flag` | `-numbered`, `+download` | the grammar | `entity.other.attribute-name` | `@attribute` | `attributeName` |
 | `setting-name` | `width` in `width=50%` | the grammar | `entity.other.attribute-name` | `@property` | `attributeName` |
-| `setting-value` | `50%`, `"A cup \| of tea"` | the grammar | `string` | `@string` | `attributeValue` |
+| `setting-value` | `=50%`, `="A cup \| of tea"`: a setting's `=` and value; for a setting that is content, its `=` and its quotes | the grammar | `string` | `@string` | `attributeValue` |
 | `reference-key` | `@fig:cup` | the grammar | `constant.other.reference` | `@label` | `labelName` |
 | `format-word` | `csv` in `<table csv>`, `align` in `<$$ align \| …` | the grammar, the vocabulary deciding | `support.constant` | `@keyword` | `keyword` |
 | `address` | `https://x.org` in `<a https://x.org \| …>` | the grammar, the vocabulary deciding | `markup.underline.link` | `@string.special.url` | `url` |
@@ -57,7 +57,8 @@ A construct can hold others. A tag holds its brackets, its name and its words; i
 - each node's recorded constructs;
 - `tag` for each tag's whole place, and the words of each tag by its content handler (`tag-words`, `tag-code`, `tag-math`, `tag-data`, `tag-language`), from where its opening ends to where its closer begins. Where a tag's words are the author's own writing that a run of its own reads (a minipage's box, a `<table md>`'s rows, as the registry and the host's format table say), they are `tag-words`, and the walk reads them as that run does (the box as the render reads it, the rows as the gate reads them, with no indented code), places what it read in the file, and walks that too;
 - Markdown's words by the node that holds them (`md-heading`, `md-emphasis`, …), `comment` and `raw-html` for an `html` node by what it holds. A fence or a `$$` with no closer yet holds code or mathematics to its node's end, the end of what holds it, as the page reads it;
-- `error` for an error node's place, with the Markdown marks recorded on it, and `warning` for the name of a tag the vocabulary does not know.
+- `error` for an error node's place, with the Markdown marks recorded on it, and `warning` for the name of a tag the vocabulary does not know;
+- for a setting that is content (the vocabulary marks it `role: content`; `recursive-content-spec.md`, "Attributes that are content"): its `=` and its quotes as `setting-value`, the words between the quotes as `tag-words`, and the parts of what was read from them, walked as a tag's words are (a mark is a mark, a tag inside is a tag). What a tag whose body is kept as written carries beside its body (`parts`: a caption read from a setting, or the `<caption>` that opens a table written in HTML) is walked too.
 
 **The vocabulary decides two things.** Whether a positional word is a `format-word` or an `address` is the vocabulary's: each positional entry in `packages/ehtml/elements/*.md` says `kind: word` or `kind: address`. A positional word of a tag whose entry says neither is a `format-word`. A word the gate makes a flag is a `flag`: the gate says which, by its own rule on the tag as written (`isBareFlag`: the tag lists it as a flag under the name it is written with, and a link's first word never is one). Whether a tag is known is the vocabulary's too. A setting a known tag does not list is not coloured in this version. One exception: `<list>`, which authors write, has no entry; the list step turns it into Markdown's list before the vocabulary is asked, so the walk asks the list step's own name, as the render does, until the vocabulary has an entry for it (#873).
 
@@ -76,7 +77,8 @@ The walk reads the tree the reading stage leaves, so a document's strictness is 
 - a grey behind each whole tag, from `<` to `>`;
 - the brackets darker than the text, and bold;
 - signs, tag names, ids, classes, flags, settings, reference keys, format words and the bar in one colour;
-- a tag's name bold, and a setting's name and value italic;
+- a tag's name bold, and a setting's name, `=` and value italic;
+- the inside of a setting that is content looks as a tag's words do, because that is what it is (Ariel, 21 December): its name, its `=` and its quotes keep the settings' look; the words inside are in the text colour, upright; a mark inside has the marks' look, and a tag inside is drawn as a tag, with the grey behind it. A setting that is not content keeps one look for its whole value;
 - Markdown's own marks and an escape in that colour too, inside a tag or not: `$` looks as `<$` does;
 - a tag's words in the text's colour, of every kind: code is no different from mathematics or emphasis;
 - Markdown's words as the page shows them: a heading's bold, emphasis italic, strong bold, struck-through words with a line through;
@@ -85,5 +87,4 @@ The walk reads the tree the reading stage leaves, so a document's strictness is 
 ## Not coloured in this version
 
 - `shown-as-typed`: the parser does not recognise Markdown it shows as typed; the entry stays in the theme with nothing feeding it (#817).
-- What a setting's value holds: a value is one `setting-value`, also where it is a caption that holds mathematics. Its inside gets places when the reading of such a value gets a record of its own.
 - A setting a known tag does not list.
