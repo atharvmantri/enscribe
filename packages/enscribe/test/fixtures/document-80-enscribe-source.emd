@@ -1,0 +1,40 @@
+<meta type=article>
+<title | Enscribe's own source in code boxes>
+</meta>
+
+<section | Examples of Enscribe>
+
+A box marked `enscribe` holds Enscribe's own source. The page draws it in the
+colours the editor gives it (#17):
+
+<code-block enscribe #code:aside>
+<aside type=note | A *note* with <b | bold>, `code` and $x$.>
+</code-block>
+
+A Markdown fence says the same with the file's extension:
+
+```emd
+A <b | bold> word in a paragraph, and a [link](https://example.org).
+```
+
+A one-line example: <code language=enscribe><ref @fig:one></code>.
+
+A mistake shown on purpose is marked as the editor marks it:
+
+<code-block enscribe>
+Some text <b | that is never closed
+
+The next paragraph.
+</code-block>
+
+<section | Other code stays plain>
+
+A box in another language, or with no language, is drawn as before:
+
+<code-block python>
+print("<b | not Enscribe>")
+</code-block>
+
+```
+<b | no language>
+```
