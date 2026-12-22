@@ -488,11 +488,18 @@ export function run_tests() {
     'numbered words twice': ['A\\footnotemark[3]{} b.\n\\footnotetext[3]{Words one.}\n\\footnotetext[3]{Words two.}', [5]],
     'a number and the count': ['A\\footnotemark{} b\\footnotemark{} c.\n\\footnotetext[1]{Words one.}\n\\footnotetext{Words two.}', []],
     'in mathematics no mark counts': ['$x\\footnotemark$ b.\n\\footnotetext{Words one.}', [5]],
+    // Found by the review, measured: Pandoc expands the author's own commands, counts nothing where one is defined, and
+    // reads nothing of what it skips (a `tikzpicture`; its log's entry is the third part of the case).
+    'a footnote in the author\'s own command': ['\\newcommand{\\fnurl}[1]{\\footnote{\\url{#1}}}\nA\\footnotemark{} rests on\\fnurl{http://a.b}.\n\\footnotetext{Words one.}', [6]],
+    'a mark in the author\'s own command': ['\\newcommand{\\mymark}{\\footnotemark}\nA\\mymark{} b.\n\\footnotetext{Words one.}', []],
+    'a definition counts nothing where it stands': ['\\newcommand{\\fn}{\\footnote{x}}\nA\\footnotemark{} b.\n\\footnotetext{Words one.}', []],
+    'a mark in a drawing Pandoc skips': ['\\begin{tikzpicture}\\node{A\\footnotemark};\\end{tikzpicture}\n\\footnotetext{Words one.}', [5],
+      [{ type: 'SkippedContent', line: 4, column: 20, contents: '\\begin{tikzpicture}\\node{A\\footnotemark};\\end{tikzpicture}' }]],
   };
   check('a note\'s words that Pandoc drops are found by its own count, at their lines', false, () => {
-    for (const [name, [body, lines]] of Object.entries(NOTES)) {
+    for (const [name, [body, lines, skipped = []]] of Object.entries(NOTES)) {
       // The body starts on the document's fourth line (documentOf).
-      assert.deepEqual(droppedNoteWords(documentOf(`${body}\n`)).map((w) => w.line), lines, name);
+      assert.deepEqual(droppedNoteWords(documentOf(`${body}\n`), [], skipped).map((w) => w.line), lines, name);
     }
     // In a file read in, where it is read in: the marks in the file, the words after it.
     const files = [{ name: 'marks.tex', text: 'A\\footnotemark{} b\\footnotemark.\n' }];
@@ -506,8 +513,10 @@ export function run_tests() {
       const file = join(dir, 'notes.tex');
       writeFileSync(file, documentOf(`${body}\n`));
       const tree = runPandoc(file, 'latex', { onMessage: () => {} });
-      const kept = JSON.stringify(tree);
-      const said = new Set(droppedNoteWords(documentOf(`${body}\n`)).map((w) => w.line));
+      const kept = JSON.stringify(tree.blocks);
+      // What Pandoc's log says it skipped, as the importer hands it on (the main file's with no source).
+      const skipped = (tree.log ?? []).filter((e) => e.type === 'SkippedContent').map((e) => ({ ...e, source: !e.source || /notes\.tex$/.test(e.source) ? null : e.source }));
+      const said = new Set(droppedNoteWords(documentOf(`${body}\n`), [], skipped).map((w) => w.line));
       documentOf(`${body}\n`).split('\n').forEach((line, k) => {
         const words = /\\footnotetext(?:\[[^\]]*\])?\{(Words [a-z]+)\.\}/.exec(line)?.[1];
         if (!words) return;

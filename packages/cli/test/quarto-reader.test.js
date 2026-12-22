@@ -7,7 +7,7 @@
 // test/quarto-reader/ (not under fixtures/, where every importable file must have a stored tree). With
 // no Pandoc on PATH the cases that need it are skipped, and each is named.
 import assert from 'node:assert';
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -323,6 +323,7 @@ export function run_tests() {
       `each chunk not read stays as typed, an empty listing: ${JSON.stringify(kept)}`);
     const lines = out.filter((m) => /^child: |pasted together/.test(m));
     assert.deepEqual(lines, [
+      'child: the lines that open `other.Rmd`, from its first `---` line to the next, are not pasted, as knitr leaves them out.',
       'child: the chunk that reads `one.Rmd` holds code, which knitr does not run; it is not kept.',
       'child: the chunk names its child document by R code, `parts`, which is not run; the chunk is kept as typed.',
       'child: could not load `gone.Rmd`: no such file; the chunk is kept as typed.',
@@ -333,6 +334,26 @@ export function run_tests() {
     const { paras, out } = child('main.qmd');
     assert.deepEqual(paras, ['Before.', 'Words of part one.', 'Words of the grandchild beside the main file.', 'After.'], JSON.stringify(paras));
     assert.ok(out.includes('This document is pasted together from several files, as knitr pastes them (`main.qmd`, `sub/part.Rmd`, `grand.Rmd`); the split into files is not kept.'), out.join(' | '));
+  });
+
+  // Found by the review: a child's opening lines between two rules, which knitr leaves out whatever they hold (measured
+  // with knitr 1.51), said; and a child's own child under a path that starts with `/`, read from that child's folder.
+  check('child documents: a child\'s opening lines between `---` lines are left out and said; an absolute child\'s own child is beside it', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-child-review-'));
+    try {
+      mkdirSync(join(dir, 'abs'));
+      writeFileSync(join(dir, 'shape.Rmd'), '---\nSome words of the child.\n\nMore words\n---\n\nLast words of the child.\n');
+      writeFileSync(join(dir, 'abs', 'x.Rmd'), 'Words of x.\n\n```{r, child="y.Rmd"}\n```\n');
+      writeFileSync(join(dir, 'abs', 'y.Rmd'), 'Words of y.\n');
+      writeFileSync(join(dir, 'main.Rmd'), ['Before.', '', '```{r, child="shape.Rmd"}', '```', '', `\`\`\`{r, child="${join(dir, 'abs', 'x.Rmd')}"}`, '```', '', 'After.', ''].join('\n'));
+      const out = [];
+      const tree = runPandoc(join(dir, 'main.Rmd'), READER, { onMessage: (m) => out.push(m.text) });
+      assert.deepEqual(nodes(tree, 'Para').map((p) => textOf(p.c)), ['Before.', 'Last words of the child.', 'Words of x.', 'Words of y.', 'After.'], out.join(' | '));
+      assert.ok(out.includes('child: the lines that open `shape.Rmd`, from its first `---` line to the next, are not pasted, as knitr leaves them out.'), out.join(' | '));
+      assert.ok(!out.some((m) => /could not load/.test(m)), out.join(' | '));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   // One list of chunk headers, each run through the reader, which pastes a child, and through the importer's reading of a
@@ -347,6 +368,7 @@ export function run_tests() {
       ['r, child="a.Rmd", eval=TRUE', [], ['a.Rmd']], ['r, child="a.Rmd", eval=T', [], ['a.Rmd']],
       ['r', ['child: a.Rmd'], ['a.Rmd']], ['r', ['child: "b.Rmd"'], ['b.Rmd']], ['r', ["child: 'b.Rmd'"], ['b.Rmd']], ['r', ['child: [a.Rmd, b.Rmd]'], ['a.Rmd', 'b.Rmd']],
       ['r', ['child:', '  - b.Rmd', '  - a.Rmd'], ['b.Rmd', 'a.Rmd']], ['r', ['child: a.Rmd, b.Rmd'], ['a.Rmd', 'b.Rmd']],
+      ['r', ['child: "b.Rmd"  # the second part'], ['b.Rmd']], ['r', ["child: 'a.Rmd' # the first"], ['a.Rmd']],
       ['r, child="a.Rmd"', ['eval: false'], []], ['r, child="a.Rmd", eval=FALSE', ['eval: true'], ['a.Rmd']], ['r, child="a.Rmd"', ['child: b.Rmd'], ['b.Rmd']],
       ['r, child=parts', [], []], ['r, child=paste0("a", ".Rmd")', [], []], ['r, child="a.Rmd", eval=run', [], []], ['r', ['child: !expr parts'], []],
       ['r, echo=FALSE', [], []], ['r, label="child"', [], []], ['r child', [], []],

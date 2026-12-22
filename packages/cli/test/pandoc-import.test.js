@@ -2499,6 +2499,17 @@ export function run_tests() {
       `bookdown's forms in the same file: ${JSON.stringify(both)}`);
     // A citation whose key has none of Quarto's prefixes stays a citation, as in bookdown.
     assert.equal(read('rmarkdown', [{ t: 'Para', c: [cite('knuth1984', 1)] }]).cites, 1, 'a citation of a work stays a citation');
+    // A chunk whose caption is R code makes Quarto's figure, and bookdown's reference to it reaches it, as bookdown labels
+    // every figure a chunk makes `fig:` and the chunk's label (found by the review); no line says code makes its target.
+    {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks: [
+        { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'fig-flow, fig.cap=paste("Flow", n)']]], 'plot(flow)'] },
+        { t: 'Para', c: [S('See'), SP, S('Figure'), SP, S('@ref(fig:fig-flow).')] },
+      ] }, { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
+      assert.deepEqual([tagged(tree, 'fig').map((f) => f.id), tagged(tree, 'ref').map((r) => r.atRefs?.[0])], [['fig:flow'], ['fig:flow']], `bookdown's reference reaches the figure: ${JSON.stringify(said)}`);
+      assert.ok(!said.some((m) => /what a code chunk makes/.test(m)), `no line says code makes the target: ${JSON.stringify(said)}`);
+    }
     console.log('PASS: pandoc-import — an .Rmd written in Quarto\'s forms comes in as a .qmd does, and bookdown\'s forms beside them keep their meaning (#838)');
   }
 

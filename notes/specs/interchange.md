@@ -2091,7 +2091,8 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   1. **Where the option is.** In the chunk's header (`{r, child="part.Rmd"}`, with a label
      or none, with spaces round `=` or none) or in its option lines (`#| child: part.Rmd`),
      the line's winning, as knitr reads them. Its value is a quoted string, or `c()` of
-     quoted strings, in the header; a string, or a list of them, in the lines. One string
+     quoted strings, in the header; a string, quoted or not, with a comment after it or
+     none, or a list of them, in the lines. One string
      is split at its commas and semicolons, each part trimmed, as knitr splits it
      (`"a.Rmd, b.Rmd"` is two files); a list of several is not. The files are pasted in
      the order given.
@@ -2102,12 +2103,17 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      59): in an `.Rmd`, from the folder of the file the chunk stands in, as knitr reads it,
      so a child's own child is read from the child's folder; in a `.qmd`, from the main
      file's folder, as Quarto reads it. A path that starts with `/` is read as it stands,
-     as knitr reads it.
+     as knitr reads it, and so is the folder of such a child, for its own children.
   4. **The chunk's own code** (lines that are not option lines) is not kept, as knitr
      ignores it with a warning; the run says so: "child: the chunk that reads `part.Rmd`
      holds code, which knitr does not run; it is not kept."
-  5. **Front matter** at the top of a child is not pasted, as knitr leaves it out and
-     Quarto shows it nowhere.
+  5. **The lines that open a child**: where its first line is `---` and a later line is
+     too, the lines from the first to that one are not pasted, whatever they hold, as knitr
+     leaves them out (measured: front matter, and words between two rules too). knitr says
+     nothing of it; the run says so, one line for each child: "child: the lines that open
+     `other.Rmd`, from its first `---` line to the next, are not pasted, as knitr leaves
+     them out."
+
   6. **What is not read** keeps its chunk as typed, and the run says why, one line each
      (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
      code, or one whose `eval` is R code ("child: the chunk names its child document by R
@@ -2247,7 +2253,11 @@ stay as typed, as Quarto shows them.
   make one figure, and are taken together. The figure is Quarto's, `fig:flow` by Quarto's
   map, and bookdown's label for it, `fig:fig-flow`, is its other label, so that
   `\@ref(fig:fig-flow)` and `@fig-flow` reach the one figure (ruled 2026-12-22, reply 59:
-  a bookdown paper that names its chunks `fig-…` keeps its references).
+  a bookdown paper that names its chunks `fig-…` keeps its references). So is every
+  figure a chunk makes in an `.Rmd`, whichever row makes it: bookdown labels each so,
+  whatever its caption is written as (a `fig.cap` that is R code, which bookdown's row does
+  not read, too; found by the review). A reference to it is to a label the document gives,
+  not to what code makes.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
@@ -2447,9 +2457,13 @@ entry of Pandoc's log (below).
   `\footnote`, or under a number no mark gives) are dropped, and so are words that later
   words under the same number replace (two sets of words after two marks: the first is
   dropped, though LaTeX prints both). Pandoc reads no `\addtocounter` or `\setcounter`,
-  and neither does this count. The importer reads the same count in the body, in the main
-  file and in each file read in there, where it is read in, and in each LaTeX piece of a
-  Markdown file. The row keyed by `NoteWordsDropped` says one line, counted, with the line
+  and neither does this count. The importer reads the same count, over what Pandoc reads
+  (found by the review, measured): the body, in the main file and in each file read in
+  there, where it is read in, and in each LaTeX piece of a Markdown file; the author's own
+  commands (`\newcommand`, `\renewcommand`, `\providecommand`) where they are used, as
+  Pandoc expands them, and not where they are defined; not mathematics, where Pandoc
+  keeps the TeX, nor what Pandoc's log says it skipped (`SkippedContent`: a `tikzpicture`,
+  and a mark in it). The row keyed by `NoteWordsDropped` says one line, counted, with the line
   of each `\footnotetext` whose words are dropped, when there are some. The words are not
   carried: that needs LaTeX's own count followed through the document, which waits (#766).
 - **The list of references** (ruled 2026-12-13). A log row cannot keep the list's place:
