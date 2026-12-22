@@ -46,6 +46,8 @@ import {
   flattenNavPages,
   extractDocumentTitle,
   WEBSITE_SHELL_CSS,
+  buildReadingPipeline,
+  readSourceConstructs,
 } from './index.js';
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
@@ -972,11 +974,18 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
     later.cancel();
     draw(pane);
   };
-  const later = debounce(() => { if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
+  // The colours of the source (#815; delivery-modes.md, "One control"): the parts the reading stage finds in the text of
+  // the file being edited, alone, after each pause in every state, and when the editor opens. An editor that cannot
+  // show them (no setPlaces) is given none.
+  const reading = buildReadingPipeline();
+  let text = source;
+  const colour = () => { if (typeof handle?.setPlaces === 'function') handle.setPlaces(readSourceConstructs(text, {}, reading)); };
+  const later = debounce(() => { colour(); if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
   const handle = editor.mount(paneOf(frame, 'source'), {
     value: source,
-    onChange: (next) => { onChange(next); drawn = false; later(); },
+    onChange: (next) => { text = next; onChange(next); drawn = false; later(); },
   });
+  colour();
   return {
     frame, handle, settle,
     teardown() {

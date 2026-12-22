@@ -1393,10 +1393,10 @@ export function buildReadingPipeline(options = {}) {
  *
  * @param {string} source
  * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ * @param {import('unified').Processor} [processor] - a reading pipeline already built (buildReadingPipeline)
  * @returns {Array<{ kind: string, from: number, to: number }>} offsets in `source`, in its order
  */
-export function readSourceConstructs(source, options = {}) {
-  const processor = buildReadingPipeline(options);
+export function readSourceConstructs(source, options = {}, processor = buildReadingPipeline(options)) {
   // A box's words are parsed, placed in the file, then read: the order the render's own box takes (its minipage
   // step), since the one mover moves only what is not read yet.
   const read = (text, places) => {
