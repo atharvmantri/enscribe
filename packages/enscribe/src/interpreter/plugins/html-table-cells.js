@@ -22,13 +22,14 @@
 //
 // Scope guard: only no-format `<table>` nodes whose content actually looks like a
 // grid (`<tr>`); a no-format `<table>` of other raw HTML is left as raw
-// passthrough, and a data-format table (`<table csv|…>`) is left to #21. A table
-// already carrying `_htmlTable` / `_parsedCells` (importer direct path, or #21) is
+// passthrough, and a data table is left to its one read (table-cell-parse.js). A table
+// already carrying `_htmlTable` / `_parsedCells` (importer direct path, or the one read) is
 // untouched. So documents without a raw-HTML grid table are byte-identical.
 
 import { fromHtml } from 'hast-util-from-html';
 import { discover } from '../../core/walkers/discover.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
+import { isEnscribeTag } from '../lib/ast-helpers.js';
 
 /**
  * mdast-transform plugin. Stamps `node._htmlTable` on a no-format raw-HTML
@@ -87,7 +88,9 @@ export function stampHtmlTable(node, file = null) {
   if (!isHtmlGridTable(node)) return;
   if (node._htmlTable || node._parsedCells) return; // already structured
 
-  const grid = parseHtmlGrid(node.content);
+  // A <caption> inside a table that took one (from caption=, or the leading-child step) is the gate's to flag.
+  const captionTaken = Boolean(node._captionFlag) || (node.parts ?? []).some((part) => isEnscribeTag(part, 'caption'));
+  const grid = parseHtmlGrid(node.content, { captionTaken });
   if (!grid.rows.length) return;
   node._htmlTable = grid.flags.length ? grid : { rows: grid.rows };
   for (const words of grid.flags) file?.message?.(words, node, 'table:html');
@@ -97,7 +100,7 @@ export function stampHtmlTable(node, file = null) {
 // `{ rows, flags? }`: the rows and cells the grid reader keeps, and what it skips that holds words, in the words the
 // spec lists (table.md, "Reading a data table"; LIFESPAN: until #865's design reads these tables itself).
 
-function parseHtmlGrid(content) {
+function parseHtmlGrid(content, { captionTaken = false } = {}) {
   // Wrap in <table> so parse5 keeps thead/tbody/tr/td structure (a bare <thead>
   // fragment would be reparented). Offsets below index into this wrapped string.
   const W = `<table>${content}</table>`;
@@ -121,7 +124,7 @@ function parseHtmlGrid(content) {
       else if (child.tagName === 'tr') pushRow(child, 'body', W, rows, say);
       // A <caption> the leading-child step did not take (its words start on its line and hold a blank line,
       // #869): the grid has no place for it.
-      else if (child.tagName === 'caption' && textOf(child).trim()) say('Table: the words of its `<caption>` are not shown.');
+      else if (child.tagName === 'caption' && !captionTaken && textOf(child).trim()) say('Table: the words of its `<caption>` are not shown.');
     }
   }
   return { rows, flags };

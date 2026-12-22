@@ -121,8 +121,8 @@ export function makeAssetError(ref, message, { file = null, place = null, kind =
 }
 
 /**
- * Turn a <fig> node in place into a visible __asset-error (the resolution path,
- * before numbering — so the error is never counted as a figure), and say it in the run at the node.
+ * Turn a use-site node (a fig, a table, a diagram, a code) in place into a visible __asset-error (before
+ * numbering — so the error is never counted), and say it in the run at the node.
  *
  * Exported (#115): the minipage no-external guard reuses this to neutralize a
  * forbidden <data>/@src node in a sealed body, so the `__asset-error` shape (and
@@ -210,7 +210,7 @@ export function buildAssetIndex(tree, file, options = {}) {
       // A dataset kept in a file (`src=`, #860) holds no words, so it may be written in any form.
       const keptInFile = isDataset && Boolean(child.kwargs?.src) && datasetPayload(child.content) === '';
       if (isDataset && child.form !== 'long' && !keptInFile) {
-        errors.push(makeAssetError('', `<dataset${child.id ? ` #${child.id}` : ''}> must use the long form <dataset>…</dataset> — the pipe form truncates the payload at the first ">" (e.g. Mermaid's "-->")`, { file, place: child }));
+        errors.push(makeAssetError('', `<dataset${child.id ? ` #${child.id}` : ''}> must use the long form <dataset>…</dataset> — the pipe form truncates the payload at the first ">" (e.g. Mermaid's "-->")`, { file, place: child, kind: 'asset:dataset-form' }));
         return false;                                          // strip; never register a truncated payload
       }
       const id = child.id ?? null;
@@ -218,7 +218,7 @@ export function buildAssetIndex(tree, file, options = {}) {
         // #395 (always-renders): an id-less declaration can never be consumed (no @id
         // names it) and <data> renders to nothing, so a vfile warning alone is invisible.
         // Same visible flag its sibling failures (non-long-form, duplicate id) get.
-        errors.push(makeAssetError('', `<${child.tagname}> in <data> has no #id — not registered in the data store`, { file, place: child }));
+        errors.push(makeAssetError('', `<${child.tagname}> in <data> has no #id — not registered in the data store`, { file, place: child, kind: 'asset:no-id' }));
         return true;                                          // malformed: leave it (inert), flagged
       }
       if (assets.has(id)) {
@@ -230,7 +230,7 @@ export function buildAssetIndex(tree, file, options = {}) {
         // namespace across assets + datasets (#313), so a cross-kind clash is caught too.
         errors.push(makeAssetError('', isDataset
           ? `duplicate data-store id "${id}" declared in more than one <data> block — last declaration wins`
-          : `duplicate embedded-asset id "${id}" declared in more than one <data> block — last declaration wins`, { file, place: child }));
+          : `duplicate embedded-asset id "${id}" declared in more than one <data> block — last declaration wins`, { file, place: child, kind: 'asset:duplicate-id' }));
       }
       if (isDataset) {
         // Pure opaque storage: the raw bytes + an optional format hint

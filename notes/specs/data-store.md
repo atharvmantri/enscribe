@@ -46,7 +46,7 @@ not more: **one neutral hand-off + N consumers**, not one resolver carrying a br
 > Resolution was originally **fig-shaped**: it baked the image consumer's `data:` URI into the
 > resolver itself. #313 slice 2 made the principled generalization real — resolution is now **neutral**
 > (`resolveAssetReference` returns the raw store entry) and interpretation lives in the consumer
-> (`resolveFig` builds the `data:` URI; `resolveTableSrc` hands opaque bytes to the table). See §Piece 2.
+> (`resolveFig` builds the `data:` URI; the table's one read reads a dataset's bytes itself, table-cell-parse.js). See §Piece 2.
 
 ---
 
@@ -110,7 +110,7 @@ The neutral hand-off, in three steps that no consumer-type branch may contaminat
   returns the raw store entry + status: `{ ref, id, found, entry }` (or `null` for a non-`@` src). It
   makes **no media assumption** — no `data:` URI, no `<img>`, no grid, no parse. `entry` is the raw,
   uninterpreted record: `{ format, base64 }` (embedded image asset) | `{ src }` (external asset) |
-  `{ format, content }` (dataset) | `{ format, src }` (a dataset kept in a file, #860). The reusable parts the audit named (F2.2) — the registry
+  `{ format, content }` (dataset) | `{ format, file }` (a dataset kept in a file, #860: a key of its own, so that no consumer takes it for an external picture's `{ src }`). The reusable parts the audit named (F2.2) — the registry
   (`buildAssetIndex` → `file.data.enscribeAssets`) and the `@`-prefix lookup — ARE this function.
 - **Each consumer interprets the entry.** `resolveFig` builds the fig's image (external → path; embedded
   → `data:<mime>;base64,…`), **byte-identical** to before — the image construction (the F2.3 fig-specific
@@ -272,8 +272,9 @@ is stated here and echoed in runtime-data-store.md §"The model".
 - `packages/ehtml/elements/data.md` — the `<data>` storage host (and `<dataset>` as a
   future child of its content model).
 - `packages/enscribe/src/interpreter/plugins/asset-load.js` — the resolver (neutralized in slice 2:
-  `resolveAssetReference` is the neutral hand-off; `resolveFig` / `resolveTableSrc` / `resolveDiagramSrc`
-  / `resolveCodeSrc` interpret per consumer, the last two sharing `readDatasetSource`).
+  `resolveAssetReference` is the neutral hand-off; `resolveFig` / `resolveDiagramSrc` / `resolveCodeSrc` /
+  `resolveCodeBlockSrc` interpret per consumer, the last three sharing `readDatasetSource`; the `<table>`
+  consumer is the table's one read, `plugins/table-cell-parse.js`).
 - `packages/enscribe/src/parser/recursive-content.js` — the `contentHandler !== 'default'` skip that
   makes the opaque lane opaque.
 - `packages/cli/src/jats-export/index.js` (`emitFigureJats`) — the shipped `<fig>`→`<graphic>` projection.

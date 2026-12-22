@@ -38,6 +38,7 @@ export function assetErrorHandler(_state, node) {
       role: 'alert',
       ...(ref ? { dataRef: ref } : {}),
     },
-    children: [{ type: 'text', value: `⚠ ${label}` }],
+    // Verbatim: the page shows the run's words (#862), which smart typography would change.
+    children: [{ type: 'text', value: `⚠ ${label}`, data: { verbatim: true } }],
   };
 }

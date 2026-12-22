@@ -61,6 +61,12 @@ test('words outside a cell are said', () => {
   saidTwice(render('<table>\n<tr><td>a</td></tr>\nstray words\n</table>\n'), 'Table: words outside a cell are not shown: stray words');
 });
 
+test('review 4 — a <caption> inside a table that took one from caption= is the gate\'s to say, once', () => {
+  const r = render('<table caption="X">\n<caption>Y</caption>\n<tr><td>1</td></tr>\n</table>\n');
+  assert.deepEqual(r.messages.filter((m) => /caption/.test(m.reason)).length, 1, JSON.stringify(r.messages.map((m) => m.reason)));
+  assert.deepEqual(r.flags.filter((f) => f === CAPTION), [], 'the grid reader does not say it too');
+});
+
 test('a table written in HTML with nothing skipped says nothing', () => {
   const r = render('<table>\n<thead><tr><th>Site</th></tr></thead>\n<tr><td>North</td></tr>\n</table>\n');
   assert.deepEqual(r.flags, []);

@@ -7,6 +7,9 @@
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import * as tableModule from '../src/interpreter/handlers/table.js';
 import { ENSCRIBE_LOADED_SOURCES } from '../src/core/file-data-keys.js';
@@ -18,12 +21,15 @@ const plain = (s) => s
   .replace(/&#x3C;/g, '<').replace(/&#x26;/g, '&').replace(/&quot;/g, '"')
   .replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
 
-/** Render a body; `files` are the run's given files (name → text), read through the one reader. */
-function render(body, { files = null } = {}) {
+/** An empty folder: a file read from it is not found. */
+const EMPTY = mkdtempSync(join(tmpdir(), 'enscribe-data-table-read-'));
+
+/** Render a body; `files` are the run's given files (name → text), read through the one reader; `assetsDir` its folder. */
+function render(body, { files = null, assetsDir = null } = {}) {
   const data = files
     ? { [ENSCRIBE_LOADED_SOURCES]: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, { content: v }])) }
     : {};
-  const file = buildEnscribePipeline({}).processSync(new VFile({ value: HEAD + body, data }));
+  const file = buildEnscribePipeline(assetsDir ? { assetsDir } : {}).processSync(new VFile({ value: HEAD + body, data }));
   const html = String(file);
   return { html, tables: tablesOf(html), messages: file.messages.map((m) => ({ reason: m.reason, line: m.line })) };
 }
@@ -166,7 +172,7 @@ test('#860 — a table with no format word reads its file by the ending (.csv .t
 });
 test('#860 — an ending the map does not hold is said; a format word comes before the ending', () => {
   const r = render('<table src=yields.dat />\n', { files: { 'yields.dat': 'a,b\n1,2\n' } });
-  saidTwice(r, 'Table: Enscribe cannot tell the format of yields.dat. Write it on the table: `<table csv src=yields.dat />`.');
+  saidTwice(r, 'Table: Enscribe cannot tell the format of yields.dat. Write it on the table: `<table csv src="yields.dat" />`.');
   const w = render('<table tsv src=y.csv />\n', { files: { 'y.csv': 'a\tb\n1\t2\n' } });
   assert.deepEqual(w.tables[0].rows, [['1', '2']], 'the table\'s word comes before the ending');
 });
@@ -180,7 +186,7 @@ test('#860 — formatOfFile reads an ending from the format map, and only from i
   }
 });
 test('#862 — a file that cannot be found is said twice', () => {
-  const r = render('<table src=nothere.csv />\n');
+  const r = render('<table src=nothere.csv />\n', { assetsDir: EMPTY });
   saidTwice(r, 'Table: Enscribe cannot find the file nothere.csv.');
 });
 test('a table that cannot be read keeps its caption, its number and its references', () => {
@@ -206,12 +212,12 @@ test('#860 — a dataset kept in a file is read by the table that uses it', () =
   assert.deepEqual(t.tables[0].rows, [['1', '2']], 'the dataset\'s word comes before the ending');
 });
 test("#860 — a dataset's missing file, its missing format and its empty data are said twice", () => {
-  const r = render('<table src="@h" />\n\n<data>\n<dataset #h src=gone.csv />\n</data>\n');
+  const r = render('<table src="@h" />\n\n<data>\n<dataset #h src=gone.csv />\n</data>\n', { assetsDir: EMPTY });
   saidTwice(r, 'Table: Enscribe cannot find the file gone.csv.');
   const n = render('<table src="@h" />\n\n<data>\n<dataset #h>\na,b\n</dataset>\n</data>\n');
-  saidTwice(n, 'Table: Enscribe cannot tell the format of the dataset h. Write it on the table: `<table csv src=@h />`.');
+  saidTwice(n, 'Table: Enscribe cannot tell the format of the dataset h. Write it on the table: `<table csv src="@h" />`.');
   const d = render('<table src="@h" />\n\n<data>\n<dataset #h src=h.dat />\n</data>\n', { files: { 'h.dat': 'a\n' } });
-  saidTwice(d, 'Table: Enscribe cannot tell the format of h.dat. Write it on the table: `<table csv src=@h />`.');
+  saidTwice(d, 'Table: Enscribe cannot tell the format of h.dat. Write it on the table: `<table csv src="@h" />`.');
   const e = render('<table src="@h" />\n\n<data>\n<dataset #h csv>\n</dataset>\n</data>\n');
   saidTwice(e, 'Table: the dataset h holds no rows.');
 });
@@ -230,6 +236,44 @@ test('#517 — a table from a dataset or a file takes +parse-text and parse-colu
   assert.ok(/<td><b>bold<\/b><\/td>/.test(r.tables[0].inner), '+parse-text parses a dataset table\'s cells');
   const f = render('<table src=n.csv parse-columns="note" />\n', { files: { 'n.csv': 'name,note\nAda,<b | bold>\n' } });
   assert.ok(/<td><b>bold<\/b><\/td>/.test(f.tables[0].inner), 'parse-columns parses a file table\'s column');
+});
+
+// ── What the independent review found (commit 8) ──────────────────────────────────────────
+test('review 1 — the space after a pipe form\'s | is not data: a quoted first value stays one value', () => {
+  const r = render('<table csv | "Smith, J",2\n"Doe, A",3>\n');
+  assert.deepEqual([r.tables[0].headers, r.tables[0].rows], [['Smith, J', '2'], [['Doe, A', '3']]]);
+  noTableMessages(r);
+});
+test('review 2 — a file the run was not given, and a web address it does not fetch, are said as such', () => {
+  saidTwice(render('<table src=nope.csv />\n'), 'Table: Enscribe was given no copy of the file nope.csv, and has no folder to read it from.');
+  saidTwice(render('<table src="https://example.org/x.csv" />\n'), 'Table: Enscribe did not fetch https://example.org/x.csv: a web address is read by `enscribe render` and by a live page.');
+});
+test('review 3 — a TSV line of tabs is a row of empty values', () => {
+  const r = render('<table tsv>\na\tb\tc\n\t\t\n1\t2\t3\n</table>\n');
+  assert.deepEqual(r.tables[0].rows, [['', '', ''], ['1', '2', '3']]);
+  noTableMessages(r);
+});
+test('review 5 — an external picture is the asset warning; an external data file is read', () => {
+  const pic = render('<table src="@pic" />\n\n<data>\n<fig #pic src="p.png" />\n</data>\n');
+  assert.ok(/class="enscribe-asset-error"[^>]*>⚠ could not resolve asset reference @pic: "pic" is an external asset \(a picture, not tabular data\)/.test(pic.html), 'the asset warning');
+  assert.equal(pic.messages.filter((m) => /"pic" is an external asset/.test(m.reason)).length, 1, 'said once');
+  const rows = render('<table src="@rows" />\n\n<data>\n<fig #rows src=rows.csv />\n</data>\n', { files: { 'rows.csv': 'a,b\n1,2\n' } });
+  assert.deepEqual(rows.tables[0].rows, [['1', '2']], 'a data file declared with <fig> is read, as before');
+});
+test('review 6 — a flag shows the run\'s words on the page: smart typography leaves them', () => {
+  const r = render('<table src="it\'s--data.dat" />\n');
+  const words = 'Table: Enscribe cannot tell the format of it\'s--data.dat. Write it on the table: `<table csv src="it\'s--data.dat" />`.';
+  assert.ok(String(r.html).includes(`⚠ ${words.replace(/</g, '&#x3C;')}`), `the page holds the words as typed: ${r.html.match(/enscribe-table-error[^\n]*/)?.[0]}`);
+  assert.equal(r.messages.filter((m) => m.reason === words).length, 1);
+});
+test('review 10 — a table with a src= and words of its own says the words are not shown', () => {
+  const r = render('<table src="h.csv">\n<tr><td>North</td></tr>\n</table>\n', { files: { 'h.csv': 'a,b\n1,2\n' } });
+  assert.deepEqual(r.tables[0].rows, [['1', '2']], 'the rows src= names');
+  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words.');
+});
+test('review 11 — JSON that holds only empty rows holds no rows', () => {
+  saidTwice(render('<table json>\n[[]]\n</table>\n'), 'Table: the table holds no rows.');
+  saidTwice(render('<table json>\n[{}]\n</table>\n'), 'Table: the table holds no rows.');
 });
 
 // ── One rule for row lengths, shared with the Markdown table (condition 3) ─────────────────

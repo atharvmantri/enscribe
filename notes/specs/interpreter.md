@@ -365,8 +365,9 @@ Diagnostics, each on both channels (a flag in the document and a located
 | `src=` on a Markdown table | a table with no rows of its own and a flag row naming `<include src=…>` | `table:markdown-src` |
 | A `<dataset>` of Markdown rows pulled by `<table src="@id">` (the format word arrives with the dataset, after the gate) | asset resolution's own flag (`__asset-error`), naming `<include src=…>` | `table:markdown-src` |
 
-The flag texts hold no character smart typography would change (no `---`, no
-straight quotes): they are rendered as text.
+A flag's words are shown as the run says them: its text is marked verbatim, so smart typography
+leaves it (a data table's flags hold file names and readers' reasons; table.md, "Reading a data
+table").
 
 **Identity is stated for the long form.** `<table md>…</table>` and the bare
 table give the same `content`, the same `_parsedCells`, the same attributes,

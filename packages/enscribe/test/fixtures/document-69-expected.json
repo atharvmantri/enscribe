@@ -1575,7 +1575,10 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "⚠ could not resolve asset reference @logo: external assets (@src / <data>) are not allowed inside a minipage"
+                              "value": "⚠ could not resolve asset reference @logo: external assets (@src / <data>) are not allowed inside a minipage",
+                              "data": {
+                                "verbatim": true
+                              }
                             }
                           ]
                         }

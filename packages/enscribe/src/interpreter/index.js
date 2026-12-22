@@ -761,8 +761,8 @@ export function enscribeInterpreter(options = {}) {
   //    (citation-style) to have run first.
   //    Wave-1 walk merge: ONE collectDataNodes harvest feeds BOTH the citation
   //    index and the #190 asset index (formerly step 5.7's identical re-walk —
-  //    nothing between them creates, moves, or removes <data> nodes; the two
-  //    intervening table stamps are <table>-only and message-free). Constraints
+  //    nothing between them creates, moves, or removes <data> nodes; the table
+  //    step, 5.5, runs after both and reads the store they build). Constraints
   //    the fused shape must keep: (1) citation BEFORE asset — both unshift
   //    visible error nodes at the same body target, so consumer order is the
   //    rendered error-block order (asset errors above citation errors today) and
@@ -778,19 +778,16 @@ export function enscribeInterpreter(options = {}) {
     };
   });
 
-  // 5.5 (#21 / #105 / #108): parse table-cell content into canonical inline mdast —
-  //     ONE `table` walk, two mutually-exclusive branches (wave-1 walk merge):
-  //     opted-in data-format cells stamp `_parsedCells` (#21/#105), and the
-  //     no-format raw-HTML grid escape hatch stamps `_htmlTable` (#108, the form
-  //     the JATS importer serializes complex tables to — closing the
-  //     import-jats --emd → render round-trip). Runs BEFORE notes, numbering, and
-  //     ref/cite resolution, so any <note> / <ref> / <cite> authored inside a
-  //     stamped cell is tree-resident when those passes run — the shared walkers
-  //     (discover / walkReplace) descend the stamped cells, so cell footnotes
-  //     register/number/hoist and cell refs/cites resolve exactly like body ones.
-  //     (#21 originally placed this AFTER notes, leaving footnotes-in-cells out of
-  //     scope; #105 moves it earlier to bring them in. A no-op for tables without
-  //     an opt-in or a grid → byte-identical.)
+  // 5.5 (#21 / #105 / #108; #860 / #861): the one read of every data table, and the grid of every
+  //     table written in HTML — ONE `table` walk, two mutually-exclusive branches (wave-1 walk merge):
+  //     a data table's rows, from its words, its file or its dataset, stamp `_parsedCells` with any
+  //     problem said twice (a flag and a message at the table, table.md "Reading a data table"); the
+  //     no-format raw-HTML grid escape hatch stamps `_htmlTable` (#108, the form the JATS importer
+  //     serializes complex tables to — closing the import-jats --emd → render round-trip). Runs after
+  //     the data store is built and BEFORE notes, numbering, and ref/cite resolution, so any <note> /
+  //     <ref> / <cite> in an opted-in cell is tree-resident when those passes run — the shared walkers
+  //     (discover / walkReplace) descend the stamped cells, so cell footnotes register/number/hoist and
+  //     cell refs/cites resolve exactly like body ones.
   this.use(enscribeTableCellParse, { assetsDir });
 
   // 5.6 (#571, #590): the content-model check. A tag holding a kind its declaration does not allow

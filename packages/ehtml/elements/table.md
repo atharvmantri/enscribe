@@ -398,16 +398,21 @@ way on the command line, in a built page and in the browser's editor; or the `<d
 `.csv`, `.tsv`, `.json`, `.yaml`, `.yml`, read without regard to case (`.CSV` is `.csv`), in the
 name's path: the part of a web address after `?` or `#` is not the name. The endings stand beside
 their format words in the table host's format map. With none of them, the table is flagged and warned about, with the words "Table:
-Enscribe cannot tell the format of yields.dat. Write it on the table: `<table csv src=yields.dat />`."
+Enscribe cannot tell the format of yields.dat. Write it on the table: `<table csv src="yields.dat" />`."
+(The value is written in quotes, so that the form works for any name: one with a space, or an `@id`.)
+
+A table that has a `src=` and words of its own shows the rows `src=` names, and says so: "Table: the
+table has a src= and words of its own: Enscribe shows the rows src= names, not the words."
 
 **Its readers.** CSV and TSV are read by Papa Parse (the delegation principle,
 `notes/specs/idioms.md`): a value in double quotes may hold the delimiter, a line break, or a
 doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list with one record
 or one list for each row. A byte-order mark at the start of the data is removed before any format is
 read. **A blank line in the data is not a row**, nor is a line of spaces: the read asks Papa Parse
-where each row ends (`step`, `meta.cursor`) and skips a row whose own text is blank. A row of empty
-values is a row: `,,`, and `""`, which is how a one-column table writes an empty cell (the importer
-writes it so). Papa Parse's own setting (`skipEmptyLines`) is not used: under either of its values it
+where each row ends (`step`, `meta.cursor`) and skips a row whose own text is blank (spaces, and in
+CSV tabs). A row of empty values is a row: `,,`, a TSV line of tabs, and `""`, which is how a
+one-column table writes an empty cell (the importer writes it so). The spaces at the very start of
+the text are not data: they are the space a pipe form writes after its `|` (`<table csv | "a, b",c>`). Papa Parse's own setting (`skipEmptyLines`) is not used: under either of its values it
 drops `""` in a one-column table, and under `'greedy'` it drops `,,` too, rows Enscribe and its
 importer keep (found while building, 2026-12-22). Spaces at
 the start and end of a value are dropped, in a quoted value too: a page never showed them, and
@@ -435,24 +440,32 @@ table keeps its caption, its label and its number. The words:
 - a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote."
 - any other error Papa Parse reports: "Table: in row 2, the CSV reader reports: " and its words.
 - a value that starts with a space and then a quote (CSV or TSV): "Table: in row 2, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value."
-
-Papa Parse may report one fault more than once in the same row (an `InvalidQuotes` for each quote
-it meets after the first); each different message is said once.
 - a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
-- a file that cannot be found: "Table: Enscribe cannot find the file data/yields.csv."
+- a file that cannot be found (not on the disk; a fetch answered "not found"; a one-file page does not carry it): "Table: Enscribe cannot find the file data/yields.csv."
 - a file that cannot be read for another reason: "Table: Enscribe cannot read the file data/yields.csv: " and the reason.
-- data that holds nothing at all, no header and no rows: "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
+- a file the run was given no copy of and has no folder to read from (a render in the browser that does not fetch; an editor's rebuild after a new file is named): "Table: Enscribe was given no copy of the file data/yields.csv, and has no folder to read it from."
+- a web address the run does not fetch (a synchronous run, such as `enscribe export-jats`): "Table: Enscribe did not fetch https://example.org/yields.csv: a web address is read by `enscribe render` and by a live page."
+- data that holds nothing at all, no header and no rows (JSON's `[[]]` and `[{}]` too): "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
 - no format: the words under "Its format" above.
+- a `src=` and words of the table's own: the words above.
+
+Papa Parse may report one fault more than once in the same row (an `InvalidQuotes` for each quote
+it meets after the first); each different message is said once. A flag's words are shown on the page
+as the run says them: smart typography leaves them (they hold file names and readers' reasons).
 
 A table that names an `@id` that is not a dataset (no such name, a picture, Markdown rows) is the
 asset warning every consumer of the store gets (`notes/specs/data-store.md`, Piece 2), which says it
-on the page and in the run.
+on the page and in the run. A picture is an embedded one, or an external one (`<fig #id src=…>` in
+`<data>`) whose file's ending names no data format; an external one whose ending names a data format
+(`<fig #rows src=rows.csv />`) is read as the table's file, as before. To keep a table's data in a
+file, declare it as a dataset: `<dataset #rows src=rows.csv />`.
 
 **A table written in HTML** (no format word) is read by an HTML parser, which keeps its rows and
-cells. What it does not show, it says, in the place it skips it: a `<caption>` it is given (its
-words start on the `<caption>` line and hold a blank line, so Markdown took them for raw HTML and no
-caption was taken first): "Table: the words of its `<caption>` are not shown."; a cell written in
+cells. What it does not show, it says, in the place it skips it: a `<caption>` it is given when the
+table took no caption first (its words start on the `<caption>` line and hold a blank line, so
+Markdown took them for raw HTML; a `<caption>` in a table that took one from `caption=` is the
+gate's to flag): "Table: the words of its `<caption>` are not shown."; a cell written in
 Enscribe's own form, which an HTML parser reads as a cell with attributes and no words: "Table:
 Enscribe does not read a cell written as `<td | North>`. Write `<td>North</td>`."; words outside a
 cell: "Table: words outside a cell are not shown: " and the words. These messages go when such a

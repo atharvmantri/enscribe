@@ -180,7 +180,7 @@ const CASES = {
   'cite-narrative': (n) => citationForm(n.kwargs?.style, citeItemsOf(n).items.length).form === 'narrative',
 };
 
-/** Whether a table is written in HTML: no format word and no cells, in the render's run (a table that places a dataset has its word there). */
+/** Whether a table is written in HTML: no format word and no cells, in the render's run (a data table carries its one read's cells there, whatever its word). */
 function isHtmlTable(n, at) {
   const r = at.doc.rendered(n) ?? n;
   return !r.positional?.[0] && !r._parsedCells && !r._htmlTable && !n._parsedCells;
@@ -1500,9 +1500,9 @@ function keepAddress(link, at) {
 
 /**
  * A table's cells, as the render reads them and before it resolves what they hold: a Markdown table's,
- * which the gate carries (`_parsedCells`); else the render's own readers (table-cell-parse: the cells a
- * data table opts into markup, `_parsedCells`; the grid of a table written as HTML rows, `_htmlTable`),
- * run again on a copy of the table as the render's run holds it.
+ * which the gate carries (`_parsedCells`); else the render's own readers (table-cell-parse: a data table's
+ * one read, `_parsedCells`; the grid of a table written as HTML rows, `_htmlTable`), run again on a copy of
+ * the table as the render's run holds it, with the render's data store.
  */
 function tableCells(n, rendered, at) {
   if (n._parsedCells) return { carried: n._parsedCells };

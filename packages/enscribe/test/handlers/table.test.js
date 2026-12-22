@@ -413,7 +413,7 @@ export function run() {
       kwargs: { src: 'data.csv' },
     });
     const hast = tableHandler(STATE, read(node), VOCAB); // no assetsDir, no given file
-    assert.equal(flagOf(hast), '⚠ Table: Enscribe cannot find the file data.csv.', 'a file nobody can read here is not found');
+    assert.equal(flagOf(hast), '⚠ Table: Enscribe was given no copy of the file data.csv, and has no folder to read it from.', 'a file nobody can read here is said as such');
     console.log('PASS: table handler: src= with no folder and no given file → a flag row');
   }
 

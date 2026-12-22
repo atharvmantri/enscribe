@@ -107,6 +107,11 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
 
   const data = dataOf(node, word, src, { assets, assetsDir, file });
   if (data === null) return;                           // the store's asset warning took the table's place
+  // Words of its own beside a src= (rows written in HTML, or data): src= gives the rows, and the read says the
+  // words are not shown. A <caption> inside is the gate's to flag (`_captionFlag`).
+  if (src && typeof node.content === 'string' && node.content.trim() !== '' && !node._captionFlag) {
+    say('Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words.', 'table:src-and-words');
+  }
   if (data.problem) { say(data.problem, data.kind); unread(); return; }
 
   const text = data.text.startsWith('\ufeff') ? data.text.slice(1) : data.text;
@@ -115,7 +120,8 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
   const hasHeaders = readBoolKwarg(node, 'headers', null, null, true);
   const read = readTableText(data.format, text, { hasHeaders });
   for (const words of read.problems) say(words, 'table:read');
-  if (!read.headers && read.rows.length === 0) {
+  // Nothing at all: no header and no rows, or only empty ones (JSON's `[[]]` and `[{}]`).
+  if ((read.headers?.length ?? 0) === 0 && read.rows.every((row) => row.length === 0)) {
     if (flags.length === 0) say(`Table: ${data.from} holds no rows.`, 'table:empty');
     unread();
     return;
@@ -149,8 +155,9 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
 function dataOf(node, word, src, { assets, assetsDir, file }) {
   if (!src) return { text: typeof node.content === 'string' ? node.content : '', format: word, from: 'the table' };
 
+  // The form it suggests quotes the value, so that it works for any name (a space in it; an @id, #849).
   const noFormat = (of) => ({
-    problem: `Table: Enscribe cannot tell the format of ${of}. Write it on the table: \`<table csv src=${src} />\`.`,
+    problem: `Table: Enscribe cannot tell the format of ${of}. Write it on the table: \`<table csv src="${src}" />\`.`,
     kind: 'table:format',
   });
 
@@ -170,6 +177,12 @@ function dataOf(node, word, src, { assets, assetsDir, file }) {
     assetError(node, ref, `"${id}" is an embedded image asset (not tabular data) — reference it from a <fig src="@${id}">, not a <table>`, { file });
     return null;
   }
+  // An external asset (`<fig #id src=…>`) is read as the table's file when its ending names a data format (as
+  // before: `<fig #rows src=rows.csv />`), or the table names one; any other is a picture.
+  if (entry.src != null && !word && !formatOfFile(entry.src)) {
+    assetError(node, ref, `"${id}" is an external asset (a picture, not tabular data) — keep a table's file in a <dataset #${id} src=…>, or reference "${id}" from a <fig src="@${id}">`, { file });
+    return null;
+  }
   if (!word && isMarkdownTableFormat(entry.format)) {
     // Markdown rows are document content, not data (#478): not loaded into a table.
     assetError(node, ref, `<dataset> "${id}" holds Markdown rows — ${MARKDOWN_TABLE_SRC}`, { file, kind: 'table:markdown-src' });
@@ -186,6 +199,12 @@ function dataOf(node, word, src, { assets, assetsDir, file }) {
 function fromFile(name, format, { file, assetsDir }) {
   const got = readNamedFile(name, { file, assetsDir });
   if (typeof got.content === 'string') return { text: got.content, format, from: `the file ${name}` };
-  if (got.missing || got.notFound) return { problem: `Table: Enscribe cannot find the file ${name}.`, kind: 'table:file' };
+  if (got.missing && got.url) {
+    return { problem: `Table: Enscribe did not fetch ${name}: a web address is read by \`enscribe render\` and by a live page.`, kind: 'table:file' };
+  }
+  if (got.missing) {
+    return { problem: `Table: Enscribe was given no copy of the file ${name}, and has no folder to read it from.`, kind: 'table:file' };
+  }
+  if (got.notFound) return { problem: `Table: Enscribe cannot find the file ${name}.`, kind: 'table:file' };
   return { problem: `Table: Enscribe cannot read the file ${name}: ${got.error}`, kind: 'table:file' };
 }

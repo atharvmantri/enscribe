@@ -12,7 +12,7 @@
 // numbering plugin (runs before this handler). When computedNumber is not null,
 // the caption receives a "Table N." label span.
 //
-// When no format word is given, content is treated as raw HTML (escape-hatch).
+// A table with no format word, no file that names one and no grid is raw HTML (the escape hatch).
 //
 // See notes/tables-investigation.md for Phase 0 findings.
 //
@@ -171,13 +171,16 @@ const BYTE_ORDER_MARK = '\ufeff';
 function readDelimited(text, delimiter) {
   const rows = [];
   const problems = [];
+  // A row whose own text is only spaces (and line ends; in CSV, tabs too) is a blank line. In TSV a tab is the
+  // delimiter, so a line of tabs is a row of empty values.
+  const blank = delimiter === '\t' ? /^[ \r\n]*$/ : /^[ \t\r\n]*$/;
   let from = 0;
   Papa.parse(text, {
     delimiter,
     step: ({ data, errors, meta }) => {
       const own = text.slice(from, meta.cursor);
       from = meta.cursor;
-      if (/^\s*$/.test(own)) return;   // a blank line, or one of spaces: not a row
+      if (blank.test(own)) return;   // a blank line, or one of spaces: not a row
       const number = rows.length + 1;
       for (const error of errors) problems.push(quoteProblem(error, number));
       if (data.some((value) => /^\s+"/.test(value))) {
@@ -202,13 +205,17 @@ function headerAndRows(allRows, hasHeaders) {
   return hasHeaders ? { headers: allRows[0], rows: allRows.slice(1) } : { headers: null, rows: allRows };
 }
 
+// The spaces at the very start of the text are not data: they are the space a pipe form writes after its `|`
+// (`<table csv | "a, b",c>`), which would put a space before the first value's quote.
+const afterThePipe = (text) => text.replace(/^ +/, '');
+
 function readCsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(text, ',');
+  const { rows, problems } = readDelimited(afterThePipe(text), ',');
   return { ...headerAndRows(rows, hasHeaders), problems };
 }
 
 function readTsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(text, '\t');
+  const { rows, problems } = readDelimited(afterThePipe(text), '\t');
   return { ...headerAndRows(rows, hasHeaders), problems };
 }
 
@@ -355,7 +362,8 @@ function makeFlagRow(message, columns) {
       type: 'element',
       tagName: 'td',
       properties: { className: ['enscribe-table-error'], role: 'alert', ...(columns > 1 ? { colSpan: columns } : {}) },
-      children: [makeTextNode(`⚠ ${message}`)],
+      // Verbatim: the page shows the run's words (a file name, a reader's reason), which smart typography would change.
+      children: [{ ...makeTextNode(`⚠ ${message}`), data: { verbatim: true } }],
     }],
   };
 }

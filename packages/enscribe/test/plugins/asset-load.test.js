@@ -561,7 +561,7 @@ export function run() {
     const tree = { type: 'root', children: [makeTag('data', [dataset('d', [{ type: 'text', value: 'a,b\n1,2' }])]), tableNode] };
     buildAssetIndex(tree, file);              // register the dataset (no format hint)
     enscribeTableCellParse()(tree, file);     // the table's one read
-    const words = 'Table: Enscribe cannot tell the format of the dataset d. Write it on the table: `<table csv src=@d />`.';
+    const words = 'Table: Enscribe cannot tell the format of the dataset d. Write it on the table: `<table csv src="@d" />`.';
     assert.equal(tableNode.tagname, 'table', 'L3: the table stays a table (its caption and number are kept)');
     assert.deepEqual(tableNode._parsedCells, { headers: null, rows: [], flags: [words], unread: true }, 'L3: no rows, and the flag the page draws');
     assert.deepEqual(file._warnings, [words], 'L3: the run says the same words, once');
