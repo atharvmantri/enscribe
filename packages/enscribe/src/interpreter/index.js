@@ -656,6 +656,8 @@ export function enscribeReading(options = {}) {
   // codeIndented via disableMarkdownIdioms (DISABLED_IDIOMS includes it), so only the
   // default innerProcessor needs this.
   const innerProcessor = innerReader();
+  // Kept with the pipeline: the colours read a `<table md>`'s rows with it, as the gate does (readSourceConstructs).
+  this.data('enscribeInnerReader', innerProcessor);
 
   // #36 strict mode: the registers-OFF processors, one per non-`off` rung.
   //   sigilProcessor    — markdown idioms disabled; the enscribe extension intact
@@ -1401,11 +1403,11 @@ export function buildReadingPipeline(options = {}) {
 export function readSourceConstructs(source, options = {}, processor = buildReadingPipeline(options)) {
   // A box's words are parsed, placed in the file, then read: the order the render's own box takes (its minipage
   // step), since the one mover moves only what is not read yet. A `<table md>`'s rows are parsed as the gate parses
-  // them, with the inner reader, which reads no indented code (normalize-to-canonical.js, readMarkdownRows).
-  const rows = innerReader();
-  const read = (text, places, what) => {
+  // them, with the inner reader, which reads no indented code (normalize-to-canonical.js, readMarkdownRows): the one
+  // the reading stage built and keeps with the pipeline.
+  const read = (text, places, run) => {
     const file = new VFile({ value: text });
-    const tree = (what === 'rows' ? rows : processor).parse(file);
+    const tree = (run === 'rows' ? processor.data('enscribeInnerReader') : processor).parse(file);
     placeIn(tree.children, places);
     return processor.runSync(tree, file);
   };
