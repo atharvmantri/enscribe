@@ -323,6 +323,13 @@ export async function run() {
       assert.ok(at(source, '<b | cup>')(tag('b')), 'a tag after escaped quotes stands where the file has it');
     }
     {
+      // An end just before an escaped quote stands after its last character, not after the backslash (review, 1).
+      const source = '<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />\n';
+      assert.ok(at(source, '<b | yes>')(tag('b')), 'a tag that ends just before an escaped quote ends where its > is');
+      const emphasis = '<fig src=a.png caption="Say \\"*no*\\"" />\n';
+      assert.ok(at(emphasis, '*no*')((n) => n.type === 'emphasis'), 'so does emphasis');
+    }
+    {
       const source = '> <aside #a\n> title="See <ref @x>" | words>\n';
       assert.ok(at(source, '<ref @x>')(tag('ref')), 'in a title on the second line of a quotation');
     }

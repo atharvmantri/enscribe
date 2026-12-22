@@ -219,6 +219,14 @@ export async function run() {
     assert.deepEqual(parts('<theorem name="Bound on $x$" | Text.>', new Set(['setting-value', 'tag-words', 'md-mark', 'md-math'])),
       ['setting-value:="', 'tag-words:Bound on $x$', 'md-mark:$', 'md-math:x', 'md-mark:$', 'setting-value:"', 'tag-words: Text.'], 'a theorem\'s name setting');
     assert.deepEqual(parts('<fig src="C:\\dir\\a.png" | x>', new Set(['setting-value', 'tag-words'])), ['setting-value:="C:\\dir\\a.png"', 'tag-words: x'], 'a setting that is not content: one look for its whole value');
+    // Where the file spells a value's quotes otherwise, the parts follow the file (review, 1 and 2): a caption inside a
+    // caption, its quotes escaped; a caption in a table's cell, its bar written \|; a tag's > just before an escape.
+    const kinds2 = new Set(['setting-value', 'tag-words', 'bar', 'bracket']);
+    assert.deepEqual(parts('<fig src=a.png caption="See <fig src=b.png caption=\\"in\\" />" />', new Set(['setting-value', 'tag-words'])),
+      ['setting-value:=a.png', 'setting-value:="', 'tag-words:See <fig src=b.png caption=\\"in\\" />', 'setting-value:=b.png', 'setting-value:=\\"', 'tag-words:in', 'setting-value:\\"', 'setting-value:"'], 'a caption inside a caption');
+    assert.deepEqual(parts('| h |\n|---|\n| <fig src=a.png caption="A"\\| x> |\n', kinds2),
+      ['bracket:<', 'setting-value:=a.png', 'setting-value:="', 'tag-words:A', 'setting-value:"', 'bar:\\|', 'tag-words: x', 'bracket:>'], 'a caption in a table\'s cell, before its bar');
+    assert.ok(!parts('<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />', kinds2).includes('bracket:>\\'), 'a tag\'s > just before an escaped quote is the > alone');
     console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting');
   }
 
