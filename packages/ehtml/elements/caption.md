@@ -32,7 +32,11 @@ content:
     single-paragraph caption WRAPS in `<p>` — identical to the
     multi-paragraph case, and identical across both authoring forms (the
     `<caption>` child tag and the legacy pipe-content-as-caption fallback),
-    which both route through the one parse-time content-model gate.
+    which both route through the one parse-time content-model gate. That
+    is the tree: on the page, a caption of one paragraph stands on its
+    label's line ("Figure 3. Compilation flow"), its words with no `<p>` of
+    their own, for every exhibit; several paragraphs keep them
+    (notes/specs/frameable.md, "Rendering and the build").
 jats_counterpart:
   element: caption
   notes: |
@@ -50,4 +54,6 @@ A caption's content model is **flow** (it can hold paragraphs and block
 content), so a single-paragraph caption wraps in `<p>` for consistency with the
 multi-paragraph case — and both authoring forms produce identical caption
 content, because both are decided by the one parse-time content-model gate
-rather than a per-form rule.
+rather than a per-form rule. That is the tree. On the page, a caption of one
+paragraph stands on its label's line, "Figure 3. Compilation flow", for every
+exhibit; a caption of several paragraphs keeps them.

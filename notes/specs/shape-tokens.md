@@ -146,7 +146,9 @@ prose-bearing element.
   single-paragraph caption WRAPS in `<p>`, identical across all three authoring forms — the `<caption | …>`
   child tag, the legacy `<fig … | caption>` pipe-content, and the `caption="…"` kwarg — because all three
   resolve to a flow `<caption>` whose single paragraph is kept by the one parse-time content-model gate. (The
-  paired `title` surface is `[inline]` / phrasing — a frameable title stays bare inline.)
+  paired `title` surface is `[inline]` / phrasing — a frameable title stays bare inline.) That is the tree: on
+  the page a caption of one paragraph stands on its label's line, its words with no `<p>` of their own
+  (`frameable.md`, "Rendering and the build").
 - `figcaption`, `figure` — no vocabulary element files under these names (the rendered output of `caption`
   inside a figure is `<figcaption>`; the authored frameable is `fig` / `frame`).
 

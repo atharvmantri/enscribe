@@ -1752,7 +1752,7 @@ const _caption = Object.freeze({
         ],
       },
       "becomes": "children",
-      "notes": "A caption is flow content: it can hold one or several paragraphs (and\nblock content). Per the single-paragraph wrapping rule\n(notes/specs/shape-tokens.md \"Content model and single-paragraph\nwrapping\"), `contains: [block]` classifies it as flow, so a\nsingle-paragraph caption WRAPS in `<p>` — identical to the\nmulti-paragraph case, and identical across both authoring forms (the\n`<caption>` child tag and the legacy pipe-content-as-caption fallback),\nwhich both route through the one parse-time content-model gate.\n",
+      "notes": "A caption is flow content: it can hold one or several paragraphs (and\nblock content). Per the single-paragraph wrapping rule\n(notes/specs/shape-tokens.md \"Content model and single-paragraph\nwrapping\"), `contains: [block]` classifies it as flow, so a\nsingle-paragraph caption WRAPS in `<p>` — identical to the\nmulti-paragraph case, and identical across both authoring forms (the\n`<caption>` child tag and the legacy pipe-content-as-caption fallback),\nwhich both route through the one parse-time content-model gate. That\nis the tree: on the page, a caption of one paragraph stands on its\nlabel's line (\"Figure 3. Compilation flow\"), its words with no `<p>` of\ntheir own, for every exhibit; several paragraphs keep them\n(notes/specs/frameable.md, \"Rendering and the build\").\n",
     },
     "jats_counterpart": {
       "element": "caption",
