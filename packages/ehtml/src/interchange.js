@@ -5,13 +5,15 @@
 // format, every row of both lists, each selector as written and parsed (`selectors`),
 // and, for a table that `extends` another, the rows it inherits (`inherited`); and what the
 // forms of a selector test (`meetsSelector`, `excludeEachOther`; src/selector.js), and how
-// rows combine on one node (`loadRows` and its parts; src/rows.js).
+// rows combine on one node (`loadRows` and its parts; src/rows.js), and how a table's `labels` reads
+// (`labelRules`; src/labels.js).
 //
 // Imported as `@enscribejs/ehtml/interchange`; the package's main entry does not
 // import it, so the browser bundle does not carry it.
 
 export { meetsSelector, excludeEachOther } from './selector.js';
 export { loadRows, rowDecides, valueTests, isMainRow, namedRows, ENSCRIBE_SIDE } from './rows.js';
+export { labelRules } from './labels.js';
 
 const deepFreeze = (value) => {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -46458,7 +46460,33 @@ export const INTERCHANGE = deepFreeze({
       ],
       "reader": "quarto.lua-smart",
       "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, `(\\#eq:x)`, is read as the display's label, as bookdown writes it in LaTeX.",
-      "labels": "target",
+      "labels": [
+        {
+          "lst-": "fig:",
+          "fig-": "fig:",
+          "tbl-": "tab:",
+          "eq-": "eqn:",
+          "sec-": "sec:",
+          "thm-": "thm:",
+          "lem-": "lem:",
+          "cor-": "cor:",
+          "prp-": "prop:",
+          "def-": "def:",
+          "exm-": "ex:",
+          "prf-": "prf:",
+          "rem-": "rem:",
+          "cnj-": null,
+          "exr-": null,
+          "alg-": null,
+          "sol-": null,
+          "tip-": "box:",
+          "wrn-": "box:",
+          "cau-": "box:",
+          "imp-": "box:",
+          "nte-": "box:",
+        },
+        "target",
+      ],
       "numbered-outputs": [
         "bookdown::html_document2",
         "bookdown::markdown_document2",
@@ -50683,6 +50711,36 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
+          "id": "quarto-cell-fig",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
           "id": "quarto-cell-tbl",
           "from": "CodeBlock.cell",
           "variant": "whose options give a table's label (`label: tbl-…`)",
@@ -51753,7 +51811,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "```{r probe, fig.cap=\"A probe figure.\"}\nplot(1)\n```",
           "disposition": "maps",
           "to": "fig",
-          "note": "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).",
+          "note": "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`). A chunk named as Quarto names a figure (`fig-flow`) meets the Quarto table's `quarto-cell-fig` too: the two make one figure, labelled by Quarto's map (`fig:flow`), and bookdown's label for it (`fig:fig-flow`) reaches it too, so a bookdown paper keeps its references (ruled 2026-12-22, reply 59, #838).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51766,32 +51824,6 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "fig",
               "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "rmarkdown-cell-fig",
-          "from": "CodeBlock.cell",
-          "variant": "whose options give a figure's label (`label: fig-…`)",
-          "example": "```{r}\n#| label: fig-probe\nplot(probe)\n```",
-          "disposition": "maps",
-          "to": "code-block.cell",
-          "note": "In R Markdown a chunk is a figure by its `fig.cap`, as bookdown makes one (`bookdown-figure-chunk`), labelled `fig:` and its label; a `fig-` label alone leaves it a listing, and this row holds there. It takes the place of the Quarto table's `quarto-cell-fig`, which reads a `.qmd`'s cells.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "CodeBlock",
-              "classes": [
-                "cell",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "code-block",
-              "classes": [
-                "cell",
-              ],
               "attrs": [],
             },
           },

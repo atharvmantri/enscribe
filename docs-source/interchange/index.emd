@@ -1953,7 +1953,36 @@ R Markdown is read through Quarto, and so through Pandoc's tree (every format Pa
 
 <sub-section | Labels>
 
-Each label is renamed by the element it names: that element's prefix (a display's `eqn:`, a theorem's `thm:`), then the label after its own first colon (`eq:newton` on a display is `eqn:newton`). References and links to it follow.
+A label's prefix is renamed, on ids, on the targets of references and on links to an id: R Markdown's on the left, Enscribe's on the right.
+
+| R Markdown | Enscribe |
+|---|---|
+| `lst-` | `fig:` |
+| `fig-` | `fig:` |
+| `tbl-` | `tab:` |
+| `eq-` | `eqn:` |
+| `sec-` | `sec:` |
+| `thm-` | `thm:` |
+| `lem-` | `lem:` |
+| `cor-` | `cor:` |
+| `prp-` | `prop:` |
+| `def-` | `def:` |
+| `exm-` | `ex:` |
+| `prf-` | `prf:` |
+| `rem-` | `rem:` |
+| `cnj-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
+| `exr-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
+| `alg-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
+| `sol-` | nothing: a kind Enscribe has no element for, so a reference to it shows as missing |
+| `tip-` | `box:` |
+| `wrn-` | `box:` |
+| `cau-` | `box:` |
+| `imp-` | `box:` |
+| `nte-` | `box:` |
+
+Where several of R Markdown's prefixes give one of Enscribe's (`fig:`, `box:`), Enscribe has one kind for them.
+
+Every other label is renamed by the element it names: that element's prefix (a display's `eqn:`, a section's `sec:`), then the label after its own first colon (`eq:cooling` on a display is `eqn:cooling`, a section's `methods` is `sec:methods`). References and links to it follow.
 
 <sub-section | From R Markdown to Enscribe>
 
@@ -1978,7 +2007,6 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
 | `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |
-| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |
 
 **Comes across changed (degrades)**
 

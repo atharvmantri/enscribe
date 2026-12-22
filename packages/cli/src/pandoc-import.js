@@ -25,7 +25,7 @@ import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
 import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
-import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
@@ -1350,12 +1350,13 @@ function idNotItsLabel(rowId, n) {
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
   // A table with no labels, a row that makes no element, or an element with no prefix: nothing to tell.
-  const labels = INTERCHANGE[_table]?.labels;
-  if (!id || !labels || !prefix) return false;
-  // Under `labels: target`, an element's label is an id that begins with its prefix and a colon, as a renamed label
-  // does (`fig:heron`; the R Markdown table).
-  if (labels === 'target') return !id.startsWith(`${prefix}:`);
-  return !Object.entries(_labels).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
+  const { map, target } = labelRules(INTERCHANGE[_table]?.labels);
+  if (!id || (!map && !target) || !prefix) return false;
+  // Under the map, an element's label begins with a prefix the map gives its element's (`fig-heron`); under `target`, it
+  // begins with its prefix and a colon, as a renamed label does (`fig:heron`). The R Markdown table has both (#838).
+  const byMap = Boolean(map) && Object.entries(map).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
+  const byTarget = target && id.startsWith(`${prefix}:`);
+  return !byMap && !byTarget;
 }
 // ─── bookdown's forms, read by the R Markdown table ("The R Markdown table", notes/specs/interchange.md) ──────
 //
@@ -1715,9 +1716,6 @@ const CASES = {
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
-  // R Markdown's place for it, where a chunk's figure is bookdown's (`bookdown-figure-chunk`): a `fig-` label makes none.
-  // It holds where bookdown's figure does not take the chunk, which then stays a listing; where it does, it adds nothing.
-  'rmarkdown-cell-fig': (n) => /^fig-/.test(cellOptions(n).label ?? '') && !CASES['bookdown-figure-chunk'](n),
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
     if (!targets.length) return null;
@@ -2619,7 +2617,14 @@ const BUILDERS = {
         const cellOf = withoutOptions(n, options, ['label', 'fig-cap'], { header: true });
         // The cell's rows said their lines for the cell; the listing made of it, the same cell, does not say those again.
         _listingOfCell.set(cellOf, _rowsSaid.get(n) ?? new Set());
-        return framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
+        const built = framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
+        // A chunk bookdown's row reads too (`bookdown-figure-chunk`, the R Markdown table): its label for the figure,
+        // `fig:` and the chunk's label, is the figure's other label, so `\@ref(fig:fig-flow)` reaches it as `@fig-flow`
+        // does (reply 59, #838), as a reference to a display's other label reaches the display.
+        const fig = [built].flat().find((x) => x?.type === 'enscribeTag' && x.tagname === 'fig');
+        const bookdowns = _labelOf.get(n);
+        if (fig && bookdowns && bookdowns !== fig.id) fig[OTHER_LABELS] = [...(fig[OTHER_LABELS] ?? []), bookdowns];
+        return built;
       }
       const cell = (_rows.rowsOf('CodeBlock') ?? []).find((r) => r.id === 'cell');
       // The chunk's option lines that gave its label and caption leave the listing, as its header is not shown.
@@ -3399,8 +3404,15 @@ const NOT_IN_AN_ID = /[\s<>|"'\[\],]/g;
 export function renameLabels(root, labels, report = () => {}, cells = []) {
   // A label of an element another table read is renamed by that table's labels, unless the document's own map knows
   // its prefix ("LaTeX written in Markdown"); a document's table with none keeps its own labels as they are.
-  const map = labels && typeof labels === 'object' ? labels : null;
-  const ruleOf = (tag) => (tag[READ_BY] && !(map && Object.keys(map).some((p) => tag.id.startsWith(p))) ? INTERCHANGE[tag[READ_BY]]?.labels ?? null : labels);
+  const { map, target } = labelRules(labels);
+  const hasPrefix = (rules, id) => Boolean(rules.map) && Object.keys(rules.map).some((p) => id.startsWith(p));
+  // The rule that renames a label: the map, where the label has one of its prefixes; else `target`, where the table has
+  // it (the R Markdown table has both, the map first: #838); else the map, which leaves the label as it stands.
+  const ruleOf = (tag) => {
+    const rules = tag[READ_BY] && !hasPrefix({ map }, tag.id) ? labelRules(INTERCHANGE[tag[READ_BY]]?.labels) : { map, target };
+    if (hasPrefix(rules, tag.id)) return 'map';
+    return rules.target ? 'target' : rules.map ? 'map' : null;
+  };
   // A table's cells are mapped beside the tree (cellText): the renaming reaches them too.
   const all = { type: 'root', children: [root, ...cells.flat()] };
   const renamed = new Map();
@@ -3627,8 +3639,7 @@ export function convertPandoc(ast, opts = {}) {
   _marks = macroFileText(_table) !== '';
   if (!_rows) throw new Error(`pandoc-import: no table named ${opts.table} reads Pandoc's tree`);
   // The table's labels rename once the tree is mapped, by one step for a map of prefixes and for `target` (renameLabels).
-  const labels = INTERCHANGE[opts.table ?? 'pandoc'].labels;
-  _labels = labels && typeof labels === 'object' ? labels : null;
+  _labels = labelRules(INTERCHANGE[opts.table ?? 'pandoc'].labels).map;
   _takenIn = new WeakMap();
   _afterAppendix = false;
   _inAppendix = false;

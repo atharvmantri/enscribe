@@ -2379,10 +2379,11 @@ export function run_tests() {
     assert.equal(numbered(map('rmarkdown::html_document', { number_sections: { t: 'MetaBool', c: true } })), 'true', 'the author\'s true on a format that numbers none');
     assert.equal(numbered(undefined), 'unset', 'no output: nothing');
 
-    // In an `.Rmd`, a citation is a citation, as in bookdown; Quarto's map is not inherited.
+    // In an `.Rmd`, a citation whose key has one of Quarto's prefixes is a reference, as Quarto reads it (#838); any
+    // other is a citation, as in bookdown (`fig:y` has none of Quarto's prefixes).
     const cit = (id) => ({ t: 'Cite', c: [[{ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 }], [S('@x')]] });
     const mixed = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [cit('fig-x'), SP, cit('fig:y')] }] }, { table: 'rmarkdown', onDropped: () => {} });
-    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [2, 0], 'a citation in an .Rmd is a citation, whatever its key');
+    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [1, 1], 'in an .Rmd, @fig-x is a reference and @fig:y a citation');
 
     // A reference to a label the document gives is not to what code makes, even beside a chunk of the same name after
     // the label's prefix (an equation `eq:share`, a kable chunk `share`).

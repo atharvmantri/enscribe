@@ -22,11 +22,13 @@ import-note: "LaTeX written in the document (an environment, a command in a sent
 # inline expressions, which an `.Rmd` shares with a `.qmd`.
 reader: quarto.lua-smart
 
-# bookdown's labels say their kind only in part (a chunk's figure is `fig:` and the chunk's label, an equation `eq:…`, a
-# section's label its id, with no prefix), so each is renamed by the element it names, as LaTeX's are: `eq:cooling` on
-# a display is `eqn:cooling`, a section's `methods` is `sec:methods`. Quarto's map is not inherited: in an `.Rmd`, a
-# citation is a citation; bookdown's references are `\@ref(…)`.
-labels: target
+# An `.Rmd` may be written in Quarto's forms, since Quarto renders it too, and in bookdown's (ruled 2026-12-22, #838).
+# A label with one of Quarto's prefixes is read as Quarto reads it, by the Quarto table's map: `fig-cup` is `fig:cup`,
+# and `@fig-cup` is a reference. bookdown's labels say their kind only in part (a chunk's figure is `fig:` and the
+# chunk's label, an equation `eq:…`, a section's label its id, with no prefix), so every other label is renamed by the
+# element it names, as LaTeX's are: `eq:cooling` on a display is `eqn:cooling`, a section's `methods` is
+# `sec:methods`. A citation of a key with none of Quarto's prefixes is a citation; bookdown's references are `\@ref(…)`.
+labels: [quarto, target]
 
 # The output formats that number the sections unless `number_sections` says otherwise: bookdown's, all but its
 # fragments, notebooks, vignettes, slides and `tufte_html2` (bookdown 0.48.1's source: R/html.R, R/latex.R, R/word.R,
@@ -117,22 +119,7 @@ import:
       ```
     disposition: maps
     to: fig
-    note: The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).
-
-  # A chunk's figure is bookdown's in an R Markdown file (`bookdown-figure-chunk`): its `fig.cap` makes it. The Quarto
-  # table reads a cell whose label starts `fig-` as a figure (`quarto-cell-fig`, #740); here that row is overridden, so a
-  # `fig-` label alone makes none, as bookdown reads it, and a chunk with both is bookdown's figure, once.
-  - id: rmarkdown-cell-fig
-    from: CodeBlock.cell
-    variant: "whose options give a figure's label (`label: fig-…`)"
-    example: |-
-      ```{r}
-      #| label: fig-probe
-      plot(probe)
-      ```
-    disposition: maps
-    to: code-block.cell
-    note: "In R Markdown a chunk is a figure by its `fig.cap`, as bookdown makes one (`bookdown-figure-chunk`), labelled `fig:` and its label; a `fig-` label alone leaves it a listing, and this row holds there. It takes the place of the Quarto table's `quarto-cell-fig`, which reads a `.qmd`'s cells."
+    note: "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`). A chunk named as Quarto names a figure (`fig-flow`) meets the Quarto table's `quarto-cell-fig` too: the two make one figure, labelled by Quarto's map (`fig:flow`), and bookdown's label for it (`fig:fig-flow`) reaches it too, so a bookdown paper keeps its references (ruled 2026-12-22, reply 59, #838)."
 
   # ── The output format: whether it numbers the sections (`number_sections`, or the format's default).
   - id: output-number-sections

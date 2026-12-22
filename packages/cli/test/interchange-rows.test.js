@@ -57,7 +57,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SaxesParser } from 'saxes';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { INTERCHANGE, meetsSelector, excludeEachOther, isMainRow, rowDecides, loadRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, meetsSelector, excludeEachOther, isMainRow, rowDecides, loadRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
 // meetsSelector: the one statement of what each form of a selector tests; the importer tests with it too.
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
@@ -1441,9 +1441,9 @@ function checkPandocTrees(tables) {
  * vocabulary's `id_prefix`, which the engine's own test holds to DEFAULT_PREFIXES.
  */
 function labelProblems(table) {
-  if (table.labels === 'target') return [];
-  // A prefix that maps to nothing (a kind with no element) names no prefix of Enscribe's.
-  return Object.entries(table.labels ?? {}).filter(([, ours]) => ours !== null && !Object.hasOwn(DEFAULT_PREFIXES, ours.replace(/:$/, '')))
+  // A prefix that maps to nothing (a kind with no element) names no prefix of Enscribe's. A table with a map and
+  // `target` (the R Markdown table's, #838) is held by its map.
+  return Object.entries(labelRules(table.labels).map ?? {}).filter(([, ours]) => ours !== null && !Object.hasOwn(DEFAULT_PREFIXES, ours.replace(/:$/, '')))
     .map(([theirs, ours]) => `${table.format}: the label prefix "${theirs}" is renamed "${ours}", which no <ref> knows`);
 }
 
