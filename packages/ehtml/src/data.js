@@ -2040,7 +2040,7 @@ const _code = Object.freeze({
       "Pull the opaque content string from `node.content`.",
       "Honor the `language` kwarg (mapped to a `language-X` class for downstream syntax highlighters). Enscribe's own source (`enscribe`, `emd`) is `language-enscribe`, written in its parts' spans (#17).",
       "Apply id / classes on the rendered `<code>` element.",
-      "Emit a `<code>` element with the code text as a single text child.",
+      "Emit a `<code>` element with the code text as a single text child; an example of Enscribe's own source is written in its parts' spans (#17).",
       "Mirrors the inline-code handler's shape so long-form and sigil forms produce consistent output.",
     ],
     "_sourceFile": "code.md",

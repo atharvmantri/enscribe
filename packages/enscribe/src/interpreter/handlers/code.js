@@ -2,7 +2,7 @@
 //
 // Sibling of handlers/inline-code.js. The two handlers share the same
 // rendering shape (a single `<code>` element with the code text as a text
-// child); they exist as separate modules because they're registered under
+// child, or for an example of Enscribe its parts' spans, #17); they exist as separate modules because they're registered under
 // different vocab entries (`code` long-form vs `inline-code` sigil), each
 // marking its content opaque via `LANGUAGES` (the `getContentHandler` map).
 //
@@ -26,7 +26,7 @@ import { codeElementOf } from '../lib/code-props.js';
  * Handler for the `<code>` long-form / short-form-with-pipe tag.
  *
  * Reads the opaque content string and emits a `<code>` element with the
- * text as a text child. Honors the `language` kwarg (added as a
+ * text as a text child (an example of Enscribe: its parts' spans). Honors the `language` kwarg (added as a
  * `language-X` class for downstream highlighter pickup) and the standard
  * id / classes attributes. An example of Enscribe (`language=enscribe` or
  * `emd`) is `language-enscribe`, written in its parts' spans (#17).
