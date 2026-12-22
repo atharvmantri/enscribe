@@ -20,7 +20,7 @@
 //     text from node.content (same shape inline-code.js consumes) and
 //     emits a `<code>` element with the text as a child.
 
-import { buildCodeProperties } from '../lib/code-props.js';
+import { codeElementOf } from '../lib/code-props.js';
 
 /**
  * Handler for the `<code>` long-form / short-form-with-pipe tag.
@@ -28,22 +28,21 @@ import { buildCodeProperties } from '../lib/code-props.js';
  * Reads the opaque content string and emits a `<code>` element with the
  * text as a text child. Honors the `language` kwarg (added as a
  * `language-X` class for downstream highlighter pickup) and the standard
- * id / classes attributes.
+ * id / classes attributes. An example of Enscribe (`language=enscribe` or
+ * `emd`) is `language-enscribe`, written in its parts' spans (#17).
  *
  * @param {object} _state  - mdast-util-to-hast state (unused — opaque content)
  * @param {object} node    - enscribeTag with tagname "code"
  * @returns {import('hast').Element} <code> element
  */
 export function codeHandler(_state, node) {
-  const code = typeof node.content === 'string' ? node.content : '';
-  const language = node.kwargs?.language ?? null;
-  // Shared <code> property building (language class + classes + id) — #170.
-  const properties = buildCodeProperties(node, language);
+  // The shared <code> element (language class + classes + id, and its text) — #170, #17.
+  const { properties, children } = codeElementOf(node);
 
   return {
     type: 'element',
     tagName: 'code',
     properties,
-    children: [{ type: 'text', value: code }],
+    children,
   };
 }

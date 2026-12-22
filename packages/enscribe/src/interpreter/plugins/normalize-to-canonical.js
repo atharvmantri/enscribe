@@ -1593,6 +1593,28 @@ export function isBareFlag(node, word) {
 }
 
 /**
+ * A tag's language, as the gate reads it: the argument its vocabulary entry marks `role: language` (a code box's first
+ * word after its flags, a `<code>`'s `language` setting), on a tag as written or as the gate leaves it. The code renders
+ * and the walk of the source's parts ask it (source-constructs.md, "Enscribe's source on a page"); it names no tag.
+ *
+ * @param {object} node - an enscribeTag
+ * @returns {string|null}
+ */
+export function languageOf(node) {
+  const entry = VOCABULARY[canonicalTagname(node.tagname)]?.enscribe_attributes;
+  if (!entry) return null;
+  const at = (entry.positional ?? []).findIndex((p) => p?.role === 'language');
+  if (at >= 0) {
+    const word = (node.positional ?? []).filter((w) => !isBareFlag(node, w))[at];
+    if (typeof word === 'string') return word;
+  }
+  for (const [name, def] of Object.entries(entry.kwargs ?? {})) {
+    if (def?.role === 'language' && typeof node.kwargs?.[name] === 'string') return node.kwargs[name];
+  }
+  return null;
+}
+
+/**
  * The format word of a tag as written, as the gate reads it: after its bare flags are made flags
  * (promoteNodeBareBooleans), the first of its words that is left (hostFormatWord). For a reader of the tag before the
  * gate (the walk of the source's parts): `<table numbered md>`'s format word is `md`.

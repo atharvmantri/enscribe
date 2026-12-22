@@ -6,27 +6,30 @@
 // a tag's whole place, its recorded parts, its words by what it holds, Markdown's words by the node that holds them,
 // a comment, an error, and a warning for a tag the vocabulary does not know. It reads the source no second time.
 //
-// The vocabulary decides two things: a positional word's kind (its entry's `kind`: `word` or `address`; a word the
-// tag lists as a flag is a flag), and whether a tag is known. The registry of content handlers decides what a tag's
-// words are (core/dsl-registry.js, HANDLER_WORDS), and a host's format word where its format table changes them
-// (host-accept-sets.js, HOST_FORMAT_WORDS). Where they are the author's own writing that a run of its own reads (a
-// minipage's box, a `<table md>`'s rows), the walk reads them as that run does, places what it reads in the file, and
-// walks it. It reads nothing else, and names no tag: whether a tag is known, it asks `isKnownTag` (known-tags.js).
+// The vocabulary decides three things: a positional word's kind (its entry's `kind`: `word` or `address`; a word the
+// tag lists as a flag is a flag), whether a tag is known, and which of its arguments is its language (`role:
+// language`). The registry of content handlers decides what a tag's words are (core/dsl-registry.js, HANDLER_WORDS),
+// a host's format word where its format table changes them (host-accept-sets.js, HOST_FORMAT_WORDS), and a code's
+// language where it is Enscribe (wordsOfLanguage, #17). Where they are the author's own writing that a run of its own
+// reads (a minipage's box, an example of Enscribe, a `<table md>`'s rows), the walk reads them as that run does, places
+// what it reads in the file, and walks it. It reads nothing else, and names no tag: whether a tag is known, it asks
+// `isKnownTag` (known-tags.js).
 
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { getContentHandler, HANDLER_WORDS } from '../../core/dsl-registry.js';
+import { getContentHandler, HANDLER_WORDS, wordsOfLanguage } from '../../core/dsl-registry.js';
 import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
-import { canonicalTagname, isBareFlag, writtenFormatWord, contentAttributesOf } from '../plugins/normalize-to-canonical.js';
+import { canonicalTagname, isBareFlag, writtenFormatWord, contentAttributesOf, languageOf } from '../plugins/normalize-to-canonical.js';
 import { isKnownTag } from './known-tags.js';
 
 /**
  * What a tag's words are, and the run that reads them if they are the author's own writing read by a run of its own:
- * its handler's entry (HANDLER_WORDS), or its format word's where its host's format table changes it
- * (HOST_FORMAT_WORDS).
+ * its language's where its language decides it (an example of Enscribe, #17: wordsOfLanguage), its format word's where
+ * its host's format table changes it (HOST_FORMAT_WORDS), or its handler's entry (HANDLER_WORDS).
  */
 function wordsOf(node) {
+  const byLanguage = wordsOfLanguage(languageOf(node));
   const byFormat = HOST_FORMAT_WORDS.get(canonicalTagname(node.tagname))?.get(writtenFormatWord(node));
-  return byFormat ?? HANDLER_WORDS.get(node.contentHandler ?? getContentHandler(node.tagname));
+  return byLanguage ?? byFormat ?? HANDLER_WORDS.get(node.contentHandler ?? getContentHandler(node.tagname));
 }
 
 /** Markdown's words, by the node that holds them: the parts between the node's marks, or its children. */
