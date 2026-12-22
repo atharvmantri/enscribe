@@ -2440,7 +2440,10 @@ entry of Pandoc's log (below).
   each `\footnotemark` with no number adds one; a `\footnotetext` is filed under its number
   (`\footnotetext[3]{…}`), or under the count where it stands; and each mark (`\footnotemark`
   at the count, `\footnotemark[3]` at its number) takes the last words filed under its
-  number. Words filed under a number no mark has (written before any mark, after a
+  number. A number in brackets is read as Pandoc reads it (measured): digits, with spaces
+  before them or none, are that number (`[03]` and `[ 3]` are 3); any other text (`[3 ]`)
+  is a key of its own, which only a mark with the same text has. Words filed under a
+  number no mark has (written before any mark, after a
   `\footnote`, or under a number no mark gives) are dropped, and so are words that later
   words under the same number replace (two sets of words after two marks: the first is
   dropped, though LaTeX prints both). Pandoc reads no `\addtocounter` or `\setcounter`,
