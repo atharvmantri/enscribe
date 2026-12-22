@@ -98,7 +98,7 @@ shorthand_examples:
       <fig #fig:scatter | A scatter plot of the results.>
       See <ref @fig:scatter> for details.
     html_output: |
-      <figure id="fig:scatter"><figcaption><figure-label>Figure 1.</figure-label><p>A scatter plot of the results.</p></figcaption></figure>
+      <figure id="fig:scatter"><figcaption><figure-label>Figure 1.</figure-label> A scatter plot of the results.</figcaption></figure>
       <p>See <a href="#fig:scatter" class="ref">figure 1</a> for details.</p>
     notes: |
       Canonical form: @id prefix (@ references; # would declare an id on the
@@ -112,7 +112,7 @@ shorthand_examples:
       <fig #fig:scatter | A scatter plot of the results.>
       Figure <ref @fig:scatter format=number> shows the trend.
     html_output: |
-      <figure id="fig:scatter"><figcaption><figure-label>Figure 1.</figure-label><p>A scatter plot of the results.</p></figcaption></figure>
+      <figure id="fig:scatter"><figcaption><figure-label>Figure 1.</figure-label> A scatter plot of the results.</figcaption></figure>
       <p>Figure <a href="#fig:scatter" class="ref" data-ref-format="number">1</a> shows the trend.</p>
     notes: |
       format=number prints the target's number alone, for a sentence where

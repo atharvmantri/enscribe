@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -365,9 +365,9 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
-    // A table written in HTML gives its body's opening <caption> to the reading (takeLeadingCaption): one an attribute
-    // cannot hold goes back there.
-    const opening = bodyCaptionSource(node);
+    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table written in HTML, its
+    // <caption>): one an attribute cannot hold goes back there.
+    const opening = bodyChildSource(node);
     if (opening) node = { ...node, content: opening + node.content };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
@@ -625,10 +625,10 @@ function genericAttrs(node) {
 
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
- * of a caption. A part of more than one block has no such form. The one reading that makes one is a table written in
- * HTML whose body opens with a <caption> of several paragraphs, and that caption is written back there (inBody,
- * bodyCaptionSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it is
- * the marker of a node with no source form (noSourceForm).
+ * of a caption. A part of more than one block has no such form. The one reading that makes one is a body that opens
+ * with such a child (`leadingChildOf`: a table written in HTML, its <caption>), and that child is written back there
+ * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
+ * is the marker of a node with no source form (noSourceForm).
  */
 const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
 const fitsAnAttribute = (part) => {
@@ -641,14 +641,12 @@ function partSource(part) {
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
 }
-/** A table written in HTML (no format word, its body a string): the reading takes a <caption> that opens its body. */
-const isHtmlTable = (node) => node.tagname === 'table' && !node.positional?.[0] && typeof node.content === 'string';
-/** A part written back in the body, not as an attribute: an HTML table's caption an attribute cannot hold. */
-const inBody = (node, part) => isHtmlTable(node) && part?.tagname === 'caption' && !fitsAnAttribute(part);
-/** The <caption> an HTML table's body opens with, written back where the reading took it from, or ''. */
-function bodyCaptionSource(node) {
+/** A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute cannot hold. */
+const inBody = (node, part) => part?.tagname != null && leadingChildOf(node) === part.tagname && !fitsAnAttribute(part);
+/** The child a body opens with, written back where the reading took it from (its long form), or ''. */
+function bodyChildSource(node) {
   const part = (node.parts ?? []).find((p) => inBody(node, p));
-  return part ? `<caption>\n${serializeBlocks(part.content, PROSE)}\n</caption>\n` : '';
+  return part ? `<${part.tagname}>\n${serializeBlocks(part.content, PROSE)}\n</${part.tagname}>\n` : '';
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

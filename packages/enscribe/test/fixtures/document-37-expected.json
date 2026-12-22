@@ -295,71 +295,52 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "An African elephant, photographed in ",
-                              "position": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 12,
-                                  "offset": 631
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 49,
-                                  "offset": 668
-                                }
-                              }
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "i",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "Serengeti National Park",
-                                  "position": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 50,
-                                      "offset": 669
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 73,
-                                      "offset": 692
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": ".",
-                              "position": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 74,
-                                  "offset": 693
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 75,
-                                  "offset": 694
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "An African elephant, photographed in ",
                           "position": {
                             "start": {
                               "line": 19,
                               "column": 12,
                               "offset": 631
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 49,
+                              "offset": 668
+                            }
+                          }
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "i",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "Serengeti National Park",
+                              "position": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 50,
+                                  "offset": 669
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 73,
+                                  "offset": 692
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": ".",
+                          "position": {
+                            "start": {
+                              "line": 19,
+                              "column": 74,
+                              "offset": 693
                             },
                             "end": {
                               "line": 19,
@@ -444,15 +425,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A zebra in the savanna."
-                            }
-                          ]
+                          "type": "text",
+                          "value": "A zebra in the savanna."
                         }
                       ]
                     }
@@ -574,71 +548,52 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A summary of our ",
-                              "position": {
-                                "start": {
-                                  "line": 34,
-                                  "column": 12,
-                                  "offset": 1154
-                                },
-                                "end": {
-                                  "line": 34,
-                                  "column": 29,
-                                  "offset": 1171
-                                }
-                              }
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "b",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "methods",
-                                  "position": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 31,
-                                      "offset": 1173
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 38,
-                                      "offset": 1180
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " section.",
-                              "position": {
-                                "start": {
-                                  "line": 34,
-                                  "column": 40,
-                                  "offset": 1182
-                                },
-                                "end": {
-                                  "line": 34,
-                                  "column": 49,
-                                  "offset": 1191
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A summary of our ",
                           "position": {
                             "start": {
                               "line": 34,
                               "column": 12,
                               "offset": 1154
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 29,
+                              "offset": 1171
+                            }
+                          }
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "b",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "methods",
+                              "position": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 31,
+                                  "offset": 1173
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 38,
+                                  "offset": 1180
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": " section.",
+                          "position": {
+                            "start": {
+                              "line": 34,
+                              "column": 40,
+                              "offset": 1182
                             },
                             "end": {
                               "line": 34,
@@ -1013,15 +968,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Numbered frame"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "Numbered frame"
                         }
                       ]
                     }
@@ -1213,27 +1161,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A plot caption.",
-                              "position": {
-                                "start": {
-                                  "line": 60,
-                                  "column": 42,
-                                  "offset": 2005
-                                },
-                                "end": {
-                                  "line": 60,
-                                  "column": 57,
-                                  "offset": 2020
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A plot caption.",
                           "position": {
                             "start": {
                               "line": 60,

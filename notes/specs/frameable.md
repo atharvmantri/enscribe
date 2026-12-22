@@ -55,7 +55,8 @@ Every frameable element carries the identical attribute set:
   frameable *body* — `<fig>` / `<frame>` — are **flow**, so a single-paragraph caption or body wraps
   in `<p>`, identically across the `<caption>` child / pipe-content / `caption=` kwarg authoring forms
   (#326). See the content-model states in `notes/specs/shape-tokens.md` §"Content model and
-  single-paragraph wrapping".)
+  single-paragraph wrapping". That is the tree. On the page, a caption of one paragraph stands on its
+  label's line, its words with no `<p>` of their own ("Rendering and the build", below).)
 - **`border`** — optional outline box. `+border` / `-border` (or
   `border=true|false`) toggle it; the render convention is the
   `frameable-border` class, which theme stylesheets draw.
@@ -362,11 +363,14 @@ the construct, never an inner element nested in an outer one:
   with the title as `<figcaption class="title">` (top) and the caption as
   `<figcaption>` (bottom, with the number-label folded in). Table-family members
   (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`; external DSLs
-  (`<diagram>`) place a sibling `<figcaption>`. A table's caption of one paragraph
-  stands on its label's line, "Table 1. Its caption", whichever spelling gave it
-  (`caption=` on a table that ends in `/>` or in `</table>`, a `<caption>`); a
-  caption of several paragraphs keeps them (#859). A figure's caption keeps its
-  paragraph.
+  (`<diagram>`) place a sibling `<figcaption>`. A caption of one paragraph stands
+  on its label's line, "Figure 3. Compilation flow", "Table 1. Its caption", for a
+  figure, a table, a drawing, a diagram and a minipage alike, and whichever
+  spelling gave it (`caption=`, a `<caption>` child, a figure's words after `|`):
+  its words follow the label, with no `<p>` of their own. A caption of several
+  paragraphs keeps them (#859; ruled for every exhibit on 2026-12-18, reply 55).
+  One rule does it, where the caption is built (`buildCaptionEl`). An unnumbered
+  exhibit's caption of one paragraph is its words alone, by the same rule.
 - **`<aside>`** keeps the semantic `<aside>` element. Its title and caption are
   `<p class="title">` (top) and `<p class="caption">` (bottom) — the same
   `.title` / `.caption` styling hooks the figure family uses, because

@@ -2098,27 +2098,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "One octave of a piano keyboard.",
-                              "position": {
-                                "start": {
-                                  "line": 31,
-                                  "column": 39,
-                                  "offset": 1362
-                                },
-                                "end": {
-                                  "line": 31,
-                                  "column": 70,
-                                  "offset": 1393
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "One octave of a piano keyboard.",
                           "position": {
                             "start": {
                               "line": 31,
@@ -4098,15 +4079,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "From pitch to perceived interval."
-                            }
-                          ]
+                          "type": "text",
+                          "value": "From pitch to perceived interval."
                         }
                       ]
                     }
@@ -4188,15 +4162,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Twinkle, Twinkle, Little Star."
-                            }
-                          ]
+                          "type": "text",
+                          "value": "Twinkle, Twinkle, Little Star."
                         }
                       ]
                     }

@@ -89,7 +89,7 @@ shorthand_examples:
       <fig #fig:left src="left.png" | Left panel.>
       <fig #fig:right src="right.png" | Right panel.>
       >
-    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label><p>Side-by-side comparison</p></figcaption></figure>'
+    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label> Left panel.</figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label> Right panel.</figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
     notes: |
       Numbered by its label. It counts in its own
       "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
@@ -103,7 +103,7 @@ shorthand_examples:
 
       <fig src="left.png" | A panel.>
       >
-    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>A panel.</p></figcaption></figure></figure>'
+    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label> A panel.</figcaption></figure></figure>'
     notes: |
       A minipage numbers its contents by its own numbering settings. The
       document's numbering settings (`number-figures`, `number-equations`, …) do
