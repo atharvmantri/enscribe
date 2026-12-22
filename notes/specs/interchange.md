@@ -1027,7 +1027,8 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   It never takes one of them quietly. The table of Pandoc's
   tree has one decider for the works a document holds (`meta-references-works` with
   `meta-references-markup`), and one for `\appendix` ("The table of Pandoc's tree"):
-  `header-nested` with `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
+  `header-nested` with `header-appendix`, the heading marked as an appendix
+  (`header-appendix-marked`) and the rows of the headings under an appendix (`header-appendix-2`,
   `-3`, `-4`, `-deep`).
 - **What a row takes in.** The element a row decides is built from some of what its
   node holds, and holds the rest as its children. What it is built from takes no row of
@@ -1488,7 +1489,16 @@ are kept.
   since the headings after it build them.
   `header-appendix` makes such a heading an `<appendix>` (a `book-part` of type
   `appendix`) with the heading's id, and what follows it is the appendix's, up to the
-  next first-level heading. **The headings under an appendix** are read one level up, as
+  next first-level heading. **A heading marked as an appendix** (`{.appendix}`, the mark
+  Quarto and R Markdown's distill give one) is one too, at whatever level it stands, with the
+  result `\appendix` gives (`header-appendix-marked`, ruled 2026-12-22, reply 58, #758): an
+  `<appendix>` with the heading's id, and the headings under it read one level up, as below.
+  The mark is spent on the appendix, so the run does not say a heading's class was lost. Its
+  appendix ends at the next heading of its level or above that is not marked, which is read
+  at its own level again; after `\appendix` none ends, since every first-level heading is an
+  appendix. The row is in the table of Pandoc's tree, so every format whose reader gives a
+  heading's classes reads it, and it is decided together with the other heading rows below.
+  **The headings under an appendix** are read one level up, as
   Enscribe's export writes them (an appendix's `<section>`, A.1, is written `##`): once a
   block has taken `header-appendix`, `##` is a `<section>` of the appendix
   (`header-appendix-2`), `###` a `<sub-section>` (`header-appendix-3`), `####` a

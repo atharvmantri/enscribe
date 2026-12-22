@@ -1035,6 +1035,31 @@ export function run_tests() {
     console.log('PASS: pandoc-import — LaTeX: what Pandoc\'s reader leaves out, from its log, one line for each command or file with its lines; the preamble\'s settings and the packages counted; comments counted');
   }
 
+  // A heading marked as an appendix (`{.appendix}`, the mark Quarto and R Markdown's distill give one) is an appendix, with
+  // the result `\appendix` gives: the headings under it are read one level up, and the next heading of its level or above
+  // that is not marked ends it (#758; interchange.md, "`\appendix`"). The mark is spent on the appendix: no line says a
+  // heading's class was lost.
+  {
+    const H = (level, id, words, classes = []) => ({ t: 'Header', c: [level, [id, classes, []], [S(words)]] });
+    const P = (words) => ({ t: 'Para', c: [S(words)] });
+    const emdOf = (table, blocks) => {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(m) });
+      return { said, emd: writeImported(structuredClone(tree), new VFile({ path: 'a.emd' }), null).replace(/^<config [^\n]*\n\n/, '') };
+    };
+    for (const table of ['quarto', 'rmarkdown', 'pandoc']) {
+      const first = emdOf(table, [H(1, 'intro', 'Intro'), P('Text.'), H(1, 'app-form', 'The form', ['appendix']), P('Form.'),
+        H(2, 'part-one', 'Part one'), P('Sub.'), H(1, 'after', 'After'), P('More.'), H(2, 'after-part', 'After part'), P('Last.')]);
+      assert.match(first.emd, /<book-part #app-form type=appendix \| The form>\n\nForm\.\n\n<section #part-one \| Part one>\n\nSub\./, `${table}: the marked heading is an appendix, and the heading under it a section of it:\n${first.emd}`);
+      assert.match(first.emd, /<section #after \| After>\n\nMore\.\n\n<sub-section #after-part \| After part>/, `${table}: the next unmarked heading of its level ends the appendix:\n${first.emd}`);
+      assert.ok(!first.said.some((m) => /classes/.test(m)), `${table}: no line says the class was lost: ${JSON.stringify(first.said)}`);
+      // A document whose sections are `##`: the marked `##` is the appendix, and its `###` is read one level up.
+      const second = emdOf(table, [H(2, 'a', 'A'), P('Text.'), H(2, 'app', 'App', ['appendix']), P('Form.'), H(3, 'sub', 'Sub'), P('Sub.')]);
+      assert.match(second.emd, /<sub-section #a \| A>\n\nText\.\n\n<book-part #app type=appendix \| App>\n\nForm\.\n\n<sub-section #sub \| Sub>/, `${table}: at the second level:\n${second.emd}`);
+    }
+    console.log('PASS: pandoc-import (#758) — a heading marked as an appendix is an appendix, its headings read one level up, until the next unmarked heading of its level');
+  }
+
   // A picture in a format browsers do not show is said in one line, whatever the format it is read from (#707, #749).
   {
     const picture = (src) => ({ t: 'Figure', c: [A(), [null, [{ t: 'Plain', c: [S('A plot.')] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [], [src, '']] }] }]] });
