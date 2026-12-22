@@ -377,6 +377,25 @@ the construct, never an inner element nested in an outer one:
   `<figcaption>` is invalid outside `<figure>`. The `frameable-border` class
   (default on for boxed prose) draws the box.
 
+**Every exhibit's label has one look.** "Figure 1.", "Table 1.", "Box 1." and
+"Minipage 1." are bold, with a small space after them, whichever exhibit holds
+them (ruled 2026-12-21, reply 56). The label element is named after the
+exhibit's word in the label (`formatLabel`: "Figure" gives `<figure-label>`), and
+a stylesheet cannot pick elements by the end of their name. So the one rule in
+`default.css` is made from the words the frameable code labels with
+(`EXHIBIT_LABELS`, from `KIND_META`), by `scripts/gen-label-rule.mjs`, and the
+gate checks it (`check:labels`): an exhibit with a new word gets the look with no
+name added by hand. The same list tells the page formatter that these elements
+sit in a line of text. A statement's label (`<theorem-label>`, …) has a look of
+its own: bold, with no space after, because its head carries the space. The same
+script makes that second rule's list from the vocabulary's category of
+statements (`theorem-family`), through the words the statement handler labels
+with (`STATEMENT_LABELS`; ruled 2026-12-21, reply 57), and the page formatter
+takes those names from the same source. The hover preview shows a figure or a
+table without its label: the script that runs in the reader's browser cannot
+import `EXHIBIT_LABELS`, so the names are filled into it where it is read
+(`hover-preview-assets.js`), for the page and for the browser bundle alike.
+
 ## Resolved sub-questions
 
 These were the genuinely-undecided points; the #31 build resolved them:

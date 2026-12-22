@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['export']);
+const NOT_YET = new Set([]);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -420,11 +420,16 @@ export function run_tests() {
     assert.strictEqual(code, 0, said);
     assert.match(text, /: Cost in \$\\alpha\$ units/, text);
   }, { pandoc: true });
-  // A theorem's name is an attribute of Quarto's block (`name=`), a string: its Markdown has to be written (commit 8).
-  check('export', 'Quarto: a theorem\'s name is written as Markdown, its mathematics set', () => {
+  // A theorem's name is the block's first heading, which Quarto prints as its title, for every name (ruled 2026-12-18,
+  // reply 55; interchange.md, "The Quarto table"), and the import reads it back as the name.
+  check('export', 'Quarto: a theorem\'s name is the block\'s first heading, its mathematics written, and it reads back', () => {
     const { code, text, said } = exported(`<meta type=article title="T" />\n\n<theorem #thm:b name="Bound on $x$" | Body.>\n`, 'quarto');
     assert.strictEqual(code, 0, said);
-    assert.match(text, /name="Bound on \$x\$"/, text);
+    assert.match(text, /::: \{#thm-b\}\s*## Bound on \$x\$\s/, text);
+    assert.doesNotMatch(text, /name=/, text);
+    const back = imported({ 'a.qmd': text }, 'a.qmd');
+    assert.strictEqual(back.code, 0, back.said);
+    assert.match(back.emd, /<theorem #thm:b>\s*<name \| Bound on <\$x\$>>/, back.emd);
   }, { pandoc: true });
 
   // ── Condition 10: a code block's caption ──

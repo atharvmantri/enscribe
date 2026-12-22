@@ -141,18 +141,43 @@ export const LANGUAGES = new Map([
   ['minipage', 'minipage'],
 ]);
 
-/** The languages that are math, and those whose content may be Enscribe's own writing, read in its turn. */
-const MATH = new Set(['math', 'math-display']);
-const ENSCRIBE = new Set(['table', 'minipage']);
-
 /**
- * What the content of each tag and sigil that is read as it stands is, for a reader of the source who does not parse
- * it (the page editor): `math`, or `code`: code, data or a diagram. A new language above is `code` with nothing more
- * to do. Those that may hold Enscribe's own writing are not in it.
+ * What each handler's words are, to a reader of the source (the editor's colours; source-constructs.md, "The list the
+ * editor gets"): the author's own Enscribe and Markdown (`words`), `code`, `math`, `data`, or another language
+ * (`language`). Where they are the author's own writing that a run of its own reads, `run` names the run: a minipage's
+ * box (`box`), read in a pipeline run of its own. Every handler above has an entry (checked below): a new language
+ * says what its words are. A host's format word may change them: a `<table md>`'s rows are the author's own, read as a
+ * table's rows (interpreter/lib/host-accept-sets.js, HOST_FORMAT_WORDS, from the table's own format table).
  */
-export const VERBATIM_KINDS = new Map([...LANGUAGES]
-  .filter(([, handler]) => !ENSCRIBE.has(handler))
-  .map(([name, handler]) => [name, MATH.has(handler) ? 'math' : 'code']));
+export const HANDLER_WORDS = new Map([
+  ['default', { words: 'words' }],
+  ['math', { words: 'math' }],
+  ['math-display', { words: 'math' }],
+  ['code', { words: 'code' }],
+  ['code-block', { words: 'code' }],
+  ['csv', { words: 'data' }],
+  ['tsv', { words: 'data' }],
+  ['table', { words: 'data' }],
+  ['library', { words: 'data' }],
+  ['dataset', { words: 'data' }],
+  ['diagram', { words: 'language' }],
+  ['svg', { words: 'language' }],
+  // The external-library DSLs (mermaid, abc): derived from the registration seeds, as their LANGUAGES rows are.
+  ...deriveDslLanguageEntries().map(([, handler]) => [handler, { words: 'language' }]),
+  ['minipage', { words: 'words', run: 'box' }],
+]);
+
+{
+  const handlers = new Set(['default', ...LANGUAGES.values()]);
+  const unsaid = [...handlers].filter((handler) => !HANDLER_WORDS.has(handler));
+  if (unsaid.length) throw new Error(`dsl-registry: the handler(s) ${unsaid.join(', ')} do not say what their words are (HANDLER_WORDS).`);
+  const left = [...HANDLER_WORDS.keys()].filter((handler) => !handlers.has(handler));
+  if (left.length) throw new Error(`dsl-registry: HANDLER_WORDS has an entry for ${left.join(', ')}, which no tag is read by.`);
+  const WORDS = new Set(['words', 'code', 'math', 'data', 'language']);
+  const RUNS = new Set([undefined, 'box', 'rows']);
+  const wrong = [...HANDLER_WORDS].filter(([, entry]) => !WORDS.has(entry.words) || !RUNS.has(entry.run)).map(([handler]) => handler);
+  if (wrong.length) throw new Error(`dsl-registry: HANDLER_WORDS says something unknown for ${wrong.join(', ')} (words: ${[...WORDS].join(', ')}; run: box or rows).`);
+}
 
 /**
  * Look up the content handler for a tag name.

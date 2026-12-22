@@ -276,6 +276,23 @@ const isStatement = (n) => VOCABULARY[n.tagname]?.category === 'theorem-family';
  */
 const partOf = (n, name) => [...(Array.isArray(n.parts) ? n.parts : []), ...(typeof n.content === 'string' ? [] : children(n))].find((c) => isTagNamed(c, name));
 
+/**
+ * A statement's name, as its block's first heading (interchange.md, "The Quarto table"; ruled 2026-12-18, reply 55):
+ * where a row the statement takes maps its name (its `from` tests `name`) and none of them writes a `name` attribute
+ * (no `to` tests it; the rows of one node, as attributesFor gathers them), the name stands first in the block, a
+ * heading holding its content. Quarto prints it as the statement's title. A row whose `to` writes the attribute
+ * (Pandoc's tree, `Div.theorem[name]`) keeps it there.
+ */
+function nameAsHeading(n, at, taken) {
+  const rows = taken ? [taken.deciding, ...(taken.also ?? []), ...(taken.adding ?? [])].filter(Boolean) : [];
+  const testsName = (selector) => (selector?.attrs ?? []).some((x) => x.name === 'name');
+  if (n?.type !== 'enscribeTag' || !isStatement(n) || !rows.some((r) => testsName(r.selectors.from))
+    || rows.some((r) => r.to && r.to !== 'text' && testsName(r.selectors.to))) return [];
+  const name = partOf(n, 'name');
+  const inlines = name ? mapNodes(children(name), { ...at, inline: true }) : [];
+  return inlines.length ? [{ t: 'Header', c: [2, ['', [], []], inlines] }] : [];
+}
+
 const attr = (a) => [a.id ?? '', a.classes, a.kv];
 
 /** Pandoc's text of a run of words: a Str for each word, a Space (or a SoftBreak across a line) between. */
@@ -1317,7 +1334,7 @@ const BUILDERS = {
   },
   Note: (n, at) => ({ t: 'Note', c: blocksOf(n, at) }),
   Span: (n, at, a) => marked(n, at, (c, first) => ({ t: 'Span', c: [pieceAttr(a, first), c] })),
-  Div: (n, at, a) => ({ t: 'Div', c: [attr(a), blocksOf(n, at)] }),
+  Div: (n, at, a, taken) => ({ t: 'Div', c: [attr(a), [...nameAsHeading(n, at, taken), ...blocksOf(n, at)]] }),
   // A list: built from its items, each the blocks it holds; a tight list's paragraphs are Plain.
   BulletList: (n, at) => ({ t: 'BulletList', c: itemsOf(n, at) }),
   OrderedList: (n, at, a) => ({ t: 'OrderedList', c: [[Number(a.fields.start ?? 1), { t: a.fields.style ?? 'Decimal' }, { t: 'Period' }], itemsOf(n, at)] }),

@@ -29,7 +29,7 @@ import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
 import { textAfterOpener } from '../core/code-block-text.js'
-import { placesFrom } from '../core/content-places.js'
+import { placeAt, placesFrom } from '../core/content-places.js'
 
 /**
  * The tag the `<^ …>` footnote sigil means (#416): the one statement of that mapping. The desugar
@@ -64,6 +64,10 @@ export function enscribeFromMarkdown() {
       enscribeTag: enterEnscribeTag,
       enscribeLongFormTag: enterEnscribeLongFormTag,
       tableHead: enterPipeTableHead,
+      // Markdown's marks (#815; source-constructs.md): recorded when each token opens, as the tree builder handles the
+      // closing of some of them itself (a heading's `#` sets its depth).
+      ...Object.fromEntries(MARKDOWN_MARK_TOKENS.map((type) => [type, enterMarkdownMark])),
+      escapeMarker: enterEscapeMarker,
     },
     exit: {
       enscribeItemPrefix: exitEnscribeItemPrefix,
@@ -80,6 +84,8 @@ export function enscribeFromMarkdown() {
       // node.content includes the newlines, not just the line text, and so that a
       // tag's record says where each of its lines stands.
       lineEnding: exitLineEnding,
+      // An ordered list's number, a mark with the `.` or `)` after it (#815). The tree builder reads it on its opening.
+      listItemValue: exitListItemValue,
     },
   }
 }
@@ -178,8 +184,21 @@ function exitEnscribeTag(token) {
   // G1a's SuperscriptShortcut / SubscriptShortcut grammar rules field-for-field.
   if (source[0] === '^' || source[0] === '_') {
     buildShortcutNode(node, source)
-    // Its words begin after the mark and the brace.
-    if (node.type === 'enscribeTag') node.contentPlaces = placesFrom(recordOf(pieces, this.data.inTable), 2)
+    // With no closing brace, its opening is the error, as a tag's with no closer is (#815).
+    if (node.subtype === 'unterminated-shortcut') {
+      const record = recordOf(pieces, this.data.inTable)
+      node.constructs = [{ kind: 'error', start: placeAt(record, 0), end: placeAt(record, 2) }]
+    }
+    // Its words begin after the mark and the brace; its signs are the mark with the brace, and the closing brace.
+    if (node.type === 'enscribeTag') {
+      const record = recordOf(pieces, this.data.inTable)
+      node.contentPlaces = placesFrom(record, 2)
+      node.constructs = [
+        { kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) },
+        { kind: 'words', start: placeAt(record, 2), end: placeAt(record, source.length - 1) },
+        { kind: 'sign', start: placeAt(record, source.length - 1), end: placeAt(record, source.length) },
+      ]
+    }
     this.exit(token)
     return
   }
@@ -189,6 +208,7 @@ function exitEnscribeTag(token) {
   // container's marker is, without Peggy; it has no list to belong to (lists.md, "Recognition").
   if (source.startsWith('<li>') || source.startsWith('<->') || source.startsWith('<*>')) {
     buildItemMarkerNode(node, source)
+    node.constructs = [{ kind: 'sign', start: point(token.start), end: point(token.end) }]
     this.exit(token)
     return
   }
@@ -231,12 +251,16 @@ function exitEnscribeTag(token) {
   try {
     // `contentAt`: where the grammar began reading the tag's words, in `parseSource` (#524).
     const { typedContent, contentAt, ...parsed } = peggyParse(parseSource)
+    // Markdown's marks recorded on the tag while it was open (a quotation's `>` on its later lines) are its too.
+    const marks = node.constructs ?? []
     Object.assign(node, parsed)
-    if (contentAt && node.content != null) {
-      // The footnote sign's words stand where they stand in `source`, behind `<^` where the grammar read `<note |`.
-      const shift = parseSource.length - source.length
-      node.contentPlaces = placesFrom(recordOf(pieces, this.data.inTable), contentAt.offset - shift)
-    }
+    const record = recordOf(pieces, this.data.inTable)
+    // The footnote sign's words stand where they stand in `source`, behind `<^` where the grammar read `<note |`.
+    const shift = parseSource.length - source.length
+    if (contentAt && node.content != null) node.contentPlaces = placesFrom(record, contentAt.offset - shift)
+    // The tag's parts, as the grammar read them, placed in the file (#815). The footnote sign's opening is its `<^`.
+    node.constructs = [...marks, ...partsInFile(parsed.constructs ?? [], record, shift, this.data.inTable)]
+    if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) })
     // Set contentHandler for all short-form tags (named and sigil). The grammar
     // doesn't call getContentHandler; we do it here, mirroring the long-form path.
     if (node.tagname) {
@@ -253,6 +277,11 @@ function exitEnscribeTag(token) {
       if (node.contentHandler !== 'default' && typedContent !== undefined) node.content = typedContent
       if (node.contentHandler === 'code-block' && typeof node.content === 'string') keepTextAfterOpener(node)
     }
+    // Its words, from where they begin to where its closer begins.
+    if (node.contentPlaces && node.content != null) {
+      const closer = node.constructs[node.constructs.length - 1]
+      node.constructs.push({ kind: 'words', start: placeAt(node.contentPlaces, 0), end: closer.start })
+    }
   } catch (err) {
     // Malformed construct: the micromark finder accepted the boundaries but
     // the grammar rejected the interior. Preserve source for diagnostics — as the
@@ -262,6 +291,45 @@ function exitEnscribeTag(token) {
     node.error = err.message
   }
   this.exit(token)
+}
+
+// ─── Markdown's marks (#815; source-constructs.md) ─────────────────────────
+// micromark has a token for each of Markdown's marks; the tree keeps none. Each is recorded, when its token opens, on
+// the node that is open then (the emphasis node for its `*`, the heading for its `#`, the list item for its marker, the
+// paragraph around a quotation's `>` on a later line), and the one mover moves it with that node.
+
+const MARKDOWN_MARK_TOKENS = [
+  'emphasisSequence', 'strongSequence', 'strikethroughSequence', 'atxHeadingSequence', 'setextHeadingLineSequence',
+  'listItemMarker', 'blockQuoteMarker', 'tableCellDivider', 'tableDelimiterMarker', 'tableDelimiterFiller',
+  'codeFencedFenceSequence', 'codeTextSequence', 'mathTextSequence', 'mathFlowFenceSequence', 'thematicBreakSequence',
+  'gfmFootnoteCallLabelMarker', 'gfmFootnoteCallMarker', 'gfmFootnoteDefinitionLabelMarker',
+  'gfmFootnoteDefinitionMarker', 'definitionMarker', 'taskListCheckMarker',
+]
+
+function enterMarkdownMark(token) {
+  const node = openNode(this)
+  ;(node.constructs ??= []).push({ kind: 'md-mark', start: point(token.start), end: point(token.end) })
+}
+
+function exitListItemValue(token) {
+  const node = openNode(this)
+  ;(node.constructs ??= []).push({ kind: 'md-mark', start: point(token.start), end: point(token.end) })
+}
+
+/** An escape: its `\` and the one character it escapes. */
+function enterEscapeMarker(token) {
+  const node = openNode(this)
+  const end = point(token.end)
+  ;(node.constructs ??= []).push({ kind: 'escape', start: point(token.start), end: { ...end, column: end.column + 1, offset: end.offset + 1 } })
+}
+
+/**
+ * The node open now: the last on the stack that is not the tree builder's `fragment`, which it opens to gather a code
+ * span's or math's text and throws away.
+ */
+function openNode(context) {
+  for (let i = context.stack.length - 1; i > 0; i--) if (context.stack[i].type !== 'fragment') return context.stack[i]
+  return context.stack[0]
 }
 
 // ─── Where a tag's words stand (#524) ───────────────────────────────────────
@@ -309,6 +377,41 @@ function recordOf(pieces, inTable) {
     at += own.length - taken
   }
   return places
+}
+
+/**
+ * A tag's parts as the grammar read them, placed in the file (#815; source-constructs.md): each span of the source the
+ * grammar read, through the tag's record. `shift` characters of that source stand for none of the file's (the
+ * footnote sign's `<^`, read as `<note |`): parts there are not the author's. In a table's cell the bar is written `\|`,
+ * and its backslash, the table's, is part of the bar.
+ */
+function partsInFile(parts, record, shift, inTable) {
+  const placed = []
+  for (const part of parts) {
+    if (shift && part.start.offset < shift + 2) continue
+    let start = placeAt(record, part.start.offset - shift)
+    const end = placeAt(record, part.end.offset - shift)
+    if (inTable && part.kind === 'bar') start = { line: start.line, column: start.column - 1, offset: start.offset - 1 }
+    placed.push({ ...part, start, end })
+  }
+  return placed
+}
+
+/**
+ * The pieces of a long form's opening, for its record: its lines, and the line endings between them. A line ending's
+ * token ends at the start of the next line, before a quotation's `>` or a list item's indent; where that line's own
+ * text begins, the finder notes on it (`next`; syntax.js, scanOpenAttrs), as a short tag's lines begin at their chunks.
+ */
+function openerPieces(raw, token, ends) {
+  const lines = raw.split(/\r\n|\r|\n/)
+  const pieces = []
+  lines.forEach((text, i) => {
+    const start = i === 0 ? token.start : (ends[i - 1].next ?? ends[i - 1].end)
+    const end = i < ends.length ? ends[i].start : token.end
+    pieces.push({ text, start, end })
+    if (i < ends.length) pieces.push({ text: ends[i].text, start: ends[i].start, lineEnding: true })
+  })
+  return pieces
 }
 
 /** The index of the text whose record is `places` at which the file's `filePoint` stands. */
@@ -423,8 +526,10 @@ function enterEnscribeItem(token) {
 function exitEnscribeItemPrefix(token) {
   const item = this.stack[this.stack.length - 1]
   const marker = { type: 'enscribeTag' }
-  buildItemMarkerNode(marker, this.sliceSerialize(token).trimEnd())
+  const written = this.sliceSerialize(token).trimEnd()
+  buildItemMarkerNode(marker, written)
   marker.position = { start: { ...token.start }, end: { ...token.end } }
+  marker.constructs = [{ kind: 'sign', start: point(token.start), end: { ...point(token.start), column: token.start.column + written.length, offset: token.start.offset + written.length } }]
   item.children.push(marker)
 }
 
@@ -463,10 +568,15 @@ function exitEnscribeLongFormOpen(token) {
   node._contentStart = point(token.end)
   const rawOpen = this.sliceSerialize(token)
   const openSource = tableCellSource(this, rawOpen)
+  const openEnds = node._openEnds ?? []
+  delete node._openEnds
   try {
     // The opening tag `<tagname attrs>` is a valid short-form named tag.
     // Parse it with Peggy to extract tagname and all attribute fields.
     const parsed = peggyParse(openSource)
+    // Its parts, placed in the file by the opening's own record: its lines, and the line endings between them (#815).
+    // Markdown's marks recorded on it while it was open (a quotation's `>` on its later lines) are its too.
+    node.constructs = [...(node.constructs ?? []), ...partsInFile(parsed.constructs ?? [], recordOf(openerPieces(rawOpen, token, openEnds), this.data.inTable), 0, this.data.inTable)]
     node.tagname = parsed.tagname
     node.positional = parsed.positional
     node.booleans = parsed.booleans
@@ -521,6 +631,12 @@ function exitLineEnding(token) {
     return
   }
 
+  // Case 1a: inside a long form's opening — where its lines end and begin, for its parts' places (#815).
+  if (node?.type === 'enscribeTag' && node.form === 'long' && node._inOpener) {
+    ;(node._openEnds ??= []).push({ text: this.sliceSerialize(token), start: token.start, end: token.end, next: token._enscribeNextLine })
+    return
+  }
+
   // Case 1b: inside a short tag — one of its pieces (#524).
   if (Array.isArray(node?._pieces)) {
     node._pieces.push({ text: this.sliceSerialize(token), start: token.start, lineEnding: true })
@@ -556,6 +672,19 @@ function exitLineEnding(token) {
 function exitEnscribeLongFormClose(token) {
   const node = this.stack[this.stack.length - 1]
   node._hasClose = true
+  // Its parts: `</`, the name, `>` (#815), and the tag's words end where it begins.
+  const text = this.sliceSerialize(token)
+  const open = text.indexOf('</')
+  const close = text.indexOf('>', open)
+  if (node.constructs && open !== -1 && close !== -1) {
+    const at = (i) => ({ line: token.start.line, column: token.start.column + i, offset: token.start.offset + i })
+    if (node.contentPlaces?.length && node.content) node.constructs.push({ kind: 'words', start: placeAt(node.contentPlaces, 0), end: at(open) })
+    node.constructs.push(
+      { kind: 'bracket', start: at(open), end: at(open + 2) },
+      { kind: 'tag-name', start: at(open + 2), end: at(close) },
+      { kind: 'bracket', start: at(close), end: at(close + 1) },
+    )
+  }
 }
 
 function exitEnscribeLongFormTag(token) {

@@ -14,6 +14,7 @@ enscribe_attributes:
     maps_to: class
   positional:
     - name: environment
+      kind: word
       values: [equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix]
       notes: |
         The LaTeX environment whose body the display's content is; no word means

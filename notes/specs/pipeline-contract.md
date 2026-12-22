@@ -34,9 +34,13 @@ Its sibling, the `walk-budget` test, pins the shared-walker traversal count — 
 
 ## Plugin roster
 
-The plugins registered on `enscribeInterpreter`, in **registration order** (the
-authority is the `this.use(...)` sequence in
-`packages/enscribe/src/interpreter/index.js`). Step numbers use the interpreter's
+The plugins registered on `enscribeInterpreter`, in **registration order**.
+`enscribeInterpreter` registers two named stages, `enscribeReading` (steps 0a to 1)
+and then `enscribeRendering` (steps 1.2 to 12.5) (`pipeline.md`, "Stages 1 and 2: the
+reading"); each stage registers its plugins. The stages are not plugins of the roster:
+the authority is the `this.use(...)` sequence of each stage in
+`packages/enscribe/src/interpreter/index.js`, in the order `enscribeInterpreter`
+registers the stages (`scripts/check-pipeline-roster.mjs` reads it so). Step numbers use the interpreter's
 fractional convention — integers are the original steps; fractional steps mark
 plugins inserted between them, so §3's step references stay stable. Phase legend:
 **0** Normalize · **1** Discovery · **2** Structural · **3** Semantic · **compile**.

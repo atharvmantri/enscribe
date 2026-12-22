@@ -119,9 +119,8 @@ import { run as runTableCellPipe } from './table-cell-pipe.test.js';
 import { run as runTableHeaderCells } from './table-header-cells.test.js';
 import { run as runFormatNeutrality } from './format-neutrality.test.js';
 import { run as runShellAssets } from './shell-assets.test.js';
-import { run as runEditorLiteral } from './editor-literal.test.js';
-import { run as runEditorMarks } from './editor-marks.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
+import { run as runSourceConstructs } from './source-constructs.test.js';
 import { run as runEmitShell } from './emit-shell.test.js';
 import { runForTest as runPredicateHarness } from './coverage/predicate-harness.mjs';
 import { run as runSpecDataDrift } from './coverage/spec-data.test.js';
@@ -261,9 +260,8 @@ const suites = [
   ['table-header-cells',           runTableHeaderCells],
   ['format-neutrality',            runFormatNeutrality],
   ['shell-assets',                 runShellAssets],
-  ['editor-literal',               runEditorLiteral],
-  ['editor-marks',                 runEditorMarks],
   ['content-places',               runContentPlaces],
+  ['source-constructs',            runSourceConstructs],
   ['emit-shell',                   runEmitShell],
   ['coverage/spec-data-drift',     runSpecDataDrift],
   ['coverage/predicate-harness',   runPredicateHarness],

@@ -20,7 +20,7 @@
 // — see `format-words.md` and the svg note in `dsl-registry.js`.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { TABLE_FORMATS } from '../handlers/table.js';
+import { TABLE_FORMATS, isMarkdownTableFormat } from '../handlers/table.js';
 import { deriveDslHostMemberships } from '../../core/dsl-registrations.js';
 import { MATH_ENVIRONMENTS } from '../../core/math-environments.js';
 
@@ -46,6 +46,16 @@ export const HOST_ACCEPT_SETS = new Map([
   // #543: the display-math host admits LaTeX's environment words. Its accept-set is the
   // keys of the one table that says what each word means (core/math-environments.js).
   ['display-math', new Set(MATH_ENVIRONMENTS.keys())],
+]);
+
+/**
+ * Host → format word → what that word makes the host's words, where it changes what the host's handler says
+ * (core/dsl-registry.js, HANDLER_WORDS). The host owns the fact, as for its accept-set: a table whose format reads
+ * Markdown rows (the table's format table) holds the author's own writing, which the gate reads as a table's rows in
+ * a run of its own (`rows`).
+ */
+export const HOST_FORMAT_WORDS = new Map([
+  ['table', new Map(TABLE_FORMATS.filter(isMarkdownTableFormat).map((format) => [format, { words: 'words', run: 'rows' }]))],
 ]);
 
 // #543: the element page lists display math's words (the `environment` positional of

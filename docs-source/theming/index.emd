@@ -70,6 +70,14 @@ Every `--enscribe-*` token a theme may retune, its default, and which shipped th
 | `--enscribe-border-thick` | fixed | Frameable `border=thick` look — border width. | `3px` | — |
 | `--enscribe-border-subtle` | border | Frameable `border=subtle` look — border colour. | `#e6e6e6` | — |
 | `--enscribe-error` | accent | Error / flag colour — unresolved `??ref??` / `??cite??` markers. | `#c0392b` | — |
+| `--enscribe-source-tag-bg` | surface | The source in the editor: the grey behind each whole tag. | `#f4f4f4` | — |
+| `--enscribe-source-bracket` | text | The source in the editor: a tag's brackets, darker than the text (brighter in dark). | `#000000` | — |
+| `--enscribe-source-sign` | accent | The source in the editor: signs, tag names, settings, the bar and Markdown's own marks. | `#0f6b74` | — |
+| `--enscribe-source-words` | alias | The source in the editor: a tag's words, of every kind. | `var(--enscribe-text-primary)` | — |
+| `--enscribe-source-comment` | text | The source in the editor: a comment. | `#555555` | — |
+| `--enscribe-source-address` | alias | The source in the editor: an address, as a tag's positional word. | `var(--enscribe-link)` | — |
+| `--enscribe-source-error` | alias | The source in the editor: the underline under an error. | `var(--enscribe-error)` | — |
+| `--enscribe-source-warning` | accent | The source in the editor: the underline under a warning (an unknown tag). | `#76590f` | — |
 | `--enscribe-callout-note-accent` | accent | Callout `note` accent. | `#0052cc` | — |
 | `--enscribe-callout-note-bg` | tint | Callout `note` background tint. | `#eef4ff` | — |
 | `--enscribe-callout-info-accent` | accent | Callout `info` accent. | `#0b7285` | — |
@@ -106,7 +114,7 @@ Every `--enscribe-*` token a theme may retune, its default, and which shipped th
 | `--enscribe-content-width` | fixed | Readable content column width. | `760px` | `compact`, `modern`, `tufte` |
 | `--enscribe-content-padding` | fixed | Content horizontal padding. | `1.5rem` | — |
 
-*53 tokens. Generated from `packages/enscribe/src/interpreter/assets/default.css` and the shipped `themes/*.css` by `scripts/gen-theme-tokens.mjs`; guarded by `npm run check:theme-tokens`.*
+*61 tokens. Generated from `packages/enscribe/src/interpreter/assets/default.css` and the shipped `themes/*.css` by `scripts/gen-theme-tokens.mjs`; guarded by `npm run check:theme-tokens`.*
 <!-- END generated: token table -->
 
 # The themes

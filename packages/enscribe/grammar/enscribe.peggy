@@ -77,12 +77,68 @@
       contentHandler: 'default',
       content: processContentItems(content, at),
       contentPlaces: [{ at: 0, ...at }],
+      constructs: [part('sign', loc.start, along(loc.start, 2)), part('words', along(loc.start, 2), along(loc.end, -1)), part('sign', along(loc.end, -1), loc.end)],
       isOpaqueContent: false,
       ...defaultAttrs(),
     }, loc)
   }
   function shortcutError(subtype, source, loc) {
-    return placed({ type: 'enscribeParseError', subtype, source }, loc)
+    const error = placed({ type: 'enscribeParseError', subtype, source }, loc)
+    // A shortcut with no closing brace is like a tag with no closer: its opening is the error, and what follows it is
+    // words (#815; source-constructs.md).
+    if (subtype === 'unterminated-shortcut') error.constructs = [part('error', loc.start, along(loc.start, 2))]
+    return error
+  }
+
+  // ─── A tag's parts (#815; source-constructs.md) ───────────────────────────
+  // The grammar records each part of a tag as it reads it: its brackets, its name or sign, each argument, its bar and
+  // its closer, each a span of the source the grammar reads (from location()). from-markdown.js places them in the
+  // file with the tag's record of where its text stands. A positional word's kind (a format word, an address, a word a
+  // tag lists as a flag) is the vocabulary's to say: the grammar records it as `positional`, with its number.
+
+  /** A part of the kind `kind`, from `start` to `end`. */
+  function part(kind, start, end, extra) {
+    return { kind, start: point(start), end: point(end), ...extra }
+  }
+  /** The point `n` characters after `p`, on its line. */
+  function along(p, n) {
+    return { line: p.line, column: p.column + n, offset: p.offset + n }
+  }
+  /** The parts of a tag's arguments. A setting gives two: its name, and its value after the `=`. */
+  function argumentConstructs(attrList) {
+    const parts = []
+    let n = 0
+    for (const a of attrList) {
+      const { start, end } = a.loc
+      if (a.t === 'id') parts.push(part('id', start, end))
+      else if (a.t === 'class') parts.push(part('class', start, end))
+      else if (a.t === 'bool') parts.push(part('flag', start, end))
+      else if (a.t === 'atref') parts.push(part('reference-key', start, end))
+      else if (a.t === 'pos') parts.push(part('positional', start, end, { n: n++ }))
+      else if (a.t === 'kwarg') {
+        parts.push(part('setting-name', start, along(start, a.k.length)))
+        parts.push(part('setting-value', along(start, a.k.length + 1), end))
+      }
+    }
+    return parts
+  }
+  /**
+   * The parts of a tag the grammar read at `loc`: its opening (`open` characters: a `<` and a name, or a sign), its
+   * arguments, its bar (the character before `at`, where its words begin), and its closer (`close` characters at its
+   * end). `name` is a named tag's name, which follows its `<`.
+   */
+  function tagConstructs(loc, { name, sign, attrs, at, close }) {
+    const parts = []
+    if (name !== undefined) {
+      parts.push(part('bracket', loc.start, along(loc.start, 1)))
+      parts.push(part('tag-name', along(loc.start, 1), along(loc.start, 1 + name.length)))
+    } else {
+      parts.push(part('sign', loc.start, along(loc.start, sign.length)))
+    }
+    if (attrs?.constructs) parts.push(...attrs.constructs)
+    if (at) parts.push(part('bar', along(at, -1), at))
+    parts.push(part(name !== undefined ? 'bracket' : 'sign', along(loc.end, -close.length), loc.end))
+    return parts
   }
 
   // ─── Where a piece built out of a tag's words stands (#524) ───────────────
@@ -111,11 +167,13 @@
   function intoWords(piece, at) {
     if (piece.position) piece.position = { start: inWords(piece.position.start, at), end: inWords(piece.position.end, at) }
     if (piece.contentPlaces) piece.contentPlaces = piece.contentPlaces.map((e) => ({ at: e.at, ...inWords(e, at) }))
+    if (piece.constructs) piece.constructs = piece.constructs.map((c) => ({ ...c, start: inWords(c.start, at), end: inWords(c.end, at) }))
     return piece
   }
 
   function applyAttributes(attrList) {
     const result = emptyAttrs()
+    result.constructs = argumentConstructs(attrList)
     for (const attr of attrList) {
       if (attr.t === 'id')    result.id = attr.v
       if (attr.t === 'class') result.classes.push(attr.v)
@@ -179,10 +237,11 @@ SigilTag3
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<###", attrs, at, close: "###>" })
       return node
     }
   / "<" "###" at:Here content:HashSigilBodyItem3* "###>" {
-      return makeNode("###", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("###", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<###", close: "###>" }) })
     }
 
 SigilTag2
@@ -191,10 +250,11 @@ SigilTag2
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<##", attrs, at, close: "##>" })
       return node
     }
   / "<" "##" at:Here content:HashSigilBodyItem2* "##>" {
-      return makeNode("##", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("##", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<##", close: "##>" }) })
     }
 
 SigilTag1
@@ -203,10 +263,11 @@ SigilTag1
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<#", attrs, at, close: "#>" })
       return node
     }
   / "<" "#" at:Here content:HashSigilBodyItem1* "#>" {
-      return makeNode("#", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("#", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<#", close: "#>" }) })
     }
 
 // ─── Hash sigil body items: the named-tag content rule, up to the sign's closer ─────────
@@ -239,10 +300,11 @@ SigilTagDollar2
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<$$", attrs, at, close: "$$>" })
       return node
     }
   / "<" "$$" at:Here content:$SigilBodyDollar2 "$$>" {
-      return makeNode("$$", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("$$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$$", close: "$$>" }) })
     }
 
 SigilTagDollar1
@@ -251,10 +313,11 @@ SigilTagDollar1
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<$", attrs, at, close: "$>" })
       return node
     }
   / "<" "$" at:Here content:$SigilBodyDollar1 "$>" {
-      return makeNode("$", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$", close: "$>" }) })
     }
 
 // . matches any char except newlines; "\n"/"\r" covers line endings.
@@ -270,10 +333,11 @@ SigilTagBt3
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<```", attrs, at, close: "```>" })
       return node
     }
   / "<" "```" at:Here content:$SigilBodyBt3 "```>" {
-      return makeNode("```", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("```", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<```", close: "```>" }) })
     }
 
 SigilTagBt1
@@ -282,10 +346,11 @@ SigilTagBt1
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<`", attrs, at, close: "`>" })
       return node
     }
   / "<" "`" at:Here content:$SigilBodyBt1 "`>" {
-      return makeNode("`", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("`", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<`", close: "`>" }) })
     }
 
 SigilBodyBt3 = (!("```>") ("\n" / "\r" / .))*
@@ -302,6 +367,7 @@ SelfClosingNamedTag
   = "<" name:TagName attrs:Attributes "/" ">" {
       const node = makeNode(name, { selfClosing: true })
       Object.assign(node, attrs)
+      node.constructs = tagConstructs(location(), { name, attrs, close: "/>" })
       return node
     }
 
@@ -312,11 +378,13 @@ NamedTag
       node.content = processContentItems(content.items, at)
       node.typedContent = content.typed
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { name, attrs, at, close: ">" })
       return node
     }
   / "<" name:TagName attrs:Attributes ">" {
       const node = makeNode(name)
       Object.assign(node, attrs)
+      node.constructs = tagConstructs(location(), { name, attrs, close: ">" })
       return node
     }
 
@@ -509,18 +577,18 @@ Attribute
   / AtRef
   / Positional
 
-Id        = "#" v:Identifier      { return { t: 'id', v } }
-AtRef     = "@" v:Identifier      { return { t: 'atref', v } }
-Class     = "." v:TagName         { return { t: 'class', v } }
-BoolTrue  = "+" k:TagName         { return { t: 'bool', k, v: true } }
-BoolFalse = "-" k:TagName         { return { t: 'bool', k, v: false } }
-Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v } }
+Id        = "#" v:Identifier      { return { t: 'id', v, loc: location() } }
+AtRef     = "@" v:Identifier      { return { t: 'atref', v, loc: location() } }
+Class     = "." v:TagName         { return { t: 'class', v, loc: location() } }
+BoolTrue  = "+" k:TagName         { return { t: 'bool', k, v: true, loc: location() } }
+BoolFalse = "-" k:TagName         { return { t: 'bool', k, v: false, loc: location() } }
+Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v, loc: location() } }
 
 BracketedList
-  = "[" _ items:ListItems _ "]"   { return { t: 'pos', v: items } }
+  = "[" _ items:ListItems _ "]"   { return { t: 'pos', v: items, loc: location() } }
 
 Positional
-  = !("/" [ \t]* ">") v:Identifier { return { t: 'pos', v } }
+  = !("/" [ \t]* ">") v:Identifier { return { t: 'pos', v, loc: location() } }
 
 ListItems
   = head:ListItem tail:(_ "," _ ListItem)* {
