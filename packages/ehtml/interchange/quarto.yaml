@@ -176,10 +176,10 @@ export:
     example: |-
       <theorem #thm:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: theorem[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: theorem-unlabelled
     from: theorem
     variant: "with no id"
@@ -216,10 +216,10 @@ export:
     example: |-
       <lemma #lem:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: lemma[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: lemma-unlabelled
     from: lemma
     variant: "with no id"
@@ -256,10 +256,10 @@ export:
     example: |-
       <corollary #cor:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: corollary[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: corollary-unlabelled
     from: corollary
     variant: "with no id"
@@ -296,10 +296,10 @@ export:
     example: |-
       <proposition #prop:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: proposition[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: proposition-unlabelled
     from: proposition
     variant: "with no id"
@@ -336,10 +336,10 @@ export:
     example: |-
       <definition #def:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: definition[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: definition-unlabelled
     from: definition
     variant: "with no id"
@@ -376,10 +376,10 @@ export:
     example: |-
       <example #ex:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: example[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: example-unlabelled
     from: example
     variant: "with no id"
@@ -435,10 +435,10 @@ export:
       Let a and b be even.
       </proof>
     disposition: maps
-    to: Div.proof[name]
+    to: Div.proof
     back: proof[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: remark
     from: remark
     example: |-
@@ -464,10 +464,10 @@ export:
     example: |-
       <remark name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div.remark[name]
+    to: Div.remark
     back: remark[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
 
   # ── A book in one file: its class, and its figures numbered within its chapters ──────────────────
   - id: meta-book

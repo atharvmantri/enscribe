@@ -39599,10 +39599,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "theorem[name]",
           "example": "<theorem #thm:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "theorem[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39618,12 +39618,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "theorem",
@@ -39727,10 +39722,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "lemma[name]",
           "example": "<lemma #lem:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "lemma[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39746,12 +39741,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "lemma",
@@ -39855,10 +39845,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "corollary[name]",
           "example": "<corollary #cor:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "corollary[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39874,12 +39864,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "corollary",
@@ -39983,10 +39968,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "proposition[name]",
           "example": "<proposition #prop:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "proposition[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40002,12 +39987,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "proposition",
@@ -40111,10 +40091,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "definition[name]",
           "example": "<definition #def:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "definition[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40130,12 +40110,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "definition",
@@ -40239,10 +40214,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "example[name]",
           "example": "<example #ex:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "example[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40258,12 +40233,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "example",
@@ -40401,10 +40371,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "proof[name]",
           "example": "<proof name=\"of parity\">\nLet a and b be even.\n</proof>",
           "disposition": "maps",
-          "to": "Div.proof[name]",
+          "to": "Div.proof",
           "back": "proof[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40422,12 +40392,7 @@ export const INTERCHANGE = deepFreeze({
               "classes": [
                 "proof",
               ],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "proof",
@@ -40508,10 +40473,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "remark[name]",
           "example": "<remark name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div.remark[name]",
+          "to": "Div.remark",
           "back": "remark[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40529,12 +40494,7 @@ export const INTERCHANGE = deepFreeze({
               "classes": [
                 "remark",
               ],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "remark",
