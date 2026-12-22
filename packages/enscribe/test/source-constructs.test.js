@@ -171,6 +171,35 @@ export async function run() {
     console.log('PASS: source-constructs — Markdown\'s marks three tags down, on a quotation\'s second line, stand in the file');
   }
 
+  // ── What the review found (hand-over 3): parts the record lost or misplaced ──
+  {
+    const OPEN = new Set([...OPENING]);
+    const markAt = (text, offset) => constructsOf(text).some((c) => c.kind === 'md-mark' && c.from === offset && c.to === offset + 1);
+    // A tag that sits in a line of text, opened alone on its line with no closer and with arguments, is the tag with no
+    // content (shorthand-syntax.md): the recovery makes it, and it keeps the parts its opening was read with.
+    assert.deepEqual(parts('As shown by\n<cite @smith2020>\nthe effect holds.\n', OPEN),
+      ['bracket:<', 'tag-name:cite', 'reference-key:@smith2020', 'bracket:>'], 'a tag with no content keeps its opening\'s parts');
+    // A quotation's `>` on a later line of a tag stays a mark, the tag closed or left open.
+    assert.ok(markAt('> A <b | bold\n> words> end\n', 14), 'the quotation\'s > on a pipe tag\'s second line');
+    assert.ok(markAt('> A <b | bold\n> words end\n', 14), 'and on the second line of a tag left open');
+    assert.ok(markAt('> <aside #a\n> .wide>\n> x\n> </aside>\n', 12), 'and on the second line of a long form\'s opening');
+    // A long form's opening across lines, in a quotation and in a list item: each part where the file has it.
+    const opening = ['bracket:<', 'tag-name:aside', 'id:#a', 'class:.wide', 'bracket:>', 'bracket:</', 'tag-name:aside', 'bracket:>'];
+    assert.deepEqual(parts('> <aside #a\n> .wide>\n> x\n> </aside>\n', OPEN), opening, 'an opening on two lines of a quotation');
+    assert.deepEqual(parts('- <aside #a\n  .wide>\n  x\n  </aside>\n', OPEN), opening, 'an opening on two lines of a list item');
+    assert.deepEqual(parts('> <aside #a\n> .wide\n> .x>\n> y\n> </aside>\n', OPEN),
+      ['bracket:<', 'tag-name:aside', 'id:#a', 'class:.wide', 'class:.x', 'bracket:>', 'bracket:</', 'tag-name:aside', 'bracket:>'], 'an opening on three lines of a quotation');
+    // A fence or a `$$` with no closer yet is code or mathematics to the end of what holds it, as the page reads it.
+    const inside = (text, kind, needle) => constructsOf(text).some((c) => c.kind === kind && c.from <= text.indexOf(needle) && c.to >= text.indexOf(needle) + needle.length);
+    assert.ok(inside('```js\nlet a = <b>\n', 'md-code', 'let a = <b>'), 'a fence with no closer: what follows it is code');
+    assert.ok(inside('$$\nx <b>\n', 'md-math', 'x <b>'), 'a $$ with no closer: what follows it is mathematics');
+    // A `<table md>`'s rows are read as the gate reads them, with no indented code; they are the author's own words.
+    const rows = '<table md>\n    | a | b |\n    |---|---|\n</table>\n';
+    assert.ok(parts(rows, new Set(['md-mark'])).includes('md-mark:|'), 'indented rows of a <table md> are a table\'s rows');
+    assert.deepEqual(constructsOf(rows).filter((c) => WORDS.has(c.kind)).map((c) => c.kind), ['tag-words'], 'a <table md>\'s rows are words, not data');
+    console.log('PASS: source-constructs — what the review found: a tag with no content, a quotation\'s > under a tag, an opening across lines in a container, a fence with no closer, a <table md>\'s rows');
+  }
+
   // ── #868, part 1: a tag the gate makes from Markdown's emphasis keeps its place ──
   {
     const tree = liftToCanonicalMdast('Some *x* and **y** and ~~z~~.\n');
