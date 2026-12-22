@@ -77,7 +77,7 @@ export const CONFIG_OPTIONS_DOC = [
   { key: 'number-depth', family: 'Numbering', type: 'valued', values: 'a non-negative integer (heading level)', default: 'all levels', scope: 'all',
     gear: { label: 'Depth limit', options: ['1', '2', '3', '4', '5', '6'] },
     description: 'Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa.' },
-  { key: 'counter-reset-scope', family: 'Numbering', type: 'valued', values: 'none | chapter | section', default: 'none in articles, chapter in books', scope: 'all',
+  { key: 'counter-reset-scope', family: 'Numbering', type: 'valued', values: 'none | chapter | section', default: 'chapter in a book whose chapters are numbered; none otherwise', scope: 'all',
     gear: { label: 'Counters reset', options: ['none', 'chapter', 'section'] },
     description: 'Where float / equation / theorem counters reset. none = global; chapter = at each <book-part>; section = also at each outermost <section>.' },
 
@@ -184,5 +184,5 @@ export const CONFIG_WILDCARD_DOC = {
   values: 'any text (e.g. ref-prefix-fig = "Fig.")',
   default: 'the type’s built-in prefix',
   scope: 'all',
-  description: 'Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. ref-prefix-eqn, ref-prefix-tbl), not a fixed key.',
+  description: 'Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. ref-prefix-eqn, ref-prefix-tab), not a fixed key.',
 };

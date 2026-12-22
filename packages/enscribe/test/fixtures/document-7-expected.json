@@ -33,14 +33,14 @@
                           "value": "Table test fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 20,
-                              "offset": 19
+                              "line": 2,
+                              "column": 30,
+                              "offset": 49
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Ariel Balter",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 63
                         },
                         "end": {
-                          "line": 1,
-                          "column": 14,
-                          "offset": 13
+                          "line": 3,
+                          "column": 25,
+                          "offset": 75
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Inline CSV",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 97
                             },
                             "end": {
-                              "line": 1,
-                              "column": 12,
-                              "offset": 11
+                              "line": 6,
+                              "column": 22,
+                              "offset": 107
                             }
                           }
                         }
@@ -400,14 +400,14 @@
                           "value": "TSV",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 16,
+                              "column": 12,
+                              "offset": 309
                             },
                             "end": {
-                              "line": 1,
-                              "column": 5,
-                              "offset": 4
+                              "line": 16,
+                              "column": 15,
+                              "offset": 312
                             }
                           }
                         }
@@ -647,14 +647,14 @@
                           "value": "JSON",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 25,
+                              "column": 12,
+                              "offset": 417
                             },
                             "end": {
-                              "line": 1,
-                              "column": 6,
-                              "offset": 5
+                              "line": 25,
+                              "column": 16,
+                              "offset": 421
                             }
                           }
                         }
@@ -872,14 +872,14 @@
                           "value": "YAML",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 31,
+                              "column": 12,
+                              "offset": 560
                             },
                             "end": {
-                              "line": 1,
-                              "column": 6,
-                              "offset": 5
+                              "line": 31,
+                              "column": 16,
+                              "offset": 564
                             }
                           }
                         }
@@ -1097,14 +1097,14 @@
                           "value": "Markdown pipe table",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 41,
+                              "column": 12,
+                              "offset": 718
                             },
                             "end": {
-                              "line": 1,
-                              "column": 21,
-                              "offset": 20
+                              "line": 41,
+                              "column": 31,
+                              "offset": 737
                             }
                           }
                         }
@@ -1316,14 +1316,14 @@
                           "value": "Cross-references",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 50,
+                              "column": 12,
+                              "offset": 905
                             },
                             "end": {
-                              "line": 1,
-                              "column": 18,
-                              "offset": 17
+                              "line": 50,
+                              "column": 28,
+                              "offset": 921
                             }
                           }
                         }
@@ -1501,14 +1501,14 @@
                           "value": "File source",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 56,
+                              "column": 12,
+                              "offset": 1047
                             },
                             "end": {
-                              "line": 1,
-                              "column": 13,
-                              "offset": 12
+                              "line": 56,
+                              "column": 23,
+                              "offset": 1058
                             }
                           }
                         }
@@ -1799,14 +1799,14 @@
                           "value": "Unnumbered table",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 62,
+                              "column": 12,
+                              "offset": 1180
                             },
                             "end": {
-                              "line": 1,
-                              "column": 18,
-                              "offset": 17
+                              "line": 62,
+                              "column": 28,
+                              "offset": 1196
                             }
                           }
                         }

@@ -19562,7 +19562,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
           "disposition": "maps",
           "to": "table[parse-columns][caption]",
-          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "note": "Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -19635,6 +19635,36 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "table-caption-blocks",
+          "from": "Table",
+          "variant": "whose caption holds anything but one paragraph (a second paragraph, a list)",
+          "frame": "html",
+          "example": "<table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table[caption]",
+          "message": "A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.",
+          "limit": "language",
+          "note": "A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "table-layout",
           "from": "Table",
           "variant": "of one cell, whose content is not a single paragraph of text",
@@ -19648,31 +19678,6 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "table-caption-markup",
-          "from": "Table",
-          "variant": "with markup in its caption",
-          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
-          "disposition": "degrades",
-          "to": "table",
-          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
-          "limit": "language",
-          "note": "#515.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "table",
               "classes": [],
               "attrs": [],
             },
@@ -21714,96 +21719,6 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "latex-theorem-title",
-          "from": "Div.theorem",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\begin{theorem}[Bound on $x$]\\label{thm:b}\n$a = a$.\n\\end{theorem}",
-          "disposition": "degrades",
-          "to": "theorem[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "theorem",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "theorem",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-lemma-title",
-          "from": "Div.lemma",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\begin{lemma}[Bound on $x$]\\label{lem:b}\n$a = a$.\n\\end{lemma}",
-          "disposition": "degrades",
-          "to": "lemma[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "lemma",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "lemma",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-definition-title",
-          "from": "Div.definition",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\begin{definition}[The set $X$]\\label{def:b}\nA word.\n\\end{definition}",
-          "disposition": "degrades",
-          "to": "definition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "definition",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "definition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
           "id": "latex-corollary",
           "from": "Div.corollary",
           "example": "\\newtheorem{corollary}[theorem]{Corollary}\n\\begin{corollary}[Even]\\label{cor:e}\n$a = a$.\n\\end{corollary}",
@@ -21923,126 +21838,6 @@ export const INTERCHANGE = deepFreeze({
                   "name": "id",
                   "op": "present",
                 },
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-corollary-title",
-          "from": "Div.corollary",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\newtheorem{corollary}[theorem]{Corollary}\n\\begin{corollary}[Bound on $x$]\\label{cor:eb}\n$a = a$.\n\\end{corollary}",
-          "disposition": "degrades",
-          "to": "corollary[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "corollary",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "corollary",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-proposition-title",
-          "from": "Div.proposition",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\newtheorem{proposition}[theorem]{Proposition}\n\\begin{proposition}[Bound on $x$]\\label{prop:eb}\n$a = a$.\n\\end{proposition}",
-          "disposition": "degrades",
-          "to": "proposition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "proposition",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "proposition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-example-title",
-          "from": "Div.example",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\theoremstyle{definition}\n\\newtheorem{example}{Example}\n\\begin{example}[Bound on $x$]\\label{exm:eb}\nA word.\n\\end{example}",
-          "disposition": "degrades",
-          "to": "example[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "example",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "example",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-remark-title",
-          "from": "Div.remark",
-          "variant": "whose title holds markup (mathematics, a reference)",
-          "example": "\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\begin{remark}[Bound on $x$]\\label{rem:eb}\nA word.\n\\end{remark}",
-          "disposition": "degrades",
-          "to": "remark[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "remark",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "remark",
-              "classes": [],
-              "attrs": [
                 {
                   "name": "name",
                   "op": "present",
@@ -22298,37 +22093,6 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "maps",
           "to": "proof[name]",
           "note": "Pandoc's \"Proof.\" and its closing box are taken in.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "proof",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "proof",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "latex-proof-title",
-          "from": "Div.proof",
-          "variant": "whose title holds markup (`\\begin{proof}[Proof of \\cref{x}]`)",
-          "example": "\\begin{theorem}\\label{thm:t} $a = a$. \\end{theorem}\n\\begin{proof}[Proof of \\cref{thm:t}]\nTrivial.\n\\end{proof}",
-          "disposition": "degrades",
-          "to": "proof[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "note": "One line for every format and every kind of statement (the importer holds the rows of this line to one message). In LaTeX, a reference in a title keeps the number Pandoc printed for it.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31571,7 +31335,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
           "disposition": "maps",
           "to": "table[parse-columns][caption]",
-          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "note": "Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31641,6 +31405,35 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "table-caption-blocks",
+          "from": "Table",
+          "variant": "whose caption holds anything but one paragraph (a second paragraph, a list)",
+          "frame": "html",
+          "example": "<table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table[caption]",
+          "message": "A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.",
+          "limit": "language",
+          "note": "A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "table-layout",
           "from": "Table",
           "variant": "of one cell, whose content is not a single paragraph of text",
@@ -31654,30 +31447,6 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "table-caption-markup",
-          "from": "Table",
-          "variant": "with markup in its caption",
-          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
-          "disposition": "degrades",
-          "to": "table",
-          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
-          "limit": "language",
-          "note": "#515.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "table",
               "classes": [],
               "attrs": [],
             },
@@ -39830,10 +39599,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "theorem[name]",
           "example": "<theorem #thm:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "theorem[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39849,12 +39618,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "theorem",
@@ -39958,10 +39722,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "lemma[name]",
           "example": "<lemma #lem:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "lemma[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -39977,12 +39741,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "lemma",
@@ -40086,10 +39845,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "corollary[name]",
           "example": "<corollary #cor:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "corollary[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40105,12 +39864,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "corollary",
@@ -40214,10 +39968,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "proposition[name]",
           "example": "<proposition #prop:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "proposition[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40233,12 +39987,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "proposition",
@@ -40342,10 +40091,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "definition[name]",
           "example": "<definition #def:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "definition[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40361,12 +40110,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "definition",
@@ -40470,10 +40214,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "example[name]",
           "example": "<example #ex:main name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div[name]",
+          "to": "Div",
           "back": "example[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40489,12 +40233,7 @@ export const INTERCHANGE = deepFreeze({
             "to": {
               "name": "Div",
               "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "example",
@@ -40632,10 +40371,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "proof[name]",
           "example": "<proof name=\"of parity\">\nLet a and b be even.\n</proof>",
           "disposition": "maps",
-          "to": "Div.proof[name]",
+          "to": "Div.proof",
           "back": "proof[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40653,12 +40392,7 @@ export const INTERCHANGE = deepFreeze({
               "classes": [
                 "proof",
               ],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "proof",
@@ -40739,10 +40473,10 @@ export const INTERCHANGE = deepFreeze({
           "from": "remark[name]",
           "example": "<remark name=\"Parity\" | The sum of two even integers is even.>",
           "disposition": "maps",
-          "to": "Div.remark[name]",
+          "to": "Div.remark",
           "back": "remark[name]",
           "round-trip": "maps",
-          "note": "Its name is the block's `name`, which Quarto prints as its title.",
+          "note": "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -40760,12 +40494,7 @@ export const INTERCHANGE = deepFreeze({
               "classes": [
                 "remark",
               ],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
+              "attrs": [],
             },
             "back": {
               "name": "remark",
@@ -43096,7 +42825,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
           "disposition": "maps",
           "to": "table[parse-columns][caption]",
-          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "note": "Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43169,6 +42898,36 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "table-caption-blocks",
+          "from": "Table",
+          "variant": "whose caption holds anything but one paragraph (a second paragraph, a list)",
+          "frame": "html",
+          "example": "<table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table[caption]",
+          "message": "A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.",
+          "limit": "language",
+          "note": "A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "table-layout",
           "from": "Table",
           "variant": "of one cell, whose content is not a single paragraph of text",
@@ -43182,31 +42941,6 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "table-caption-markup",
-          "from": "Table",
-          "variant": "with markup in its caption",
-          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
-          "disposition": "degrades",
-          "to": "table",
-          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
-          "limit": "language",
-          "note": "#515.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "table",
               "classes": [],
               "attrs": [],
             },
@@ -45750,7 +45484,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#thm-line}\n## Straight lines\n\nThrough two points passes one line.\n:::",
           "disposition": "maps",
           "to": "theorem[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45786,7 +45520,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#lem-helper name=\"A helper\"}\nEvery line has two points.\n:::",
           "disposition": "maps",
           "to": "lemma[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45822,7 +45556,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#cor-plain name=\"Plain lines\"}\nA corollary.\n:::",
           "disposition": "maps",
           "to": "corollary[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45858,7 +45592,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#prp-deep}\n### A title one level down\n\nA proposition.\n:::",
           "disposition": "maps",
           "to": "proposition[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45894,7 +45628,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#def-line}\n## Lines\n\nA line is straight.\n:::",
           "disposition": "maps",
           "to": "definition[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45930,7 +45664,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#exm-two}\n## Two points\n\nAnd a line.\n:::",
           "disposition": "maps",
           "to": "example[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45966,7 +45700,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#rem-note}\n## On lines\n\nA remark with a label.\n:::",
           "disposition": "maps",
           "to": "remark[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -46036,7 +45770,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#prf-main name=\"Of the theorem\"}\nA proof with a label.\n:::",
           "disposition": "maps",
           "to": "proof[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -46106,7 +45840,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {.proof name=\"Of the lemma\"}\nTake the two points.\n:::",
           "disposition": "maps",
           "to": "proof[name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -46134,7 +45868,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {.remark}\n## In passing\n\nA remark.\n:::",
           "disposition": "maps",
           "to": "remark[name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -46211,338 +45945,6 @@ export const INTERCHANGE = deepFreeze({
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-thm-title",
-          "from": "Div[id^=thm-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#thm-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "theorem[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "thm-",
-                },
-              ],
-            },
-            "to": {
-              "name": "theorem",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-lem-title",
-          "from": "Div[id^=lem-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#lem-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "lemma[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "lem-",
-                },
-              ],
-            },
-            "to": {
-              "name": "lemma",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-cor-title",
-          "from": "Div[id^=cor-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#cor-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "corollary[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "cor-",
-                },
-              ],
-            },
-            "to": {
-              "name": "corollary",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-prp-title",
-          "from": "Div[id^=prp-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#prp-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proposition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "prp-",
-                },
-              ],
-            },
-            "to": {
-              "name": "proposition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-def-title",
-          "from": "Div[id^=def-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#def-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "definition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "def-",
-                },
-              ],
-            },
-            "to": {
-              "name": "definition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-exm-title",
-          "from": "Div[id^=exm-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#exm-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "example[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "exm-",
-                },
-              ],
-            },
-            "to": {
-              "name": "example",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-rem-title",
-          "from": "Div[id^=rem-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#rem-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "remark[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "rem-",
-                },
-              ],
-            },
-            "to": {
-              "name": "remark",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-prf-title",
-          "from": "Div[id^=prf-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#prf-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proof[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "prf-",
-                },
-              ],
-            },
-            "to": {
-              "name": "proof",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-proof-title",
-          "from": "Div.proof",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {.proof}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proof[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "proof",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "proof",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-        },
-        {
-          "id": "quarto-remark-title",
-          "from": "Div.remark",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {.remark}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "remark[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "remark",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "remark",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
                 },
               ],
             },
@@ -48574,7 +47976,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
           "disposition": "maps",
           "to": "table[parse-columns][caption]",
-          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "note": "Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48647,6 +48049,36 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "table-caption-blocks",
+          "from": "Table",
+          "variant": "whose caption holds anything but one paragraph (a second paragraph, a list)",
+          "frame": "html",
+          "example": "<table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table[caption]",
+          "message": "A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.",
+          "limit": "language",
+          "note": "A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "table-layout",
           "from": "Table",
           "variant": "of one cell, whose content is not a single paragraph of text",
@@ -48660,31 +48092,6 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "table-caption-markup",
-          "from": "Table",
-          "variant": "with markup in its caption",
-          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
-          "disposition": "degrades",
-          "to": "table",
-          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
-          "limit": "language",
-          "note": "#515.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "table",
               "classes": [],
               "attrs": [],
             },
@@ -51232,7 +50639,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#thm-line}\n## Straight lines\n\nThrough two points passes one line.\n:::",
           "disposition": "maps",
           "to": "theorem[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51269,7 +50676,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#lem-helper name=\"A helper\"}\nEvery line has two points.\n:::",
           "disposition": "maps",
           "to": "lemma[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51306,7 +50713,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#cor-plain name=\"Plain lines\"}\nA corollary.\n:::",
           "disposition": "maps",
           "to": "corollary[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51343,7 +50750,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#prp-deep}\n### A title one level down\n\nA proposition.\n:::",
           "disposition": "maps",
           "to": "proposition[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51380,7 +50787,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#def-line}\n## Lines\n\nA line is straight.\n:::",
           "disposition": "maps",
           "to": "definition[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51417,7 +50824,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#exm-two}\n## Two points\n\nAnd a line.\n:::",
           "disposition": "maps",
           "to": "example[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51454,7 +50861,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#rem-note}\n## On lines\n\nA remark with a label.\n:::",
           "disposition": "maps",
           "to": "remark[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51526,7 +50933,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {#prf-main name=\"Of the theorem\"}\nA proof with a label.\n:::",
           "disposition": "maps",
           "to": "proof[id][name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51598,7 +51005,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {.proof name=\"Of the lemma\"}\nTake the two points.\n:::",
           "disposition": "maps",
           "to": "proof[name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51627,7 +51034,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "::: {.remark}\n## In passing\n\nA remark.\n:::",
           "disposition": "maps",
           "to": "remark[name]",
-          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph).",
+          "note": "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51706,348 +51113,6 @@ export const INTERCHANGE = deepFreeze({
                   "name": "numbered",
                   "op": "=",
                   "value": "false",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-thm-title",
-          "from": "Div[id^=thm-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#thm-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "theorem[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "thm-",
-                },
-              ],
-            },
-            "to": {
-              "name": "theorem",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-lem-title",
-          "from": "Div[id^=lem-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#lem-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "lemma[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "lem-",
-                },
-              ],
-            },
-            "to": {
-              "name": "lemma",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-cor-title",
-          "from": "Div[id^=cor-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#cor-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "corollary[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "cor-",
-                },
-              ],
-            },
-            "to": {
-              "name": "corollary",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-prp-title",
-          "from": "Div[id^=prp-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#prp-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proposition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "prp-",
-                },
-              ],
-            },
-            "to": {
-              "name": "proposition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-def-title",
-          "from": "Div[id^=def-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#def-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "definition[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "def-",
-                },
-              ],
-            },
-            "to": {
-              "name": "definition",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-exm-title",
-          "from": "Div[id^=exm-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#exm-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "example[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "exm-",
-                },
-              ],
-            },
-            "to": {
-              "name": "example",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-rem-title",
-          "from": "Div[id^=rem-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#rem-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "remark[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "rem-",
-                },
-              ],
-            },
-            "to": {
-              "name": "remark",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-prf-title",
-          "from": "Div[id^=prf-]",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {#prf-bound}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proof[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "^=",
-                  "value": "prf-",
-                },
-              ],
-            },
-            "to": {
-              "name": "proof",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-proof-title",
-          "from": "Div.proof",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {.proof}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "proof[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "proof",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "proof",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
-          "id": "quarto-remark-title",
-          "from": "Div.remark",
-          "variant": "whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)",
-          "example": "::: {.remark}\n## Bound on $x$\n\nA statement.\n:::",
-          "disposition": "degrades",
-          "to": "remark[name]",
-          "message": "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept.",
-          "limit": "language",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Div",
-              "classes": [
-                "remark",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "remark",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "name",
-                  "op": "present",
                 },
               ],
             },
@@ -54243,7 +53308,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "| Name | Count |\n|------|-------|\n| *em* | 2     |\n\n: A probe table",
           "disposition": "maps",
           "to": "table[parse-columns][caption]",
-          "note": "Its caption and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
+          "note": "Its caption, with its markup, and its header row are kept; a cell's markup is kept, and the columns that hold markup are named in `parse-columns`.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54316,6 +53381,36 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "table-caption-blocks",
+          "from": "Table",
+          "variant": "whose caption holds anything but one paragraph (a second paragraph, a list)",
+          "frame": "html",
+          "example": "<table><caption><p>A probe caption.</p><p>Its second paragraph.</p></caption><tr><td>1</td></tr></table>",
+          "disposition": "degrades",
+          "to": "table[caption]",
+          "message": "A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept.",
+          "limit": "language",
+          "note": "A table's caption is one line, beside its rows (`caption=`), as a table cell's is (`table-cell-blocks`).",
+          "selectors": {
+            "from": {
+              "name": "Table",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "table",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "caption",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "table-layout",
           "from": "Table",
           "variant": "of one cell, whose content is not a single paragraph of text",
@@ -54329,31 +53424,6 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
-          "id": "table-caption-markup",
-          "from": "Table",
-          "variant": "with markup in its caption",
-          "example": "| A | B |\n|---|---|\n| 1 | 2 |\n\n: A *probe* caption",
-          "disposition": "degrades",
-          "to": "table",
-          "message": "The markup in a table's caption is not kept, nor raw content written for another format; its words are.",
-          "limit": "language",
-          "note": "#515.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "Table",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "table",
               "classes": [],
               "attrs": [],
             },

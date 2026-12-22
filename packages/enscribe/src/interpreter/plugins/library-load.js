@@ -49,6 +49,7 @@ import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
 import { DEFAULT_CITATION_STYLE, KNOWN_CITATION_STYLES } from '../lib/citation-styles.js';
 import { libraryErrorText } from '../handlers/cite.js';
 import { readNamedFile } from '../lib/named-files.js';
+import { placeAt } from '../../core/content-places.js';
 
 
 // C1 (#436): the citation-style vocabulary + default now live in lib/citation-styles.js — one
@@ -97,6 +98,17 @@ const BIBTEX_TEXT = /^@bib(?:la)?tex\/text$/;
 // parse a script that holds one): group 1 matches the line end, or the empty start of the
 // text, and the entry's line begins where group 1 ends.
 const ENTRY_START = /(^|\r\n|\r|\n)[^\S\r\n]*@/g;
+
+/** Where line `n` (counted from 1) of `s` begins, by the same line ends as countLines. */
+const startOfLine = (s, n) => {
+  let at = 0;
+  for (let line = 1; line < n && at < s.length; line++) {
+    const end = s.slice(at).search(/\r\n|\r|\n/);
+    if (end === -1) return s.length;
+    at += end + (s.startsWith('\r\n', at + end) ? 2 : 1);
+  }
+  return at;
+};
 
 /** Line ends in `s`: CRLF counts once; a lone CR and a lone LF count once each. */
 const countLines = (s) => {
@@ -362,9 +374,10 @@ export function buildCitationIndex(tree, file, options = {}) {
       // An inline library's flags name it (a src-less block shows its message alone).
       const said = (message) => (src ? message : `the inline <library>: ${message}`);
       let content = null;
-      // Lines an inline payload lost to trimming: its lines are counted from the <library>
-      // tag's line (the untrimmed content's first line), as library.md says.
-      let lineOffset = 0;
+      // Where the line a reader names stands: a file's own line for a source; for a library written in the document,
+      // the document's line where it starts, by the tag's record of where its words stand (library.md, #524), and no
+      // line for a tag with no record.
+      let lineOf = (line) => line;
 
       if (src) {
         // #626: the one reader (lib/named-files.js) — the run's given files, else the disk under Node —
@@ -383,7 +396,9 @@ export function buildCitationIndex(tree, file, options = {}) {
       } else if (typeof libraryNode.content === 'string') {
         const raw = libraryNode.content;
         content = raw.trim();
-        lineOffset = countLines(raw.slice(0, raw.length - raw.trimStart().length));
+        const lead = raw.length - raw.trimStart().length;
+        const places = libraryNode.contentPlaces;
+        lineOf = (line) => (places ? placeAt(places, lead + startOfLine(content, line)).line : null);
       }
 
       // #539 (L6): ONE emptiness check for every path — a source that yields nothing is named.
@@ -420,7 +435,8 @@ export function buildCitationIndex(tree, file, options = {}) {
       // the headline (both channels); one more stream message per entry gives its line and
       // the reader's reason.
       const { cite, unread } = read;
-      const lines = unread.map((u) => u.line + lineOffset);
+      const unreadLines = unread.map((u) => lineOf(u.line));
+      const lines = unreadLines.filter((line) => line !== null);
       const linesSaid = lines.length > 0 ? ` (line${lines.length === 1 ? '' : 's'} ${lines.join(', ')})` : '';
       const loadedCount = cite.data.length;
       if (loadedCount === 0) {
@@ -432,7 +448,8 @@ export function buildCitationIndex(tree, file, options = {}) {
           `${loadedCount} ${loadedCount === 1 ? 'entry' : 'entries'} loaded`), PARTIAL_LOAD, true);
       }
       unread.forEach((u, i) => {
-        const where = src ? `"${src}" line ${lines[i]}` : `the inline <library>, line ${lines[i]} (counting its tag as line 1)`;
+        const line = unreadLines[i];
+        const where = src ? `"${src}" line ${line}` : `the inline <library>${line === null ? '' : `, line ${line}`}`;
         file?.message?.(`library-load: ${where}: an entry could not be read and was skipped (${u.reason})`, libraryNode, UNREAD_ENTRY);
       });
       citeInstances.push(cite);

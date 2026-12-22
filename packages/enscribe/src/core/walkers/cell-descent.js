@@ -1,4 +1,9 @@
-// Shared table-cell descent for the tree walkers (#170).
+// Shared descent for the tree walkers into what a node carries beside its body (#170; #515).
+//
+// What a node carries: the parts read from its attributes where its body is kept as written (`parts`: a caption, a
+// title; notes/specs/recursive-content-spec.md, "Attributes that are content"), and a table's cells. The walkers reach
+// them through descendCarried, so a note, a reference or a citation there is found where the document's are; the parts
+// first, since a table shows its caption above its rows.
 //
 // A table's content is an opaque string (the walkers skip opaque content), but
 // two carriers hold per-cell inline node arrays on the table node:
@@ -37,4 +42,15 @@ export function descendCellArrays(node, recurse) {
       }
     }
   }
+}
+
+/**
+ * Descend what a node carries beside its body: its `parts` (each a child tag read from an attribute), then its cells.
+ *
+ * @param {object} node
+ * @param {(nodes: Array) => void} recurse - process an array of nodes
+ */
+export function descendCarried(node, recurse) {
+  if (Array.isArray(node?.parts) && node.parts.length) recurse(node.parts);
+  descendCellArrays(node, recurse);
 }

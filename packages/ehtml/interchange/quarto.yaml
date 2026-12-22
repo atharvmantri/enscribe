@@ -176,10 +176,10 @@ export:
     example: |-
       <theorem #thm:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: theorem[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: theorem-unlabelled
     from: theorem
     variant: "with no id"
@@ -216,10 +216,10 @@ export:
     example: |-
       <lemma #lem:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: lemma[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: lemma-unlabelled
     from: lemma
     variant: "with no id"
@@ -256,10 +256,10 @@ export:
     example: |-
       <corollary #cor:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: corollary[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: corollary-unlabelled
     from: corollary
     variant: "with no id"
@@ -296,10 +296,10 @@ export:
     example: |-
       <proposition #prop:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: proposition[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: proposition-unlabelled
     from: proposition
     variant: "with no id"
@@ -336,10 +336,10 @@ export:
     example: |-
       <definition #def:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: definition[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: definition-unlabelled
     from: definition
     variant: "with no id"
@@ -376,10 +376,10 @@ export:
     example: |-
       <example #ex:main name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div[name]
+    to: Div
     back: example[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: example-unlabelled
     from: example
     variant: "with no id"
@@ -435,10 +435,10 @@ export:
       Let a and b be even.
       </proof>
     disposition: maps
-    to: Div.proof[name]
+    to: Div.proof
     back: proof[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
   - id: remark
     from: remark
     example: |-
@@ -464,10 +464,10 @@ export:
     example: |-
       <remark name="Parity" | The sum of two even integers is even.>
     disposition: maps
-    to: Div.remark[name]
+    to: Div.remark
     back: remark[name]
     round-trip: maps
-    note: "Its name is the block's `name`, which Quarto prints as its title."
+    note: "Its name is the block's first heading (`## …`), which Quarto prints as its title, its markup kept."
 
   # ── A book in one file: its class, and its figures numbered within its chapters ──────────────────
   - id: meta-book
@@ -1205,7 +1205,7 @@ import:
     limit: language
     note: "The reader gives a shortcode in running text as a span with the class `shortcode`, holding it as written. An `include` that starts its line is pasted by the reader before anything reads the text (#665), and comes here only when its line is kept as typed: after a list marker or `>`, as Quarto keeps it, or where the run says why (a loop, a file that cannot be read, the cap). Those with an Enscribe form (`meta`, `var`, `kbd`) are for rows of their own; a shortcode in an address or an attribute is kept as typed, and not reported yet (#642)."
   # ── Theorems and proofs (part 5b): a kind Enscribe has, by its label's prefix or its class, with the builder
-  # every format shares (buildStatement); the title is name=, or else a first heading, taken in ──
+  # every format shares (buildStatement); the title is name=, or else a first heading, taken in with its markup ──
   - id: quarto-thm
     from: Div[id^=thm-]
     example: |-
@@ -1216,7 +1216,7 @@ import:
       :::
     disposition: maps
     to: theorem[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
   - id: quarto-lem
     from: Div[id^=lem-]
     example: |-
@@ -1225,7 +1225,7 @@ import:
       :::
     disposition: maps
     to: lemma[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
   - id: quarto-cor
     from: Div[id^=cor-]
     example: |-
@@ -1234,7 +1234,7 @@ import:
       :::
     disposition: maps
     to: corollary[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
   - id: quarto-prp
     from: Div[id^=prp-]
     example: |-
@@ -1245,7 +1245,7 @@ import:
       :::
     disposition: maps
     to: proposition[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph). Quarto counts each kind on its own; Enscribe counts theorem, lemma, corollary and proposition as one (#528)."
   - id: quarto-def
     from: Div[id^=def-]
     example: |-
@@ -1256,7 +1256,7 @@ import:
       :::
     disposition: maps
     to: definition[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-exm
     from: Div[id^=exm-]
     example: |-
@@ -1267,7 +1267,7 @@ import:
       :::
     disposition: maps
     to: example[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-rem
     from: Div[id^=rem-]
     example: |-
@@ -1278,7 +1278,7 @@ import:
       :::
     disposition: maps
     to: remark[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-rem-labelled
     from: Div[id^=rem-]
     variant: "with its label, which Quarto does not number"
@@ -1297,7 +1297,7 @@ import:
       :::
     disposition: maps
     to: proof[id][name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-prf-labelled
     from: Div[id^=prf-]
     variant: "with its label, which Quarto does not number"
@@ -1316,7 +1316,7 @@ import:
       :::
     disposition: maps
     to: proof[name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-remark
     from: Div.remark
     example: |-
@@ -1327,7 +1327,7 @@ import:
       :::
     disposition: maps
     to: remark[name]
-    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in (with both, `name=` is the title and the heading stays inside, a paragraph)."
+    note: "The label is the id, renamed by `labels`; the title is `name=`, or else a heading that is the block's first block, taken in with its markup (with both, `name=` is the title and the heading stays inside, a paragraph)."
   - id: quarto-proof-labelled
     from: Div.proof
     variant: "with an id, which Quarto does not number"
@@ -1348,136 +1348,6 @@ import:
     disposition: maps
     to: remark[numbered=false]
     note: "Quarto prints no number for a remark labelled in either form, nor bookdown for `::: {.remark #my-remark}`; under Enscribe's rule a label numbers it (interpreter.md §3.7), so the import writes `-numbered` (\"Numbering on import\")."
-  - id: quarto-thm-title
-    from: Div[id^=thm-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#thm-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: theorem[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-lem-title
-    from: Div[id^=lem-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#lem-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: lemma[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-cor-title
-    from: Div[id^=cor-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#cor-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: corollary[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-prp-title
-    from: Div[id^=prp-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#prp-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: proposition[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-def-title
-    from: Div[id^=def-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#def-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: definition[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-exm-title
-    from: Div[id^=exm-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#exm-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: example[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-rem-title
-    from: Div[id^=rem-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#rem-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: remark[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-prf-title
-    from: Div[id^=prf-]
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {#prf-bound}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: proof[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-proof-title
-    from: Div.proof
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {.proof}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: proof[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: quarto-remark-title
-    from: Div.remark
-    variant: whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`)
-    example: |-
-      ::: {.remark}
-      ## Bound on $x$
-
-      A statement.
-      :::
-    disposition: degrades
-    to: remark[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
   - id: quarto-cnj
     from: Div[id^=cnj-]
     example: |-

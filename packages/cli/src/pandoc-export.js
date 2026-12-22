@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -65,6 +65,14 @@ export function enscribeView(node) {
     const names = (VOCABULARY[node.tagname]?.enscribe_attributes?.positional ?? []).map((p) => p.name);
     (node.positional ?? []).forEach((v, i) => { if (names[i]) attrs.set(names[i], String(v)); });
     if (node.id) attrs.set('id', String(node.id));
+    // An attribute that is content (a caption, a title, a name) is one thing with the child of its name, which the
+    // reading made of it (notes/specs/recursive-content-spec.md, "Attributes that are content"): it is present where
+    // that child is, its value the child's words.
+    for (const [attribute, def] of Object.entries(VOCABULARY[node.tagname]?.enscribe_attributes?.kwargs ?? {})) {
+      if (def?.role !== 'content' || attrs.has(attribute)) continue;
+      const child = partOf(node, def.lifts_to_child);
+      if (child) attrs.set(attribute, plainWords(children(child)));
+    }
     // Every tag the vocabulary does not hold is one construct.
     return { name: VOCABULARY[node.tagname] ? node.tagname : 'unknown-tag', classes: node.classes ?? [], attrs };
   }
@@ -259,6 +267,32 @@ export class ExportRefusal extends Error {
 const inlineFamily = (x) => !BLOCK_KINDS.has(x.t);
 const isSpace = (x) => x.t === 'Space' || x.t === 'SoftBreak';
 const children = (n) => n.children ?? (Array.isArray(n.content) ? n.content : []);
+const isTagNamed = (c, name) => c?.type === 'enscribeTag' && c.tagname === name;
+/** A statement: the vocabulary's theorem family. */
+const isStatement = (n) => VOCABULARY[n.tagname]?.category === 'theorem-family';
+/**
+ * A node's caption, title or name: the child of that name, first in its content or carried beside a body kept as
+ * written (`parts`), whichever spelling the author used ("Attributes that are content").
+ */
+const partOf = (n, name) => [...(Array.isArray(n.parts) ? n.parts : []), ...(typeof n.content === 'string' ? [] : children(n))].find((c) => isTagNamed(c, name));
+
+/**
+ * A statement's name, as its block's first heading (interchange.md, "The Quarto table"; ruled 2026-12-18, reply 55):
+ * where a row the statement takes maps its name (its `from` tests `name`) and none of them writes a `name` attribute
+ * (no `to` tests it; the rows of one node, as attributesFor gathers them), the name stands first in the block, a
+ * heading holding its content. Quarto prints it as the statement's title. A row whose `to` writes the attribute
+ * (Pandoc's tree, `Div.theorem[name]`) keeps it there.
+ */
+function nameAsHeading(n, at, taken) {
+  const rows = taken ? [taken.deciding, ...(taken.also ?? []), ...(taken.adding ?? [])].filter(Boolean) : [];
+  const testsName = (selector) => (selector?.attrs ?? []).some((x) => x.name === 'name');
+  if (n?.type !== 'enscribeTag' || !isStatement(n) || !rows.some((r) => testsName(r.selectors.from))
+    || rows.some((r) => r.to && r.to !== 'text' && testsName(r.selectors.to))) return [];
+  const name = partOf(n, 'name');
+  const inlines = name ? mapNodes(children(name), { ...at, inline: true }) : [];
+  return inlines.length ? [{ t: 'Header', c: [2, ['', [], []], inlines] }] : [];
+}
+
 const attr = (a) => [a.id ?? '', a.classes, a.kv];
 
 /** Pandoc's text of a run of words: a Str for each word, a Space (or a SoftBreak across a line) between. */
@@ -385,6 +419,8 @@ function contentOf(n, at) {
     const words = at.doc.refWords(n);
     return [{ type: 'text', value: words ?? `??ref: ${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}??` }];
   }
+  // A statement's name is its head's, not its body's (#850).
+  if (n.type === 'enscribeTag' && isStatement(n)) return children(n).filter((c) => !isTagNamed(c, 'name'));
   // A list of references holds the heading the page gives it, unnumbered (the list is Pandoc's).
   if (n.type === 'enscribeTag' && n.tagname === 'bibliography') {
     const heading = at.doc.headingOf(n);
@@ -726,10 +762,13 @@ function latexTheorem(n, at) {
   at.doc.preamble.add('package:amsthm');
   if (AMSTHM_STYLE[kind]) at.doc.preamble.add(env);
   const label = numbered && n.id ? String(n.id) : null;
-  const given = n.kwargs?.name != null && String(n.kwargs.name) !== '' ? String(n.kwargs.name) : null;
+  // The name is the statement's `<name>` child, as content (#850).
+  const nameChild = partOf(n, 'name');
+  const given = nameChild ? mapNodes(children(nameChild), { ...at, inline: true }) : null;
   // amsthm's proof prints its title in place of the word: the title is the head the render composes
-  // with its word, "Proof (name)" (the vocabulary's suffix; formatLabel's form, with no number).
-  const name = given === null ? null : textInlines(kind === 'proof' ? `${THEOREM_PREFIXES.get(kind)} (${given})` : given);
+  // with its word, "Proof (name)" (the render's head, with no number).
+  const name = given === null || given.length === 0 ? null
+    : kind === 'proof' ? [...textInlines(`${THEOREM_PREFIXES.get(kind)} (`), ...given, ...textInlines(')')] : given;
   const raw = (text) => ({ t: 'RawInline', c: ['latex', text] });
   const close = `${name ? ']' : ''}${label ? `\\label{${latexLabel(label)}}` : ''}`;
   const opening = [raw(`\\begin{${env}}${name ? '[' : ''}`), ...(name ?? []), ...(close ? [raw(close)] : [])];
@@ -1297,7 +1336,7 @@ const BUILDERS = {
   },
   Note: (n, at) => ({ t: 'Note', c: blocksOf(n, at) }),
   Span: (n, at, a) => marked(n, at, (c, first) => ({ t: 'Span', c: [pieceAttr(a, first), c] })),
-  Div: (n, at, a) => ({ t: 'Div', c: [attr(a), blocksOf(n, at)] }),
+  Div: (n, at, a, taken) => ({ t: 'Div', c: [attr(a), [...nameAsHeading(n, at, taken), ...blocksOf(n, at)]] }),
   // A list: built from its items, each the blocks it holds; a tight list's paragraphs are Plain.
   BulletList: (n, at) => ({ t: 'BulletList', c: itemsOf(n, at) }),
   OrderedList: (n, at, a) => ({ t: 'OrderedList', c: [[Number(a.fields.start ?? 1), { t: a.fields.style ?? 'Decimal' }, { t: 'Period' }], itemsOf(n, at)] }),
@@ -1390,7 +1429,7 @@ const BUILDERS = {
         read = readTableData(rendered, { assetsDir: at.doc.folder });
         if (read.error !== undefined) {
           // The page shows the reason in place of the rows: it is said, and the caption is kept.
-          at.doc.say(`the table: ${read.error}`, n, at, 'table-unread');
+          at.doc.say(`the table: ${read.error}`, n, 'table-unread');
           return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
         }
         read = { headers: read.headers?.map((text) => ({ text })) ?? null, rows: read.rows.map((r) => r.map((text) => ({ text }))) };
@@ -1425,18 +1464,13 @@ const BUILDERS = {
  */
 function frameParts(n) {
   const kids = typeof n.content === 'string' ? [] : children(n);
-  const isTag = (c, name) => c.type === 'enscribeTag' && c.tagname === name;
-  const captionTag = kids.find((c) => isTag(c, 'caption'));
-  const titleTag = kids.find((c) => isTag(c, 'title'));
+  const captionTag = partOf(n, 'caption');
+  const titleTag = partOf(n, 'title') ?? null;
   const rest = kids.filter((c) => c !== captionTag && c !== titleTag);
-  const words = (v) => [{ type: 'text', value: String(v) }];
   let caption = rest;
   let held = [];
   if (captionTag) { caption = children(captionTag); held = rest; }
-  else if (typeof n.kwargs?.caption === 'string') { caption = words(n.kwargs.caption); held = rest; }
-  const title = titleTag ?? (typeof n.kwargs?.title === 'string'
-    ? { type: 'enscribeTag', tagname: 'title', positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content: words(n.kwargs.title) }
-    : null);
+  const title = titleTag;
   const hasCaption = caption.some((c) => !(c.type === 'text' && /^\s*$/.test(c.value)));
   return { caption, title, held, hasCaption };
 }
@@ -1555,7 +1589,7 @@ function pictureAddress(src, n, at) {
   if (held) return at.doc.hold(held[1], Buffer.from(held[2], 'base64'));
   if (/^[a-z][a-z0-9+.-]*:/i.test(src)) return src;
   const file = resolve(at.doc.folder, src);
-  if (!existsSync(file)) at.doc.say(`the picture "${src}": file not found`, n, at, 'file-not-found');
+  if (!existsSync(file)) at.doc.say(`the picture "${src}": file not found`, n, 'file-not-found');
   return isAbsolute(src) ? src : relative(at.doc.outDir, file).split(sep).join('/');
 }
 
@@ -1687,11 +1721,8 @@ function mapNode(n, at) {
   }
   const d = taken.deciding;
   if (d.disposition === 'none' || !d.to) return [];
-  // What a tag holds was parsed apart, its places counted from its own start: a message about it
-  // names the line of the outermost construct it stands in (`within`), whose place is the document's.
-  const inner = n.type === 'enscribeTag' && !at.within && n.position ? { ...at, within: n } : at;
-  const made = d.to === 'text' ? mapNodes(contentOf(n, inner), inner)
-    : [].concat(BUILDERS[d.selectors.to.name](n, inner, attributesFor(n, taken, d.selectors.to.name, at.doc.rows), taken));
+  const made = d.to === 'text' ? mapNodes(contentOf(n, at), at)
+    : [].concat(BUILDERS[d.selectors.to.name](n, at, attributesFor(n, taken, d.selectors.to.name, at.doc.rows), taken));
   if (n.tagname === 'bibliography') for (const b of made) if (b?.t === 'Div') LIST_BLOCKS.add(b);
   const placed = anchored(n, made, at);
   // A display standing as a block is a paragraph of its own ("Where a node stands", interchange.md): its
@@ -1814,12 +1845,8 @@ function cites(tree) {
 
 // ─── The export ─────────────────────────────────────────────────────────────
 
-/**
- * A node's place in the source: its tag, its span and its arguments as typed, and its text (a sub-parse
- * counts from its own start, so its text tells two apart). `bare` leaves the text out: the render's
- * run fills some in (a table that places a dataset).
- */
-const placeOf = (n, bare = false) => `${n.tagname}:${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}${bare ? '' : `:${typeof n.content === 'string' ? n.content : ''}`}`;
+/** A node's place in the source: its tag, its span and its arguments as typed. Places are the file's (#524). */
+const placeOf = (n) => `${n.tagname}:${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}`;
 /** A node's span and its arguments as typed: where the render's run turned it into an error node in place (keeping them). */
 const spanAt = (n) => `${n.position?.start?.offset}:${n.position?.end?.offset}:${n.rawArgs ?? ''}`;
 
@@ -1867,11 +1894,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const { tree: rendered, file } = runArticleFile({ value: source, path }, { assetsDir: folder });
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
-  // The render's node at each place in the source (both trees are parsed from it). What a tag holds
-  // counts its places from its own start, so two nodes can share one: the nodes of a place are paired
-  // in the order of the document, the n-th of the export's with the n-th of the render's, where the two
-  // trees hold as many there (else only where each holds one). An error node the run made in place of
-  // a node keeps its span and its arguments.
+  // The render's node at each place in the source (both trees are parsed from it, and a node at any depth
+  // stands where the file has it, #524): the one node each tree holds there. An error node the run made in
+  // place of a node keeps its span and its arguments.
   const byKey = (tree, key, keep) => {
     const map = new Map();
     (function walk(x) {
@@ -1890,13 +1915,11 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const pair = (mine, theirs) => (n, key) => {
     const r = theirs.get(key) ?? [];
     const c = mine.get(key) ?? [];
-    if (r.length === c.length) return r[c.indexOf(n)] ?? null;
     return r.length === 1 && c.length === 1 ? r[0] : null;
   };
-  const atPlace = pair(byKey(canonical, (x) => placeOf(x), any), byKey(rendered, (x) => placeOf(x), any));
-  const atBarePlace = pair(byKey(canonical, (x) => placeOf(x, true), any), byKey(rendered, (x) => placeOf(x, true), any));
+  const atPlace = pair(byKey(canonical, placeOf, any), byKey(rendered, placeOf, any));
   const errorAt = pair(byKey(canonical, spanAt, any), byKey(rendered, spanAt, isError));
-  const renderedOf = (n) => (n.position ? atPlace(n, placeOf(n)) ?? atBarePlace(n, placeOf(n, true)) : null);
+  const renderedOf = (n) => (n.position ? atPlace(n, placeOf(n)) : null);
   // The nodes inside `<data>`: what they declare is the render's store.
   const inData = new WeakSet();
   (function walk(x, inside) {
@@ -1944,10 +1967,10 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     // the node is, unless the render's run said those words already.
     sayError(n, at, what) {
       const words = String(this.renderedError(n)?.kwargs?.message ?? 'not read');
-      if (!file.messages.some((m) => String(m.reason).includes(words))) this.say(`${what}: ${words}`, n, at, 'not-read');
+      if (!file.messages.some((m) => String(m.reason).includes(words))) this.say(`${what}: ${words}`, n, 'not-read');
     },
     // What the export says of a place, on the render's file, with the export's messages.
-    say: (text, n, at, rule) => file.message(`pandoc-export: ${text}`, (at.within ?? n).position, `pandoc-export:${rule}`),
+    say: (text, n, rule) => file.message(`pandoc-export: ${text}`, n.position, `pandoc-export:${rule}`),
     // Words written as typed (an echoed tag, what the parser could not read): the rule leaves them.
     literal: new WeakSet(),
     // What the forms written in the format's own spelling need in the file's preamble (PREAMBLE_OF).

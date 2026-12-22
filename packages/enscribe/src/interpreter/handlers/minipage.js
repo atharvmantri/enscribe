@@ -37,8 +37,10 @@ import { convertChildren } from '../lib/ast-helpers.js';
  */
 export function minipageHandler(state, node, vocab) {
   // Body is opaque (node.content is a raw string), so extractFrameableChildren's
-  // bodyContent is empty and caption/title come from the kwarg fallback. We use
-  // only captionHast / titleHast here; the body is the deferred-phase result.
+  // bodyContent is empty and caption/title are the children the reading carries
+  // beside the body (`parts`; recursive-content-spec.md, "Attributes that are
+  // content"). We use only captionHast / titleHast here; the body is the
+  // deferred-phase result.
   const { captionHast, titleHast } = extractFrameableChildren(state, node);
 
   // The sealed body's resolved eHTML mdast, stamped by the deferred phase

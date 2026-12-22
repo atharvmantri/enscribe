@@ -86,6 +86,7 @@ sub-sub-section-title {
     --enscribe-bg-code: #292924;
     --enscribe-border: #40403c;
     --enscribe-border-strong: #585852;
+    --enscribe-source-tag-bg: #2a2a2a;
   }
 }
 :root[data-theme-variant="dark"] {
@@ -101,5 +102,6 @@ sub-sub-section-title {
   --enscribe-bg-code: #292924;
   --enscribe-border: #40403c;
   --enscribe-border-strong: #585852;
+  --enscribe-source-tag-bg: #2a2a2a;
 }
 /* ── END generated: dark variant ── */

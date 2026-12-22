@@ -8,8 +8,10 @@
 //   - the same output from `lift`, `lower` and `lower --markdown`;
 // and, written back by each command and read again, the same node.
 //
-// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and `position` record how a node was spelled, not what it
-// is, as for every idiom (table-identity.test.js).
+// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and the places (`position`, a tag's record of where its
+// words stand, `contentPlaces`, and the parts of its spelling, `constructs`) record how and where a node was
+// spelled, not what it is, as for every idiom
+// (table-identity.test.js).
 //
 // THE WRITER (lift-lower-round-trip.md, "Idiom precedence"; escape-rules-spec.md, "Writing text back"):
 // `lift` and `lower` write the sign with its code on the lines after the opener; `lower --markdown` writes the
@@ -95,7 +97,7 @@ function dropKey(value, key) {
 function nodesAfterGate(source) {
   const found = [];
   discover(liftToCanonicalMdast(source), new Map([['code-block', (node) => found.push(node)]]));
-  return found.map(({ form, rawArgs, position, ...what }) => dropKey(what, 'position'));
+  return found.map(({ form, rawArgs, position, contentPlaces, constructs, ...what }) => dropKey(dropKey(dropKey(what, 'position'), 'contentPlaces'), 'constructs'));
 }
 
 function rendered(source) {

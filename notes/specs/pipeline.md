@@ -192,6 +192,18 @@ table the Enscribe from-markdown extension also keeps the table's source rows
 on the mdast node, because the canonical `<table md>` node holds them as its
 content; see §4.0.)
 
+### Stages 1 and 2: the reading
+
+Stages 1 and 2 are one named stage, **the reading**: the parse, then the
+document's strictness, the always-render recovery of an unclosed tag, and the
+reading of each tag's words (recursive content). It is a plugin of its own,
+`enscribeReading`; the rest of the pipeline is `enscribeRendering`, and the
+interpreter is the two, one after the other. The reading runs alone where only
+the source's shape is wanted: the editor's colours, after each pause
+(`delivery-modes.md`, §"One control"; `source-constructs.md`), through
+`readSource`. It reads the text it is given and nothing else: it follows no
+include and fetches nothing.
+
 ---
 
 ## 2. Stage 1: Source → mdast

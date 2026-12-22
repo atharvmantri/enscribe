@@ -1446,8 +1446,8 @@ export function run() {
 
     // Theorem-family handler renders label spans.
     assert.ok(
-      html.includes('Theorem 1 (Fundamental Theorem of Arithmetic).'),
-      'doc36: <theorem name="..."> renders the parenthesized-name label',
+      html.includes('Theorem 1 (<theorem-name>Fundamental Theorem of Arithmetic</theorem-name>).'),
+      'doc36: <theorem name="..."> renders the parenthesized-name label, the name as content in <theorem-name> (#850)',
     );
     assert.ok(
       html.includes('Lemma 2.'),
@@ -2098,17 +2098,18 @@ export function run() {
     // own "Minipage N." label in the figcaption.
     assert.ok(/<figure id="mp:numbering" class="frameable-border">/.test(html),
       'doc69: minipage renders as <figure class="frameable-border"> with its id');
-    assert.ok(/<minipage-label>Minipage 1\.<\/minipage-label> A sealed box with a private figure/.test(html),
+    // A caption is flow, as a figure's is: its one paragraph keeps its <p> (#326; #515).
+    assert.ok(/<minipage-label>Minipage 1\.<\/minipage-label>\s*A sealed box with a private figure/.test(html),
       'doc69: numbered minipage gets its own "Minipage 1." caption label');
 
     // Private numbering: the document figure and the box-private figure are BOTH
     // "Figure 1" — the inner figure counts in the box registry and does NOT
     // advance the document figure counter.
-    assert.ok(/<figure id="fig:doc">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*<p>A document figure\./.test(html),
+    assert.ok(/<figure id="fig:doc">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*A document figure\./.test(html),
       'doc69: the document figure is "Figure 1"');
     // #267: a minipage member's id is scope-qualified by the box slug (mp:numbering → mp-numbering)
     // so two boxes don't collide on id="fig:inner". The PRIVATE NUMBER is still "Figure 1".
-    assert.ok(/<figure id="mp-numbering-fig:inner">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*<p>An inner figure/.test(html),
+    assert.ok(/<figure id="mp-numbering-fig:inner">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*An inner figure/.test(html),
       'doc69: the box-private figure is ALSO "Figure 1" (private counter, document counter untouched)');
     assert.ok(html.includes('<a href="#fig:doc" class="ref">figure 1</a>'),
       'doc69: the document figure cross-ref is "figure 1" — not bumped to 2 by the box figure');
@@ -2138,7 +2139,7 @@ export function run() {
     // outer is the document-level minipage count).
     // #267: the nested box's own id (mp:inner) is qualified by its parent's slug (mp-outer-mp:inner),
     // so two parents could each hold a #mp:inner without colliding; the PRIVATE NUMBER is still "Minipage 1".
-    assert.ok(/<figure id="mp:outer"[\s\S]*?<figure id="mp-outer-mp:inner"[\s\S]*?<minipage-label>Minipage 1\.<\/minipage-label> Inner box[\s\S]*?<\/figure>[\s\S]*?<\/figure>/.test(html),
+    assert.ok(/<figure id="mp:outer"[\s\S]*?<figure id="mp-outer-mp:inner"[\s\S]*?<minipage-label>Minipage 1\.<\/minipage-label>\s*Inner box[\s\S]*?<\/figure>[\s\S]*?<\/figure>/.test(html),
       'doc69: a nested minipage renders inside its parent, numbered privately ("Minipage 1")');
 
     // No external pulls: an @src inside a minipage is a visible error, not a resolved image.

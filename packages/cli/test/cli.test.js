@@ -447,7 +447,8 @@ export function run_tests() {
     assert.ok(emd.out.includes('<table #tab:tab1 csv'), '--emd → canonical table');
     assert.ok(emd.out.includes('<ref @fig:fig1>') && emd.out.includes('<ref @tab:tab1>'), '--emd → cross-references');
     assert.ok(emd.out.includes('<note | An imported footnote.>'), '--emd → inlined footnote');
-    assert.ok(emd.out.includes('<theorem #thm:main name="Main Result"'), '--emd → canonical theorem');
+    // A statement's name is content, written as its <name> child (#850).
+    assert.ok(/<theorem #thm:main>\s*<name \| Main Result>/.test(emd.out), '--emd → canonical theorem');
     assert.ok(emd.out.includes('<ref @thm:main>'), '--emd → theorem cross-reference');
     // The gate writes the diagram in its canonical tag, the engine its leading word (#187: --emd
     // runs the gate before the serializer).

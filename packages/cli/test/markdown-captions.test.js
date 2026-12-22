@@ -51,18 +51,19 @@ export function run_tests() {
     assert.ok(!/\\\*|\\\$/.test(emd), `no sign is kept as typed:\n${emd}`);
     assert.match(html, em('this'), 'the callout\'s title: emphasis');
     assert.match(html, em('cup'), 'the figure\'s caption: emphasis');
-    // A table's caption keeps its words (its data's caption=), as for any table: the bold is read, and the run says it is not kept.
-    assert.match(emd, /caption="Prices in dollars"/, 'the table\'s caption: its words, read');
-    assert.match(said, /The markup in a table's caption is not kept/, said);
+    // A table's caption is content, as any table's is (#515): its bold is kept, and nothing is said of it.
+    assert.match(html, /Prices in <(b|strong)>dollars<\/(b|strong)>/, 'the table\'s caption: bold');
+    assert.doesNotMatch(said, /caption is not kept/, said);
     assert.match(html, /<code>main<\/code>/, 'the listing\'s caption: code');
     assert.ok((html.match(/class="katex"/g) ?? []).length >= 2, 'the title\'s and the caption\'s mathematics are set');
   });
 
-  check('a theorem\'s name= is read as Markdown: its words are kept and the run says its markup is not', () => {
+  check('a theorem\'s name= is read as Markdown, and its markup is kept: it is content', () => {
     const { code, emd, said } = imported({ 't.qmd': qmd('::: {#thm-bound name="Bound on $x$"}', 'A statement.', ':::') }, 't.qmd');
     assert.equal(code, 0, said);
-    assert.match(emd, /<theorem #thm:bound name="Bound on x"/, emd);
-    assert.match(said, /A statement's title keeps only its words/, said);
+    // Its name is content, its <name> child ("Attributes that are content", #850): its mathematics is kept.
+    assert.match(emd, /<theorem #thm:bound>\s*<name \| Bound on <\$x\$>>/, emd);
+    assert.doesNotMatch(said, /keeps only its words/, said);
   });
 
   check('a heading taken in as a title that has classes or attributes: the run says they are not kept', () => {
@@ -108,7 +109,8 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!/Pasted words/.test(emd), `the file is not pasted in: ${emd}`);
     // The shortcode stays as written, as in the body (the .emd escapes its signs; the page shows it).
-    assert.match(html, /<p>\{\{(&lt;|&#x3C;) include _cap\.md (&gt;|>)\}\}<\/p>/, `the shortcode stays as written: ${emd}`);
+    // A caption of one paragraph stands on its label's line (reply 55): its words end the caption.
+    assert.match(html, /\{\{(&lt;|&#x3C;) include _cap\.md (&gt;|>)\}\}\s*<\/figcaption>/, `the shortcode stays as written: ${emd}`);
     assert.match(said, /A Quarto shortcode is not expanded; it is kept as written/, said);
     assert.ok(!/pasted together/.test(said), said);
   });

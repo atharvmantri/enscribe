@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -365,6 +365,10 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
+    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table written in HTML, its
+    // <caption>): one an attribute cannot hold goes back there.
+    const opening = bodyChildSource(node);
+    if (opening) node = { ...node, content: opening + node.content };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -608,8 +612,41 @@ function genericAttrs(node) {
     // homes for a flag; this line goes when it has one.
     s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${kwargValue(oneLine(v))}`;
   }
+  // What an element carries beside a body kept as written (a caption, a title read from an attribute: `parts`) is
+  // written back as the attribute of its name, its content as text (lift-lower-round-trip.md, "Captions, titles and
+  // names"), so that it reads back through both readings of such an attribute (escape-rules-spec.md).
+  for (const part of node.parts ?? []) {
+    const attribute = contentAttributesOf(node.tagname).find(([, child]) => child === part?.tagname)?.[0];
+    if (attribute && !inBody(node, part)) s += ` ${attribute}=${kwargValue(oneLine(partSource(part)))}`;
+  }
   for (const [k, v] of Object.entries(node.booleans ?? {})) s += flag(k, v);
   return s;
+}
+
+/**
+ * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
+ * of a caption. A part of more than one block has no such form. The one reading that makes one is a body that opens
+ * with such a child (`leadingChildOf`: a table written in HTML, its <caption>), and that child is written back there
+ * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
+ * is the marker of a node with no source form (noSourceForm).
+ */
+const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+const fitsAnAttribute = (part) => {
+  const content = Array.isArray(part.content) ? part.content : [];
+  return !content.some((c) => PART_BLOCKS.has(c?.type)) || (content.length === 1 && content[0].type === 'paragraph');
+};
+function partSource(part) {
+  const content = Array.isArray(part.content) ? part.content : [];
+  if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
+  if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
+  return noSourceForm(part);
+}
+/** A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute cannot hold. */
+const inBody = (node, part) => part?.tagname != null && leadingChildOf(node) === part.tagname && !fitsAnAttribute(part);
+/** The child a body opens with, written back where the reading took it from (its long form), or ''. */
+function bodyChildSource(node) {
+  const part = (node.parts ?? []).find((p) => inBody(node, p));
+  return part ? `<${part.tagname}>\n${serializeBlocks(part.content, PROSE)}\n</${part.tagname}>\n` : '';
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

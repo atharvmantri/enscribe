@@ -44,6 +44,15 @@
   --enscribe-border-thick:   3px;                       /* thick look: border width */
   --enscribe-border-subtle:  #e6e6e6;                   /* subtle look: thin light-gray color */
   --enscribe-error:          #c0392b;
+  /* The source's parts, as the editor shows them (#815; notes/specs/source-constructs.md, "The look"). */
+  --enscribe-source-tag-bg:  #f4f4f4;   /* the grey behind a whole tag */
+  --enscribe-source-bracket: #000000;   /* a tag's brackets: darker than the text */
+  --enscribe-source-sign:    #0f6b74;   /* signs, names, settings, the bar, Markdown's marks */
+  --enscribe-source-words:   var(--enscribe-text-primary);   /* a tag's words */
+  --enscribe-source-comment: #555555;
+  --enscribe-source-address: var(--enscribe-link);
+  --enscribe-source-error:   var(--enscribe-error);
+  --enscribe-source-warning: #76590f;
 
   /* Callout / admonition accents (#31 Phase B). Per-type accent + light
    * background tint for <aside type=…> callouts; themes may override these.
@@ -650,20 +659,24 @@ proof {
 
 /*
  * RQ-THM-S2: the leading <{kind}-label> element ("Theorem 1.", "Lemma 2 (Name).",
- * "Proof.") renders with prominence (font-weight: 700). Matches the
- * weight-only convention of <figure-label> / <table-label>; the label already
+ * "Proof.") renders with prominence (font-weight: 700), as an exhibit's label
+ * does (frameable.md, "Every exhibit's label has one look"); the label already
  * carries a trailing space from the handler, so no extra margin is needed.
  * Italicised statement bodies (an amsthm convention) are out of spec for S2
- * and left to a later theme.
+ * and left to a later theme. The selector is made from the vocabulary's
+ * category of statements.
  */
-theorem-label,
-lemma-label,
+/* ── BEGIN generated: statement labels (scripts/gen-label-rule.mjs) — do not edit; made from the vocabulary's category of statements (handlers/theorem.js STATEMENT_LABELS). The look follows the END line. ── */
 corollary-label,
-proposition-label,
 definition-label,
 example-label,
+lemma-label,
+proof-label,
+proposition-label,
 remark-label,
-proof-label {
+theorem-label
+/* ── END generated: statement labels ── */
+{
   font-weight: 700;
 }
 
@@ -784,7 +797,15 @@ figcaption {
   line-height: var(--enscribe-line-height-tight);
 }
 
-figure-label {
+/* Every exhibit's label ("Figure 1.", "Table 1.", "Box 1.", "Minipage 1.") has one look: bold, with a small space
+ * after (frameable.md, "Every exhibit's label has one look"). The selector is made from the code's words. */
+/* ── BEGIN generated: exhibit labels (scripts/gen-label-rule.mjs) — do not edit; made from the words the exhibits label with (frameable.js EXHIBIT_LABELS). The look follows the END line. ── */
+box-label,
+figure-label,
+minipage-label,
+table-label
+/* ── END generated: exhibit labels ── */
+{
   font-weight: 700;
   margin-right: var(--enscribe-space-1);
 }
@@ -962,11 +983,6 @@ caption {
   color: var(--enscribe-text-secondary);
   margin-bottom: var(--enscribe-space-2);
   font-weight: normal;
-}
-
-table-label {
-  font-weight: 700;
-  margin-right: var(--enscribe-space-1);
 }
 
 th,
@@ -1415,6 +1431,30 @@ toc-num {
   }
 }
 
+
+
+/* ── The source's parts (#815; notes/specs/source-constructs.md) ─────────────────────────────────────────────────────
+   The editor marks each part of the source with its construct's class, `enscribe-source-<construct>`; these rules are
+   the first theme (Ariel, 18 December; "E", 21 December): a grey behind each tag, the brackets darker than the text,
+   signs, names, settings, the bar and Markdown's own marks in one colour, a tag's name bold and its settings italic, a
+   tag's words in the text's colour, code no different. */
+.enscribe-source-tag-back { background: var(--enscribe-source-tag-bg); }
+.enscribe-source-bracket { color: var(--enscribe-source-bracket); font-weight: 700; }
+.enscribe-source-sign, .enscribe-source-tag-name, .enscribe-source-id, .enscribe-source-class, .enscribe-source-flag,
+.enscribe-source-setting-name, .enscribe-source-setting-value, .enscribe-source-reference-key, .enscribe-source-format-word,
+.enscribe-source-bar, .enscribe-source-md-mark, .enscribe-source-escape { color: var(--enscribe-source-sign); }
+.enscribe-source-tag-name { font-weight: 700; }
+.enscribe-source-setting-name, .enscribe-source-setting-value { font-style: italic; }
+.enscribe-source-address { color: var(--enscribe-source-address); text-decoration: underline; }
+.enscribe-source-tag-words, .enscribe-source-tag-code, .enscribe-source-tag-math, .enscribe-source-tag-data,
+.enscribe-source-tag-language { color: var(--enscribe-source-words); }
+.enscribe-source-md-heading, .enscribe-source-md-strong { font-weight: 700; }
+.enscribe-source-md-emphasis { font-style: italic; }
+.enscribe-source-md-strikethrough { text-decoration: line-through; }
+.enscribe-source-comment { color: var(--enscribe-source-comment); font-style: italic; }
+.enscribe-source-error { text-decoration: wavy underline var(--enscribe-source-error); }
+.enscribe-source-warning, .enscribe-source-shown-as-typed { text-decoration: dotted underline var(--enscribe-source-warning); }
+
 /* ── BEGIN generated: dark variant (scripts/gen-dark-variants.mjs) — do not edit; derived per the contract's per-role rules from the light tokens above. Hand overrides go in your own :root[data-theme-variant="dark"] block; the generator folds them in. ── */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme-variant="light"]) {
@@ -1433,6 +1473,11 @@ toc-num {
     --enscribe-accent: #b3b3b3;
     --enscribe-border-subtle: #3e3e3e;
     --enscribe-error: #e36f5e;
+    --enscribe-source-tag-bg: #2b2b2b;
+    --enscribe-source-bracket: #e8e8e8;
+    --enscribe-source-sign: #6daeb6;
+    --enscribe-source-comment: #939393;
+    --enscribe-source-warning: #b99e68;
     --enscribe-callout-note-accent: #6ea1f8;
     --enscribe-callout-note-bg: #22272e;
     --enscribe-callout-info-accent: #63a9ba;
@@ -1461,6 +1506,11 @@ toc-num {
   --enscribe-accent: #b3b3b3;
   --enscribe-border-subtle: #3e3e3e;
   --enscribe-error: #e36f5e;
+  --enscribe-source-tag-bg: #2b2b2b;
+  --enscribe-source-bracket: #e8e8e8;
+  --enscribe-source-sign: #6daeb6;
+  --enscribe-source-comment: #939393;
+  --enscribe-source-warning: #b99e68;
   --enscribe-callout-note-accent: #6ea1f8;
   --enscribe-callout-note-bg: #22272e;
   --enscribe-callout-info-accent: #63a9ba;
@@ -1606,6 +1656,11 @@ note-list > ol > li {
  * The tippy-bundle includes @popperjs/core so no separate Popper script needed.
  */
 (function () {
+  // The exhibits' label elements ("Figure 1.", "Table 1." …), filled in where this script is read
+  // (hover-preview-assets.js, from frameable.js EXHIBIT_LABELS): a preview shows a figure or a table without its label.
+  var EXHIBIT_LABELS = ["box-label","figure-label","minipage-label","table-label"];
+  var EXHIBIT_LABEL_SELECTOR = EXHIBIT_LABELS.join(', ');
+
   /**
    * Extract clean note content from a <li> element, stripping the leading
    * <sup> marker and the trailing back-arrow link that appear in the list.
@@ -1640,15 +1695,15 @@ note-list > ol > li {
   }
 
   /**
-   * Extract figure content from a <figure> element, stripping the
-   * figure-label span so the tooltip shows image + caption without "Figure N.".
+   * Extract figure content from a <figure> element, stripping its first
+   * exhibit label so the tooltip shows image + caption without "Figure N.".
    *
    * @param {Element} el  The <figure> element.
    * @returns {string}  outerHTML of the cloned, stripped element.
    */
   function getFigureContent(el) {
     var clone = el.cloneNode(true);
-    var label = clone.querySelector('figure-label');
+    var label = EXHIBIT_LABEL_SELECTOR ? clone.querySelector(EXHIBIT_LABEL_SELECTOR) : null;
     if (label) label.remove();
     return clone.outerHTML;
   }
@@ -1662,7 +1717,7 @@ note-list > ol > li {
    */
   function getTableContent(el) {
     var clone = el.cloneNode(true);
-    clone.querySelectorAll('table-label').forEach(function(n) { n.remove(); });
+    if (EXHIBIT_LABEL_SELECTOR) clone.querySelectorAll(EXHIBIT_LABEL_SELECTOR).forEach(function(n) { n.remove(); });
     return clone.outerHTML;
   }
 
@@ -1817,9 +1872,7 @@ note-list > ol > li {
       <p>A document figure outside any box, on the document figure counter:</p>
       <figure id="fig:doc">
         <img src="doc.png" alt="A document figure.">
-        <figcaption><figure-label>Figure 1.</figure-label>
-          <p>A document figure.</p>
-        </figcaption>
+        <figcaption><figure-label>Figure 1.</figure-label> A document figure.</figcaption>
       </figure>
       <p>
         A sealed minipage holding its own private figure. The figure inside counts
@@ -1830,9 +1883,7 @@ note-list > ol > li {
         <p>The inner figure resolves within the box: <a href="#mp-numbering-fig:inner" class="ref">figure 1</a>.</p>
         <figure id="mp-numbering-fig:inner">
           <img src="inner.png" alt="An inner figure, numbered privately.">
-          <figcaption><figure-label>Figure 1.</figure-label>
-            <p>An inner figure, numbered privately.</p>
-          </figcaption>
+          <figcaption><figure-label>Figure 1.</figure-label> An inner figure, numbered privately.</figcaption>
         </figure>
         <figcaption><minipage-label>Minipage 1.</minipage-label> A sealed box with a private figure</figcaption>
       </figure>
@@ -1896,9 +1947,7 @@ note-list > ol > li {
           <p>Inner content with its own private figure:</p>
           <figure id="mp-outer-mp-inner-fig:nested">
             <img src="nested.png" alt="Nested figure.">
-            <figcaption><figure-label>Figure 1.</figure-label>
-              <p>Nested figure.</p>
-            </figcaption>
+            <figcaption><figure-label>Figure 1.</figure-label> Nested figure.</figcaption>
           </figure>
           <figcaption><minipage-label>Minipage 1.</minipage-label> Inner box</figcaption>
         </figure>

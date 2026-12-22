@@ -10,8 +10,11 @@ html_output:
     `<caption>` is the canonical child-tag authoring form for a frameable's
     caption (Phase 3 slice 3c). The frameable handler consumes it and renders
     it as the wrapper-appropriate element — `<figcaption>` inside a figure /
-    svg / frame, `<caption>` inside a table. A `caption=` kwarg lowers to this
-    child form before the handler runs, so every frameable receives one shape.
+    svg / frame, `<caption>` inside a table. A `caption=` kwarg is read as this
+    child, as content, where the content of tags is read
+    (notes/specs/recursive-content-spec.md, "Attributes that are content"), so
+    every frameable receives one shape: in its content, or carried beside a body
+    kept as written (`parts`).
 enscribe_attributes:
   id:
     maps_to: id
@@ -29,7 +32,11 @@ content:
     single-paragraph caption WRAPS in `<p>` — identical to the
     multi-paragraph case, and identical across both authoring forms (the
     `<caption>` child tag and the legacy pipe-content-as-caption fallback),
-    which both route through the one parse-time content-model gate.
+    which both route through the one parse-time content-model gate. That
+    is the tree: on the page, a caption of one paragraph stands on its
+    label's line ("Figure 3. Compilation flow"), its words with no `<p>` of
+    their own, for every exhibit; several paragraphs keep them
+    (notes/specs/frameable.md, "Rendering and the build").
 jats_counterpart:
   element: caption
   notes: |
@@ -47,4 +54,6 @@ A caption's content model is **flow** (it can hold paragraphs and block
 content), so a single-paragraph caption wraps in `<p>` for consistency with the
 multi-paragraph case — and both authoring forms produce identical caption
 content, because both are decided by the one parse-time content-model gate
-rather than a per-form rule.
+rather than a per-form rule. That is the tree. On the page, a caption of one
+paragraph stands on its label's line, "Figure 3. Compilation flow", for every
+exhibit; a caption of several paragraphs keeps them.

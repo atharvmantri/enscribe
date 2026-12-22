@@ -33,14 +33,14 @@
                           "value": "Edge Cases in Enscribe",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 24,
-                              "offset": 23
+                              "line": 2,
+                              "column": 34,
+                              "offset": 53
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Test Author",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 67
                         },
                         "end": {
-                          "line": 1,
-                          "column": 13,
-                          "offset": 12
+                          "line": 3,
+                          "column": 24,
+                          "offset": 78
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "The ",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 100
                             },
                             "end": {
-                              "line": 1,
-                              "column": 6,
-                              "offset": 5
+                              "line": 6,
+                              "column": 16,
+                              "offset": 104
                             }
                           }
                         },
@@ -123,14 +123,14 @@
                               "value": "important",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 6,
+                                  "column": 22,
+                                  "offset": 110
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 11,
-                                  "offset": 10
+                                  "line": 6,
+                                  "column": 31,
+                                  "offset": 119
                                 }
                               }
                             }
@@ -141,14 +141,14 @@
                           "value": " finding",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 22,
-                              "offset": 21
+                              "line": 6,
+                              "column": 32,
+                              "offset": 120
                             },
                             "end": {
-                              "line": 1,
-                              "column": 30,
-                              "offset": 29
+                              "line": 6,
+                              "column": 40,
+                              "offset": 128
                             }
                           }
                         }
@@ -291,14 +291,14 @@
                               "value": "Sub-section title",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 9,
+                                  "column": 16,
+                                  "offset": 219
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 19,
-                                  "offset": 18
+                                  "line": 9,
+                                  "column": 33,
+                                  "offset": 236
                                 }
                               }
                             }
@@ -375,14 +375,14 @@
                                   "value": "Deepest nesting",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 12,
+                                      "column": 20,
+                                      "offset": 293
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 17,
-                                      "offset": 16
+                                      "line": 12,
+                                      "column": 35,
+                                      "offset": 308
                                     }
                                   }
                                 }
@@ -474,14 +474,14 @@
                           "value": "Second top-level section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 15,
+                              "column": 12,
+                              "offset": 356
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 15,
+                              "column": 36,
+                              "offset": 380
                             }
                           }
                         }
@@ -549,37 +549,18 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A code listing as a figure with no src.",
-                              "position": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 41,
-                                  "offset": 40
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A code listing as a figure with no src.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 18,
+                              "column": 21,
+                              "offset": 431
                             },
                             "end": {
-                              "line": 1,
-                              "column": 41,
-                              "offset": 40
+                              "line": 18,
+                              "column": 60,
+                              "offset": 470
                             }
                           }
                         }
@@ -606,28 +587,28 @@
                           "value": "First paragraph of the aside.",
                           "position": {
                             "start": {
-                              "line": 2,
+                              "line": 21,
                               "column": 1,
-                              "offset": 1
+                              "offset": 481
                             },
                             "end": {
-                              "line": 2,
+                              "line": 21,
                               "column": 30,
-                              "offset": 30
+                              "offset": 510
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 2,
+                          "line": 21,
                           "column": 1,
-                          "offset": 1
+                          "offset": 481
                         },
                         "end": {
-                          "line": 2,
+                          "line": 21,
                           "column": 30,
-                          "offset": 30
+                          "offset": 510
                         }
                       }
                     },
@@ -641,28 +622,28 @@
                           "value": "Second paragraph of the aside.",
                           "position": {
                             "start": {
-                              "line": 4,
+                              "line": 23,
                               "column": 1,
-                              "offset": 32
+                              "offset": 512
                             },
                             "end": {
-                              "line": 4,
+                              "line": 23,
                               "column": 31,
-                              "offset": 62
+                              "offset": 542
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 4,
+                          "line": 23,
                           "column": 1,
-                          "offset": 32
+                          "offset": 512
                         },
                         "end": {
-                          "line": 4,
+                          "line": 23,
                           "column": 31,
-                          "offset": 62
+                          "offset": 542
                         }
                       }
                     }

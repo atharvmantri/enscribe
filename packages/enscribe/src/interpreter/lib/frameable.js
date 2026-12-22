@@ -2,9 +2,9 @@
 // formatLabel primitive.
 //
 // Replaces slice 3b's primitive-only `lib/frameable.js`. The primitive
-// (`formatLabel`) is preserved for shared use with the theorem-family
-// handler (which is NOT frameable — see Q3 of slice 3b's findings — but
-// shares the label-text shape).
+// (`formatLabel`) makes a frameable's label; the theorem family (NOT
+// frameable — see Q3 of slice 3b's findings) builds its own head, which
+// holds its name as content (#850).
 //
 // THE UNIFIED HELPER
 //
@@ -38,12 +38,10 @@
 //
 // CAPTION INPUT SHAPE
 //
-// Per slice 3c's caption-as-content (Option A from Phase 3 Phase 0
-// Q1.5), the canonical authoring form is a <caption> child tag. The
-// gate (normalize-to-canonical.js's liftFrameableKwargs) lifts any
-// `caption=` kwarg to the child-tag form before the handler runs. So
-// every handler receives the SAME shape: an array of hast caption
-// children if a caption is present, null/empty otherwise.
+// A caption and a title are content (#515): a `caption=` or `title=` is read as the child of its name
+// where the content of tags is read (parser/recursive-content.js, "Attributes that are content"), into
+// the content, or into `parts` beside a body kept as written. So every handler receives the SAME
+// shape: an array of hast caption children if a caption is present, null/empty otherwise.
 //
 // `extractFrameableChildren(state, node)` is the helper handlers use to
 // split node.content into { captionHast, titleHast, bodyContent }. It
@@ -54,35 +52,29 @@
 //
 // LABEL PRIMITIVE (`formatLabel`)
 //
-// Unchanged from slice 3b. The label span shape "Figure 3.", "Table 1
-// (Pythagoras).", etc. Used by renderFrameable's caption-building logic
-// AND by handlers/theorem.js (theorem family is structurally parallel,
-// not a frameable consumer).
+// The label span shape "Figure 3.", "Table 1.", etc. Used by renderFrameable's caption-building logic;
+// the theorem family builds its own head, which holds its name (handlers/theorem.js).
 
-import { FRAMEABLE_LIFTABLE } from '../../core/frameable-elements.js';
+import { FRAMEABLE_ELEMENTS } from '../../core/frameable-elements.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { convertChildren } from './ast-helpers.js';
 
 // ─── Internal primitive: label span ────────────────────────────────────────
 
 /**
- * Build a hast span containing a numbered label like "Figure 3.",
- * "Table 2.", "Theorem 1 (Pythagoras).". Optional `name` adds the
- * parenthesized suffix (amsthm "(Pythagoras)" convention; ignored if
- * empty / null / undefined).
+ * Build a hast span containing a numbered label like "Figure 3." or
+ * "Table 2.". (A statement builds its own head, which holds its name:
+ * handlers/theorem.js.)
  *
  * Returns null when `number` is null/undefined (no label should render).
  *
  * @param {string} prefix
  * @param {number|null|undefined} number
- * @param {string|null|undefined} [name]
  * @returns {import('hast').Element|null}
  */
-export function formatLabel(prefix, number, name) {
+export function formatLabel(prefix, number) {
   if (number == null) return null;
-  const text = name
-    ? `${prefix} ${number} (${name}).`
-    : `${prefix} ${number}.`;
+  const text = `${prefix} ${number}.`;
   // A per-kind DERIVED-DISPLAY label element (<figure-label> / <table-label> /
   // <theorem-label> / …) — the generated display string for a numbered frameable,
   // NOT an archival internal part of the element (JATS constructs its <label> from
@@ -90,11 +82,14 @@ export function formatLabel(prefix, number, name) {
   // the semantic; no class.
   return {
     type: 'element',
-    tagName: `${prefix.toLowerCase()}-label`,
+    tagName: labelElementOf(prefix),
     properties: {},
     children: [{ type: 'text', value: text }],
   };
 }
+
+/** The label element a word names: "Figure" gives `figure-label`, "Theorem" `theorem-label` (handlers/theorem.js). */
+export const labelElementOf = (prefix) => `${prefix.toLowerCase()}-label`;
 
 // ─── Per-kind metadata ─────────────────────────────────────────────────────
 
@@ -133,19 +128,29 @@ const KIND_META = new Map([
   ['minipage', { prefix: 'Minipage', captionEl: 'figcaption', layout: 'inside-figure' }],
 ]);
 
+/**
+ * Every label element formatLabel makes, one for each word the exhibits label with (KIND_META's `prefix`): the one
+ * source of which elements are exhibit labels. The stylesheet's one rule for them is made from it
+ * (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page formatter keeps them
+ * in a line of text (format-html.js).
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const EXHIBIT_LABELS = Object.freeze([...new Set([...KIND_META.values()].map((meta) => labelElementOf(meta.prefix)))].sort());
+
 // #255 load-time sync guard (the section-kinds.js equality-assertion pattern): the
 // kinds renderFrameable handles (KIND_META) must equal the liftable frameable tagnames
-// (FRAMEABLE_LIFTABLE) MINUS the `diagram` host, which resolves to a concrete kind
+// (FRAMEABLE_ELEMENTS) MINUS the `diagram` host, which resolves to a concrete kind
 // before render and so never reaches KIND_META. Throws at load if a frameable is added
 // to one registry and not the other.
 {
-  const liftableKinds = [...FRAMEABLE_LIFTABLE.keys()].filter((t) => t !== 'diagram');
+  const liftableKinds = [...FRAMEABLE_ELEMENTS].filter((t) => t !== 'diagram');
   const missingFromKindMeta = liftableKinds.filter((t) => !KIND_META.has(t));
-  const extraInKindMeta = [...KIND_META.keys()].filter((t) => !FRAMEABLE_LIFTABLE.has(t));
+  const extraInKindMeta = [...KIND_META.keys()].filter((t) => !FRAMEABLE_ELEMENTS.has(t));
   if (missingFromKindMeta.length || extraInKindMeta.length) {
     throw new Error(
       `frameable (#255): KIND_META kinds {${[...KIND_META.keys()].sort().join(', ')}} != ` +
-      `FRAMEABLE_LIFTABLE tagnames minus 'diagram' {${liftableKinds.sort().join(', ')}} — ` +
+      `FRAMEABLE_ELEMENTS tagnames minus 'diagram' {${liftableKinds.sort().join(', ')}} — ` +
       'a frameable was added to one registry but not the other.',
     );
   }
@@ -160,29 +165,27 @@ const KIND_META = new Map([
  *   - bodyContent — remaining content (still mdast), for the per-handler
  *                   body-conversion logic
  *
- * The lift gate (liftFrameableKwargs in normalize-to-canonical.js) lifts
- * any `caption=` / `title=` kwargs to <caption> / <title> child tags
- * before this function runs, so the kwarg-form authoring surface is
- * handled uniformly through the same child-tag path.
- *
- * Both extraction passes use single-paragraph unwrap (the typical case
- * for short caption / title text). Multi-paragraph captions stay
- * wrapped — the lift produces a single text-node child so this only
- * matters for author-written multi-paragraph captions, which are rare
- * but supported.
+ * A `caption=` or `title=` was read as the child of its name where the content of tags is read
+ * (parser/recursive-content.js, "Attributes that are content"): it stands first in the content, or, beside a body kept
+ * as written, in `parts`. So both spellings reach this function as one child, read as content.
  *
  * @param {object} state - mdast-util-to-hast state
  * @param {object} node  - the frameable enscribeTag node
- * @returns {{ captionHast: object[]|null, titleHast: object[]|null, bodyContent: object[] }}
+ * @returns {{ captionHast: object[]|null, titleHast: object[]|null, bodyContent: object[], captionContent: object[]|null }}
+ *   (`captionContent`: the caption's own content, for its plain words; null with no caption given apart)
  */
 export function extractFrameableChildren(state, node) {
   const content = Array.isArray(node.content) ? node.content : [];
+  // What the element carries beside a body kept as written (a caption, a title read from an attribute; `parts`) is read
+  // first: such a body holds no child of its own.
+  const parts = Array.isArray(node.parts) ? node.parts : [];
 
   let captionHast = null;
   let titleHast = null;
+  let captionContent = null; // the caption's own content (mdast), for its plain words
   const bodyContent = [];
 
-  for (const child of content) {
+  for (const child of [...parts, ...content]) {
     const tagname = child?.tagname;
     // #326 caption convergence: do NOT re-decide the single-paragraph wrap here.
     // The parse-time content-model gate (recursive-content.js) already made it,
@@ -194,27 +197,14 @@ export function extractFrameableChildren(state, node) {
     // caption produce IDENTICAL figcaption content (one decision, one path).
     if (tagname === 'caption' && captionHast == null) {
       const innerMdast = Array.isArray(child.content) ? child.content : [];
+      captionContent = innerMdast;
       captionHast = convertChildren(state, child, innerMdast);
     } else if (tagname === 'title' && titleHast == null) {
       const innerMdast = Array.isArray(child.content) ? child.content : [];
       titleHast = convertChildren(state, child, innerMdast);
-    } else {
+    } else if (!parts.includes(child)) {
       bodyContent.push(child);
     }
-  }
-
-  // Opaque-content fallback (Phase 3 slice 3c). For frameables whose
-  // body is an opaque string (tables / csv / tsv / mermaid / abc / svg —
-  // see liftFrameableKwargs's matching opaque-content guard in
-  // normalize-to-canonical.js), the gate cannot lift caption= / title=
-  // kwargs to child tags without destroying the body. The handler-side
-  // code path stays uniform by reading from node.kwargs when no child
-  // tag fired. The kwarg value becomes a single text node.
-  if (captionHast == null && typeof node.kwargs?.caption === 'string') {
-    captionHast = [{ type: 'text', value: node.kwargs.caption }];
-  }
-  if (titleHast == null && typeof node.kwargs?.title === 'string') {
-    titleHast = [{ type: 'text', value: node.kwargs.title }];
   }
 
   // #668: the gate's flag for a <caption> written inside an opaque body stands where the caption shows,
@@ -224,7 +214,7 @@ export function extractFrameableChildren(state, node) {
     captionHast = captionHast?.length ? [...captionHast, { type: 'text', value: ' ' }, ...flag] : flag;
   }
 
-  return { captionHast, titleHast, bodyContent };
+  return { captionHast, titleHast, bodyContent, captionContent };
 }
 
 // ─── The unified helper ────────────────────────────────────────────────────
@@ -274,9 +264,19 @@ function buildCaptionEl(captionEl, labelSpan, captionHast, captionClass = null) 
     // here as a nested `<p>`, giving `<p class="caption">…<p>…</p></p>`. A browser ejects the
     // inner `<p>`, closing the caption at it and STRIPPING `.caption` from the text. Unwrap
     // top-level paragraphs to phrasing when the caption host is itself a `<p>`, so the whole
-    // caption (label + text) stays one styled paragraph. Only <figcaption>/<caption> hosts
-    // (flow content) keep a nested `<p>` — valid there, byte-identical.
-    children.push(...(captionEl === 'p' ? unwrapParagraphs(captionHast) : captionHast));
+    // caption (label + text) stays one styled paragraph.
+    // A <figcaption> or a <caption> (#859, ruled for every exhibit 2026-12-18, reply 55): a caption of one paragraph
+    // stands on its label's line, "Figure 3. Compilation flow", for a figure, a table, a drawing, a diagram and a
+    // minipage alike, whichever spelling gave it; one of several paragraphs keeps them (frameable.md, "Rendering and
+    // the build"). A flag the gate set on the caption (#668) follows its words on that line.
+    const shown = captionHast.filter((n) => !(n.type === 'text' && !String(n.value).trim()));
+    const isFlag = (n) => n.type === 'element' && n.tagName === 'tag-error';
+    const words = shown.filter((n) => !isFlag(n));
+    const flags = shown.filter(isFlag);
+    const oneParagraph = words.length === 1 && words[0].type === 'element' && words[0].tagName === 'p';
+    children.push(...(captionEl === 'p' ? unwrapParagraphs(captionHast)
+      : oneParagraph ? [...(words[0].children ?? []), ...flags.flatMap((f) => [{ type: 'text', value: ' ' }, f])]
+        : captionHast));
   }
   // `captionClass` is null for the figure/table families (a class-less
   // <figcaption>/<caption> — byte-identical to before); the boxed-prose layout

@@ -68,6 +68,23 @@ export const INLINE_TAGNAMES = new Set(
 );
 
 /**
+ * The attributes that are content, by tagname: `[attribute, child]` pairs, each an attribute whose entry declares
+ * `role: content` and the child it is (`lifts_to_child`): a caption, a title, a name (notes/specs/recursive-content-spec.md,
+ * "Attributes that are content"; #515, #850). Derived, never listed: an element joins by declaring it. Shorthand aliases
+ * share their target's spec object; a tag the gate rewrites to its host (`<csv>` → `<table>`) is resolved by the gate's
+ * own table (normalize-to-canonical.js, contentAttributesOf).
+ *
+ * @type {ReadonlyMap<string, ReadonlyArray<[string, string]>>}
+ */
+export const CONTENT_ATTRIBUTES = new Map(
+  Object.entries(VOCABULARY)
+    .map(([tagname, spec]) => [tagname, Object.entries(spec?.enscribe_attributes?.kwargs ?? {})
+      .filter(([, def]) => def?.role === 'content' && typeof def.lifts_to_child === 'string')
+      .map(([attribute, def]) => [attribute, def.lifts_to_child])])
+    .filter(([, pairs]) => pairs.length > 0),
+);
+
+/**
  * The parser's registers (`enscribeParser`, parser/index.js), handed the language's facts: the one
  * function every parser the interpreter assembles goes through (#483) — the outer processor, the
  * inner (recursive-content), recovery and lift processors (interpreter/index.js), the table-cell

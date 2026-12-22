@@ -18,7 +18,14 @@ import { serializeCanonical } from '../src/serialize-canonical.js';
 import { writeImported } from '../src/cli.js';
 import { brokenLaws } from './round-trip-law.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
-import { buildEnscribePipeline, liftToCanonicalMdast } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, plainWords } from '@enscribejs/enscribe';
+
+// A caption, a title or a name is content, the child of its name: in the body, or beside a body kept as written
+// (`parts`; notes/specs/recursive-content-spec.md, "Attributes that are content"). Its words, or null.
+const contentWords = (n, child) => {
+  const c = [...(n?.parts ?? []), ...(Array.isArray(n?.content) ? n.content : [])].find((x) => x?.tagname === child);
+  return c ? plainWords(c.content) : null;
+};
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
@@ -696,7 +703,7 @@ export function run_tests() {
     const tbls = tagged(tree, 'table');
     assert.equal(tbls[0].content, 'A,"B, x"\n1,2', 'simple table → CSV (comma cell quoted)');
     assert.deepEqual(tbls[0].positional, ['csv'], 'simple table is csv format');
-    assert.equal(tbls[0].kwargs.caption, 'Cap', 'table caption');
+    assert.equal(contentWords(tbls[0], 'caption'), 'Cap', 'table caption, carried beside its rows');
     assert.equal(tbls[1].positional.length, 0, 'complex table → no-format (raw HTML)');
     assert.ok(/colspan="2"/.test(tbls[1].content), 'complex table keeps colspan');
     assert.equal(errorNodes(tree).length, 0, 'no error nodes');
@@ -870,21 +877,23 @@ export function run_tests() {
       { t: 'Para', c: [xref('ref', 'thm:half', '1'), sp, xref('ref', 'conj:a', '1')] },
     ] }, { table: 'latex', onDropped: (m) => said.push(m) });
     const [thm, lem, def, proof, titled] = tree.children.filter((c) => c.tagname !== 'config');
-    assert.deepEqual([thm.tagname, thm.id, thm.kwargs.name], ['theorem', 'thm:half', 'Half-life'], 'a theorem: its label its id, its title its name');
+    assert.deepEqual([thm.tagname, thm.id, contentWords(thm, 'name')], ['theorem', 'thm:half', 'Half-life'], 'a theorem: its label its id, its title its name');
     assert.deepEqual([lem.tagname, lem.id, def.tagname, def.id], ['lemma', 'lem:mono', 'definition', 'def:excess'], 'a lemma and a definition');
     const wordsIn = (node) => JSON.stringify(node.content).match(/"value":"([^"]*)"/g)?.join(' ') ?? '';
     assert.ok(!/Theorem|Half-life\)/.test(wordsIn(thm)) && !tagged(thm, 'i').length, `what Pandoc printed at its head, and the italics of its style, are taken in: ${wordsIn(thm)}`);
     assert.ok(!/Definition/.test(wordsIn(def)) && /excess/.test(wordsIn(def)), 'a definition keeps its words, not its printed head');
     assert.ok(proof.tagname === 'proof' && !/Proof|◻/.test(wordsIn(proof)) && /Substitute/.test(wordsIn(proof)), `a proof: its printed head and its box are taken in: ${wordsIn(proof)}`);
-    assert.deepEqual([titled.tagname, titled.kwargs.name], ['proof', 'of 1'], 'a proof titled with a reference keeps its title\'s words');
+    // One builder for every format: a title is the `<name>` child, read as any inline content is (#850): a reference
+    // in it is a reference, and nothing is said of it.
+    const nameChild = (n) => (Array.isArray(n.content) ? n.content : []).find((c) => c?.tagname === 'name');
+    assert.deepEqual([titled.tagname, tagged({ type: 'root', children: [nameChild(titled)] }, 'ref').map((r) => r.atRefs[0])], ['proof', ['thm:half']], 'a proof titled with a reference keeps the reference');
     const message = (id) => INTERCHANGE.latex.import.find((r) => r.id === id).message;
-    assert.ok(said.includes(message('latex-proof-title')), `and says so: ${JSON.stringify(said)}`);
-    // One builder for every format: a title becomes `name` by its words, and markup in it is said in one line
-    // for every kind (and, when another format joins, for every format).
-    assert.ok(['latex-theorem-title', 'latex-lemma-title', 'latex-definition-title'].every((id) => message(id) === message('latex-proof-title')), 'the title rows say one line');
+    assert.ok(!said.some((m) => /keeps only its words/.test(m)), `and says nothing of it: ${JSON.stringify(said)}`);
+    // The rows of one line, of every table, say one thing; the importer refuses a table where one of them says another.
     const rowsNow = INTERCHANGE.latex.import;
-    assert.deepEqual(sameLineProblems(rowsNow), [], 'the rows of one line say one thing');
-    const falseRows = rowsNow.map((r) => (r.id === 'latex-lemma-title' ? { ...r, message: 'A lemma\'s title is lost.' } : r));
+    const everyRow = Object.values(INTERCHANGE).flatMap((t) => t.import ?? []);
+    assert.deepEqual(sameLineProblems(everyRow), [], 'the rows of one line say one thing');
+    const falseRows = everyRow.map((r) => (r.id === 'latex-theorem-unknown' ? { ...r, message: 'A statement is lost.' } : r));
     assert.equal(sameLineProblems(falseRows).length, 1, 'and the importer refuses a table where one of them says another');
     // A line said for every format names no format, and nothing only one format has (reply 32-6).
     const named = rowsNow.map((r) => (r.id === 'latex-theorem-unknown' ? { ...r, message: 'A LaTeX environment of no kind is kept.' } : r));
@@ -911,12 +920,12 @@ export function run_tests() {
       div('thm:s', ['theorem'], [{ t: 'Para', c: [head('Theorem', 4), sp, ...words('(Theorem', 'of', 'Smith', '(1990)', 'on', 'sums).'), sp, sp, { t: 'Emph', c: words('Sums', 'are', 'finite.') }] }]),
     ] }, { table: 'latex', onDropped: (m) => said2.push(m) });
     const [rem, note, defE, proofE, smith] = more.children.filter((c) => c.tagname !== 'config');
-    assert.deepEqual([rem.tagname, rem.id, rem.kwargs.name], ['lemma', 'lem:r', 'Remark styled'], 'a remark-style head (in italics) is taken in, its title the name');
+    assert.deepEqual([rem.tagname, rem.id, contentWords(rem, 'name')], ['lemma', 'lem:r', 'Remark styled'], 'a remark-style head (in italics) is taken in, its title the name');
     assert.ok(!/Lemma/.test(wordsIn(rem)), `and is not left in the body: ${wordsIn(rem)}`);
     assert.ok(said2.some((m) => m.endsWith('`note`.')), `a remark-style environment of a name no row knows is named: ${JSON.stringify(said2)}`);
     assert.equal(tagged(defE, 'i').length, 1, 'an author\'s emphasis in a definition (no plain style) is kept');
     assert.equal(tagged(proofE, 'i').length, 1, 'and in a proof');
-    assert.equal(smith.kwargs.name, 'Theorem of Smith (1990) on sums', 'a title holding parentheses is read whole');
+    assert.equal(contentWords(smith, 'name'), 'Theorem of Smith (1990) on sums', 'a title holding parentheses is read whole');
     assert.ok(/Sums are finite/.test(wordsIn(smith)) && !/on sums\)/.test(wordsIn(smith)), `and the statement is the statement: ${wordsIn(smith)}`);
     console.log('PASS: pandoc-import — LaTeX theorems and proofs: the label the id, the title the name, the printed head taken in; an unknown environment named; a block of two kinds told');
   }
@@ -1137,7 +1146,7 @@ export function run_tests() {
     ] }, { table: 'latex', source: { name: 'doc.tex', text: '\\documentclass{article}\n\\begin{document}\n\n\\maketitle\n\\tableofcontents\n' },
       onDropped: (m) => said.push(m) });
     const stmts = tree.children.filter((c) => c.type === 'enscribeTag' && !['config', 'meta'].includes(c.tagname));
-    const view = (n) => [n.tagname, n.id ?? null, n.kwargs?.name ?? null, n.booleans?.numbered === false ? 'unnumbered' : n.booleans?.numbered === true ? 'numbered' : 'as its element is'];
+    const view = (n) => [n.tagname, n.id ?? null, contentWords(n, 'name'), n.booleans?.numbered === false ? 'unnumbered' : n.booleans?.numbered === true ? 'numbered' : 'as its element is'];
     assert.deepEqual(stmts.map(view), [
       ['corollary', 'cor:even', null, 'as its element is'],
       ['proposition', 'prop:even', null, 'as its element is'],
@@ -1178,7 +1187,7 @@ export function run_tests() {
       `a command holding more than itself is said, with what it holds: ${JSON.stringify(said)}`);
     assert.ok(!tree.children.some((c) => c.tagname === 'config' && c.kwargs?.toc), 'and \\tableofcontents{…} sets nothing');
     const proof = tagged(tree, 'proof')[0];
-    assert.equal(proof.kwargs?.name, '(sketch)', `a title with no "Proof" before it is kept as typed: ${JSON.stringify(proof.kwargs)}`);
+    assert.equal(contentWords(proof, 'name'), '(sketch)', `a title with no "Proof" before it is kept as typed: ${JSON.stringify(proof.content?.[0])}`);
     const meta = tree.children.find((c) => c.tagname === 'meta');
     assert.ok(!tagged(meta ?? {}, 'date').length, 'an empty string makes no <date>');
     const kw = tagged(meta ?? {}, 'keywords')[0];
@@ -1915,7 +1924,7 @@ export function run_tests() {
       return { tree, reports, taken, html, emd: writeImported(structuredClone(tree), new VFile({ path: 'thm.emd' }), null) };
     };
     const message = (table, id) => INTERCHANGE[table].import.find((r) => r.id === id)?.message;
-    const name = (t, el) => tagged(t, el).map((n) => [n.id, n.kwargs?.name ?? null]);
+    const name = (t, el) => tagged(t, el).map((n) => [n.id, contentWords(n, 'name')]);
 
     // The forms: a heading title, `name=`, a title one level down, a proof, a conjecture; references to each.
     const forms = run([
@@ -1941,13 +1950,14 @@ export function run_tests() {
     assert.ok(tagged(twice.tree, 'theorem')[0].children?.some?.((c) => c.tagname === 'p') ?? JSON.stringify(tagged(twice.tree, 'theorem')[0]).includes('"tagname":"p"'), 'the heading stays inside, a paragraph');
     assert.deepEqual(twice.reports, [message('pandoc', 'header-nested')], `said once: ${JSON.stringify(twice.reports)}`);
 
-    // A title with markup keeps its words, with the line of every format; so does the markup name= reads as (#828: read by
-    // the second call, whose reading the tree keeps beside it, `markdown`).
+    // A title with markup keeps it, as any inline content does; so does the markup name= reads as (#828: read by the
+    // second call, whose reading the tree keeps beside it, `markdown`). Nothing is said of it (#850).
     const boundOnX = [S('Bound'), SP, S('on'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }];
     const marked = run([DIV('thm-bound', [], [], [H(2, 'bound', boundOnX), P('A statement.')]),
       DIV('lem-typed', [], [['name', 'Bound on $x$']], [P('Another.')])], {}, { 'Bound on $x$': boundOnX });
-    assert.deepEqual(marked.taken, ['quarto-thm', 'quarto-lem'], 'still the kinds\' rows');
-    assert.deepEqual(marked.reports.filter((m) => m === message('latex', 'latex-theorem-title')).length, 2, `each says the shared line: ${JSON.stringify(marked.reports)}`);
+    assert.deepEqual(marked.taken, ['quarto-thm', 'quarto-lem'], 'the kinds\' rows');
+    assert.equal((marked.emd.match(/<name \| Bound on <\$x\$>>/g) ?? []).length, 2, `each name keeps its mathematics: ${marked.emd}`);
+    assert.deepEqual(marked.reports, [], `nothing is said: ${JSON.stringify(marked.reports)}`);
 
     // A block marked as two kinds: a tie at run time, named as the author wrote it.
     const both = run([DIV('thm-both', ['proof'], [], [P('A block that is both.')])]);
@@ -1997,17 +2007,17 @@ export function run_tests() {
     const noKind = run([DIV('cnj-x', [], [['name', 'A guess']], [H(2, 'why', 'Why'), P('Text.')]), P('After.')]);
     assert.equal(['section', 'sub-section', 'sub-sub-section'].reduce((k, t) => k + tagged(noKind.tree, t).length, 0), 0, 'its heading opens no section');
     assert.ok(noKind.reports.includes(message('pandoc', 'header-nested')), `and header-nested says so: ${JSON.stringify(noKind.reports)}`);
-    // What name= reads as (#828: by the second call, its reading kept beside the tree): a theorem's name keeps its words
-    // and says the title's line, a subscript included; a kind with no element keeps the markup in its bold head, and says
-    // nothing of it.
+    // What name= reads as (#828: by the second call, its reading kept beside the tree): a theorem's name keeps its markup,
+    // a subscript included; a kind with no element keeps the markup in its bold head; neither says anything of it.
     const onX = [S('On'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }];
     const typedNoKind = run([DIV('cnj-y', [], [['name', 'On $x$']], [P('T.')]), DIV('thm-h', [], [['name', 'H~2~O']], [P('W.')])], {},
       { 'On $x$': onX, 'H~2~O': [S('H'), { t: 'Subscript', c: [S('2')] }, S('O')] });
-    assert.equal(typedNoKind.reports.filter((m) => m === message('latex', 'latex-theorem-title')).length, 1, `the theorem's name says the title's line, the conjecture's does not: ${JSON.stringify(typedNoKind.reports)}`);
+    assert.match(typedNoKind.html, /H<sub>2<\/sub>O/, 'the theorem\'s name keeps its subscript');
+    assert.deepEqual(typedNoKind.reports, [statementOfNoKindLine('Conjecture')], `only the conjecture's line is said: ${JSON.stringify(typedNoKind.reports)}`);
     assert.ok(/<(b|strong)>Conjecture \(On <inline-math><span class="katex">/.test(typedNoKind.html), 'the conjecture\'s head keeps the mathematics its name reads as');
     // One block of two rows that say the same line says it once.
     const once = run([DIV('prf-x', ['proof'], [], [H(2, 'b', [S('Bound'), SP, { t: 'Math', c: [{ t: 'InlineMath' }, 'x'] }]), P('P.')]), DIV('sol-x', ['solution'], [], [P('S.')])]);
-    assert.deepEqual(once.reports, [message('latex', 'latex-theorem-title'), statementOfNoKindLine('Solution')], `each line once for one block: ${JSON.stringify(once.reports)}`);
+    assert.deepEqual(once.reports, [statementOfNoKindLine('Solution')], `the line once for one block: ${JSON.stringify(once.reports)}`);
     console.log('PASS: pandoc-import — Quarto: theorems and proofs by prefix and class, titles from name= or a first heading, kinds with no element under their word, references and links (#187 part 5b)');
   }
 

@@ -31,6 +31,12 @@ import { isEnscribeTag } from '../../core/tag.js';
 // Known CSS `list-style-type` keywords — the marker= pass-through allow-set. A
 // value outside this set is flagged and falls back to the browser default rather
 // than emitting an arbitrary style string.
+/**
+ * The tag this step reads as a list (lists.md). The vocabulary has no entry for it: this step turns it into Markdown's
+ * list before the vocabulary is asked, so it is known by this name (source-constructs.md, "an unknown tag").
+ */
+export const LIST_TAGNAME = 'list';
+
 const LIST_STYLE_TYPES = new Set([
   'none', 'disc', 'circle', 'square',
   'decimal', 'decimal-leading-zero',
@@ -63,7 +69,7 @@ function collectItems(content, file) {
       current = { type: 'listItem', spread: false, checked: null, children: itemChildren };
       if (child.position) current.position = child.position;
       items.push(current);
-    } else if (isEnscribeTag(child, 'list')) {
+    } else if (isEnscribeTag(child, LIST_TAGNAME)) {
       // A nested `<list>` belongs to the current item. It is still an enscribeTag
       // here (collectItems runs before the outer walk reaches it), so lower it now
       // and attach it to the item rather than leaving it for the outer walk.
@@ -169,7 +175,7 @@ function walk(nodes, file) {
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
     if (!n || typeof n !== 'object') continue;
-    if (isEnscribeTag(n, 'list')) {
+    if (isEnscribeTag(n, LIST_TAGNAME)) {
       nodes[i] = lowerList(n, file);
       continue;
     }

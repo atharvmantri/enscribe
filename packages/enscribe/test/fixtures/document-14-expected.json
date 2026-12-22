@@ -33,14 +33,14 @@
                           "value": "Hash-sigil heading dispatch fixture",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 37,
-                              "offset": 36
+                              "line": 2,
+                              "column": 47,
+                              "offset": 66
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Test Author",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 80
                         },
                         "end": {
-                          "line": 1,
-                          "column": 13,
-                          "offset": 12
+                          "line": 3,
+                          "column": 24,
+                          "offset": 91
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Plain hash-sigil section",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 4,
+                              "offset": 105
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 6,
+                              "column": 28,
+                              "offset": 129
                             }
                           }
                         }
@@ -299,14 +299,14 @@
                           "value": "Hash-sigil section with id",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 12,
+                              "column": 17,
+                              "offset": 361
                             },
                             "end": {
-                              "line": 1,
-                              "column": 28,
-                              "offset": 27
+                              "line": 12,
+                              "column": 43,
+                              "offset": 387
                             }
                           }
                         }
@@ -410,14 +410,14 @@
                               "value": "Sub-section with ",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 17,
+                                  "column": 5,
+                                  "offset": 526
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 19,
-                                  "offset": 18
+                                  "line": 17,
+                                  "column": 22,
+                                  "offset": 543
                                 }
                               }
                             },
@@ -431,14 +431,14 @@
                                   "value": "emphasis",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 20,
-                                      "offset": 19
+                                      "line": 17,
+                                      "column": 23,
+                                      "offset": 544
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 28,
-                                      "offset": 27
+                                      "line": 17,
+                                      "column": 31,
+                                      "offset": 552
                                     }
                                   }
                                 }
@@ -449,14 +449,14 @@
                               "value": " in the title",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 29,
-                                  "offset": 28
+                                  "line": 17,
+                                  "column": 32,
+                                  "offset": 553
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 42,
-                                  "offset": 41
+                                  "line": 17,
+                                  "column": 45,
+                                  "offset": 566
                                 }
                               }
                             }
@@ -587,14 +587,14 @@
                                   "value": "Sub-sub-section with ",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 2,
-                                      "offset": 1
+                                      "line": 23,
+                                      "column": 6,
+                                      "offset": 738
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 23,
-                                      "offset": 22
+                                      "line": 23,
+                                      "column": 27,
+                                      "offset": 759
                                     }
                                   }
                                 },

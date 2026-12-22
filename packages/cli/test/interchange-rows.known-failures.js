@@ -114,8 +114,6 @@ export const KNOWN_FAILURES = {
   'jats export keywords-kwarg': { valid: ['X1'], 'round trip': ['X1', 'M1'], back: ['X1', 'M1'] },
   'jats export lang': { valid: ['X1'], to: ['X1'], 'round trip': ['X1'] },
   'jats export license': { valid: ['X1'], 'round trip': ['X1', 'M1'], back: ['X1', 'M1'] },
-  'jats export minipage': { to: ['X2'], back: ['X2'] },
-  'jats export minipage-figs': { to: ['X2'], back: ['X2'] },
   'jats export note-foot': { 'round trip': ['M1'] },
   // #591 (reply 25, Q2): the export writes each of these as JATS allows, valid; reading it back is another issue's.
   'jats export note-holding-list': { 'round trip': ['M1'] },

@@ -2236,527 +2236,6 @@
    ]
   }
  },
- "latex row latex-theorem-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "7b6935717b512659476339208402c15622f0f210411f20143396024451e0d797",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "thm:b",
-       [
-        "theorem"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Theorem"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Emph",
-          "c": [
-           {
-            "t": "Math",
-            "c": [
-             {
-              "t": "InlineMath"
-             },
-             "a = a"
-            ]
-           },
-           {
-            "t": "Str",
-            "c": "."
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-lemma-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "7f35954bb24fcb9ece02d59b22c90cf791a1f4ceed44b26806638d926772d408",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "lem:b",
-       [
-        "lemma"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Lemma"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Emph",
-          "c": [
-           {
-            "t": "Math",
-            "c": [
-             {
-              "t": "InlineMath"
-             },
-             "a = a"
-            ]
-           },
-           {
-            "t": "Str",
-            "c": "."
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-definition-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "b442cd09b445e671179892b5ac9c125a41495a538cfdb305820341958ac17fe7",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "def:b",
-       [
-        "definition"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Definition"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(The"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "set"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "X"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "word."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
  "latex row latex-corollary": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
@@ -3265,686 +2744,6 @@
          {
           "t": "Str",
           "c": "(Even)."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "word."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-corollary-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "a0e4c179cd830385cce6686fe360241854279113ac12186ee36db2ac0fe1c247",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "cor:eb",
-       [
-        "corollary"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Corollary"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "a = a"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": "."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-proposition-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "45815e7000a9c778e3078370504bdef6a9200b4a8858fd05f889a196145554d0",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "prop:eb",
-       [
-        "proposition"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Proposition"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "a = a"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": "."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-example-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "19d77276f02a70d9a1eaf1796552ef00bdd5506d1b1cc9bf1cad6a62ee3b08a0",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "exm:eb",
-       [
-        "example"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Example"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "word."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-remark-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "dc322ba5b539516f0679f6f8decf92e5b3dd15b66ee3986958b6e8dcf5fc9f98",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "rem:eb",
-       [
-        "remark"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Emph",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Remark"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "(Bound"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "on"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Math",
-          "c": [
-           {
-            "t": "InlineMath"
-           },
-           "x"
-          ]
-         },
-         {
-          "t": "Str",
-          "c": ")."
          },
          {
           "t": "Space"
@@ -5233,238 +4032,6 @@
            {
             "t": "Str",
             "c": "claim."
-           }
-          ]
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "Trivial."
-         },
-         {
-          "t": "Str",
-          "c": " ◻"
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsmath.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsmath.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "amsthm.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file amsthm.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "hyperref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file hyperref.sty at probe.md line 2 column 46"
-    },
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "cleveref.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 46,
-     "pretty": "Could not load include file cleveref.sty at probe.md line 2 column 46"
-    }
-   ]
-  }
- },
- "latex row latex-proof-title": {
-  "pandoc": "3.10",
-  "from": "latex-auto_identifiers",
-  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "ade83aba230d0adfbfd51ccb0dd6bafe91c00583643964701008e6d4e66370fe",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "thm:t",
-       [
-        "theorem"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Strong",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Theorem"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "1"
-           }
-          ]
-         },
-         {
-          "t": "Str",
-          "c": "."
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Emph",
-          "c": [
-           {
-            "t": "Math",
-            "c": [
-             {
-              "t": "InlineMath"
-             },
-             "a = a"
-            ]
-           },
-           {
-            "t": "Str",
-            "c": "."
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "",
-       [
-        "proof"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Emph",
-          "c": [
-           {
-            "t": "Str",
-            "c": "Proof"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Str",
-            "c": "of"
-           },
-           {
-            "t": "Space"
-           },
-           {
-            "t": "Link",
-            "c": [
-             [
-              "",
-              [],
-              [
-               [
-                "reference-type",
-                "ref+label"
-               ],
-               [
-                "reference",
-                "thm:t"
-               ]
-              ]
-             ],
-             [
-              {
-               "t": "Str",
-               "c": "1"
-              }
-             ],
-             [
-              "#thm:t",
-              ""
-             ]
-            ]
-           },
-           {
-            "t": "Str",
-            "c": "."
            }
           ]
          },
@@ -13363,6 +11930,187 @@
    "log": []
   }
  },
+ "row table-caption-blocks": {
+  "pandoc": "3.10",
+  "from": "html",
+  "source-sha256": "1ae153b3ab471983566f4c1d9b2fa791eb8e1efc59913fb35c929b6e83cd915a",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Table",
+     "c": [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       null,
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "probe"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "caption."
+          }
+         ]
+        },
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Its"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "second"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "paragraph."
+          }
+         ]
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "t": "AlignDefault"
+        },
+        {
+         "t": "ColWidthDefault"
+        }
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        0,
+        [],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           [
+            [
+             "",
+             [],
+             []
+            ],
+            {
+             "t": "AlignDefault"
+            },
+            1,
+            1,
+            [
+             {
+              "t": "Plain",
+              "c": [
+               {
+                "t": "Str",
+                "c": "1"
+               }
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row table-layout": {
   "pandoc": "3.10",
   "from": "html",
@@ -13605,256 +12353,6 @@
                 ],
                 []
                ]
-              ]
-             }
-            ]
-           ]
-          ]
-         ]
-        ]
-       ]
-      ],
-      [
-       [
-        "",
-        [],
-        []
-       ],
-       []
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "row table-caption-markup": {
-  "pandoc": "3.10",
-  "from": "markdown",
-  "source-sha256": "cd3082a90c5598f643ac6150d801dd2e942adceb9f41f1c94949c1b28adf1914",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Table",
-     "c": [
-      [
-       "",
-       [],
-       []
-      ],
-      [
-       null,
-       [
-        {
-         "t": "Plain",
-         "c": [
-          {
-           "t": "Str",
-           "c": "A"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Emph",
-           "c": [
-            {
-             "t": "Str",
-             "c": "probe"
-            }
-           ]
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "caption"
-          }
-         ]
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "t": "AlignDefault"
-        },
-        {
-         "t": "ColWidthDefault"
-        }
-       ],
-       [
-        {
-         "t": "AlignDefault"
-        },
-        {
-         "t": "ColWidthDefault"
-        }
-       ]
-      ],
-      [
-       [
-        "",
-        [],
-        []
-       ],
-       [
-        [
-         [
-          "",
-          [],
-          []
-         ],
-         [
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           {
-            "t": "AlignDefault"
-           },
-           1,
-           1,
-           [
-            {
-             "t": "Plain",
-             "c": [
-              {
-               "t": "Str",
-               "c": "A"
-              }
-             ]
-            }
-           ]
-          ],
-          [
-           [
-            "",
-            [],
-            []
-           ],
-           {
-            "t": "AlignDefault"
-           },
-           1,
-           1,
-           [
-            {
-             "t": "Plain",
-             "c": [
-              {
-               "t": "Str",
-               "c": "B"
-              }
-             ]
-            }
-           ]
-          ]
-         ]
-        ]
-       ]
-      ],
-      [
-       [
-        [
-         "",
-         [],
-         []
-        ],
-        0,
-        [],
-        [
-         [
-          [
-           "",
-           [],
-           []
-          ],
-          [
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "1"
-               }
-              ]
-             }
-            ]
-           ],
-           [
-            [
-             "",
-             [],
-             []
-            ],
-            {
-             "t": "AlignDefault"
-            },
-            1,
-            1,
-            [
-             {
-              "t": "Plain",
-              "c": [
-               {
-                "t": "Str",
-                "c": "2"
-               }
               ]
              }
             ]
@@ -25304,1150 +23802,6 @@
          {
           "t": "Str",
           "c": "label."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-thm-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "70ca537652def2a7fa5ed8fe9a41ede55e6128cc060b706240b629eb8ae496fe",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "thm-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-lem-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "ba8cf28945020dcfe60efc544fa181f5a17243c84dbadc6fdc330aa7194a82b9",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "lem-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-cor-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "a4c99099235c59a7c131c66bbcc4b80615f7e45bcc19f82aedbf14e388a7c8b7",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "cor-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-prp-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "7cd2399a35084669c8121cf2e920674a8ccd62e89b11f11f98b895831cc92f08",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "prp-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-def-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "db93e34112c9ede87a7785cfcc259d691e354b9958afcec1139c13125e170b15",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "def-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-exm-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "c8193b056d68b7c08210b202fa5db78685af380cc436903089229f8a4505b51f",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "exm-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-rem-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "ca1ba4674fcfe34cfa9405f4ef26903e9fa2ecd19c17db24bdde995b854167e4",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "rem-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-prf-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "ea2d6fd3e8bc90d535bd52fb4eec93c8221911c30d10dabbbcb74b7cd307cc66",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "prf-bound",
-       [],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-proof-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "a5aa2bb490e6cd2103a82bf596b9769ec63c2f44a9d212046a7785680ce62070",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "",
-       [
-        "proof"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
-         }
-        ]
-       }
-      ]
-     ]
-    },
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Charlie"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "delta."
-      }
-     ]
-    }
-   ],
-   "log": []
-  }
- },
- "quarto row quarto-remark-title": {
-  "pandoc": "3.10",
-  "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "335c3b64990820b025607c09d9d482c57581c97bfab3423e244df4f6aec1ade3",
-  "tree": {
-   "pandoc-api-version": [
-    1,
-    23,
-    1,
-    2
-   ],
-   "meta": {},
-   "blocks": [
-    {
-     "t": "Para",
-     "c": [
-      {
-       "t": "Str",
-       "c": "Alpha"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "bravo."
-      }
-     ]
-    },
-    {
-     "t": "Div",
-     "c": [
-      [
-       "",
-       [
-        "remark"
-       ],
-       []
-      ],
-      [
-       {
-        "t": "Header",
-        "c": [
-         2,
-         [
-          "bound-on-x",
-          [],
-          []
-         ],
-         [
-          {
-           "t": "Str",
-           "c": "Bound"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Str",
-           "c": "on"
-          },
-          {
-           "t": "Space"
-          },
-          {
-           "t": "Math",
-           "c": [
-            {
-             "t": "InlineMath"
-            },
-            "x"
-           ]
-          }
-         ]
-        ]
-       },
-       {
-        "t": "Para",
-        "c": [
-         {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "statement."
          }
         ]
        }
@@ -50986,7 +48340,7 @@
  },
  "latex export proof-name": {
   "pandoc": "3.10",
-  "tree-sha256": "271d43a3859ce0bdb799cec6f7ed1b0162c9cbd952311b4ba5e36f74830428f0",
+  "tree-sha256": "280be88e2c3156ff321051bfff311e651b766871505da9d1b349f6b0feceef02",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
   "written": "% Options for packages loaded elsewhere\n\\PassOptionsToPackage{unicode}{hyperref}\n\\PassOptionsToPackage{hyphens}{url}\n\\documentclass[\n]{article}\n\\usepackage{xcolor}\n\\usepackage{amsmath,amssymb}\n\\setcounter{secnumdepth}{-\\maxdimen} % remove section numbering\n\\usepackage{iftex}\n\\ifPDFTeX\n  \\usepackage[T1]{fontenc}\n  \\usepackage[utf8]{inputenc}\n  \\usepackage{textcomp} % provide euro and other symbols\n\\else % if luatex or xetex\n  \\usepackage{unicode-math} % this also loads fontspec\n  \\defaultfontfeatures{Scale=MatchLowercase}\n  \\defaultfontfeatures[\\rmfamily]{Ligatures=TeX,Scale=1}\n\\fi\n\\usepackage{lmodern}\n\\ifPDFTeX\\else\n  % xetex/luatex font selection\n\\fi\n% Use upquote if available, for straight quotes in verbatim environments\n\\IfFileExists{upquote.sty}{\\usepackage{upquote}}{}\n\\IfFileExists{microtype.sty}{% use microtype if available\n  \\usepackage[]{microtype}\n  \\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts\n}{}\n\\makeatletter\n\\@ifundefined{KOMAClassName}{% if non-KOMA class\n  \\IfFileExists{parskip.sty}{%\n    \\usepackage{parskip}\n  }{% else\n    \\setlength{\\parindent}{0pt}\n    \\setlength{\\parskip}{6pt plus 2pt minus 1pt}}\n}{% if KOMA class\n  \\KOMAoptions{parskip=half}}\n\\makeatother\n\\setlength{\\emergencystretch}{3em} % prevent overfull lines\n\\providecommand{\\tightlist}{%\n  \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}\n\\usepackage{amsthm}\n\\usepackage{bookmark}\n\\IfFileExists{xurl.sty}{\\usepackage{xurl}}{} % add URL line breaks if available\n\\urlstyle{same}\n% fallback for those not using the hyperref driver hyperxmp:\n\\makeatletter\n\\@ifundefined{xmpquote}{\\newcommand{\\xmpquote}[1]{#1}}{}\n\\makeatother\n\\hypersetup{\n  pdftitle={Probe},\n  hidelinks,\n  pdfcreator={LaTeX via pandoc}}\n\n\\title{Probe}\n\\author{}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{proof}[Proof (of parity)] Let a and b be even.\n\n\\end{proof}\n\n\\end{document}\n",
@@ -56338,10 +53692,10 @@
  },
  "quarto export theorem-name": {
   "pandoc": "3.10",
-  "tree-sha256": "f788bbc6ed90e1bec0f66e7f5d0dd89715723de003961826ab6a81e0ddfd5670",
+  "tree-sha256": "d0a6334f324aee09dd9da1c68cf75864f0df04d6a51b915b4fcc5646ae8977b8",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#thm-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#thm-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -56367,14 +53721,26 @@
       [
        "thm-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -56437,17 +53803,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export theorem-unlabelled": {
   "pandoc": "3.10",
@@ -56750,10 +54107,10 @@
  },
  "quarto export lemma-name": {
   "pandoc": "3.10",
-  "tree-sha256": "0e0b69a8e5659f42b5abeea525f7c6c0b2e38841214a4234e7a5bc5fcf53a26f",
+  "tree-sha256": "51fbc0ceb674a44f6ce6df8f5de1883c37b0e7bef512723b6e1f9d622ee26747",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#lem-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#lem-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -56779,14 +54136,26 @@
       [
        "lem-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -56849,17 +54218,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export lemma-unlabelled": {
   "pandoc": "3.10",
@@ -57162,10 +54522,10 @@
  },
  "quarto export corollary-name": {
   "pandoc": "3.10",
-  "tree-sha256": "32d6ffd997e15fc81193c72401bdd36c3e57f766d9b571fc8e6acfcddbe239fd",
+  "tree-sha256": "0af46215087f6dfa68ba263a1e8b0409e6524c7fc00646417dac277ed38ad444",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#cor-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#cor-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -57191,14 +54551,26 @@
       [
        "cor-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -57261,17 +54633,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export corollary-unlabelled": {
   "pandoc": "3.10",
@@ -57574,10 +54937,10 @@
  },
  "quarto export proposition-name": {
   "pandoc": "3.10",
-  "tree-sha256": "29c110c3cf7cd27436bbb62098a9419d136c18ac708703012c13e0bd21fde738",
+  "tree-sha256": "20842b64dd9693f4bc23573199a297f38c255584579e4957f7fe7b8fad70d0fe",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#prp-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#prp-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -57603,14 +54966,26 @@
       [
        "prp-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -57673,17 +55048,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export proposition-unlabelled": {
   "pandoc": "3.10",
@@ -57986,10 +55352,10 @@
  },
  "quarto export definition-name": {
   "pandoc": "3.10",
-  "tree-sha256": "f661c197cdc46c1eea7eb32bd05591a2e8ea23fd82ebb99750e33c27f808ee54",
+  "tree-sha256": "e77969fc05ede9da3621e8abedaf029e1c339f96361b527597d2e6545acacacb",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#def-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#def-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -58015,14 +55381,26 @@
       [
        "def-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -58085,17 +55463,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export definition-unlabelled": {
   "pandoc": "3.10",
@@ -58398,10 +55767,10 @@
  },
  "quarto export example-name": {
   "pandoc": "3.10",
-  "tree-sha256": "9b96ad0e4ad2daef417790de3e3a24b2fe44e4ed8b5420a98da2600acb884bbd",
+  "tree-sha256": "9be8d6616d25c5f4f79d0b452b8648cb90bc5c98b3103397e2fa855ec42c6203",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {#exm-main name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: {#exm-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -58427,14 +55796,26 @@
       [
        "exm-main",
        [],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -58497,17 +55878,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export example-unlabelled": {
   "pandoc": "3.10",
@@ -58997,10 +56369,10 @@
  },
  "quarto export proof-name": {
   "pandoc": "3.10",
-  "tree-sha256": "44f55e96167dcee6b5d9139a5d085b24355bea4c4a023511e23692e4cbdc41ce",
+  "tree-sha256": "a70431aaed005c7e1a69e03ddf9e1da44372789b1cf65d1dc24348613897f639",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {.proof name=\"of parity\"}\nLet a and b be even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: proof\n## of parity\n\nLet a and b be even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -59028,14 +56400,33 @@
        [
         "proof"
        ],
-       [
-        [
-         "name",
-         "of parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "of-parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "of"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -59084,24 +56475,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "of parity": [
-     {
-      "t": "Str",
-      "c": "of"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export remark": {
   "pandoc": "3.10",
@@ -59307,10 +56682,10 @@
  },
  "quarto export remark-name": {
   "pandoc": "3.10",
-  "tree-sha256": "813b0691d2d3527bc7d8cc9b30492b0b1331ff1e3dfba3f62dcc8a3fcc273bd9",
+  "tree-sha256": "00dd3e782b72479650056ffd76cb2130e38c25519738d1fcf1111b2deb74e04d",
   "from": "quarto.lua-smart",
   "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "written": "---\ntitle: Probe\n---\n\n::: {.remark name=\"Parity\"}\nThe sum of two even integers is even.\n:::\n",
+  "written": "---\ntitle: Probe\n---\n\n::: remark\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -59338,14 +56713,26 @@
        [
         "remark"
        ],
-       [
-        [
-         "name",
-         "Parity"
-        ]
-       ]
+       []
       ],
       [
+       {
+        "t": "Header",
+        "c": [
+         2,
+         [
+          "parity",
+          [],
+          []
+         ],
+         [
+          {
+           "t": "Str",
+           "c": "Parity"
+          }
+         ]
+        ]
+       },
        {
         "t": "Para",
         "c": [
@@ -59408,17 +56795,8 @@
      ]
     }
    ],
-   "log": [],
-   "markdown": {
-    "Parity": [
-     {
-      "t": "Str",
-      "c": "Parity"
-     }
-    ]
-   }
-  },
-  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4"
+   "log": []
+  }
  },
  "quarto export meta-book": {
   "pandoc": "3.10",

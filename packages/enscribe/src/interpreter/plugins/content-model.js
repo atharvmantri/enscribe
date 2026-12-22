@@ -19,7 +19,7 @@
 // handlers/parser-errors.js and dropped by the JATS exporter like every tag error.
 
 import { phrasing } from 'mdast-util-phrasing';
-import { descendCellArrays } from '../../core/walkers/cell-descent.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { allowedKinds, tagKind } from '../lib/content-model.js';
 import { SECTION_TITLE_MAP } from '../lib/section-kinds.js';
 import { extractPlainText } from '../lib/ast-helpers.js';
@@ -213,10 +213,9 @@ function firstPosition(node) {
   return undefined;
 }
 
-/** Where the warning stands: a tag's own range; for a paragraph, the heading's; a tag the gate made
- *  from a Markdown idiom has none, so the range of the first thing it may not hold. */
+/** Where the warning stands: a tag's own range; for a paragraph, the range of the first thing it may not hold. */
 function placeOf(holder, things, isParagraph) {
-  if (holder.position && !isParagraph) return holder.position;
+  if (!isParagraph) return holder.position;
   for (const t of things) {
     const p = firstPosition(t);
     if (p) return p;
@@ -253,7 +252,7 @@ export function enscribeContentModel() {
           if (node.type === 'paragraph') record(node, node.children, PARAGRAPH_HOLDS, true);
           visit(node.children);
         }
-        descendCellArrays(node, visit);   // a parsed table cell (the shared descent, #170)
+        descendCarried(node, visit);   // what a node carries: its parts, a parsed table cell (the shared descent, #170)
       }
     };
     visit(tree.children);

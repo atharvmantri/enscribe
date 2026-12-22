@@ -23,6 +23,7 @@ import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
 import { run_tests as runDisplayLabelTests } from './display-label.test.js';
+import { run_tests as runCaptionAndNameTests } from './caption-and-name.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -48,6 +49,7 @@ import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
+import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
@@ -59,8 +61,7 @@ import { run_tests as runPictureWidthImportTests } from './picture-width-import.
 import { run_tests as runHeadingBelowBarTests } from './heading-below-bar.test.js';
 import { run_tests as runChangeStaysTests } from './change-stays.test.js';
 import { run_tests as runEditableWebsiteTests } from './editable-website.test.js';
-import { run_tests as runEditorLiteralTests } from './editor-literal.test.js';
-import { run_tests as runEditorMarksTests } from './editor-marks.test.js';
+import { run_tests as runEditorColoursTests } from './editor-colours.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 
 try {
@@ -84,6 +85,7 @@ try {
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it
   runDisplayLabelTests(); // #822: a \label in a display's TeX is its label, in every format
+  runCaptionAndNameTests(); // #515, #850: a caption, a title and a name are content, in one reading
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();
@@ -97,8 +99,7 @@ try {
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
-  await runEditorLiteralTests(); // #776: in the editor, literal text reads as literal (Tier 2)
-  await runEditorMarksTests(); // #815: in the editor, every mark of Enscribe is one grey (Tier 2)
+  await runEditorColoursTests(); // #815: in the editor, the source is coloured by the parse's parts (Tier 2)
   await runHeadingLinksTests(); // #643: a heading's address and its sign — in no source and no export; hover, keyboard, phone, paper
   await runWebsiteXrefTests(); // #320: static ≡ live website parity (real mountLiveWebsite, all 4 directions)
   await runLiveFolderReadsTests(); // #633: a live folder holds every file its live page reads
@@ -124,6 +125,7 @@ try {
   runJatsExportSilentTests(); // #576/#578/#591/#496: export-jats reads a document by render's route, and writes no empty or refused file in silence
   await runTableSrcTests(); // #413 L5: URL <table src> preload (mocked fetch), the library-src analog
   runDocsCleanGuardTests(); // #427: docs-clean guard rejects anonymous (input) messages categorically
+  runExamplePairsTests(); // #808: a docs example's source block and its box must be alike
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);

@@ -21,13 +21,11 @@
 //   (notes/specs/interpreter.md §3.7; #836): its flag, the document's setting, its label.
 //
 // LABEL FORMAT (amsthm convention):
-//   "Theorem N." with no name, or "Theorem N (Pythagoras)." with the
-//   optional `name=` kwarg; with no number, the word alone, "Theorem." or
-//   "Theorem (Pythagoras).", for every kind (ruled 2026-12-17). The kwarg lifts to `data-name` per the vocab
-//   schema (for accessibility / CSS targeting / JATS export); the handler
-//   reads `node.kwargs.name` directly for the label rendering. Same
-//   primitive `formatLabel` used by figure / table handlers — see
-//   `lib/frameable.js` for the shared-helper design rationale.
+//   "Theorem N." with no name, or "Theorem N (Pythagoras)." with a name; with no number, the word alone,
+//   "Theorem." or "Theorem (Pythagoras).", for every kind (ruled 2026-12-17). The name is content (#850): `name=` was
+//   read as the statement's `<name>` child where the content of tags is read (parser/recursive-content.js, "Attributes
+//   that are content"), and it is written inside the head as `<theorem-name>` (one per kind, as the head itself is
+//   `<theorem-label>`), never in the body and never as an attribute.
 //
 // HANDLER SHAPE: prepend label span + non-breaking-space-equivalent
 // (regular space) to the converted body content, emit as the custom
@@ -36,9 +34,10 @@
 
 import { mapAttributes } from '../../core/map-attributes.js';
 import { htmlEmit, aggregateHtmlProps } from '../lib/html-emit.js';
-import { formatLabel } from '../lib/frameable.js';
 import { formatScopedNumber } from '../lib/scoped-number.js';
 import { convertChildren } from '../lib/ast-helpers.js';
+import { labelElementOf } from '../lib/frameable.js';
+import { tagnamesInCategory } from '../lib/vocab-categories.js';
 
 // Tagname → display-prefix mapping. Title-Cased per the amsthm
 // convention ("Theorem 1.", "Lemma 2.", etc.). Exported: the LaTeX export declares each
@@ -65,8 +64,39 @@ export const THEOREM_PREFIXES = new Map([
 function buildBodyHast(state, node) {
   const content = node.content ?? [];
   if (!Array.isArray(content)) return [];
-  return convertChildren(state, node, content);
+  return convertChildren(state, node, content.filter((c) => !isNameChild(c)));
 }
+
+/** The statement's name: its `<name>` child (`name=` is read as one, first). */
+const isNameChild = (c) => c?.type === 'enscribeTag' && c.tagname === 'name';
+
+/**
+ * The statement's head: its word, its number when it has one, and its name in parentheses when it has one, as
+ * `<{kind}-label>Theorem 1 (<{kind}-name>…</{kind}-name>).</{kind}-label>`. A per-kind derived-display element, as
+ * a figure's `<figure-label>` is (ehtml-naming.md); the name's element is named for the statement it stands in.
+ */
+function statementLabel(state, node, prefix, number) {
+  const nameChild = (Array.isArray(node.content) ? node.content : []).find(isNameChild) ?? null;
+  const nameHast = nameChild ? convertChildren(state, nameChild, Array.isArray(nameChild.content) ? nameChild.content : []) : [];
+  const head = number == null ? prefix : `${prefix} ${number}`;
+  const children = nameHast.length
+    ? [{ type: 'text', value: `${head} (` }, { type: 'element', tagName: `${node.tagname}-name`, properties: {}, children: nameHast }, { type: 'text', value: ').' }]
+    : [{ type: 'text', value: `${head}.` }];
+  return { type: 'element', tagName: labelElementOf(prefix), properties: {}, children };
+}
+
+/** The word a statement labels with: its kind's (THEOREM_PREFIXES), or its tagname. */
+const prefixOf = (tagname) => THEOREM_PREFIXES.get(tagname) ?? tagname;
+
+/**
+ * Every label element statementLabel makes, one for each statement the vocabulary names (its category
+ * `theorem-family`): the one source of which elements are statement labels. The stylesheet's rule for them is made
+ * from it (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page formatter
+ * keeps them in a line of text (format-html.js).
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const STATEMENT_LABELS = Object.freeze([...new Set([...tagnamesInCategory('theorem-family')].map((tagname) => labelElementOf(prefixOf(tagname))))].sort());
 
 /**
  * Theorem-family handler. Dispatched via HANDLER_REGISTRY when any of the
@@ -79,33 +109,13 @@ function buildBodyHast(state, node) {
  * @returns {import('hast').Element}
  */
 export function theoremFamilyHandler(state, node, vocab) {
-  const prefix = THEOREM_PREFIXES.get(node.tagname) ?? node.tagname;
+  const prefix = prefixOf(node.tagname);
   const properties = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
-  // A statement prints its word, with its number when it has one (ruled 2026-12-17, #836).
-  const name = node.kwargs?.name ?? null;
-  // Slice B (RQ-BOOK-M4): chapter-prefix the theorem number in books so
-  // the label ("Theorem 2.1.") matches cross-references ("theorem 2.1").
-  // formatScopedNumber returns the bare number when node._scope is absent
-  // (articles) and null when computedNumber is null (unnumbered
-  // remark/proof), so formatLabel's null-guard and the fallbackLabel path
-  // below are both preserved unchanged.
-  const labelSpan = formatLabel(prefix, formatScopedNumber(node.computedNumber, node._scope), name);
-
-  // With no number, the word alone, as amsthm prints a starred statement: "Theorem." / "Theorem (Name).".
-  // The shared formatLabel helper requires a number; build the numberless label here, the same
-  // <${prefix}-label> element shape.
-  const fallbackLabel =
-    labelSpan == null
-      ? {
-          type: 'element',
-          tagName: `${prefix.toLowerCase()}-label`,
-          properties: {},
-          children: [{ type: 'text', value: name ? `${prefix} (${name}).` : `${prefix}.` }],
-        }
-      : null;
-
-  const effectiveLabel = labelSpan ?? fallbackLabel;
+  // A statement prints its word, with its number when it has one (ruled 2026-12-17, #836), and its name. Slice B
+  // (RQ-BOOK-M4): the number is chapter-prefixed in books, so the head ("Theorem 2.1.") matches a reference
+  // ("theorem 2.1"); formatScopedNumber gives the bare number in an article, and null for an unnumbered one.
+  const effectiveLabel = statementLabel(state, node, prefix, formatScopedNumber(node.computedNumber, node._scope));
 
   const bodyHast = buildBodyHast(state, node);
   const children = effectiveLabel

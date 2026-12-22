@@ -98,16 +98,23 @@ enscribe_attributes:
         Optional classification of the figure's content. Maps to JATS
         fig content-type or to wrapping element choices.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text. The `caption=` kwarg lifts to a `<caption>`
-        child tag at the normalize-to-canonical gate (caption-as-content) —
-        the same way `<meta>` / `<author>` kwargs lift to their child tags —
-        so a `<caption>` child can equivalently be authored directly. With
-        a caption given either way, the pipe content is the figure's body,
-        placed after the `<img>` and before the caption. With no caption
-        given, the pipe content is the caption (the figure-as-pipe-caption
-        form). (`title=` lifts to a `<title>` child the same way.)
+        The figure's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `caption="…"` is read as the same words in a `<caption>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"), so
+        `caption="Cost in $\alpha$ units"` sets α. With a caption given either way,
+        the pipe content is the figure's body, placed after the `<img>` and before the
+        caption. With no caption given, the pipe content is the caption (the
+        figure-as-pipe-caption form).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The figure's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler
@@ -166,7 +173,7 @@ shorthand_expansions:
       routing) see the single canonical name.
 shorthand_examples:
   - source: '<fig #fig:elephant src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       The simplest case. The src kwarg generates the <img>; the pipe
       content generates the figcaption. The alt text defaults to the
@@ -175,18 +182,18 @@ shorthand_examples:
       because the HTML rendering surface is the HTML5 native element
       while the enscribe canonical name follows JATS's shorter <fig>.
   - source: '<figure #fig:elephant src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       `<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the
       tagname to `fig` early; the rendered output is the same.
   - source: '<fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>'
-    ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>'
+    ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant photographed in Tanzania.</figcaption></figure>'
     notes: |
       The `id` enables cross-referencing with `<ref @elephant>` (or the
       canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
       label; the figcaption gets a "Figure N." label span prepended.
   - source: '<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>'
-    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>'
+    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption>An adult African elephant, half as wide as the column.</figcaption></figure>'
     notes: |
       `width=50%` gives the picture half the column's width; its caption
       keeps the column's. The width rides the <img> as one custom property,
@@ -208,7 +215,7 @@ shorthand_examples:
       figure's body and the line its caption, give the caption apart
       (`caption=` or a <caption> child).
   - source: '<fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>'
-    ehtml: '<figure id="fig:herd"><img alt="An adult African elephant." src="elephant.jpg"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:herd"><img alt="An adult African elephant." src="elephant.jpg"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       A caption given apart (`caption=`, or a <caption> child): the pipe
       content is the figure's body, placed after the <img> and before the
@@ -362,10 +369,10 @@ directions (§"Design directions (discovered through implementation)"):
   argument's clothing and must be parsed as such.
 - **"Caption-bearing elements support two equivalent forms"** — both
   the compact form (`caption="..."` kwarg) and the explicit form
-  (`<caption>...</caption>` child) produce identical output. An earlier change implemented the kwarg-form lift to child-tag at the
-  normalize-to-canonical gate via `liftFrameableKwargs` backed by
-  the `FRAMEABLE_LIFTABLE` registry. For `<fig>` (non-opaque-content
-  frameable), the lift fires fully; the handler reads the lifted
+  (`<caption>...</caption>` child) produce identical output: the
+  attribute is read as the child of its name, as content, where the
+  content of tags is read (notes/specs/recursive-content-spec.md,
+  "Attributes that are content"; #515), and the handler reads that
   `<caption>` child via `extractFrameableChildren`.
 
 The frameable shared surface itself (id, title, caption, border,

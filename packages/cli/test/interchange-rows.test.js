@@ -298,7 +298,7 @@ let countingPairs = true; // false while the false rows run: they are not rows o
 // silence. The list only shrinks: a name a row now covers, or one the vocabulary no longer declares, fails.
 const ATTRIBUTE_REASONS = {
   A1: 'read by the exporter itself: what the element is built from (a link\'s address, a code\'s language, a figure\'s picture, a table\'s rows, an opaque frame\'s caption, a citation\'s items, a library\'s text), or the document\'s class',
-  A2: 'lifted by the gate into a child element, which takes rows of its own',
+  A2: 'a child element: lifted by the gate, or read as the child of its name where the content of tags is read (an attribute that is content, #515), which takes rows of its own',
   A3: 'named in the message of its element\'s main row',
   A4: 'its element is left out whole, by a `none` row that reports it',
   A5: 'on an element the pipeline makes, which no canonical tree holds',
@@ -308,10 +308,10 @@ const ATTRIBUTE_REASONS = {
 };
 const ATTRIBUTES_WITHOUT_ROW = {
   'a.href': 'A1', 'fig.src': 'A1', 'fig.alt': 'A1', 'fig.width': 'A1', 'code.language': 'A1',
-  'svg.width': 'A1', 'svg.height': 'A1', 'svg.viewBox': 'A1', 'svg.caption': 'A1',
-  'table.format': 'A1', 'table.headers': 'A1', 'table.parse-text': 'A1', 'table.parse-columns': 'A1', 'table.src': 'A1', 'table.caption': 'A1',
+  'svg.width': 'A1', 'svg.height': 'A1', 'svg.viewBox': 'A1', 'svg.caption': 'A1', 'svg.title': 'A1', 'diagram.title': 'A1',
+  'table.format': 'A1', 'table.headers': 'A1', 'table.parse-text': 'A1', 'table.parse-columns': 'A1', 'table.src': 'A1', 'table.caption': 'A1', 'table.title': 'A1',
   'cite.keys': 'A1', 'cite.page': 'A1', 'cite.chapter': 'A1', 'cite.section': 'A1', 'cite.prefix': 'A1', 'cite.suffix': 'A1', 'library.format': 'A1', 'library.src': 'A1', 'diagram.engine': 'A1', 'ref.format': 'A1', 'meta.type': 'A1',
-  'aside.title': 'A2', 'aside.caption': 'A2', 'fig.caption': 'A2', 'frame.title': 'A2', 'frame.caption': 'A2', 'minipage.title': 'A2', 'minipage.caption': 'A2', 'author.name': 'A2', 'author.affiliation': 'A2', 'author.orcid': 'A2', 'author.email': 'A2',
+  'aside.title': 'A2', 'aside.caption': 'A2', 'fig.caption': 'A2', 'fig.title': 'A2', 'meta.title': 'A2', 'meta.subtitle': 'A2', 'frame.title': 'A2', 'frame.caption': 'A2', 'minipage.title': 'A2', 'minipage.caption': 'A2', 'author.name': 'A2', 'author.affiliation': 'A2', 'author.orcid': 'A2', 'author.email': 'A2',
   'abbr.title': 'A3', 'lost.what': 'A3', 'lost.line': 'A3', 'aside.numbered': 'A3', 'aside.border': 'A3', 'frame.numbered': 'A3', 'frame.border': 'A3', 'theorem.numbered': 'A3', 'lemma.numbered': 'A3', 'corollary.numbered': 'A3', 'proposition.numbered': 'A3', 'definition.numbered': 'A3', 'example.numbered': 'A3', 'remark.numbered': 'A3', 'proof.numbered': 'A3', 'details.open': 'A3', 'diagram.caption': 'A3',
   'config.notes': 'A4', 'editor.name': 'A4', 'editor.affiliation': 'A4', 'editor.orcid': 'A4', 'editor.email': 'A4', 'editor.role': 'A4', 'item.src': 'A4', 'nav-group.title': 'A4', 'license.href': 'A4', 'dataset.format': 'A4',
   'bib-entry.type': 'A5', 'note-list.type': 'A5',
@@ -558,6 +558,22 @@ function findIn(src, sel) {
   return null;
 }
 
+/**
+ * The words of the construct a row's `from` meets. An attribute that is content (a caption, a title, a
+ * name) is a child of its element once read (notes/specs/recursive-content-spec.md, "Attributes that are
+ * content"). Where the row's `from` tests it, it is what the author typed on the construct, and the round
+ * trip judges it, as it judges any attribute `from` tests (`typedBack` in checkRoundTrip): its words are
+ * left out of the construct's here, as they were when the reading kept it a string.
+ */
+function constructWords(src, sel) {
+  const node = findIn(src, sel);
+  const kwargs = node?.type === 'enscribeTag' ? VOCABULARY[node.tagname]?.enscribe_attributes?.kwargs ?? {} : {};
+  const tested = new Set((sel.attrs ?? []).map((a) => kwargs[a.name]).filter((d) => d?.role === 'content').map((d) => d.lifts_to_child));
+  if (!tested.size) return norm(wordsOf(node));
+  const own = (list) => (Array.isArray(list) ? list.filter((c) => !(c?.type === 'enscribeTag' && tested.has(c.tagname))) : list);
+  return norm(wordsOf({ ...node, children: own(node.children), content: own(node.content) }));
+}
+
 /** No node of the tree holds exactly these words and nothing else: nothing wraps them. */
 function wrapsExactly(tree, words, elementsOnly) {
   for (const n of walkTree(tree)) {
@@ -752,7 +768,7 @@ function checkExportRow(table, conv, row, dir, bare) {
   const fromSel = row.selectors.from;
   if (countIn(src, fromSel) === 0) { broken.from.push(`the example holds no ${row.from}`); return broken; }
   const inFrame = frame.whole === true || (frame.src !== null && countIn(frame.src, fromSel) > 0);
-  const words = norm(wordsOf(findIn(src, fromSel)));
+  const words = constructWords(src, fromSel);
 
   // converter
   const out = join(dir, `export.${conv.extension}`);
@@ -1238,7 +1254,7 @@ function checkPandocExportRow(table, row, dir, bare) {
   if (countIn(src, fromSel) === 0) { broken.from.push(`the example holds no ${row.from}`); return broken; }
   const taking = (taken) => taken.filter(({ node, t }) => (t.deciding?.id === row.id || t.adding.some((r) => r.id === row.id)) && meetsSelector(fromSel, enscribeView(node)));
   const inFrame = frame.whole === true || (frame.src !== null && countIn(frame.src, fromSel) > 0);
-  const words = norm(wordsOf(findIn(src, fromSel)));
+  const words = constructWords(src, fromSel);
 
   // converter
   if (!run.tree) {

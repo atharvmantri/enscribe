@@ -147,8 +147,8 @@ paper.emd
   computes: the words each `<ref>` prints, from the one function that makes them
   (`computeRefText`); whether it numbered each construct (`computedNumber`, the one
   decision of numbering.js, read by the node's place in the source, which both trees
-  are parsed from; what a tag holds counts its places from its own start, so the nodes
-  that share a place are paired in the order of the document; an error node the run
+  are parsed from, and where a node at any depth stands in the file
+  (`recursive-content-spec.md`, "Where a node stands"); an error node the run
   made in place of a node keeps its span and its arguments; a node it cannot be
   matched to counts as numbered, so a loss is
   said rather than missed); a table's cells, as its handler reads them (the cells the
@@ -217,9 +217,8 @@ paper.emd
   the page's: a path is written relative to the folder the output is written to (the
   current folder for standard output), so that it names the same file; an address
   (`https:`, `data:`) is written as it is. A picture the export cannot find is said,
-  with its path as the document names it, `file not found`, at the line of the
-  construct it stands in (what a tag holds is parsed apart, and its places count from
-  its own start). It is still written, so the format's tool says so too. A picture the
+  with its path as the document names it, `file not found`, at its line. It is still
+  written, so the format's tool says so too. A picture the
   render cannot resolve (an asset in a format it does not show) is said in the render's
   words, and its caption is written. A picture the document holds (an asset, which the
   page shows from a `data:` address) is written as a file: the export writes it into a
@@ -488,14 +487,21 @@ paper.emd
     hides the label from the import, while a span round the display stops Quarto
     numbering it.
   - **A theorem, lemma, corollary, proposition, definition or example** is Quarto's
-    block marked by its label, `::: {#thm-x name="T"}`, then its content, its label as
-    above ("What Quarto numbers by its label"). Its name is the block's `name`, which
-    Quarto prints as its title and the import reads back: the page's name is an
-    attribute, words with no markup, so the attribute keeps all of it. One the page does
-    not number is written with no label, so Quarto shows its content alone, as the page
-    shows it, since Quarto has no theorem without a number, and the run says so. **A proof** is `::: {.proof}`, **a remark**
+    block marked by its label, `::: {#thm-x}`, then its content, its label as above
+    ("What Quarto numbers by its label"). Its name is the block's first heading
+    (`## T`), for every name: Quarto prints it as the statement's title, with its
+    markup (mathematics set), and the import reads it back as the name (ruled
+    2026-12-18, reply 55: Quarto's own way to name a theorem, one form for every name,
+    which Pandoc writes with no second call; checked with Quarto 1.11.9 for every
+    kind). The rows say where a name goes: a statement row whose `from` tests `name` and
+    whose `to` writes no `name` attribute puts the name first in the block, as its
+    heading (the `Div` builder); Pandoc's tree keeps it as the block's attribute
+    (`Div.theorem[name]`), and LaTeX's own form writes it in the environment's
+    brackets. One the page does not number is written with no label, so Quarto shows
+    its content alone, as the page shows it, since Quarto has no theorem without a
+    number, and the run says so. **A proof** is `::: {.proof}`, **a remark**
     `::: {.remark}`, each with its label where it has an id (`{#prf-x .proof}`,
-    `{#rem-x .remark}`) and its name as the block's `name`.
+    `{#rem-x .remark}`) and its name as the block's first heading.
   - **A reference** to a statement Quarto numbers is a citation of its label holding
     the words the render prints before the number (`[theorem @thm-x]`, "theorem 1"), or
     the label alone where the render prints the number alone (`-@thm-x`): Quarto prints
@@ -1468,8 +1474,10 @@ are kept.
   (`+parse-text`). Anything else a cell holds, a second block or a block that is not a
   paragraph, is the table's to take in (`table-cell-blocks`): the cell holds its words.
   A heading in a cell is such a block, so `header-nested` does not name a table cell. A
-  table's caption is its `caption`, its words; markup in it, or more than one block, is
-  `table-caption-markup`'s.
+  table's caption is its caption, as content (#515): what Pandoc's caption holds takes rows
+  of its own, as a paragraph's blocks do, and the table carries it beside its data (`parts`;
+  `recursive-content-spec.md`, "Attributes that are content"), so its markup is kept and it
+  is written back as the table's `caption=`.
 - **`\appendix`.** LaTeX's `\appendix` in Markdown is a raw TeX block, which Pandoc
   hands over as it stands: written on a line of its own or in a `{=tex}` block, of
   format `tex`; in a `{=latex}` block, of format `latex`. It is read as LaTeX ("LaTeX
@@ -1731,10 +1739,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   title and the heading stays in the statement, as Quarto shows (measured, Quarto
   1.11.9); there it is a paragraph, and `header-nested` says so in one line. A heading
   taken in as the title keeps no id, as in Quarto, where it is removed: a link or a
-  reference to it finds no target, and the run says so, once. A title with markup (a
-  heading's mathematics or reference, or the mathematics or other markup `name=` reads
-  as) keeps its words, and its row says the line of every format (`quarto-…-title`): a
-  statement's name holds words only, a gap of its own (#850). A statement's classes and
+  reference to it finds no target, and the run says so, once. The title is the
+  statement's name, as content (#850): a heading's mathematics or reference, or what
+  `name=` reads as, is kept. A statement's classes and
   attributes other than `name=` are not kept, and its row says so (`quarto-…-attributes`).
   **A kind Enscribe
   has no element for** (`cnj-` a conjecture, `exr-` an exercise, `alg-` an algorithm,
@@ -2243,10 +2250,10 @@ entry of Pandoc's log (below).
   of Enscribe's statement elements (`theorem`, `lemma`, `corollary`, `proposition`,
   `definition`, `example`, `remark`) and for `proof`, which Enscribe's export writes and
   so its import reads back (ruled 2026-12-13), makes the element: the label its id, the
-  title its `name`; what
+  title its name, as content (#850); what
   Pandoc printed is taken in, and the italics Pandoc gives a statement in amsthm's plain
-  style. `proof` is `<proof>`, its title its `name`, and Pandoc's closing box taken in;
-  a title holding a reference keeps its words, and says so. An environment of a name no
+  style. `proof` is `<proof>`, its title its name, and Pandoc's closing box taken in;
+  a title holding a reference keeps it. An environment of a name no
   row knows (a theorem-like block: Pandoc prints a name and a number in bold at its
   head) keeps its printed text, as any block Pandoc's table does not keep, and loses its
   label; its row's line names the environment (`conjecture`), so a reference to it,
@@ -3301,11 +3308,9 @@ same way, with the reader that read the file.
   a marker, each text keeps its words, and the run says why, in one line. A reader the call
   cannot load (one Pandoc found only in its data folder, not by its path) reads no text,
   and the run says so once; the LaTeX is read all the same.
-- **What a reading keeps** is what the element keeps: a callout's title keeps its markup (an
-  aside's `<title>`), a figure's and a listing's caption keep it, a table's caption written as
-  its data's `caption=` keeps its words, as for any table whose caption holds markup
-  (`table-caption-markup` says so), and a statement's name keeps its words, its row saying
-  the line of every format where it held markup (#850).
+- **What a reading keeps** is what the element keeps, and every caption, title and name keeps
+  its markup (#515, #850): a callout's title (an aside's `<title>`), a figure's, a listing's and
+  a table's caption, and a statement's name (`<name>`).
 
 ## Relationship to existing subsystems
 

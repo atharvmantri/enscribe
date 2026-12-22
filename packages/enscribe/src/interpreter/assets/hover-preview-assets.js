@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createLazyAsset } from '../lib/lazy-asset.js';
+import { EXHIBIT_LABELS } from '../lib/frameable.js';
 
 // Deferred into an accessor (not computed at module load) so this file's mere
 // import is side-effect-free; the fs read happens only when a document actually
@@ -35,7 +36,15 @@ const assetsDir = createLazyAsset(() => dirname(fileURLToPath(import.meta.url)))
 
 export const getHoverPreviewCss = createLazyAsset(() => readFileSync(join(assetsDir(), 'hover-preview.css'), 'utf8'));
 
-export const getHoverPreviewJs = createLazyAsset(() => readFileSync(join(assetsDir(), 'hover-preview.js'), 'utf8'));
+// The script runs in the reader's browser, which cannot import: the exhibits' label elements (frameable.js
+// EXHIBIT_LABELS) are filled in here, where it is read, so the page and the browser bundle (tsup.config.js reads it
+// through this getter) hold the same names. A script with no place for them is an error, not a script with none.
+const LABELS_PLACE = '/* EXHIBIT_LABELS */ []';
+export const getHoverPreviewJs = createLazyAsset(() => {
+  const js = readFileSync(join(assetsDir(), 'hover-preview.js'), 'utf8');
+  if (js.split(LABELS_PLACE).length !== 2) throw new Error(`hover-preview.js: no single "${LABELS_PLACE}" to fill with the exhibits' label elements`);
+  return js.replace(LABELS_PLACE, JSON.stringify(EXHIBIT_LABELS));
+});
 
 // Third-party, from their installed packages. Source-map comments are taken out: a page that carries the
 // script has no map beside it, and the browser would report a missing file.

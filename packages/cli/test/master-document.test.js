@@ -235,11 +235,11 @@ export function run_tests() {
     // document number — it does not restart per file. (alpha→1, beta→2, gamma→3.)
     // #326: <fig> is flow — the single-paragraph caption keeps its <p> (a block,
     // so the formatter may break the line between the label span and the caption).
-    assert.ok(/<figure-label>Figure 1\.<\/figure-label>\s*<p>The alpha figure\.<\/p>/.test(xref),
+    assert.ok(/<figure-label>Figure 1\.<\/figure-label>\s*The alpha figure\./.test(xref),
       'cross-file: the first child file\'s figure is Figure 1');
-    assert.ok(/<figure-label>Figure 2\.<\/figure-label>\s*<p>The beta figure\.<\/p>/.test(xref),
+    assert.ok(/<figure-label>Figure 2\.<\/figure-label>\s*The beta figure\./.test(xref),
       'cross-file: the second child file\'s figure continues as Figure 2 (no per-file restart)');
-    assert.ok(/<figure-label>Figure 3\.<\/figure-label>\s*<p>The gamma figure\.<\/p>/.test(xref),
+    assert.ok(/<figure-label>Figure 3\.<\/figure-label>\s*The gamma figure\./.test(xref),
       'cross-file: the third child file\'s figure continues as Figure 3');
     console.log('PASS: #190 slice 2 — figures number continuously across child files');
 

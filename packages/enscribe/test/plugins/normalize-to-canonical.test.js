@@ -67,13 +67,16 @@ export function run() {
     const fig = html('<fig src=x.png caption="Hello world" />');
     const figure = html('<figure src=x.png caption="Hello world" />');
     assert.equal(figure, fig, '#448: <figure caption> renders byte-identically to <fig caption>');
-    assert.ok(/<figcaption>(?:<figure-label>[^<]*<\/figure-label>)?\s*<p>Hello world<\/p>/.test(fig),
-      '#448: the caption is lifted to a <p>-wrapped <figcaption> (not the bare kwarg fallback)');
+    // A caption of one paragraph stands on its label's line, its words with no <p> of their own (reply 55).
+    assert.ok(/<figcaption>(?:<figure-label>[^<]*<\/figure-label>)?\s*Hello world<\/figcaption>/.test(fig),
+      '#448: the caption is read as the caption, on its label\'s line');
 
     // Archival eHTML shape: the two lifted trees must be structurally identical
     // (position metadata aside). serializeCanonical is a pure function of the
     // tree, so identical trees ⇒ identical archival source.
-    const stripPos = (n) => JSON.stringify(n, (k, v) => (k === 'position' ? undefined : v));
+    // Places are left out: a node's `position`, its parts' (`constructs`) and its words' (`contentPlaces`), which say
+    // where the two spellings stand, not what they are.
+    const stripPos = (n) => JSON.stringify(n, (k, v) => (['position', 'constructs', 'contentPlaces'].includes(k) ? undefined : v));
     const firstFig = (tree) => {
       let found = null;
       (function walk(nodes) {
@@ -688,6 +691,9 @@ export function run() {
   }
 
   // --- <meta> allowlisted kwarg → child tag (the kwarg → child-tag lift) ---
+  // The gate lifts a <meta>'s plain fields (an author). Its title is content: read as the <title> child where the
+  // content of tags is read (recursive-content.js, "Attributes that are content"; #515), before the gate, and it stays
+  // first, before the fields the gate lifts.
   {
     const tree = {
       type: 'root',
@@ -695,7 +701,7 @@ export function run() {
         {
           type: 'enscribeTag',
           tagname: 'meta',
-          kwargs: { title: 'The Document', author: 'Ariel' },
+          kwargs: { author: 'Ariel' },
           content: [],
         },
       ],
@@ -703,17 +709,16 @@ export function run() {
     const file = { data: {} };
     enscribeNormalizeMarkdown()(tree, file);
     const metaNode = tree.children[0];
-    // The lifted kwargs are now in content as child tags.
-    const titleChild = metaNode.content.find(n => n.tagname === 'title');
     const authorChild = metaNode.content.find(n => n.tagname === 'author');
-    assert.ok(titleChild, '<title> child created from title kwarg');
     assert.ok(authorChild, '<author> child created from author kwarg');
-    assert.equal(titleChild.content[0].value, 'The Document', 'title content carried through');
     assert.equal(authorChild.content[0].value, 'Ariel', 'author content carried through');
-    // The kwargs are gone from the node (lifted, not duplicated).
-    assert.equal(metaNode.kwargs.title, undefined, 'title kwarg removed after lift');
     assert.equal(metaNode.kwargs.author, undefined, 'author kwarg removed after lift');
-    console.log('PASS: normalize-to-canonical: <meta> kwargs lift to child tags');
+
+    const meta = liftToCanonicalMdast('<meta title="The *Document*" author="Ariel" />\n').children.find((n) => n.tagname === 'meta');
+    assert.deepEqual(meta.content.map((n) => n.tagname), ['title', 'author'], 'the title stands first, then the field the gate lifts');
+    assert.ok(meta.content[0].content.some((n) => n.tagname === 'i'), 'the title is read as content: its emphasis kept');
+    assert.equal(meta.kwargs.title, undefined, 'title kwarg removed after it is read');
+    console.log('PASS: normalize-to-canonical: <meta> kwargs lift to child tags (its title read as content, first)');
   }
 
   // --- <meta> type kwarg stays as kwarg (not lifted) ---
@@ -724,7 +729,7 @@ export function run() {
         {
           type: 'enscribeTag',
           tagname: 'meta',
-          kwargs: { type: 'article', title: 'X' },
+          kwargs: { type: 'article', author: 'X' },
           content: [],
         },
       ],
@@ -733,7 +738,7 @@ export function run() {
     enscribeNormalizeMarkdown()(tree, file);
     const metaNode = tree.children[0];
     assert.equal(metaNode.kwargs.type, 'article', 'type kwarg preserved (structural routing)');
-    assert.ok(metaNode.content.find(n => n.tagname === 'title'), 'title still lifted');
+    assert.ok(metaNode.content.find(n => n.tagname === 'author'), 'a plain field (author) still lifted');
     console.log('PASS: normalize-to-canonical: <meta> type= kwarg stays as kwarg');
   }
 

@@ -67,14 +67,14 @@
                           "value": "Border looks",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 4,
+                              "column": 12,
+                              "offset": 67
                             },
                             "end": {
-                              "line": 1,
-                              "column": 14,
-                              "offset": 13
+                              "line": 4,
+                              "column": 24,
+                              "offset": 79
                             }
                           }
                         }
@@ -284,28 +284,28 @@
                           "value": "An accent-bordered callout.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 10,
+                              "column": 24,
+                              "offset": 335
                             },
                             "end": {
-                              "line": 1,
-                              "column": 29,
-                              "offset": 28
+                              "line": 10,
+                              "column": 51,
+                              "offset": 362
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 10,
+                          "column": 24,
+                          "offset": 335
                         },
                         "end": {
-                          "line": 1,
-                          "column": 29,
-                          "offset": 28
+                          "line": 10,
+                          "column": 51,
+                          "offset": 362
                         }
                       }
                     }
@@ -331,28 +331,28 @@
                           "value": "A thick-bordered callout.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 12,
+                              "column": 23,
+                              "offset": 387
                             },
                             "end": {
-                              "line": 1,
-                              "column": 27,
-                              "offset": 26
+                              "line": 12,
+                              "column": 48,
+                              "offset": 412
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 12,
+                          "column": 23,
+                          "offset": 387
                         },
                         "end": {
-                          "line": 1,
-                          "column": 27,
-                          "offset": 26
+                          "line": 12,
+                          "column": 48,
+                          "offset": 412
                         }
                       }
                     }
@@ -378,28 +378,28 @@
                           "value": "A dashed-bordered callout.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 14,
+                              "column": 24,
+                              "offset": 438
                             },
                             "end": {
-                              "line": 1,
-                              "column": 28,
-                              "offset": 27
+                              "line": 14,
+                              "column": 50,
+                              "offset": 464
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 14,
+                          "column": 24,
+                          "offset": 438
                         },
                         "end": {
-                          "line": 1,
-                          "column": 28,
-                          "offset": 27
+                          "line": 14,
+                          "column": 50,
+                          "offset": 464
                         }
                       }
                     }
@@ -425,28 +425,28 @@
                           "value": "A subtle-bordered callout.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 16,
+                              "column": 24,
+                              "offset": 490
                             },
                             "end": {
-                              "line": 1,
-                              "column": 28,
-                              "offset": 27
+                              "line": 16,
+                              "column": 50,
+                              "offset": 516
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 16,
+                          "column": 24,
+                          "offset": 490
                         },
                         "end": {
-                          "line": 1,
-                          "column": 28,
-                          "offset": 27
+                          "line": 16,
+                          "column": 50,
+                          "offset": 516
                         }
                       }
                     }
@@ -471,28 +471,28 @@
                           "value": "A plain frame — default border, no named look.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 18,
+                              "column": 10,
+                              "offset": 528
                             },
                             "end": {
-                              "line": 1,
-                              "column": 48,
-                              "offset": 47
+                              "line": 18,
+                              "column": 56,
+                              "offset": 574
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 18,
+                          "column": 10,
+                          "offset": 528
                         },
                         "end": {
-                          "line": 1,
-                          "column": 48,
-                          "offset": 47
+                          "line": 18,
+                          "column": 56,
+                          "offset": 574
                         }
                       }
                     }
@@ -518,28 +518,28 @@
                           "value": "A named look works on any frameable border surface, not just on a frame.",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 20,
+                              "column": 24,
+                              "offset": 600
                             },
                             "end": {
-                              "line": 1,
-                              "column": 74,
-                              "offset": 73
+                              "line": 20,
+                              "column": 96,
+                              "offset": 672
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 20,
+                          "column": 24,
+                          "offset": 600
                         },
                         "end": {
-                          "line": 1,
-                          "column": 74,
-                          "offset": 73
+                          "line": 20,
+                          "column": 96,
+                          "offset": 672
                         }
                       }
                     }

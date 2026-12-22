@@ -14,10 +14,16 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     name:
-      maps_to: data-name
+      role: content
+      lifts_to_child: name
       notes: |
-        Optional name suffix for the lemma's label, parallel to
-        <theorem>'s `name` kwarg. Honored by the Phase-2 handler.
+        The lemma's name, the "(…)" of "Lemma 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
+        `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
+        so `name="Bound on $x$"` sets x. It stands in the head as `<lemma-name>`,
+        inside `<lemma-label>`, and is the `<statement>`'s `<title>` in JATS:
+        never a person's name. A `<title>` written inside is not its name: it is
+        flagged, on the page and in the run; so is a second name (`name=` and a
+        `<name>` child): the first is its name.
   booleans:
     numbered:
       handled_by: handler
@@ -52,7 +58,7 @@ shorthand_examples:
       Every non-empty partially-ordered set in which every chain has
       an upper bound contains a maximal element.
       </lemma>
-    ehtml: '<lemma data-name="Zorn" id="lem:zorn"><lemma-label>Lemma 1 (Zorn).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>'
+    ehtml: '<lemma id="lem:zorn"><lemma-label>Lemma 1 (<lemma-name>Zorn</lemma-name>).</lemma-label><p>Every non-empty partially-ordered set in which every chain has an upper bound contains a maximal element.</p></lemma>'
 interpreter_strategy: handler
 handler_module: ./handlers/theorem.js
 ---

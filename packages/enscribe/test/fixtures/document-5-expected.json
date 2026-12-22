@@ -33,14 +33,14 @@
                           "value": "Linear Regression: A Brief Introduction",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 12,
+                              "offset": 31
                             },
                             "end": {
-                              "line": 1,
-                              "column": 41,
-                              "offset": 40
+                              "line": 2,
+                              "column": 51,
+                              "offset": 70
                             }
                           }
                         }
@@ -58,14 +58,14 @@
                       "value": "Ariel Balter",
                       "position": {
                         "start": {
-                          "line": 1,
-                          "column": 2,
-                          "offset": 1
+                          "line": 3,
+                          "column": 13,
+                          "offset": 84
                         },
                         "end": {
-                          "line": 1,
-                          "column": 14,
-                          "offset": 13
+                          "line": 3,
+                          "column": 25,
+                          "offset": 96
                         }
                       }
                     }
@@ -102,14 +102,14 @@
                           "value": "Introduction",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 6,
+                              "column": 12,
+                              "offset": 118
                             },
                             "end": {
-                              "line": 1,
-                              "column": 14,
-                              "offset": 13
+                              "line": 6,
+                              "column": 24,
+                              "offset": 130
                             }
                           }
                         }
@@ -399,14 +399,14 @@
                           "value": "The Model",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 14,
+                              "column": 12,
+                              "offset": 601
                             },
                             "end": {
-                              "line": 1,
-                              "column": 11,
-                              "offset": 10
+                              "line": 14,
+                              "column": 21,
+                              "offset": 610
                             }
                           }
                         }
@@ -2174,14 +2174,14 @@
                           "value": "Least Squares Estimation",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 30,
+                              "column": 12,
+                              "offset": 1223
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 30,
+                              "column": 36,
+                              "offset": 1247
                             }
                           }
                         }
@@ -3673,14 +3673,14 @@
                           "value": "Closed-Form Solutions",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 45,
+                              "column": 12,
+                              "offset": 1758
                             },
                             "end": {
-                              "line": 1,
-                              "column": 23,
-                              "offset": 22
+                              "line": 45,
+                              "column": 33,
+                              "offset": 1779
                             }
                           }
                         }
@@ -7377,14 +7377,14 @@
                           "value": "Goodness of Fit",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 62,
+                              "column": 12,
+                              "offset": 2435
                             },
                             "end": {
-                              "line": 1,
-                              "column": 17,
-                              "offset": 16
+                              "line": 62,
+                              "column": 27,
+                              "offset": 2450
                             }
                           }
                         }
@@ -10818,38 +10818,43 @@
                           "value": " "
                         },
                         {
+                          "type": "text",
+                          "value": "A scatter plot of predictor ",
+                          "position": {
+                            "start": {
+                              "line": 79,
+                              "column": 60,
+                              "offset": 3251
+                            },
+                            "end": {
+                              "line": 79,
+                              "column": 88,
+                              "offset": 3279
+                            }
+                          }
+                        },
+                        {
                           "type": "element",
-                          "tagName": "p",
+                          "tagName": "inline-math",
                           "properties": {},
                           "children": [
                             {
-                              "type": "text",
-                              "value": "A scatter plot of predictor ",
-                              "position": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 30,
-                                  "offset": 29
-                                }
-                              }
-                            },
-                            {
                               "type": "element",
-                              "tagName": "inline-math",
-                              "properties": {},
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "katex"
+                                ]
+                              },
                               "children": [
                                 {
                                   "type": "element",
                                   "tagName": "span",
                                   "properties": {
                                     "className": [
-                                      "katex"
-                                    ]
+                                      "katex-html"
+                                    ],
+                                    "ariaHidden": "true"
                                   },
                                   "children": [
                                     {
@@ -10857,9 +10862,8 @@
                                       "tagName": "span",
                                       "properties": {
                                         "className": [
-                                          "katex-html"
-                                        ],
-                                        "ariaHidden": "true"
+                                          "base"
+                                        ]
                                       },
                                       "children": [
                                         {
@@ -10867,36 +10871,25 @@
                                           "tagName": "span",
                                           "properties": {
                                             "className": [
-                                              "base"
+                                              "strut"
+                                            ],
+                                            "style": "height:0.4306em;"
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "mord",
+                                              "mathnormal"
                                             ]
                                           },
                                           "children": [
                                             {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "strut"
-                                                ],
-                                                "style": "height:0.4306em;"
-                                              },
-                                              "children": []
-                                            },
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "mord",
-                                                  "mathnormal"
-                                                ]
-                                              },
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "value": "x"
-                                                }
-                                              ]
+                                              "type": "text",
+                                              "value": "x"
                                             }
                                           ]
                                         }
@@ -10905,119 +10898,107 @@
                                   ]
                                 }
                               ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " versus outcome ",
-                              "position": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 37,
-                                  "offset": 36
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 53,
-                                  "offset": 52
-                                }
-                              }
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "inline-math",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "element",
-                                  "tagName": "span",
-                                  "properties": {
-                                    "className": [
-                                      "katex"
-                                    ]
-                                  },
-                                  "children": [
-                                    {
-                                      "type": "element",
-                                      "tagName": "span",
-                                      "properties": {
-                                        "className": [
-                                          "katex-html"
-                                        ],
-                                        "ariaHidden": "true"
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "element",
-                                          "tagName": "span",
-                                          "properties": {
-                                            "className": [
-                                              "base"
-                                            ]
-                                          },
-                                          "children": [
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "strut"
-                                                ],
-                                                "style": "height:0.625em;vertical-align:-0.1944em;"
-                                              },
-                                              "children": []
-                                            },
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "mord",
-                                                  "mathnormal"
-                                                ],
-                                                "style": "margin-right:0.0359em;"
-                                              },
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "value": "y"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": ", with the OLS regression line overlaid.",
-                              "position": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 60,
-                                  "offset": 59
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 100,
-                                  "offset": 99
-                                }
-                              }
                             }
-                          ],
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": " versus outcome ",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 79,
+                              "column": 95,
+                              "offset": 3286
                             },
                             "end": {
-                              "line": 1,
-                              "column": 100,
-                              "offset": 99
+                              "line": 79,
+                              "column": 111,
+                              "offset": 3302
+                            }
+                          }
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "inline-math",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "katex"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "katex-html"
+                                    ],
+                                    "ariaHidden": "true"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "base"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "strut"
+                                            ],
+                                            "style": "height:0.625em;vertical-align:-0.1944em;"
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "mord",
+                                              "mathnormal"
+                                            ],
+                                            "style": "margin-right:0.0359em;"
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "value": "y"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": ", with the OLS regression line overlaid.",
+                          "position": {
+                            "start": {
+                              "line": 79,
+                              "column": 118,
+                              "offset": 3309
+                            },
+                            "end": {
+                              "line": 79,
+                              "column": 158,
+                              "offset": 3349
                             }
                           }
                         }
@@ -11409,14 +11390,14 @@
                                   "value": " can be negative when the model\nfits worse than a horizontal line, e.g., when evaluated on a held-out test set.",
                                   "position": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 11,
-                                      "offset": 10
+                                      "line": 64,
+                                      "column": 68,
+                                      "offset": 2601
                                     },
                                     "end": {
-                                      "line": 2,
+                                      "line": 65,
                                       "column": 80,
-                                      "offset": 122
+                                      "offset": 2713
                                     }
                                   }
                                 },
@@ -11444,14 +11425,14 @@
                               ],
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 64,
+                                  "column": 59,
+                                  "offset": 2592
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 65,
                                   "column": 80,
-                                  "offset": 122
+                                  "offset": 2713
                                 }
                               }
                             }
@@ -11519,14 +11500,14 @@
                               "value": "The term \"regression\" was coined by Galton (1886) in his study\nof parent-child height relationships.",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 8,
+                                  "column": 40,
+                                  "offset": 250
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 9,
                                   "column": 38,
-                                  "offset": 102
+                                  "offset": 351
                                 }
                               }
                             },
@@ -11554,14 +11535,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 8,
+                              "column": 40,
+                              "offset": 250
                             },
                             "end": {
-                              "line": 2,
+                              "line": 9,
                               "column": 38,
-                              "offset": 102
+                              "offset": 351
                             }
                           }
                         }
@@ -11602,14 +11583,14 @@
                               "value": "The error term is typically assumed i.i.d. with\nmean zero: ",
                               "position": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 2,
-                                  "offset": 1
+                                  "line": 21,
+                                  "column": 45,
+                                  "offset": 962
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 22,
                                   "column": 12,
-                                  "offset": 61
+                                  "offset": 1022
                                 }
                               }
                             },
@@ -11956,14 +11937,14 @@
                               "value": ".",
                               "position": {
                                 "start": {
-                                  "line": 2,
+                                  "line": 22,
                                   "column": 59,
-                                  "offset": 108
+                                  "offset": 1069
                                 },
                                 "end": {
-                                  "line": 2,
+                                  "line": 22,
                                   "column": 60,
-                                  "offset": 109
+                                  "offset": 1070
                                 }
                               }
                             },
@@ -11991,14 +11972,14 @@
                           ],
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 21,
+                              "column": 45,
+                              "offset": 962
                             },
                             "end": {
-                              "line": 2,
+                              "line": 22,
                               "column": 60,
-                              "offset": 109
+                              "offset": 1070
                             }
                           }
                         }

@@ -1,0 +1,201 @@
+A citation points your reader to a work in your list of sources, such as a book or an article. You
+put the works in a library, a list of works inside your document. Each work has a key, a short name
+such as <`lark2020`>, and you cite the work by its key. Enscribe writes the citations and the list
+of references.
+
+Each example shows what you write. The frame below it shows what Enscribe makes from it. The
+examples use the library at the end of this chapter.
+
+<# Adding a library #>
+
+A library is a list of works, in a format that reference managers such as Zotero export: BibTeX,
+CSL-JSON or RIS. Put it inside a <`<data>`> tag, usually at the end of the document:
+
+<``` #code:ct-library |
+<data>
+<library bibtex>
+@book{lark2020,
+  author    = {Lark, Ida},
+  title     = {Fields of Grain},
+  publisher = {Acre Press},
+  year      = {2020}
+}
+</library>
+</data>
+```>
+
+<list>
+<li> <`bibtex`> tells Enscribe the format of the library. For CSL-JSON or RIS, write <`csl-json`>
+or <`ris`> instead.
+<li> <`lark2020`> is the work's key.
+</list>
+
+Enscribe does not show what is inside <`<data>`>, so this example has no frame.
+
+To load a library from a file, write <`<library src=refs.bib />`> inside the <`<data>`> tag. For a
+file, you can leave the format out: Enscribe tells it from the file. You can have several libraries,
+in different formats.
+
+Enscribe loads a library only from inside a <`<data>`> tag. If it finds one anywhere else, it shows
+a warning on the page and in the terminal where you run Enscribe.
+
+<# Citing a work #>
+
+<``` #code:ct-cite |
+Water moves slowly in clay <cite @reed2019, p. 40>.
+Two studies agree <cite @lark2020; @reed2019>.
+```>
+
+<minipage #mp:ct-cite -numbered>
+Water moves slowly in clay <cite @reed2019, p. 40>.
+Two studies agree <cite @lark2020; @reed2019>.
+</minipage>
+
+<list>
+<li> <`<cite @reed2019, p. 40>`> cites the work whose key is reed2019: <`@`> and then the key.
+<li> The words after the comma, <`p. 40`>, are the page.
+<li> <`;`> separates the works in one citation.
+</list>
+
+You can also write words before the key and after it, as in
+<`<cite see @lark2020, p. 4 and elsewhere>`>.
+
+<# Putting the authors in the sentence #>
+
+<``` #code:ct-narrative |
+As <cite style=narrative @reed2019> found, water moves slowly.
+Reed and Vale <cite style=suppress-author @reed2019> agree.
+```>
+
+<minipage #mp:ct-narrative -numbered>
+As <cite style=narrative @reed2019> found, water moves slowly.
+Reed and Vale <cite style=suppress-author @reed2019> agree.
+</minipage>
+
+<list>
+<li> <`style=narrative`> puts the authors in your sentence.
+<li> <`style=suppress-author`> leaves the authors out, for a sentence that already names them.
+</list>
+
+With a citation style that numbers its citations, such as vancouver, <`style=narrative`> does not
+work yet: Enscribe shows <`[NO_PRINTED_FORM]`> instead of the authors
+(<a https://github.com/enscribejs/enscribe/issues/863 | #863>).
+
+<# The list of references #>
+
+Enscribe makes the list of references from the works you cite, and puts it at the end of the
+document. Each work you cite appears in the list once.
+
+In a book whose chapters are in separate files, you can add a list to a chapter: write
+<`<bibliography />`> in that chapter. Enscribe puts there the works that chapter cites:
+
+<```
+<bibliography />
+```>
+
+Here is the list for this chapter:
+
+<bibliography />
+
+Some cases do not work yet:
+
+<list>
+<li> When one chapter has its own list, Enscribe shows no list at the end of the book. A work cited
+only in another chapter then appears in no list
+(<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
+<li> In a book whose chapters are all in one file, Enscribe ignores a chapter's <`<bibliography />`>
+and lists every work at the end (<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
+<li> In an article, Enscribe does not move the list to where you write <`<bibliography />`>: the
+list stays at the end (<a https://github.com/enscribejs/enscribe/issues/521 | #521>).
+<li> In a book with one page for each chapter, the list appears on no page unless a chapter has its
+own <`<bibliography />`> (<a https://github.com/enscribejs/enscribe/issues/764 | #764>).
+</list>
+
+To list every work in your libraries, cited or not, write <`<bibliography type=full />`>.
+
+To change the heading of the list, add <`<config bibliography-heading="Works cited" />`>. A
+<`<config>`> tag sets an option for the whole document; put it at the start or the end.
+
+<# Choosing a citation style #>
+
+With no setting, Enscribe writes citations and the list in the APA style. To choose another style,
+add a setting such as <`<config citation-style=harvard1 />`>. The settings are listed in
+<ref @sec:config-options>.
+
+Enscribe knows three styles so far: <`apa`>, <`vancouver`> and <`harvard1`>. It writes the other
+styles it accepts, such as <`chicago`> or <`ieee`>, as APA, and does not warn you
+(<a https://github.com/enscribejs/enscribe/issues/492 | #492>). With <`vancouver`>, every citation
+of one work shows (1) for now, whatever its number in the list
+(<a https://github.com/enscribejs/enscribe/issues/763 | #763>).
+
+<# When a work cannot be found #>
+
+If no library has the key you cite, Enscribe shows <`??cite:`> and the key where the citation would
+be:
+
+<``` #code:ct-unknown |
+Earlier work <cite @hale1950> said otherwise.
+```>
+
+<minipage #mp:ct-unknown -numbered>
+Earlier work <cite @hale1950> said otherwise.
+</minipage>
+
+Enscribe also shows a warning in the terminal where you run Enscribe.
+
+An unknown key does not stop the other citations: Enscribe still writes each citation whose key is
+in your library.
+
+<``` #code:ct-mixed |
+Known <cite @lark2020>, unknown <cite @hale1951>.
+```>
+
+Here is what this example makes:
+
+Known <cite @lark2020>, unknown <cite @hale1951>.
+
+Enscribe does not load a library written inside a <`<minipage>`>, the frame these examples use. It
+shows a warning at the top of the frame, and each citation that needs that library shows
+<`??cite:`>:
+
+<``` #code:ct-boxed |
+Prior work <cite @pike2018> said the same.
+
+<library bibtex>
+@book{pike2018, author={Pike, Ann}, title={Earlier Fields}, publisher={Acre Press}, year={2018}}
+</library>
+```>
+
+<minipage #mp:ct-boxed -numbered>
+Prior work <cite @pike2018> said the same.
+
+<library bibtex>
+@book{pike2018, author={Pike, Ann}, title={Earlier Fields}, publisher={Acre Press}, year={2018}}
+</library>
+</minipage>
+
+Put the library in the document's <`<data>`> tag instead.
+
+If Enscribe cannot find a library file, it shows a warning with the file's name. If a library file
+contains a work that Enscribe cannot read, the warning also gives the line number. You can still
+cite the other works in the file.
+
+<data>
+<library bibtex>
+@book{lark2020,
+  author    = {Lark, Ida},
+  title     = {Fields of Grain},
+  publisher = {Acre Press},
+  year      = {2020}
+}
+
+@article{reed2019,
+  author  = {Reed, Tom and Vale, Una},
+  title   = {How Water Moves},
+  journal = {Hydrology Notes},
+  volume  = {12},
+  pages   = {33--48},
+  year    = {2019}
+}
+</library>
+</data>

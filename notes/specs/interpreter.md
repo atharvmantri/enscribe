@@ -185,7 +185,12 @@ same pass as those produced at the top level.
 
 **What it touches:** Only `enscribeTag` nodes where `contentHandler ===
 'default'`. Nodes where `contentHandler !== 'default'` (opaque content such
-as math, code, and raw table data) are skipped entirely.
+as math, code, and raw table data) are skipped entirely — but for the
+attributes that are content, which it reads on every tag first: a caption, a
+title or a name, read by the same inner pipeline as the tag's content and
+placed as the child of its name, in the content or, beside a body kept as
+written, in `parts` (`notes/specs/recursive-content-spec.md`, "Attributes
+that are content"; #515, #850). The vocabulary names them (§6.1).
 
 **Paragraph unwrapping:** The inner parser wraps prose in a paragraph node.
 Whether that paragraph wrapper is kept or unwrapped is governed by the
@@ -260,8 +265,9 @@ in `notes/specs/pipeline.md` §4.0):
   read as the word with `-numbered` (`align*` → `align -numbered`; with `+numbered`
   also written, a warning, and the flag decides). See `format-words.md`, "The math
   environments".
-- **Kwarg → child-tag lifts** for structured-element tags (`<meta>` / `<author>`),
-  `<config>`, and frameable tags (`caption` / `title`).
+- **Kwarg → child-tag lifts** for structured-element tags (`<meta>` / `<author>`)
+  and `<config>`: their data fields, as plain words. A caption, a title or a name
+  is no longer lifted here: it was read as content by §3.1, already a child.
 - **Markdown inline lifts** (`emphasis`→`<i>`, `strong`→`<b>`, …; see
   `notes/specs/idioms.md`).
 
@@ -401,7 +407,10 @@ of a fence has one reader:
   `defaultEnscribeTagAttrs` names, its `@` words among them. So ```` ```python #code:a .wide ```` is
   `` <``` python #code:a .wide | ``, and can be referenced as the sign can.
   Words the page does not show (`title="demo.py" linenos`) are kept as the sign
-  keeps them, and `lift` and `lower` write them back.
+  keeps them, and `lift` and `lower` write them back. A code block has no caption
+  and no title (`frameable.md`): a `caption=` or a `title=` on a fence or a sign is
+  kept, and the run says it is not shown, and how to write one (rule id
+  `code-block:caption-not-shown`; #857).
 - **A first line the sign's reader cannot read: the code loses nothing, and
   the words not read are dropped and named.** It was read
   when the sign built from it holds exactly the empty text it was given.
@@ -708,7 +717,9 @@ root
 downstream plugins; documented under each consumer):
 
 - `<config counter-reset-scope>` — `none` / `chapter` / `section`.
-  Default `chapter` for books, `none` for articles. See §3.7
+  Default `chapter` for a book whose chapters are numbered (`number-sections`), `none` otherwise:
+  in a book with unnumbered chapters a float's number has no chapter number to stand beside, so
+  floats count through the book (#246). See §3.7
   `enscribeNumbering` for the visitor's scope-tracking walk and
   per-scope renumbering logic.
 - `<config note-scope>` — `document` / `chapter` / `section`.
@@ -942,9 +953,13 @@ injected at the top of the body) and makes a `file.message` with the same senten
 The partial block carries `partial: true`, so that its sentence does not say "could not
 load". Each unread entry also gets one more descriptive stream message,
 `"<src>" line L: an entry could not be read and was skipped (<reason>)` (for inline:
-`the inline <library>, line L (counting its tag as line 1): …`), under
-`library:unread-entry`. For an inline payload, lines count from the `<library>` tag's
-line: the untrimmed content's first line.
+`the inline <library>, line L: …`), under `library:unread-entry`. For an inline
+payload, L is the document's own line where the entry starts, as every other message
+names a line: the `<library>` tag's record of where its words stand gives it
+(`recursive-content-spec.md`, "Where a node stands"). A tag with no such record (one
+built by code, not read from a file, as the JATS importer builds one) has its entries
+named with no line: `the inline <library>: an entry could not be read and was skipped
+(<reason>)`, and the page's block names no line either.
 
 **Format selection:** The payload language is named by the leading format word —
 the positional `<library bibtex | …>` (the canonical format-word form) or the
@@ -1116,6 +1131,9 @@ address".
 
 **When it runs:** Step 5.7, after the table cells are parsed (an id the author wrote
 in a cell is given to no heading) and after the content model. Render pipeline only.
+
+**Words:** a title's plain words (`plainWords`; `frameable.md`, "A caption's plain
+words"), asked before references are resolved, so a reference in a title gives none.
 
 **Output:** `computedAddress` on a section or book part without an `id`;
 `computedSign = { href, label }` on its title, where `heading-links` is on. The
@@ -1827,6 +1845,9 @@ target it maps:
      `handled_by: 'handler'`, emit the attribute named `def.maps_to[target]`.
    - Kwargs marked `handled_by: 'handler'` are for handler-strategy elements
      only; schema dispatch ignores them.
+   - A kwarg declared `role: content` (with `lifts_to_child: <child>`) never
+     reaches this step: §3.1 read it as the child of that name. It has no
+     `maps_to`.
 4. For each boolean in `node.booleans` (the `+flag` / `-flag` surface), apply
    the same rule as kwargs: look up its declaration — either
    `vocab.enscribe_attributes.booleans[key]` OR a **boolean-valued kwarg**
@@ -1916,8 +1937,8 @@ elements.
 **Source:** `packages/enscribe/src/interpreter/handlers/figure.js`
 
 **Input:** `enscribeTag` with `tagname: 'fig'` (the gate rewrites an authored
-`<figure>`); its content parsed into mdast, `caption=` and `title=` already lifted
-to `<caption>` / `<title>` children by the gate; optional kwargs `src`, `alt`,
+`<figure>`); its content parsed into mdast, `caption=` and `title=` already read
+as `<caption>` / `<title>` children (§3.1); optional kwargs `src`, `alt`,
 `align`, `width`, `type`.
 
 **Process:**
@@ -1931,7 +1952,8 @@ to `<caption>` / `<title>` children by the gate; optional kwargs `src`, `alt`,
    (`frameable.md`, "What a frameable holds beside its caption"). The content is
    converted as the parse left it: a flow element keeps its one paragraph (#326).
 3. If `src` kwarg: an `<img src="..." alt="...">` first. The `alt` value is
-   `node.kwargs.alt`, else the caption's plain text. A `width` that is one
+   `node.kwargs.alt`, else the caption's plain words (`frameable.md`, "A caption's
+   plain words"). A `width` that is one
    (`pictureWidth`, `interpreter/lib/picture-width.js`) is written on the `<img>` as
    `style="--enscribe-picture-width: …"` (render-quality `RQ-FRM-M11`).
 4. The body: the `<img>`, then what the figure holds when a caption was given apart.

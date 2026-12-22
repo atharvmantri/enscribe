@@ -113,13 +113,11 @@ HAND.push(
     ast: { blocks: [figure('', null, 'A map of the probe sites')] }, words: ['alt="A map of the probe sites"'] },
 );
 
-// A citation where only words are kept (a table's caption, a cell beyond one paragraph) keeps its
-// words: itself as written in Pandoc's citation syntax (the review of part 3b, finding 4).
+// A citation where only words are kept (a cell beyond one paragraph) keeps its words: itself as
+// written in Pandoc's citation syntax (the review of part 3b, finding 4). A table's caption is content
+// since #515: a citation in it is a citation, and nothing is lost.
 const cite = (key, prefix = [], suffix = []) => ({ t: 'Cite', c: [[{ citationId: key, citationMode: { t: 'NormalCitation' }, citationPrefix: prefix, citationSuffix: suffix }], []] });
-const captioned = (caption, head, body) => { const t = table(head, body); t.c[1] = [null, [Plain(caption)]]; return t; };
 HAND.push(
-  { what: "a citation in a table's caption", rows: ['table-caption-markup'],
-    ast: { blocks: [captioned([...words('A probe table, see'), SP, cite('other2023')], [[words('Site')]], [[words('north')]])] }, words: ['A probe table, see @other2023'] },
   { what: 'a citation in a table cell holding two paragraphs', rows: ['table-cell-blocks'],
     ast: { blocks: [table([[words('Site'), words('Note')]], [[words('north'), words('x')]])].map((t) => { t.c[4][0][3][0][1][1][4] = [{ t: 'Para', c: [cite('probe2024')] }, P('more words')]; return t; }) },
     words: ['@probe2024 more words'] },

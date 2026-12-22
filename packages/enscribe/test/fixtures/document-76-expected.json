@@ -33,14 +33,14 @@
                           "value": "Math environments",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 2,
+                              "column": 10,
+                              "offset": 29
                             },
                             "end": {
-                              "line": 1,
-                              "column": 19,
-                              "offset": 18
+                              "line": 2,
+                              "column": 27,
+                              "offset": 46
                             }
                           }
                         }
@@ -79,14 +79,14 @@
                           "value": "Environment words",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 7,
+                              "column": 12,
+                              "offset": 97
                             },
                             "end": {
-                              "line": 1,
-                              "column": 19,
-                              "offset": 18
+                              "line": 7,
+                              "column": 29,
+                              "offset": 114
                             }
                           }
                         }
@@ -3062,14 +3062,14 @@
                           "value": "The cases and matrix families",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 25,
+                              "column": 12,
+                              "offset": 499
                             },
                             "end": {
-                              "line": 1,
-                              "column": 31,
-                              "offset": 30
+                              "line": 25,
+                              "column": 41,
+                              "offset": 528
                             }
                           }
                         }
@@ -9155,14 +9155,14 @@
                           "value": "The default and the star",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 47,
+                              "column": 12,
+                              "offset": 941
                             },
                             "end": {
-                              "line": 1,
-                              "column": 26,
-                              "offset": 25
+                              "line": 47,
+                              "column": 36,
+                              "offset": 965
                             }
                           }
                         }
@@ -10516,14 +10516,14 @@
                           "value": "A word outside the set",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 57,
+                              "column": 12,
+                              "offset": 1104
                             },
                             "end": {
-                              "line": 1,
-                              "column": 24,
-                              "offset": 23
+                              "line": 57,
+                              "column": 34,
+                              "offset": 1126
                             }
                           }
                         }
@@ -10684,14 +10684,14 @@
                           "value": "Mathematics that holds a bar",
                           "position": {
                             "start": {
-                              "line": 1,
-                              "column": 2,
-                              "offset": 1
+                              "line": 63,
+                              "column": 12,
+                              "offset": 1197
                             },
                             "end": {
-                              "line": 1,
-                              "column": 30,
-                              "offset": 29
+                              "line": 63,
+                              "column": 40,
+                              "offset": 1225
                             }
                           }
                         }

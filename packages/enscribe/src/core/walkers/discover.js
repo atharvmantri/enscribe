@@ -19,7 +19,7 @@
 // document order, which is required for numbering to be sequential.
 
 import { isEnscribeTag } from '../tag.js';
-import { descendCellArrays } from './cell-descent.js';
+import { descendCarried } from './cell-descent.js';
 
 /**
  * Recursively walk a node array in document order (pre-order DFS).
@@ -47,7 +47,7 @@ function walkDiscover(nodes, visitors) {
     // #21 / #106: descend parsed (`_parsedCells`) and complex-HTML (`_htmlTable`)
     // table cells so discover-based passes (numbering) see their inline content.
     // Shared with walk-replace.js (#170). No-op without a stamp → byte-identical.
-    descendCellArrays(node, (inline) => walkDiscover(inline, visitors));
+    descendCarried(node, (inline) => walkDiscover(inline, visitors));
   }
 }
 

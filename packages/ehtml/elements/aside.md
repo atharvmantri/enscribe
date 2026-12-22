@@ -21,17 +21,19 @@ enscribe_attributes:
         (callouts get visual emphasis; sidebars get layout treatment).
         Maps to JATS via boxed-text content-type at export.
     title:
-      handled_by: handler
+      role: content
+      lifts_to_child: title
       notes: |
-        Optional title rendered at the top of the aside (the frameable
-        title-top convention, #31). Lifts to a <title> child tag at the
-        normalize-to-canonical gate; the child form is equivalent.
+        The title at the top of the aside (the frameable title-top convention, #31);
+        like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. `title="…"` and a <title> child are read alike
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption rendered at the foot of the aside (frameable
-        caption-bottom convention, #31), with the "Box N." label folded in
-        when numbered. Lifts to a <caption> child tag at the gate.
+        The caption at the foot of the aside (frameable caption-bottom convention,
+        #31), with the "Box N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference.
+        `caption="…"` and a <caption> child are read alike (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler

@@ -14,23 +14,22 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     title:
-      handled_by: handler
+      role: content
+      lifts_to_child: title
       notes: |
-        Optional title rendered at the top of the minipage (the frameable
-        title-top convention). Authored as a title= kwarg. Because the body
-        is opaque (a sealed sub-document), the kwarg stays a kwarg — it is not
-        lifted to a <title> child tag the way it is for prose frameables; a
-        <title> written inside the pipe would be part of the sealed body, not
-        the box's outward title. Same opaque-frameable convention as
-        <svg>/<table>/<csv>.
+        The title at the top of the minipage (the frameable title-top convention);
+        like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Authored as title=: the body is
+        opaque (a sealed sub-document), so the title is carried beside it, and a
+        <title> written inside the pipe is part of the sealed body, not the box's
+        outward title.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption rendered at the bottom of the minipage (the frameable
-        caption-bottom convention), with the "Minipage N." label folded in when
-        numbered. Authored as a caption= kwarg (kwarg-only, for the same
-        opaque-body reason as title); a <caption> written inside the body
-        is flagged, with a warning (#668).
+        The caption at the bottom of the minipage (the frameable caption-bottom
+        convention), with the "Minipage N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference,
+        read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Authored as caption=, carried beside the opaque body;
+        a <caption> written inside the body is flagged, with a warning (#668).
   booleans:
     numbered:
       handled_by: handler
@@ -90,7 +89,7 @@ shorthand_examples:
       <fig #fig:left src="left.png" | Left panel.>
       <fig #fig:right src="right.png" | Right panel.>
       >
-    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
+    ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label> Left panel.</figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label> Right panel.</figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
     notes: |
       Numbered by its label. It counts in its own
       "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
@@ -104,7 +103,7 @@ shorthand_examples:
 
       <fig src="left.png" | A panel.>
       >
-    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label><p>A panel.</p></figcaption></figure></figure>'
+    ehtml: '<figure class="frameable-border"><figure><img alt="A panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label> A panel.</figcaption></figure></figure>'
     notes: |
       A minipage numbers its contents by its own numbering settings. The
       document's numbering settings (`number-figures`, `number-equations`, …) do

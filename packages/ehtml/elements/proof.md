@@ -14,10 +14,16 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     name:
-      maps_to: data-name
+      role: content
+      lifts_to_child: name
       notes: |
-        Optional name suffix — e.g. "Proof (of Theorem 1.2)" or
-        "Proof (sketch)". Honored by the Phase-2 handler.
+        The proof's name, the "(…)" of "Proof (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850).
+        `name="…"` is read as the same words in a `<name>` child are (notes/specs/recursive-content-spec.md, "Attributes that are content"),
+        so `name="Bound on $x$"` sets x. It stands in the head as `<proof-name>`,
+        inside `<proof-label>`, and is the `<statement>`'s `<title>` in JATS:
+        never a person's name. A `<title>` written inside is not its name: it is
+        flagged, on the page and in the run; so is a second name (`name=` and a
+        `<name>` child): the first is its name.
   booleans:
     numbered:
       handled_by: handler
@@ -62,7 +68,7 @@ shorthand_examples:
       <proof name="of Theorem 1.2">
       The argument follows from the preceding lemma.
       </proof>
-    ehtml: '<proof data-name="of Theorem 1.2"><proof-label>Proof (of Theorem 1.2).</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
+    ehtml: '<proof><proof-label>Proof (<proof-name>of Theorem 1.2</proof-name>).</proof-label><p>The argument follows from the preceding lemma.</p></proof>'
     notes: |
       Optional `name` kwarg lets the proof identify what it proves
       (useful when the proof is separated from its theorem by

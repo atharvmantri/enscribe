@@ -1107,7 +1107,10 @@ function quartoForms() {
       '<proof #prf:p>\nAnother.\n</proof>',
       '<remark | A remark.>',
     ].join('\n\n'));
-    assert.deepEqual(divs(tree), ['thm-main||name=Main result', 'lem-half||', 'thm-1||', 'thm:free|theorem|', '|proof|name=of the main result', 'prf-p|proof|', '|remark|']);
+    assert.deepEqual(divs(tree), ['thm-main||', 'lem-half||', 'thm-1||', 'thm:free|theorem|', '|proof|', 'prf-p|proof|', '|remark|']);
+    // A name is the block's first heading, which Quarto prints as its title, for every name (ruled 2026-12-18, reply 55).
+    const heads = nodesNamed(tree, 'Div').map((d) => (d.c[1][0]?.t === 'Header' ? `${d.c[1][0].c[0]}:${textOf(d.c[1][0].c[2]).trim()}` : ''));
+    assert.deepEqual(heads, ['2:Main result', '', '', '', '2:of the main result', '', '']);
     const said = (id) => INTERCHANGE.quarto.export.find((r) => r.id === id)?.message;
     for (const id of ['theorem-unlabelled', 'theorem-unnumbered']) assert.ok(said(id) && reports.includes(said(id)), `${id}: ${JSON.stringify(reports)}`);
   });
