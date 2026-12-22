@@ -572,7 +572,7 @@ function replaceDslContractsWithSvg(node, dsl) {
  * gate). The parser's registers in their one order, and no code by indentation: an indented body re-parses its inner
  * constructs (Slice 4, #279's replacement). Both stages build one.
  */
-function innerReader() {
+export function innerReader() {
   const disableCodeIndented = function () {
     const data = this.data();
     data.micromarkExtensions ??= [];

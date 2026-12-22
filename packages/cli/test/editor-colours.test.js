@@ -1,0 +1,150 @@
+// #815: in the editor, the source is coloured by the parts the parse finds (notes/specs/delivery-modes.md, "One control";
+// source-constructs.md). The engine's suite holds the parts to the file on every stored document
+// (packages/enscribe/test/source-constructs.test.js). What only a real browser can say is checked here, on a one-file page
+// with the real editor, in light and in dark: the editor draws each part the engine gives, by its construct's class, and
+// nothing else; the theme gives them their look (brackets darker than the text in light, brighter in dark; signs,
+// names and settings one colour; a tag's words in the text's colour; a grey behind each tag, and none behind code);
+// between pauses the parts move with the text, and a tag left open leaves what follows it as it was.
+//
+// Tier 2 (opportunistic, the delivery-browser.mjs pattern).
+
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { readSourceConstructs } from '@enscribejs/enscribe';
+import { buildSingleFile } from '../src/build-live.js';
+import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
+
+// One sample, also the pictures' (reply 32): a heading in its sign, a figure with an id and two settings, mathematics bare
+// and as a sign, emphasis, a code span, a tag inside a tag, a table with a format word and rows, a link with an address,
+// a comment, a tag the vocabulary does not know, and a tag left open.
+export const SAMPLE = `<# A heading in its sign #>
+
+<fig #fig:cup src=cup.png width=50% | A cup of tea.>
+
+Mathematics bare, $x^2$, and as a sign, <$ x^2 $>; *emphasis*, and a \`code span\`.
+
+<aside | A tag holding <b | another tag>.>
+
+<table csv |
+A,B
+1,2
+>
+
+<a https://example.org | A link, with its address.>
+
+<!-- A comment. -->
+
+A <bogus | tag no one knows>.
+
+A tag left <b | open, and what follows it is read as the page reads it.
+
+The last line.
+`;
+
+/** For each character of the source, the parts that hold it, as the engine gives them. */
+function engineKinds(text) {
+  const kinds = Array.from(text, () => new Set());
+  for (const { kind, from, to } of readSourceConstructs(text)) for (let i = from; i < to; i++) kinds[i].add(kind);
+  return kinds.map((set) => [...set].sort().join(' '));
+}
+
+/** In the page: for each character of the editor's text, the parts its element says hold it; and the looks. */
+function drawn() {
+  const content = document.querySelector('.cm-content');
+  const lines = [...content.querySelectorAll('.cm-line')];
+  const chars = [];
+  for (const [n, line] of lines.entries()) {
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      const kinds = new Set();
+      for (let el = node.parentElement; el && el !== line; el = el.parentElement) {
+        for (const c of el.classList) if (c.startsWith('enscribe-source-')) kinds.add(c.slice('enscribe-source-'.length));
+      }
+      for (const ch of node.data) chars.push({ ch, kinds: [...kinds].sort().join(' ') });
+    }
+    if (n < lines.length - 1) chars.push({ ch: '\n', kinds: null });
+  }
+  const colour = (kind) => [...new Set([...content.querySelectorAll(`.enscribe-source-${kind}`)].map((el) => getComputedStyle(el).color))];
+  const backgroundOf = (kind) => [...new Set([...content.querySelectorAll(`.enscribe-source-${kind}`)].map((el) => getComputedStyle(el).backgroundColor))];
+  return {
+    text: chars.map((c) => c.ch).join(''),
+    kinds: chars.map((c) => c.kinds),
+    text_colour: getComputedStyle(content).color,
+    bracket: colour('bracket'),
+    signs: [...new Set(['sign', 'tag-name', 'id', 'setting-name', 'setting-value', 'format-word', 'bar', 'md-mark'].flatMap(colour))],
+    words: colour('tag-words'),
+    codeBackground: [...backgroundOf('md-code'), ...backgroundOf('tag-code')],
+    greys: [...document.querySelectorAll('.enscribe-source-tag-back')].map((el) => getComputedStyle(el).backgroundColor),
+  };
+}
+
+const luminance = (rgb) => {
+  const [r, g, b] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((v) => Number(v) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+export async function run_tests() {
+  const driver = await detectDriver();
+  if (!driver) {
+    console.log('SKIP: the colours of the source in the editor — no playwright/puppeteer driver importable.');
+    console.log('      Human check: open a page in the editor; tags, Markdown\'s marks and words are coloured by the theme.');
+    return;
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-colours-'));
+  let browser = null;
+  try {
+    const master = join(dir, 'sample.emd'); const file = join(dir, 'sample.html');
+    writeFileSync(master, SAMPLE, 'utf8');
+    writeFileSync(file, buildSingleFile({ master, delivery: 'inlined', warn: () => {} }).html, 'utf8');
+    browser = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined);
+    const p = await browser.page(true);
+    await p.setViewport({ width: 1400, height: 1600 });
+    const wait = (ms) => p.eval((t) => new Promise((r) => setTimeout(r, t)), ms);
+    for (const scheme of ['light', 'dark']) {
+      await p.emulateColorScheme(scheme);
+      await p.goto(pathToFileURL(file).href);
+      await p.waitFor('article', 8000);
+      await p.click('button[data-enscribe-mode="edit"]'); await p.waitFor('.cm-content', 8000);
+      await wait(400);
+      const seen = await p.eval(drawn);
+      assert.equal(seen.text, SAMPLE, `${scheme}: the editor holds the sample`);
+      const want = engineKinds(SAMPLE);
+      const differ = seen.kinds.map((k, i) => (k === null || k === want[i] ? null : `${i} ${JSON.stringify(SAMPLE[i])}: drawn "${k}", given "${want[i]}"`)).filter(Boolean);
+      assert.deepEqual(differ.slice(0, 8), [], `${scheme}: each character is drawn with the parts the engine gives, and no others (${differ.length} differ)`);
+      const text = luminance(seen.text_colour);
+      assert.equal(seen.bracket.length, 1, `${scheme}: the brackets have one colour`);
+      assert.ok(scheme === 'light' ? luminance(seen.bracket[0]) < text : luminance(seen.bracket[0]) > text, `${scheme}: the brackets are ${scheme === 'light' ? 'darker' : 'brighter'} than the text`);
+      assert.equal(seen.signs.length, 1, `${scheme}: signs, names, settings, the bar and Markdown's marks are one colour: ${seen.signs}`);
+      assert.deepEqual(seen.words, [seen.text_colour], `${scheme}: a tag's words are in the text's colour`);
+      assert.ok(seen.greys.length > 0 && new Set(seen.greys).size === 1, `${scheme}: one grey behind the tags: ${[...new Set(seen.greys)]}`);
+      assert.ok(seen.codeBackground.every((c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c)), `${scheme}: no background behind code: ${seen.codeBackground}`);
+    }
+
+    // Between pauses, in light: what is drawn moves with the text; a new tag is drawn after the pause; a tag left open
+    // leaves what follows it drawn as it was.
+    await p.emulateColorScheme('light');
+    await p.goto(pathToFileURL(file).href);
+    await p.waitFor('article', 8000);
+    await p.click('button[data-enscribe-mode="edit"]'); await p.waitFor('.cm-content', 8000);
+    await wait(400);
+    const lastLine = () => p.eval(() => { const lines = [...document.querySelectorAll('.cm-line')]; const line = lines.find((l) => l.textContent === 'The last line.'); return line ? line.innerHTML : null; });
+    const before = await lastLine();
+    await p.eval(() => { const lines = [...document.querySelectorAll('.cm-line')]; const at = lines.find((l) => l.textContent.startsWith('<# A heading')); const range = document.createRange(); range.setStart(at.firstChild ?? at, 0); range.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); });
+    await p.type('.cm-content', 'Typed <i | new> ');
+    const moved = await p.eval(drawn);
+    assert.ok(moved.text.startsWith('Typed <i | new> <# A heading'), 'the text typed is in');
+    assert.ok(moved.kinds[moved.text.indexOf('<# A heading')].includes('sign'), 'before the pause, the heading\'s sign is drawn where it moved to');
+    assert.ok(!moved.kinds[moved.text.indexOf('<i')].includes('bracket'), 'before the pause, the tag just typed is not drawn yet');
+    await wait(500);
+    const after = await p.eval(drawn);
+    assert.ok(after.kinds[after.text.indexOf('<i')].includes('bracket'), 'after the pause, it is');
+    assert.equal(await lastLine(), before, 'a tag left open further up leaves the last line drawn as it was');
+    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses (Tier 2)');
+  } finally {
+    if (browser) await browser.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
