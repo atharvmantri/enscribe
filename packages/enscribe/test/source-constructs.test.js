@@ -1,0 +1,226 @@
+// The parts of the source, from the parse (#815; notes/specs/source-constructs.md). The editor colours the source by
+// them; the list comes from the reading stage (readSource) and one walk of its tree (sourceConstructs). Every input is
+// written for these tests; the rule cases were written for the editor's own reading (editor-marks, #815), checked then
+// against the parser by place, and are kept here as inputs. The #796 rows are session 39's titles (reply 26).
+
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { readSource, sourceConstructs, liftToCanonicalMdast } from '../src/interpreter/index.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const constructsOf = (text) => sourceConstructs(readSource(text).tree);
+const WORDS = new Set(['tag-words', 'tag-code', 'tag-math', 'tag-data', 'tag-language']);
+
+/**
+ * A tag's marks, as the editor's grey had them: each tag's whole place less its own words (its opening, and its
+ * closer), a tag with no words whole, and an unclosed tag's opening (an error). In the order of the file.
+ */
+function marks(text) {
+  const all = constructsOf(text);
+  const out = [];
+  for (const c of all) {
+    if (c.kind === 'error' && /^</.test(text.slice(c.from, c.to))) { out.push([c.from, c.to]); continue; }
+    if (c.kind !== 'tag') continue;
+    const own = all.filter((w) => WORDS.has(w.kind) && w.from >= c.from && w.to <= c.to).sort((a, b) => a.from - b.from)[0];
+    if (!own) { out.push([c.from, c.to]); continue; }
+    if (own.from > c.from) out.push([c.from, own.from]);
+    if (c.to > own.to) out.push([own.to, c.to]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(([from, to]) => text.slice(from, to).replace(/\s+$/, ''));
+}
+
+/** The parts of each kind, as `kind:text`, in the order of the file. */
+const parts = (text, kinds) => constructsOf(text).filter((c) => kinds.has(c.kind)).map((c) => `${c.kind}:${text.slice(c.from, c.to)}`);
+
+export async function run() {
+  // ── A tag's marks: its opening and its closer, case by case ──
+  for (const [what, text, want] of [
+    ['a tag with a bar: its opening to the bar, and its closer', 'A <b .x | bold> word.', ['<b .x |', '>']],
+    ['every word of an opening, a plain word and a quoted value with | and > in it among them', '<table #tab:x csv caption="a | b > c" |\nA,B\n>', ['<table #tab:x csv caption="a | b > c" |', '>']],
+    ['a flag with a minus, a value without quotation marks', '<fig -numbered src=a.png width=50% | A cup.>', ['<fig -numbered src=a.png width=50% |', '>']],
+    ['a link with +download and an address', '<a +download https://x.org/f.emd | get it>', ['<a +download https://x.org/f.emd |', '>']],
+    ['an opening over two lines', '<aside #a\n  title="A | B" |\nwords\n>', ['<aside #a\n  title="A | B" |', '>']],
+    ['a tag with no bar, and its closer by name', '<b>long *b*</b> end', ['<b>', '</b>']],
+    ['an empty tag, whole', 'See <fig src=a.png width=50% /> here.', ['<fig src=a.png width=50% />']],
+    ['tags with no closer, whole', '<hr>\n\n<toc>', ['<hr>', '<toc>']],
+    ['a section\'s sign and its closer; its words are not marks', '<# Data, as a table #>', ['<#', '#>']],
+    ['a deeper section\'s', '<## Sub ##>', ['<##', '##>']],
+    ['the signs of math, with an id; its words are math', 'E <$ a < b $> and <$$ #eqn:e | x $$>', ['<$', '$>', '<$$ #eqn:e |', '$$>']],
+    ['math by its name, with a bar: a < in it is math', 'So <inline-math | a < b> it', ['<inline-math |', '>']],
+    ['a footnote\'s sign, and a tag in its words', 'A note<^ Here, <b | bold>.> end', ['<^', '<b |', '>', '>']],
+    ['the shortcuts\' signs and braces', 'x^{2} and H_{2}O', ['^{', '}', '_{', '}']],
+    ['a list item\'s markers, each sign', '<-> one\n<*> two\n<li> three', ['<->', '<*>', '<li>']],
+    ['a list in the long form: its opening and closing lines, and its items', '<list ordered>\n<-> a\n</list>', ['<list ordered>', '<->', '</list>']],
+    ['the long form of code: its opening and closing lines; what it holds is code', '<code-block #c python>\nx = <b | 1>\n</code-block>', ['<code-block #c python>', '</code-block>']],
+    ['the long form of math: its opening and closing lines', '<display-math #eqn:x>\na < b\n</display-math>', ['<display-math #eqn:x>', '</display-math>']],
+    ['tags in tags, each closer to its own tag', '<b | a <i | b <u | c> d> e>', ['<b |', '<i |', '<u |', '>', '>', '>']],
+    ['an escaped > is a word', '<b | a \\> b>', ['<b |', '>']],
+    ['a span of code in the words is read whole, its > with it', '<b | in `code > x` here>', ['<b |', '>']],
+    ['a < that begins no construct is a word', 'Ratio <b | 1 < 2> and 1 < 2 > 0', ['<b |', '>']],
+    ['a tag whose closer is not written yet: its opening', 'Typing <b | still', ['<b |']],
+    // What is not a mark of Enscribe.
+    ['Markdown\'s marks are Markdown\'s', '# Heading\n\n*a* **b** [x](y)\n\n> q\n\n- one', []],
+    ['in Markdown\'s math nothing begins', 'Math $a<b | c>$ and $$d<e>$$.', []],
+    ['a dollar with no closer is a word', 'Costs $5 and <b | x>.', ['<b |', '>']],
+    ['a code sign is a tag like any other: its signs are marks, what it holds is code', 'Code <`a <b> `> here', ['<`', '`>']],
+    ['in backticks and in a fence nothing is a mark', 'A `<b | x>` and\n\n```\n<b | x>\n```', []],
+    ['in a comment neither', '<!-- <b | x> --> after', []],
+    ['an escaped < begins nothing', 'A \\<b | x> b', []],
+    // What the review found (each the parser's reading, by a probe of it).
+    ['an opening that ends its line, in a line of text, is a tag of its own', 'This is the <em>\nimportant</em> point.', ['<em>']],
+    ['an opening alone on its line ends at a closer that begins a line', '<aside>\nSome words.</aside>\n\nAfter.', ['<aside>']],
+    ['in a quotation, a line\'s own > is the quotation\'s', '> A <b | bold\n> words> end', ['<b |', '>']],
+    ['an opening over two lines of a quotation', '> A quote <cite @key, p. 3;\n> @other> ends.', ['<cite @key, p. 3;\n> @other>']],
+    ['Markdown\'s display math on lines of its own is math, whatever its lines begin with', '$$\nf(x) = a_{0}\n+ a_{1} x\n\n<b | c>\n$$', []],
+    ['a \\| in an opening is one with its backslash', '<aside title=a\\|b>\nx\n</aside>', ['<aside title=a\\|b>', '</aside>']],
+    ['and the bar is the next one', '<fig alt=a\\|b | caption>', ['<fig alt=a\\|b |', '>']],
+    ['in a table\'s cell a | ends the cell, so no tag', '| a | b |\n|---|---|\n| <b | bold> | y |', []],
+    ['in a table\'s cell \\| is the bar', '| a | b |\n|---|---|\n| <b \\| bold> | y |', ['<b \\|', '>']],
+    ['a backtick in an opening is a word of it', '<fig caption=`x` | y>', ['<fig caption=`x` |', '>']],
+    ['a comment begun at the start of a line and not closed yet holds the rest', '<!-- still typing\n<b | x>', []],
+    // A heading sign's title, read by the rule of a tag's words to the sign's own closer (#796): the rows of
+    // slice-report-heading-title-1.md, section 2.2, as session 39 wrote them (its titles-final.emd).
+    ['#796: # The $\\alpha$ test', '# The $\\alpha$ test', []],
+    ['#796: <section | The <$\\alpha$> test>', '<section | The <$\\alpha$> test>', ['<section |', '<$', '$>', '>']],
+    ['#796: <# The <$\\alpha$> test #>', '<# The <$\\alpha$> test #>', ['<#', '<$', '$>', '#>']],
+    ['#796: <# The $\\alpha$ test #>', '<# The $\\alpha$ test #>', ['<#', '#>']],
+    ['#796: <# Use <`\\d+`> now #>', '<# Use <`\\d+`> now #>', ['<#', '<`', '`>', '#>']],
+    ['#796: <# C\\# and F\\# #>', '<# C\\# and F\\# #>', ['<#', '#>']],
+    ['#796: <# Either \\| or #>', '<# Either \\| or #>', ['<#', '#>']],
+    ['#796: <# | Left | right #>', '<# | Left | right #>', ['<# |', '#>']],
+    ['#796: <# #sec:alpha | The <$\\alpha$> test with an id #>', '<# #sec:alpha | The <$\\alpha$> test with an id #>', ['<# #sec:alpha |', '<$', '$>', '#>']],
+    ['#796: <# Why a > b #>', '<# Why a > b #>', ['<#', '#>']],
+    ['#796: <# E = mc^{2} #>', '<# E = mc^{2} #>', ['<#', '^{', '}', '#>']],
+    ['#796: <# A <b | bold> word #>', '<# A <b | bold> word #>', ['<#', '<b |', '>', '#>']],
+    ['#796: <# When <$a > \\beta$> holds #>', '<# When <$a > \\beta$> holds #>', ['<#', '<$', '$>', '#>']],
+    ['#796: <# Use <`#>`> now #>', '<# Use <`#>`> now #>', ['<#', '<`', '`>', '#>']],
+    ['#796: <# C\\#> and more #>', '<# C\\#> and more #>', ['<#', '#>']],
+    ['#796: <# Bound 2^{n > 3} #>', '<# Bound 2^{n > 3} #>', ['<#', '^{', '}', '#>']],
+    ['#796: <# The x^{2 term #>', '<# The x^{2 term #>', ['<#', '^{', '#>']],
+    ['#796: <# x^{a #> b} #>', '<# x^{a #> b} #>', ['<#', '^{', '#>']],
+    ['#796: <# Why a<b holds #>', '<# Why a<b holds #>', ['<#', '<b holds #>']],
+    ['#796: <# Why a\\<b holds #>', '<# Why a\\<b holds #>', ['<#', '#>']],
+  ]) {
+    assert.deepEqual(marks(text), want, what);
+  }
+  console.log('PASS: source-constructs — 61 cases: each tag\'s opening and closer where the parse puts them');
+
+  // ── Each part by its kind ──
+  const OPENING = new Set(['bracket', 'tag-name', 'sign', 'id', 'class', 'flag', 'setting-name', 'setting-value', 'reference-key', 'format-word', 'address', 'bar']);
+  for (const [what, text, want] of [
+    ['every kind of argument', 'A <fig #fig:cup .wide -numbered src=a.png width=50% | A cup.> here',
+      ['bracket:<', 'tag-name:fig', 'id:#fig:cup', 'class:.wide', 'flag:-numbered', 'setting-name:src', 'setting-value:a.png', 'setting-name:width', 'setting-value:50%', 'bar:|', 'bracket:>']],
+    ['a reference key', 'See <ref @fig:cup>.', ['bracket:<', 'tag-name:ref', 'reference-key:@fig:cup', 'bracket:>']],
+    ['a format word, by the vocabulary', '<table csv | a,b>', ['bracket:<', 'tag-name:table', 'format-word:csv', 'bar:|', 'bracket:>']],
+    ['an address, by the vocabulary', 'A <a https://x.org | link>.', ['bracket:<', 'tag-name:a', 'address:https://x.org', 'bar:|', 'bracket:>']],
+    ['a word a tag lists as a flag', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'flag:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
+    ['a quoted value, its marks with it', '<fig caption="A | b" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:caption', 'setting-value:"A | b"', 'bar:|', 'bracket:>']],
+    ['a self-closing tag', '<fig src=a.png />', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:a.png', 'bracket:/>']],
+    ['signs', '<# Title #> and <$ x $> and <^ note> and x^{2}', ['sign:<#', 'sign:#>', 'sign:<$', 'sign:$>', 'sign:<^', 'bracket:>', 'sign:^{', 'sign:}']],
+    ['in a table\'s cell the bar is written \\|', '| a |\n|---|\n| <b \\| x> |', ['bracket:<', 'tag-name:b', 'bar:\\|', 'bracket:>']],
+  ]) assert.deepEqual(parts(text, OPENING), want, what);
+
+  const MARKDOWN = new Set(['md-mark', 'md-heading', 'md-emphasis', 'md-strong', 'md-strikethrough', 'md-code', 'md-math', 'escape', 'comment']);
+  for (const [what, text, want] of [
+    ['a heading', '# Head', ['md-mark:#', 'md-heading:Head']],
+    ['emphasis, strong, struck through', '*a* **b** ~~c~~', ['md-mark:*', 'md-emphasis:a', 'md-mark:*', 'md-mark:**', 'md-strong:b', 'md-mark:**', 'md-mark:~~', 'md-strikethrough:c', 'md-mark:~~']],
+    ['code and math', 'A `c` and $x$', ['md-mark:`', 'md-code:c', 'md-mark:`', 'md-mark:$', 'md-math:x', 'md-mark:$']],
+    ['a list and a quotation', '- one\n\n> two', ['md-mark:-', 'md-mark:>']],
+    ['an escape and a comment', 'A \\* b <!-- c -->', ['escape:\\*', 'comment:<!-- c -->']],
+    ['Markdown\'s marks in a tag\'s words', 'A <b | *x*>', ['md-mark:*', 'md-emphasis:x', 'md-mark:*']],
+  ]) assert.deepEqual(parts(text, MARKDOWN), want, what);
+
+  const WORD_KINDS = new Set([...WORDS]);
+  for (const [what, text, want] of [
+    ['prose', 'A <aside | words>', ['tag-words: words']],
+    ['code', 'A <`x = 1`>', ['tag-code:x = 1']],
+    ['math', 'A <$ x $>', ['tag-math: x ']],
+    ['data', '<table csv | a,b>', ['tag-data: a,b']],
+    ['another language', '<diagram mermaid | graph>', ['tag-language: graph']],
+  ]) assert.deepEqual(parts(text, WORD_KINDS), want, what);
+  console.log('PASS: source-constructs — each part by its kind: arguments by the vocabulary, Markdown\'s marks and words, a tag\'s words by its content');
+
+  // ── Errors and warnings ──
+  {
+    const kinds = new Set(['error', 'warning']);
+    assert.deepEqual(parts('Typing <b | still\n\nNext *x*.', kinds), ['error:<b |'], 'an unclosed tag: its opening is an error');
+    assert.ok(parts('Typing <b | still\n\nNext *x*.', new Set(['md-mark'])).includes('md-mark:*'), 'what follows it is read as the page reads it');
+    assert.deepEqual(parts('A <bogus | x>', kinds), ['warning:bogus'], 'an unknown tag: its name is a warning');
+    assert.deepEqual(parts('A <fig nosuch=1 | x>', kinds), [], 'a setting a known tag does not list: not coloured');
+    console.log('PASS: source-constructs — an unclosed tag is an error, an unknown tag a warning, from the vocabulary');
+  }
+
+  // ── A document's strictness applies ──
+  {
+    const text = '<config strict-mode=canonical />\n\n<# like this #>\n';
+    assert.deepEqual(parts(text, new Set(['sign'])), [], 'a sign a strict document shows as typed is words');
+    console.log('PASS: source-constructs — a strict document\'s signs are words');
+  }
+
+  // ── Three levels deep, in a quotation ──
+  {
+    const text = '> <aside | one\n> <b | two <i | *three*>>>\n';
+    const got = constructsOf(text);
+    const at = (needle, nth = 0) => { let i = -1; for (let k = 0; k <= nth; k++) i = text.indexOf(needle, i + 1); return i; };
+    assert.ok(got.some((c) => c.kind === 'md-mark' && c.from === at('*') && c.to === at('*') + 1), 'the first * of the emphasis three tags down');
+    assert.ok(got.some((c) => c.kind === 'md-mark' && c.from === at('*', 1)), 'and the second');
+    assert.ok(got.some((c) => c.kind === 'tag-name' && c.from === at('i |')), 'the third tag\'s name, on the quotation\'s second line');
+    console.log('PASS: source-constructs — Markdown\'s marks three tags down, on a quotation\'s second line, stand in the file');
+  }
+
+  // ── #868, part 1: a tag the gate makes from Markdown's emphasis keeps its place ──
+  {
+    const tree = liftToCanonicalMdast('Some *x* and **y** and ~~z~~.\n');
+    const made = [];
+    (function walk(n) { if (n.type === 'enscribeTag' && ['i', 'b', 's'].includes(n.tagname)) made.push(n); for (const c of n.children ?? []) walk(c); })(tree);
+    assert.deepEqual(made.map((n) => n.position && `${n.position.start.offset}-${n.position.end.offset}`), ['5-8', '13-18', '23-28'], 'each where its Markdown stood');
+    console.log('PASS: source-constructs — #868: a tag made from *x*, **y** or ~~z~~ stands where its Markdown stood');
+  }
+
+  // ── The check on every stored document, at every depth: each part, cut from the file, is the text of its kind ──
+  {
+    const under = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((n) => n.endsWith('.emd')).map((n) => join(dir, n));
+    const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
+    const SIGNS = /^(<#{1,3}|#{1,3}>|<\${1,2}|\${1,2}>|<`{1,3}|`{1,3}>|<\^|<->|<\*>|<li\b[^>]*>|\^\{|_\{|\})$/;
+    const TEXT_OF = {
+      tag: (s) => /^(<|\^\{|_\{)/.test(s) && /[>}]\s*$/.test(s),
+      bracket: (s) => /^(<|>|<\/|\/>)$/.test(s),
+      'tag-name': (s) => /^[a-zA-Z][\w-]*$/.test(s),
+      sign: (s) => SIGNS.test(s),
+      id: (s) => /^#\S+$/.test(s),
+      class: (s) => /^\.\S+$/.test(s),
+      flag: (s) => /^[+-]?[a-zA-Z][\w-]*$/.test(s),
+      'setting-name': (s) => /^[a-zA-Z][\w-]*$/.test(s),
+      'setting-value': (s) => s.length > 0,
+      'reference-key': (s) => /^@\S+$/.test(s),
+      'format-word': (s) => /^[^\s|>]+$/.test(s),
+      address: (s) => /^[^\s|>]+$/.test(s),
+      bar: (s) => /^\\?\|$/.test(s),
+      'md-mark': (s) => /^(\*+|_+|~+|#+|[-*+]|\d+[.)]|>|\||:?-+:?|`+|\$+|=+|\[\^|\]|\[[ xX]\])$/.test(s),
+      escape: (s) => /^\\[!-/:-@[-`{-~]$/.test(s),
+      comment: (s) => /^<!--/.test(s),
+      error: (s) => /^(<|\\|\^|_)/.test(s),
+      warning: (s) => /^[a-zA-Z][\w-]*$/.test(s),
+    };
+    const counts = {};
+    const differ = [];
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8');
+      const name = file.split('/').slice(-2).join('/');
+      for (const c of constructsOf(text)) {
+        counts[c.kind] = (counts[c.kind] ?? 0) + 1;
+        const check = TEXT_OF[c.kind];
+        if (check && !check(text.slice(c.from, c.to))) differ.push(`${name}: ${c.kind} ${JSON.stringify(text.slice(c.from, c.to).slice(0, 40))} at ${c.from}`);
+      }
+    }
+    assert.deepEqual(differ.slice(0, 12), [], `each part is the text of its kind (${differ.length} differ)`);
+    for (const kind of Object.keys(TEXT_OF).filter((k) => !['error', 'warning'].includes(k))) assert.ok(counts[kind] > 0, `some ${kind} on the stored documents`);
+    console.log(`PASS: source-constructs — ${files.length} stored documents, every depth: each part is the text of its kind: ${Object.entries(counts).sort().map(([k, n]) => `${k} ${n}`).join(', ')}`);
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  run().catch((err) => { console.error(err); process.exit(1); });
+}
