@@ -91,7 +91,7 @@ shorthand_examples:
       A <b | bold> word.
       ```
     ehtml: |-
-      <pre><code class="language-enscribe">A <span class="enscribe-source-tag enscribe-source-bracket">&#x3C;</span><span class="enscribe-source-tag enscribe-source-tag-name">b</span><span class="enscribe-source-tag"> </span><span class="enscribe-source-tag enscribe-source-bar">|</span><span class="enscribe-source-tag enscribe-source-tag-words"> bold</span><span class="enscribe-source-tag enscribe-source-bracket">></span> word.
+      <pre><code class="language-enscribe">A <span class="enscribe-source-tag"><span class="enscribe-source-bracket">&#x3C;</span><span class="enscribe-source-tag-name">b</span> <span class="enscribe-source-bar">|</span><span class="enscribe-source-tag-words"> bold</span><span class="enscribe-source-bracket">></span></span> word.
       </code></pre>
     notes: |
       A box whose language is `enscribe` (or `emd`, the file's extension) holds

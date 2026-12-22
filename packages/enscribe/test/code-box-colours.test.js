@@ -22,7 +22,7 @@ const textOf = (inner) => inner.replace(/<[^>]+>/g, '').replace(/&#x3C;/g, '<').
 
 /** The pieces of a code's markup: each span's classes and text. */
 const spans = (inner) => [...inner.matchAll(/<span class="([^"]*)">([^<]*)<\/span>/g)].map(([, cls, text]) => `${cls.replace(/enscribe-source-/g, '')}:${textOf(text)}`);
-/** Whether a piece with this text carries this class (a piece carries the classes of every part that holds it). */
+/** Whether a piece with this text is a part of this kind (a piece is a span of its own, inside the spans of the parts that hold it). */
 const has = (pieces, kind, text) => pieces.some((p) => { const at = p.lastIndexOf(':'); return p.slice(at + 1) === text && p.slice(0, at).split(' ').includes(kind); });
 
 export async function run() {
