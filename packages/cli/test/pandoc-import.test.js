@@ -2458,4 +2458,44 @@ export function run_tests() {
     assert.deepEqual(refs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ refs, figs })}`);
     console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures (reply 59, #838)');
   }
+
+  // Quarto's forms in an `.Rmd` are read as Quarto reads them, beside bookdown's (ruled 2026-12-22, #838; interchange.md,
+  // "The R Markdown table", `labels: [quarto, target]`). The tree is the one the Quarto reader gives such a file.
+  {
+    const cite = (key, n) => ({ t: 'Cite', c: [[{ citationId: key, citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: n, citationHash: 0 }], [S(`@${key}`)]] });
+    const quartoForms = () => [
+      { t: 'Div', c: [['fig-cup', [], []], [{ t: 'Para', c: [{ t: 'Image', c: [['', [], []], [], ['cup.png', '']] }] }, { t: 'Para', c: [S('A'), SP, S('cup.')] }]] },
+      { t: 'Para', c: [S('See'), SP, cite('fig-cup', 1), S('.')] },
+      { t: 'Para', c: [{ t: 'Math', c: [{ t: 'DisplayMath' }, ' e = f '] }, SP, S('{#eq-own}')] },
+      { t: 'Para', c: [S('See'), SP, cite('eq-own', 2), S('.')] },
+      { t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-x\nplot(1)'] },
+    ];
+    const bookdownForms = () => [
+      { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'cars, fig.cap="Cars."']]], 'plot(cars)'] },
+      { t: 'Para', c: [S('See'), SP, S('@ref(fig:cars).')] },
+      { t: 'Header', c: [1, ['methods', [], []], [S('Methods')]] },
+      { t: 'Para', c: [S('See'), SP, S('Section'), SP, S('@ref(methods).')] },
+    ];
+    const read = (table, blocks) => {
+      const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Cups')] } }, blocks }, { table, onDropped: () => {} });
+      return {
+        figs: tagged(tree, 'fig').map((f) => [f.id, f.booleans?.numbered ?? f.kwargs?.numbered ?? null]),
+        displays: tagged(tree, 'display-math').map((d) => d.id ?? null),
+        refs: tagged(tree, 'ref').map((r) => r.atRefs?.[0]),
+        cites: tagged(tree, 'cite').length,
+        sections: tagged(tree, 'section').map((s) => s.id),
+      };
+    };
+    const rmd = read('rmarkdown', quartoForms());
+    assert.deepEqual(rmd, read('quarto', quartoForms()), `an .Rmd written in Quarto's way comes in as the same .qmd does: ${JSON.stringify(rmd)}`);
+    assert.deepEqual(rmd, { figs: [['fig:cup', null], ['fig:x', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own'], cites: 0, sections: [] },
+      `the figures numbered, their labels renamed by Quarto's map; @fig-cup and @eq-own references, no citation: ${JSON.stringify(rmd)}`);
+    // bookdown's forms beside them keep their meaning: a chunk's figure by its fig.cap, a section's id by its element.
+    const both = read('rmarkdown', [...quartoForms(), ...bookdownForms()]);
+    assert.deepEqual(both, { figs: [['fig:cup', null], ['fig:x', null], ['fig:cars', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own', 'fig:cars', 'sec:methods'], cites: 0, sections: ['sec:methods'] },
+      `bookdown's forms in the same file: ${JSON.stringify(both)}`);
+    // A citation whose key has none of Quarto's prefixes stays a citation, as in bookdown.
+    assert.equal(read('rmarkdown', [{ t: 'Para', c: [cite('knuth1984', 1)] }]).cites, 1, 'a citation of a work stays a citation');
+    console.log('PASS: pandoc-import — an .Rmd written in Quarto\'s forms comes in as a .qmd does, and bookdown\'s forms beside them keep their meaning (#838)');
+  }
 }

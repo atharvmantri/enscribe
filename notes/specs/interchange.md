@@ -1133,7 +1133,8 @@ written once, and a convention of Quarto's once. The rules:
 - `reader`, `labels`, `starred` and `numbered-outputs` are a file's own: only a file
   that extends another has them, and none is inherited, from the file it extends or
   any further: a file that reads as another does names its reader again. `labels` is a
-  map ("`labels`") or the word `target`; `starred` is `true` ("Selectors").
+  map ("`labels`"), the word `target`, or a list of the two in that order, the map named
+  by its table (`[quarto, target]`); `starred` is `true` ("Selectors").
 - `text`, the kinds of a format's text, is the base file's: it is inherited along the
   chain, since a format read through Pandoc's tree has Pandoc's text ("The table of
   Pandoc's tree").
@@ -1303,6 +1304,17 @@ they stand, and an id that carries its element's own prefix reads back as itself
 with another prefix (`#eq:sum` on a display, whose prefix is `eqn:`) reads back renamed
 (`eqn:sum`), and a reference to it follows.
 
+**A map, then `target`.** A format whose files carry two kinds of label names both, as a
+list in that order: the table whose map it reads, then `target`. The R Markdown table says
+`labels: [quarto, target]` (ruled 2026-12-22, #838): a label that begins with one of
+Quarto's prefixes is read as Quarto reads it, and every other label is renamed by the
+element it names, as bookdown's are. The first rule that names a label renames it. The map
+is the named table's own, so its prefixes are written once, and the named table is one the
+file extends. Which citations are references is the map's, as in the named table: a key
+with one of its prefixes is a reference. An element may carry a label of each kind (a
+chunk that both rows read; "The R Markdown table"): its id is the one the map gives, and a
+reference to the other reaches it too, as a reference to a display's other labels does.
+
 ### Numbering on import
 
 Enscribe numbers an element of a counted kind by one rule (`interpreter.md` §3.7,
@@ -1334,7 +1346,8 @@ Pandoc's tree"):
 - **R Markdown** (bookdown) numbers a figure only when its chunk has a caption, labelled
   by the chunk's name, and an equation only when it has `(\#eq:…)`: labels both, so the
   rule gives bookdown's numbers (and numbers a display by a `\label` in its TeX, the one
-  number added above), and the import writes no numbering setting.
+  number added above), and the import writes no numbering setting. What an `.Rmd` writes
+  in Quarto's forms is numbered as Quarto numbers it, by its label (#838).
 - **JATS** states an element's number in its `<label>` ("Figure 1", "(1)", "Table S1"). A
   label holds a number when one of its words is a number, and every word before it begins
   with a capital ("Extended Data Fig. 1"). A number is a word that holds a digit ("1",
@@ -1827,9 +1840,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   (ruled 2026-12-17). The options read leave the listing: the label and the caption are
   the figure's now, as a chunk's header is not shown; every other option of the cell
   stays in it as written. A cell's options are its header's and its option lines'
-  ("Code cells"). In an R Markdown file a chunk's figure is bookdown's ("The R Markdown table"):
-  the R Markdown table overrides `quarto-cell-fig` (`rmarkdown-cell-fig`), so a `fig-`
-  label alone leaves a chunk a listing there, as bookdown reads it. A cell with a caption and no figure's label is not changed: Quarto shows it as
+  ("Code cells"). The row reads an `.Rmd` too, as Quarto renders one (ruled 2026-12-22,
+  #838): a `fig-` label makes a chunk a figure there, with or without bookdown's `fig.cap`;
+  a chunk with `fig.cap` and no such label is bookdown's figure ("The R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -2129,18 +2142,21 @@ stay as typed, as Quarto shows them.
 
 - **`reader`** is `quarto.lua-smart`, the Quarto table's, named again: a file's reader
   is its own ("`extends`").
-- **`labels`** is `target`, as LaTeX's is ("`labels`"): bookdown labels a chunk's figure
-  `fig:` and the chunk's label, writes an equation's label `(\#eq:…)`, and gives a
+- **`labels`** is `[quarto, target]` ("`labels`"; ruled 2026-12-22, #838). An author may
+  write an `.Rmd` in Quarto's forms, since Quarto renders it too, and in bookdown's. A label
+  that begins with one of Quarto's prefixes is read as Quarto reads it: `fig-cup` is
+  `fig:cup`, `@fig-cup` is a reference to it, and the figure is numbered. Every other label
+  is renamed by the element it names, as LaTeX's are (`target`): bookdown labels a chunk's
+  figure `fig:` and the chunk's label, writes an equation's label `(\#eq:…)`, and gives a
   section its id with no prefix, so no map of prefixes reaches every label (a section's
-  has none, and a reference to a section reaches it only by `sec:`). Each label is
-  renamed by the element it names: `eq:cooling` on a display is `eqn:cooling`, a
-  section's `methods` is `sec:methods`, a chunk's figure keeps `fig:curve`; every
-  reference to it follows. Quarto's map is not inherited: in an `.Rmd`, a citation is a
-  citation, as in bookdown, whose references are `\@ref(…)`. Under `target`, an
-  element's label is an id that begins with its prefix and a colon, as a renamed label
-  does (`fig:heron`): a figure or a table whose id is another (`{#heron}`) is not
-  numbered, as the Quarto table's `figure-other-id` and `table-other-id` say, and as
-  bookdown leaves it, numbering only what it labels.
+  has none, and a reference to a section reaches it only by `sec:`). `eq:cooling` on a
+  display is `eqn:cooling`, a section's `methods` is `sec:methods`, a chunk's figure keeps
+  `fig:curve`; every reference to it follows. A citation whose key has none of Quarto's
+  prefixes is a citation, as in bookdown, whose references are `\@ref(…)`. An element's
+  label is an id that begins with a prefix the map gives its element (`fig-heron`), or with
+  its own prefix and a colon (`fig:heron`), as a renamed label does: a figure or a table
+  whose id is neither (`{#heron}`) is not numbered, as the Quarto table's `figure-other-id`
+  and `table-other-id` say, and as bookdown and Quarto leave it.
 - **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
   backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
@@ -2177,7 +2193,12 @@ stay as typed, as Quarto shows them.
   `unnamed-chunk-` and its number among the document's chunks with no label, so that it
   is numbered as bookdown numbers it. A chunk whose `fig.cap` is R code that computes it
   stays a listing. The label and the caption read from its option lines leave the
-  listing, as its header's are not shown.
+  listing, as its header's are not shown. A chunk named as Quarto names a figure as well
+  (`fig-flow, fig.cap="…"`) meets the Quarto table's `quarto-cell-fig` too: the two rows
+  make one figure, and are taken together. The figure is Quarto's, `fig:flow` by Quarto's
+  map, and bookdown's label for it, `fig:fig-flow`, is its other label, so that
+  `\@ref(fig:fig-flow)` and `@fig-flow` reach the one figure (ruled 2026-12-22, reply 59:
+  a bookdown paper that names its chunks `fig-…` keeps its references).
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
@@ -2566,10 +2587,11 @@ The generator refuses to write the module, naming the file and the row, when:
 13. `reader`, `labels`, `starred` or `numbered-outputs` is in a file that extends no other;
     `starred` is not `true`; `numbered-outputs` is not a list of words; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
-    the word `target` nor a map of strings, or, as a map, has an empty prefix, has two
-    different prefixes of one side of which one begins with the other, or has an Enscribe
-    prefix that does not end with `:` (two of the format's prefixes may give one of
-    Enscribe's, "`labels`").
+    the word `target`, nor a map of strings, nor a list of two whose first names a table
+    the file extends, one whose `labels` is a map, and whose second is `target`; or, as a
+    map, has an empty prefix, has two different prefixes of one side of which one begins
+    with the other, or has an Enscribe prefix that does not end with `:` (two of the
+    format's prefixes may give one of Enscribe's, "`labels`").
 14. a `macro` is in a file with no `reader` (on an export row, check 1 refuses it); it is not one line,
     with no space round it and no `%`, that defines one command (`\newcommand` or
     `\renewcommand`, with its arguments and a default for the first) whose body is one
