@@ -4,7 +4,8 @@
 // how the roster drifted three passes behind the code.
 //
 // Asserts that the contract's plugin-roster table and enscribeInterpreter's actual
-// `this.use(...)` registration sequence are the SAME NAMES IN THE SAME ORDER. A new
+// `this.use(...)` registration sequence (the passes of its two stages, in the order it
+// registers the stages) are the SAME NAMES IN THE SAME ORDER. A new
 // pass therefore fails CI until the spec names it — pairing with the engine-side
 // walk-budget test (packages/enscribe/test/walk-budget.test.js, which counts
 // shared-walker traversals), so adding a pipeline pass is always a deliberate act
@@ -25,14 +26,36 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX = join(ROOT, 'packages', 'enscribe', 'src', 'interpreter', 'index.js');
 const CONTRACT = join(ROOT, 'notes', 'specs', 'pipeline-contract.md');
 
-/** The registration sequence: every `this.use(<name>)` / `this.use(function <name>()`
- *  in enscribeInterpreter, in source order. `this.use(` is unique to the interpreter's
- *  attacher (the lift path and inner processors chain bare `.use(`). */
-function registeredNames(source) {
+/** Every `this.use(<name>)` / `this.use(function <name>()` in `text`, in order. `this.use(` is
+ *  unique to the interpreter's attachers (the lift path and inner processors chain bare `.use(`). */
+function usedNames(text) {
   const names = [];
   const re = /this\.use\(\s*(?:function\s+([A-Za-z0-9_]+)|([A-Za-z0-9_]+))/g;
-  for (let m; (m = re.exec(source)); ) names.push(m[1] ?? m[2]);
+  for (let m; (m = re.exec(text)); ) names.push(m[1] ?? m[2]);
   return names;
+}
+
+/** The body of the top-level `export function <name>(` in `source`, up to its closing `}` at the
+ *  start of a line; null if the file has no such function. */
+function bodyOf(source, name) {
+  const start = source.indexOf(`\nexport function ${name}(`);
+  if (start === -1) return null;
+  const end = source.indexOf('\n}', start + 1);
+  return source.slice(start, end === -1 ? undefined : end);
+}
+
+/** The registration sequence. enscribeInterpreter registers its two named stages, the reading and
+ *  the rendering (pipeline.md, "Stages 1 and 2: the reading"), and each stage registers its passes:
+ *  the sequence is the passes of each stage, in the order enscribeInterpreter registers the stages.
+ *  A name enscribeInterpreter registers that registers nothing itself is a pass, and stands for itself. */
+function registeredNames(source) {
+  const top = bodyOf(source, 'enscribeInterpreter');
+  if (top === null) return [];
+  return usedNames(top).flatMap((name) => {
+    const body = bodyOf(source, name);
+    const passes = body === null ? [] : usedNames(body);
+    return passes.length ? passes : [name];
+  });
 }
 
 /** The contract roster: the plugin-name column of every table row in the
