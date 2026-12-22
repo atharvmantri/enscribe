@@ -2439,4 +2439,23 @@ export function run_tests() {
     assert.equal(tagged(qmd, 'fig').length, 0, 'and a chunk with fig.cap stays a listing');
     console.log('PASS: pandoc-import — R Markdown reads bookdown\'s \\@ref(…), (\\#eq:…) and a chunk\'s figure, numbers sections by its output format, and a .qmd keeps them as typed (#187)');
   }
+
+  // A bookdown paper whose chunks are named as Quarto names a figure (`fig-…`) keeps its references: each `\@ref(fig:…)`
+  // reaches the figure its chunk draws, which is numbered, whatever id the figure is given (ruled 2026-12-22, reply 59,
+  // on #838: a reference follows the same renaming as the label it names). It holds on `main` before #838, and after.
+  {
+    const cellNode = (options, code) => ({ t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', options]]], code] });
+    const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Flows')] } }, blocks: [
+      { t: 'Para', c: [S('See'), SP, S('Figure'), SP, S('@ref(fig:fig-flow)'), SP, S('and'), SP, S('Figure'), SP, S('@ref(fig:fig-cup).')] },
+      cellNode('fig-flow, echo=FALSE, fig.cap="The flow in one pipe."', 'plot(flow)'),
+      cellNode('', '#| label: fig-cup\n#| fig.cap: "A cup, cooling."\nplot(cup)'),
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    const figs = tagged(tree, 'fig').map((f) => ({ id: f.id, numbered: f.booleans?.numbered ?? f.kwargs?.numbered ?? null, caption: JSON.stringify(f.content ?? []) }));
+    assert.equal(figs.length, 2, `each chunk with a caption draws a figure: ${JSON.stringify(figs)}`);
+    assert.ok(figs.every((f) => f.numbered !== false && f.numbered !== 'false'), `both figures are numbered: ${JSON.stringify(figs)}`);
+    assert.ok(figs[0].caption.includes('The flow in one pipe.') && figs[1].caption.includes('A cup, cooling.'), `each with its caption: ${JSON.stringify(figs)}`);
+    const refs = tagged(tree, 'ref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
+    assert.deepEqual(refs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ refs, figs })}`);
+    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures (reply 59, #838)');
+  }
 }
