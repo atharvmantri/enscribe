@@ -54,10 +54,17 @@ and Quarto-perfection are post-launch.
   `enscribe fetch`, and import round-trip. (#136, #118, #119, #142)
 - **v0.6.0 — Advanced layout.** Multi-column, figure placement, the harder display
   surfaces. (#34, #35, #116, #164)
+- **v0.6.0 — eHTML written by hand.** A document written in HTML works as a custom
+  element: in a browser with one script tag, and as a built file that needs no
+  JavaScript. Shorthand documents keep today's page meanwhile
+  (`notes/specs/ehtml-spelling.md`).
 - **Data model.** Config-as-data and the document data block, settled and built.
   (#102, #134, #166, #168)
 - **Interchange.** Quarto round-trip + LaTeX/DOCX import-export. Draws from the
   Interchange epic. (#187, #188, #189)
+- **v0.7.0 — The shorthand on the eHTML path.** A shorthand document is turned into
+  eHTML and shown the same way, the editor follows, and the page's own tags and
+  render mode go (`notes/specs/ehtml-spelling.md`, "While both forms make pages").
 - **Later releases (v0.7.0, v0.8.0).** Post-launch polish and features, held in
   their milestones — browser-bundle trim (#25), then presentations/slides (#50),
   minipage panels (#115), and the MDN-grade vocabulary reference (#122). *(Arrow
