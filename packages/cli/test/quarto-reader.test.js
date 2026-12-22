@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, shippedReader, pandocVersion, hasPandoc } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, shippedReader, pandocVersion, hasPandoc, cellOptions, rString } from '../src/pandoc-import.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const INPUTS = join(__dirname, 'quarto-reader');
@@ -302,6 +302,91 @@ export function run_tests() {
     const before = readdirSync(join(INPUTS, 'include'), { recursive: true }).sort();
     for (const name of ['positions.qmd', 'lists.qmd', 'rest.qmd', 'paths.qmd', 'loop.qmd', 'missing.qmd', 'picture.qmd', 'frontmatter.qmd', 'frontmatter-not.qmd']) inc(name);
     assert.deepEqual(readdirSync(join(INPUTS, 'include'), { recursive: true }).sort(), before, 'the folder holds what it held');
+  });
+
+  // ── Child documents (#674; interchange.md, "The Quarto reader", "Child documents"): knitr's `child=`, pasted where its
+  //    chunk stood, as knitr 1.51 and Quarto 1.11.9 paste it (measured 2026-12-22); inputs of my own (quarto-reader/child/).
+  const child = (name) => {
+    const out = [];
+    const tree = runPandoc(join(INPUTS, 'child', name), READER, { onMessage: (m) => out.push(m.text) });
+    return { tree, out, paras: nodes(tree, 'Para').map((p) => textOf(p.c)) };
+  };
+  check('child documents: each is pasted where its chunk stood, in order, its front matter left out; what is not read keeps its chunk, said', true, () => {
+    const { tree, out, paras } = child('main.Rmd');
+    assert.deepEqual(paras, ['Before.', 'Words of part one.', 'Words of the grandchild beside the child.', 'Middle one.', 'Words of the other file.', 'Words of the last part.',
+      'Middle two.', 'Words of one.', 'Words of two.', 'Middle three.', 'Words of one.', 'Words of one.', 'After.'],
+    `in an .Rmd, a child's own child is read from the child's folder; a string is split at its commas and semicolons; the option line reads one too: ${JSON.stringify(paras)}`);
+    assert.deepEqual(nodes(tree, 'Header').map((h) => textOf(h.c[2])), ['Part one'], 'the child\'s heading is the document\'s');
+    assert.equal(textOf(tree.meta.title.c), 'Parts', `a child's front matter is not pasted, nor merged: ${JSON.stringify(tree.meta.title)}`);
+    const kept = codeBlocks(tree).map((b) => (b.attrs.find(([k]) => k === 'options') ?? [])[1]);
+    assert.deepEqual(kept, ['child="one.Rmd", eval=FALSE', 'skipped, child="two.Rmd", eval = F', 'child = parts', 'child="gone.Rmd"'],
+      `each chunk not read stays as typed, an empty listing: ${JSON.stringify(kept)}`);
+    const lines = out.filter((m) => /^child: |pasted together/.test(m));
+    assert.deepEqual(lines, [
+      'child: the chunk that reads `one.Rmd` holds code, which knitr does not run; it is not kept.',
+      'child: the chunk names its child document by R code, `parts`, which is not run; the chunk is kept as typed.',
+      'child: could not load `gone.Rmd`: no such file; the chunk is kept as typed.',
+      'This document is pasted together from several files, as knitr pastes them (`main.Rmd`, `sub/part.Rmd`, `sub/grand.Rmd`, `other.Rmd`, `sub/last.Rmd`, `one.Rmd`, `two.Rmd`); the split into files is not kept.',
+    ], `a line for each chunk not read, but those whose eval is false, and one for the files: ${JSON.stringify(out)}`);
+  });
+  check('child documents: in a .qmd, a child\'s own child is read from the main file\'s folder, as Quarto reads it', true, () => {
+    const { paras, out } = child('main.qmd');
+    assert.deepEqual(paras, ['Before.', 'Words of part one.', 'Words of the grandchild beside the main file.', 'After.'], JSON.stringify(paras));
+    assert.ok(out.includes('This document is pasted together from several files, as knitr pastes them (`main.qmd`, `sub/part.Rmd`, `grand.Rmd`); the split into files is not kept.'), out.join(' | '));
+  });
+
+  // One list of chunk headers, each run through the reader, which pastes a child, and through the importer's reading of a
+  // chunk's options (cellOptions, rString): the two read the same files from each, or none (ruled 2026-12-22, reply 59,
+  // condition 3: the reader is Lua and the importer JavaScript, so they share no function). [header, option lines, files]
+  check('child documents: the reader and the importer read each chunk header of one list alike', true, () => {
+    const HEADERS = [
+      ['r, child="a.Rmd"', [], ['a.Rmd']], ["r, child='a.Rmd'", [], ['a.Rmd']], ['r child="a.Rmd"', [], ['a.Rmd']], ['r, child = "a.Rmd"', [], ['a.Rmd']],
+      ['r part, child="a.Rmd", echo=FALSE', [], ['a.Rmd']], ['r, child=c("a.Rmd", "b.Rmd")', [], ['a.Rmd', 'b.Rmd']], ['r, child=c("b.Rmd")', [], ['b.Rmd']],
+      ['r, child="a.Rmd, b.Rmd"', [], ['a.Rmd', 'b.Rmd']], ['r, child="b.Rmd;a.Rmd"', [], ['b.Rmd', 'a.Rmd']],
+      ['r, child="a.Rmd", eval=FALSE', [], []], ['r, child="a.Rmd", eval=F', [], []], ['r, eval = FALSE, child="a.Rmd"', [], []],
+      ['r, child="a.Rmd", eval=TRUE', [], ['a.Rmd']], ['r, child="a.Rmd", eval=T', [], ['a.Rmd']],
+      ['r', ['child: a.Rmd'], ['a.Rmd']], ['r', ['child: "b.Rmd"'], ['b.Rmd']], ['r', ["child: 'b.Rmd'"], ['b.Rmd']], ['r', ['child: [a.Rmd, b.Rmd]'], ['a.Rmd', 'b.Rmd']],
+      ['r', ['child:', '  - b.Rmd', '  - a.Rmd'], ['b.Rmd', 'a.Rmd']], ['r', ['child: a.Rmd, b.Rmd'], ['a.Rmd', 'b.Rmd']],
+      ['r, child="a.Rmd"', ['eval: false'], []], ['r, child="a.Rmd", eval=FALSE', ['eval: true'], ['a.Rmd']], ['r, child="a.Rmd"', ['child: b.Rmd'], ['b.Rmd']],
+      ['r, child=parts', [], []], ['r, child=paste0("a", ".Rmd")', [], []], ['r, child="a.Rmd", eval=run', [], []], ['r', ['child: !expr parts'], []],
+      ['r, echo=FALSE', [], []], ['r, label="child"', [], []], ['r child', [], []],
+    ];
+    // The importer's reading: its own readers of a chunk's header and option lines, the line winning, as knitr reads them.
+    const strings = (code) => {
+      const one = rString(code);
+      if (one !== null) return [one];
+      const inner = /^c\(([\s\S]*)\)$/.exec(String(code ?? '').trim());
+      if (!inner) return null;
+      const parts = inner[1].match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^,\s][^,]*/g) ?? [];
+      const values = parts.map(rString);
+      return values.every((v) => v !== null) ? values : null;
+    };
+    const importerReads = (header, lines) => {
+      const cell = cellOptions({ t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', header.replace(/^r\s*,?\s*/, '')]]], [...lines.map((l) => `#| ${l}`), ''].join('\n')] });
+      const fromLines = Object.hasOwn(cell.lines.values, 'child') ? cell.lines.values.child : undefined;
+      const files = fromLines !== undefined ? (typeof fromLines === 'string' ? [fromLines] : Array.isArray(fromLines) && fromLines.every((f) => typeof f === 'string') ? fromLines : null)
+        : cell.header.options.child !== undefined ? strings(cell.header.options.child) : [];
+      const evalOption = Object.hasOwn(cell.lines.values, 'eval') ? cell.lines.values.eval : cell.header.options.eval;
+      const evalFalse = evalOption === false || /^(?:FALSE|F)$/.test(String(evalOption ?? '').trim());
+      const evalTrue = evalOption === undefined || evalOption === true || /^(?:TRUE|T)$/.test(String(evalOption).trim());
+      if (!files || evalFalse || !evalTrue) return [];
+      return files.length === 1 ? files[0].split(/[;,]/).map((f) => f.trim()) : files;
+    };
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-child-headers-'));
+    try {
+      writeFileSync(join(dir, 'a.Rmd'), 'Words of a.\n');
+      writeFileSync(join(dir, 'b.Rmd'), 'Words of b.\n');
+      HEADERS.forEach(([header, lines, files], i) => {
+        const name = `case${i}.Rmd`;
+        writeFileSync(join(dir, name), ['Before.', '', `\`\`\`{${header}}`, ...lines.map((l) => `#| ${l}`), '```', '', 'After.', ''].join('\n'));
+        const tree = runPandoc(join(dir, name), READER, { onMessage: () => {} });
+        const readerReads = nodes(tree, 'Para').map((p) => textOf(p.c)).filter((t) => /^Words of [ab]\.$/.test(t)).map((t) => `${t.slice(9, 10)}.Rmd`);
+        assert.deepEqual({ header, lines, reader: readerReads, importer: importerReads(header, lines) }, { header, lines, reader: files, importer: files },
+          'the reader and the importer read the same files from the header, and the files knitr reads');
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   for (const name of passed) console.log(`PASS: quarto-reader — ${name}`);

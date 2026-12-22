@@ -2079,9 +2079,50 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   the line came from. A stored tree (the read-back guard's) of a file that includes
   others holds the hash of each, so an edit to an included file makes it stale. Keeping
   the split (each file a `.emd` of its own, joined by `<include src>`) is an issue of its
-  own (#673). R Markdown's child document, a chunk with `child=` in its header, is knitr's
-  and not read here: it is a cell like any other, kept as an empty listing with its
-  option (#674).
+  own (#673).
+- **Child documents** (#674; ruled 2026-12-22, replies 58 and 59). A knitr chunk that
+  names a child document (`child="part.Rmd"`) stands for that file: knitr knits it and
+  puts its output where the chunk stood, in an `.Rmd` and in a `.qmd` whose chunks knitr
+  runs, which Quarto renders the same way. In the pass that pastes included files, before
+  anything reads the text, the reader pastes each child's text where its chunk stood.
+  Measured with knitr 1.51 (rmarkdown 2.31) and Quarto 1.11.9 (2026-12-22), and done the
+  same way:
+  1. **Where the option is.** In the chunk's header (`{r, child="part.Rmd"}`, with a label
+     or none, with spaces round `=` or none) or in its option lines (`#| child: part.Rmd`),
+     the line's winning, as knitr reads them. Its value is a quoted string, or `c()` of
+     quoted strings, in the header; a string, or a list of them, in the lines. One string
+     is split at its commas and semicolons, each part trimmed, as knitr splits it
+     (`"a.Rmd, b.Rmd"` is two files); a list of several is not. The files are pasted in
+     the order given.
+  2. **`eval`.** A chunk whose `eval` is false (`FALSE` or `F` in the header, as knitr
+     spells it; `false` in the lines) reads no child, as in knitr. It stays the chunk it
+     is, an empty listing, and nothing is said.
+  3. **A path** is read as the tool of the file's format reads it (ruled 2026-12-22, reply
+     59): in an `.Rmd`, from the folder of the file the chunk stands in, as knitr reads it,
+     so a child's own child is read from the child's folder; in a `.qmd`, from the main
+     file's folder, as Quarto reads it. A path that starts with `/` is read as it stands,
+     as knitr reads it.
+  4. **The chunk's own code** (lines that are not option lines) is not kept, as knitr
+     ignores it with a warning; the run says so: "child: the chunk that reads `part.Rmd`
+     holds code, which knitr does not run; it is not kept."
+  5. **Front matter** at the top of a child is not pasted, as knitr leaves it out and
+     Quarto shows it nowhere.
+  6. **What is not read** keeps its chunk as typed, and the run says why, one line each
+     (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
+     code, or one whose `eval` is R code ("child: the chunk names its child document by R
+     code, `parts`, which is not run; the chunk is kept as typed."); a file that cannot be
+     read ("child: could not load `part.Rmd`: no such file; the chunk is kept as
+     typed."); a file already in the chain, and the cap, as for an include. A chunk
+     whose `eval` is false keeps its chunk with no line (2).
+
+  The import gives one document: the run says once which files it came from, "as knitr
+  pastes them" ("as Quarto and knitr paste them" where a document has both), and that the
+  split is not kept (#673). The reader reads `child` and `eval` itself (only these two,
+  and only in these forms), a second reading of a chunk's options beside the importer's
+  (`chunkOptions`, `cellLineOptions`). One list of chunk headers, each run through both,
+  holds the two readings together (`quarto-reader.test.js`): a header the reader reads as
+  a child and the importer reads otherwise fails it. A stored tree holds the hash of each
+  child, as of each included file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first

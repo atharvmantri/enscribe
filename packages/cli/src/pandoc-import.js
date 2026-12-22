@@ -1428,7 +1428,7 @@ function chunkOptions(header) {
  * (cell-options.js), each by its name as knitr reads it (`fig-cap` is `fig.cap`), the option line's winning where both give
  * one, as knitr reads them. `label` is its label.
  */
-function cellOptions(n) {
+export function cellOptions(n) {
   const header = chunkOptions(optionsOf(n));
   const lines = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
   const label = typeof lines.values.label === 'string' ? lines.values.label : header.label;
@@ -1463,7 +1463,7 @@ function withoutOptions(n, cell, names, { header = false } = {}) {
   return { t: 'CodeBlock', c: [[id, classes, kvs], code] };
 }
 /** An R string literal's value (`"…"` or `'…'`, with R's backslash escapes), or null where the text is R code. */
-function rString(code) {
+export function rString(code) {
   const m = /^(["'])((?:\\.|(?!\1)[^\\])*)\1$/s.exec(String(code ?? '').trim());
   if (!m) return null;
   const escapes = { n: '\n', t: '\t', r: '\r', 0: '\0' };

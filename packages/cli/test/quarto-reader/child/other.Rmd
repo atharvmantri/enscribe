@@ -1,0 +1,5 @@
+---
+title: Other
+---
+
+Words of the other file.
