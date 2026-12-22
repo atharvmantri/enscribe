@@ -136,9 +136,6 @@ Rice,"planted in May
 and harvested in September"
 ```>
 
-Write the opening quote right after the comma. If a space comes before it, Enscribe shows the quote
-as part of the value and warns you.
-
 If a row has more or fewer values than the header row, Enscribe shows the row as you wrote it. It
 warns you in a line below the table and in the terminal where you run Enscribe.
 
