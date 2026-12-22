@@ -1028,13 +1028,15 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    its `src="@id"` names, from the store (`resolveAssetReference`), with the dataset's words or the
    file its `src=` names. A use of the store that is not a dataset (no such name, a picture, Markdown
    rows) becomes the store's asset warning (`notes/specs/data-store.md`, Piece 2) and is not read.
-2. **The reader** of its format: Papa Parse for CSV and TSV, the platform's JSON reader, js-yaml. A
-   byte-order mark at the start of the data is removed first. Papa Parse hands the rows over one
-   at a time (its `step` option), each with the errors met in it and where it ends in the text
-   (`meta.cursor`). A row whose own text is blank or only spaces is skipped (a blank line is not a
-   row); a row of empty values (`,,`, or `""` in one column) is kept. Each value is trimmed. The
-   read counts the rows it keeps as they come: that count is the row's number in every message, so
-   a skipped line is not counted and a value holding a line break is one row.
+2. **The reader** of its format: `csv-parse` for CSV and TSV (its browser entry,
+   `csv-parse/browser/esm/sync`, which runs in Node and in a browser alike: the Node entry needs
+   Node's `Buffer`), the platform's JSON reader, js-yaml. A byte-order mark at the start of the data
+   is removed first. `csv-parse` is asked with `ltrim`, `rtrim`, `relax_quotes`, `skip_empty_lines`,
+   `relax_column_count`, `info`, and `skip_records_with_error` with `on_skip`: a quote after a space
+   quotes (#271); a blank line or one of spaces is not a row; a row of empty values is. A row's
+   number is `csv-parse`'s count of the records it read (`info.records`): from 1, a skipped line not
+   counted, a value holding a line break one row. At a quote it cannot read it stops: `on_skip` is
+   told once, with the count of records before it, and the rest of the text is not read.
 3. **The rows**, carried as `node._parsedCells = { headers, rows, flags }`, the shape a Markdown table
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >
@@ -1045,10 +1047,10 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    the table's tag. A row whose length differs from the first row's is the rule a Markdown table
    has, in one shared function (`rowLengthFlags`, `lib/table-rows.js`): the row keeps its values,
    and rows are counted from 1, the header row first, blank lines not counted. Every error the
-   reader reports (Papa Parse's `MissingQuotes`, `InvalidQuotes`; a JSON or YAML text it cannot
-   read, or of another shape), a value that starts with a space and then a quote (whose quotes the
-   page shows as text, #271), a file that cannot be had, data that holds nothing, and no format,
-   are said in the words `table.md` lists. When no rows could be had, `_parsedCells.unread` is true
+   reader reports (`csv-parse`'s quote errors, each saying that the rows before it are shown; a JSON
+   or YAML text it cannot read, or of another shape), a file that cannot be had, data that holds
+   nothing, and no format, are said in the words `table.md` lists. A row the reader could not read is
+   not shown, so it is not counted for length (one fault, one message). When no rows could be had, `_parsedCells.unread` is true
    and the table carries only its flags.
 
 **Nothing else reads a table's data.** The handler draws the carried cells (§7.3). The JATS export
@@ -1992,7 +1994,7 @@ pass-through.
 
 The handler's format map (`TABLE_LANGUAGES`) is the table host's accept-set: each format word, the
 kind of rows it names, its reader, and the file endings that name it. `parseCsv` and `parseTsv` read
-with Papa Parse; they are exported by the engine for its users.
+with `csv-parse`, as the one read does; they are exported by the engine for its users.
 
 ### 7.4 codeBlockHandler
 

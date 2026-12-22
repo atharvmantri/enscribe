@@ -403,30 +403,38 @@ Enscribe cannot tell the format of yields.dat. Write it on the table: `<table cs
 (The value is written in quotes, so that the form works for any name: one with a space, or an `@id`.)
 
 A table that has a `src=` and words of its own shows the rows `src=` names, and says so: "Table: the
-table has a src= and words of its own: Enscribe shows the rows src= names, not the words."
+table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give
+the table a caption, write `caption="…"`." The words after the bar are a table's data, as in any
+data table; a caption is written `caption="…"` (Ariel, 2026-12-22).
 
-**Its readers.** CSV and TSV are read by Papa Parse (the delegation principle,
-`notes/specs/idioms.md`): a value in double quotes may hold the delimiter, a line break, or a
-doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list with one record
-or one list for each row. A byte-order mark at the start of the data is removed before any format is
-read. **A blank line in the data is not a row**, nor is a line of spaces: the read asks Papa Parse
-where each row ends (`step`, `meta.cursor`) and skips a row whose own text is blank (spaces, and in
-CSV tabs). A row of empty values is a row: `,,`, a TSV line of tabs, and `""`, which is how a
-one-column table writes an empty cell (the importer writes it so). The spaces at the very start of
-the text are not data: they are the space a pipe form writes after its `|` (`<table csv | "a, b",c>`). Papa Parse's own setting (`skipEmptyLines`) is not used: under either of its values it
-drops `""` in a one-column table, and under `'greedy'` it drops `,,` too, rows Enscribe and its
-importer keep (found while building, 2026-12-22). Spaces at
-the start and end of a value are dropped, in a quoted value too: a page never showed them, and
-`parse-columns` names a column by its header without them. A quote starts a quoted value only as
-the value's first character, as the CSV standard says: in `label, "x, y"` the space comes first,
-so the quotes are text and the row has three values, `label`, `"x` and `y"`. Write
-`label,"x, y"` for two. (Before this, Enscribe skipped the space, #271; Papa Parse does not.) Since
-the page would show such quotes as text, the read says so for every value that starts with a space
-and then a quote, whether or not the row's length changes (below).
+**Its readers.** CSV and TSV are read by `csv-parse` (the delegation principle,
+`notes/specs/idioms.md`; ruled 2026-12-22, reply 7): a value in double quotes may hold the delimiter, a
+line break, or a doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list
+with one record or one list for each row. A byte-order mark at the start of the data is removed before
+any format is read.
+
+What the author expects decides how a value is read, not what a CSV standard says (Ariel's rule for
+such choices). So:
+
+- **A quote after a space quotes.** In `Smith, "Portland, OR"` the row has two values, `Smith` and
+  `Portland, OR`, as an author who puts a space after a comma means (#271). So does an indented line
+  that starts with a quoted value, and the first value after a pipe form's `|`.
+- **The spaces around a value are not part of it**, and a quoted value keeps the spaces inside its
+  quotes. (`csv-parse`'s `ltrim` and `rtrim`.)
+- **A quote inside a value that does not start with one is text:** `5" pipe` is one value
+  (`relax_quotes`).
+- **A blank line is not a row**, nor is a line of spaces (`skip_empty_lines`). **A row of empty
+  values is a row:** `,,`, a TSV line of tabs, and `""`, which is how a one-column table writes an
+  empty cell (the importer writes it so).
+- **A row of another length is kept as written** (`relax_column_count`; the rule below).
+
+`csv-parse` stops at a quote it cannot read: a quote that is never closed, or text after a closing
+quote (`"x" y,2`). The rows before it are shown, and the message says that the rest is not:
+nothing after that row vanishes without a message.
 
 **Rows are counted from 1, the header row first** (the first row, under `-headers`). A blank line
 is not counted. Where no value holds a line break and no line is blank, a row's number is its line
-in the data.
+in the data. A row the reader stops at has the next number after the rows before it.
 
 **A row of the wrong length** keeps every value it has: the page shows it as written, with no cell
 added and none cut, which is the rule a Markdown table already has. The one function that applies
@@ -437,10 +445,9 @@ has 3." Under `-headers`, "the header (row 1)" reads "row 1".
 table (`⚠` and the words), and a message in the run, placed at the table's tag in the document. The
 table keeps its caption, its label and its number. The words:
 
-- a quote that is never closed: "Table: a quote opened in row 2 is never closed."
-- a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote."
-- any other error Papa Parse reports: "Table: in row 2, the CSV reader reports: " and its words.
-- a value that starts with a space and then a quote (CSV or TSV): "Table: in row 2, a space comes before a quote, so Enscribe shows the quote as text. Remove the space to quote the value."
+- a quote that is never closed: "Table: a quote opened in row 2 is never closed. Enscribe shows the rows before it."
+- a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote. Enscribe shows the rows before it."
+- any other error `csv-parse` reports: "Table: Enscribe cannot read row 2: " and its reason, then " Enscribe shows the rows before it."
 - a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
 - a file that cannot be found (not on the disk; a fetch answered "not found"; a one-file page does not carry it): "Table: Enscribe cannot find the file data/yields.csv."
@@ -451,9 +458,10 @@ table keeps its caption, its label and its number. The words:
 - no format: the words under "Its format" above.
 - a `src=` and words of the table's own: the words above.
 
-Papa Parse may report one fault more than once in the same row (an `InvalidQuotes` for each quote
-it meets after the first); each different message is said once. A flag's words are shown on the page
-as the run says them: smart typography leaves them (they hold file names and readers' reasons).
+**One fault, one message.** A row the reader cannot read is not shown, so its cells are not
+counted: the row-length rule speaks only of rows that are shown. Each different message is said
+once. A flag's words are shown on the page as the run says them: smart typography leaves them (they
+hold file names and readers' reasons).
 
 A table that names an `@id` that is not a dataset (no such name, a picture, Markdown rows) is the
 asset warning every consumer of the store gets (`notes/specs/data-store.md`, Piece 2), which says it
