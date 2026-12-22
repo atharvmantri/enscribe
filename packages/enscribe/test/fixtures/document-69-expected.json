@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Minipage: a sealed frameable (#115)"
+                          "value": "Minipage: a sealed frameable (#115)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 62,
+                              "offset": 61
+                            }
+                          }
                         }
                       ]
                     }
@@ -375,7 +387,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A sealed box with a private figure"
+                          "value": "A sealed box with a private figure",
+                          "position": {
+                            "start": {
+                              "line": 14,
+                              "column": 44,
+                              "offset": 503
+                            },
+                            "end": {
+                              "line": 14,
+                              "column": 78,
+                              "offset": 537
+                            }
+                          }
                         }
                       ]
                     }
@@ -636,7 +660,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "The first box"
+                          "value": "The first box",
+                          "position": {
+                            "start": {
+                              "line": 30,
+                              "column": 36,
+                              "offset": 1136
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 49,
+                              "offset": 1149
+                            }
+                          }
                         }
                       ]
                     }
@@ -709,7 +745,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "The second box"
+                          "value": "The second box",
+                          "position": {
+                            "start": {
+                              "line": 32,
+                              "column": 36,
+                              "offset": 1208
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 50,
+                              "offset": 1222
+                            }
+                          }
                         }
                       ]
                     }
@@ -1091,7 +1139,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A box with a footnote"
+                          "value": "A box with a footnote",
+                          "position": {
+                            "start": {
+                              "line": 42,
+                              "column": 40,
+                              "offset": 1526
+                            },
+                            "end": {
+                              "line": 42,
+                              "column": 61,
+                              "offset": 1547
+                            }
+                          }
                         }
                       ]
                     }
@@ -1354,7 +1414,19 @@
                             },
                             {
                               "type": "text",
-                              "value": "Inner box"
+                              "value": "Inner box",
+                              "position": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 40,
+                                  "offset": 1883
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 49,
+                                  "offset": 1892
+                                }
+                              }
                             }
                           ]
                         }
@@ -1382,7 +1454,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Outer box"
+                          "value": "Outer box",
+                          "position": {
+                            "start": {
+                              "line": 51,
+                              "column": 40,
+                              "offset": 1815
+                            },
+                            "end": {
+                              "line": 51,
+                              "column": 49,
+                              "offset": 1824
+                            }
+                          }
                         }
                       ]
                     }

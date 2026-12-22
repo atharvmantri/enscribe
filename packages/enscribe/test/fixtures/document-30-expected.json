@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "CSV/TSV handlers + <code> long-form fixture (Phase 2 slice 2a)"
+                          "value": "CSV/TSV handlers + <code> long-form fixture (Phase 2 slice 2a)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 90,
+                              "offset": 89
+                            }
+                          }
                         }
                       ]
                     }

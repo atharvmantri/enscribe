@@ -51,8 +51,9 @@
  * a name), which the vocabulary names (notes/specs/recursive-content-spec.md, "Attributes that are content"). This is
  * the one place one becomes content: on every tag, whatever its body, before its body is parsed or skipped, the value is
  * parsed as a tag's content is, into the child of that name, which stands first in a content body or is carried beside a
- * body kept as written (`parts`). What is read from an attribute has no place (the parse records where a tag's words
- * stand, not an attribute's value). Without the option, attributes are left as they are.
+ * body kept as written (`parts`). What is read from an attribute stands where the file has it: the parse records where
+ * each setting's value stands (`valuePlaces`), and the value is read by that record, as a tag's words are by theirs.
+ * Without the option, attributes are left as they are.
  *
  * Option `leadingChildOf`: `(node) => child | null`, the child a tag's body may open with, read as the tag's content
  * attribute of that name (a table written in HTML opens with its `<caption>`, #515): taken out of the body and read the
@@ -198,23 +199,30 @@ function readContentAttributes(node, processor, depth, flowTagnames, inlineTags,
     const value = node.kwargs[attribute]
     if (child === undefined || typeof value !== 'string') continue
     delete node.kwargs[attribute]
-    read.push(readAsChild(child, value, processor, depth, flowTagnames, inlineTags, given))
+    read.push(readAsChild(child, value, processor, depth, flowTagnames, inlineTags, given, node.valuePlaces?.[attribute]))
+    // The record goes with the value it describes.
+    if (node.valuePlaces) {
+      delete node.valuePlaces[attribute]
+      if (Object.keys(node.valuePlaces).length === 0) delete node.valuePlaces
+    }
   }
   return read
 }
 
 /**
- * The child `child` holding `source`, parsed as its content. The parse records where a tag's words stand, not where an
- * attribute's value stands: what is read from one has no place, as what is read from a data table's cell has none
- * (#524; recursive-content-spec.md, "What is not placed").
+ * The child `child` holding `source`, parsed as its content and placed by `places`, the value's record
+ * (recursive-content-spec.md, "valuePlaces"): what is read from it stands where the file has it. The child itself is
+ * the setting's, not written as a tag, and has no place of its own. A setting with no record was not read from a file
+ * (an importer set it: pandoc-import.js copies a block's attributes into its tag's settings), and what is read from it
+ * has no place ("What is not placed").
  */
-function readAsChild(child, source, processor, depth, flowTagnames, inlineTags, given) {
+function readAsChild(child, source, processor, depth, flowTagnames, inlineTags, given, places) {
   const keepParagraph = flowTagnames ? flowTagnames.has(child) : false
-  const { content, paragraphUnwrapped } = parseContent(source, processor, keepParagraph, inlineTags)
+  const { content, paragraphUnwrapped } = parseContent(source, processor, keepParagraph, inlineTags, places)
   const tag = makeTag(child, content)
   if (paragraphUnwrapped) tag.paragraphUnwrapped = true
   processNodes({ type: 'root', children: tag.content }, processor, depth + 1, flowTagnames, inlineTags, given)
-  return withoutPlaces([tag])[0]
+  return places ? tag : withoutPlaces([tag])[0]
 }
 
 /**

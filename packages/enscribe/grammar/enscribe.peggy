@@ -104,7 +104,16 @@
   function along(p, n) {
     return { line: p.line, column: p.column + n, offset: p.offset + n }
   }
-  /** The parts of a tag's arguments. A setting gives two: its name, and its value after the `=`. */
+  /** What stands between a quoted value's quotes: its words. */
+  function between(loc) {
+    return { start: along(loc.start, 1), end: along(loc.end, -1) }
+  }
+  /**
+   * The parts of a tag's arguments. A setting gives three: its name; its `=` and value, which carries the setting's
+   * name and where each character of the value was read (`chars`, for its record; from-markdown.js takes it off once
+   * it has made the record); and the value's words between its quotes (`setting-words`), which the walk of the
+   * source's parts draws as a tag's words where the setting is content.
+   */
   function argumentConstructs(attrList) {
     const parts = []
     let n = 0
@@ -117,7 +126,8 @@
       else if (a.t === 'pos') parts.push(part('positional', start, end, { n: n++ }))
       else if (a.t === 'kwarg') {
         parts.push(part('setting-name', start, along(start, a.k.length)))
-        parts.push(part('setting-value', along(start, a.k.length + 1), end))
+        parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, chars: a.at }))
+        parts.push(part('setting-words', a.inside.start, a.inside.end, { name: a.k }))
       }
     }
     return parts
@@ -582,7 +592,7 @@ AtRef     = "@" v:Identifier      { return { t: 'atref', v, loc: location() } }
 Class     = "." v:TagName         { return { t: 'class', v, loc: location() } }
 BoolTrue  = "+" k:TagName         { return { t: 'bool', k, v: true, loc: location() } }
 BoolFalse = "-" k:TagName         { return { t: 'bool', k, v: false, loc: location() } }
-Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v, loc: location() } }
+Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, loc: location() } }
 
 BracketedList
   = "[" _ items:ListItems _ "]"   { return { t: 'pos', v: items, loc: location() } }
@@ -618,7 +628,9 @@ EscapedListItemChar
   = "\\" c:[,]          { return c }
   / [^,\[\] \t\r\n]    { return text() }
 
-Value = QuotedStringValue / UnquotedValue
+// A setting's value, with where the grammar read each of its characters (`at`, offsets in the text it reads), for the
+// value's record (recursive-content-spec.md, "valuePlaces"), and where its words stand between its quotes (`inside`).
+Value = QuotedValue / u:UnquotedValue { const loc = location(); return { text: u, at: Array.from(u, (_, i) => loc.start.offset + i), inside: { start: loc.start, end: loc.end } } }
 
 // UnquotedValue is the unquoted value in keyword position (after `=`). It is
 // identical to Identifier EXCEPT the first character may also be `#` or `.`, so
@@ -640,6 +652,15 @@ QuotedStringValue
 
 DoubleQuotedChar = "\\" c:["\\] { return c } / c:[^"\n] { return c }
 SingleQuotedChar = "\\" c:['\\] { return c } / c:[^'\n] { return c }
+
+// A setting's quoted value, read by the same characters as QuotedStringValue, with where each was read: the character
+// an escape stands for stands where the file has it, after its backslash (escape-rules-spec.md, "Escapes in attributes").
+QuotedValue
+  = '"' v:DoubleQuotedUnit* '"' { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } }
+  / "'" v:SingleQuotedUnit* "'" { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } }
+
+DoubleQuotedUnit = c:DoubleQuotedChar { return { c, at: location().end.offset - 1 } }
+SingleQuotedUnit = c:SingleQuotedChar { return { c, at: location().end.offset - 1 } }
 
 // ─── Identifier ────────────────────────────────────────────────────────────
 //

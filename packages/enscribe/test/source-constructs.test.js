@@ -23,7 +23,9 @@ function marks(text) {
   for (const c of all) {
     if (c.kind === 'error' && /^(<|\^\{|_\{)/.test(text.slice(c.from, c.to))) { out.push([c.from, c.to]); continue; }
     if (c.kind !== 'tag') continue;
-    const own = all.filter((w) => WORDS.has(w.kind) && w.from >= c.from && w.to <= c.to).sort((a, b) => a.from - b.from)[0];
+    // Its own words end where its closer begins: the words of a tag inside them end before, and so do the words of a
+    // setting that is content, inside its opening.
+    const own = all.filter((w) => WORDS.has(w.kind) && w.from >= c.from && w.to <= c.to).sort((a, b) => b.to - a.to || a.from - b.from)[0];
     if (!own) { out.push([c.from, c.to]); continue; }
     if (own.from > c.from) out.push([c.from, own.from]);
     if (c.to > own.to) out.push([own.to, c.to]);
@@ -111,14 +113,15 @@ export async function run() {
   const OPENING = new Set(['bracket', 'tag-name', 'sign', 'id', 'class', 'flag', 'setting-name', 'setting-value', 'reference-key', 'format-word', 'address', 'bar']);
   for (const [what, text, want] of [
     ['every kind of argument', 'A <fig #fig:cup .wide -numbered src=a.png width=50% | A cup.> here',
-      ['bracket:<', 'tag-name:fig', 'id:#fig:cup', 'class:.wide', 'flag:-numbered', 'setting-name:src', 'setting-value:a.png', 'setting-name:width', 'setting-value:50%', 'bar:|', 'bracket:>']],
+      ['bracket:<', 'tag-name:fig', 'id:#fig:cup', 'class:.wide', 'flag:-numbered', 'setting-name:src', 'setting-value:=a.png', 'setting-name:width', 'setting-value:=50%', 'bar:|', 'bracket:>']],
     ['a reference key', 'See <ref @fig:cup>.', ['bracket:<', 'tag-name:ref', 'reference-key:@fig:cup', 'bracket:>']],
     ['a format word, by the vocabulary', '<table csv | a,b>', ['bracket:<', 'tag-name:table', 'format-word:csv', 'bar:|', 'bracket:>']],
     ['an address, by the vocabulary', 'A <a https://x.org | link>.', ['bracket:<', 'tag-name:a', 'address:https://x.org', 'bar:|', 'bracket:>']],
     ['a positional word the vocabulary does not describe is a format word', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'format-word:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
     ['a word a tag lists as a flag, written bare', '<details open | x>', ['bracket:<', 'tag-name:details', 'flag:open', 'bar:|', 'bracket:>']],
-    ['a quoted value, its marks with it', '<fig caption="A | b" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:caption', 'setting-value:"A | b"', 'bar:|', 'bracket:>']],
-    ['a self-closing tag', '<fig src=a.png />', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:a.png', 'bracket:/>']],
+    ['a quoted value that is not content, its marks with it', '<fig src="a | b.png" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:="a | b.png"', 'bar:|', 'bracket:>']],
+    ['a quoted value that is content: its = and quotes', '<fig caption="A | b" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:caption', 'setting-value:="', 'setting-value:"', 'bar:|', 'bracket:>']],
+    ['a self-closing tag', '<fig src=a.png />', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:=a.png', 'bracket:/>']],
     ['signs', '<# Title #> and <$ x $> and <^ note> and x^{2}', ['sign:<#', 'sign:#>', 'sign:<$', 'sign:$>', 'sign:<^', 'bracket:>', 'sign:^{', 'sign:}']],
     ['in a table\'s cell the bar is written \\|', '| a |\n|---|\n| <b \\| x> |', ['bracket:<', 'tag-name:b', 'bar:\\|', 'bracket:>']],
   ]) assert.deepEqual(parts(text, OPENING), want, what);
@@ -198,6 +201,33 @@ export async function run() {
     assert.ok(parts(rows, new Set(['md-mark'])).includes('md-mark:|'), 'indented rows of a <table md> are a table\'s rows');
     assert.deepEqual(constructsOf(rows).filter((c) => WORDS.has(c.kind)).map((c) => c.kind), ['tag-words'], 'a <table md>\'s rows are words, not data');
     console.log('PASS: source-constructs — what the review found: a tag with no content, a quotation\'s > under a tag, an opening across lines in a container, a fence with no closer, a <table md>\'s rows');
+  }
+
+  // ── Inside a setting that is content: a tag's words (reply 34) ──
+  {
+    const kinds = new Set(['setting-name', 'setting-value', 'tag-words', 'md-mark', 'md-emphasis', 'md-math', 'tag', 'bracket', 'tag-name', 'reference-key', 'bar']);
+    const fig = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <ref @tab:b>" />';
+    assert.deepEqual(parts(fig, kinds), [
+      'tag:' + fig, 'bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:=a.png', 'setting-name:caption', 'setting-value:="',
+      'tag-words:Cost in $\\alpha$ *units*, see <ref @tab:b>', 'md-mark:$', 'md-math:\\alpha', 'md-mark:$', 'md-mark:*', 'md-emphasis:units', 'md-mark:*',
+      'tag:<ref @tab:b>', 'bracket:<', 'tag-name:ref', 'reference-key:@tab:b', 'bracket:>', 'setting-value:"', 'bracket:/>',
+    ], 'a caption setting: its = and quotes as the setting, its words as a tag\'s, a mark a mark, a tag a tag');
+    // The same caption written after the bar: the same parts inside.
+    const after = '<fig src=a.png | Cost in $\\alpha$ *units*, see <ref @tab:b>>';
+    const md = (text) => parts(text, new Set(['md-mark', 'md-emphasis', 'md-math', 'reference-key']));
+    assert.deepEqual(md(after), md(fig), 'the same caption after the bar has the same marks inside');
+    assert.deepEqual(parts('<theorem name="Bound on $x$" | Text.>', new Set(['setting-value', 'tag-words', 'md-mark', 'md-math'])),
+      ['setting-value:="', 'tag-words:Bound on $x$', 'md-mark:$', 'md-math:x', 'md-mark:$', 'setting-value:"', 'tag-words: Text.'], 'a theorem\'s name setting');
+    assert.deepEqual(parts('<fig src="C:\\dir\\a.png" | x>', new Set(['setting-value', 'tag-words'])), ['setting-value:="C:\\dir\\a.png"', 'tag-words: x'], 'a setting that is not content: one look for its whole value');
+    // Where the file spells a value's quotes otherwise, the parts follow the file (review, 1 and 2): a caption inside a
+    // caption, its quotes escaped; a caption in a table's cell, its bar written \|; a tag's > just before an escape.
+    const kinds2 = new Set(['setting-value', 'tag-words', 'bar', 'bracket']);
+    assert.deepEqual(parts('<fig src=a.png caption="See <fig src=b.png caption=\\"in\\" />" />', new Set(['setting-value', 'tag-words'])),
+      ['setting-value:=a.png', 'setting-value:="', 'tag-words:See <fig src=b.png caption=\\"in\\" />', 'setting-value:=b.png', 'setting-value:=\\"', 'tag-words:in', 'setting-value:\\"', 'setting-value:"'], 'a caption inside a caption');
+    assert.deepEqual(parts('| h |\n|---|\n| <fig src=a.png caption="A"\\| x> |\n', kinds2),
+      ['bracket:<', 'setting-value:=a.png', 'setting-value:="', 'tag-words:A', 'setting-value:"', 'bar:\\|', 'tag-words: x', 'bracket:>'], 'a caption in a table\'s cell, before its bar');
+    assert.ok(!parts('<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />', kinds2).includes('bracket:>\\'), 'a tag\'s > just before an escaped quote is the > alone');
+    console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting');
   }
 
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──

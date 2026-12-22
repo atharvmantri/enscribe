@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Number only what is labelled (#499)"
+                          "value": "Number only what is labelled (#499)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 62,
+                              "offset": 61
+                            }
+                          }
                         }
                       ]
                     }
@@ -1564,7 +1576,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A table with an id is numbered."
+                          "value": "A table with an id is numbered.",
+                          "position": {
+                            "start": {
+                              "line": 32,
+                              "column": 30,
+                              "offset": 881
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 61,
+                              "offset": 912
+                            }
+                          }
                         }
                       ]
                     },
@@ -1654,7 +1678,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "A table with no id is not numbered."
+                          "value": "A table with no id is not numbered.",
+                          "position": {
+                            "start": {
+                              "line": 38,
+                              "column": 20,
+                              "offset": 974
+                            },
+                            "end": {
+                              "line": 38,
+                              "column": 55,
+                              "offset": 1009
+                            }
+                          }
                         }
                       ]
                     },
@@ -2039,7 +2075,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "A labelled box"
+                          "value": "A labelled box",
+                          "position": {
+                            "start": {
+                              "line": 54,
+                              "column": 24,
+                              "offset": 1343
+                            },
+                            "end": {
+                              "line": 54,
+                              "column": 38,
+                              "offset": 1357
+                            }
+                          }
                         }
                       ]
                     },
@@ -2126,7 +2174,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "An unlabelled box"
+                          "value": "An unlabelled box",
+                          "position": {
+                            "start": {
+                              "line": 56,
+                              "column": 15,
+                              "offset": 1397
+                            },
+                            "end": {
+                              "line": 56,
+                              "column": 32,
+                              "offset": 1414
+                            }
+                          }
                         }
                       ]
                     },

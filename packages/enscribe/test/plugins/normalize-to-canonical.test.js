@@ -76,7 +76,7 @@ export function run() {
     // tree, so identical trees ⇒ identical archival source.
     // Places are left out: a node's `position`, its parts' (`constructs`) and its words' (`contentPlaces`), which say
     // where the two spellings stand, not what they are.
-    const stripPos = (n) => JSON.stringify(n, (k, v) => (['position', 'constructs', 'contentPlaces'].includes(k) ? undefined : v));
+    const stripPos = (n) => JSON.stringify(n, (k, v) => (['position', 'constructs', 'contentPlaces', 'valuePlaces'].includes(k) ? undefined : v));
     const firstFig = (tree) => {
       let found = null;
       (function walk(nodes) {

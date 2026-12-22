@@ -16,7 +16,7 @@
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { getContentHandler, HANDLER_WORDS } from '../../core/dsl-registry.js';
 import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
-import { canonicalTagname, isBareFlag, writtenFormatWord } from '../plugins/normalize-to-canonical.js';
+import { canonicalTagname, isBareFlag, writtenFormatWord, contentAttributesOf } from '../plugins/normalize-to-canonical.js';
 import { LIST_TAGNAME } from '../plugins/list-structuring.js';
 
 /**
@@ -63,6 +63,21 @@ export function sourceConstructs(tree, { read } = {}) {
 
   const words = (node) => `tag-${wordsOf(node).words}`;
 
+  /** Whether the vocabulary marks a setting of this tag as content (`role: content`), as the reading asks it. */
+  const isContent = (node, name) => contentAttributesOf(node.tagname).some(([attribute]) => attribute === name);
+  /**
+   * A setting that is content (reply 34): its `=` and its quotes keep the setting's look, the words between them (the
+   * grammar's `setting-words` part, placed as every part is) are a tag's words; what was read from them is walked with
+   * the tag's content.
+   */
+  function contentSetting(node, part) {
+    const words = node.constructs.find((p) => p.kind === 'setting-words' && p.name === part.name);
+    if (!words) { span('setting-value', part.start, part.end); return; }
+    span('setting-value', part.start, words.start);
+    span('tag-words', words.start, words.end);
+    span('setting-value', words.end, part.end);
+  }
+
   function positional(node, part) {
     const name = canonicalTagname(node.tagname);
     const entry = VOCABULARY[name];
@@ -93,6 +108,8 @@ export function sourceConstructs(tree, { read } = {}) {
     } else if (node.type === 'enscribeTag') {
       if (position) span('tag', position.start, position.end);
       for (const part of node.constructs ?? []) {
+        if (part.kind === 'setting-words') continue;
+        if (part.kind === 'setting-value' && isContent(node, part.name)) { contentSetting(node, part); continue; }
         const kind = part.kind === 'words' ? words(node) : part.kind === 'positional' ? positional(node, part) : part.kind;
         span(kind, part.start, part.end);
         if (part.kind === 'tag-name' && !known(node.tagname) && !node.constructs.some((p) => p.kind === 'sign')) {
@@ -108,6 +125,8 @@ export function sourceConstructs(tree, { read } = {}) {
     }
     for (const child of node.children ?? []) walk(child);
     if (Array.isArray(node.content)) for (const child of node.content) walk(child);
+    // What a tag whose body is kept as written carries beside it: a caption read from its setting, a table's <caption>.
+    if (Array.isArray(node.parts)) for (const child of node.parts) walk(child);
   }
 
   /**

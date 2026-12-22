@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Minipage outbound references (#115)"
+                          "value": "Minipage outbound references (#115)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 62,
+                              "offset": 61
+                            }
+                          }
                         }
                       ]
                     }
@@ -404,7 +416,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A box that references the document"
+                          "value": "A box that references the document",
+                          "position": {
+                            "start": {
+                              "line": 11,
+                              "column": 38,
+                              "offset": 328
+                            },
+                            "end": {
+                              "line": 11,
+                              "column": 72,
+                              "offset": 362
+                            }
+                          }
                         }
                       ]
                     }

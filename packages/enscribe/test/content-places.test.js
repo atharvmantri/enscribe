@@ -37,12 +37,14 @@ const where = (node) => (node?.position ? `${fmt(node.position.start)}-${fmt(nod
 
 // ─── The tree, at every depth ────────────────────────────────────────────────
 
-/** Every node of a read tree: children, a tag's content, a box's run, a Markdown table's cells. */
+/** Every node of a read tree: children, a tag's content, what it carries beside a body kept as written (`parts`), a
+ *  box's run, a Markdown table's cells. */
 function* nodes(node) {
   if (!node || typeof node !== 'object') return;
   yield node;
   for (const child of node.children ?? []) yield* nodes(child);
   if (Array.isArray(node.content)) for (const item of node.content) yield* nodes(item);
+  if (Array.isArray(node.parts)) for (const item of node.parts) yield* nodes(item);
   for (const child of node.minipageResolved ?? []) yield* nodes(child);
   const cells = node._parsedCells;
   if (cells) for (const row of [cells.headers ?? [], ...(cells.rows ?? [])]) for (const cell of row) for (const child of cell.inline ?? []) yield* nodes(child);
@@ -85,6 +87,12 @@ function levels(source, seen) {
   (function level(text, parser) {
     const tree = parser.parse(text);
     (function walk(node) {
+      // Each setting's value, by its own record (recursive-content-spec.md, "valuePlaces").
+      if (node.type === 'enscribeTag' && node.kwargs) {
+        for (const [name, value] of Object.entries(node.kwargs)) {
+          if (typeof value === 'string' && value !== '') seen({ ...node, tagname: `${node.tagname} ${name}=` }, value, text, node.valuePlaces?.[name] && ((i) => placeOf(node.valuePlaces[name], i)), 'value');
+        }
+      }
       if (holdsWords(node)) {
         const record = node.contentPlaces;
         seen(node, wordsOf(node), text, record && ((i) => placeOf(record, i)));
@@ -298,6 +306,46 @@ export async function run() {
     console.log('PASS: content-places — a record holds its own words\' lines only');
   }
 
+  // ── What is read from a setting that is content stands where the file has it (reply 34; recursive-content-spec.md,
+  // "valuePlaces"): a caption's mathematics, emphasis and reference; after escaped quotes; in a quotation over two
+  // lines; in a table's cell, where the table's `\|` is taken off; and a message about it names its line. ──
+  {
+    const at = (source, piece) => { const tree = watchedReading(source); return (test) => where(find(tree, test)) === span(source, piece); };
+    {
+      const source = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <ref @tab:b>" />\n';
+      const is = at(source, '<ref @tab:b>');
+      assert.ok(is(tag('ref')), `the reference in a caption stands where the file has it`);
+      assert.ok(at(source, '$\\alpha$')((n) => n.type === 'inlineMath'), 'and its mathematics');
+      assert.ok(at(source, '*units*')((n) => n.type === 'emphasis'), 'and its emphasis');
+    }
+    {
+      const source = '<fig src=a.png caption="The \\"best\\" <b | cup>" />\n';
+      assert.ok(at(source, '<b | cup>')(tag('b')), 'a tag after escaped quotes stands where the file has it');
+    }
+    {
+      // An end just before an escaped quote stands after its last character, not after the backslash (review, 1).
+      const source = '<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />\n';
+      assert.ok(at(source, '<b | yes>')(tag('b')), 'a tag that ends just before an escaped quote ends where its > is');
+      const emphasis = '<fig src=a.png caption="Say \\"*no*\\"" />\n';
+      assert.ok(at(emphasis, '*no*')((n) => n.type === 'emphasis'), 'so does emphasis');
+    }
+    {
+      const source = '> <aside #a\n> title="See <ref @x>" | words>\n';
+      assert.ok(at(source, '<ref @x>')(tag('ref')), 'in a title on the second line of a quotation');
+    }
+    {
+      const source = '| h |\n|---|\n| <fig src=a.png caption="a \\| <b \\| c>" /> |\n';
+      assert.ok(at(source, '<b \\| c>')(tag('b')), 'in a caption in a table\'s cell');
+    }
+    {
+      const source = '<fig #fig:a src=a.png caption="Cost, see <ref @tab:nope>." />\n\nText.\n';
+      const { messages } = render(source);
+      const message = messages.find((m) => /tab:nope/.test(String(m.reason)));
+      assert.equal(message?.place && where({ position: message.place }), span(source, '<ref @tab:nope>'), 'the message about it names its line and column');
+    }
+    console.log('PASS: content-places — what is read from a setting that is content stands where the file has it, and a message about it names its line');
+  }
+
   // ── The check on every stored document ──
   // Each tag's words, sliced at the places its record gives, are exactly the words the parser kept, at every depth:
   // each level as its parse leaves it, in the text it was read from, before the reading moves it and reads its words (it
@@ -310,19 +358,28 @@ export async function run() {
     const files = ['../../../docs-source', 'fixtures', '../../cli/test/fixtures'].flatMap((dir) => under(join(HERE, dir)));
     assert.ok(files.length > 100, `the stored documents are found: ${files.length}`);
     const differ = [];
-    let tags = 0, characters = 0, kept = 0, bounded = 0, places = 0;
+    let tags = 0, values = 0, characters = 0, kept = 0, bounded = 0, places = 0, fromSettings = 0;
     const OPENS = { shortcut: /^[\^_]\{/ };
     for (const file of files) {
       const source = readFileSync(file, 'utf8');
       const name = file.split('/').slice(-2).join('/');
-      levels(source, (node, words, text, place) => {
-        tags += 1;
-        if (!place) { differ.push(`${name}: <${node.tagname ?? node.type}> has no record of where its words stand`); return; }
+      levels(source, (node, words, text, place, what) => {
+        if (what === 'value') values += 1; else tags += 1;
+        if (!place) { differ.push(`${name}: <${node.tagname ?? node.type}> has no record of where its ${what === 'value' ? 'value' : 'words'} stand${what === 'value' ? 's' : ''}`); return; }
         const found = wordsAgainst(text, words, place);
         characters += found.characters;
         for (const d of found) differ.push(`${name}: <${node.tagname ?? node.type}> ${d}`);
       });
       const tree = watchedReading(source);
+      // What was read from a setting that is content: the child of its name has no place of its own (it is the
+      // setting's, not written as a tag), and each node read into it stands where the file has it.
+      for (const n of nodes(tree)) {
+        if (n.type !== 'enscribeTag' || n.position || !Array.isArray(n.content)) continue;
+        for (const read of n.content.flatMap((c) => [...nodes(c)])) {
+          fromSettings += 1;
+          if (!read.position) differ.push(`${name}: a ${read.type} read from <${n.tagname}> has no place`);
+        }
+      }
       for (const n of nodes(tree)) {
         for (const p of [n.position?.start, n.position?.end]) {
           if (!p) continue;
@@ -341,7 +398,8 @@ export async function run() {
       }
     }
     assert.deepEqual(differ.slice(0, 12), [], `every tag's words stand where its record says (${differ.length} differ)`);
-    console.log(`PASS: content-places — ${files.length} stored documents: ${tags} tags' words (${characters} characters) stand where their records say, as each is read; ${bounded} tags stand on their signs in the file, ${kept} keep a record that slices their words from it; ${places} places are the file's own`);
+    assert.ok(values > 0 && fromSettings > 0, `settings are read (${values} values, ${fromSettings} nodes from settings)`);
+    console.log(`PASS: content-places — ${files.length} stored documents: ${tags} tags' words and ${values} settings' values (${characters} characters) stand where their records say, as each is read; ${bounded} tags stand on their signs in the file, ${kept} keep a record that slices their words from it; ${fromSettings} nodes read from settings that are content each have a place; ${places} places are the file's own`);
   }
 }
 
