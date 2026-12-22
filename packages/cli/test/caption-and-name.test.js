@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['export']);
+const NOT_YET = new Set(['export', 'line']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
@@ -434,6 +434,33 @@ export function run_tests() {
       assert.doesNotMatch(html, /The main loop/);
       assert.ok(messages.some((m) => /code block/i.test(String(m.reason)) && new RegExp(attr).test(String(m.reason))), `${attr}: ${messages.map((m) => m.reason).join(' | ')}`);
     }
+  });
+
+  // ── A caption of one paragraph on its label's line, for every exhibit (ruled 2026-12-18, reply 55) ──
+  // The caption's words follow the label in the caption element, with no <p> of their own.
+  const onTheLine = (html, label) => new RegExp(`<(figcaption|caption)>(<[a-z-]+-label>${label.replace('.', '\\.')}</[a-z-]+-label>)?\\s*Words here\\.\\s*</(figcaption|caption)>`).test(html);
+  // A table's holds since #859: it guards the rule.
+  const ONE_LINE = [
+    ['a figure', '<fig #fig:a src=a.png caption="Words here." />\n', 'Figure 1.'],
+    ['a table', '<table csv #tab:a caption="Words here." |\na,b\n1,2\n>\n', 'Table 1.', 'reading'],
+    ['a drawing', '<svg #fig:s viewBox="0 0 10 10" caption="Words here.">\n<circle cx="5" cy="5" r="4"></circle>\n</svg>\n', 'Figure 1.'],
+    ['a diagram', '<diagram mermaid #fig:d caption="Words here." |\ngraph LR\n  A --- B\n>\n', 'Figure 1.'],
+    ['a minipage', '<minipage #mp:a caption="Words here." |\nInside the box.\n>\n', 'Minipage 1.'],
+  ];
+  for (const [what, source, label, group = 'line'] of ONE_LINE) {
+    check(group, `${what}'s caption of one paragraph stands on its label's line`, () => {
+      const { html } = render(source);
+      assert.ok(onTheLine(html, label), (/<(figcaption|caption)>[\s\S]*?<\/(figcaption|caption)>/.exec(html) ?? [html.slice(0, 400)])[0]);
+    });
+  }
+  check('line', 'an unnumbered figure\'s caption of one paragraph is its words alone', () => {
+    const { html } = render('<fig src=a.png caption="Words here." />\n');
+    assert.match(html, /<figcaption>\s*Words here\.\s*<\/figcaption>/, html);
+  });
+  // It holds already: it guards the rule's other half.
+  check('reading', 'a caption of two paragraphs keeps them', () => {
+    const { html } = render('<fig #fig:a src=a.png |\n<caption |\nFirst paragraph.\n\nSecond paragraph.\n>\n>\n');
+    assert.match(html, /<figure-label>Figure 1\.<\/figure-label>\s*<p>First paragraph\.<\/p>\s*<p>Second paragraph\.<\/p>/, html);
   });
 
   // ── What the bounded review of the hand-over found ──
