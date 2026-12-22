@@ -685,16 +685,17 @@ function headingToPassThroughHN(node, file) {
 // marker is minted. (A bracket link, an image, a reference link and a definition
 // line are never nodes: the reader does not read them, shorthand-syntax.md.)
 
+// Each keeps the place of the Markdown it is made from (#868), as inline code does.
 function liftEmphasis(node) {
-  return makeTag('i', node.children ?? []);
+  return standingWhere(node, makeTag('i', node.children ?? []));
 }
 
 function liftStrong(node) {
-  return makeTag('b', node.children ?? []);
+  return standingWhere(node, makeTag('b', node.children ?? []));
 }
 
 function liftDelete(node) {
-  return makeTag('s', node.children ?? []);
+  return standingWhere(node, makeTag('s', node.children ?? []));
 }
 
 function liftInlineCode(node) {
