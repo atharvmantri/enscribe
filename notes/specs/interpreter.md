@@ -1027,9 +1027,12 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    its `src="@id"` names, from the store (`resolveAssetReference`), with the dataset's words or the
    file its `src=` names. A use of the store that is not a dataset (no such name, a picture, Markdown
    rows) becomes the store's asset warning (`notes/specs/data-store.md`, Piece 2) and is not read.
-2. **The reader** of its format: Papa Parse for CSV and TSV (`skipEmptyLines: 'greedy'`: a blank line,
-   or one of spaces, is not a row), the platform's JSON reader, js-yaml. A byte-order mark at the
-   start of the data is removed first.
+2. **The reader** of its format: Papa Parse for CSV and TSV (`skipEmptyLines: 'greedy'`: a line with
+   no content, blank, of spaces or of empty values, is not a row; each value is trimmed), the
+   platform's JSON reader, js-yaml. A byte-order mark at the start of the data is removed first.
+   Papa Parse hands the rows over one at a time (its `step` option), each with the errors met in
+   it, and the read counts them as they come: that count is the row's number in every message, so
+   a skipped line is not counted and a value holding a line break is one row.
 3. **The rows**, carried as `node._parsedCells = { headers, rows, flags }`, the shape a Markdown table
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >

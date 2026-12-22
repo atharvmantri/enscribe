@@ -403,8 +403,15 @@ Enscribe cannot tell the format of yields.dat. Write it on the table: `<table cs
 `notes/specs/idioms.md`): a value in double quotes may hold the delimiter, a line break, or a
 doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list with one record
 or one list for each row. A byte-order mark at the start of the data is removed before any format is
-read. **A blank line in the data is not a row**, nor is a line that holds only spaces (Papa Parse's
-`skipEmptyLines: 'greedy'`).
+read. **A blank line in the data is not a row.** Papa Parse's setting for this
+(`skipEmptyLines: 'greedy'`) skips every line with no content: a blank line, a line of spaces, and
+a line of empty values such as `,,` (a row Enscribe kept before, as a row of empty cells). Spaces at
+the start and end of a value are dropped, in a quoted value too: a page never showed them, and
+`parse-columns` names a column by its header without them. A quote starts a quoted value only as
+the value's first character, as the CSV standard says: in `label, "x, y"` the space comes first,
+so the quotes are text and the row has three values, `label`, `"x` and `y"`. Write
+`label,"x, y"` for two. (Before this, Enscribe skipped the space, #271; Papa Parse does not, and a
+row that comes out longer than the header is flagged, below.)
 
 **Rows are counted from 1, the header row first** (the first row, under `-headers`). A blank line
 is not counted. Where no value holds a line break and no line is blank, a row's number is its line
@@ -421,6 +428,10 @@ table keeps its caption, its label and its number. The words:
 
 - a quote that is never closed: "Table: a quote opened in row 2 is never closed."
 - a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote."
+- any other error Papa Parse reports: "Table: in row 2, the CSV reader reports: " and its words.
+
+Papa Parse may report one fault more than once in the same row (an `InvalidQuotes` for each quote
+it meets after the first); each different message is said once.
 - a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
 - a file that cannot be found: "Table: Enscribe cannot find the file data/yields.csv."
