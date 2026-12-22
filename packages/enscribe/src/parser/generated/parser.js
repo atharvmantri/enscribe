@@ -413,7 +413,7 @@ function peg$parse(input, options) {
   var peg$r12 = /^[ \t\r\n]/;
   var peg$r13 = /^[,]/;
   var peg$r14 = /^[^,[\] \t\r\n]/;
-  var peg$r15 = /^[#.]/;
+  var peg$r15 = /^[#.\-+@]/;
   var peg$r16 = /^["\\]/;
   var peg$r17 = /^[^"\n]/;
   var peg$r18 = /^['\\]/;
@@ -474,7 +474,7 @@ function peg$parse(input, options) {
   var peg$e49 = peg$classExpectation([" ", "\t", "\r", "\n"], false, false);
   var peg$e50 = peg$classExpectation([","], false, false);
   var peg$e51 = peg$classExpectation([",", "[", "]", " ", "\t", "\r", "\n"], true, false);
-  var peg$e52 = peg$classExpectation(["#", "."], false, false);
+  var peg$e52 = peg$classExpectation(["#", ".", "-", "+", "@"], false, false);
   var peg$e53 = peg$literalExpectation("\"", false);
   var peg$e54 = peg$literalExpectation("'", false);
   var peg$e55 = peg$classExpectation(["\"", "\\"], false, false);

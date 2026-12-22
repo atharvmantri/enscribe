@@ -71,7 +71,7 @@ export async function run() {
     ['in a comment neither', '<!-- <b | x> --> after', []],
     ['an escaped < begins nothing', 'A \\<b | x> b', []],
     // What the review found (each the parser's reading, by a probe of it).
-    ['an opening that ends its line, in a line of text, is a tag of its own', 'This is the <em>\nimportant</em> point.', ['<em>']],
+    ['#810: an opening that ends its line inside a sentence holds the words up to its closer', 'This is the <em>\nimportant</em> point.', ['<em>', '</em>']],
     ['an opening alone on its line ends at a closer that begins a line', '<aside>\nSome words.</aside>\n\nAfter.', ['<aside>']],
     ['in a quotation, a line\'s own > is the quotation\'s', '> A <b | bold\n> words> end', ['<b |', '>']],
     ['an opening over two lines of a quotation', '> A quote <cite @key, p. 3;\n> @other> ends.', ['<cite @key, p. 3;\n> @other>']],

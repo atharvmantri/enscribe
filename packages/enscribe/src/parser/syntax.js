@@ -1416,11 +1416,21 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
     /** @param {Code} code — the char AFTER the opening `>` */
     function afterOpenGt(code) {
       if (markdownLineEnding(code)) {
-        // In a line (text position), only an opener that stands alone on its line has a multi-line
-        // content (#596): that of a tag that sits in a line of text, which is part of a paragraph. Any
-        // other `>` ending a line is a short-form opener (`<ref @tab:x>` ending a line): reject so the
-        // named-tag tokenizer claims it.
-        if (!multiLine) return atLineStart ? beginLineContent(code) : nok(code)
+        // In a line (text position), an opener that stands alone on its line holds its paragraph open up to a
+        // closer at the start of a later line (#596): that of a tag that sits in a line of text. An opener that
+        // ends a line it did not begin (words before it, none after) is read as one with words after it (#810):
+        // its content goes on past the line ending to a closer later in its paragraph, and with none there the
+        // construct is rejected, so the named-tag tokenizer claims the opener as a tag with no content
+        // (`<ref @tab:x>` ending a line). The line-by-line reading of the paragraph's extent does not wait on it.
+        if (!multiLine) {
+          if (atLineStart) return beginLineContent(code)
+          if (self._enscribeReadingLines) return nok(code)
+          effects.exit('enscribeLongFormOpen')
+          effects.enter('lineEnding')
+          effects.consume(code)
+          effects.exit('lineEnding')
+          return nextLineContent
+        }
         // Multi-line path: opener `>` followed by a line ending. Close detection happens at
         // each subsequent line start.
         effects.exit('enscribeLongFormOpen')
@@ -1646,10 +1656,32 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       return content
     }
 
-    /** @param {Code} code */
+    /** @param {Code} code — the char after a closer at the start of a later line */
     function afterClose(code) {
       effects.exit('enscribeLongFormTag')
-      return ok(code)
+      // At block position words may follow the closer on its line (#811): they are read as if they began the next
+      // line, by the parser's flow constructs, as the flow reader reads a line (a heading, a table, a sign, a comment,
+      // or the paragraph, the last of them), and the lines after them go on with them. A construct on lines of its own
+      // ends at a line ending (Markdown's flow takes the next character for one, and lost it here), so they are read
+      // here; spaces or tabs before them are part of neither. In a line, words after the closer go on in the paragraph
+      // the tag stands in.
+      if (!multiLine || code === null || markdownLineEnding(code)) return ok(code)
+      if (markdownSpace(code)) {
+        effects.enter('whitespace')
+        return spaceAfterClose(code)
+      }
+      return effects.attempt(self.parser.constructs.flow, ok, ok)(code)
+    }
+
+    /** @param {Code} code */
+    function spaceAfterClose(code) {
+      if (markdownSpace(code)) {
+        effects.consume(code)
+        return spaceAfterClose
+      }
+      effects.exit('whitespace')
+      if (code === null || markdownLineEnding(code)) return ok(code)
+      return effects.attempt(self.parser.constructs.flow, ok, ok)(code)
     }
 
     // ── In a line: an opener alone on its line, its closer at the start of a later line (#596) ──
