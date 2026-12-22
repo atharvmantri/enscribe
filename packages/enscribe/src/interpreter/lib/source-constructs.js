@@ -81,9 +81,13 @@ export function sourceConstructs(tree, { read } = {}) {
 
   /** What the author wrote in a tag whose words a run of its own reads (a box, a `<table md>`), read, placed, walked. */
   function inside(node) {
-    const { run } = wordsOf(node);
-    if (!read || !run || typeof node.content !== 'string' || !node.contentPlaces) return;
-    const tree = read(node.content, node.contentPlaces, run);
+    readAndWalk(node.content, node.contentPlaces, wordsOf(node).run);
+  }
+
+  /** Text the author wrote that a run of its own reads: read by that run, placed by `places`, walked. */
+  function readAndWalk(text, places, run) {
+    if (!read || !run || typeof text !== 'string' || !places) return;
+    const tree = read(text, places, run);
     for (const child of tree.children ?? []) walk(child);
   }
 
@@ -113,7 +117,10 @@ export function sourceConstructs(tree, { read } = {}) {
     } else {
       for (const part of node.constructs ?? []) span(part.kind, part.start, part.end);
       const kind = MARKDOWN_WORDS[node.type];
-      if (kind && position) markdownWords(node, kind);
+      // A fence's language is its word (`lang`): an example of Enscribe in it is read, as in a box, where it stands.
+      const byLanguage = node.type === 'code' ? wordsOfLanguage(node.lang) : null;
+      if (byLanguage) readAndWalk(node.value, node.contentPlaces, byLanguage.run);
+      else if (kind && position) markdownWords(node, kind);
       if (node.type === 'html' && position) span(/^<!--/.test(node.value ?? '') ? 'comment' : 'raw-html', position.start, position.end);
     }
     for (const child of node.children ?? []) walk(child);
