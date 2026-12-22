@@ -1818,27 +1818,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "An African elephant photographed in Tanzania.",
-                              "position": {
-                                "start": {
-                                  "line": 46,
-                                  "column": 51,
-                                  "offset": 1207
-                                },
-                                "end": {
-                                  "line": 46,
-                                  "column": 96,
-                                  "offset": 1252
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "An African elephant photographed in Tanzania.",
                           "position": {
                             "start": {
                               "line": 46,
@@ -1911,27 +1892,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A scatter plot (stand-in for a second numbered figure).",
-                              "position": {
-                                "start": {
-                                  "line": 50,
-                                  "column": 47,
-                                  "offset": 1366
-                                },
-                                "end": {
-                                  "line": 50,
-                                  "column": 102,
-                                  "offset": 1421
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A scatter plot (stand-in for a second numbered figure).",
                           "position": {
                             "start": {
                               "line": 50,
@@ -2006,27 +1968,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Another elephant (stand-in for an unnumbered labeled figure).",
-                              "position": {
-                                "start": {
-                                  "line": 54,
-                                  "column": 57,
-                                  "offset": 1551
-                                },
-                                "end": {
-                                  "line": 54,
-                                  "column": 118,
-                                  "offset": 1612
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "Another elephant (stand-in for an unnumbered labeled figure).",
                           "position": {
                             "start": {
                               "line": 54,

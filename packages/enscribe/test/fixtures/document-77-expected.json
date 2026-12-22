@@ -896,27 +896,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A scatter plot of the results.",
-                              "position": {
-                                "start": {
-                                  "line": 14,
-                                  "column": 35,
-                                  "offset": 424
-                                },
-                                "end": {
-                                  "line": 14,
-                                  "column": 65,
-                                  "offset": 454
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A scatter plot of the results.",
                           "position": {
                             "start": {
                               "line": 14,

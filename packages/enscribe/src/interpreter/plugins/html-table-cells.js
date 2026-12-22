@@ -48,14 +48,36 @@ export function enscribeHtmlTableCells() {
   };
 }
 
-/** The #108 visitor: guards itself (no-format, unstamped, grid-shaped) and stamps. */
-export function stampHtmlTable(node) {
-  if (node.positional?.[0]) return;            // data-format table → #21's job
-  if (node._htmlTable || node._parsedCells) return; // already structured
-  const content = typeof node.content === 'string' ? node.content : '';
-  if (!/<tr[\s/>]/i.test(content)) return;     // not a grid → raw passthrough, unchanged
+/**
+ * A table written in HTML: no format word (a data-format table is #21's job), and a body that holds rows (`<tr>`; a
+ * no-format table of other raw HTML is raw passthrough).
+ *
+ * @param {object} node
+ * @returns {boolean}
+ */
+export function isHtmlGridTable(node) {
+  return node?.tagname === 'table' && !node.positional?.[0] && typeof node.content === 'string' && /<tr[\s/>]/i.test(node.content);
+}
 
-  const grid = parseHtmlGrid(content);
+/**
+ * The child a tag's body may open with, read as the tag's content attribute of that name: a table written in HTML
+ * opens with its `<caption>`, where HTML puts it (recursive-content-spec.md, "A table written in HTML"; #515). Handed
+ * to the reading (parser/recursive-content.js, which names no tag) and asked by the writer, which writes such a
+ * caption back there when an attribute cannot hold it. Null for any other tag.
+ *
+ * @param {object} node
+ * @returns {string|null}
+ */
+export function leadingChildOf(node) {
+  return isHtmlGridTable(node) ? 'caption' : null;
+}
+
+/** The #108 visitor: guards itself (a table written in HTML, unstamped) and stamps. */
+export function stampHtmlTable(node) {
+  if (!isHtmlGridTable(node)) return;
+  if (node._htmlTable || node._parsedCells) return; // already structured
+
+  const grid = parseHtmlGrid(node.content);
   if (grid.rows.length) node._htmlTable = grid;
 }
 

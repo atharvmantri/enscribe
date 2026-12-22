@@ -1753,7 +1753,7 @@ const _caption = Object.freeze({
         ],
       },
       "becomes": "children",
-      "notes": "A caption is flow content: it can hold one or several paragraphs (and\nblock content). Per the single-paragraph wrapping rule\n(notes/specs/shape-tokens.md \"Content model and single-paragraph\nwrapping\"), `contains: [block]` classifies it as flow, so a\nsingle-paragraph caption WRAPS in `<p>` — identical to the\nmulti-paragraph case, and identical across both authoring forms (the\n`<caption>` child tag and the legacy pipe-content-as-caption fallback),\nwhich both route through the one parse-time content-model gate.\n",
+      "notes": "A caption is flow content: it can hold one or several paragraphs (and\nblock content). Per the single-paragraph wrapping rule\n(notes/specs/shape-tokens.md \"Content model and single-paragraph\nwrapping\"), `contains: [block]` classifies it as flow, so a\nsingle-paragraph caption WRAPS in `<p>` — identical to the\nmulti-paragraph case, and identical across both authoring forms (the\n`<caption>` child tag and the legacy pipe-content-as-caption fallback),\nwhich both route through the one parse-time content-model gate. That\nis the tree: on the page, a caption of one paragraph stands on its\nlabel's line (\"Figure 3. Compilation flow\"), its words with no `<p>` of\ntheir own, for every exhibit; several paragraphs keep them\n(notes/specs/frameable.md, \"Rendering and the build\").\n",
     },
     "jats_counterpart": {
       "element": "caption",
@@ -3421,22 +3421,22 @@ const _fig = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<fig #fig:elephant src=elephant.jpg | An adult African elephant.>",
-        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
+        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>",
         "notes": "The simplest case. The src kwarg generates the <img>; the pipe\ncontent generates the figcaption. The alt text defaults to the\nfigcaption text when not specified explicitly. The eHTML\nelement is HTML-native <figure> (not the custom-element <fig>)\nbecause the HTML rendering surface is the HTML5 native element\nwhile the enscribe canonical name follows JATS's shorter <fig>.\n",
       },
       {
         "source": "<figure #fig:elephant src=elephant.jpg | An adult African elephant.>",
-        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
+        "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>",
         "notes": "`<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the\ntagname to `fig` early; the rendered output is the same.\n",
       },
       {
         "source": "<fig #elephant src=elephant.jpg align=right alt=\"A photograph of an elephant\" | An adult African elephant photographed in Tanzania.>",
-        "ehtml": "<figure data-align=\"right\" id=\"elephant\"><img alt=\"A photograph of an elephant\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>",
+        "ehtml": "<figure data-align=\"right\" id=\"elephant\"><img alt=\"A photograph of an elephant\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant photographed in Tanzania.</figcaption></figure>",
         "notes": "The `id` enables cross-referencing with `<ref @elephant>` (or the\ncanonical `<ref @fig:elephant>` colon-prefix form). Numbered by its\nlabel; the figcaption gets a \"Figure N.\" label span prepended.\n",
       },
       {
         "source": "<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>",
-        "ehtml": "<figure data-width=\"50%\"><img alt=\"An adult African elephant, half as wide as the column.\" src=\"elephant.jpg\" style=\"--enscribe-picture-width: 50%\"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>",
+        "ehtml": "<figure data-width=\"50%\"><img alt=\"An adult African elephant, half as wide as the column.\" src=\"elephant.jpg\" style=\"--enscribe-picture-width: 50%\"><figcaption>An adult African elephant, half as wide as the column.</figcaption></figure>",
         "notes": "`width=50%` gives the picture half the column's width; its caption\nkeeps the column's. The width rides the <img> as one custom property,\nwhich the stylesheet applies; `data-width` keeps the document's word.\nWith no label it has no number.\n",
       },
       {
@@ -3446,7 +3446,7 @@ const _fig = Object.freeze({
       },
       {
         "source": "<fig #fig:herd src=elephant.jpg caption=\"An adult African elephant.\" | Photographed in Tanzania in the dry season.>",
-        "ehtml": "<figure id=\"fig:herd\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>",
+        "ehtml": "<figure id=\"fig:herd\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>",
         "notes": "A caption given apart (`caption=`, or a <caption> child): the pipe\ncontent is the figure's body, placed after the <img> and before the\nfigcaption (#653). With no caption given apart, the same words would\nbe the caption.\n",
       },
     ],
@@ -3543,7 +3543,7 @@ const _frame = Object.freeze({
       },
       {
         "source": "<frame #fig:method-box caption=\"Workflow steps\" |\n1. Collect data.\n2. Clean.\n3. Model.\n>\n",
-        "ehtml": "<figure class=\"frameable-border\" id=\"fig:method-box\"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label><p>Workflow steps</p></figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\" id=\"fig:method-box\"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label> Workflow steps</figcaption></figure>",
         "notes": "Numbered by its label, sharing the figure counter with\n<fig>/<svg>/<mermaid>/<abc>; a frame with no label is not numbered.\n",
       },
     ],
@@ -4586,12 +4586,12 @@ const _minipage = Object.freeze({
       },
       {
         "source": "<minipage #mp:compare caption=\"Side-by-side comparison\" |\nA figure here counts privately.\n\n<fig #fig:left src=\"left.png\" | Left panel.>\n<fig #fig:right src=\"right.png\" | Right panel.>\n>\n",
-        "ehtml": "<figure class=\"frameable-border\" id=\"mp:compare\"><p>A figure here counts privately.</p><figure id=\"mp-compare-fig:left\"><img alt=\"Left panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>Left panel.</p></figcaption></figure><figure id=\"mp-compare-fig:right\"><img alt=\"Right panel.\" src=\"right.png\"><figcaption><figure-label>Figure 2.</figure-label><p>Right panel.</p></figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label><p>Side-by-side comparison</p></figcaption></figure>",
+        "ehtml": "<figure class=\"frameable-border\" id=\"mp:compare\"><p>A figure here counts privately.</p><figure id=\"mp-compare-fig:left\"><img alt=\"Left panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label> Left panel.</figcaption></figure><figure id=\"mp-compare-fig:right\"><img alt=\"Right panel.\" src=\"right.png\"><figcaption><figure-label>Figure 2.</figure-label> Right panel.</figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>",
         "notes": "Numbered by its label. It counts in its own\n\"Minipage N\" series — `<ref @mp:compare>` resolves to \"minipage 1\". The two\ninner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT\nthe document's: a document <fig> elsewhere is unaffected, and an outside\n`<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound\nreferences to the body).\n",
       },
       {
         "source": "<minipage |\n<config number-figures />\n\n<fig src=\"left.png\" | A panel.>\n>\n",
-        "ehtml": "<figure class=\"frameable-border\"><figure><img alt=\"A panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label><p>A panel.</p></figcaption></figure></figure>",
+        "ehtml": "<figure class=\"frameable-border\"><figure><img alt=\"A panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label> A panel.</figcaption></figure></figure>",
         "notes": "A minipage numbers its contents by its own numbering settings. The\ndocument's numbering settings (`number-figures`, `number-equations`, …) do\nnot reach the contents of a box; a `<config>` written inside the box sets\nthem for its contents alone. Here the figure in the box is numbered, by the\nbox's own setting, though it has no label.\n",
       },
     ],
@@ -5439,12 +5439,12 @@ const _ref = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<fig #fig:scatter | A scatter plot of the results.>\nSee <ref @fig:scatter> for details.\n",
-        "html_output": "<figure id=\"fig:scatter\"><figcaption><figure-label>Figure 1.</figure-label><p>A scatter plot of the results.</p></figcaption></figure>\n<p>See <a href=\"#fig:scatter\" class=\"ref\">figure 1</a> for details.</p>\n",
+        "html_output": "<figure id=\"fig:scatter\"><figcaption><figure-label>Figure 1.</figure-label> A scatter plot of the results.</figcaption></figure>\n<p>See <a href=\"#fig:scatter\" class=\"ref\">figure 1</a> for details.</p>\n",
         "notes": "Canonical form: @id prefix (@ references; # would declare an id on the\n<ref> itself). A <ref> resolves only against a target in scope, so the\ndemo declares <fig #fig:scatter> first; the ref-resolution plugin then\nreplaces the <ref> node with a __ref-marker before hast conversion, and\nthe handler renders an <a> whose text (\"figure 1\") is computed from the\ntarget's kind and number. Prefix word is lowercase, from the\nDEFAULT_PREFIXES dictionary keyed by id prefix.\n",
       },
       {
         "source": "<fig #fig:scatter | A scatter plot of the results.>\nFigure <ref @fig:scatter format=number> shows the trend.\n",
-        "html_output": "<figure id=\"fig:scatter\"><figcaption><figure-label>Figure 1.</figure-label><p>A scatter plot of the results.</p></figcaption></figure>\n<p>Figure <a href=\"#fig:scatter\" class=\"ref\" data-ref-format=\"number\">1</a> shows the trend.</p>\n",
+        "html_output": "<figure id=\"fig:scatter\"><figcaption><figure-label>Figure 1.</figure-label> A scatter plot of the results.</figcaption></figure>\n<p>Figure <a href=\"#fig:scatter\" class=\"ref\" data-ref-format=\"number\">1</a> shows the trend.</p>\n",
         "notes": "format=number prints the target's number alone, for a sentence where\nthe author writes the word. The number is the one the figure's own\nlabel prints.\n",
       },
       {
@@ -6605,7 +6605,7 @@ const _svg = Object.freeze({
       },
       {
         "source": "<svg #fig:diagram viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>\n",
-        "ehtml": "<figure><svg id=\"fig:diagram\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label><p>A simple circle</p></figcaption></figure>",
+        "ehtml": "<figure><svg id=\"fig:diagram\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label> A simple circle</figcaption></figure>",
         "notes": "Captioned and numbered → framed by the ordinary frameable rule: the\nhandler wraps the <svg> in a <figure> with the <figcaption> as a\nsibling inside the wrapper (figcaption is not a valid child of <svg>).\nShares the figure counter with <fig>; `<ref @fig:diagram>` resolves\nto \"Figure N\".\n",
       },
     ],

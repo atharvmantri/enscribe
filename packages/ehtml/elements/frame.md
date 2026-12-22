@@ -94,7 +94,7 @@ shorthand_examples:
       2. Clean.
       3. Model.
       >
-    ehtml: '<figure class="frameable-border" id="fig:method-box"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label><p>Workflow steps</p></figcaption></figure>'
+    ehtml: '<figure class="frameable-border" id="fig:method-box"><ol><li>Collect data.</li><li>Clean.</li><li>Model.</li></ol><figcaption><figure-label>Figure 1.</figure-label> Workflow steps</figcaption></figure>'
     notes: |
       Numbered by its label, sharing the figure counter with
       <fig>/<svg>/<mermaid>/<abc>; a frame with no label is not numbered.

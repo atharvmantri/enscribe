@@ -86,7 +86,8 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   the rows are put in its body (#859).
 - **A table written in HTML.** Its body is content (its cells are read as text), so a `<caption>`
   that opens it is its caption: it is taken out of the body and read the same way, into `parts`
-  (#515). A table has one caption: where one was read from its attribute, a `<caption>` in its
+  (#515). Which tag's body may open with which child, the caller says (`leadingChildOf`, handed in
+  beside `contentAttributesOf`): this plugin names no tag. A table has one caption: where one was read from its attribute, a `<caption>` in its
   body is not taken, and is flagged as below. A table written as data or in Markdown keeps #668's
   rule: a `<caption>` written inside it is flagged (`frameable.md`, "What a frameable holds
   beside its caption").

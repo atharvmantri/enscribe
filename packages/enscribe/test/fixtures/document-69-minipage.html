@@ -1857,9 +1857,7 @@ note-list > ol > li {
       <p>A document figure outside any box, on the document figure counter:</p>
       <figure id="fig:doc">
         <img src="doc.png" alt="A document figure.">
-        <figcaption><figure-label>Figure 1.</figure-label>
-          <p>A document figure.</p>
-        </figcaption>
+        <figcaption><figure-label>Figure 1.</figure-label> A document figure.</figcaption>
       </figure>
       <p>
         A sealed minipage holding its own private figure. The figure inside counts
@@ -1870,13 +1868,9 @@ note-list > ol > li {
         <p>The inner figure resolves within the box: <a href="#mp-numbering-fig:inner" class="ref">figure 1</a>.</p>
         <figure id="mp-numbering-fig:inner">
           <img src="inner.png" alt="An inner figure, numbered privately.">
-          <figcaption><figure-label>Figure 1.</figure-label>
-            <p>An inner figure, numbered privately.</p>
-          </figcaption>
+          <figcaption><figure-label>Figure 1.</figure-label> An inner figure, numbered privately.</figcaption>
         </figure>
-        <figcaption><minipage-label>Minipage 1.</minipage-label>
-          <p>A sealed box with a private figure</p>
-        </figcaption>
+        <figcaption><minipage-label>Minipage 1.</minipage-label> A sealed box with a private figure</figcaption>
       </figure>
       <p>
         The document figure is <a href="#fig:doc" class="ref">figure 1</a>. An inbound reference to the box’s
@@ -1895,15 +1889,11 @@ note-list > ol > li {
       </p>
       <figure id="mp:a" class="frameable-border">
         <p>First sealed box.</p>
-        <figcaption><minipage-label>Minipage 2.</minipage-label>
-          <p>The first box</p>
-        </figcaption>
+        <figcaption><minipage-label>Minipage 2.</minipage-label> The first box</figcaption>
       </figure>
       <figure id="mp:b" class="frameable-border">
         <p>Second sealed box.</p>
-        <figcaption><minipage-label>Minipage 3.</minipage-label>
-          <p>The second box</p>
-        </figcaption>
+        <figcaption><minipage-label>Minipage 3.</minipage-label> The second box</figcaption>
       </figure>
       <p>The boxes are <a href="#mp:a" class="ref">minipage 2</a> and <a href="#mp:b" class="ref">minipage 3</a>.</p>
     </section>
@@ -1925,9 +1915,7 @@ note-list > ol > li {
             </li>
           </ol>
         </note-list>
-        <figcaption><minipage-label>Minipage 4.</minipage-label>
-          <p>A box with a footnote</p>
-        </figcaption>
+        <figcaption><minipage-label>Minipage 4.</minipage-label> A box with a footnote</figcaption>
       </figure>
     </section>
     <section id="sec:nested-minipages">
@@ -1944,17 +1932,11 @@ note-list > ol > li {
           <p>Inner content with its own private figure:</p>
           <figure id="mp-outer-mp-inner-fig:nested">
             <img src="nested.png" alt="Nested figure.">
-            <figcaption><figure-label>Figure 1.</figure-label>
-              <p>Nested figure.</p>
-            </figcaption>
+            <figcaption><figure-label>Figure 1.</figure-label> Nested figure.</figcaption>
           </figure>
-          <figcaption><minipage-label>Minipage 1.</minipage-label>
-            <p>Inner box</p>
-          </figcaption>
+          <figcaption><minipage-label>Minipage 1.</minipage-label> Inner box</figcaption>
         </figure>
-        <figcaption><minipage-label>Minipage 5.</minipage-label>
-          <p>Outer box</p>
-        </figcaption>
+        <figcaption><minipage-label>Minipage 5.</minipage-label> Outer box</figcaption>
       </figure>
     </section>
     <section id="sec:external-pulls-are-forbidden">

@@ -274,15 +274,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A reference plot, cross-referenced from a table cell."
-                            }
-                          ]
+                          "type": "text",
+                          "value": "A reference plot, cross-referenced from a table cell."
                         }
                       ]
                     }

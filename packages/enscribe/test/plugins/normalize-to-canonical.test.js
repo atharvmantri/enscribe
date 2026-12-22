@@ -67,8 +67,9 @@ export function run() {
     const fig = html('<fig src=x.png caption="Hello world" />');
     const figure = html('<figure src=x.png caption="Hello world" />');
     assert.equal(figure, fig, '#448: <figure caption> renders byte-identically to <fig caption>');
-    assert.ok(/<figcaption>(?:<figure-label>[^<]*<\/figure-label>)?\s*<p>Hello world<\/p>/.test(fig),
-      '#448: the caption is lifted to a <p>-wrapped <figcaption> (not the bare kwarg fallback)');
+    // A caption of one paragraph stands on its label's line, its words with no <p> of their own (reply 55).
+    assert.ok(/<figcaption>(?:<figure-label>[^<]*<\/figure-label>)?\s*Hello world<\/figcaption>/.test(fig),
+      '#448: the caption is read as the caption, on its label\'s line');
 
     // Archival eHTML shape: the two lifted trees must be structurally identical
     // (position metadata aside). serializeCanonical is a pure function of the

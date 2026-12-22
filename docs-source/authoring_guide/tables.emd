@@ -197,8 +197,7 @@ Here is the table that this example makes:
 Write the quotes around <`@harvest`>. Without them it does not work yet: Enscribe shows an error
 where the table would be (<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
 
-Enscribe does not yet show a caption on a table that points to a dataset
-(<a https://github.com/enscribejs/enscribe/issues/859 | #859>).
+A table that points to a dataset can have a caption, as any table can: write <`caption="…"`> on it.
 
 If no dataset has the name you wrote, Enscribe shows a warning on the page. It does not yet show the
 warning in the terminal (<a https://github.com/enscribejs/enscribe/issues/862 | #862>).
@@ -297,8 +296,8 @@ Write each cell in HTML, as <`<td>North</td>`>. Enscribe does not yet show a cel
 <`<td | North>`>: the cell comes out empty
 (<a https://github.com/enscribejs/enscribe/issues/865 | #865>).
 
-Enscribe does not yet show an HTML <`<caption>`> tag written inside the table
-(<a https://github.com/enscribejs/enscribe/issues/515 | #515>). Use <`caption=`> instead.
+You can also write the caption as an HTML <`<caption>`> tag at the start of the table, before the
+first row.
 
 <# Wide tables #>
 

@@ -10818,201 +10818,182 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A scatter plot of predictor ",
-                              "position": {
-                                "start": {
-                                  "line": 79,
-                                  "column": 60,
-                                  "offset": 3251
-                                },
-                                "end": {
-                                  "line": 79,
-                                  "column": 88,
-                                  "offset": 3279
-                                }
-                              }
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "inline-math",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "element",
-                                  "tagName": "span",
-                                  "properties": {
-                                    "className": [
-                                      "katex"
-                                    ]
-                                  },
-                                  "children": [
-                                    {
-                                      "type": "element",
-                                      "tagName": "span",
-                                      "properties": {
-                                        "className": [
-                                          "katex-html"
-                                        ],
-                                        "ariaHidden": "true"
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "element",
-                                          "tagName": "span",
-                                          "properties": {
-                                            "className": [
-                                              "base"
-                                            ]
-                                          },
-                                          "children": [
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "strut"
-                                                ],
-                                                "style": "height:0.4306em;"
-                                              },
-                                              "children": []
-                                            },
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "mord",
-                                                  "mathnormal"
-                                                ]
-                                              },
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "value": "x"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": " versus outcome ",
-                              "position": {
-                                "start": {
-                                  "line": 79,
-                                  "column": 95,
-                                  "offset": 3286
-                                },
-                                "end": {
-                                  "line": 79,
-                                  "column": 111,
-                                  "offset": 3302
-                                }
-                              }
-                            },
-                            {
-                              "type": "element",
-                              "tagName": "inline-math",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "element",
-                                  "tagName": "span",
-                                  "properties": {
-                                    "className": [
-                                      "katex"
-                                    ]
-                                  },
-                                  "children": [
-                                    {
-                                      "type": "element",
-                                      "tagName": "span",
-                                      "properties": {
-                                        "className": [
-                                          "katex-html"
-                                        ],
-                                        "ariaHidden": "true"
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "element",
-                                          "tagName": "span",
-                                          "properties": {
-                                            "className": [
-                                              "base"
-                                            ]
-                                          },
-                                          "children": [
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "strut"
-                                                ],
-                                                "style": "height:0.625em;vertical-align:-0.1944em;"
-                                              },
-                                              "children": []
-                                            },
-                                            {
-                                              "type": "element",
-                                              "tagName": "span",
-                                              "properties": {
-                                                "className": [
-                                                  "mord",
-                                                  "mathnormal"
-                                                ],
-                                                "style": "margin-right:0.0359em;"
-                                              },
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "value": "y"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "value": ", with the OLS regression line overlaid.",
-                              "position": {
-                                "start": {
-                                  "line": 79,
-                                  "column": 118,
-                                  "offset": 3309
-                                },
-                                "end": {
-                                  "line": 79,
-                                  "column": 158,
-                                  "offset": 3349
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A scatter plot of predictor ",
                           "position": {
                             "start": {
                               "line": 79,
                               "column": 60,
                               "offset": 3251
+                            },
+                            "end": {
+                              "line": 79,
+                              "column": 88,
+                              "offset": 3279
+                            }
+                          }
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "inline-math",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "katex"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "katex-html"
+                                    ],
+                                    "ariaHidden": "true"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "base"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "strut"
+                                            ],
+                                            "style": "height:0.4306em;"
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "mord",
+                                              "mathnormal"
+                                            ]
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "value": "x"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": " versus outcome ",
+                          "position": {
+                            "start": {
+                              "line": 79,
+                              "column": 95,
+                              "offset": 3286
+                            },
+                            "end": {
+                              "line": 79,
+                              "column": 111,
+                              "offset": 3302
+                            }
+                          }
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "inline-math",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "katex"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "katex-html"
+                                    ],
+                                    "ariaHidden": "true"
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "base"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "strut"
+                                            ],
+                                            "style": "height:0.625em;vertical-align:-0.1944em;"
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "type": "element",
+                                          "tagName": "span",
+                                          "properties": {
+                                            "className": [
+                                              "mord",
+                                              "mathnormal"
+                                            ],
+                                            "style": "margin-right:0.0359em;"
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "value": "y"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": ", with the OLS regression line overlaid.",
+                          "position": {
+                            "start": {
+                              "line": 79,
+                              "column": 118,
+                              "offset": 3309
                             },
                             "end": {
                               "line": 79,

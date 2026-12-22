@@ -1874,16 +1874,12 @@ note-list > ol > li {
         </p>
         <figure id="fig:elephant">
           <img src="elephant.jpg" alt="An African elephant.">
-          <figcaption><figure-label>Figure 1.</figure-label>
-            <p>An African elephant.</p>
-          </figcaption>
+          <figcaption><figure-label>Figure 1.</figure-label> An African elephant.</figcaption>
         </figure>
         <p>The alias form:</p>
         <figure id="fig:zebra">
           <img src="zebra.jpg" alt="A zebra in the savanna.">
-          <figcaption><figure-label>Figure 2.</figure-label>
-            <p>A zebra in the savanna.</p>
-          </figcaption>
+          <figcaption><figure-label>Figure 2.</figure-label> A zebra in the savanna.</figcaption>
         </figure>
         <p>
           Both render as HTML-native <code>&#x3C;figure></code> elements. The handler decides the
@@ -1935,9 +1931,7 @@ note-list > ol > li {
   A[Source] --> B[Parser]
   B --> C[AST]
   C --> D[HTML]</pre>
-          <figcaption><figure-label>Figure 3.</figure-label>
-            <p>Compilation flow</p>
-          </figcaption>
+          <figcaption><figure-label>Figure 3.</figure-label> Compilation flow</figcaption>
         
         <p>
           Cross-references resolve with the right prefixes — <a href="#tab:salaries" class="ref">table 1</a>
@@ -1980,9 +1974,7 @@ note-list > ol > li {
         </p>
         <figure class="frameable-border">
           <img src="plot.png" alt="A plot with a frame around it.">
-          <figcaption>
-            <p>A plot with a frame around it.</p>
-          </figcaption>
+          <figcaption>A plot with a frame around it.</figcaption>
         </figure>
         <p>
           The class flows through to the rendered <code>&#x3C;figure></code> so theme stylesheets

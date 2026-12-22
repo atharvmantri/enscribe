@@ -32,7 +32,8 @@ function equal(got, want, what) {
   if (got !== want) throw new Error(`${what}\n      got:  ${got}\n      want: ${want}`);
 }
 
-const CAPTION = (n, words) => `<figcaption><figure-label>Figure ${n}.</figure-label><p>${words}</p></figcaption>`;
+// A caption of one paragraph stands on its label's line (frameable.md, "Rendering and the build"; reply 55).
+const CAPTION = (n, words) => `<figcaption><figure-label>Figure ${n}.</figure-label> ${words}</figcaption>`;
 
 // ─── A caption given apart: what the figure holds is its body, before the caption ─────────────
 

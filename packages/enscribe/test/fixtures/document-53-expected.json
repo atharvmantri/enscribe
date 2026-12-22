@@ -498,15 +498,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A familiar tune."
-                            }
-                          ]
+                          "type": "text",
+                          "value": "A familiar tune."
                         }
                       ]
                     },

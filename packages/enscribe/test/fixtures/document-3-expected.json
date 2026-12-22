@@ -549,27 +549,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A code listing as a figure with no src.",
-                              "position": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 21,
-                                  "offset": 431
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 60,
-                                  "offset": 470
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A code listing as a figure with no src.",
                           "position": {
                             "start": {
                               "line": 18,
