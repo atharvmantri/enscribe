@@ -30,6 +30,7 @@ import { dirname, join, relative } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { PREDICATES } from './spec-data.mjs';
 import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
+import { STATEMENT_LABELS } from '../../src/interpreter/handlers/theorem.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSS_PATH = join(__dirname, '..', '..', 'src', 'interpreter', 'assets', 'default.css');
@@ -134,7 +135,8 @@ const S_CHECKS = {
     return cssRuleHas(/display-math/, /display\s*:\s*flex/);
   },
   'RQ-THM-S1': () => cssRuleHas(/theorem/, /display\s*:\s*block|margin/),
-  'RQ-THM-S2': () => cssRuleHas(/-label/, /font-weight\s*:\s*700/),
+  // Every statement's label, as the vocabulary's category of statements names them, is in a rule that renders it bold.
+  'RQ-THM-S2': () => STATEMENT_LABELS.every((name) => cssRuleHas(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`), /font-weight\s*:\s*700/)),
   'RQ-XREF-S1': () => cssHasSelector(/a\.ref|\.ref\b/) && cssHasSelector(/ref-error/),
   'RQ-XREF-S2': () => cssHasSelector(/cite\.cite|\.cite\b/) || cssHasSelector(/cite-error/),
   'RQ-NOTE-S1': () => cssRuleHas(/note-list/, /display\s*:\s*block|border/),

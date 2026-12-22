@@ -387,7 +387,14 @@ a stylesheet cannot pick elements by the end of their name. So the one rule in
 gate checks it (`check:labels`): an exhibit with a new word gets the look with no
 name added by hand. The same list tells the page formatter that these elements
 sit in a line of text. A statement's label (`<theorem-label>`, …) has a look of
-its own (bold, no space after: its head carries the space).
+its own: bold, with no space after, because its head carries the space. The same
+script makes that second rule's list from the vocabulary's category of
+statements (`theorem-family`), through the words the statement handler labels
+with (`STATEMENT_LABELS`; ruled 2026-12-21, reply 57), and the page formatter
+takes those names from the same source. The hover preview shows a figure or a
+table without its label: the script that runs in the reader's browser cannot
+import `EXHIBIT_LABELS`, so the names are filled into it where it is read
+(`hover-preview-assets.js`), for the page and for the browser bundle alike.
 
 ## Resolved sub-questions
 

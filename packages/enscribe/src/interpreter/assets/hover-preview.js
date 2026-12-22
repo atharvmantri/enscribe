@@ -13,6 +13,11 @@
  * The tippy-bundle includes @popperjs/core so no separate Popper script needed.
  */
 (function () {
+  // The exhibits' label elements ("Figure 1.", "Table 1." …), filled in where this script is read
+  // (hover-preview-assets.js, from frameable.js EXHIBIT_LABELS): a preview shows a figure or a table without its label.
+  var EXHIBIT_LABELS = /* EXHIBIT_LABELS */ [];
+  var EXHIBIT_LABEL_SELECTOR = EXHIBIT_LABELS.join(', ');
+
   /**
    * Extract clean note content from a <li> element, stripping the leading
    * <sup> marker and the trailing back-arrow link that appear in the list.
@@ -47,15 +52,15 @@
   }
 
   /**
-   * Extract figure content from a <figure> element, stripping the
-   * figure-label span so the tooltip shows image + caption without "Figure N.".
+   * Extract figure content from a <figure> element, stripping its first
+   * exhibit label so the tooltip shows image + caption without "Figure N.".
    *
    * @param {Element} el  The <figure> element.
    * @returns {string}  outerHTML of the cloned, stripped element.
    */
   function getFigureContent(el) {
     var clone = el.cloneNode(true);
-    var label = clone.querySelector('figure-label');
+    var label = EXHIBIT_LABEL_SELECTOR ? clone.querySelector(EXHIBIT_LABEL_SELECTOR) : null;
     if (label) label.remove();
     return clone.outerHTML;
   }
@@ -69,7 +74,7 @@
    */
   function getTableContent(el) {
     var clone = el.cloneNode(true);
-    clone.querySelectorAll('table-label').forEach(function(n) { n.remove(); });
+    if (EXHIBIT_LABEL_SELECTOR) clone.querySelectorAll(EXHIBIT_LABEL_SELECTOR).forEach(function(n) { n.remove(); });
     return clone.outerHTML;
   }
 

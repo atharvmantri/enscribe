@@ -36,6 +36,8 @@ import { mapAttributes } from '../../core/map-attributes.js';
 import { htmlEmit, aggregateHtmlProps } from '../lib/html-emit.js';
 import { formatScopedNumber } from '../lib/scoped-number.js';
 import { convertChildren } from '../lib/ast-helpers.js';
+import { labelElementOf } from '../lib/frameable.js';
+import { tagnamesInCategory } from '../lib/vocab-categories.js';
 
 // Tagname → display-prefix mapping. Title-Cased per the amsthm
 // convention ("Theorem 1.", "Lemma 2.", etc.). Exported: the LaTeX export declares each
@@ -80,8 +82,21 @@ function statementLabel(state, node, prefix, number) {
   const children = nameHast.length
     ? [{ type: 'text', value: `${head} (` }, { type: 'element', tagName: `${node.tagname}-name`, properties: {}, children: nameHast }, { type: 'text', value: ').' }]
     : [{ type: 'text', value: `${head}.` }];
-  return { type: 'element', tagName: `${prefix.toLowerCase()}-label`, properties: {}, children };
+  return { type: 'element', tagName: labelElementOf(prefix), properties: {}, children };
 }
+
+/** The word a statement labels with: its kind's (THEOREM_PREFIXES), or its tagname. */
+const prefixOf = (tagname) => THEOREM_PREFIXES.get(tagname) ?? tagname;
+
+/**
+ * Every label element statementLabel makes, one for each statement the vocabulary names (its category
+ * `theorem-family`): the one source of which elements are statement labels. The stylesheet's rule for them is made
+ * from it (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page formatter
+ * keeps them in a line of text (format-html.js).
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const STATEMENT_LABELS = Object.freeze([...new Set([...tagnamesInCategory('theorem-family')].map((tagname) => labelElementOf(prefixOf(tagname))))].sort());
 
 /**
  * Theorem-family handler. Dispatched via HANDLER_REGISTRY when any of the
@@ -94,7 +109,7 @@ function statementLabel(state, node, prefix, number) {
  * @returns {import('hast').Element}
  */
 export function theoremFamilyHandler(state, node, vocab) {
-  const prefix = THEOREM_PREFIXES.get(node.tagname) ?? node.tagname;
+  const prefix = prefixOf(node.tagname);
   const properties = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
   // A statement prints its word, with its number when it has one (ruled 2026-12-17, #836), and its name. Slice B

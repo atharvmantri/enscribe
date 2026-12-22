@@ -473,7 +473,7 @@
       "id": "RQ-THM-S2",
       "area": "RQ-THM",
       "kind": "S",
-      "asserts": "each `.{kind}-label` span renders with prominence (`font-weight: 700`), visually distinguishing the run-in label from the statement body."
+      "asserts": "each statement's label (each element the statement handler's `STATEMENT_LABELS` names) renders with prominence (`font-weight: 700`), visually distinguishing the run-in label from the statement body, by one rule whose selector is made from the vocabulary's category of statements (`frameable.md`, \"Every exhibit's label has one look\")."
     },
     {
       "id": "RQ-XREF-M1",
