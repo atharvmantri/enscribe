@@ -29,7 +29,7 @@ import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/la
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses, ...RESTATED.signs.map((name) => `${name} between two signs`)];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -91,6 +91,13 @@ const PROBES = {
     nolinkurl: [['\\nolinkurl{a.b/%20c}', 'a.b/%20c'], ['\\nolinkurl{a.b/?x=1&y=2}', 'a.b/?x=1&y=2']],
     path: [['\\path{a%b}', ''], ['\\path{a&b}', '']],
   }).map(([name, signs]) => [name, signs.map(([address, words]) => [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n${address} & 9 & 4 \\\\\n1 & 12 & ${address} \\\\\n5 & 6 & 7\n\\end{tabular}`), [[...OTTERS.slice(0, 4), `${words} | 9 | 4`, `1 | 12 | ${words}`, '5 | 6 | 7']]])])),
+  // A web address between two signs, which Pandoc does not read: in the text it stops, in a table the address is lost
+  // with no word (#814). Restated in braces; in a table with a `%` escaped as one in braces is (#797).
+  ...Object.fromEntries(['url', 'nolinkurl'].map((name) => [`${name} between two signs`, [
+    [`Data at \\${name}|http://a.b/c| here.\n`, [['words', 'Data at http://a.b/c here.']]],
+    [inTable(`\\begin{tabular}{lrr}\nNight & a & b \\\\ \\hline\n\\${name}|http://a.b/c| & 9 & 4 \\\\\n1 & 12 & \\${name}+http://a.b/%20d+ \\\\\n\\end{tabular}`),
+      [[...OTTERS.slice(0, 4), 'http://a.b/c | 9 | 4', '1 | 12 | http://a.b/%20d']]],
+  ]])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
   // A heading across the columns, and a number a row begins with, after the space or the dashed rule.
   addlinespace: ['\\addlinespace', '\\addlinespace[4pt]'].map(panel),
@@ -151,6 +158,9 @@ export function run_tests() {
       ['\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}', '\\begin{tabular}{l}\\href\\site{Data} & 9 \\\\ \\end{tabular}'],
       ['\\begin{tabular}{l}\n\\url{a?x=1&y=2\\&z} \\href{a&b}{c} & \\path|a&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}', '\\begin{tabular}{l}\n\\url{a?x=1\\&y=2\\&z} \\href{a\\&b}{c} & \\path|a\\&b| % \\url{a&b}\n\\end{tabular} \\url{a&b}'],
       ['\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}', '\\begin{longtable}{l}\\url{a\\%b} \\verb|\\url{a%b}| $x % y\n$\\end{longtable} \\url{a%b}'],
+      // A web address between two signs: in braces, in the text and in a table; in a table its `%` and `&` escaped too.
+      ['see \\url|http://a.b/c| and \\nolinkurl +a b+, \\url\n!a%20b!', 'see \\url{http://a.b/c} and \\nolinkurl {a b}, \\url\n{a%20b}'],
+      ['\\begin{tabular}{l}\n\\url|a%b&c| & \\nolinkurl!x%y! \\\\\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\&c} & \\nolinkurl{x\\%y} \\\\\n\\end{tabular}'],
       // A short rule: a rule.
       ['\\begin{tabular}{l}a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline  \\hline \nb\\end{tabular}'],
       ['\\begin{tabular}{l}a \\\\ \\cmidrule %\n (lr) {1-2} b\\end{tabular}', '\\begin{tabular}{l}a \\\\ %\n\\hline  b\\end{tabular}'],
@@ -182,6 +192,8 @@ export function run_tests() {
       '\\begin{eqnarray}\\begin{array}{c}a\\\\\\cline{1-1}\\end{array}\\end{eqnarray}', '\\begin{alignat*}{2} x &= \\resizebox{1cm}{!}{$y$} \\end{alignat*}',
       '\\begin{verbatim}\n\\cline{1-2}\n\\end{verbatim}', '\\begin{Verbatim}[fontsize=\\small]\necho $H { \\cline{1-2}\n\\end{Verbatim}', '\\begin{lstlisting}\n\\begin{table*}\n\\end{lstlisting}', '\\verb|\\cline{1-2}|',
       '% \\begin{table*} \\cline{1-2}', '\\url{http://a.b/%7Ec\\cline}',
+      // A web address between two signs that Pandoc would not read in braces either: by `\\path`, or with a brace in it; and one never closed.
+      '\\path|a/b|', '\\url|a{b|', '\\url|a}b|', '\\url|a b', '\\verb|\\url!a!|',
       // Not all there, or not in braces.
       '\\resizebox{a}{b}', '\\resizebox{a}{b}\\foo', '\\resizebox ab{c}', '\\let\\old\\cline', '\\renewcommand{\\cline}[1]{x}', '\\cmidrule 2', '\\scalebox{2}\n\n{x}',
       '\\begin{wrapfigure}{r} x \\end{wrapfigure}', '\\begin{table*} x', 'x \\end{table*}', '\\newenvironment{wide}{\\begin{table*}}{\\end{table*}}',

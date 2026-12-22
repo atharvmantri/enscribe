@@ -1035,13 +1035,39 @@ export function run_tests() {
     console.log('PASS: pandoc-import — LaTeX: what Pandoc\'s reader leaves out, from its log, one line for each command or file with its lines; the preamble\'s settings and the packages counted; comments counted');
   }
 
+  // A heading marked as an appendix (`{.appendix}`, the mark Quarto and R Markdown's distill give one) is an appendix, with
+  // the result `\appendix` gives: the headings under it are read one level up, and the next heading of its level or above
+  // that is not marked ends it (#758; interchange.md, "`\appendix`"). The mark is spent on the appendix: no line says a
+  // heading's class was lost.
+  {
+    const H = (level, id, words, classes = []) => ({ t: 'Header', c: [level, [id, classes, []], [S(words)]] });
+    const P = (words) => ({ t: 'Para', c: [S(words)] });
+    const emdOf = (table, blocks) => {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(m) });
+      return { said, emd: writeImported(structuredClone(tree), new VFile({ path: 'a.emd' }), null).replace(/^<config [^\n]*\n\n/, '') };
+    };
+    for (const table of ['quarto', 'rmarkdown', 'pandoc']) {
+      const first = emdOf(table, [H(1, 'intro', 'Intro'), P('Text.'), H(1, 'app-form', 'The form', ['appendix']), P('Form.'),
+        H(2, 'part-one', 'Part one'), P('Sub.'), H(1, 'after', 'After'), P('More.'), H(2, 'after-part', 'After part'), P('Last.')]);
+      // A table whose labels are renamed by their target (R Markdown's) gives the ids its prefixes (`app:`, `sec:`).
+      assert.match(first.emd, /<book-part #(?:app:)?app-form type=appendix \| The form>\n\nForm\.\n\n<section #(?:sec:)?part-one \| Part one>\n\nSub\./, `${table}: the marked heading is an appendix, and the heading under it a section of it:\n${first.emd}`);
+      assert.match(first.emd, /<section #(?:sec:)?after \| After>\n\nMore\.\n\n<sub-section #(?:sec:)?after-part \| After part>/, `${table}: the next unmarked heading of its level ends the appendix:\n${first.emd}`);
+      assert.ok(!first.said.some((m) => /classes/.test(m)), `${table}: no line says the class was lost: ${JSON.stringify(first.said)}`);
+      // A document whose sections are `##`: the marked `##` is the appendix, and its `###` is read one level up.
+      const second = emdOf(table, [H(2, 'a', 'A'), P('Text.'), H(2, 'app', 'App', ['appendix']), P('Form.'), H(3, 'sub', 'Sub'), P('Sub.')]);
+      assert.match(second.emd, /<sub-section #(?:sec:)?a \| A>\n\nText\.\n\n<book-part #(?:app:)?app type=appendix \| App>\n\nForm\.\n\n<sub-section #(?:sec:)?sub \| Sub>/, `${table}: at the second level:\n${second.emd}`);
+    }
+    console.log('PASS: pandoc-import (#758) — a heading marked as an appendix is an appendix, its headings read one level up, until the next unmarked heading of its level');
+  }
+
   // A picture in a format browsers do not show is said in one line, whatever the format it is read from (#707, #749).
   {
     const picture = (src) => ({ t: 'Figure', c: [A(), [null, [{ t: 'Plain', c: [S('A plot.')] }]], [{ t: 'Plain', c: [{ t: 'Image', c: [A(), [], [src, '']] }] }]] });
     for (const table of ['latex', 'quarto', 'pandoc']) {
       const said = [];
       const tree = convertPandoc({ meta: {}, blocks: ['figures/plot.pdf', 'b.EPS', 'c.ps', 'd.png', 'e.svg', 'f.emf', 'figures/plot.pdf'].map(picture) }, { table, onDropped: (m) => said.push(m) });
-      assert.deepEqual(said.filter((m) => /Browsers/.test(m)), ['Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`, `b.EPS`, `c.ps`, `f.emf` (4 in all).'], `${table}: ${said.join(' | ')}`);
+      assert.deepEqual(said.filter((m) => /Browsers/.test(m)), ['Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`, `b.EPS`, `c.ps`, `f.emf` (4 in all). To show one, save it as SVG or PNG too, and name that file in its place.'], `${table}: ${said.join(' | ')}`);
       assert.equal(tagged(tree, 'fig')[0].kwargs.src, 'figures/plot.pdf', 'the picture stays as the document names it');
     }
     console.log('PASS: pandoc-import (#749) — a picture in a format for print is said to be one browsers do not show');
@@ -1682,7 +1708,7 @@ export function run_tests() {
   // mark and a line in the run name the decider, its answer and its rows. Run on the tables loaded with a
   // wrong decider (the loaded tables may be given as `tables`).
   {
-    const name = 'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
+    const name = 'header-nested header-appendix header-appendix-marked header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
     assert.equal(typeof IMPORTER_CASES[name], 'function', 'the importer decides header-nested and header-appendix together');
     const tables = loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, [name]: () => 'header-2' });
     const reports = [];

@@ -1027,7 +1027,8 @@ holds no case that names no row. From the rows a node meets, it *takes* some:
   It never takes one of them quietly. The table of Pandoc's
   tree has one decider for the works a document holds (`meta-references-works` with
   `meta-references-markup`), and one for `\appendix` ("The table of Pandoc's tree"):
-  `header-nested` with `header-appendix` and the rows of the headings under an appendix (`header-appendix-2`,
+  `header-nested` with `header-appendix`, the heading marked as an appendix
+  (`header-appendix-marked`) and the rows of the headings under an appendix (`header-appendix-2`,
   `-3`, `-4`, `-deep`).
 - **What a row takes in.** The element a row decides is built from some of what its
   node holds, and holds the rest as its children. What it is built from takes no row of
@@ -1488,7 +1489,16 @@ are kept.
   since the headings after it build them.
   `header-appendix` makes such a heading an `<appendix>` (a `book-part` of type
   `appendix`) with the heading's id, and what follows it is the appendix's, up to the
-  next first-level heading. **The headings under an appendix** are read one level up, as
+  next first-level heading. **A heading marked as an appendix** (`{.appendix}`, the mark
+  Quarto and R Markdown's distill give one) is one too, at whatever level it stands, with the
+  result `\appendix` gives (`header-appendix-marked`, ruled 2026-12-22, reply 58, #758): an
+  `<appendix>` with the heading's id, and the headings under it read one level up, as below.
+  The mark is spent on the appendix, so the run does not say a heading's class was lost. Its
+  appendix ends at the next heading of its level or above that is not marked, which is read
+  at its own level again; after `\appendix` none ends, since every first-level heading is an
+  appendix. The row is in the table of Pandoc's tree, so every format whose reader gives a
+  heading's classes reads it, and it is decided together with the other heading rows below.
+  **The headings under an appendix** are read one level up, as
   Enscribe's export writes them (an appendix's `<section>`, A.1, is written `##`): once a
   block has taken `header-appendix`, `##` is a `<section>` of the appendix
   (`header-appendix-2`), `###` a `<sub-section>` (`header-appendix-3`), `####` a
@@ -1698,7 +1708,8 @@ are kept.
   charts pasted from older programs, or in a format for print (`.pdf`, `.eps`, `.ps`; ruled
   2026-12-16, #749), in which LaTeX's authors keep their plots. It is written, and the output names it, as any picture;
   it is not converted. The run says so in one line of the account, which names each as the
-  output does: "Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`."
+  output does, and says what helps (ruled 2026-12-22, reply 58): "Browsers do not show pictures
+  in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`. To show one, save it as SVG or PNG too, and name that file in its place."
   The line holds for every picture an import writes into its output, one the file holds or one
   the document names, whatever the format it is read from.
 
@@ -3103,6 +3114,7 @@ and what it holds. These are the forms, all of them:
 | `\@@input rows` in a table, which an author writes where a rule follows the rows, since LaTeX stops at a rule after `\input{rows}` | nothing of the file, and its name as a word of the cell where no braces hold it (#789) | as for `\input{rows}`: the rows themselves; for a file that holds none, `\input{rows}` |
 | a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
 | an `&` in a web address in a table, as in `?x=1&y=2` | a row with a cell too many: the whole table is loose words, without its caption (#800) | `\&` |
+| a web address between two signs of one kind, as `\url\|…\|` or `\nolinkurl+…+`, in the text or in a table | in the text, the import stops at the first sign ("unexpected \|"); in a table, the address is lost and the run says nothing (#814) | the address in braces, `\url{…}`; in a table, its `%` and `&` escaped as above |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -3123,7 +3135,10 @@ list of #654, unless something an author wrote is lost and the run says nothing.
   mathematics, a drawing by a command (`\tikz`), or a file that holds one or is no `.tex`
   file (a drawing's commands and numbers would come in as words); a float with two captions,
   of which Pandoc keeps one; a `table*` or its kind that holds no table Pandoc reads, whose
-  caption Pandoc would lose without a word. One exception is measured: a file named by an
+  caption Pandoc would lose without a word; a web address between two signs that holds a
+  brace, which would end the braces early, or that `\path` sets: Pandoc does not know
+  `\path`, and in braces it stops at a `%` there (between two signs it keeps the address as
+  words). One exception is measured: a file named by an
   `\input` with no braces is read as Pandoc reads one in braces, where it was not read
   before. So a file of the preamble that changes what a character means to TeX (a `%` that
   begins no comment) can stop Pandoc, one that defines `\section` anew with `\def` costs the
