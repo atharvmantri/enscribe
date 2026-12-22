@@ -1007,55 +1007,55 @@ Downstream citation plugins check for its presence before proceeding.
 
 ---
 
-### 3.5.5 enscribeTableCellParse
+### 3.5.5 enscribeTableCellParse — the one read of a data table
 
 **Source:** `packages/enscribe/src/interpreter/plugins/table-cell-parse.js`
-**Step:** 5.5 — after `buildCitationIndex`, before `enscribeNotes`.
+**Step:** 5.5 — after `buildCitationIndex` and `buildAssetIndex` (the data store exists), before
+`enscribeNotes`.
 
-**What it does:** A data-format table (`<table csv|tsv|json|yaml | …>`) holds
-*data*, so its cells are **literal by default**. This plugin is the opt-in that
-parses selected cells as Enscribe inline markup, stamping the parsed inline mdast
-on `node._parsedCells` (#21 / #105). It is a no-op for any table without an
-opt-in, so non-opted documents are byte-identical. A Markdown table, bare or
-`<table md>`, is not a data format: the gate read its cells with the Markdown
-library (§3.1.5), and this plugin's set of formats is the data formats only, so
-it never sees one. (The no-format raw-HTML escape-hatch table is §3.5.6's job.)
+**What it does:** it reads every data table's rows once (`table.md`, "Reading a data table"; #860,
+#861, #862, #517, #871). A data table is one whose format is a data format (`csv`, `tsv`, `json`,
+`yaml`): its own word, else the word of the dataset it uses, else the ending of the file it loads
+(`.csv`, `.tsv`, `.json`, `.yaml`, `.yml`; the endings stand beside the format words in the table
+host's format map, `TABLE_LANGUAGES`, and `formatOfFile` there is the one function that reads an
+ending, for every tag that loads a data file). A Markdown table is not a data format: the gate read
+its cells (§3.1.5). A table with no format word and no file is the HTML escape hatch (§3.5.6).
 
-**Opt-in surface** (precedence: per-table attribute > global config > literal
-baseline):
-- `+parse-text` — parse every cell. (Header cells are not reached yet: see the
-  limitation under **Output**.)
-- `-parse-text` — force every cell literal (overrides a global default).
-- `parse-columns="a, b"` — parse only the named columns (matched by header name).
-- `<config parse-data-tables=true />` — a doc-wide default; a per-table flag wins.
+1. **The data:** the table's own words; or the file its `src=` names, through `readNamedFile`
+   (`lib/named-files.js`, the run's given files, else the disk), which also records the file so that
+   a live book or the browser's editor loads it before a chapter is compiled (#626); or the dataset
+   its `src="@id"` names, from the store (`resolveAssetReference`), with the dataset's words or the
+   file its `src=` names. A use of the store that is not a dataset (no such name, a picture, Markdown
+   rows) becomes the store's asset warning (`notes/specs/data-store.md`, Piece 2) and is not read.
+2. **The reader** of its format: Papa Parse for CSV and TSV (`skipEmptyLines: 'greedy'`: a blank line,
+   or one of spaces, is not a row), the platform's JSON reader, js-yaml. A byte-order mark at the
+   start of the data is removed first.
+3. **The rows**, carried as `node._parsedCells = { headers, rows, flags }`, the shape a Markdown table
+   carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
+   `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >
+   literal). Header cells are always `{ text }` (#516). Opted-in cells are parsed here, before the
+   resolution passes, so a `<note>`, `<ref>` or `<cite>` in a cell resolves as in the body.
+4. **The checks**, each said twice by one function (`reportTableProblem`): a flag in
+   `_parsedCells.flags`, which the handler draws as a row across the table, and a `file.message` at
+   the table's tag. A row whose length differs from the first row's is the rule a Markdown table
+   has, in one shared function (`rowLengthFlags`, `lib/table-rows.js`): the row keeps its values,
+   and rows are counted from 1, the header row first, blank lines not counted. Every error the
+   reader reports (Papa Parse's `MissingQuotes`, `InvalidQuotes`; a JSON or YAML text it cannot
+   read, or of another shape), a file that cannot be had, data that holds nothing, and no format,
+   are said in the words `table.md` lists. When no rows could be had, `_parsedCells.unread` is true
+   and the table carries only its flags.
 
-The all-cells flag goes through `readBoolKwarg` (priority booleans > kwargs >
-config > default); `parse-columns` adds named columns on top.
+**Nothing else reads a table's data.** The handler draws the carried cells (§7.3). The JATS export
+writes them (`emitParsedCellsTable`); the Pandoc export runs this step on a copy of the rendered
+table, to have the cells before the resolution passes turn their references into marks, and writes
+those. Each output so draws from the one read.
 
-**Why a plugin, and why at step 5.5:** an opted-in cell may contain a `<note>`,
-`<ref>`, or `<cite>`, which resolve only if they are tree-resident when the
-resolution passes run. So this runs in the mdast phase **before** notes /
-numbering / ref / cite resolution, parsing opted-in cells into `_parsedCells`.
-The shared walkers (`discover` / `walkReplace`) descend that stamp (§"Tree-walking
-is centralized"), so a cell footnote registers / numbers / hoists and a cell
-ref / cite resolves exactly like a body one. (#21 originally ran *after* notes,
-leaving cell footnotes out of scope; #105 moved it before notes.)
+**Data stays literal:** the read is a READ of the table's words, its file or its dataset; nothing is
+written back. Both render channels read `_parsedCells`, so a parsed column parses in HTML and JATS.
 
-**Data stays literal:** parsing is a READ of `node.content` or the `src=` file —
-nothing is written back. A `src=` table needs `assetsDir` (else the cell is left
-literal); a parse / read error leaves the table to the handler (which emits the
-error table). Both render channels — the HTML table handler and the JATS table
-emitter — read `_parsedCells`, so a parsed column parses in both.
-
-**Output:** `node._parsedCells = { headers, rows }`. `headers` is the header row
-(`null` when there is none) and `rows` the body rows; every cell in either is
-`{ inline: Node[] }` (parsed) or `{ text: string }` (literal).
-
-**Limitation:** the opt-in reaches body cells only. A data table's header cells
-are always `{ text }`, under `+parse-text` too, so markup in a data table's
-header shows as its source
-([#516](https://github.com/enscribejs/enscribe/issues/516)). `parse-columns`
-names a column by its header text.
+**Output:** `node._parsedCells = { headers, rows, flags?, unread? }`. `headers` is the header row
+(`null` under `-headers`), `rows` the body rows; every cell in either is `{ inline: Node[] }`
+(parsed) or `{ text: string }` (literal).
 
 ---
 
@@ -1090,6 +1090,14 @@ is untouched.
 
 **Output:** `node._htmlTable = { rows: [{ section: 'head' | 'body', cells:
 [{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`.
+
+**What it does not show, it says** (#865, #869; ruled 2026-12-21 as the step before Enscribe's own
+reader of these tables, which is a design of its own and removes these messages). The grid reader
+keeps rows and cells. Where it skips something that holds words, it says so, once, with a
+`file.message` at the table's tag and a flag row in the grid: a `<caption>` it is given (one the
+leading-child step did not take, §3.1); a cell written in Enscribe's own form (`<td | North>`, which
+an HTML parser reads as a cell with attributes and no words); words outside a cell. The words are in
+`table.md`, "Reading a data table".
 
 ---
 
@@ -1967,38 +1975,18 @@ as `<caption>` / `<title>` children (§3.1); optional kwargs `src`, `alt`,
 
 **Source:** `packages/enscribe/src/interpreter/handlers/table.js`
 
-**Input:** `enscribeTag` with `tagname: 'table'`; opaque content (a data
-string, or Markdown pipe rows); `positional[0]` = format word.
+**Input:** `enscribeTag` with `tagname: 'table'`; `positional[0]` = format word.
 
-**Supported formats:** the data formats `csv`, `tsv`, `json`, `yaml`, which this
-handler parses; and `md`, Markdown pipe rows, which it does not parse: the gate
-read them (§3.1.5) and the handler renders the `_parsedCells` it finds. The
-handler's one format map names each format's kind; its keys are the host's
-accept-set.
+**It draws; it reads no data.** A data table and a Markdown table arrive carrying their cells
+(`_parsedCells`, §3.5.5 and §3.1.5); a table written in HTML carries its grid (`_htmlTable`, §3.5.6).
+The handler builds `<table>` from what the node carries: the caption (and `Table N.` when numbered,
+on the caption's line, #859), the head row, the body rows as they were read, and one flag row across
+the table for each flag the node carries. A table written in HTML with no grid stays the raw HTML
+pass-through.
 
-**Process:**
-1. If no format word: raw HTML pass-through
-   (`<table id="...">{{ raw content }}</table>` as a raw hast node).
-2. If `kwargs.src`: read file from `join(assetsDir, src)`. Requires `assetsDir`
-   option; returns `<table class="table-parse-error">` on failure.
-3. Parse the data with the format-specific parser. Returns `{ headers, rows }`.
-   `csv` and `tsv` share one RFC-4180-aware parser (quoted fields may contain
-   the delimiter and doubled `""` quotes), parameterized by delimiter (`,` for
-   csv, a tab for tsv); they do not parse differently. There is no `md`
-   parser here and no Markdown branch: a Markdown table always arrives carrying
-   `_parsedCells` (§3.1.5), and the handler renders what a node carries before
-   it looks at the format. (#283 once made this handler's own row splitter
-   skip a tag's pipe; with one reader that rule is gone, and a tag's pipe in a
-   cell is escaped or the tag is written in its long form, §3.1.5.)
-4. `hasHeaders` determined by `readBoolKwarg(node, 'headers', null, null, true)`
-   (default: first row is headers).
-5. Build `<table>` with optional `<caption>` (from `kwargs.caption` and/or
-   computed number), optional `<thead>`, and `<tbody>`.
-6. For numbered tables: `<caption>` prepends
-   `<table-label>Table N.</table-label>`.
-
-**Error handling:** Parse failures produce `<table class="table-parse-error">`
-with a visible error message in a `<td>`.
+The handler's format map (`TABLE_LANGUAGES`) is the table host's accept-set: each format word, the
+kind of rows it names, its reader, and the file endings that name it. `parseCsv` and `parseTsv` read
+with Papa Parse; they are exported by the engine for its users.
 
 ### 7.4 codeBlockHandler
 

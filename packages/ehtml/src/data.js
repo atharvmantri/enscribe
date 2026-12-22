@@ -2279,6 +2279,9 @@ const _dataset = Object.freeze({
           "required": false,
           "notes": "Attribute-form equivalent of the format-word positional\n(`<dataset #id format=csv>…</dataset>`). Stored verbatim as a hint for\nthe @id consumer (a <table> without its own format word uses it; a\n<diagram> whose engine disagrees with it is a visible error). The store\nnever interprets the bytes.\n",
         },
+        "src": {
+          "notes": "A file that holds the dataset's data, in place of words written in the\ndataset (#860). A table that uses the dataset loads the file in its one\nread (table.md, \"Reading a data table\"), through the engine's one reader\nof named files, with one rule for the format: the table's word, else the\ndataset's, else the file's ending (`.csv`, `.tsv`, `.json`, `.yaml`,\n`.yml`). A dataset with `src=` holds no words, so it may be written\n`<dataset #id src=\"…\" />`; one with both `src=` and words is flagged, the\nfile kept, as an embedded asset with both is.\n",
+        },
       },
     },
     "content": {
@@ -2288,7 +2291,7 @@ const _dataset = Object.freeze({
         ],
       },
       "becomes": "harvested",
-      "notes": "OPAQUE bytes — never markdown-parsed, so a #/*/_ in the payload passes\nthrough untouched. A <dataset> MUST be authored in the LONG form\n<dataset …>…</dataset>: the payload is the tag body. The pipe form\n<dataset … | bytes> is delimited by the first unescaped \">\", truncating a\npayload that contains \">\" (Mermaid \"-->\", JSON, code) — which datasets\nroutinely carry. buildAssetIndex rejects a non-long-form <dataset> as a\nvisible authoring error. See notes/specs/data-store.md Piece 1.\n",
+      "notes": "OPAQUE bytes — never markdown-parsed, so a #/*/_ in the payload passes\nthrough untouched. (A dataset kept in a file, `src=`, holds none.) A\n<dataset> that holds its data MUST be authored in the LONG form\n<dataset …>…</dataset>: the payload is the tag body. The pipe form\n<dataset … | bytes> is delimited by the first unescaped \">\", truncating a\npayload that contains \">\" (Mermaid \"-->\", JSON, code) — which datasets\nroutinely carry. buildAssetIndex rejects a non-long-form <dataset> as a\nvisible authoring error. See notes/specs/data-store.md Piece 1.\n",
     },
     "jats_counterpart": {
       "element": "no direct equivalent",
@@ -6648,7 +6651,7 @@ const _table = Object.freeze({
             "yaml",
             "md",
           ],
-          "notes": "The format word names the language the rows are written in. `md` is a\nMarkdown pipe table: `<table md>…</table>` is the tagged spelling of the\nbare pipe table, and the two are one node. `csv`, `tsv`, `json` and\n`yaml` are data formats. When absent, content is treated as raw HTML\npass-through (escape-hatch form).\n",
+          "notes": "The format word names the language the rows are written in. `md` is a\nMarkdown pipe table: `<table md>…</table>` is the tagged spelling of the\nbare pipe table, and the two are one node. `csv`, `tsv`, `json` and\n`yaml` are data formats. When absent, content is treated as raw HTML\npass-through (escape-hatch form), except that a table whose `src=` names\na file takes the format its file's ending names (`.csv`, `.tsv`, `.json`,\n`.yaml`, `.yml`; \"Reading a data table\" below). The endings each format\nword owns stand beside it in the table host's format map, the one place\nthat says which format words a table takes.\n",
         },
       ],
       "booleans": {
@@ -6664,12 +6667,12 @@ const _table = Object.freeze({
         "parse-text": {
           "handled_by": "plugin",
           "default": false,
-          "notes": "#21: whether ALL cells of a DATA-format table parse as Enscribe inline\nmarkup. Default false (data-format cells are literal — the safe baseline).\n+parse-text parses every cell; -parse-text forces literal, overriding a\ndocument-wide <config parse-data-tables=true /> default. A Markdown table\n(a bare pipe table, or <table md>) always parses its cells and ignores\nthis, +parse-text and -parse-text alike. Resolved by the table-cell-parse\nplugin (precedence: this attribute > config default > literal baseline).\n",
+          "notes": "#21: whether ALL cells of a DATA-format table parse as Enscribe inline\nmarkup. Default false (data-format cells are literal — the safe baseline).\n+parse-text parses every cell; -parse-text forces literal, overriding a\ndocument-wide <config parse-data-tables=true /> default. A Markdown table\n(a bare pipe table, or <table md>) always parses its cells and ignores\nthis, +parse-text and -parse-text alike. Resolved by the one read of a\ndata table (precedence: this attribute > config default > literal\nbaseline), whether its rows are written in the table, loaded from a file\nor taken from a dataset (#517).\n",
         },
       },
       "kwargs": {
         "parse-columns": {
-          "notes": "#21: comma-separated list of column names (by header) whose cells parse\nas Enscribe inline markup, leaving the other columns literal — the common\nmixed case (a prose column among data columns). Adds the named columns on\ntop of the parse-text / config decision. Headerless tables can't match by\nname, so use +parse-text there. A parsed column parses in HTML AND JATS;\nthe stored data payload is never mutated (a display directive on the table).\n",
+          "notes": "#21: comma-separated list of column names (by header) whose cells parse\nas Enscribe inline markup, leaving the other columns literal — the common\nmixed case (a prose column among data columns). Adds the named columns on\ntop of the parse-text / config decision. Headerless tables can't match by\nname, so use +parse-text there. A parsed column parses in HTML AND JATS;\nthe stored data payload is never mutated (a display directive on the table).\nIt applies to a table that loads a file or uses a dataset as to one whose\nrows are written in it (#517).\n",
         },
         "caption": {
           "role": "content",
@@ -6682,7 +6685,7 @@ const _table = Object.freeze({
           "notes": "The table's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).\n`title=\"…\"` is read as the same words in a `<title>` child are\n(notes/specs/recursive-content-spec.md, \"Attributes that are content\").\n",
         },
         "src": {
-          "notes": "Where the table's data comes from. Either a path to an external data\nfile (relative to the document's assets directory, configurable via the\nassetsDir interpreter option; read at interpretation time), OR an @id\nreference (#313 slice 2) that pulls a stored <dataset> declared in\n<data> — e.g. <table src=\"@sales\"> renders the <dataset #sales csv>…</dataset>\nas a grid (the dataset's format hint applies when the table names no\nformat word). The opaque bytes go straight from the store to the table\nparser. An unresolved/wrong-kind @id is a visible asset-error (never a\nsilently-empty table). `src` takes a data format. A Markdown table's rows\nare written in the document, so `<table md src=…>` and a `<dataset>` of\nMarkdown rows are flagged in the document and warned about; to keep\nMarkdown rows in a file, use `<include src=…>`.\n",
+          "notes": "Where the table's data comes from. Either a path to a data file,\nrelative to the file that names it, read through the engine's one reader\nof named files (the run's given files, else the disk), so that a table\nloads its file the same way on the command line, in a built page and in\nthe browser's editor; OR an @id reference (#313 slice 2) to a stored\n<dataset> declared in <data> — e.g. <table src=\"@sales\"> shows the\n<dataset #sales csv>…</dataset> as a grid. The format is the table's\nword, else the dataset's word, else the file's ending (`.csv`, `.tsv`,\n`.json`, `.yaml`, `.yml`); with none of them, the table is flagged and\nwarned about. The rows are read once, before anything is built\n(\"Reading a data table\" below). An unresolved/wrong-kind @id is a\nvisible asset-error (never a silently-empty table). `src` takes a data\nformat. A Markdown table's rows are written in the document, so\n`<table md src=…>` and a `<dataset>` of Markdown rows are flagged in the\ndocument and warned about; to keep Markdown rows in a file, use\n`<include src=…>`.\n",
         },
         "type": {
           "maps_to": {
@@ -6701,7 +6704,7 @@ const _table = Object.freeze({
       },
     },
     "content": {
-      "notes": "When the format is a data format (csv, tsv, json, yaml), the content is an\nopaque data string parsed by that format's parser. When the format is `md`,\nthe content is Markdown pipe rows, read by the same Markdown library that\nreads a bare pipe table: after normalization the bare table and\n`<table md>…</table>` are one node, holding the rows as its content and\nthe cells as that library read them.\nWhen no format is present, content is treated as raw HTML (escape-hatch).\nThe long-form structural path (<table>...<tr>...</table>) is handled by\nthe same handler with recursive cell content; this path is partially\nimplemented and may produce basic results.\nThe JATS importer reuses this no-format path for complex (colspan / rowspan /\nmulti-row-header) tables it can't express as a flat enscribe table (#106): it\nkeeps the grid as an HTML layout but stamps `_htmlTable` with each cell's\nconverted, resolvable inline (formula → math, xref → ref/cite, fn → note), so\nthe handler renders the grid with resolved cells rather than the raw passthrough.\n",
+      "notes": "When the format is a data format (csv, tsv, json, yaml), the content is an\nopaque data string parsed by that format's parser, in the one read of a\ndata table (\"Reading a data table\" below); a blank line in it is not a row.\nWhen the format is `md`,\nthe content is Markdown pipe rows, read by the same Markdown library that\nreads a bare pipe table: after normalization the bare table and\n`<table md>…</table>` are one node, holding the rows as its content and\nthe cells as that library read them.\nWhen no format is present, content is treated as raw HTML (escape-hatch):\nan HTML parser reads its rows and cells, and says what it does not show\n(a `<caption>` it is not given, a cell written in Enscribe's own form,\nwords outside a cell). Reading these tables with Enscribe's own reader is\na design of its own (#865).\nThe JATS importer reuses this no-format path for complex (colspan / rowspan /\nmulti-row-header) tables it can't express as a flat enscribe table (#106): it\nkeeps the grid as an HTML layout but stamps `_htmlTable` with each cell's\nconverted, resolvable inline (formula → math, xref → ref/cite, fn → note), so\nthe handler renders the grid with resolved cells rather than the raw passthrough.\n",
     },
     "jats_counterpart": {
       "element": "table-wrap",

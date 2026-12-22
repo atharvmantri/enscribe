@@ -40,13 +40,24 @@ enscribe_attributes:
         the @id consumer (a <table> without its own format word uses it; a
         <diagram> whose engine disagrees with it is a visible error). The store
         never interprets the bytes.
+    src:
+      notes: |
+        A file that holds the dataset's data, in place of words written in the
+        dataset (#860). A table that uses the dataset loads the file in its one
+        read (table.md, "Reading a data table"), through the engine's one reader
+        of named files, with one rule for the format: the table's word, else the
+        dataset's, else the file's ending (`.csv`, `.tsv`, `.json`, `.yaml`,
+        `.yml`). A dataset with `src=` holds no words, so it may be written
+        `<dataset #id src="…" />`; one with both `src=` and words is flagged, the
+        file kept, as an embedded asset with both is.
 content:
   shape:
     contains: [opaque]
   becomes: harvested
   notes: |
     OPAQUE bytes — never markdown-parsed, so a #/*/_ in the payload passes
-    through untouched. A <dataset> MUST be authored in the LONG form
+    through untouched. (A dataset kept in a file, `src=`, holds none.) A
+    <dataset> that holds its data MUST be authored in the LONG form
     <dataset …>…</dataset>: the payload is the tag body. The pipe form
     <dataset … | bytes> is delimited by the first unescaped ">", truncating a
     payload that contains ">" (Mermaid "-->", JSON, code) — which datasets
@@ -107,9 +118,17 @@ A **storage host**: an opaque data payload (CSV / TSV / JSON / other tabular or 
 
 An `@id` that is unresolved, or the wrong kind for the reader, renders a visible asset-error rather than failing silently.
 
+## A dataset kept in a file
+
+`<dataset #harvest src="harvest.csv" />` stores a reference to a file, not its bytes. A `<table
+src="@harvest">` loads the file in its one read, exactly as `<table src="harvest.csv">` would, with the
+same rule for its format and the same messages (table.md, "Reading a data table"). The path is read
+from the file that names it, as every `src=` is. A `<diagram>` or a `<code>` reads a dataset's own
+words only; given a dataset kept in a file, it says so.
+
 ## Long-form is required
 
-A `<dataset>` is always authored in the **long form** `<dataset …>…</dataset>` — the payload is the tag body. The pipe form `<dataset … | bytes>` is delimited by the first unescaped `>`, so a payload that contains `>` (Mermaid's `-->`, some JSON, `<code>`-shaped source) is truncated there — and datasets routinely contain `>`. At harvest, a non-long-form `<dataset>` (pipe, bare, or self-closing) is rejected as a visible authoring error and is not registered. See `notes/specs/data-store.md` §Piece 1.
+A `<dataset>` that holds its data is always authored in the **long form** `<dataset …>…</dataset>` — the payload is the tag body (one kept in a file, above, holds none). The pipe form `<dataset … | bytes>` is delimited by the first unescaped `>`, so a payload that contains `>` (Mermaid's `-->`, some JSON, `<code>`-shaped source) is truncated there — and datasets routinely contain `>`. At harvest, a non-long-form `<dataset>` (pipe, bare, or self-closing) is rejected as a visible authoring error and is not registered, unless it is kept in a file (`src=`) and holds no words. See `notes/specs/data-store.md` §Piece 1.
 
 ## See also
 

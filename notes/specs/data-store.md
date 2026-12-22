@@ -110,14 +110,15 @@ The neutral hand-off, in three steps that no consumer-type branch may contaminat
   returns the raw store entry + status: `{ ref, id, found, entry }` (or `null` for a non-`@` src). It
   makes **no media assumption** — no `data:` URI, no `<img>`, no grid, no parse. `entry` is the raw,
   uninterpreted record: `{ format, base64 }` (embedded image asset) | `{ src }` (external asset) |
-  `{ format, content }` (dataset). The reusable parts the audit named (F2.2) — the registry
+  `{ format, content }` (dataset) | `{ format, src }` (a dataset kept in a file, #860). The reusable parts the audit named (F2.2) — the registry
   (`buildAssetIndex` → `file.data.enscribeAssets`) and the `@`-prefix lookup — ARE this function.
 - **Each consumer interprets the entry.** `resolveFig` builds the fig's image (external → path; embedded
   → `data:<mime>;base64,…`), **byte-identical** to before — the image construction (the F2.3 fig-specific
-  rewrite) MOVED out of the resolver into the fig consumer. `resolveTableSrc` hands a dataset's opaque
-  bytes to the table node as inline content (supplying the dataset's format hint when the table named
-  none), so the table handler parses them with its EXISTING CSV/TSV/JSON parser — the table owns its
-  parse, unchanged. `resolveDiagramSrc` feeds a dataset's bytes as a diagram engine's source — and,
+  rewrite) MOVED out of the resolver into the fig consumer. The `<table>` consumer is the table's one
+  read (`interpreter.md` §3.5.5, table-faults): it calls the resolver itself, before anything is built,
+  and reads the dataset's bytes, or the file a dataset kept in a file names, with its own readers; the
+  format is the table's word, else the dataset's, else the file's ending. Its own misuses (no such
+  name, a picture, Markdown rows) take the same asset warning as every consumer's. `resolveDiagramSrc` feeds a dataset's bytes as a diagram engine's source — and,
   because the engine renders that source verbatim client-side (enscribe cannot re-read it), a dataset
   format hint that disagrees with the named engine (a `csv` dataset into a `mermaid` diagram) is a
   visible error, the ONE place a consumer guards on the hint (a table, which re-parses per its own
@@ -128,16 +129,18 @@ The neutral hand-off, in three steps that no consumer-type branch may contaminat
   reflows a bare `<code>` (Option A / the code-indentation fix — `notes/coding-conventions.md`; a bare
   multi-line `<code>` is nudged to a code block by a located build lint, never silently reflowed or
   rewritten). The diagram / code / code-block consumers share a small `readDatasetSource` helper for the
-  resolve→bytes-or-error shape; `resolveTableSrc` predates it and keeps its own copy (it also reads an
-  external asset as a file `src`, a branch the others lack). A new consumer is a trivial new branch:
-  same `resolveAssetReference`, its own interpretation.
+  resolve→bytes-or-error shape; they read a dataset's own words only, and a dataset kept in a file is
+  their wrong-kind case. A new consumer is a trivial new branch: same `resolveAssetReference`, its own
+  interpretation.
 
 **All `@id` errors are visible, for every consumer (F2.1 — closed).** Before, an unresolved `@id` was a
 visible `__asset-error` *only* for `<fig>`; `<table src="@id">` treated `src` as a file path, so an
 `@id` neither resolved nor reported — a **silent** failure. Now every consumer routes its unresolved id,
 *and* its own wrong-kind misuse (a `<fig>` pointed at a dataset; a `<table>` pointed at an image),
 through the **same** `assetError` → `__asset-error` path (the inline block naming the reference, never a
-broken `<img src="@…">` / a silent-empty table). The neutral resolver returns the not-found *signal*
+broken `<img src="@…">` / a silent-empty table). That one function also writes the warning's message
+to the run, in the same words, at the tag it replaces (#862): every asset warning is said on the page
+and in the run, and no caller writes a message of its own beside it. The neutral resolver returns the not-found *signal*
 uniformly; each consumer renders that — and its own kind mismatch — the same way, before numbering (so
 an errored use-site is never counted).
 

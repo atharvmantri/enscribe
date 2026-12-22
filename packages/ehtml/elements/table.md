@@ -22,7 +22,11 @@ enscribe_attributes:
         Markdown pipe table: `<table md>…</table>` is the tagged spelling of the
         bare pipe table, and the two are one node. `csv`, `tsv`, `json` and
         `yaml` are data formats. When absent, content is treated as raw HTML
-        pass-through (escape-hatch form).
+        pass-through (escape-hatch form), except that a table whose `src=` names
+        a file takes the format its file's ending names (`.csv`, `.tsv`, `.json`,
+        `.yaml`, `.yml`; "Reading a data table" below). The endings each format
+        word owns stand beside it in the table host's format map, the one place
+        that says which format words a table takes.
   booleans:
     headers:
       handled_by: handler
@@ -49,8 +53,10 @@ enscribe_attributes:
         +parse-text parses every cell; -parse-text forces literal, overriding a
         document-wide <config parse-data-tables=true /> default. A Markdown table
         (a bare pipe table, or <table md>) always parses its cells and ignores
-        this, +parse-text and -parse-text alike. Resolved by the table-cell-parse
-        plugin (precedence: this attribute > config default > literal baseline).
+        this, +parse-text and -parse-text alike. Resolved by the one read of a
+        data table (precedence: this attribute > config default > literal
+        baseline), whether its rows are written in the table, loaded from a file
+        or taken from a dataset (#517).
   kwargs:
     parse-columns:
       notes: |
@@ -60,6 +66,8 @@ enscribe_attributes:
         top of the parse-text / config decision. Headerless tables can't match by
         name, so use +parse-text there. A parsed column parses in HTML AND JATS;
         the stored data payload is never mutated (a display directive on the table).
+        It applies to a table that loads a file or uses a dataset as to one whose
+        rows are written in it (#517).
     caption:
       role: content
       lifts_to_child: caption
@@ -80,18 +88,22 @@ enscribe_attributes:
         (notes/specs/recursive-content-spec.md, "Attributes that are content").
     src:
       notes: |
-        Where the table's data comes from. Either a path to an external data
-        file (relative to the document's assets directory, configurable via the
-        assetsDir interpreter option; read at interpretation time), OR an @id
-        reference (#313 slice 2) that pulls a stored <dataset> declared in
-        <data> — e.g. <table src="@sales"> renders the <dataset #sales csv>…</dataset>
-        as a grid (the dataset's format hint applies when the table names no
-        format word). The opaque bytes go straight from the store to the table
-        parser. An unresolved/wrong-kind @id is a visible asset-error (never a
-        silently-empty table). `src` takes a data format. A Markdown table's rows
-        are written in the document, so `<table md src=…>` and a `<dataset>` of
-        Markdown rows are flagged in the document and warned about; to keep
-        Markdown rows in a file, use `<include src=…>`.
+        Where the table's data comes from. Either a path to a data file,
+        relative to the file that names it, read through the engine's one reader
+        of named files (the run's given files, else the disk), so that a table
+        loads its file the same way on the command line, in a built page and in
+        the browser's editor; OR an @id reference (#313 slice 2) to a stored
+        <dataset> declared in <data> — e.g. <table src="@sales"> shows the
+        <dataset #sales csv>…</dataset> as a grid. The format is the table's
+        word, else the dataset's word, else the file's ending (`.csv`, `.tsv`,
+        `.json`, `.yaml`, `.yml`); with none of them, the table is flagged and
+        warned about. The rows are read once, before anything is built
+        ("Reading a data table" below). An unresolved/wrong-kind @id is a
+        visible asset-error (never a silently-empty table). `src` takes a data
+        format. A Markdown table's rows are written in the document, so
+        `<table md src=…>` and a `<dataset>` of Markdown rows are flagged in the
+        document and warned about; to keep Markdown rows in a file, use
+        `<include src=…>`.
     type:
       maps_to: data-table-type
       values: [data, layout, comparison, schedule, results, other]
@@ -101,15 +113,18 @@ enscribe_attributes:
 content:
   notes: |
     When the format is a data format (csv, tsv, json, yaml), the content is an
-    opaque data string parsed by that format's parser. When the format is `md`,
+    opaque data string parsed by that format's parser, in the one read of a
+    data table ("Reading a data table" below); a blank line in it is not a row.
+    When the format is `md`,
     the content is Markdown pipe rows, read by the same Markdown library that
     reads a bare pipe table: after normalization the bare table and
     `<table md>…</table>` are one node, holding the rows as its content and
     the cells as that library read them.
-    When no format is present, content is treated as raw HTML (escape-hatch).
-    The long-form structural path (<table>...<tr>...</table>) is handled by
-    the same handler with recursive cell content; this path is partially
-    implemented and may produce basic results.
+    When no format is present, content is treated as raw HTML (escape-hatch):
+    an HTML parser reads its rows and cells, and says what it does not show
+    (a `<caption>` it is not given, a cell written in Enscribe's own form,
+    words outside a cell). Reading these tables with Enscribe's own reader is
+    a design of its own (#865).
     The JATS importer reuses this no-format path for complex (colspan / rowspan /
     multi-row-header) tables it can't express as a flat enscribe table (#106): it
     keeps the grid as an HTML layout but stamps `_htmlTable` with each cell's
@@ -365,6 +380,66 @@ literal column stays literal in both. The opt-in is a display/semantic directive
 on the *table* — the stored data payload (the inline content, or the `src=` file)
 is never rewritten. The asset three-layer model holds: format/identity untouched,
 display interpreted.
+
+## Reading a data table (#860, #861, #862, #517, #871)
+
+**One read, before anything is built.** A data table's rows are read once, in the table step that
+runs before notes, numbering and references (`interpreter.md` §3.5.5), and carried on the table as
+its cells, the shape a Markdown table already carries. The page, the JATS export and the Pandoc
+export draw from those cells; nothing else reads a table's data.
+
+**Where the data comes from.** The table's own words; or the file its `src=` names, read through the
+engine's one reader of named files (the run's given files, else the disk), so a file loads the same
+way on the command line, in a built page and in the browser's editor; or the `<dataset>` its
+`src="@id"` names, taken from the document's store, with the dataset's own words or the file its
+`src=` names (`dataset.md`).
+
+**Its format.** The table's format word; else the dataset's; else the ending of the file's name:
+`.csv`, `.tsv`, `.json`, `.yaml`, `.yml`. The endings stand beside their format words in the table
+host's format map. With none of them, the table is flagged and warned about, with the words "Table:
+Enscribe cannot tell the format of yields.dat. Write it on the table: `<table csv src=yields.dat />`."
+
+**Its readers.** CSV and TSV are read by Papa Parse (the delegation principle,
+`notes/specs/idioms.md`): a value in double quotes may hold the delimiter, a line break, or a
+doubled quote. JSON is read by the platform's JSON reader and YAML by js-yaml: a list with one record
+or one list for each row. A byte-order mark at the start of the data is removed before any format is
+read. **A blank line in the data is not a row**, nor is a line that holds only spaces (Papa Parse's
+`skipEmptyLines: 'greedy'`).
+
+**Rows are counted from 1, the header row first** (the first row, under `-headers`). A blank line
+is not counted. Where no value holds a line break and no line is blank, a row's number is its line
+in the data.
+
+**A row of the wrong length** keeps every value it has: the page shows it as written, with no cell
+added and none cut, which is the rule a Markdown table already has. The one function that applies
+that rule to every table flags such a row and says it: "Table: row 3 has 2 cells; the header (row 1)
+has 3." Under `-headers`, "the header (row 1)" reads "row 1".
+
+**Every problem the read meets is said twice, in the same words:** a flag row at the end of the
+table (`⚠` and the words), and a message in the run, placed at the table's tag in the document. The
+table keeps its caption, its label and its number. The words:
+
+- a quote that is never closed: "Table: a quote opened in row 2 is never closed."
+- a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote."
+- a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
+- JSON or YAML of another shape: "Table: the JSON is not a list of rows."
+- a file that cannot be found: "Table: Enscribe cannot find the file data/yields.csv."
+- a file that cannot be read for another reason: "Table: Enscribe cannot read the file data/yields.csv: " and the reason.
+- data that holds nothing at all, no header and no rows: "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
+- no format: the words under "Its format" above.
+
+A table that names an `@id` that is not a dataset (no such name, a picture, Markdown rows) is the
+asset warning every consumer of the store gets (`notes/specs/data-store.md`, Piece 2), which says it
+on the page and in the run.
+
+**A table written in HTML** (no format word) is read by an HTML parser, which keeps its rows and
+cells. What it does not show, it says, in the place it skips it: a `<caption>` it is given (its
+words start on the `<caption>` line and hold a blank line, so Markdown took them for raw HTML and no
+caption was taken first): "Table: the words of its `<caption>` are not shown."; a cell written in
+Enscribe's own form, which an HTML parser reads as a cell with attributes and no words: "Table:
+Enscribe does not read a cell written as `<td | North>`. Write `<td>North</td>`."; words outside a
+cell: "Table: words outside a cell are not shown: " and the words. These messages go when such a
+table is read by Enscribe's own reader (#865's design).
 
 ## JATS mapping
 
