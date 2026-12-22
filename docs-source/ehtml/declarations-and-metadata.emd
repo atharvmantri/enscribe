@@ -599,6 +599,8 @@ form at the normalize-to-canonical gate.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
+| `title` | kwarg |  | The document's title; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
+| `subtitle` | kwarg |  | The document's subtitle; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, as the title can. |
 | `type` | kwarg | `article` `book` `book-part` `website` (default `article`) | Declares the document class. |
 | `book-part-type` | kwarg | `chapter` `part` `introduction` `conclusion` `other` `preface` `foreword` `dedication` `appendix` `glossary` `colophon` `afterword` (default `chapter`) | For a single-file book-part (type=book-part) only: |
 | `icon` | kwarg |  | Optional brand icon for a website's top bar (#246): |

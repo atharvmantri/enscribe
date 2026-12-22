@@ -105,6 +105,7 @@
 //     'skip'. Assets are only emitted when the document contains that DSL's
 //     elements. See src/dsl/registry.js and notes/specs/render-quality.md §9.
 
+import { plainWords } from './lib/plain-words.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -127,7 +128,7 @@ import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
-import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown } from './plugins/normalize-to-canonical.js';
+import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf } from './plugins/normalize-to-canonical.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
 import { enscribeConfigDiscovery } from './plugins/config-discovery.js';
 import { enscribeArticleStructuring } from './plugins/article-structuring.js';
@@ -200,7 +201,6 @@ import { parseCsv, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
 // <xref>s in agreement (RQ-BOOK-M4, JATS side). Same re-export pattern as
 // parseCsv above.
 import { formatScopedNumber } from './lib/scoped-number.js';
-import { extractPlainText } from './lib/ast-helpers.js';
 // Phase 8 Slice 1: build-time table-of-contents. applyToc is a strict no-op
 // unless the `toc` option enables it, preserving byte-identical output otherwise.
 import { applyToc, readTocConfig, applyConfigToc, dropUnlistedAddresses } from './lib/toc.js';
@@ -252,7 +252,7 @@ import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_C
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
-export { readLinkTarget } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
+export { readLinkTarget, contentAttributesOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
 export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeRefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
@@ -690,7 +690,7 @@ export function enscribeInterpreter(options = {}) {
   //    inside pipe bodies too); recursive-content selects it via the file.data mode.
   //    Each content it parses is recovered as the document was (step 0.5): an unclosed tag inside
   //    a tag's content flags at its opener and the rest of that content renders (#562).
-  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed });
+  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed, contentAttributesOf });
 
   // 1.2 (#408): the universal child-relative src rebase. Runs after recursive-content
   //     (a child's nested tags exist as nodes) and before the gate (nothing downstream
@@ -714,7 +714,7 @@ export function enscribeInterpreter(options = {}) {
   this.use(enscribeDocTypeResolve);
   // The gate is handed the inner parser (#478): it reads the rows of a tagged Markdown table,
   // `<table md>…</table>`, with the same parser that reads a bare pipe table in tag content.
-  this.use(enscribeNormalizeToCanonical, { processor: innerProcessor });
+  this.use(enscribeNormalizeToCanonical, { processor: innerProcessor, contentAttributesOf });
 
   // 2–4. Structural transformation.
   this.use(enscribeConfigDiscovery);
@@ -1398,7 +1398,7 @@ export function liftToCanonicalMdast(source, { recover = false, file } = {}) {
   // source back, so it keeps the tag as typed; the Pandoc export (#536) writes what the page shows.
   if (recover) recoverUnclosed(outerTree, inner);
   unified()
-    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, ...(recover ? { recover: recoverUnclosed } : {}) })
+    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf, ...(recover ? { recover: recoverUnclosed } : {}) })
     .runSync(outerTree);
   // Recursive content reads nothing from its file but a strict mode this path never flags, so the
   // gate's steps run as a run of their own (#187: they are stated once, in canonicalizeTree). What the
@@ -1427,7 +1427,7 @@ export function canonicalizeTree(tree, file) {
     // The gate reads a tagged Markdown table's rows with the registers-on parser (#478). The
     // render pipeline's gate reads them with its inner processor, which also turns indented code
     // off: the two differ only on an indented line in such a table's rows, which no importer writes.
-    .use(enscribeNormalizeToCanonical, { processor: registersOnParser() })
+    .use(enscribeNormalizeToCanonical, { processor: registersOnParser(), contentAttributesOf })
     // Lower `<list>` (and its open markers) to a mdast list so the serializer sees
     // the canonical list shape — and so lift is idempotent (re-parsing the emitted
     // `<list>` / `<li>` lowers to the same list).
@@ -1551,13 +1551,17 @@ export { emitLiveShell, emitSingleFileShell, resolveShellAssets, SINGLE_FILE_CDN
  * @param {{ children?: Array }} tree - an mdast root carrying enscribeTag nodes.
  * @returns {string} the document `<title>` plain text (trimmed), or '' if absent.
  */
+// A caption's plain words (lib/plain-words.js): the one function every place that needs words asks; exported for the
+// export through Pandoc, which reads a statement's name as an attribute.
+export { plainWords };
+
 export function extractTitleFromTree(tree) {
   let title = '';
   (function walk(nodes) {
     for (const n of nodes ?? []) {
       if (title) return;
       if (n?.type === 'enscribeTag' && n.tagname === 'title') {
-        title = extractPlainText(n.content ?? []);
+        title = plainWords(n.content ?? []);   // the title's plain words (frameable.md, "A caption's plain words")
         return;
       }
       if (n?.type === 'enscribeTag' && Array.isArray(n.content)) walk(n.content);

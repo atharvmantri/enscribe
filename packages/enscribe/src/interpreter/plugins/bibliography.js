@@ -30,7 +30,7 @@ import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { isBookRegionTag } from '../lib/book-regions.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
-import { descendCellArrays } from '../../core/walkers/cell-descent.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 
 // The bibliography heading override (#23) is emitted as a raw hast node
 // (cite.js bibliographyHandler), so author-supplied text is HTML-escaped to avoid
@@ -218,7 +218,7 @@ function collectChapterCiteKeys(unit, cslById) {
       }
     }
     for (const held of [node.content, node.children, node.minipageResolved]) if (Array.isArray(held)) visitAll(held);
-    descendCellArrays(node, visitAll);
+    descendCarried(node, visitAll);
   };
   visit(unit);
   return ordered;

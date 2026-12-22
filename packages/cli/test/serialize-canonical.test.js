@@ -867,6 +867,15 @@ const POSITION_SAMPLES = {
     '<## a \\#\\> b and \\<i x\\> ##>\n\nBody.\n',
   'a hash-sigil title':
     '<## Title with \\*stars\\*, \\$5 and \\$6 ##>\n\nBody.\n',
+  // A caption, a title and a name are content (#515, #850; escape-rules-spec.md, "Escapes in attributes"): text escaped
+  // in such an attribute reads back, whether the writer writes it back as the attribute (a table's, carried beside its
+  // rows) or as the child of its name (a figure's, a theorem's).
+  'a caption attribute on a table':
+    '<table md caption="\\*b\\* and \\$5 and \\$6, 1 &lt; 2 &gt; 0, a | b, \\"quoted\\"">\n| A |\n|---|\n| 1 |\n</table>\n',
+  'a caption attribute on a figure':
+    '<fig src=a.png caption="\\*b\\* and \\$5 and \\$6, a | b" />\n',
+  'a name attribute on a theorem':
+    '<theorem name="\\*b\\* and \\$5 and \\$6" | Body.>\n',
   'long-form content':
     '<aside>\n\\*b\\* and \\$5 and \\$6\n\n\\# Not a heading.\n</aside>\n',
   'an <li> line':

@@ -55,6 +55,47 @@ This means:
 
 The `contentHandler` field already encodes this policy. Recursive parsing reads it; it doesn't introduce a new flag.
 
+## Attributes that are content
+
+A caption, a title and a name are content, read as any text is read, whichever of two spellings
+an author uses: the attribute (`caption="…"`, `title="…"`, `name="…"`), for a short one on one
+line, or the child tag of the same name (`<caption | …>`, `<title | …>`, `<name | …>`), where the
+element's body is content (ruled 2026-12-18 on #515 and #850; `DESIGN.md`, "Content gets parsed;
+arguments don't"). This plugin is the one place an attribute becomes content, for every element.
+
+- **Which attributes.** The vocabulary says it: an attribute whose entry declares `role: content`
+  is content, and its `lifts_to_child` names the child it is (`caption`, `title`, `name`). A tag
+  written under a name the gate later rewrites (`<csv>` and `<tsv>` to `<table>`, `<mermaid>` and
+  `<abc>` to `<diagram>`) is read by its host's entry. No handler and no list in code names one.
+- **The reading.** The value is parsed by the inner pipeline that parses a tag's content, so it
+  reads as the same words read in the document's text: with the strict mode's register off when
+  the document's is (in a `sigil` document, `caption="Cost in $\alpha$ units"` shows the signs,
+  as the same words do in its text, and `caption="Cost in <$\alpha$> units"` sets the symbol),
+  and an unclosed tag in it recovered as in any content. The child's own content model shapes the
+  result: a caption is flow (a single paragraph keeps its `<p>`), a title and a name are phrasing.
+  A tag inside it is parsed in turn, as in any content. The attribute then leaves the tag.
+  A tag's attributes that are content are read in the order they were written, as children
+  written in that order are, so a note in each is numbered in that order.
+- **Where the child goes.** In a tag whose body is content, the child stands first in its
+  content, before what the author wrote there: the attribute and the child give one tree. In a
+  tag whose body is kept as written (a table's data or rows, a drawing, a diagram's source, a
+  minipage's own document), the child is carried on the tag, in `parts`, as a data table carries
+  its parsed cells: the shared walkers descend it, so a note, a reference or a citation in it is
+  found where the document's are, and in its order. Being beside the body, it stays when what
+  the body is changes: a table whose rows are stored data (`src="@id"`) keeps its caption when
+  the rows are put in its body (#859).
+- **A table written in HTML.** Its body is content (its cells are read as text), so a `<caption>`
+  that opens it is its caption: it is taken out of the body and read the same way, into `parts`
+  (#515). A table has one caption: where one was read from its attribute, a `<caption>` in its
+  body is not taken, and is flagged as below. A table written as data or in Markdown keeps #668's
+  rule: a `<caption>` written inside it is flagged (`frameable.md`, "What a frameable holds
+  beside its caption").
+- **Places.** A node read from an attribute has no place: the parse records where a tag's words
+  stand, not where an attribute's value stands, so what is read from one is not placed, as what
+  is read from a data table's cell is not ("What is not placed", below; #524). A message about
+  it names no line. A `<caption>` that opens a table written in HTML is read from the tag's
+  words, and stands where the file has it; the table's record then holds the rest of its words.
+
 ## The inner parse pipeline
 
 When the recursive-content plugin encounters a node with string content and `contentHandler: "default"`, it re-parses the content string through a unified pipeline passed in as the `{ processor }` option:
@@ -120,7 +161,7 @@ Each reading moves what it made into the frame of the words it read, and those w
 
 **Held by a check on every stored document.** For each tag that this plugin's reading reaches in each stored document, at every depth, its words, sliced at the places its record gives in the text it was read from, are exactly the words the parser kept; after the reading every tag stands on its signs in the file, and a tag that keeps its record slices its words from the file. A minipage's box and a `<table md>`'s rows are read in a run of their own, and are held by cases of their own.
 
-**What is not placed.** A place is the file's, or there is none. A cell of a data table is read by the table's own reader (CSV, TSV, JSON, HTML), from its words or from another file, and that reader does not say where a cell stands: what is read from a cell (`interpreter/lib/parse-inline.js`) has no place, and a message about it names none. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
+**What is not placed.** A place is the file's, or there is none. What is read from an attribute that is content is not placed ("Attributes that are content"). A cell of a data table is read by the table's own reader (CSV, TSV, JSON, HTML), from its words or from another file, and that reader does not say where a cell stands: what is read from a cell (`interpreter/lib/parse-inline.js`) has no place, and a message about it names none. A tag an importer built has no `contentPlaces`, and nothing read from it is moved.
 
 ## Recursion bottom-out
 

@@ -1467,8 +1467,10 @@ are kept.
   (`+parse-text`). Anything else a cell holds, a second block or a block that is not a
   paragraph, is the table's to take in (`table-cell-blocks`): the cell holds its words.
   A heading in a cell is such a block, so `header-nested` does not name a table cell. A
-  table's caption is its `caption`, its words; markup in it, or more than one block, is
-  `table-caption-markup`'s.
+  table's caption is its caption, as content (#515): what Pandoc's caption holds takes rows
+  of its own, as a paragraph's blocks do, and the table carries it beside its data (`parts`;
+  `recursive-content-spec.md`, "Attributes that are content"), so its markup is kept and it
+  is written back as the table's `caption=`.
 - **`\appendix`.** LaTeX's `\appendix` in Markdown is a raw TeX block, which Pandoc
   hands over as it stands: written on a line of its own or in a `{=tex}` block, of
   format `tex`; in a `{=latex}` block, of format `latex`. It is read as LaTeX ("LaTeX
@@ -1730,10 +1732,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   title and the heading stays in the statement, as Quarto shows (measured, Quarto
   1.11.9); there it is a paragraph, and `header-nested` says so in one line. A heading
   taken in as the title keeps no id, as in Quarto, where it is removed: a link or a
-  reference to it finds no target, and the run says so, once. A title with markup (a
-  heading's mathematics or reference, or the mathematics or other markup `name=` reads
-  as) keeps its words, and its row says the line of every format (`quarto-…-title`): a
-  statement's name holds words only, a gap of its own (#850). A statement's classes and
+  reference to it finds no target, and the run says so, once. The title is the
+  statement's name, as content (#850): a heading's mathematics or reference, or what
+  `name=` reads as, is kept. A statement's classes and
   attributes other than `name=` are not kept, and its row says so (`quarto-…-attributes`).
   **A kind Enscribe
   has no element for** (`cnj-` a conjecture, `exr-` an exercise, `alg-` an algorithm,
@@ -2242,10 +2243,10 @@ entry of Pandoc's log (below).
   of Enscribe's statement elements (`theorem`, `lemma`, `corollary`, `proposition`,
   `definition`, `example`, `remark`) and for `proof`, which Enscribe's export writes and
   so its import reads back (ruled 2026-12-13), makes the element: the label its id, the
-  title its `name`; what
+  title its name, as content (#850); what
   Pandoc printed is taken in, and the italics Pandoc gives a statement in amsthm's plain
-  style. `proof` is `<proof>`, its title its `name`, and Pandoc's closing box taken in;
-  a title holding a reference keeps its words, and says so. An environment of a name no
+  style. `proof` is `<proof>`, its title its name, and Pandoc's closing box taken in;
+  a title holding a reference keeps it. An environment of a name no
   row knows (a theorem-like block: Pandoc prints a name and a number in bold at its
   head) keeps its printed text, as any block Pandoc's table does not keep, and loses its
   label; its row's line names the environment (`conjecture`), so a reference to it,
@@ -3300,11 +3301,9 @@ same way, with the reader that read the file.
   a marker, each text keeps its words, and the run says why, in one line. A reader the call
   cannot load (one Pandoc found only in its data folder, not by its path) reads no text,
   and the run says so once; the LaTeX is read all the same.
-- **What a reading keeps** is what the element keeps: a callout's title keeps its markup (an
-  aside's `<title>`), a figure's and a listing's caption keep it, a table's caption written as
-  its data's `caption=` keeps its words, as for any table whose caption holds markup
-  (`table-caption-markup` says so), and a statement's name keeps its words, its row saying
-  the line of every format where it held markup (#850).
+- **What a reading keeps** is what the element keeps, and every caption, title and name keeps
+  its markup (#515, #850): a callout's title (an aside's `<title>`), a figure's, a listing's and
+  a table's caption, and a statement's name (`<name>`).
 
 ## Relationship to existing subsystems
 

@@ -822,12 +822,29 @@ function refNode(target) {
   return { ...makeTag('ref'), atRefs: [target], content: null };
 }
 
-/** Inline text of a frameable's `<caption>` (`<title>` + `<p>`), as a string. */
-function captionText(el) {
-  const cap = childEl(el, 'caption');
-  if (!cap) return null;
-  const txt = textOf(cap).replace(/\s+/g, ' ').trim();
-  return txt || null;
+/**
+ * A frameable's caption as the child a body kept as written carries beside it (`parts`; "Attributes that are content",
+ * #515): its content (captionInline), in a paragraph, on one line. Empty where it has none.
+ */
+function captionParts(el) {
+  const inline = oneLineInline(captionInline(el));
+  return inline.length ? [makeTag('caption', [{ type: 'paragraph', children: inline }])] : [];
+}
+/** A tag carrying `parts` beside its body kept as written, where it has any. */
+const withParts = (tag, parts) => (parts.length ? Object.assign(tag, { parts }) : tag);
+
+/**
+ * Inline nodes on one line, as a caption's or a title's words were: each run of white space in their text one space,
+ * none at either end. (A line break in XML's text is the file's, not the author's.)
+ */
+function oneLineInline(nodes) {
+  const out = nodes.map((n) => (n.type === 'text' ? { ...n, value: n.value.replace(/\s+/g, ' ') } : n));
+  while (out.length && out[0].type === 'text' && !out[0].value.trim()) out.shift();
+  while (out.length && out[out.length - 1].type === 'text' && !out[out.length - 1].value.trim()) out.pop();
+  if (out[0]?.type === 'text') out[0] = { ...out[0], value: out[0].value.trimStart() };
+  const last = out.length - 1;
+  if (out[last]?.type === 'text') out[last] = { ...out[last], value: out[last].value.trimEnd() };
+  return out;
 }
 
 /** Inline nodes of a frameable's `<caption>` (`<title>` then `<p>`), formatting kept. */
@@ -856,8 +873,7 @@ function convertFigure(fig) {
 
   const dsl = detectDsl(fig);
   if (dsl) {
-    const caption = captionText(fig);
-    return makeOpaqueTag(dsl.type, dsl.source, { contentHandler: dsl.type, id, kwargs: caption ? { caption } : {} });
+    return withParts(makeOpaqueTag(dsl.type, dsl.source, { contentHandler: dsl.type, id }), captionParts(fig));
   }
 
   const graphic = collectEls(fig, 'graphic')[0];
@@ -877,7 +893,6 @@ function convertFigure(fig) {
  */
 function convertTableWrap(tw) {
   const id = prefixId(tw.attributes.id, idPrefixOf('table'));
-  const caption = captionText(tw);
   const innerTable = collectEls(tw, 'table')[0];
   if (!innerTable) { noteDropped('table-wrap(no <table>)', tw); return makeImportError('table-wrap', 'no <table> inside — the table was dropped', tw, true); }
 
@@ -895,19 +910,17 @@ function convertTableWrap(tw) {
     // No noteDropped here: the table is fully converted, not dropped.
     collectFootnotes(tw); // <table-wrap-foot> <fn>s, so in-cell <xref ref-type="fn"> inline
     const grid = buildHtmlGrid(innerTable);
-    const node = makeOpaqueTag('table', htmlGridToSource(grid), {
-      contentHandler: 'table', id, kwargs: caption ? { caption } : {},
-    });
+    const node = withParts(makeOpaqueTag('table', htmlGridToSource(grid), { contentHandler: 'table', id }), captionParts(tw));
     node._htmlTable = grid;
     return node;
   }
-  const kwargs = caption ? { caption } : {};
+  const kwargs = {};
   // #105: opt the markup-bearing columns into Enscribe inline parsing (#21).
   if (result.parseColumns?.length) kwargs['parse-columns'] = result.parseColumns.join(', ');
   const booleans = {};
   if (!result.hasHeader) booleans.headers = false;
   if (result.parseAll) booleans['parse-text'] = true; // headerless-with-markup fallback
-  return makeOpaqueTag('table', result.csv, { contentHandler: 'table', positional: ['csv'], id, kwargs, booleans });
+  return withParts(makeOpaqueTag('table', result.csv, { contentHandler: 'table', positional: ['csv'], id, kwargs, booleans }), captionParts(tw));
 }
 
 // ─── #106: complex (HTML-layout) table grid ─────────────────────────────────
@@ -1163,9 +1176,10 @@ function resolveStatementTarget(rid) {
 
 /**
  * `<statement content-type="X">` → the matching theorem-family element. `<label>`
- * is dropped (Enscribe re-numbers); `<title>` → the `name=` kwarg; the body `<p>`s
- * are the content; the id gains the type's colon-prefix so cross-references
- * resolve. An unknown content-type falls back to `<theorem>` with a warning.
+ * is dropped (Enscribe re-numbers); `<title>` → its `<name>` child, read as any
+ * inline content is (convertInline); the body `<p>`s are the content; the id gains
+ * the type's colon-prefix so cross-references resolve. An unknown content-type
+ * falls back to `<theorem>` with a warning.
  */
 function convertStatement(st) {
   const ct = st.attributes['content-type'] || '';
@@ -1173,9 +1187,10 @@ function convertStatement(st) {
   if (!info) { noteDropped(`statement(content-type=${ct || '?'} → theorem)`, st); info = STATEMENT_TYPE.theorem; }
   const id = info.prefix ? prefixId(st.attributes.id, info.prefix) : (st.attributes.id || null);
   const titleEl = childEl(st, 'title');
-  const name = titleEl ? textOf(titleEl).replace(/\s+/g, ' ').trim() : null;
+  const name = titleEl ? oneLineInline(convertInline(titleEl.children)) : [];
   const body = convertBlocks(st.children.filter((c) => c.name !== 'label' && c.name !== 'title'), 99);
-  return makeTag(info.tag, body, { id, kwargs: name ? { name } : {} });
+  // Its name is content, its `<name>` child, first ("Attributes that are content", #850).
+  return makeTag(info.tag, [...(name.length ? [makeTag('name', name)] : []), ...body], { id });
 }
 
 /**

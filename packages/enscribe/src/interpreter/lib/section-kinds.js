@@ -18,6 +18,7 @@
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { makeTag, isEnscribeTag } from '../../core/tag.js';
+import { plainWords } from './plain-words.js';
 import { tagnamesInCategory } from './vocab-categories.js';
 
 // The three section tagnames, in canonical nesting order (outermost first).
@@ -170,14 +171,6 @@ export function findTitleNode(node) {
   return title ?? null;
 }
 
-/** The text a node holds. The words of a note are the note's, not its place's. */
-export function textOf(node) {
-  if (node == null || isEnscribeTag(node, 'note')) return '';
-  if (node.type === 'text') return node.value ?? '';
-  if (typeof node.content === 'string') return node.content;
-  return childrenOf(node).map(textOf).join('');
-}
-
 /** A heading's address on the page: the id its author wrote, or the one computed from its words (plugins/heading-levels.js;
  *  toc-and-numbering.md, "A heading's address"). Null for a heading in a box. */
 export const addressOf = (node) => node.id ?? node.computedAddress ?? null;
@@ -186,5 +179,5 @@ export const addressOf = (node) => node.id ?? node.computedAddress ?? null;
  *  is drawn by the render), nor is the body. Read by a heading's address, the book's rails and page names, and the
  *  cross-reference registry. */
 export function titleTextOf(node) {
-  return textOf(findTitleNode(node)).replace(/\s+/g, ' ').trim();
+  return plainWords(findTitleNode(node));
 }

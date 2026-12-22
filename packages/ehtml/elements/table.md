@@ -61,13 +61,23 @@ enscribe_attributes:
         name, so use +parse-text there. A parsed column parses in HTML AND JATS;
         the stored data payload is never mutated (a display directive on the table).
     caption:
+      role: content
+      lifts_to_child: caption
       notes: |
-        Short-form caption as a kwarg string. Renders as <caption> inside
-        the table element. When numbered, a "Table N." label span is
-        prepended. It is a table's one form of caption: a <caption> written
-        inside a data table or a Markdown table is flagged, with a warning
-        (#668); in a table written in HTML (no format word), <caption> is
-        HTML's own.
+        The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `caption="Cost in $\alpha$ units"` sets α (notes/specs/recursive-content-spec.md, "Attributes that are content"). It renders as <caption> inside the table element; when
+        numbered, a "Table N." label span is prepended. A table written as data or in
+        Markdown takes its caption from this attribute only, carried beside its rows:
+        a <caption> written inside it is flagged, with a warning (#668). In a table
+        written in HTML (no format word), whose body is content, a <caption> that
+        opens the body is its caption, read the same way.
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The table's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
     src:
       notes: |
         Where the table's data comes from. Either a path to an external data
@@ -159,10 +169,24 @@ shorthand_examples:
         <tr><td>Q1</td><td>$100M</td></tr>
         <tr><td>Q2</td><td>$120M</td></tr>
       </table>
-    ehtml: '<table id="revenue"><caption><table-label>Table 1.</table-label></caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>'
+    ehtml: '<table id="revenue"><caption><table-label>Table 1.</table-label> Quarterly revenue</caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>'
     notes: |
       Explicit table with cells, used when fine control over structure
-      or attributes is needed.
+      or attributes is needed. Its body is content, so the <caption> that
+      opens it is its caption, read as content (#515).
+  - source: |
+      <table md #tab:cost caption="Cost in $\alpha$ *units*">
+      | Item | Cost |
+      |------|------|
+      | Tea  | 3    |
+      </table>
+    ehtml: |
+      <table id="tab:cost"><caption><table-label>Table 1.</table-label> Cost in (KaTeX-rendered α) <i>units</i></caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td>Tea</td><td>3</td></tr></tbody></table>
+    notes: |
+      A caption holds what text holds (#515): `caption=` is read as the
+      same words in the text are, so its mathematics is set and its
+      emphasis kept. A table written as data or in Markdown takes its
+      caption from this attribute only.
 ---
 
 # `<table>`
@@ -257,8 +281,10 @@ For most use cases, authors don't need to think about these — markdown produce
 
 ## Captions
 
-A table's caption is written in `caption=` (the `caption` keyword above). In a table written in
-HTML (no format word), a `<caption>` child is HTML's own:
+A table's caption is written in `caption=` (the `caption` keyword above), and is content, as the
+words of the text are: mathematics, emphasis, a reference, a citation or a note work in it (#515).
+In a table written in HTML (no format word), a `<caption>` that opens its body is its caption, read
+the same way:
 
 ```
 <table>
@@ -267,7 +293,8 @@ HTML (no format word), a `<caption>` child is HTML's own:
 </table>
 ```
 
-The `<caption>` is the table's own caption, rendered with the table.
+The `<caption>` is the table's own caption, rendered with the table. A table has one caption: with
+`caption=` written too, the attribute's is its caption, and a `<caption>` in its body is flagged.
 
 A table needs no `<figure>` around it to be captioned or numbered. It is a frameable element of its
 own: a numbered table counts in the table sequence and carries "Table N." in its caption. The
@@ -368,11 +395,14 @@ directions (§"Design directions (discovered through implementation)"):
   such.
 - **"Caption-bearing elements support two equivalent forms"** — both
   the compact form (`caption="..."` kwarg) and the explicit form
-  (`<caption>...</caption>` child) produce identical output. An earlier change (`a90a0d2`) implemented the kwarg-form lift to child-tag at the
-  normalize-to-canonical gate. For `<table>` (opaque-
-  content frameable), the lift is skipped to preserve the body
-  data string; the handler reads the caption kwarg directly via
-  `extractFrameableChildren`'s opaque-content fallback.
+  (`<caption>...</caption>` child) produce identical output: the
+  attribute is read as the child of its name, as content, where the
+  content of tags is read (notes/specs/recursive-content-spec.md,
+  "Attributes that are content"; #515). A table whose body is kept as
+  written (`csv`, `tsv`, `md`, its rows stored) carries that child
+  beside its body (`parts`), and the handler reads it there
+  (`extractFrameableChildren`), as it reads a child in a body of
+  content.
 
 ## See also
 

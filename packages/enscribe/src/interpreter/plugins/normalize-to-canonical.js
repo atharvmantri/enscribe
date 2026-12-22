@@ -69,14 +69,13 @@ import {
   getStructuredSpec,
 } from '../../core/structured-elements.js';
 import {
-  isFrameableLiftable,
-  getFrameableLiftSpec,
+  isFrameable,
 } from '../../core/frameable-elements.js';
 import {
   CONFIG_KWARGS, isConfigKwarg, isBooleanConfigKwarg,
 } from '../lib/apparatus-allowlists.js';
 import { createShorthandRegistry } from '../lib/shorthand-expansions.js';
-import { FLOW_TAGNAMES, INLINE_TAGNAMES } from '../lib/content-model.js';
+import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
 import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.js';
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
@@ -196,6 +195,21 @@ shorthandRegistry.register('abc', { tagname: 'diagram', positional: ['abc'] });
 shorthandRegistry.register('csv', { tagname: 'table', positional: ['csv'] });
 shorthandRegistry.register('tsv', { tagname: 'table', positional: ['tsv'] });
 
+/**
+ * The attributes that are content for a tag, as `[attribute, child]` pairs (CONTENT_ATTRIBUTES, from the vocabulary): a
+ * tag written under a name this gate later rewrites (`<csv>`, `<mermaid>`, `<figure>`) is read by its host's entry, since
+ * the attributes are read before the gate runs (parser/recursive-content.js, "Attributes that are content").
+ *
+ * @param {string} tagname
+ * @returns {ReadonlyArray<[string, string]>}
+ */
+export function contentAttributesOf(tagname) {
+  return CONTENT_ATTRIBUTES.get(tagname)
+    ?? CONTENT_ATTRIBUTES.get(TAGNAME_ALIASES.get(tagname))
+    ?? CONTENT_ATTRIBUTES.get(shorthandRegistry.map.get(tagname)?.tagname)
+    ?? [];
+}
+
 // Math-environment family (#543): `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` are loadable
 // shorthands of display math, injecting the environment word (`<align>` → `<display-math align>`).
 // DERIVED from the table of environment words (core/math-environments.js), which keeps these four
@@ -267,7 +281,8 @@ if (_tableHandler !== 'table') {
  */
 function fencedCodeToCodeBlockTag(node, file, run) {
   const tag = makeOpaqueTag('code-block', textOfLines(node.value ?? ''), { contentHandler: getContentHandler('code-block') });
-  return standingWhere(node, Object.assign(tag, fenceOpener(node, file, run)));
+  // The gate runs one rule a node: a fence's caption or title is said here, as a code block's is (flagCodeBlockCaption).
+  return flagCodeBlockCaption(standingWhere(node, Object.assign(tag, fenceOpener(node, file, run))), file);
 }
 
 /** The attributes a fence's first line is read with, by the reader of the sign's opener. */
@@ -527,7 +542,7 @@ const CONTENT_BESIDE_ROWS =
  */
 function readMarkdownTableTag(node, file, run) {
   node._parsedCells = taggedMarkdownTableCells(node, file, run);
-  return liftFrameableKwargs(node, file);
+  return settleFrameable(node, file);
 }
 
 function taggedMarkdownTableCells(node, file, run) {
@@ -898,7 +913,12 @@ function liftStructuredKwargs(node, file) {
   // directly).
   if (liftedChildren.length > 0) {
     const existingContent = Array.isArray(node.content) ? node.content : [];
-    node.content = [...liftedChildren, ...existingContent];
+    // The children already read from the attributes that are content (a document's title and subtitle: the reading,
+    // parser/recursive-content.js) stand first, as they head the record; the fields lifted here follow them.
+    const read = new Set(contentAttributesOf(node.tagname).map(([, child]) => child));
+    let lead = 0;
+    while (lead < existingContent.length && isEnscribeTag(existingContent[lead]) && read.has(existingContent[lead].tagname)) lead++;
+    node.content = [...existingContent.slice(0, lead), ...liftedChildren, ...existingContent.slice(lead)];
   }
 
   // Optional child-tag validation. Opt-in per spec.validateChildren — off for
@@ -927,78 +947,13 @@ function liftStructuredKwargs(node, file) {
   return node;
 }
 
-// ─── Group D2 helper: frameable kwarg → child-tag lift ──────────────────────
+// ─── Group D2 helper: a frameable's caption, settled ─────────────────────────
 //
-// Phase 3 slice 3c (2026-05-28). Companion to liftStructuredKwargs — same
-// mechanism, different conceptual home (see
-// @enscribejs/enscribe/core/frameable-elements.js for the why-a-separate-registry note).
-//
-// For each frameable tag (fig / table / csv / tsv / mermaid / abc / svg /
-// frame), any kwarg in the spec's liftedKwargs (today: `caption`, `title`)
-// converts to a child tag of the same name carrying the kwarg's value as a
-// single text node. Other kwargs pass through unchanged — frameables don't
-// have a strict kwarg allowlist (per-element vocab schemas govern those via
-// schema dispatch's aggregateHtmlProps(mapAttributes(...))); this lift only touches the lifted
-// subset.
-//
-// Author-written child-tag form (e.g. <fig><caption>...</caption></fig>)
-// passes through this function unchanged: the kwarg loop finds nothing to
-// lift, and the existing children stay intact.
-//
-// Lifted-children ordering: prepend to existing content so a kwarg-form
-// caption lands ahead of any pre-existing children. For frameables this
-// matters less than for structured-elements (the renderFrameable helper
-// extracts the caption/title child from anywhere in content), but the
-// prepend keeps ordering consistent across both lift flows.
-function liftFrameableKwargs(node, file) {
-  const spec = getFrameableLiftSpec(node.tagname);
-  if (!spec) return node; // defensive; gate's predicate should filter
-
-  // OPAQUE-CONTENT GUARD (Phase 3 slice 3c finding).
-  // Some frameables hold opaque string content as node.content — the
-  // data string for tables (`<table csv | data>`), the diagram source
-  // for mermaid / abc / svg, the CSV / TSV bodies. Lifting caption / title
-  // kwargs INTO node.content would either replace or spread the opaque
-  // string, destroying the body. For those nodes, the kwarg form remains
-  // canonical and stays as kwargs; the handler reads them directly.
-  // `extractFrameableChildren` (lib/frameable.js) has a parallel fallback
-  // that synthesizes hast from kwargs when no child <caption> / <title>
-  // tag exists, so the handler-side code path is uniform regardless of
-  // whether the lift fired.
-  if (typeof node.content === 'string') {
-    flagCaptionInside(node, file);
-    return node;
-  }
-
-  const kwargs = node.kwargs ?? {};
-  const newKwargs = {};
-  const liftedChildren = [];
-
-  for (const [key, value] of Object.entries(kwargs)) {
-    if (spec.liftedKwargs.has(key)) {
-      // #326: this lift runs AFTER the content-model gate (recursive-content.js),
-      // so the lifted child never passes through it. Build the SAME content shape
-      // the gate would have produced for the equivalent child-tag form, keyed on
-      // the SAME classification (FLOW_TAGNAMES): a flow child (`<caption>`) wraps
-      // its text in a paragraph, so the kwarg form `caption="…"` renders
-      // identically to the child form `<caption | …>`; a phrasing child
-      // (`<title>`) stays bare inline. Without this, a kwarg caption would render
-      // unwrapped while the child/pipe forms wrap — the same divergence #326 fixes.
-      const text = { type: 'text', value: String(value) };
-      const childContent = FLOW_TAGNAMES.has(key)
-        ? [{ type: 'paragraph', children: [text] }]
-        : [text];
-      liftedChildren.push(makeTag(key, childContent));
-    } else {
-      newKwargs[key] = value;
-    }
-  }
-
-  node.kwargs = newKwargs;
-  if (liftedChildren.length > 0) {
-    const existingContent = Array.isArray(node.content) ? node.content : [];
-    node.content = [...liftedChildren, ...existingContent];
-  }
+// A frameable's `caption=` and `title=` are content: they were read as the children of their names where the content of
+// tags is read (parser/recursive-content.js, "Attributes that are content"; #515), so nothing is lifted here. What is
+// left to this step is the flag for a <caption> written at the start of a body kept as written (#668).
+function settleFrameable(node, file) {
+  if (typeof node.content === 'string') flagCaptionInside(node, file);
   return node;
 }
 
@@ -1013,9 +968,58 @@ const CAPTION_OPENER_FIRST = /^\s*<caption[\s|>/]/;
 function flagCaptionInside(node, file) {
   if (!CAPTION_OPENER_FIRST.test(node.content)) return;
   if (node._parsedCells) return;                                  // a Markdown table: its own flag
-  if (node.tagname === 'table' && !node.positional?.[0]) return;  // a table written in HTML: <caption> is HTML's
+  // A table written in HTML: the reading takes the <caption> that opens its body as its caption, unless one was read
+  // from its attribute (recursive-content.js); then the one in its body is flagged as a data table's is.
+  if (node.tagname === 'table' && !node.positional?.[0] && !node.parts?.some((part) => isEnscribeTag(part, 'caption'))) return;
   file?.message?.(`<${node.tagname}>: ${CAPTION_INSIDE}.`, node, CAPTION_INSIDE_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: CAPTION_INSIDE, warnedAs: CAPTION_INSIDE_RULE };
+}
+
+// #850: a statement is named by its `<name>` (`name=` is read as one); the theorem family is the vocabulary's
+// `theorem-family`. What is not its name is flagged: a warning at the statement, and a mark before its words, which stay
+// in the statement. A `<title>` written inside it, in its body or in a paragraph of it (a one-paragraph body keeps its
+// <p>); and a second `<name>` (`name=` and a <name> child, or two children): the first is its name.
+const TITLE_INSIDE = 'a <title> written inside is not its name (write its name in the name attribute or a <name> child)';
+const TITLE_INSIDE_RULE = 'statement:title-inside';
+const NAMED_TWICE = 'its name is written twice (the name attribute and a <name> child, or two children): the first is its name, and the other is not';
+const NAMED_TWICE_RULE = 'statement:named-twice';
+const isStatement = (tagname) => VOCABULARY[tagname]?.category === 'theorem-family';
+const holdsTitle = (nodes) => (nodes ?? []).some((c) => isEnscribeTag(c, 'title'));
+const namesIn = (nodes) => (nodes ?? []).filter((c) => isEnscribeTag(c, 'name')).length;
+const flagsStatement = (node) => Array.isArray(node.content)
+  && (holdsTitle(node.content) || node.content.some((c) => c?.type === 'paragraph' && holdsTitle(c.children)) || namesIn(node.content) > 1);
+function flagStatement(node, file) {
+  const flag = (child, error, rule, source) => {
+    file?.message?.(`<${node.tagname}>: ${error}.`, node, rule);
+    const mark = { type: 'enscribeTagError', source, error, warnedAs: rule };
+    return [mark, { type: 'text', value: ' ' }, ...(Array.isArray(child.content) ? child.content : [])];
+  };
+  const inLine = (children) => children.flatMap((c) => (isEnscribeTag(c, 'title') ? flag(c, TITLE_INSIDE, TITLE_INSIDE_RULE, '<title>') : [c]));
+  let named = false;
+  node.content = node.content.flatMap((child) => {
+    if (isEnscribeTag(child, 'title')) return [{ type: 'paragraph', children: flag(child, TITLE_INSIDE, TITLE_INSIDE_RULE, '<title>') }];
+    if (isEnscribeTag(child, 'name')) {
+      if (!named) { named = true; return [child]; }
+      return [{ type: 'paragraph', children: flag(child, NAMED_TWICE, NAMED_TWICE_RULE, '<name>') }];
+    }
+    if (child?.type === 'paragraph' && holdsTitle(child.children)) return [{ ...child, children: inLine(child.children) }];
+    return [child];
+  });
+  return node;
+}
+
+// #857: a code block has no caption and no title (#820: a listing with a caption is a figure that holds its code). One
+// written on it is not shown, and the run says so, and how to write one; the attribute is kept, so `lift` and `lower`
+// write it back and the author's words stay in the source.
+const CODE_CAPTION_RULE = 'code-block:caption-not-shown';
+const CODE_CAPTION_ATTRIBUTES = ['caption', 'title'];
+const holdsCodeCaption = (node) => CODE_CAPTION_ATTRIBUTES.some((a) => node.kwargs?.[a] !== undefined);
+function flagCodeBlockCaption(node, file) {
+  for (const attribute of CODE_CAPTION_ATTRIBUTES) {
+    if (node.kwargs?.[attribute] === undefined) continue;
+    file?.message?.(`<code-block>: a code block has no ${attribute}, so its ${attribute}= is not shown; a listing with a ${attribute} is a figure that holds its code: <fig ${attribute}="…" | <code-block …>>.`, node, CODE_CAPTION_RULE);
+  }
+  return node;
 }
 
 function liftConfigKwargs(node, file) {
@@ -1308,8 +1312,19 @@ const NORMALIZATIONS = [
     normalize: (node, file, run) => readMarkdownTableTag(node, file, run),
   },
   {
-    predicate: (node) => isEnscribeTag(node) && isFrameableLiftable(node.tagname),
-    normalize: (node, file) => liftFrameableKwargs(node, file),
+    predicate: (node) => isEnscribeTag(node) && isFrameable(node.tagname),
+    normalize: (node, file) => settleFrameable(node, file),
+  },
+  // A statement's name is its `<name>` (#850): a `<title>` written inside one, or a second name, is not its name.
+  // Flagged on both channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
+  {
+    predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && flagsStatement(node),
+    normalize: (node, file) => flagStatement(node, file),
+  },
+  // A code block's caption or title is not shown, and the run says so (#857); a fence's is said where it is read.
+  {
+    predicate: (node) => isEnscribeTag(node, 'code-block') && holdsCodeCaption(node),
+    normalize: (node, file) => flagCodeBlockCaption(node, file),
   },
 
   // ─── Group B: bare markdown heading → section ─────────────────────────
@@ -1655,7 +1670,7 @@ export function enscribeNormalizeToCanonical(options = {}) {
   // remarkRecursiveContent itself, on the same parser and with the document's content model.
   const run = {
     processor,
-    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES }) : null,
+    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf: options.contentAttributesOf ?? null }) : null,
   };
   return function normalizeToCanonical(tree, file) {
     // Phase 4 slice 4a (2026-05-29): set per-document book-context flag

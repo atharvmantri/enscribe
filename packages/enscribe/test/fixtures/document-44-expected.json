@@ -4098,8 +4098,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "From pitch to perceived interval."
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "From pitch to perceived interval."
+                            }
+                          ]
                         }
                       ]
                     }
@@ -4181,8 +4188,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "Twinkle, Twinkle, Little Star."
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "Twinkle, Twinkle, Little Star."
+                            }
+                          ]
                         }
                       ]
                     }

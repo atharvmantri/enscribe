@@ -40,6 +40,7 @@
 // fillNumbering(file) (exported):
 //   - Reads enscribeNumberingPending and sets node.computedNumber from entry.number
 
+import { plainWords } from '../lib/plain-words.js';
 import { ensureRegistry } from '../../core/registry.js';
 import { discover } from '../../core/walkers/discover.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_NUMBERING_PENDING, ENSCRIBE_COUNTER_RESET_SCOPE } from '../../core/file-data-keys.js';
@@ -513,21 +514,12 @@ function findRegionChild(node, tagname) {
   return structuralChildren(node).find((c) => isEnscribeTag(c, tagname)) ?? null;
 }
 
-/** Concatenated text of a node's content (string, or inline/structural array). */
-function nodeText(node) {
-  if (node == null) return '';
-  if (node.type === 'text') return node.value ?? '';
-  if (typeof node.content === 'string') return node.content;
-  const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
-  return kids.map(nodeText).join('');
-}
-
 /** A section / book-part's title text, or null — the cross-ref label when the heading is unnumbered
  *  (#246/core: numbering is opt-in, so a `<ref>` to an unnumbered heading shows its title). */
 function structuralTitleText(node) {
   const title = findTitleNode(node);
   if (!title) return null;
-  const text = nodeText(title).replace(/\s+/g, ' ').trim();
+  const text = plainWords(title);
   return text || null;
 }
 

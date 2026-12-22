@@ -48,6 +48,7 @@
 
 import { makeTag, makeInternalMarker, isEnscribeTag } from '../../core/tag.js';
 import { walkReplace } from '../../core/walkers/walk-replace.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { ENSCRIBE_NOTES_PENDING, ENSCRIBE_CONFIG } from '../../core/file-data-keys.js';
 import { findTag } from '../lib/ast-helpers.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
@@ -187,6 +188,9 @@ function collectMatchingNodes(root, targetNodes) {
     if (Array.isArray(node.content)) {
       for (const child of node.content) visit(child);
     }
+    // What a node carries beside its body (a caption read from an attribute, a parsed cell): its notes are the
+    // document's too, in its order (the shared descent, cell-descent.js).
+    descendCarried(node, (nodes) => { for (const child of nodes) visit(child); });
   };
   visit(root);
   return found;

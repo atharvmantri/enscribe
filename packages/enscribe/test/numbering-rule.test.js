@@ -14,7 +14,8 @@ const page = (body) => {
   return { html: html.slice(html.indexOf('<article')), messages: file.messages.map((m) => String(m.reason ?? m.message)) };
 };
 /** The number markers a page prints, in order: "Figure 1.", "(1)", … */
-const numbers = (html) => [...html.matchAll(/<([a-z-]+)-label>([^<]*)<|<equation-number>([^<]*)</g)].map((m) => (m[2] ?? m[3]).trim());
+// A statement's head holds its name as an element (`<lemma-name>`, #850): a head's words are read without its tags.
+const numbers = (html) => [...html.matchAll(/<([a-z-]+)-label>([\s\S]*?)<\/\1-label>|<equation-number>([^<]*)</g)].map((m) => (m[2] ?? m[3]).replace(/<[^>]+>/g, '').trim());
 
 // One item of each counted kind, each written as `make(attrs)`.
 const KINDS = {

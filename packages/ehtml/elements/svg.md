@@ -28,12 +28,21 @@ enscribe_attributes:
         SVG viewBox attribute. Defines the coordinate system. Passes
         through to the rendered <svg> element.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text rendered in a <figcaption>. Given as
-        caption= only: the drawing's content is kept as written, so a
-        <caption> written inside it is not its caption, and is flagged
-        where the caption shows, with a warning (#668).
+        The drawing's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given
+        as caption= only: the drawing's content is kept as written, so the caption is
+        carried beside it, and a <caption> written inside it is not its caption, and is
+        flagged where the caption shows, with a warning (#668).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The drawing's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler
@@ -88,7 +97,7 @@ shorthand_examples:
       <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
         <circle cx="50" cy="50" r="40" />
       >
-    ehtml: '<figure><svg id="fig:diagram" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></svg><figcaption><figure-label>Figure 1.</figure-label> A simple circle</figcaption></figure>'
+    ehtml: '<figure><svg id="fig:diagram" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></svg><figcaption><figure-label>Figure 1.</figure-label><p>A simple circle</p></figcaption></figure>'
     notes: |
       Captioned and numbered → framed by the ordinary frameable rule: the
       handler wraps the <svg> in a <figure> with the <figcaption> as a

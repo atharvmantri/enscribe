@@ -13,6 +13,8 @@
 //   - Recurse into enscribeTag .content arrays, guarded by !node.isOpaqueContent
 //     (math bodies, DSL payloads, and other opaque content are raw strings or
 //     DSL payloads — not node trees — and must not be descended into)
+//   - Recurse into a node's .parts (what it carries beside a body kept as
+//     written: a caption, a title read from an attribute; #515)
 //   - Recurse into mdast .children arrays (paragraphs, blockquotes, list
 //     items, etc.)
 //
@@ -75,6 +77,8 @@ function walkNormalizeNodes(nodes, predicate, process) {
         if (result.children && Array.isArray(result.children)) {
           walkNormalizeNodes(result.children, predicate, process);
         }
+        // What a node carries beside a body kept as written: its parts (a caption, a title read from an attribute).
+        if (Array.isArray(result.parts)) walkNormalizeNodes(result.parts, predicate, process);
         i++;
       }
     } else {
@@ -86,6 +90,8 @@ function walkNormalizeNodes(nodes, predicate, process) {
       if (node.children && Array.isArray(node.children)) {
         walkNormalizeNodes(node.children, predicate, process);
       }
+      // What a node carries beside a body kept as written: its parts (a caption, a title read from an attribute).
+      if (Array.isArray(node.parts)) walkNormalizeNodes(node.parts, predicate, process);
       i++;
     }
   }

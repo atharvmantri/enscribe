@@ -14,16 +14,18 @@ enscribe_attributes:
     maps_to: class
   kwargs:
     title:
-      handled_by: handler
+      role: content
+      lifts_to_child: title
       notes: |
-        Optional title rendered at the top of the frame (the frameable
-        title-top convention), as a title= kwarg or a <title> child tag.
+        The title at the top of the frame (the frameable title-top convention);
+        like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. `title="…"` and a <title> child are read alike (notes/specs/recursive-content-spec.md, "Attributes that are content").
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text rendered at the bottom of the frame
-        (the frameable caption-bottom convention). The caption= kwarg
-        lifts to a <caption> child tag at the gate.
+        The caption at the bottom of the frame (the frameable caption-bottom
+        convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. `caption="…"` and a <caption> child are read alike
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
     type:
       maps_to: data-frame-type
       notes: |

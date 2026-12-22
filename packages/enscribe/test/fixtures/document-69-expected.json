@@ -412,8 +412,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "A sealed box with a private figure"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "A sealed box with a private figure"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -673,8 +680,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "The first box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "The first box"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -746,8 +760,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "The second box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "The second box"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -1128,8 +1149,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "A box with a footnote"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "A box with a footnote"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -1410,8 +1438,15 @@
                               "value": " "
                             },
                             {
-                              "type": "text",
-                              "value": "Inner box"
+                              "type": "element",
+                              "tagName": "p",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Inner box"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -1438,8 +1473,15 @@
                           "value": " "
                         },
                         {
-                          "type": "text",
-                          "value": "Outer box"
+                          "type": "element",
+                          "tagName": "p",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "Outer box"
+                            }
+                          ]
                         }
                       ]
                     }

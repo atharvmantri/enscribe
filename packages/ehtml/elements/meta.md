@@ -23,6 +23,19 @@ enscribe_attributes:
       marks the icon as a one-colour mark, drawn light on a dark page, the same
       marking as a picture on a page (render-quality RQ-FRM-S8, #829).
   kwargs:
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The document's title; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). `title="On the $L^2$ norm"` is read
+        as the same words in a <title> child are (notes/specs/recursive-content-spec.md, "Attributes that are content"), and the structuring makes the
+        child the document's own title (<article-title>, <book-title>). Its plain
+        words name the browser's tab.
+    subtitle:
+      role: content
+      lifts_to_child: subtitle
+      notes: |
+        The document's subtitle; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, as the title can.
     type:
       maps_to: data-document-type
       values: [article, book, book-part, website]

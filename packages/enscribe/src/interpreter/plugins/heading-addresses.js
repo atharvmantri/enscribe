@@ -8,8 +8,8 @@
 // Runs once the table cells are read (step 5.5) and the content model has made lines of the headings that may not stand
 // where they do (5.6): an id the author wrote counts wherever it stands, in a cell too.
 
-import { descendCellArrays } from '../../core/walkers/cell-descent.js';
-import { isFrameableLiftable } from '../../core/frameable-elements.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
+import { isFrameable } from '../../core/frameable-elements.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 import { TITLE_TAGNAME_MAP, addressOf, findTitleNode, isSectionTagname, titleTextOf } from '../lib/section-kinds.js';
 import { headingAddress, uniqueId } from '../lib/slugs.js';
@@ -26,10 +26,10 @@ function gather(tree) {
       const id = node.id ?? node.data?.hProperties?.id;
       if (id != null) ids.add(id);
       if (!boxed && TITLE_TAGNAME_MAP.has(node.tagname)) headings.push(node);
-      const inside = boxed || isFrameableLiftable(node.tagname);
+      const inside = boxed || isFrameable(node.tagname);
       visit(node.content, inside);
       visit(node.children, inside);
-      descendCellArrays(node, (cell) => visit(cell, inside));
+      descendCarried(node, (cell) => visit(cell, inside));
     }
   };
   visit(tree.children, false);

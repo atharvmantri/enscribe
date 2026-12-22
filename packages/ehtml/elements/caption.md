@@ -10,8 +10,11 @@ html_output:
     `<caption>` is the canonical child-tag authoring form for a frameable's
     caption (Phase 3 slice 3c). The frameable handler consumes it and renders
     it as the wrapper-appropriate element — `<figcaption>` inside a figure /
-    svg / frame, `<caption>` inside a table. A `caption=` kwarg lowers to this
-    child form before the handler runs, so every frameable receives one shape.
+    svg / frame, `<caption>` inside a table. A `caption=` kwarg is read as this
+    child, as content, where the content of tags is read
+    (notes/specs/recursive-content-spec.md, "Attributes that are content"), so
+    every frameable receives one shape: in its content, or carried beside a body
+    kept as written (`parts`).
 enscribe_attributes:
   id:
     maps_to: id

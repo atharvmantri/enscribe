@@ -98,16 +98,23 @@ enscribe_attributes:
         Optional classification of the figure's content. Maps to JATS
         fig content-type or to wrapping element choices.
     caption:
-      handled_by: handler
+      role: content
+      lifts_to_child: caption
       notes: |
-        Optional caption text. The `caption=` kwarg lifts to a `<caption>`
-        child tag at the normalize-to-canonical gate (caption-as-content) —
-        the same way `<meta>` / `<author>` kwargs lift to their child tags —
-        so a `<caption>` child can equivalently be authored directly. With
-        a caption given either way, the pipe content is the figure's body,
-        placed after the `<img>` and before the caption. With no caption
-        given, the pipe content is the caption (the figure-as-pipe-caption
-        form). (`title=` lifts to a `<title>` child the same way.)
+        The figure's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `caption="…"` is read as the same words in a `<caption>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content"), so
+        `caption="Cost in $\alpha$ units"` sets α. With a caption given either way,
+        the pipe content is the figure's body, placed after the `<img>` and before the
+        caption. With no caption given, the pipe content is the caption (the
+        figure-as-pipe-caption form).
+    title:
+      role: content
+      lifts_to_child: title
+      notes: |
+        The figure's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
+        `title="…"` is read as the same words in a `<title>` child are
+        (notes/specs/recursive-content-spec.md, "Attributes that are content").
   booleans:
     numbered:
       handled_by: handler
@@ -362,10 +369,10 @@ directions (§"Design directions (discovered through implementation)"):
   argument's clothing and must be parsed as such.
 - **"Caption-bearing elements support two equivalent forms"** — both
   the compact form (`caption="..."` kwarg) and the explicit form
-  (`<caption>...</caption>` child) produce identical output. An earlier change implemented the kwarg-form lift to child-tag at the
-  normalize-to-canonical gate via `liftFrameableKwargs` backed by
-  the `FRAMEABLE_LIFTABLE` registry. For `<fig>` (non-opaque-content
-  frameable), the lift fires fully; the handler reads the lifted
+  (`<caption>...</caption>` child) produce identical output: the
+  attribute is read as the child of its name, as content, where the
+  content of tags is read (notes/specs/recursive-content-spec.md,
+  "Attributes that are content"; #515), and the handler reads that
   `<caption>` child via `extractFrameableChildren`.
 
 The frameable shared surface itself (id, title, caption, border,

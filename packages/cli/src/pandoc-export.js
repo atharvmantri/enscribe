@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -65,6 +65,14 @@ export function enscribeView(node) {
     const names = (VOCABULARY[node.tagname]?.enscribe_attributes?.positional ?? []).map((p) => p.name);
     (node.positional ?? []).forEach((v, i) => { if (names[i]) attrs.set(names[i], String(v)); });
     if (node.id) attrs.set('id', String(node.id));
+    // An attribute that is content (a caption, a title, a name) is one thing with the child of its name, which the
+    // reading made of it (notes/specs/recursive-content-spec.md, "Attributes that are content"): it is present where
+    // that child is, its value the child's words.
+    for (const [attribute, def] of Object.entries(VOCABULARY[node.tagname]?.enscribe_attributes?.kwargs ?? {})) {
+      if (def?.role !== 'content' || attrs.has(attribute)) continue;
+      const child = partOf(node, def.lifts_to_child);
+      if (child) attrs.set(attribute, plainWords(children(child)));
+    }
     // Every tag the vocabulary does not hold is one construct.
     return { name: VOCABULARY[node.tagname] ? node.tagname : 'unknown-tag', classes: node.classes ?? [], attrs };
   }
@@ -259,6 +267,15 @@ export class ExportRefusal extends Error {
 const inlineFamily = (x) => !BLOCK_KINDS.has(x.t);
 const isSpace = (x) => x.t === 'Space' || x.t === 'SoftBreak';
 const children = (n) => n.children ?? (Array.isArray(n.content) ? n.content : []);
+const isTagNamed = (c, name) => c?.type === 'enscribeTag' && c.tagname === name;
+/** A statement: the vocabulary's theorem family. */
+const isStatement = (n) => VOCABULARY[n.tagname]?.category === 'theorem-family';
+/**
+ * A node's caption, title or name: the child of that name, first in its content or carried beside a body kept as
+ * written (`parts`), whichever spelling the author used ("Attributes that are content").
+ */
+const partOf = (n, name) => [...(Array.isArray(n.parts) ? n.parts : []), ...(typeof n.content === 'string' ? [] : children(n))].find((c) => isTagNamed(c, name));
+
 const attr = (a) => [a.id ?? '', a.classes, a.kv];
 
 /** Pandoc's text of a run of words: a Str for each word, a Space (or a SoftBreak across a line) between. */
@@ -385,6 +402,8 @@ function contentOf(n, at) {
     const words = at.doc.refWords(n);
     return [{ type: 'text', value: words ?? `??ref: ${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}??` }];
   }
+  // A statement's name is its head's, not its body's (#850).
+  if (n.type === 'enscribeTag' && isStatement(n)) return children(n).filter((c) => !isTagNamed(c, 'name'));
   // A list of references holds the heading the page gives it, unnumbered (the list is Pandoc's).
   if (n.type === 'enscribeTag' && n.tagname === 'bibliography') {
     const heading = at.doc.headingOf(n);
@@ -726,10 +745,13 @@ function latexTheorem(n, at) {
   at.doc.preamble.add('package:amsthm');
   if (AMSTHM_STYLE[kind]) at.doc.preamble.add(env);
   const label = numbered && n.id ? String(n.id) : null;
-  const given = n.kwargs?.name != null && String(n.kwargs.name) !== '' ? String(n.kwargs.name) : null;
+  // The name is the statement's `<name>` child, as content (#850).
+  const nameChild = partOf(n, 'name');
+  const given = nameChild ? mapNodes(children(nameChild), { ...at, inline: true }) : null;
   // amsthm's proof prints its title in place of the word: the title is the head the render composes
-  // with its word, "Proof (name)" (the vocabulary's suffix; formatLabel's form, with no number).
-  const name = given === null ? null : textInlines(kind === 'proof' ? `${THEOREM_PREFIXES.get(kind)} (${given})` : given);
+  // with its word, "Proof (name)" (the render's head, with no number).
+  const name = given === null || given.length === 0 ? null
+    : kind === 'proof' ? [...textInlines(`${THEOREM_PREFIXES.get(kind)} (`), ...given, ...textInlines(')')] : given;
   const raw = (text) => ({ t: 'RawInline', c: ['latex', text] });
   const close = `${name ? ']' : ''}${label ? `\\label{${latexLabel(label)}}` : ''}`;
   const opening = [raw(`\\begin{${env}}${name ? '[' : ''}`), ...(name ?? []), ...(close ? [raw(close)] : [])];
@@ -1425,18 +1447,13 @@ const BUILDERS = {
  */
 function frameParts(n) {
   const kids = typeof n.content === 'string' ? [] : children(n);
-  const isTag = (c, name) => c.type === 'enscribeTag' && c.tagname === name;
-  const captionTag = kids.find((c) => isTag(c, 'caption'));
-  const titleTag = kids.find((c) => isTag(c, 'title'));
+  const captionTag = partOf(n, 'caption');
+  const titleTag = partOf(n, 'title') ?? null;
   const rest = kids.filter((c) => c !== captionTag && c !== titleTag);
-  const words = (v) => [{ type: 'text', value: String(v) }];
   let caption = rest;
   let held = [];
   if (captionTag) { caption = children(captionTag); held = rest; }
-  else if (typeof n.kwargs?.caption === 'string') { caption = words(n.kwargs.caption); held = rest; }
-  const title = titleTag ?? (typeof n.kwargs?.title === 'string'
-    ? { type: 'enscribeTag', tagname: 'title', positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content: words(n.kwargs.title) }
-    : null);
+  const title = titleTag;
   const hasCaption = caption.some((c) => !(c.type === 'text' && /^\s*$/.test(c.value)));
   return { caption, title, held, hasCaption };
 }

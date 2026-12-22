@@ -10,7 +10,7 @@
 // that never met the gate, writes it as a space too.
 import assert from 'node:assert';
 import { VFile } from 'vfile';
-import { liftToCanonicalMdast, canonicalizeTree } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, canonicalizeTree, plainWords } from '@enscribejs/enscribe';
 import { parse as parseTag } from '@enscribejs/enscribe/parser/generated/parser';
 import { parseCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { serializeCanonical } from '../src/serialize-canonical.js';
@@ -88,6 +88,18 @@ function written(value) {
   return { source, back: byDocument(source.match(/k=(.*?) \| Alpha/)?.[1] ?? '') };
 }
 
+/**
+ * A caption, a title or a name is content (#515; escape-rules-spec.md, "Escapes in attributes"): its quoted value is read
+ * as a value, then as text. The caption a table carries beside its rows for `caption=<typed>` (its words), and the same
+ * caption once the writer has written the table and it is read again.
+ */
+const captionSource = (typed) => `<table md caption=${typed}>\n| A |\n|---|\n| 1 |\n</table>\n`;
+function captionWords(source) {
+  let part = null;
+  (function walk(n) { if (n?.tagname === 'table') part = (n.parts ?? []).find((p) => p.tagname === 'caption') ?? null; for (const c of n?.children ?? []) walk(c); })(liftToCanonicalMdast(source));
+  return part ? plainWords(part.content) : null;
+}
+
 export function run_tests() {
   // Every disagreement, by reader and case, before any assertion: so a failure shows each place that reads otherwise.
   const wrong = [];
@@ -101,6 +113,11 @@ export function run_tests() {
       expect('a citation\'s interior', typed, byCitation(typed), { items: [['smith2020', '']], malformed: [] });
       const w = written(value);
       expect(`the writer (wrote ${w.source.trim().replace(/\n/g, ' ')})`, typed, w.back, value);
+      // The value, then the text: a caption's words are the value's, read as text.
+      const asText = plainWords(liftToCanonicalMdast(`${value}\n`).children);
+      expect('a caption attribute (the value, then the text)', typed, captionWords(captionSource(typed)), asText);
+      const rewritten = serializeCanonical(liftToCanonicalMdast(captionSource(typed)));
+      expect(`a caption attribute, written (wrote ${rewritten.split('\n')[0]})`, typed, captionWords(rewritten), asText);
     }
   }
   // A line break in a value (escape-rules-spec.md, "Escapes in attributes"; reply 29-22): the gate reads it as a space
@@ -141,5 +158,5 @@ export function run_tests() {
   expect('the read-back law, a line break in a value', '(a line break)', brokenLaws(tree, path, undefined, page, source), []);
   for (const line of wrong) console.error(`  QUOTED VALUE: ${line}`);
   assert.strictEqual(wrong.length, 0, `quoted values: ${wrong.length} disagreement(s) with the rule`);
-  console.log(`PASS: quoted values — ${CASES.length} cases, each read alike by the grammar, a document's tag scanner and a citation's interior, and written so that it reads back; a line break a space at the gate, said once, the page and the saved file agreeing`);
+  console.log(`PASS: quoted values — ${CASES.length} cases, each read alike by the grammar, a document's tag scanner and a citation's interior, a caption attribute read as the value and then as text, and written so that it reads back; a line break a space at the gate, said once, the page and the saved file agreeing`);
 }

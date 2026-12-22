@@ -224,8 +224,8 @@ One row for each construct both sides have. A cell says what the plain case does
 
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
-| `minipage` |  | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `minipage` | holding two figures, with a caption | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `minipage` |  | `boxed-text` |  | `aside` (degrades) |
+| `minipage` | holding two figures, with a caption | `boxed-text` |  | `aside` (degrades) |
 | `frame` |  | `boxed-text` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `frame[type=note]` |  | `boxed-text[content-type=note]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `aside` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `fig` |  | `fig` |  | `fig` (maps) |
@@ -1245,8 +1245,8 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Header[level>=5]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` | A heading below the third level of an appendix is imported as a third-level section. (a limit of Enscribe) | each time |
 | `Header` | with classes other than `unnumbered` and `unlisted`, or key-value attributes | `section` | A heading's classes and key-value attributes are not kept. (a limit of Enscribe) | each time |
 | `Table` | of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph) | `table` | A table cell's blocks beyond one paragraph (a list, a heading, a second paragraph, a table) are imported as their words; raw content written for another format has none, and is not kept. (a limit of Enscribe) | each time |
+| `Table` | whose caption holds anything but one paragraph (a second paragraph, a list) | `table[caption]` | A table's caption of more than one paragraph is imported as one paragraph, its paragraphs one after another; a block in it that is not a paragraph (a list, a table) is imported as its words, and raw content written for another format is not kept. (a limit of Enscribe) | each time |
 | `Table` | of one cell, whose content is not a single paragraph of text | its words only | A table of one cell holding blocks is a layout; its blocks are imported as they stand, without the table. (a limit of Enscribe) | each time |
-| `Table` | with markup in its caption | `table` | The markup in a table's caption is not kept, nor raw content written for another format; its words are. (a limit of Enscribe) | each time |
 | `Table` | with aligned columns or cells | `table` | The alignment of a table's columns and cells is not kept. (a limit of Enscribe) | each time |
 | `Table` | with column widths | `table` | A table's column widths are not kept. (a limit of Enscribe) | each time |
 | `Table` | with classes or key-value attributes on the table, or an id, classes or attributes on its head, a body, its foot, a row or a cell | `table` | The classes and key-value attributes of a table, and the ids, classes and attributes of its head, bodies, foot, rows and cells, are not kept. (a limit of Enscribe) | each time |
@@ -1329,15 +1329,15 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
 | <ref @sec:sh-fig> | maps; of its 10 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
-| <ref @sec:sh-corollary> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-definition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| <ref @sec:sh-corollary> | maps | maps | maps | not measured yet |
+| <ref @sec:sh-definition> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-example> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-lemma> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-proposition> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 4 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-theorem> | maps; of its 3 cases, 1 degrades | maps | maps | not measured yet |
+| <ref @sec:sh-example> | maps | maps | maps | not measured yet |
+| <ref @sec:sh-lemma> | maps | maps | maps | not measured yet |
+| <ref @sec:sh-proof> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-proposition> | maps | maps | maps | not measured yet |
+| <ref @sec:sh-remark> | maps | maps | maps | not measured yet |
+| <ref @sec:sh-theorem> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 13 cases, 5 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
@@ -1581,14 +1581,6 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Math[type=DisplayMath]` | whose TeX holds a `\tag{…}` | `display-math[numbered=false]` | A display's `\tag` is printed in place of its number; a reference to it prints the display's label, not the tag. (a limit of Enscribe) | each time |
 | `Math[type=DisplayMath]` | in an environment LaTeX numbers row by row (`align`, `gather`), with more than one numbered row | `display-math` | LaTeX numbers each row of this display; Enscribe gives the display one number. (a limit of Enscribe) | each time |
 | `Link[reference-type=ref+Label][reference]` |  | `ref` | The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters. (a limit of Enscribe) | each time |
-| `Div.theorem` | whose title holds markup (mathematics, a reference) | `theorem[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.lemma` | whose title holds markup (mathematics, a reference) | `lemma[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.definition` | whose title holds markup (mathematics, a reference) | `definition[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.corollary` | whose title holds markup (mathematics, a reference) | `corollary[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.proposition` | whose title holds markup (mathematics, a reference) | `proposition[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.example` | whose title holds markup (mathematics, a reference) | `example[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.remark` | whose title holds markup (mathematics, a reference) | `remark[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.proof` | whose title holds markup (`\begin{proof}[Proof of \cref{x}]`) | `proof[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
 | `Div` | a theorem-like environment of a name no row knows (Pandoc prints a name and a number in bold at its head) | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with options (`[title=…]`, `[heading=none]`) | `bibliography` | The options given to the list of references are not read. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
@@ -1657,15 +1649,15 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
 | <ref @sec:sh-fig> | maps; of its 12 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
 | <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
-| <ref @sec:sh-corollary> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-definition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-corollary> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-definition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-example> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-lemma> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-proposition> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 8 cases, 4 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-example> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-lemma> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-proof> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-proposition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <ref @sec:sh-remark> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <ref @sec:sh-theorem> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
 | <ref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <ref @sec:sh-display-math> | maps; of its 10 cases, 3 degrade | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
@@ -1911,16 +1903,6 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `CodeBlock.cell` | whose options give a table's label (`label: tbl-…`) | `code-block.cell` | A table's cell keeps its code as it stands, and not its label, since the table it makes is not made: a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Code` | an inline expression, whose text starts with `r` and a space or `#` (knitr's form), or with a language in braces and a space (Quarto's) | `inline-code` | An inline expression is kept as code, as typed, and not run, so its value is not on the page. (a limit of Enscribe) | each time |
 | `Span.shortcode` |  | its words only | A Quarto shortcode is not expanded; it is kept as written. (a limit of Enscribe) | each time |
-| `Div[id^=thm-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `theorem[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=lem-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `lemma[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=cor-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `corollary[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=prp-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `proposition[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=def-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `definition[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=exm-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `example[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=rem-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `remark[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div[id^=prf-]` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `proof[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.proof` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `proof[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
-| `Div.remark` | whose title holds markup (mathematics or a reference in its heading, or Markdown typed in `name=`) | `remark[name]` | A statement's title keeps only its words: its markup (mathematics, a reference) is not kept. (a limit of Enscribe) | each time |
 | `Div[id^=cnj-]` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Conjecture, without a number. (a limit of Enscribe) | each time |
 | `Div[id^=exr-]` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Exercise, without a number. (a limit of Enscribe) | each time |
 | `Div[id^=alg-]` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Algorithm, without a number. (a limit of Enscribe) | each time |

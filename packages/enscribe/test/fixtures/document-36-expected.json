@@ -1447,8 +1447,15 @@
                               "value": " "
                             },
                             {
-                              "type": "text",
-                              "value": "Compilation flow"
+                              "type": "element",
+                              "tagName": "p",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Compilation flow"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -1700,8 +1707,7 @@
                       "type": "element",
                       "tagName": "theorem",
                       "properties": {
-                        "id": "thm:fundamental",
-                        "data-name": "Fundamental Theorem of Arithmetic"
+                        "id": "thm:fundamental"
                       },
                       "children": [
                         {
@@ -1711,7 +1717,22 @@
                           "children": [
                             {
                               "type": "text",
-                              "value": "Theorem 1 (Fundamental Theorem of Arithmetic)."
+                              "value": "Theorem 1 ("
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "theorem-name",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Fundamental Theorem of Arithmetic"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": ")."
                             }
                           ]
                         },

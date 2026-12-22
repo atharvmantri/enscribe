@@ -1101,39 +1101,6 @@ import:
       \end{definition}
     disposition: maps
     to: definition[id][name]
-  - id: latex-theorem-title
-    from: Div.theorem
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \begin{theorem}[Bound on $x$]\label{thm:b}
-      $a = a$.
-      \end{theorem}
-    disposition: degrades
-    to: theorem[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: latex-lemma-title
-    from: Div.lemma
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \begin{lemma}[Bound on $x$]\label{lem:b}
-      $a = a$.
-      \end{lemma}
-    disposition: degrades
-    to: lemma[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: latex-definition-title
-    from: Div.definition
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \begin{definition}[The set $X$]\label{def:b}
-      A word.
-      \end{definition}
-    disposition: degrades
-    to: definition[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
   - id: latex-corollary
     from: Div.corollary
     example: |-
@@ -1176,56 +1143,6 @@ import:
     disposition: maps
     to: remark[id][name]
     note: The vocabulary's own element, which the export writes, read back (ruled 2026-12-13). Its environment is declared in the example, as a document declares it.
-  - id: latex-corollary-title
-    from: Div.corollary
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \newtheorem{corollary}[theorem]{Corollary}
-      \begin{corollary}[Bound on $x$]\label{cor:eb}
-      $a = a$.
-      \end{corollary}
-    disposition: degrades
-    to: corollary[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: latex-proposition-title
-    from: Div.proposition
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \newtheorem{proposition}[theorem]{Proposition}
-      \begin{proposition}[Bound on $x$]\label{prop:eb}
-      $a = a$.
-      \end{proposition}
-    disposition: degrades
-    to: proposition[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: latex-example-title
-    from: Div.example
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \theoremstyle{definition}
-      \newtheorem{example}{Example}
-      \begin{example}[Bound on $x$]\label{exm:eb}
-      A word.
-      \end{example}
-    disposition: degrades
-    to: example[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-  - id: latex-remark-title
-    from: Div.remark
-    variant: whose title holds markup (mathematics, a reference)
-    example: |-
-      \theoremstyle{remark}
-      \newtheorem{remark}{Remark}
-      \begin{remark}[Bound on $x$]\label{rem:eb}
-      A word.
-      \end{remark}
-    disposition: degrades
-    to: remark[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
   - id: latex-theorem-starred
     from: Div.theorem
     variant: starred, which LaTeX does not number (`\begin{theorem*}`)
@@ -1327,19 +1244,6 @@ import:
     disposition: maps
     to: proof[name]
     note: Pandoc's "Proof." and its closing box are taken in.
-  - id: latex-proof-title
-    from: Div.proof
-    variant: whose title holds markup (`\begin{proof}[Proof of \cref{x}]`)
-    example: |-
-      \begin{theorem}\label{thm:t} $a = a$. \end{theorem}
-      \begin{proof}[Proof of \cref{thm:t}]
-      Trivial.
-      \end{proof}
-    disposition: degrades
-    to: proof[name]
-    message: "A statement's title keeps only its words: its markup (mathematics, a reference) is not kept."
-    limit: language
-    note: One line for every format and every kind of statement (the importer holds the rows of this line to one message). In LaTeX, a reference in a title keeps the number Pandoc printed for it.
   - id: latex-theorem-unknown
     from: Div
     variant: a theorem-like environment of a name no row knows (Pandoc prints a name and a number in bold at its head)

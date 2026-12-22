@@ -1023,6 +1023,8 @@ function emitBlock(node, indent) {
       return emitBlockquoteJats(node, indent);
     case 'aside':
       return emitAsideJats(node, indent);
+    case 'minipage':
+      return emitMinipageJats(node, indent);
     // Phase 5 slice 5c: footnote collections (built by
     // enscribeNotePlacement) — `__note-list` → `<fn-group>` with one
     // `<fn>` per `__note-list-item`.
@@ -1055,11 +1057,9 @@ function emitBlock(node, indent) {
 /**
  * Extract <caption> / <title> child tags from a frameable's content,
  * mirroring the HTML-side `extractFrameableChildren` in
- * `enscribe/interpreter/src/lib/frameable.js`. Falls back to reading
- * caption / title from kwargs when no child tag exists (the same
- * opaque-content fallback the HTML side uses; in JATS export the
- * fallback is uniformly applied since table/csv/tsv/svg etc. all have
- * opaque or mixed content).
+ * `enscribe/interpreter/src/lib/frameable.js`: in its content, or beside
+ * a body kept as written (`parts`). An attribute `caption=` or `title=`
+ * is such a child once read; nothing reads it as a string.
  *
  * Returns { caption, title, body } where caption + title are arrays of
  * mdast inline nodes (or null) and body is the remaining content
@@ -1068,24 +1068,20 @@ function emitBlock(node, indent) {
  */
 function extractFrameableParts(node) {
   const content = Array.isArray(node.content) ? node.content : [];
+  // A caption or a title read from an attribute stands first in the content, or, beside a body kept as written, in
+  // `parts` (notes/specs/recursive-content-spec.md, "Attributes that are content").
+  const parts = Array.isArray(node.parts) ? node.parts : [];
   let caption = null;
   let title = null;
   const body = [];
-  for (const child of content) {
+  for (const child of [...parts, ...content]) {
     if (isEnscribeTag(child, 'caption') && caption == null) {
       caption = Array.isArray(child.content) ? child.content : [];
     } else if (isEnscribeTag(child, 'title') && title == null) {
       title = Array.isArray(child.content) ? child.content : [];
-    } else {
+    } else if (!parts.includes(child)) {
       body.push(child);
     }
-  }
-  // Opaque-content fallback: read from kwargs if no child tag was found.
-  if (caption == null && typeof node.kwargs?.caption === 'string') {
-    caption = [{ type: 'text', value: node.kwargs.caption }];
-  }
-  if (title == null && typeof node.kwargs?.title === 'string') {
-    title = [{ type: 'text', value: node.kwargs.title }];
   }
   return { caption, title, body };
 }
@@ -1675,7 +1671,7 @@ const THEOREM_LABEL_PREFIXES = {
  * Emit a JATS `<statement content-type="...">` for theorem-family
  * elements. Contains:
  *   - <label>Theorem 1.</label> (or "Theorem." with no number, for every kind)
- *   - <title>Pythagoras</title> (optional, from name kwarg)
+ *   - <title>Pythagoras</title> (optional: the statement's name, its `<name>` child, as content; #850)
  *   - body content as <p>s
  */
 function emitStatementJats(node, indent) {
@@ -1684,7 +1680,9 @@ function emitStatementJats(node, indent) {
   const contentType = THEOREM_CONTENT_TYPES[node.tagname] ?? 'other';
   const labelPrefix = THEOREM_LABEL_PREFIXES[node.tagname] ?? node.tagname;
   const number = node.computedNumber ?? null;
-  const name = node.kwargs?.name ?? null;
+  // The statement's name: its `<name>` child (`name=` is read as one), never a person's name (#850).
+  const isName = (c) => isEnscribeTag(c, 'name');
+  const nameChild = (Array.isArray(node.content) ? node.content : []).find(isName) ?? null;
 
   let out = `${pad}<statement content-type="${contentType}"${id}>\n`;
   // Label: "Theorem N." numbered, "Theorem." not, for every kind: a statement prints its word, with its
@@ -1695,11 +1693,11 @@ function emitStatementJats(node, indent) {
   } else {
     out += `${pad}  <label>${escapeXmlText(`${labelPrefix}.`)}</label>\n`;
   }
-  if (name) {
-    out += `${pad}  <title>${escapeXmlText(String(name))}</title>\n`;
+  if (nameChild) {
+    out += `${pad}  <title>${emitInlines(Array.isArray(nameChild.content) ? nameChild.content : [])}</title>\n`;
   }
-  // Body: a statement holds only paragraphs and statements directly (#591, BLOCKS_ADMITTED).
-  const body = Array.isArray(node.content) ? node.content : [];
+  // Body: a statement holds only paragraphs and statements directly (#591, BLOCKS_ADMITTED); its name is its head's.
+  const body = (Array.isArray(node.content) ? node.content : []).filter((c) => !isName(c));
   out += emitBodyChildrenInto('statement', body, indent + 2);
   out += `${pad}</statement>\n`;
   return out;
@@ -1742,6 +1740,34 @@ function emitAsideJats(node, indent) {
   // decision it defaults to a trailing <p> inside the box.
   if (caption) {
     out += `${pad}  <p>${emitInlines(caption)}</p>\n`;
+  }
+  out += `${pad}</boxed-text>\n`;
+  return out;
+}
+
+/**
+ * A minipage as its row says (jats.yaml, `minipage`): a `<boxed-text>`, its "Minipage N." label when numbered, its
+ * title and caption in the box's `<caption>`, as a figure's are (a caption is the same from either element's attribute,
+ * #515), and its body: the sealed document the render read (`minipageResolved`), or its words where none was read.
+ */
+function emitMinipageJats(node, indent) {
+  const pad = ' '.repeat(indent);
+  const id = node.id ? ` id="${escapeXmlAttr(node.id)}"` : '';
+  const { caption, title } = extractFrameableParts(node);
+  const number = node.computedNumber ?? null;
+  let out = `${pad}<boxed-text content-type="minipage"${id}>\n`;
+  if (number != null) out += `${pad}  <label>${escapeXmlText(`Minipage ${formatScopedNumber(number, node._scope)}.`)}</label>\n`;
+  if (caption || title) {
+    out += `${pad}  <caption>\n`;
+    if (title) out += `${pad}    <title>${emitInlines(title)}</title>\n`;
+    if (caption) out += `${pad}    <p>${emitInlines(caption)}</p>\n`;
+    out += `${pad}  </caption>\n`;
+  }
+  const resolved = Array.isArray(node.minipageResolved) ? node.minipageResolved : null;
+  if (resolved) out += emitBodyChildren(resolved, indent + 2);
+  else {
+    const text = typeof node.content === 'string' ? node.content.trim() : extractText(node.content);
+    if (text) out += `${pad}  <p>${escapeXmlText(text)}</p>\n`;
   }
   out += `${pad}</boxed-text>\n`;
   return out;

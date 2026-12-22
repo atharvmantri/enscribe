@@ -34,7 +34,7 @@ Any continuous function on a closed interval is bounded.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the corollary's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
+| `name` | kwarg |  | The corollary's name, the "(…)" of "Corollary 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-dd | `<dd>`>
@@ -113,7 +113,7 @@ $\cdot$ satisfying associativity, identity, and inverses.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the definition's label. |
+| `name` | kwarg |  | The definition's name, the "(…)" of "Definition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this definition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-dl | `<dl>`>
@@ -238,7 +238,7 @@ integer has an additive inverse.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the example's label. |
+| `name` | kwarg |  | The example's name, the "(…)" of "Example 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this example is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-glossary | `<glossary>`>
@@ -369,7 +369,7 @@ an upper bound contains a maximal element.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the lemma's label, parallel to &lt;theorem&gt;'s `name` kwarg. |
+| `name` | kwarg |  | The lemma's name, the "(…)" of "Lemma 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-proof | `<proof>`>
@@ -423,7 +423,7 @@ intervening text).*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix — e.g. |
+| `name` | kwarg |  | The proof's name, the "(…)" of "Proof (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proof is numbered; with no flag, it is numbered when it has a label. |
 
 <section #sec:sh-proposition | `<proposition>`>
@@ -462,7 +462,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the proposition's label. |
+| `name` | kwarg |  | The proposition's name, the "(…)" of "Proposition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 
 <section #sec:sh-remark | `<remark>`>
@@ -501,7 +501,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the remark's label. |
+| `name` | kwarg |  | The remark's name, the "(…)" of "Remark (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this remark is numbered; with no flag, it is numbered when it has a label. |
 
 <section #sec:sh-theorem | `<theorem>`>
@@ -538,15 +538,28 @@ is right-angled.
 </theorem>
 </minipage>
 
-*Long-form with the optional name kwarg. Cross-referenceable
-via id (the "thm:" colon-prefix convention is consistent with
-"fig:", "eqn:", "sec:" elsewhere in enscribe). The name
-kwarg lifts to `data-name`; the Phase-2 handler will render
-it as the "(Pythagoras)" suffix to the label "Theorem N".*
+*Long-form with the optional name. Cross-referenceable via id
+(the "thm:" colon-prefix convention is consistent with "fig:",
+"eqn:", "sec:" elsewhere in enscribe). The name stands in the
+head, as the "(Pythagoras)" after "Theorem N", in
+&lt;theorem-name&gt;. (Each $…$ stands for KaTeX's markup.)*
+
+<code #code:sh-theorem-3>
+<theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
+</code>
+
+<minipage #mp:sh-theorem-3 -numbered>
+<theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
+</minipage>
+
+*A name holds what text holds (#850): `name="Bound on $x$"` is read
+as the same words in the text are, so its mathematics is set, in
+the head. Written as a child, `<name | Bound on $x$>` on the
+theorem's first line, it is the same.*
 
 <sub-section | Arguments>
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `name` | kwarg |  | Optional name suffix for the theorem's label (the "(Pythagoras)" half of "Theorem 1.2 (Pythagoras)"). |
+| `name` | kwarg |  | The theorem's name, the "(…)" of "Theorem 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |

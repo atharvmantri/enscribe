@@ -18,7 +18,7 @@ Adding a parallel copy of any of these is a regression, not a feature:
 - section kinds / section→title → `section-kinds.js` (frozen set + load-time equality assertion against vocab — the pattern to imitate); also the title rule for sections AND book parts: each one's title tagname, the builder of a title element from a tag's own content, and the reader `findTitleNode`
 - book-region predicate `{book-front, book-body, book-back}` → `lib/book-regions.js`
 - HTML text escaping → the single shared `escapeHtml` (do not fork a copy with a different entity set)
-- frameable lift/kind registry (`KIND_META` / `FRAMEABLE_LIFTABLE` / `liftedKwargs`) → the frameable registry
+- frameable membership/kind registry (`KIND_META` / `FRAMEABLE_ELEMENTS`) → the frameable registry; which attributes are content (a caption, a title, a name) → the vocabulary (`role: content`), read in one place (`parser/recursive-content.js`)
 - the config-vs-element decision → `booleanHome()`
 - caption / cross-reference numbers → `formatScopedNumber`
 - asset injection → the single consolidated injector (#229)

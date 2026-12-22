@@ -1,19 +1,19 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 373,
+    "cells": 377,
     "fixtures": 112,
     "annexed": 19
   },
   "byStatus": {
-    "gap": 287,
+    "gap": 291,
     "pass": 57,
     "deferred": 18,
     "divergent:?": 9,
     "needs-review": 2
   },
   "byDisposition": {
-    "specified": 324,
+    "specified": 328,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
@@ -3188,6 +3188,37 @@
       "status": "gap"
     },
     {
+      "key": "fig/kwarg:title",
+      "element": "fig",
+      "behavior": "kwarg:title",
+      "area": "RQ-FRM",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-FRM-M1",
+        "RQ-FRM-M2",
+        "RQ-FRM-M3",
+        "RQ-FRM-M4",
+        "RQ-FRM-M5",
+        "RQ-FRM-M6",
+        "RQ-FRM-M7",
+        "RQ-FRM-M8",
+        "RQ-FRM-M9",
+        "RQ-FRM-M10",
+        "RQ-FRM-M11",
+        "RQ-FRM-S1",
+        "RQ-FRM-S2",
+        "RQ-FRM-S3",
+        "RQ-FRM-S4",
+        "RQ-FRM-S5",
+        "RQ-FRM-S6",
+        "RQ-FRM-S7",
+        "RQ-FRM-S8",
+        "RQ-FRM-S9"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
       "key": "fig/form:pipe",
       "element": "fig",
       "behavior": "form:pipe",
@@ -3534,6 +3565,37 @@
       "key": "figure/kwarg:caption",
       "element": "figure",
       "behavior": "kwarg:caption",
+      "area": "RQ-FRM",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-FRM-M1",
+        "RQ-FRM-M2",
+        "RQ-FRM-M3",
+        "RQ-FRM-M4",
+        "RQ-FRM-M5",
+        "RQ-FRM-M6",
+        "RQ-FRM-M7",
+        "RQ-FRM-M8",
+        "RQ-FRM-M9",
+        "RQ-FRM-M10",
+        "RQ-FRM-M11",
+        "RQ-FRM-S1",
+        "RQ-FRM-S2",
+        "RQ-FRM-S3",
+        "RQ-FRM-S4",
+        "RQ-FRM-S5",
+        "RQ-FRM-S6",
+        "RQ-FRM-S7",
+        "RQ-FRM-S8",
+        "RQ-FRM-S9"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "figure/kwarg:title",
+      "element": "figure",
+      "behavior": "kwarg:title",
       "area": "RQ-FRM",
       "disposition": "specified",
       "predicates": [
@@ -6934,6 +6996,37 @@
       "status": "gap"
     },
     {
+      "key": "svg/kwarg:title",
+      "element": "svg",
+      "behavior": "kwarg:title",
+      "area": "RQ-FRM",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-FRM-M1",
+        "RQ-FRM-M2",
+        "RQ-FRM-M3",
+        "RQ-FRM-M4",
+        "RQ-FRM-M5",
+        "RQ-FRM-M6",
+        "RQ-FRM-M7",
+        "RQ-FRM-M8",
+        "RQ-FRM-M9",
+        "RQ-FRM-M10",
+        "RQ-FRM-M11",
+        "RQ-FRM-S1",
+        "RQ-FRM-S2",
+        "RQ-FRM-S3",
+        "RQ-FRM-S4",
+        "RQ-FRM-S5",
+        "RQ-FRM-S6",
+        "RQ-FRM-S7",
+        "RQ-FRM-S8",
+        "RQ-FRM-S9"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
       "key": "svg/form:pipe",
       "element": "svg",
       "behavior": "form:pipe",
@@ -7151,6 +7244,37 @@
         "context/ctx-article-complete.emd"
       ],
       "status": "pass"
+    },
+    {
+      "key": "table/kwarg:title",
+      "element": "table",
+      "behavior": "kwarg:title",
+      "area": "RQ-FRM",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-FRM-M1",
+        "RQ-FRM-M2",
+        "RQ-FRM-M3",
+        "RQ-FRM-M4",
+        "RQ-FRM-M5",
+        "RQ-FRM-M6",
+        "RQ-FRM-M7",
+        "RQ-FRM-M8",
+        "RQ-FRM-M9",
+        "RQ-FRM-M10",
+        "RQ-FRM-M11",
+        "RQ-FRM-S1",
+        "RQ-FRM-S2",
+        "RQ-FRM-S3",
+        "RQ-FRM-S4",
+        "RQ-FRM-S5",
+        "RQ-FRM-S6",
+        "RQ-FRM-S7",
+        "RQ-FRM-S8",
+        "RQ-FRM-S9"
+      ],
+      "coveredBy": [],
+      "status": "gap"
     },
     {
       "key": "table/kwarg:src",

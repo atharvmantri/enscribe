@@ -147,7 +147,7 @@ advice would mislead inside a box.
 
 ## Reuse map (what exists vs. what's new)
 - **Frameable shell** — reuse `lib/frameable.js` + `core/frameable-elements.js`. The minipage is a new
-  frameable member (`FRAMEABLE_LIFTABLE` + `KIND_META` — kept in lockstep by the load-time guard — plus the
+  frameable member (`FRAMEABLE_ELEMENTS` + `KIND_META` — kept in lockstep by the load-time guard — plus the
   `HANDLER_REGISTRY`, `NUMBERED_TAGNAMES`/`CONFIG_KEY`, and `DEFAULT_PREFIXES` entries). *(exists; extended)*
 - **Opaque held body** — reuse the parser's `LANGUAGES` / `getContentHandler` opacity, the same mechanism
   `<math>` / `<code>` / `<svg>` use. *(exists)*
