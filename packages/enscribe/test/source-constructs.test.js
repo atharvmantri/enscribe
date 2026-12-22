@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { readSourceConstructs, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const constructsOf = (text) => readSourceConstructs(text);
+const constructsOf = (text, strictMode) => readSourceConstructs(text, strictMode ? { strictMode } : {});
 const WORDS = new Set(['tag-words', 'tag-code', 'tag-math', 'tag-data', 'tag-language']);
 
 /**
@@ -274,6 +274,25 @@ export async function run() {
       assert.ok(!got.includes('tag-name:b'), `${what}: nothing in it is read (${got.join(' / ')})`);
     }
     console.log('PASS: source-constructs — an example in a fence marked enscribe is read where its lines stand; a fence with no word, or another language\'s, holds code');
+  }
+
+  // ── A fence's language is the gate's: its first line read as the code sign's opener, in any order (#17, review) ──
+  {
+    for (const text of ['```#ex enscribe\n<b | bold>\n```\n', '```.demo emd\n<b | bold>\n```\n']) {
+      assert.ok(parts(text, new Set(['tag-name'])).includes('tag-name:b'), `${JSON.stringify(text)}: read as Enscribe, as the page reads it`);
+    }
+    console.log('PASS: source-constructs — a fence\'s language is read as the gate reads its first line');
+  }
+
+  // ── An example is read as the page reads it, whatever the document's strict mode, each part where it stands ──
+  {
+    const text = '<config strict-mode=sigil />\n\nWords *here*.\n\n<code-block enscribe>\nA *note* and <b | bold>.\n</code-block>\n\n```enscribe\n> A <i | quote>.\n```\n';
+    for (const strictMode of [undefined, 'sigil']) {
+      const got = constructsOf(text, strictMode).filter((c) => ['md-mark', 'md-emphasis', 'tag-name'].includes(c.kind)).map((c) => `${c.kind}:${text.slice(c.from, c.to)}`);
+      for (const want of ['md-mark:*', 'md-emphasis:note', 'tag-name:b', 'md-mark:>', 'tag-name:i']) assert.ok(got.includes(want), `strict ${strictMode}: ${want} (${got.join(' / ')})`);
+      assert.ok(!got.includes('md-emphasis:here'), `strict ${strictMode}: the document's own Markdown is not read in its strict mode`);
+    }
+    console.log('PASS: source-constructs — an example is read as the page reads it, as a document of its own, in a strict document too');
   }
 
   // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
