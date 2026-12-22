@@ -277,22 +277,12 @@ const suites = [
   ['section-number-placement',     runSectionNumberPlacement],
 ];
 
-// LIFESPAN: branch table-faults only (reply 6 to session 41: tests red in a commit of their own, the gate
-// green from the next commit on). A test written before its code runs here and says its result, but does
-// not fail the suite while it is on this list; the commit that makes it pass takes it off, and the list
-// is gone by the end of the branch.
-const WAITING = new Set(['plugins/html-table-skips']);
-
 let failed = 0;
 for (const [name, fn] of suites) {
   console.log(`\n--- ${name} ---`);
   try {
     await fn();
   } catch (err) {
-    if (WAITING.has(name)) {
-      console.log(`WAITING: ${name} is red until the commit that makes it pass (${err.message})`);
-      continue;
-    }
     failed++;
     console.error(`FAIL: ${name}`);
     console.error(err);

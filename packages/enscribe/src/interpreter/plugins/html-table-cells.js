@@ -72,16 +72,30 @@ export function leadingChildOf(node) {
   return isHtmlGridTable(node) ? 'caption' : null;
 }
 
-/** The #108 visitor: guards itself (a table written in HTML, unstamped) and stamps. */
-export function stampHtmlTable(node) {
+/**
+ * The #108 visitor: guards itself (a table written in HTML, unstamped) and stamps. What the grid reader skips that
+ * holds words, it says twice (table.md, "Reading a data table"; interpreter.md §3.5.6): a flag the handler draws as
+ * a row across the grid, and a message at the table's tag.
+ *
+ * LIFESPAN (#865, #869; ruled 2026-12-21 as (B)): these messages go when such a table is read by Enscribe's own
+ * reader (#865's design), which shows what this reader skips.
+ *
+ * @param {object} node
+ * @param {object} [file] - the run's file, whose messages the problems are written to
+ */
+export function stampHtmlTable(node, file = null) {
   if (!isHtmlGridTable(node)) return;
   if (node._htmlTable || node._parsedCells) return; // already structured
 
   const grid = parseHtmlGrid(node.content);
-  if (grid.rows.length) node._htmlTable = grid;
+  if (!grid.rows.length) return;
+  node._htmlTable = grid.flags.length ? grid : { rows: grid.rows };
+  for (const words of grid.flags) file?.message?.(words, node, 'table:html');
 }
 
 // ─── HTML grid → `_htmlTable` ────────────────────────────────────────────────
+// `{ rows, flags? }`: the rows and cells the grid reader keeps, and what it skips that holds words, in the words the
+// spec lists (table.md, "Reading a data table"; LIFESPAN: until #865's design reads these tables itself).
 
 function parseHtmlGrid(content) {
   // Wrap in <table> so parse5 keeps thead/tbody/tr/td structure (a bare <thead>
@@ -90,28 +104,56 @@ function parseHtmlGrid(content) {
   const root = fromHtml(W, { fragment: true });
   const table = findFirst(root, 'table');
   const rows = [];
+  const flags = [];
+  const say = (words) => { if (!flags.includes(words)) flags.push(words); };
+  // Words outside a cell: an HTML parser moves them out in front of the table (foster parenting), so they are
+  // beside it, not in it.
+  for (const child of root.children ?? []) {
+    if (child === table) continue;
+    const words = textOf(child).replace(/\s+/g, ' ').trim();
+    if (words) say(`Table: words outside a cell are not shown: ${words}`);
+  }
   if (table) {
     for (const child of table.children) {
       if (child.type !== 'element') continue;
-      if (child.tagName === 'thead') addRows(child, 'head', W, rows);
-      else if (child.tagName === 'tbody' || child.tagName === 'tfoot') addRows(child, 'body', W, rows);
-      else if (child.tagName === 'tr') pushRow(child, 'body', W, rows);
+      if (child.tagName === 'thead') addRows(child, 'head', W, rows, say);
+      else if (child.tagName === 'tbody' || child.tagName === 'tfoot') addRows(child, 'body', W, rows, say);
+      else if (child.tagName === 'tr') pushRow(child, 'body', W, rows, say);
+      // A <caption> the leading-child step did not take (its words start on its line and hold a blank line,
+      // #869): the grid has no place for it.
+      else if (child.tagName === 'caption' && textOf(child).trim()) say('Table: the words of its `<caption>` are not shown.');
     }
   }
-  return { rows };
+  return { rows, flags };
 }
 
-function addRows(section, kind, W, rows) {
+function addRows(section, kind, W, rows, say) {
   for (const tr of section.children) {
-    if (tr.type === 'element' && tr.tagName === 'tr') pushRow(tr, kind, W, rows);
+    if (tr.type === 'element' && tr.tagName === 'tr') pushRow(tr, kind, W, rows, say);
   }
 }
 
-function pushRow(tr, section, W, rows) {
+/**
+ * A cell written in Enscribe's own form (`<td | North>`): an HTML parser reads `|` and the words as attributes, so
+ * the cell has no words (#865). Its start tag as written, and how to write it, or null.
+ */
+function enscribeFormCell(el, W) {
+  if (!el.properties || !Object.prototype.hasOwnProperty.call(el.properties, '|')) return null;
+  const start = el.position?.start?.offset;
+  if (start == null) return null;
+  const written = W.slice(start, W.indexOf('>', start) + 1);
+  const m = written.match(/^<(t[dh])\b([^|>]*)\|([^>]*)>$/i);
+  if (!m) return null;
+  return `Table: Enscribe does not read a cell written as \`${written}\`. Write \`<${m[1]}${m[2].trimEnd()}>${m[3].trim()}</${m[1]}>\`.`;
+}
+
+function pushRow(tr, section, W, rows, say) {
   const cells = [];
   let allDivider = true;
   for (const el of tr.children) {
     if (el.type !== 'element' || (el.tagName !== 'td' && el.tagName !== 'th')) continue;
+    const own = enscribeFormCell(el, W);
+    if (own) say(own);
     const divider = isDividerCell(el);
     if (!divider) allDivider = false;
     const src = divider ? '' : decodeEntities(innerSource(el, W));

@@ -71,7 +71,7 @@ export function enscribeTableCellParse(options = {}) {
     // nested inside a grid cell is read too.
     discover(tree, new Map([['table', (node) => {
       readDataTable(node, run);
-      stampHtmlTable(node);
+      stampHtmlTable(node, file);
     }]]));
   };
 }

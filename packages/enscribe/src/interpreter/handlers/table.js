@@ -409,6 +409,14 @@ function buildHtmlTableBodyHast(state, node, grid) {
       children: (row.cells ?? []).map((c) => makeGridCell(state, node, c)),
     });
   }
+  // What the grid reader skipped that holds words (html-table-cells.js, (B); LIFESPAN: until #865's design): one
+  // flag row each, across the widest row, at the end.
+  const flags = grid.flags ?? [];
+  if (flags.length) {
+    if (section !== 'body') { flush(); section = 'body'; }
+    const columns = Math.max(1, ...(grid.rows ?? []).map((r) => (r.cells ?? []).reduce((n, c) => n + (c.colspan ?? 1), 0)));
+    rows.push(...flags.map((message) => makeFlagRow(message, columns)));
+  }
   flush();
   return children;
 }
