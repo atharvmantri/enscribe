@@ -1320,27 +1320,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A figure with an id is numbered.",
-                              "position": {
-                                "start": {
-                                  "line": 22,
-                                  "column": 33,
-                                  "offset": 547
-                                },
-                                "end": {
-                                  "line": 22,
-                                  "column": 65,
-                                  "offset": 579
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A figure with an id is numbered.",
                           "position": {
                             "start": {
                               "line": 22,
@@ -1378,27 +1359,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A figure with no id is not numbered.",
-                              "position": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 22,
-                                  "offset": 603
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 58,
-                                  "offset": 639
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A figure with no id is not numbered.",
                           "position": {
                             "start": {
                               "line": 24,
@@ -1500,27 +1462,8 @@
                       "properties": {},
                       "children": [
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A figure with an id, marked -numbered.",
-                              "position": {
-                                "start": {
-                                  "line": 28,
-                                  "column": 44,
-                                  "offset": 791
-                                },
-                                "end": {
-                                  "line": 28,
-                                  "column": 82,
-                                  "offset": 829
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A figure with an id, marked -numbered.",
                           "position": {
                             "start": {
                               "line": 28,

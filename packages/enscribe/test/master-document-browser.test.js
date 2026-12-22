@@ -77,13 +77,12 @@ export async function run() {
 
     // ── continuous FIGURE numbering across child files (alpha→1, beta→2, gamma→3) ─
     {
-      // #326: <fig> is flow — the single-paragraph caption keeps its <p> (a
-      // block, so the formatter may break the line between label and caption).
-      assert.ok(/<figure-label>Figure 1\.<\/figure-label>\s*<p>The alpha figure\.<\/p>/.test(html),
+      // A caption of one paragraph stands on its label's line (reply 55).
+      assert.ok(/<figure-label>Figure 1\.<\/figure-label>\s*The alpha figure\./.test(html),
         'browser cross-file: the first child file figure is Figure 1');
-      assert.ok(/<figure-label>Figure 2\.<\/figure-label>\s*<p>The beta figure\.<\/p>/.test(html),
+      assert.ok(/<figure-label>Figure 2\.<\/figure-label>\s*The beta figure\./.test(html),
         'browser cross-file: the second child file figure continues as Figure 2');
-      assert.ok(/<figure-label>Figure 3\.<\/figure-label>\s*<p>The gamma figure\.<\/p>/.test(html),
+      assert.ok(/<figure-label>Figure 3\.<\/figure-label>\s*The gamma figure\./.test(html),
         'browser cross-file: the third child file figure continues as Figure 3');
       console.log('PASS: #194 — figures number continuously across child files (browser)');
     }

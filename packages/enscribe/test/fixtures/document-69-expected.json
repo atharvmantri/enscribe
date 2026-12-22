@@ -166,27 +166,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A document figure.",
-                              "position": {
-                                "start": {
-                                  "line": 8,
-                                  "column": 29,
-                                  "offset": 223
-                                },
-                                "end": {
-                                  "line": 8,
-                                  "column": 47,
-                                  "offset": 241
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "A document figure.",
                           "position": {
                             "start": {
                               "line": 8,
@@ -353,27 +334,8 @@
                               "value": " "
                             },
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "An inner figure, numbered privately.",
-                                  "position": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 33,
-                                      "offset": 634
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 69,
-                                      "offset": 670
-                                    }
-                                  }
-                                }
-                              ],
+                              "type": "text",
+                              "value": "An inner figure, numbered privately.",
                               "position": {
                                 "start": {
                                   "line": 17,
@@ -412,15 +374,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A sealed box with a private figure"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "A sealed box with a private figure"
                         }
                       ]
                     }
@@ -680,15 +635,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "The first box"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "The first box"
                         }
                       ]
                     }
@@ -760,15 +708,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "The second box"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "The second box"
                         }
                       ]
                     }
@@ -1149,15 +1090,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "A box with a footnote"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "A box with a footnote"
                         }
                       ]
                     }
@@ -1365,27 +1299,8 @@
                                       "value": " "
                                     },
                                     {
-                                      "type": "element",
-                                      "tagName": "p",
-                                      "properties": {},
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "value": "Nested figure.",
-                                          "position": {
-                                            "start": {
-                                              "line": 55,
-                                              "column": 78,
-                                              "offset": 1973
-                                            },
-                                            "end": {
-                                              "line": 55,
-                                              "column": 92,
-                                              "offset": 1987
-                                            }
-                                          }
-                                        }
-                                      ],
+                                      "type": "text",
+                                      "value": "Nested figure.",
                                       "position": {
                                         "start": {
                                           "line": 55,
@@ -1438,15 +1353,8 @@
                               "value": " "
                             },
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "Inner box"
-                                }
-                              ]
+                              "type": "text",
+                              "value": "Inner box"
                             }
                           ]
                         }
@@ -1473,15 +1381,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "Outer box"
-                            }
-                          ]
+                          "type": "text",
+                          "value": "Outer box"
                         }
                       ]
                     }

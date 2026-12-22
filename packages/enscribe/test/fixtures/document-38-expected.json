@@ -461,27 +461,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "An introductory diagram.",
-                              "position": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 33,
-                                  "offset": 446
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 57,
-                                  "offset": 470
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "An introductory diagram.",
                           "position": {
                             "start": {
                               "line": 16,
@@ -1315,27 +1296,8 @@
                           "value": " "
                         },
                         {
-                          "type": "element",
-                          "tagName": "p",
-                          "properties": {},
-                          "children": [
-                            {
-                              "type": "text",
-                              "value": "The methodology diagram.",
-                              "position": {
-                                "start": {
-                                  "line": 32,
-                                  "column": 35,
-                                  "offset": 987
-                                },
-                                "end": {
-                                  "line": 32,
-                                  "column": 59,
-                                  "offset": 1011
-                                }
-                              }
-                            }
-                          ],
+                          "type": "text",
+                          "value": "The methodology diagram.",
                           "position": {
                             "start": {
                               "line": 32,

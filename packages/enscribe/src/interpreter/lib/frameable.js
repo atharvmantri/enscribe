@@ -251,19 +251,18 @@ function buildCaptionEl(captionEl, labelSpan, captionHast, captionClass = null) 
     // here as a nested `<p>`, giving `<p class="caption">…<p>…</p></p>`. A browser ejects the
     // inner `<p>`, closing the caption at it and STRIPPING `.caption` from the text. Unwrap
     // top-level paragraphs to phrasing when the caption host is itself a `<p>`, so the whole
-    // caption (label + text) stays one styled paragraph. Only <figcaption>/<caption> hosts
-    // (flow content) keep a nested `<p>` — valid there, byte-identical.
-    // #859: a table's caption of one paragraph stands on its label's line, "Table 1. Its caption", as every table's
-    // does, whichever spelling gave it (`caption=` with `/>` or with a closing tag, a `<caption>`); one of several
-    // paragraphs keeps them.
-    // A flag the gate set on the caption (#668) follows its words on that line.
+    // caption (label + text) stays one styled paragraph.
+    // A <figcaption> or a <caption> (#859, ruled for every exhibit 2026-12-18, reply 55): a caption of one paragraph
+    // stands on its label's line, "Figure 3. Compilation flow", for a figure, a table, a drawing, a diagram and a
+    // minipage alike, whichever spelling gave it; one of several paragraphs keeps them (frameable.md, "Rendering and
+    // the build"). A flag the gate set on the caption (#668) follows its words on that line.
     const shown = captionHast.filter((n) => !(n.type === 'text' && !String(n.value).trim()));
     const isFlag = (n) => n.type === 'element' && n.tagName === 'tag-error';
     const words = shown.filter((n) => !isFlag(n));
     const flags = shown.filter(isFlag);
     const oneParagraph = words.length === 1 && words[0].type === 'element' && words[0].tagName === 'p';
     children.push(...(captionEl === 'p' ? unwrapParagraphs(captionHast)
-      : captionEl === 'caption' && oneParagraph ? [...(words[0].children ?? []), ...flags.flatMap((f) => [{ type: 'text', value: ' ' }, f])]
+      : oneParagraph ? [...(words[0].children ?? []), ...flags.flatMap((f) => [{ type: 'text', value: ' ' }, f])]
         : captionHast));
   }
   // `captionClass` is null for the figure/table families (a class-less

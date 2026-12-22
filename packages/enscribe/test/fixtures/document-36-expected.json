@@ -585,27 +585,8 @@
                               "value": " "
                             },
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "An African elephant.",
-                                  "position": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 39,
-                                      "offset": 683
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 59,
-                                      "offset": 703
-                                    }
-                                  }
-                                }
-                              ],
+                              "type": "text",
+                              "value": "An African elephant.",
                               "position": {
                                 "start": {
                                   "line": 18,
@@ -695,27 +676,8 @@
                               "value": " "
                             },
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "A zebra in the savanna.",
-                                  "position": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 36,
-                                      "offset": 758
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 59,
-                                      "offset": 781
-                                    }
-                                  }
-                                }
-                              ],
+                              "type": "text",
+                              "value": "A zebra in the savanna.",
                               "position": {
                                 "start": {
                                   "line": 22,
@@ -1447,15 +1409,8 @@
                               "value": " "
                             },
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "Compilation flow"
-                                }
-                              ]
+                              "type": "text",
+                              "value": "Compilation flow"
                             }
                           ]
                         }
@@ -2154,27 +2109,8 @@
                           "properties": {},
                           "children": [
                             {
-                              "type": "element",
-                              "tagName": "p",
-                              "properties": {},
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "value": "A plot with a frame around it.",
-                                  "position": {
-                                    "start": {
-                                      "line": 83,
-                                      "column": 29,
-                                      "offset": 2789
-                                    },
-                                    "end": {
-                                      "line": 83,
-                                      "column": 59,
-                                      "offset": 2819
-                                    }
-                                  }
-                                }
-                              ],
+                              "type": "text",
+                              "value": "A plot with a frame around it.",
                               "position": {
                                 "start": {
                                   "line": 83,

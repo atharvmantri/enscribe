@@ -173,7 +173,7 @@ shorthand_expansions:
       routing) see the single canonical name.
 shorthand_examples:
   - source: '<fig #fig:elephant src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       The simplest case. The src kwarg generates the <img>; the pipe
       content generates the figcaption. The alt text defaults to the
@@ -182,18 +182,18 @@ shorthand_examples:
       because the HTML rendering surface is the HTML5 native element
       while the enscribe canonical name follows JATS's shorter <fig>.
   - source: '<figure #fig:elephant src=elephant.jpg | An adult African elephant.>'
-    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       `<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the
       tagname to `fig` early; the rendered output is the same.
   - source: '<fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>'
-    ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant photographed in Tanzania.</p></figcaption></figure>'
+    ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant photographed in Tanzania.</figcaption></figure>'
     notes: |
       The `id` enables cross-referencing with `<ref @elephant>` (or the
       canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
       label; the figcaption gets a "Figure N." label span prepended.
   - source: '<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>'
-    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption><p>An adult African elephant, half as wide as the column.</p></figcaption></figure>'
+    ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption>An adult African elephant, half as wide as the column.</figcaption></figure>'
     notes: |
       `width=50%` gives the picture half the column's width; its caption
       keeps the column's. The width rides the <img> as one custom property,
@@ -215,7 +215,7 @@ shorthand_examples:
       figure's body and the line its caption, give the caption apart
       (`caption=` or a <caption> child).
   - source: '<fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>'
-    ehtml: '<figure id="fig:herd"><img alt="An adult African elephant." src="elephant.jpg"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label><p>An adult African elephant.</p></figcaption></figure>'
+    ehtml: '<figure id="fig:herd"><img alt="An adult African elephant." src="elephant.jpg"><p>Photographed in Tanzania in the dry season.</p><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |
       A caption given apart (`caption=`, or a <caption> child): the pipe
       content is the figure's body, placed after the <img> and before the

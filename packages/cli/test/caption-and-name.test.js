@@ -21,7 +21,7 @@ import { run } from '../src/cli.js';
 import { pandocVersion } from '../src/pandoc-import.js';
 
 /** The groups not built yet (only shrinks). */
-const NOT_YET = new Set(['export', 'line']);
+const NOT_YET = new Set(['export']);
 
 const W = 'Cost in $\\alpha$ *units*';
 
