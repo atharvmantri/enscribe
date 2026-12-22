@@ -960,7 +960,7 @@ export function run_tests() {
     const r = importWord([paragraph(picture('r:embed="rId1"', 'A chart.')), paragraph(picture('r:embed="rId2"', 'A photograph.')), paragraph(oldPicture('r:id="rId3"'))].join(''),
       { links: { rId1: held('media/image1.emf'), rId2: held('media/image2.png'), rId3: held('media/image3.WMF') }, media: { 'word/media/image1.emf': Buffer.from('an EMF'), 'word/media/image2.png': png, 'word/media/image3.WMF': Buffer.from('a WMF') } });
     const name = (bytes, ext) => `paper-media/${sha1(Buffer.from(bytes))}.${ext}`;
-    assert.deepEqual(r.said(UNSHOWN), [`${UNSHOWN}: \`${name('an EMF', 'emf')}\`, \`${name('a WMF', 'wmf')}\` (2 in all).`], `one line, naming each as the output does:\n${r.err}`);
+    assert.deepEqual(r.said(UNSHOWN), [`${UNSHOWN}: \`${name('an EMF', 'emf')}\`, \`${name('a WMF', 'wmf')}\` (2 in all). To show one, save it as SVG or PNG too, and name that file in its place.`], `one line, naming each as the output does:\n${r.err}`);
     assert.ok(r.emd.includes(name('an EMF', 'emf')), `the output names it, as any picture:\n${r.emd}`);
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-emf-'));
     try {

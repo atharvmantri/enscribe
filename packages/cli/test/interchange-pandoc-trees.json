@@ -10273,6 +10273,90 @@
    "log": []
   }
  },
+ "row header-appendix-marked": {
+  "pandoc": "3.10",
+  "from": "markdown",
+  "source-sha256": "b493be8b8108eb362aee5f2db8604be75c6776b4f844a74f8ebb0a7dd25db69e",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "notation",
+       [
+        "appendix"
+       ],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Notation"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Appendix"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "text."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "row header-appendix-2": {
   "pandoc": "3.10",
   "from": "markdown",

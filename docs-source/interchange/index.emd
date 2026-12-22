@@ -1192,6 +1192,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Header[level=2]` |  | `sub-section` |
 | `Header[level=3]` |  | `sub-sub-section` |
 | `Header[level=1]` | after `\appendix`, in the flow of the document | `book-part[type=appendix]` |
+| `Header.appendix` | marked as an appendix (`{.appendix}`), in the flow of the document | `book-part[type=appendix]` |
 | `Header[level=2]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `section` |
 | `Header[level=3]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-section` |
 | `Header[level=4]` | under an appendix (after `\appendix`, once a first-level heading has begun one) | `sub-sub-section` |
