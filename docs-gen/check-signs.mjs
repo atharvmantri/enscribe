@@ -14,20 +14,29 @@
 //
 // A page is read with the parser's own walk of a source (readSourceConstructs, the one the editor's colours come
 // from): every mark of Markdown is a part the walk calls `md-mark`, and Markdown's words are the parts it calls
-// `md-heading`, `md-strong` and so on. The check keeps no list of characters. For each line that holds Markdown it
-// names the first thing written in Markdown and shows what `enscribe lower` writes for it, through the command's own
-// step (rewriteSource), when that is one line; otherwise it shows the line.
+// `md-heading`, `md-strong` and so on. The check keeps no list of characters. The places 1 and 2 are found in the tree
+// the same reading makes: the words of a table whose format word is Markdown's (handlers/table.js) and of a box whose
+// label is an example's (check-example-pairs.mjs), each tag's name taken as the gate takes it. Only the tag's words
+// count, not its settings: a caption is no cell. For each line that holds Markdown the check names the first thing
+// written in Markdown and shows what `enscribe lower` writes for it, through the command's own step (rewriteSource),
+// when that thing is on one line; otherwise it shows the line.
+//
+// What the walk does not mark, the check does not see: a hard break and an indented code block (the rulings of
+// 2026-12-08 take both out of the notation, #481, #480).
 //
 // `node docs-gen/check-signs.mjs [<file>…]` checks the files named, as docs pages, in place of every page under
 // docs-source/.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VFile } from 'vfile';
-import { readSourceConstructs, buildReadingPipeline } from '@enscribejs/enscribe';
+import { readSource, readSourceConstructs, buildReadingPipeline } from '@enscribejs/enscribe';
+import { MARKDOWN_TABLE_FORMAT } from '@enscribejs/enscribe/interpreter/handlers/table';
+import { canonicalTagname, writtenFormatWord } from '../packages/enscribe/src/interpreter/plugins/normalize-to-canonical.js';
 import { rewriteSource } from '../packages/cli/src/cli.js';
 import { markdownSectionOf, TRY_IT_PAGE } from './check-try-it-page.mjs';
+import { BOX_TAG, BOX_LABEL } from './check-example-pairs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs-source');
@@ -38,30 +47,24 @@ const WORDS = {
   'md-math': 'mathematics', 'md-strikethrough': 'a strikethrough',
 };
 
-/** The parts of a tag's opening, up to its bar or the bracket that closes it: its name, its id, its format words. */
-function openingOf(text, parts, i) {
-  const tag = parts[i];
-  const opening = { name: null, id: null, words: [] };
-  for (let j = i + 1; j < parts.length && parts[j].from < tag.to; j++) {
-    const part = parts[j];
-    const written = text.slice(part.from, part.to);
-    if (part.kind === 'bar' || (part.kind === 'bracket' && !written.startsWith('<'))) break;
-    if (part.kind === 'tag-name' && opening.name === null) opening.name = written;
-    else if (part.kind === 'id' && opening.id === null) opening.id = written;
-    else if (part.kind === 'format-word') opening.words.push(written);
-  }
-  return opening;
+/** Whether a tag's words are where Markdown stays: a Markdown table's rows, or an example's box. */
+function holdsMarkdown(node) {
+  const name = canonicalTagname(node.tagname);
+  if (name === 'table') return writtenFormatWord(node) === MARKDOWN_TABLE_FORMAT;
+  return name === BOX_TAG && typeof node.id === 'string' && node.id.startsWith(BOX_LABEL);
 }
 
 /** Where a page may hold Markdown: each place as [from, to), offsets in the page. */
-function placesForMarkdown(page, text, parts) {
+function placesForMarkdown(page, text, tree) {
   const places = [];
-  parts.forEach((part, i) => {
-    if (part.kind !== 'tag') return;
-    const { name, id, words } = openingOf(text, parts, i);
-    if (name === 'table' && words.includes('md')) places.push([part.from, part.to]);   // 1. a table's cells
-    if (name === 'minipage' && id?.startsWith('#mp:')) places.push([part.from, part.to]);   // 2. an example's box
-  });
+  (function walk(node) {
+    if (node.type === 'enscribeTag' && holdsMarkdown(node)) {
+      const words = (node.constructs ?? []).find((part) => part.kind === 'words');   // 1 and 2: the tag's words
+      if (words) places.push([words.start.offset, words.end.offset]);
+    }
+    for (const child of node.children ?? []) walk(child);
+    if (Array.isArray(node.content)) for (const child of node.content) walk(child);
+  })(tree);
   if (page === TRY_IT_PAGE) {   // 3. Try It!'s Markdown section
     const section = markdownSectionOf(text);
     if (section) places.push([section.from, section.to]);
@@ -79,12 +82,8 @@ function lineAt(text, offset) {
 
 /** What `enscribe lower` writes for a piece of Markdown, when it is one line; otherwise null. */
 function lowered(piece) {
-  try {
-    const written = rewriteSource(piece, { command: 'lower', file: new VFile({ value: piece }) }).trim();
-    return written && !written.includes('\n') ? written : null;
-  } catch {
-    return null;
-  }
+  const written = rewriteSource(piece, { command: 'lower', file: new VFile({ value: piece }) }).trim();
+  return written && !written.includes('\n') ? written : null;
 }
 
 /**
@@ -97,7 +96,7 @@ function lowered(piece) {
  */
 export function markdownOnPage(page, text, processor = buildReadingPipeline()) {
   const parts = readSourceConstructs(text, {}, processor);
-  const places = placesForMarkdown(page, text, parts);
+  const places = placesForMarkdown(page, text, readSource(text, {}, processor).tree);
   const outside = (part) => !places.some(([from, to]) => part.from >= from && part.to <= to);
   const markdown = parts.filter((part) => part.kind.startsWith('md-') && outside(part));
   const lineOf = (offset) => text.slice(0, offset).split('\n').length;
@@ -107,12 +106,14 @@ export function markdownOnPage(page, text, processor = buildReadingPipeline()) {
     const line = lineOf(part.from);
     if (seen.has(line)) return;
     seen.add(line);
-    // The thing written in Markdown: a mark, its words, and the mark that closes them, as far as they go on.
-    const words = WORDS[part.kind] ? part : markdown[i + 1] && WORDS[markdown[i + 1].kind] ? markdown[i + 1] : null;
-    const close = words && markdown[markdown.indexOf(words) + 1];
-    const end = close && close.kind === 'md-mark' && close.from === words.to ? close.to : words ? words.to : part.to;
+    // The thing written in Markdown: its opening mark, then its words and marks that follow on the same line with
+    // nothing but spaces between them. A line whose Markdown begins with words, not a mark (a heading underlined
+    // with `=` on the next line), gets no hint: its piece would leave its mark out.
+    let end = part.to;
+    for (let j = i + 1; j < markdown.length && /^[ \t]*$/.test(text.slice(end, markdown[j].from)); j++) end = Math.max(end, markdown[j].to);
+    const words = part.kind === 'md-mark' ? markdown.slice(i).find((p) => p.from < end && WORDS[p.kind]) : null;
     const piece = text.slice(part.from, end);
-    const lower = words && !piece.includes('\n') ? lowered(piece) : null;
+    const lower = words ? lowered(piece) : null;
     if (lower) messages.push(`docs-source/${page}, line ${line}: ${WORDS[words.kind]} in Markdown, ${piece}  Write: ${lower}`);
     else messages.push(`docs-source/${page}, line ${line}: Markdown, ${lineAt(text, part.from)}`);
   });
@@ -152,4 +153,4 @@ function runCheck(files) {
   console.log(`check-signs: ${paths.length} docs pages hold Markdown only in a table's cells, an example's box, and the Markdown section of "Try It!".`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) runCheck(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) runCheck(process.argv.slice(2));

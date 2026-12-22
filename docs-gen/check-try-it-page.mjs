@@ -19,7 +19,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The page, from the folder docs-source/. */
@@ -87,4 +87,4 @@ function runCheck(PAGE) {
   console.log('check-try-it-page: the Markdown section of "Try It!" holds a Markdown heading, a fenced code block and a table written with bars.');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) runCheck(process.argv[2] ?? join(ROOT, 'docs-source', TRY_IT_PAGE));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) runCheck(process.argv[2] ?? join(ROOT, 'docs-source', TRY_IT_PAGE));
