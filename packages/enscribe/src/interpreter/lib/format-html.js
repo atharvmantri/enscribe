@@ -27,6 +27,7 @@
 // phrasing/embedded content, so they stay on one line, untouched.
 
 import rehypeFormat from 'rehype-format';
+import { EXHIBIT_LABELS } from './frameable.js';
 
 /**
  * Enscribe custom elements that render INLINE in prose. These — and ONLY these — are presented
@@ -48,9 +49,9 @@ import rehypeFormat from 'rehype-format';
  */
 export const ENSCRIBE_INLINE_ELEMENTS = new Set([
   'inline-math', 'term',
-  // numbering + labels (frameable.js formatLabel emits the per-kind label family)
+  // numbering + labels (frameable.js formatLabel emits the exhibits' labels, EXHIBIT_LABELS)
   'section-number', 'equation-number',
-  'figure-label', 'table-label', 'box-label', 'minipage-label',
+  ...EXHIBIT_LABELS,
   'theorem-label', 'lemma-label', 'corollary-label', 'definition-label', 'example-label',
   'proposition-label', 'remark-label', 'proof-label', 'axiom-label', 'conjecture-label',
   // ToC / nav chrome (lib/toc.js), the margin sidenote (lib/sidenotes.js)

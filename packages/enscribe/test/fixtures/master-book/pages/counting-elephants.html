@@ -652,8 +652,8 @@ proof {
 
 /*
  * RQ-THM-S2: the leading <{kind}-label> element ("Theorem 1.", "Lemma 2 (Name).",
- * "Proof.") renders with prominence (font-weight: 700). Matches the
- * weight-only convention of <figure-label> / <table-label>; the label already
+ * "Proof.") renders with prominence (font-weight: 700), as an exhibit's label
+ * does (the rule made from the code's words, below); the label already
  * carries a trailing space from the handler, so no extra margin is needed.
  * Italicised statement bodies (an amsthm convention) are out of spec for S2
  * and left to a later theme.
@@ -786,7 +786,15 @@ figcaption {
   line-height: var(--enscribe-line-height-tight);
 }
 
-figure-label {
+/* Every exhibit's label ("Figure 1.", "Table 1.", "Box 1.", "Minipage 1.") has one look: bold, with a small space
+ * after (frameable.md, "Every exhibit's label has one look"). The selector is made from the code's words. */
+/* ── BEGIN generated: exhibit labels (scripts/gen-label-rule.mjs) — do not edit; made from the words the exhibits label with (frameable.js EXHIBIT_LABELS). The look follows the END line. ── */
+box-label,
+figure-label,
+minipage-label,
+table-label
+/* ── END generated: exhibit labels ── */
+{
   font-weight: 700;
   margin-right: var(--enscribe-space-1);
 }
@@ -964,11 +972,6 @@ caption {
   color: var(--enscribe-text-secondary);
   margin-bottom: var(--enscribe-space-2);
   font-weight: normal;
-}
-
-table-label {
-  font-weight: 700;
-  margin-right: var(--enscribe-space-1);
 }
 
 th,

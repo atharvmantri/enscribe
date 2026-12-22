@@ -591,8 +591,10 @@ styling), and the external DSLs (§9, which share the figure counter).
 
 **Stylesheet predicates:**
 
-- **`RQ-FRM-S1`** — `.figure-label` and `.table-label` render `font-weight: 700`
-  (the number/label is prominent within the caption).
+- **`RQ-FRM-S1`** — every exhibit's label (each element frameable.js `EXHIBIT_LABELS`
+  names) renders `font-weight: 700`, with a small space after (the number/label is
+  prominent within the caption), by one rule whose selector is made from the code's
+  words (`frameable.md`, "Every exhibit's label has one look").
 - **`RQ-FRM-S2`** — `figure` renders `display: block` with vertical margin. Its
   text content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`,
   which also lower to `<figure>`) flows **left-aligned** like ordinary HTML — the

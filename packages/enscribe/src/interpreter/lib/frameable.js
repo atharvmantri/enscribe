@@ -82,11 +82,14 @@ export function formatLabel(prefix, number) {
   // the semantic; no class.
   return {
     type: 'element',
-    tagName: `${prefix.toLowerCase()}-label`,
+    tagName: labelElementOf(prefix),
     properties: {},
     children: [{ type: 'text', value: text }],
   };
 }
+
+/** The label element an exhibit's word names: "Figure" gives `figure-label`. */
+const labelElementOf = (prefix) => `${prefix.toLowerCase()}-label`;
 
 // ─── Per-kind metadata ─────────────────────────────────────────────────────
 
@@ -124,6 +127,16 @@ const KIND_META = new Map([
   // <figure>, like fig/svg/frame.
   ['minipage', { prefix: 'Minipage', captionEl: 'figcaption', layout: 'inside-figure' }],
 ]);
+
+/**
+ * Every label element formatLabel makes, one for each word the exhibits label with (KIND_META's `prefix`): the one
+ * source of which elements are exhibit labels. The stylesheet's one rule for them is made from it
+ * (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page formatter keeps them
+ * in a line of text (format-html.js).
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const EXHIBIT_LABELS = Object.freeze([...new Set([...KIND_META.values()].map((meta) => labelElementOf(meta.prefix)))].sort());
 
 // #255 load-time sync guard (the section-kinds.js equality-assertion pattern): the
 // kinds renderFrameable handles (KIND_META) must equal the liftable frameable tagnames
