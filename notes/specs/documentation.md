@@ -36,7 +36,7 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | Home | Custom — hand-authored, in Ariel's words. It is the one source of the README's words: the generator writes them into `README.md` (below, "The README's words", #829). Its title is "Enscribe", hidden from the eye; its head shows the wordmark (`render-quality.md`, `RQ-DOC-S9`) |
 | **What works today** | Custom — hand-authored: one row for each claim the home page makes, and one for each thing planned that a reader would ask about (editing in place, import and export in the browser; Ariel, 2026-12-17), in a reader's words: what works today, and, for what is planned, the issue that plans it (no dates). Nothing on it claims that a planned thing works. It points to What translates for the detail of import and export, and to `STATUS.md` for the rest. The home page's notes link to it (#829) |
 | **For contributors** | Custom — hand-authored: the project's status, where to start reading, its goals and non-goals, installing from the repository, and its license; what the home page and the README held for contributors before #829 |
-| Design | Custom — a hand-kept copy of `DESIGN.md`: the two are edited together until #604 decides which one is written by hand |
+| Design | Custom — a hand-kept copy of `DESIGN.md`, the page in signs and `DESIGN.md` in Markdown (below, "Every page in signs"): the two are edited together, in their two notations, until #604 decides which one is written by hand |
 | JATS (import/export) | Custom — hand-authored, not spec-generated |
 | **Bring your own document** (the walk-through: install, import, open it as a one-file page to try editing in the browser) | Custom — hand-authored. Its listings of a document, of what `enscribe import` prints and of the `.emd` it writes, and of what the build of the one-file page prints, are held to the command line by a test (`packages/cli/test/walkthrough-page.test.js`), over three documents that are inputs of the import read-back guard (`packages/cli/test/fixtures/import-readback/walkthrough/`) |
 | How import and export work | Custom — hand-authored: what import and export do, what a round trip is, how to read a run's lines and the page What translates, which it links to and whose rows it does not restate |
@@ -85,6 +85,49 @@ install lines and the license.
   `#why`) is made whole against the home page's address on the site, as the one-file copy of a page
   does (`delivery-modes.md`), since on GitHub it would be read against the repository. A link with
   no address fails.
+
+## Every page in signs (#772)
+
+Every docs page is written in Enscribe's own notation, its signs and its named tags: `<# … #>`,
+`<b | …>`, `` <`…`> ``, `<list>`, not Markdown's `#`, `**`, backticks and `-` (Ariel, 2026-12-16).
+A reader who presses Edit on a page sees the notation the pages teach.
+
+- **The writer of `enscribe lower` writes every page.**
+  - The generator writes each page it makes through `lower`'s own step (`rewriteSource`, in the
+    command's module) as its last step. A generated page is then what `enscribe lower` writes for
+    it, and a change of the writer changes the generated pages: the freshness guard fails until
+    `npm run docs:gen` writes them again.
+  - The hand-written pages were rewritten once with `enscribe lower` (#772), and are edited in
+    signs since. Nobody mends what `lower` writes by hand: a page that comes out wrong is a fault of
+    the writer, and the fault is mended in the writer.
+  - The theme page's table of tokens, which `scripts/gen-theme-tokens.mjs` writes, is a table
+    written with bars inside `<table md>`, as `lower` writes one.
+- **Markdown stays in four places, on purpose:**
+  1. the cells of a table written with bars, inside `<table md>`: a Markdown table's cells are its
+     content (#518);
+  2. an example's box, `<minipage #mp:<name>>`: it shows what the source above it makes, so it
+     contains the same text as that source (the check of example pairs, below);
+  3. code: a code block or a code span shows its text as typed;
+  4. the Markdown section of Try It! (its row above).
+
+  The README's marked part is GitHub's Markdown; it is not a page.
+- **Five pages were not rewritten by `lower`.** Try It!, Tables, Citations and Cross-references
+  were written in signs by hand, and `lower` would change what their authors chose: it writes
+  `#558` as `\#558`, takes the quotes off `src="@harvest"`, and moves `name=eHTML` into a
+  `<name>` tag. The site's main file, `docs-source/index.emd`, contains no Markdown, and `lower`
+  would make its indented menu a code block.
+- **What `lower` writes that no reader needs.** A backslash before `#` at the start of a link's
+  words (`\#147`), a backslash before `_` inside a word (`html\_output`), and `toc=true` for `toc`.
+  Ariel accepted them (2026-12-22): a page looks the same with them. They go when the writer is
+  mended (#555, #490). The generated pages then lose them on the next `npm run docs:gen`, and
+  `lower` is run again on the hand-written pages.
+- **The check.** `docs-gen/check-signs.mjs`, in `docs:check`, reads each page with the parser's own
+  walk of a source (`readSourceConstructs`, which the editor's colours come from) and fails on
+  Markdown anywhere but the four places. For each line it names the page, the line and the first
+  thing written in Markdown, and shows what `lower` writes for it. It keeps no list of characters.
+- **A check or a test that reads a docs page reads it with the parser** (`liftToCanonicalMdast`),
+  as the check of example pairs, the check of What translates and the walk-through test do, never
+  by its characters: a heading, bold and a listing then read alike in either notation.
 
 ### Preserved hand-authored chapters (the one exception)
 
@@ -144,9 +187,11 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
 4. **Every generated table has a header row. No special cases.** The generator never emits a
    headerless table and never uses `-headers` in docs output. (This is the D2 decision — stated
    as an absolute so no downstream tool invents per-table bandaids.)
-5. **Multi-line code examples use `<code-block>`.** Never inline `<code>` for multi-line content
-   (inline `<code>` reflows to one line). Single-value inline examples may use inline `<code>`.
-6. **Examples show source and rendered result** (the `<code-block>` source + a rendered
+5. **Multi-line code examples are code blocks.** The generator writes `<code-block>`, and its last
+   step writes it as `lower` does, mostly as the code sign `` <```…```> `` ("Every page in signs").
+   Never inline `<code>` for multi-line content (inline `<code>` reflows to one line). Single-value
+   inline examples may use inline `<code>`.
+6. **Examples show source and rendered result** (the source in a code block + a rendered
    companion), so the reader sees both what to type and what it produces. The rendered
    companion is a sealed `<minipage>` preview: a frame for the example, with a label so that it can be found and no
    number (`<minipage #mp:<id> -numbered>`; a labelled box is numbered by the one rule, #851). **Citations render
