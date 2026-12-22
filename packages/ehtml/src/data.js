@@ -2038,7 +2038,7 @@ const _code = Object.freeze({
     "handler_module": "./handlers/code.js",
     "handler_responsibilities": [
       "Pull the opaque content string from `node.content`.",
-      "Honor the `language` kwarg (mapped to a `language-X` class for downstream syntax highlighters).",
+      "Honor the `language` kwarg (mapped to a `language-X` class for downstream syntax highlighters). Enscribe's own source (`enscribe`, `emd`) is `language-enscribe`, written in its parts' spans (#17).",
       "Apply id / classes on the rendered `<code>` element.",
       "Emit a `<code>` element with the code text as a single text child.",
       "Mirrors the inline-code handler's shape so long-form and sigil forms produce consistent output.",
@@ -3857,7 +3857,7 @@ const _inline_code = Object.freeze({
       {
         "source": "Call <` python | factorial(n) `> to recurse.",
         "ehtml": "<p>Call <code class=\"language-python\">factorial(n) </code>to recurse.</p>",
-        "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters;\nthe interpreter applies no highlighting itself).\n",
+        "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters).\nThe interpreter colours one language itself: Enscribe's own, `enscribe`\nor `emd`, in the colours the editor gives it (#17).\n",
       },
       {
         "source": "The code sign is <inline-code><` … `></inline-code>.",

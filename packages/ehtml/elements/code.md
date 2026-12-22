@@ -62,7 +62,8 @@ handler_module: ./handlers/code.js
 handler_responsibilities:
   - Pull the opaque content string from `node.content`.
   - Honor the `language` kwarg (mapped to a `language-X` class for
-    downstream syntax highlighters).
+    downstream syntax highlighters). Enscribe's own source (`enscribe`,
+    `emd`) is `language-enscribe`, written in its parts' spans (#17).
   - Apply id / classes on the rendered `<code>` element.
   - Emit a `<code>` element with the code text as a single text child.
   - Mirrors the inline-code handler's shape so long-form and sigil
@@ -119,7 +120,7 @@ For block-level code with the same opacity, use the code sigil (`` <`code`> `` f
 
 ## Attributes
 
-`language` identifies the programming language for syntax highlighting. Maps to a class like `language-python`, which downstream syntax highlighters (shiki, prism) recognize.
+`language` identifies the programming language for syntax highlighting. Maps to a class like `language-python`, which downstream syntax highlighters (shiki, prism) recognize. `language=enscribe` (or `emd`) marks an example of Enscribe's own source: the page writes it in the colours the editor gives it (#17).
 
 ## JATS mapping
 

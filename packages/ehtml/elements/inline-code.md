@@ -45,8 +45,9 @@ shorthand_examples:
     ehtml: '<p>Call <code class="language-python">factorial(n) </code>to recurse.</p>'
     notes: |
       The first positional token before the pipe is the language, emitted
-      as a `language-X` class on the <code> (discoverable by highlighters;
-      the interpreter applies no highlighting itself).
+      as a `language-X` class on the <code> (discoverable by highlighters).
+      The interpreter colours one language itself: Enscribe's own, `enscribe`
+      or `emd`, in the colours the editor gives it (#17).
   - source: 'The code sign is <inline-code><` … `></inline-code>.'
     ehtml: '<p>The code sign is <code>&#x3C;` … `></code>.</p>'
     notes: |
@@ -97,8 +98,9 @@ element for direct eHTML authoring.
 
 ## Notes
 
-- Inline code is not subject to syntax highlighting by default. The
-  `language-X` class makes the element discoverable by shiki/prism if
-  desired, but no highlighting is applied by the interpreter.
+- Inline code in another language is not coloured. The `language-X`
+  class makes the element discoverable by shiki/prism if desired.
+- Inline code marked `enscribe` (or `emd`) holds Enscribe's own source. The
+  interpreter writes it in the colours the editor gives it (#17).
 - Inline code does not have a block-level counterpart in this entry;
   use the code-block sigil or markdown fenced code blocks for multi-line code.

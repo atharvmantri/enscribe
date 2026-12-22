@@ -341,8 +341,9 @@ Call <` python | factorial(n) `> to recurse.
 </minipage>
 
 *The first positional token before the pipe is the language, emitted
-as a `language-X` class on the &lt;code&gt; (discoverable by highlighters;
-the interpreter applies no highlighting itself).*
+as a `language-X` class on the &lt;code&gt; (discoverable by highlighters).
+The interpreter colours one language itself: Enscribe's own, `enscribe`
+or `emd`, in the colours the editor gives it (#17).*
 
 <code language=enscribe #code:sh-inline-code-3>
 The code sign is <inline-code><` … `></inline-code>.
