@@ -642,19 +642,25 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   first theme a grey stands behind each tag, its brackets are darker than the text, its signs, name, settings and bar
   are one colour, and Markdown's marks are that colour too, inside a tag or not. Code has no look of its own in the
   source, and no background: it is a tag's words, or Markdown's, like any other (the background of #776 is gone).
-- **The colours come from the parse.** After each pause, in every state, the page runs the reading stage
-  (`pipeline.md`, "Stages 1 and 2: the reading") on the text of the file being edited, and gives the editor the parts it
-  finds (`sourceConstructs`). It reads that text and nothing else: no other file, nothing fetched. In a book or on a
-  website, that is the chapter's or the page's own file. The page, drawn after the same pause in Side by side or View,
-  is drawn as before, so there the file's text is read twice after a pause: once for the page, once for the colours.
-  When the editor opens, it has the parts at once.
+- **The colours come from the parse.** When the editor opens, and after each pause in every state, the page runs the
+  reading stage (`pipeline.md`, "Stages 1 and 2: the reading") on the text of the file being edited, and gives the
+  editor the parts it finds (`sourceConstructs`). It reads that text and nothing else: no other file, nothing fetched.
+  In a book or on a website, that is the chapter's or the page's own file.
+  - The text is the one the editor holds, so the parts' places are places in it. The editor keeps its own line
+    endings (one character each), whatever the file's are, so a file whose lines end in CR LF is placed right.
+  - It is read in the strict mode the page reads it in: the file's own, or the page's `strictMode` option, or, for a
+    book's chapter, the book's main file's, as assembly reads every chapter (`resolveAssemblyStrict`).
+  - The colours have a pause of their own. The page, drawn after the same pause in Side by side or View, is drawn as
+    before, so there the file's text is read twice after a pause: once for the page, once for the colours. A switch of
+    mode within the pause draws the page at once, and the colours still come at the pause's end.
 - **Between two pauses the colours move with the text.** What was typed since the last pause takes no colour of its own
   until the next.
 - **A tag left open is coloured as the page reads it** (`recursive-content-spec.md`, "Error recovery"): its opening is
   an error, and what follows is read as the page reads it, so it never takes the colour of a tag's words, and nothing
   below it changes colour while the author writes the tag to its end.
-- **The help that closes a tag** (`<b>` typed: `</b>` goes after the cursor) does not close one in code or mathematics,
-  by the parts of the last pause. In code typed since that pause, it may. After a backtick with no closer yet, it does,
+- **The help that closes a tag** (`<b>` typed: `</b>` goes after the cursor) does not close one in words that are not
+  Enscribe's writing: code, mathematics, a tag's data rows (`<csv>` and `<table csv>` alike) or another language (a
+  diagram), by the parts of the last pause. In code typed since that pause, it may. After a backtick with no closer yet, it does,
   also after a pause: the parser does not read that backtick as the start of code (`` Now `<b> `` gives
   `` Now `<b></b> ``).
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
