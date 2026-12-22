@@ -25,7 +25,7 @@ export async function preloadSources(srcs, loadOne) {
       try {
         out[src] = { content: await loadOne(src) };
       } catch (err) {
-        out[src] = { error: err?.message ?? String(err) };
+        out[src] = { error: err?.message ?? String(err), ...(err?.status ? { status: err.status } : {}) };   // a fetch's HTTP status
       }
     }),
   );

@@ -5,7 +5,8 @@
 // diverging from the spec EBNF (which excludes it). IdentifierStart now excludes
 // `@`; this suite pins that a bare `@key` stays an atref, that mid-identifier
 // `@` (emails / URLs) is unaffected (IdentifierCont still allows `@`), and that
-// `@` no longer begins an id or a kwarg value.
+// `@` does not begin an id. A kwarg value may begin with it since #849 (ruled
+// 2026-12-18): `k=@b` is the value "@b", as the quoted `k="@b"` always was.
 
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -35,11 +36,12 @@ export async function run() {
     console.log('PASS: #183 — mid-identifier @ (emails / URLs) is unaffected');
   }
 
-  // ── @ cannot START a kwarg value (was kwargs.k="@b") ────────────────────────
+  // ── @ may START a kwarg value (#849; #183 had kept it out while the spec's value rule did) ──
   {
     const n = node('<x k=@b>');
-    assert.notEqual(n.kwargs?.k, '@b', '@ is not consumed into a kwarg value');
-    console.log('PASS: #183 — @ does not leak into a kwarg value');
+    assert.equal(n.kwargs?.k, '@b', 'a value after = may begin with @, as the quoted value does (#849)');
+    assert.deepEqual(n.atRefs ?? [], [], '…and makes no atref');
+    console.log('PASS: #183, #849 — @ after = begins the value; a bare @key is still an atref');
   }
 
   // ── @ cannot START an id: #@id is a visible error, never id="@id" ───────────

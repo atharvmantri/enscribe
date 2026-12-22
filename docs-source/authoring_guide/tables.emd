@@ -127,9 +127,17 @@ crop and yield, as the column headings. In YAML, write the same list:
 In JSON and YAML, <`5.0`> without quotes is a number, so Enscribe shows it as 5. To show 5.0, write
 <`"5.0"`>.
 
-In CSV, a value cannot yet contain a line break, even in quotes: Enscribe starts a new row at the
-line break (<a https://github.com/enscribejs/enscribe/issues/861 | #861>). If a row has fewer values
-than the header row, Enscribe shows a shorter row and does not warn you.
+In CSV, put a value in double quotes if it contains a comma or a line break:
+
+<```
+crop,note
+Wheat,"dry, then wet"
+Rice,"planted in May
+and harvested in September"
+```>
+
+If a row has more or fewer values than the header row, Enscribe shows the row as you wrote it. It
+warns you in a line below the table and in the terminal where you run Enscribe.
 
 <# Loading a table from a file #>
 
@@ -157,12 +165,12 @@ Wheat,3.1
 Rice,4.5
 ```>
 
-Always write the format, such as <`csv`>. Without it, Enscribe shows an empty table and does not
-warn you (<a https://github.com/enscribejs/enscribe/issues/860 | #860>).
+You can leave out the format: <`<table src=yields.csv />`>. Enscribe then takes the format from
+the end of the file's name: <`.csv`>, <`.tsv`>, <`.json`>, <`.yaml`> or <`.yml`>. If the name ends
+any other way, write the format on the table.
 
-If Enscribe cannot find the file, it shows a warning on the page where the table would be. It does
-not yet show the warning in the terminal where you run Enscribe
-(<a https://github.com/enscribejs/enscribe/issues/862 | #862>).
+If Enscribe cannot find the file, it keeps the table's caption and shows a warning in the table. It
+shows the same warning in the terminal where you run Enscribe.
 
 <# Writing data once for several tables #>
 
@@ -194,13 +202,14 @@ Here is the table that this example makes:
 
 <table src="@harvest" />
 
-Write the quotes around <`@harvest`>. Without them it does not work yet: Enscribe shows an error
-where the table would be (<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
-
 A table that points to a dataset can have a caption, as any table can: write <`caption="…"`> on it.
 
-If no dataset has the name you wrote, Enscribe shows a warning on the page. It does not yet show the
-warning in the terminal (<a https://github.com/enscribejs/enscribe/issues/862 | #862>).
+If no dataset has the name you wrote, Enscribe shows a warning on the page where the table would be.
+It shows the same warning in the terminal.
+
+You can also keep a dataset's data in a file: <`<dataset #harvest src=harvest.csv />`>. Enscribe
+reads the file when a table uses the dataset. If the dataset names no format, Enscribe takes it from
+the end of the file's name.
 
 <# Formatting in a data table #>
 
@@ -237,8 +246,7 @@ tag sets an option for the whole document.
 Enscribe does not yet show formatting in the header row of a data table, even with
 <`+parse-text`> (<a https://github.com/enscribejs/enscribe/issues/516 | #516>).
 
-These options do not work yet on a table that uses a dataset: Enscribe shows its cells exactly as
-you wrote them (<a https://github.com/enscribejs/enscribe/issues/517 | #517>).
+These options work the same way on a table that loads a file or uses a dataset.
 
 <# A table without a header row #>
 
@@ -292,12 +300,14 @@ Write the table in HTML, and add <`rowspan`> or <`colspan`> to a cell:
 
 Inside a cell, you can use Enscribe tags, such as <`<b | bold>`>.
 
-Write each cell in HTML, as <`<td>North</td>`>. Enscribe does not yet show a cell written as
-<`<td | North>`>: the cell comes out empty
-(<a https://github.com/enscribejs/enscribe/issues/865 | #865>).
+Write each cell in HTML, as <`<td>North</td>`>. Enscribe does not yet read a cell written as
+<`<td | North>`>: the cell comes out empty, and Enscribe warns you in a line below the table and in
+the terminal (<a https://github.com/enscribejs/enscribe/issues/865 | #865>).
 
 You can also write the caption as an HTML <`<caption>`> tag at the start of the table, before the
-first row.
+first row. Start its words on the line after <`<caption>`> if they hold a blank line. Otherwise
+Enscribe does not yet show them, and warns you in a line below the table and in the terminal
+(<a https://github.com/enscribejs/enscribe/issues/869 | #869>).
 
 <# Wide tables #>
 

@@ -5,6 +5,18 @@
 // broken <img src="@…">. Mirrors libraryErrorHandler (handlers/cite.js).
 
 /**
+ * The words of an asset warning: what the page shows after its `⚠`, and what the run says (#862). One
+ * function for both, so the two say the same words.
+ *
+ * @param {string} ref     - the reference the warning names ('' when it names none)
+ * @param {string} message - what is wrong
+ * @returns {string}
+ */
+export function assetWarningWords(ref, message) {
+  return ref ? `could not resolve asset reference ${ref}: ${message}` : message;
+}
+
+/**
  * Handler for __asset-error nodes (#190): a <fig src="@id"> that could not be
  * resolved against the <data> embedded-asset store. always-renders: a visible
  * block naming the reference, never a broken @-src <img>. Produced in place of
@@ -17,7 +29,7 @@
 export function assetErrorHandler(_state, node) {
   const ref = node.kwargs?.ref ?? '';
   const message = node.kwargs?.message ?? 'asset reference could not be resolved';
-  const label = ref ? `could not resolve asset reference ${ref}: ${message}` : message;
+  const label = assetWarningWords(ref, message);
   return {
     type: 'element',
     tagName: 'div',
@@ -26,6 +38,7 @@ export function assetErrorHandler(_state, node) {
       role: 'alert',
       ...(ref ? { dataRef: ref } : {}),
     },
-    children: [{ type: 'text', value: `⚠ ${label}` }],
+    // Verbatim: the page shows the run's words (#862), which smart typography would change.
+    children: [{ type: 'text', value: `⚠ ${label}`, data: { verbatim: true } }],
   };
 }

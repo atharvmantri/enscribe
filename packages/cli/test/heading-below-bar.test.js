@@ -1,9 +1,11 @@
-// #782 — a heading opened by its address stands below a website's top bar, in a wide window.
+// #782 — a heading opened by its address stands below a website's top bar, in a wide window; below 900 px the bar
+// scrolls away with the page.
 //
 // The website says once how tall its top bar is (master-document.md, the site chrome): the page measures the bar and
 // writes its height in `--enscribe-site-nav-height` on the page's root, which, from 900 px up, keeps that much clear
 // at the top of the page, the element that scrolls, so a heading it scrolls to stands below the bar. The bar keeps
-// its own layout. Below 900 px nothing reads the height; whether the bar stays in place there waits for Ariel (#782).
+// its own layout. Below 900 px the bar does not stay in place: it scrolls away with the page (ruled 2026-12-18), so a
+// heading opened by its address stands at the top of the window, and nothing reads the height.
 //
 // Tier 1 (always): the styles a website page loads state the height once (a one-row bar's, for before the measuring),
 //   in a rule for the page's root in the wide window, which also keeps the page's top clear; no other rule types a
@@ -13,7 +15,8 @@
 //   stands below the bar from 1600 to 900 px; the bar is the height the page states; with a long site name or a long
 //   menu, a heading opened by its address stands below the bar too, the page does not scroll sideways, the corner's
 //   controls stay in the window and the menu is no column (the review of the branch found these broken by a bar of
-//   one fixed height); below 900 px the bar still stays in place.
+//   one fixed height); below 900 px the bar is not in place and a heading opened by its address is at the top of the
+//   window, with the bar scrolled out of it.
 
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
@@ -171,10 +174,16 @@ export async function run_tests() {
         await pg.setViewport({ width, height: 800 });
         await pg.goto(`${pathToFileURL(pages.plain).href}?w=${width}#sec:section-number-7`);
         await settle();
-        const position = await pg.eval(() => getComputedStyle(document.querySelector('.enscribe-site-header')).position);
-        assert.equal(position, 'sticky', `${width} px: the bar stays in place, as it was (the phone waits for Ariel, #782)`);
+        const m = await pg.eval(() => {
+          const bar = document.querySelector('.enscribe-site-header');
+          const heading = document.getElementById('sec:section-number-7').getBoundingClientRect();
+          return { position: getComputedStyle(bar).position, barBottom: bar.getBoundingClientRect().bottom, top: heading.top };
+        });
+        assert.notEqual(m.position, 'sticky', `${width} px: the bar is not in place (${m.position})`);
+        assert.ok(Math.abs(m.top) <= 1, `${width} px: the heading opened by its address is at the top of the window (top ${m.top})`);
+        assert.ok(m.barBottom <= 0, `${width} px: the bar has scrolled out of the window (its bottom at ${m.barBottom})`);
       }
-      console.log(`PASS: heading-below-bar Tier 2 — below 900 px the bar still stays in place (${NARROW.join(', ')} px)`);
+      console.log(`PASS: heading-below-bar Tier 2 — below 900 px the bar scrolls away, and a heading opened by its address is at the top of the window (${NARROW.join(', ')} px)`);
     } finally {
       await browser.close();
     }

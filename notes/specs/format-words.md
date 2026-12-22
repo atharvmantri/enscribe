@@ -101,6 +101,15 @@ the no-format case as a raw-HTML escape hatch. Every other host follows the same
 shape: the host's handler is where its accept-set is defined and consulted, and
 this document does not enumerate any host's languages.
 
+**A file's ending names a format, in the same map** (#860, ruled 2026-12-21). A host that loads its
+content from a file says, beside each format word, the file endings that name it: the table host's
+`TABLE_LANGUAGES` gives `csv` `.csv`, `tsv` `.tsv`, `json` `.json`, `yaml` `.yaml` and `.yml`. A tag
+that loads a data file and names no format takes the format its file's ending names, through one
+function (`formatOfFile`), for every tag that loads a data file (a table, and a dataset kept in a
+file that a table uses). The step that loads the file gets no list of its own. The ending is read
+without regard to case, from the name's path (a web address's `?` and `#` parts are not the name).
+An ending the map does not hold is no format: the tag is flagged and warned about.
+
 These per-host accept-sets are mirrored in one lookup (`HOST_ACCEPT_SETS` in
 `interpreter/lib/host-accept-sets.js`) so the system can ask "does host H admit
 language L?" without reaching into each handler — the table host's entry is

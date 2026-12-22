@@ -151,7 +151,7 @@ const CHILD_STRIP_APPARATUS = new Set(['meta', 'config']);
 // Src-bearing apparatus inside a <data> block, for the master-relative rewrite (below).
 // Anchored to the opening tag and stopping at the first `|`, so a `src=` inside an inline
 // `<library bibtex | …>` body (e.g. a bibtex `url={…src=…}`) is never matched.
-const DATA_SRC_RE = new RegExp(String.raw`(<(?:library|fig|figure|table|csv|tsv)\b[^>|]*?\bsrc\s*=\s*)(${QUOTED_VALUE}|[^\s/>|]+)`, 'gi');
+const DATA_SRC_RE = new RegExp(String.raw`(<(?:library|fig|figure|table|csv|tsv|dataset)\b[^>|]*?\bsrc\s*=\s*)(${QUOTED_VALUE}|[^\s/>|]+)`, 'gi');
 
 /**
  * Assemble a master document into a single flat mdast tree (the document-class

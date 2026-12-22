@@ -118,8 +118,9 @@ function flagKeptInKwargsSurvives() {
 // (bare is the house style of canonical output). (Not here: a value holding both quote
 // characters, or a line break, which quoted-values.test.js holds, by the rule of #573.)
 const AWKWARD_VALUES = {
-  bareAfterEquals: ['plain', '50%', '3', 'true', 'α', 'a=b', 'a/', 'a\\b', 'a\\', '#sec', '.cls', './next.html'],
-  quotedAfterEquals: ['@fig:x', '-neg', '+pos', '[x]', 'a]b', 'a,b', 'a b', 'a|b', 'a>b', 'a<b', '',
+  // A value may begin with `-`, `+` or `@` after `=` (#849, ruled 2026-12-18), so those three are bare now.
+  bareAfterEquals: ['plain', '50%', '3', 'true', 'α', 'a=b', 'a/', 'a\\b', 'a\\', '#sec', '.cls', './next.html', '@fig:x', '-neg', '+pos'],
+  quotedAfterEquals: ['[x]', 'a]b', 'a,b', 'a b', 'a|b', 'a>b', 'a<b', '',
     "it's", 'say "hi"', 'https://example.org/a,b?c=d&e=f'],
 };
 const ALL_AWKWARD_VALUES = Object.values(AWKWARD_VALUES).flat();

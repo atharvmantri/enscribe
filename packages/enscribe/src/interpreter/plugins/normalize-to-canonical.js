@@ -84,6 +84,7 @@ import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
+import { rowLengthFlags } from '../lib/table-rows.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { placeIn } from '../../core/content-places.js';
 
@@ -449,23 +450,17 @@ function markdownTableCells(table, file, run, { hasHeaders = true } = {}) {
  * @returns {string[]} one in-document flag per such row
  */
 function rowCellCountFlags(rows, file, { hasHeaders }) {
-  const columns = (rows[0].children ?? []).length;
-  const first = hasHeaders ? 'the header row' : 'the first row';
-  const flags = [];
-  rows.forEach((row, index) => {
-    const count = (row.children ?? []).length;
-    if (index === 0 || count === columns) return;
-    const which = hasHeaders ? `body row ${index}` : `row ${index + 1}`;
-    const what = `${which} has ${count} ${count === 1 ? 'cell' : 'cells'}; ${first} has ${columns}`;
-    flags.push(`${what} — an unescaped | in a cell is a column boundary`);
+  // The rule and the row numbers are the one function every table asks (lib/table-rows.js, #861): rows are counted
+  // from 1, the header row first.
+  return rowLengthFlags(rows.map((row) => (row.children ?? []).length), { hasHeaders }).map(({ index, words }) => {
     file?.message?.(
-      `Markdown table: ${what}. In a table row every | is a column boundary unless it is escaped (\\|); ` +
+      `Markdown table: ${words}. In a table row every | is a column boundary unless it is escaped (\\|); ` +
       'in a cell, write a tag that carries a pipe as <b>x</b> or <b \\| x>.',
-      row,
+      rows[index],
       'table:row-cell-count',
     );
+    return `${words} — an unescaped | in a cell is a column boundary`;
   });
-  return flags;
 }
 
 /**
