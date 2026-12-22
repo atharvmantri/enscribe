@@ -88,8 +88,8 @@ export function formatLabel(prefix, number) {
   };
 }
 
-/** The label element an exhibit's word names: "Figure" gives `figure-label`. */
-const labelElementOf = (prefix) => `${prefix.toLowerCase()}-label`;
+/** The label element a word names: "Figure" gives `figure-label`, "Theorem" `theorem-label` (handlers/theorem.js). */
+export const labelElementOf = (prefix) => `${prefix.toLowerCase()}-label`;
 
 // ─── Per-kind metadata ─────────────────────────────────────────────────────
 

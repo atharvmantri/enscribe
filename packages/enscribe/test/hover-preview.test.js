@@ -3,10 +3,12 @@
 // come — so a copy taken at the start would show the diagram's source text (#717, its review).
 
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { getHoverPreviewJs } from '../src/interpreter/assets/hover-preview-assets.js';
 
-const SCRIPT = readFileSync(new URL('../src/interpreter/assets/hover-preview.js', import.meta.url), 'utf8');
+// The script as a page gets it: read through its getter, which fills in the exhibits' label elements (frameable.js
+// EXHIBIT_LABELS), so a preview leaves the label out.
+const SCRIPT = getHoverPreviewJs();
 
 const PAGE = `<!DOCTYPE html><body>
 <p>See <a class="ref" href="#fig:tune">Figure 1</a>, a note<sup id="noteref-1" data-note-id="note-1">1</sup> and <cite class="cite" data-keys="k1">[1]</cite>.</p>
