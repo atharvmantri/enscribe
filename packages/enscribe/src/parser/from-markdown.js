@@ -29,7 +29,7 @@ import { parse as peggyParse } from './generated/parser.js'
 import { getContentHandler } from '../core/dsl-registry.js'
 import { defaultEnscribeTagAttrs } from '../interpreter/lib/default-tag-attrs.js'
 import { textAfterOpener } from '../core/code-block-text.js'
-import { placeAt, placesFrom } from '../core/content-places.js'
+import { placeAt, endAt, placesFrom } from '../core/content-places.js'
 
 /**
  * The tag the `<^ …>` footnote sigil means (#416): the one statement of that mapping. The desugar
@@ -187,16 +187,16 @@ function exitEnscribeTag(token) {
     // With no closing brace, its opening is the error, as a tag's with no closer is (#815).
     if (node.subtype === 'unterminated-shortcut') {
       const record = recordOf(pieces, this.data.inTable)
-      node.constructs = [{ kind: 'error', start: placeAt(record, 0), end: placeAt(record, 2) }]
+      node.constructs = [{ kind: 'error', start: placeAt(record, 0), end: endAt(record, 2) }]
     }
     // Its words begin after the mark and the brace; its signs are the mark with the brace, and the closing brace.
     if (node.type === 'enscribeTag') {
       const record = recordOf(pieces, this.data.inTable)
       node.contentPlaces = placesFrom(record, 2)
       node.constructs = [
-        { kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) },
-        { kind: 'words', start: placeAt(record, 2), end: placeAt(record, source.length - 1) },
-        { kind: 'sign', start: placeAt(record, source.length - 1), end: placeAt(record, source.length) },
+        { kind: 'sign', start: placeAt(record, 0), end: endAt(record, 2) },
+        { kind: 'words', start: placeAt(record, 2), end: endAt(record, source.length - 1) },
+        { kind: 'sign', start: placeAt(record, source.length - 1), end: endAt(record, source.length) },
       ]
     }
     this.exit(token)
@@ -263,7 +263,7 @@ function exitEnscribeTag(token) {
     // Where each setting's value stands (recursive-content-spec.md, "valuePlaces"): read as content, it is placed so.
     const values = valuePlacesOf(parsed.constructs ?? [], record, shift)
     if (values) node.valuePlaces = values
-    if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: placeAt(record, 2) })
+    if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: endAt(record, 2) })
     // Set contentHandler for all short-form tags (named and sigil). The grammar
     // doesn't call getContentHandler; we do it here, mirroring the long-form path.
     if (node.tagname) {
@@ -393,7 +393,7 @@ function partsInFile(parts, record, shift, inTable) {
   for (const { chars, ...part } of parts) {
     if (shift && part.start.offset < shift + 2) continue
     let start = placeAt(record, part.start.offset - shift)
-    const end = placeAt(record, part.end.offset - shift)
+    const end = endAt(record, part.end.offset - shift)
     if (inTable && part.kind === 'bar') start = { line: start.line, column: start.column - 1, offset: start.offset - 1 }
     placed.push({ ...part, start, end })
   }

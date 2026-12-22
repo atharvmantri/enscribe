@@ -31,6 +31,25 @@ export function placeAt(places, at) {
 }
 
 /**
+ * Where a stretch of the words that ends before index `at` ends: just after its last character, `at - 1`. The
+ * character at `at` may stand further on, past what the parser took out between the two (the backslash of a value's
+ * escape or of a table's `\|`, a quotation's `>` on the next line); the stretch does not take that in. After a line
+ * ending, it ends at the start of the next line.
+ *
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {number} at
+ * @returns {{line: number, column: number, offset: number}}
+ */
+export function endAt(places, at) {
+  if (at <= 0) return placeAt(places, at);
+  const last = placeAt(places, at - 1);
+  const next = placeAt(places, at);
+  if (next.offset === last.offset + 1) return next;
+  if (next.line !== last.line) return { line: last.line + 1, column: 1, offset: last.offset + 1 };
+  return { line: last.line, column: last.column + 1, offset: last.offset + 1 };
+}
+
+/**
  * The record of words read from index `from` of other words whose record is `outer`, given the record they have
  * counted in the text that was read: each entry's offset is an index into that text. Each run of the inner record
  * is split where the outer record has an entry inside it (a line of the outer words begins there). The last run
@@ -70,6 +89,8 @@ export function placesWithin(inner, outer, from = 0, until = Infinity) {
  */
 export function placeIn(nodes, places, from = 0) {
   const move = (point) => placeAt(places, from + point.offset);
+  // An end stands after its last character (endAt).
+  const moveEnd = (point) => endAt(places, from + point.offset);
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
     // A tag's words end before the tag does.
@@ -82,9 +103,9 @@ export function placeIn(nodes, places, from = 0) {
         node.valuePlaces[name] = last && typeof value === 'string' ? placesWithin(record, places, from, last.offset + (value.length - last.at)) : [];
       }
     }
-    if (node.position) node.position = { start: move(node.position.start), end: move(node.position.end) };
+    if (node.position) node.position = { start: move(node.position.start), end: moveEnd(node.position.end) };
     // A node's parts are places too (#815; source-constructs.md).
-    if (Array.isArray(node.constructs)) node.constructs = node.constructs.map((part) => ({ ...part, start: move(part.start), end: move(part.end) }));
+    if (Array.isArray(node.constructs)) node.constructs = node.constructs.map((part) => ({ ...part, start: move(part.start), end: moveEnd(part.end) }));
     if (Array.isArray(node.children)) node.children.forEach(visit);
   };
   nodes.forEach(visit);

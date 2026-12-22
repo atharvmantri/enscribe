@@ -65,20 +65,17 @@ export function sourceConstructs(tree, { read } = {}) {
 
   /** Whether the vocabulary marks a setting of this tag as content (`role: content`), as the reading asks it. */
   const isContent = (node, name) => contentAttributesOf(node.tagname).some(([attribute]) => attribute === name);
-  /** The point `n` characters after `p`, on its line: a setting's `=` and value are on one line. */
-  const along = (p, n) => ({ line: p.line, column: p.column + n, offset: p.offset + n });
-
   /**
-   * A setting that is content (reply 34): its `=` and its quotes keep the setting's look, the words between them are a
-   * tag's words; what was read from them is walked with the tag's content.
+   * A setting that is content (reply 34): its `=` and its quotes keep the setting's look, the words between them (the
+   * grammar's `setting-words` part, placed as every part is) are a tag's words; what was read from them is walked with
+   * the tag's content.
    */
-  function contentSetting(part) {
-    const quoted = part.quote ? 1 : 0;
-    const inside = along(part.start, 1 + quoted);
-    const closing = quoted ? along(part.end, -1) : part.end;
-    span('setting-value', part.start, inside);
-    span('tag-words', inside, closing);
-    if (quoted) span('setting-value', closing, part.end);
+  function contentSetting(node, part) {
+    const words = node.constructs.find((p) => p.kind === 'setting-words' && p.name === part.name);
+    if (!words) { span('setting-value', part.start, part.end); return; }
+    span('setting-value', part.start, words.start);
+    span('tag-words', words.start, words.end);
+    span('setting-value', words.end, part.end);
   }
 
   function positional(node, part) {
@@ -111,7 +108,8 @@ export function sourceConstructs(tree, { read } = {}) {
     } else if (node.type === 'enscribeTag') {
       if (position) span('tag', position.start, position.end);
       for (const part of node.constructs ?? []) {
-        if (part.kind === 'setting-value' && isContent(node, part.name)) { contentSetting(part); continue; }
+        if (part.kind === 'setting-words') continue;
+        if (part.kind === 'setting-value' && isContent(node, part.name)) { contentSetting(node, part); continue; }
         const kind = part.kind === 'words' ? words(node) : part.kind === 'positional' ? positional(node, part) : part.kind;
         span(kind, part.start, part.end);
         if (part.kind === 'tag-name' && !known(node.tagname) && !node.constructs.some((p) => p.kind === 'sign')) {

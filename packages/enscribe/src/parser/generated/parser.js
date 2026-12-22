@@ -72,10 +72,15 @@
   function along(p, n) {
     return { line: p.line, column: p.column + n, offset: p.offset + n }
   }
+  /** What stands between a quoted value's quotes: its words. */
+  function between(loc) {
+    return { start: along(loc.start, 1), end: along(loc.end, -1) }
+  }
   /**
-   * The parts of a tag's arguments. A setting gives two: its name, and its `=` and value, which carries the setting's
-   * name, the quote mark it is written in, and where each character of the value was read (`chars`, for its record;
-   * from-markdown.js takes it off once it has made the record).
+   * The parts of a tag's arguments. A setting gives three: its name; its `=` and value, which carries the setting's
+   * name and where each character of the value was read (`chars`, for its record; from-markdown.js takes it off once
+   * it has made the record); and the value's words between its quotes (`setting-words`), which the walk of the
+   * source's parts draws as a tag's words where the setting is content.
    */
   function argumentConstructs(attrList) {
     const parts = []
@@ -89,7 +94,8 @@
       else if (a.t === 'pos') parts.push(part('positional', start, end, { n: n++ }))
       else if (a.t === 'kwarg') {
         parts.push(part('setting-name', start, along(start, a.k.length)))
-        parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, quote: a.quote, chars: a.at }))
+        parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, chars: a.at }))
+        parts.push(part('setting-words', a.inside.start, a.inside.end, { name: a.k }))
       }
     }
     return parts
@@ -623,7 +629,7 @@ function peg$parse(input, options) {
   var peg$f50 = function(v) { return { t: 'class', v, loc: location() } };
   var peg$f51 = function(k) { return { t: 'bool', k, v: true, loc: location() } };
   var peg$f52 = function(k) { return { t: 'bool', k, v: false, loc: location() } };
-  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v: v.text, at: v.at, quote: v.quote, loc: location() } };
+  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, loc: location() } };
   var peg$f54 = function(items) { return { t: 'pos', v: items, loc: location() } };
   var peg$f55 = function(v) { return { t: 'pos', v, loc: location() } };
   var peg$f56 = function(head, tail) {
@@ -635,15 +641,15 @@ function peg$parse(input, options) {
     };
   var peg$f59 = function(c) { return c };
   var peg$f60 = function() { return text() };
-  var peg$f61 = function(u) { const start = location().start.offset; return { text: u, at: Array.from(u, (_, i) => start + i), quote: null } };
+  var peg$f61 = function(u) { const loc = location(); return { text: u, at: Array.from(u, (_, i) => loc.start.offset + i), inside: { start: loc.start, end: loc.end } } };
   var peg$f62 = function(v) { return v.join('') };
   var peg$f63 = function(v) { return v.join('') };
   var peg$f64 = function(c) { return c };
   var peg$f65 = function(c) { return c };
   var peg$f66 = function(c) { return c };
   var peg$f67 = function(c) { return c };
-  var peg$f68 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), quote: '"' } };
-  var peg$f69 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), quote: "'" } };
+  var peg$f68 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } };
+  var peg$f69 = function(v) { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } };
   var peg$f70 = function(c) { return { c, at: location().end.offset - 1 } };
   var peg$f71 = function(c) { return { c, at: location().end.offset - 1 } };
   var peg$currPos = options.peg$currPos | 0;
