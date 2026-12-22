@@ -238,14 +238,16 @@ export function run_tests() {
     assert.deepStrictEqual(order, ['1', '2', '3'], html);
     assert.match(inner(html, ['caption']), /id="noteref-2"/);
   });
-  // A node read from an attribute has no place, as a data table's cell has none (#524, "What is not placed"): the run
-  // says it, and names no line (recursive-content-spec.md, "Attributes that are content", "Places").
-  check('reading', 'a tag in error in a table\'s caption from an attribute shows its mark there, and the run says it', () => {
-    const { html, messages } = render(`Line one.\n\nLine three.\n\n${tableWith('a <bogus-tag | x> b')}`);
+  // A node read from an attribute stands where the file has it (recursive-content-spec.md, "Attributes that are
+  // content", "Places"; reply 34): the run says it, and names its line and column.
+  check('reading', 'a tag in error in a table\'s caption from an attribute shows its mark there, and the run says where', () => {
+    const source = `Line one.\n\nLine three.\n\n${tableWith('a <bogus-tag | x> b')}`;
+    const { html, messages } = render(source);
     assert.match(inner(html, ['caption']) ?? '', /bogus-tag/, 'the mark shows in the caption');
     const said = messages.find((m) => /bogus-tag/.test(String(m.reason ?? m.message)));
     assert.ok(said, `the run says it: ${messages.map((m) => m.reason).join(' | ')}`);
-    assert.ok(said.line == null, `with no line, as a table cell's: ${said.line}`);
+    const before = source.slice(0, source.indexOf('<bogus-tag')).split('\n');
+    assert.deepStrictEqual([said.line, said.column], [before.length, before.at(-1).length + 1], 'at the line and column where the file has the tag');
   });
 
   // ── Condition 1: the document's own reading, its strictness included ──
