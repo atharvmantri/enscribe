@@ -658,11 +658,12 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
 - **A tag left open is coloured as the page reads it** (`recursive-content-spec.md`, "Error recovery"): its opening is
   an error, and what follows is read as the page reads it, so it never takes the colour of a tag's words, and nothing
   below it changes colour while the author writes the tag to its end.
-- **The help that closes a tag** (`<b>` typed: `</b>` goes after the cursor) does not close one in words that are not
-  Enscribe's writing: code, mathematics, a tag's data rows (`<csv>` and `<table csv>` alike) or another language (a
-  diagram), by the parts of the last pause. In code typed since that pause, it may. After a backtick with no closer yet, it does,
-  also after a pause: the parser does not read that backtick as the start of code (`` Now `<b> `` gives
-  `` Now `<b></b> ``).
+- **The help that closes a tag** (`<b>` typed: `</b>` goes after the cursor) closes one only where its `<` starts a
+  word: at the start of the text or a line, after a space, or after another tag's `>`. So `` `<b> ``, a tag written
+  about in code before the code's closing backtick is typed, and `(<b>` do not close (Ariel, 21 December). It does not
+  close one in words that are not Enscribe's writing: code, mathematics, a tag's data rows (`<csv>` and `<table csv>`
+  alike) or another language (a diagram), by the parts of the last pause. In code typed since that pause, it may, where
+  the `<` starts a word.
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another

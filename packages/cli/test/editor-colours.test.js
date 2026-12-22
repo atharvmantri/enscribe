@@ -166,8 +166,11 @@ export async function run_tests() {
     assert.ok((await typeAt('x^2 $>', 3, '<b>')).includes('<$ x^2<b> $>'), 'in mathematics the last pause read, it is not');
     assert.equal(await typeAt('A,B', 3, '<b>'), 'A,B<b>', 'in a table\'s data rows the last pause read, it is not');
     assert.equal(await typeAt(null, 0, '\nNow <$>'), 'Now <$>', 'a sign is not closed as a tag is');
-    // Main's editor read the text itself and took a backtick typed just now as the start of code; the parse does not.
-    assert.equal(await typeAt(null, 0, '\nNow `<b>'), 'Now `<b></b>', 'after a backtick with no closer yet, the help closes the tag: a change from main');
+    // Only where its `<` starts a word: after a backtick (a tag written about in code, its closer not typed yet) or a
+    // bracket it does not close; after another tag's `>` it does.
+    assert.equal(await typeAt(null, 0, '\nNow `<b>'), 'Now `<b>', 'after a backtick, the help does not close the tag');
+    assert.ok(!(await typeAt(null, 0, '\nNow (<b>')).includes('</b>'), 'nor after a bracket (CodeMirror closes the bracket itself)');
+    assert.equal(await typeAt(null, 0, '\nNow <i><b>'), 'Now <i><b></b></i>', 'after another tag\'s >, it does');
 
     // The colours have a pause of their own: a switch to Side by side within it draws the page and leaves them to come.
     await p.eval(() => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.dispatch({ changes: { from: 0, insert: '<i | switched> ' } }); });
@@ -175,7 +178,7 @@ export async function run_tests() {
     await wait(700);
     assert.ok((await p.eval(drawn)).kinds[0].split(' ').includes('bracket'), 'a switch of mode within the pause does not cancel the colours');
 
-    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses, also across a switch of mode; the help that closes a tag keeps out of code, mathematics and data the last pause read (Tier 2)');
+    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses, also across a switch of mode; the help that closes a tag closes one only where its < starts a word, and keeps out of code, mathematics and data the last pause read (Tier 2)');
 
     // A chapter is read in the strict mode of its book's main file (as assembly reads it), and so are its colours: in a
     // book whose main file turns Markdown off, a chapter's `*x*` is words on the page and in the editor. Its file's lines

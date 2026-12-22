@@ -184,9 +184,10 @@ const AUTO_WRAP = ['b', 'i'];
 /**
  * Build the auto-close input handler (helper 5): when the author types the `>` that completes one of the
  * wrapping tags (`<b>` / `<i>`), insert the matching close and put the cursor between.
- * Unobtrusive — it fires only when the two chars before the `>` are exactly `<X`, only at a natural
- * boundary (end-of-line / whitespace / another tag, so it never splits mid-text), never in literal text,
- * and never when a close already follows (so it can't double one).
+ * Unobtrusive — it fires only when the two chars before the `>` are exactly `<X`, only where that `<` starts a word
+ * (at the start of the text or a line, after a space, or after another tag's `>`: so `` `<b> ``, a tag written about
+ * in code, and `(<b>` do not close), only at a natural boundary after it (end-of-line / whitespace / another tag, so
+ * it never splits mid-text), never in literal text, and never when a close already follows (so it can't double one).
  */
 function makeAutoClose({ EditorView, places }) {
   return EditorView.inputHandler.of((view, from, to, text) => {
@@ -194,6 +195,8 @@ function makeAutoClose({ EditorView, places }) {
     const two = view.state.sliceDoc(Math.max(0, from - 2), from);
     if (two.length !== 2 || two[0] !== '<' || !AUTO_WRAP.includes(two[1])) return false;
     const tag = two[1];
+    const before = view.state.sliceDoc(Math.max(0, from - 3), from - 2);
+    if (before && !/^[\s>]$/.test(before)) return false;        // its `<` starts a word — don't close mid-word
     // Not in words that are not Enscribe's writing (LITERAL), by the parts of the last pause: in code typed since then, it may close one.
     if (view.state.field(places.field).parts.some((p) => LITERAL.has(p.kind) && from - 2 >= p.from && from - 2 < p.to)) return false;
     const after = view.state.sliceDoc(from);
