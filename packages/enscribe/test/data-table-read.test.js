@@ -146,6 +146,12 @@ test('a byte-order mark is removed before the data is read (CSV and JSON)', () =
   assert.deepEqual([j.tables[0].headers, j.tables[0].rows], [['a', 'b'], [['1', '2']]], 'JSON after a byte-order mark is read');
   noTableMessages(j);
 });
+test('review r7-1 — a file whose lines end in a mix of CRLF, LF and CR is read row by row', () => {
+  assert.deepEqual(render('<table src=one.csv />\n', { files: { 'one.csv': 'site\r\nNorth\nSouth\nEast\n' } }).tables[0].rows, [['North'], ['South'], ['East']]);
+  const two = render('<table src=two.csv />\n', { files: { 'two.csv': 'site,plots\r\nNorth,4\nSouth,3\r\nEast,5\r' } });
+  assert.deepEqual(two.tables[0].rows, [['North', '4'], ['South', '3'], ['East', '5']]);
+  noTableMessages(two);
+});
 test('lone CR line ends, CRLF line ends and no final line ending are read alike', () => {
   assert.deepEqual(fromFile('cr.csv', 'a,b\r1,2\r3,4').tables[0].rows, [['1', '2'], ['3', '4']]);
   assert.deepEqual(fromFile('crlf.csv', 'a,b\r\n1,2\r\n').tables[0].rows, [['1', '2']]);

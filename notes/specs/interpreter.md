@@ -1037,7 +1037,9 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    it cannot read it stops: `on_skip` is told once, with the count of records before it, and the
    rest of the text is not read. So a shown row's number is its place among the records (from 1, a
    skipped line not counted, a value holding a line break one row), and the row it stopped at is the
-   next number.
+   next number. Every line end ends a row (`record_delimiter`: CRLF, LF and CR, in any mix). The
+   engine names csv-parse 7.0.3 exactly: the words and the numbers rely on its stopping at that row,
+   which the tests pin, so a newer version is taken with its tests.
 3. **The rows**, carried as `node._parsedCells = { headers, rows, flags }`, the shape a Markdown table
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >

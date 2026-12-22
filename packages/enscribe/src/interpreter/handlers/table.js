@@ -165,10 +165,16 @@ const BYTE_ORDER_MARK = '\ufeff';
  *   skip_empty_lines      a blank line, or one of spaces, is not a row; a row of empty values (`,,`, a TSV line of
  *                         tabs, `""` in one column) is
  *   relax_column_count    a row of another length is kept as written (the row rule says it, lib/table-rows.js)
+ *   record_delimiter      every line end, so that a file whose lines end in a mix of CRLF, LF and CR is read row by
+ *                         row (csv-parse otherwise takes one line end from the first line)
  *   skip_records_with_error, on_skip
  *                         at a quote it cannot read (never closed, or text after a closing quote) csv-parse stops: it
  *                         tells on_skip once, with the count of records before it, and reads nothing after. So a
  *                         shown row's number is its place, and the row it stopped at is the next number.
+ *
+ * The words "Enscribe shows the rows before it" and the row numbers rely on csv-parse 7.0.3 stopping at that row
+ * (data-table-read.test.js pins it). So packages/enscribe/package.json names 7.0.3 exactly: a newer csv-parse is a
+ * decision taken with its tests, not one an install takes.
  *
  * @param {string} text
  * @param {string} delimiter
@@ -183,17 +189,21 @@ function readDelimited(text, delimiter) {
     relax_quotes: true,
     skip_empty_lines: true,
     relax_column_count: true,
+    record_delimiter: ['\r\n', '\n', '\r'],
     skip_records_with_error: true,
     on_skip: (error) => problems.push(stopProblem(error, (error.records ?? 0) + 1)),
   });
-  return { rows, problems: [...new Set(problems)] };
+  return { rows, problems };
 }
 
-/** What csv-parse says at the row it stopped at, in the spec's words: the rows before it are shown, and no other. */
+/**
+ * What csv-parse says at the row it stopped at, in the spec's words: the rows before it are shown, and no other.
+ * With these options only its two quote errors reach on_skip; another would be said in csv-parse's own words.
+ */
 function stopProblem(error, number) {
   const rest = 'Enscribe shows the rows before it.';
   if (error.code === 'CSV_QUOTE_NOT_CLOSED') return `Table: a quote opened in row ${number} is never closed. ${rest}`;
-  if (error.code === 'CSV_NON_TRIMABLE_CHAR_AFTER_CLOSING_QUOTE' || error.code === 'CSV_INVALID_CLOSING_QUOTE') {
+  if (error.code === 'CSV_NON_TRIMABLE_CHAR_AFTER_CLOSING_QUOTE') {
     return `Table: in row ${number}, a quoted value has more text after its closing quote. ${rest}`;
   }
   return `Table: Enscribe cannot read row ${number}: ${error.message}. ${rest}`;

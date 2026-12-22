@@ -425,7 +425,8 @@ such choices). So:
   (`relax_quotes`).
 - **A blank line is not a row**, nor is a line of spaces (`skip_empty_lines`). **A row of empty
   values is a row:** `,,`, a TSV line of tabs, and `""`, which is how a one-column table writes an
-  empty cell (the importer writes it so).
+  empty cell (the Pandoc importer writes it so).
+- **Every line end ends a row:** CRLF, LF and CR, in any mix in one file (`record_delimiter`).
 - **A row of another length is kept as written** (`relax_column_count`; the rule below).
 
 `csv-parse` stops at a quote it cannot read: a quote that is never closed, or text after a closing
@@ -447,7 +448,7 @@ table keeps its caption, its label and its number. The words:
 
 - a quote that is never closed: "Table: a quote opened in row 2 is never closed. Enscribe shows the rows before it."
 - a quoted value with more text after its closing quote: "Table: in row 2, a quoted value has more text after its closing quote. Enscribe shows the rows before it."
-- any other error `csv-parse` reports: "Table: Enscribe cannot read row 2: " and its reason, then " Enscribe shows the rows before it."
+- any other error `csv-parse` reports (none can, with these options): "Table: Enscribe cannot read row 2: " and its reason, then ". Enscribe shows the rows before it."
 - a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
 - a file that cannot be found (not on the disk; a fetch answered "not found"; a one-file page does not carry it): "Table: Enscribe cannot find the file data/yields.csv."
