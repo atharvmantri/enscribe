@@ -41,9 +41,9 @@
 // plain external image inside a minipage is allowed.
 
 import { isEnscribeTag } from '../lib/ast-helpers.js';
-import { assetError } from './asset-load.js';
+import { assetError, makeAssetError } from './asset-load.js';
 import { libraryError, minipageLibraryMessage, countCites } from './library-load.js';
-import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
+import { injectBodyErrors } from '../lib/error-injection.js';
 import { ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 
 const FORBID_MESSAGE = 'external assets (@src / <data>) are not allowed inside a minipage';
@@ -65,7 +65,7 @@ function blankNode(node) {
  * `<data>` and bare `<library>` nodes are blanked, with their flags collected
  * into `errors` for body injection.
  */
-function neutralize(node, errors, boxCites) {
+function neutralize(node, errors, boxCites, file) {
   if (!node || typeof node !== 'object') return;
   if (isEnscribeTag(node, 'data')) {
     const libs = (Array.isArray(node.content) ? node.content : [])
@@ -77,7 +77,7 @@ function neutralize(node, errors, boxCites) {
       (c) => isEnscribeTag(c) && !isEnscribeTag(c, 'library'),
     );
     if (nonLibrary || libs.length === 0) {
-      errors.push(makeErrorNode('__asset-error', 'ref', '<data>', FORBID_MESSAGE));
+      errors.push(makeAssetError('<data>', FORBID_MESSAGE, { file, place: node }));
     }
     blankNode(node);
     return;
@@ -103,14 +103,14 @@ function neutralize(node, errors, boxCites) {
   }
   const src = node?.kwargs?.src;
   if (isEnscribeTag(node) && typeof src === 'string' && src.startsWith('@')) {
-    assetError(node, src, FORBID_MESSAGE);
+    assetError(node, src, FORBID_MESSAGE, { file });
     return; // the node is now an __asset-error (no content to descend)
   }
   if (isEnscribeTag(node) && Array.isArray(node.content) && !node.isOpaqueContent) {
-    for (const c of node.content) neutralize(c, errors, boxCites);
+    for (const c of node.content) neutralize(c, errors, boxCites, file);
   }
   if (Array.isArray(node.children)) {
-    for (const c of node.children) neutralize(c, errors, boxCites);
+    for (const c of node.children) neutralize(c, errors, boxCites, file);
   }
 }
 
@@ -124,7 +124,7 @@ export function enscribeMinipageGuard() {
     if (!file?.data?.[ENSCRIBE_MINIPAGE_SUBRUN]) return;
     const errors = [];
     const boxCites = countCites(tree.children ?? []);
-    for (const child of tree.children ?? []) neutralize(child, errors, boxCites);
+    for (const child of tree.children ?? []) neutralize(child, errors, boxCites, file);
     injectBodyErrors(tree, errors);
   };
 }

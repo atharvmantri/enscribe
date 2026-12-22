@@ -10,7 +10,7 @@ import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@ens
 import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
-import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
+import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
 import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a';
 import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { MATH_ENVIRONMENTS, DEFAULT_MATH_ENVIRONMENT, displayMathTex } from '@enscribejs/enscribe/core/math-environments';
@@ -27,7 +27,7 @@ import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscr
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
 import { citationForm } from '@enscribejs/enscribe/interpreter/plugins/cite-resolution';
 import { ensureRegistry } from '@enscribejs/enscribe/core/registry';
-import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS } from '@enscribejs/enscribe/core/file-data-keys';
 import { PANDOC_SIDE, PANDOC_FIELDS, PANDOC_ATTR_KINDS, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tieLine } from './pandoc-import.js';
 import { runArticleFile } from './render-document.js';
 
@@ -180,7 +180,7 @@ const CASES = {
   'cite-narrative': (n) => citationForm(n.kwargs?.style, citeItemsOf(n).items.length).form === 'narrative',
 };
 
-/** Whether a table is written in HTML: no format word and no cells, in the render's run (a table that places a dataset has its word there). */
+/** Whether a table is written in HTML: no format word and no cells, in the render's run (a data table carries its one read's cells there, whatever its word). */
 function isHtmlTable(n, at) {
   const r = at.doc.rendered(n) ?? n;
   return !r.positional?.[0] && !r._parsedCells && !r._htmlTable && !n._parsedCells;
@@ -823,14 +823,12 @@ function latexNumbers(target, at) {
 }
 
 /**
- * Whether the render could not read a table, and shows the reason in place of its rows (an error of
- * its own, or a dataset its loader cannot read): the table builder then writes its caption alone.
+ * Whether the render could not read a table, and shows the reason in place of its rows (the store's asset warning
+ * in its place, or a table whose one read had no rows to carry): the table builder then writes its caption alone.
  */
 function tableUnread(n, at) {
   if (at.doc.renderedError(n)) return true;
-  const rendered = at.doc.rendered(n) ?? n;
-  const cells = tableCells(n, rendered, at);
-  return !cells.grid && !cells.carried && readTableData(rendered, { assetsDir: at.doc.folder }).error !== undefined;
+  return tableCells(n, at.doc.rendered(n) ?? n, at).carried?.unread === true;
 }
 
 /**
@@ -1418,22 +1416,18 @@ const BUILDERS = {
       return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
     }
     const cells = tableCells(n, rendered, at);
+    // A table whose rows the one read could not have (table.md, "Reading a data table"): the render said why, at
+    // the table, so the export keeps its caption alone and says nothing beside it.
+    if (cells.carried?.unread) return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
     const markup = (c) => tidy(asInlines(mapNodes(c.inline, inLine(at)), n));
     const cellOf = (c) => (Array.isArray(c?.inline) ? markup(c) : textInlines(c?.text == null ? '' : String(c.text)));
     let rows;
     if (cells.grid) {
       rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1 })) }));
     } else {
-      let read = cells.carried;
-      if (!read) {
-        read = readTableData(rendered, { assetsDir: at.doc.folder });
-        if (read.error !== undefined) {
-          // The page shows the reason in place of the rows: it is said, and the caption is kept.
-          at.doc.say(`the table: ${read.error}`, n, 'table-unread');
-          return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
-        }
-        read = { headers: read.headers?.map((text) => ({ text })) ?? null, rows: read.rows.map((r) => r.map((text) => ({ text }))) };
-      }
+      // The cells the one read carries (table.md, "Reading a data table"); a table it did not take (a word the
+      // table host does not take) has none.
+      const read = cells.carried ?? { headers: null, rows: [] };
       const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1 });
       rows = [...(read.headers ? [{ head: true, cells: read.headers.map(one) }] : []), ...read.rows.map((r) => ({ head: false, cells: r.map(one) }))];
     }
@@ -1523,14 +1517,14 @@ function keepAddress(link, at) {
 
 /**
  * A table's cells, as the render reads them and before it resolves what they hold: a Markdown table's,
- * which the gate carries (`_parsedCells`); else the render's own readers (table-cell-parse: the cells a
- * data table opts into markup, `_parsedCells`; the grid of a table written as HTML rows, `_htmlTable`),
- * run again on a copy of the table as the render's run holds it.
+ * which the gate carries (`_parsedCells`); else the render's own readers (table-cell-parse: a data table's
+ * one read, `_parsedCells`; the grid of a table written as HTML rows, `_htmlTable`), run again on a copy of
+ * the table as the render's run holds it, with the render's data store.
  */
 function tableCells(n, rendered, at) {
   if (n._parsedCells) return { carried: n._parsedCells };
   const copy = structuredClone({ ...rendered, _parsedCells: undefined, _htmlTable: undefined });
-  enscribeTableCellParse({ assetsDir: at.doc.folder })({ type: 'root', children: [copy] }, { data: { [ENSCRIBE_CONFIG]: at.doc.config } });
+  enscribeTableCellParse({ assetsDir: at.doc.folder })({ type: 'root', children: [copy] }, { data: { [ENSCRIBE_CONFIG]: at.doc.config, [ENSCRIBE_ASSETS]: at.doc.assets } });
   return { carried: copy._parsedCells ?? null, grid: copy._htmlTable ?? null };
 }
 
@@ -1949,7 +1943,7 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   // The libraries the render's loader read, in the document's order (library-load.js: sources).
   const sources = file.data[ENSCRIBE_CITATIONS]?.sources ?? [];
   const doc = {
-    meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config,
+    meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config, assets: file.data[ENSCRIBE_ASSETS] ?? null,
     // The pictures the document holds, written beside the output: the path the output names them by.
     media: new Map(),
     hold(mime, bytes) {

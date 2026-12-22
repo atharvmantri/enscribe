@@ -188,8 +188,8 @@ function validateWithXmllint(fixtureName, jatsXml) {
 // ─── #313 piece 4: a CONSUMED <dataset> converges on the inline path BEFORE export ──
 // The block above proves the UNUSED-dataset clean skip. This proves the other
 // done-by-construction half: a <table src="@id"> fed by a stored <dataset> is resolved
-// to inline table content (resolveTableSrc sets node.content + the dataset's format hint
-// and deletes src) BEFORE the exporter runs — so it emits a <table-wrap> byte-identical
+// to the table's cells (the table's one read reads the dataset's bytes with the dataset's
+// format hint, table-cell-parse.js) BEFORE the exporter runs — so it emits a <table-wrap> byte-identical
 // to the same table authored inline. No <dataset> node and no src="@id" reach JATS, so
 // piece 4 needs no dedicated dataset projection. If these diverge, piece 4 is a real gap.
 {

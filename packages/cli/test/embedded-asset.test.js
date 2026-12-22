@@ -55,9 +55,10 @@ export function run_tests() {
   assert.ok(/@nonexistent/.test(html), 'the asset-error names the unresolved reference');
   assert.ok(!/<img\b[^>]*\bsrc="@/.test(html), 'no raw @-src <img> leaked into the output');
 
-  // 5. The happy path emits no vfile warnings.
+  // 5. The run says the one warning the page shows, in its words, at its line (#862); nothing else.
   const warnings = (file.messages || []).map((m) => String(m));
-  assert.equal(warnings.length, 0, `no warnings expected, got: ${warnings.join('; ')}`);
+  assert.deepEqual(warnings, ['embedded-asset.emd:15:1-15:56: could not resolve asset reference @nonexistent: no asset declared with id "nonexistent"'],
+    `only the asset warning is said, got: ${warnings.join('; ')}`);
 
   console.log('PASS: #190 — <data> embedded-png asset places a numbered figure via src="@id" (data: URI, cross-ref, always-renders error)');
 
@@ -97,8 +98,11 @@ export function run_tests() {
       'the <ref @fig:logo> resolves to the first placement (the adopted anchor)');
     assert.ok(!/<img\b[^>]*\bsrc="@/.test(pbody), 'no raw @-src <img> leaked');
 
-    const pwarn = (pfile.messages || []).map((m) => String(m));
-    assert.equal(pwarn.length, 0, `no warnings expected, got: ${pwarn.join('; ')}`);
+    // The run says the page's one asset warning (#862), and nothing else.
+    const pwarn = (pfile.messages || []).map((m) => m.reason);
+    assert.deepEqual(pwarn.filter((w) => !/^could not resolve asset reference @fig:bad: unsupported embedded-asset format/.test(w)), [],
+      `only the asset warning is said, got: ${pwarn.join('; ')}`);
+    assert.equal(pwarn.length, 1, `the asset warning is said once, got: ${pwarn.join('; ')}`);
 
     console.log('PASS: #190 slice 3 — external assets, all media types, and duplicate placement project to HTML');
   }

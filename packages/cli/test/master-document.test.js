@@ -384,7 +384,7 @@ export function run_tests() {
     const html = proc2.stringify(proc2.runSync(tree));
     assert.ok(html.includes('src="chapters/img.png"'), 'a child TOP-LEVEL figure src rebases child-relative');
     assert.ok(html.includes('src="chapters/deep.png"'), 'a child NESTED (inside a section) figure src rebases too — no tag/topology alternation');
-    assert.ok(/cannot read file .chapters\/data\/rows\.csv/.test(html),
+    assert.ok(/Table: Enscribe cannot find the file chapters\/data\/rows\.csv\./.test(html),
       "a child table src rebases (the visible error names the CHILD-relative path — the file is deliberately absent)");
     assert.ok(html.includes('src="root.png"'), 'master-authored content stays master-relative (no boundary bleed)');
     console.log('PASS: #408 — universal child-relative src rebase (body-level, nested, master unaffected)');

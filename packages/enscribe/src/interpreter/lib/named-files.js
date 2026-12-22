@@ -35,7 +35,8 @@ export function filesReadRecord(file) {
  * @param {object} [opts.file] - the run's file: its given files and its record.
  * @param {object} [opts.loaded] - the given files, when no run file carries them.
  * @param {string|null} [opts.assetsDir] - the folder the names resolve in (Node only).
- * @returns {{ content: string } | { error: string, from: 'given'|'disk' } | { missing: true, url: boolean }}
+ * @returns {{ content: string } | { error: string, from: 'given'|'disk', notFound?: true } | { missing: true, url: boolean }}
+ *   `notFound`: the file is not there (the disk's ENOENT; a fetch's HTTP 404), so a message can say so.
  *   `missing`: nobody could read it here — not given, and no disk to read it from (a browser, before
  *   its fetch; a URL, before the command line fetches it).
  */
@@ -46,11 +47,11 @@ export function readNamedFile(src, { file = null, loaded = file?.data?.[ENSCRIBE
   if (loaded && Object.prototype.hasOwnProperty.call(loaded, src)) {
     const entry = loaded[src];
     result = entry?.error != null
-      ? { error: String(entry.error), from: 'given' }
+      ? { error: String(entry.error), from: 'given', ...(entry.status === 404 ? { notFound: true } : {}) }
       : { content: typeof entry?.content === 'string' ? entry.content : '' };
   } else if (assetsDir && !URL_SCHEME.test(src)) {
     try { result = { content: readFileSync(resolve(assetsDir, src), 'utf8') }; }
-    catch (err) { result = { error: err.message, from: 'disk' }; }
+    catch (err) { result = { error: err.message, from: 'disk', ...(err.code === 'ENOENT' ? { notFound: true } : {}) }; }
   } else {
     result = { missing: true, url: URL_SCHEME.test(src) };
   }

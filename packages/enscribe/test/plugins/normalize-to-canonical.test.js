@@ -526,8 +526,8 @@ export function run() {
     const bare = through(rows);
     const tagged = through(`<table md>\n${rows}\n</table>`);
     assert.deepEqual(bare.node._parsedCells.flags, [
-      'body row 2 has 3 cells; the header row has 2 — an unescaped | in a cell is a column boundary',
-      'body row 3 has 1 cell; the header row has 2 — an unescaped | in a cell is a column boundary',
+      'row 3 has 3 cells; the header (row 1) has 2 — an unescaped | in a cell is a column boundary',
+      'row 4 has 1 cell; the header (row 1) has 2 — an unescaped | in a cell is a column boundary',
     ], 'one flag per row that does not fit the header; the row that fits is not flagged');
     assert.deepEqual(tagged.node._parsedCells.flags, bare.node._parsedCells.flags, 'the tagged spelling carries the same flags');
     assert.equal(bare.node._parsedCells.rows[1].length, 3, 'the row keeps every cell (nothing is dropped)');

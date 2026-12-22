@@ -12,6 +12,7 @@ import { buildAssetIndex, makeAssetError, assetError, resolveAssetReference, ens
 import { ENSCRIBE_ASSETS } from '../../src/core/file-data-keys.js';
 import { makeTag } from '../../src/core/tag.js';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
+import { enscribeTableCellParse } from '../../src/interpreter/plugins/table-cell-parse.js';
 
 /** A minimal VFile mock: collects warnings, holds file.data. (Same shape as library-load.test.js.) */
 function makeFile() {
@@ -523,7 +524,8 @@ export function run() {
       const t = { type: 'root', children: [n] };
       const f = mkFile();
       enscribeAssetResolution()(t, f);
-      return { tag: t.children[0].tagname, msg: t.children[0].kwargs?.message, warned: f._warnings.some((w) => /asset-load: <.* src=/.test(w)) };
+      // #862: the warning's message is the flag's own words, said once (no message of the caller's own beside it).
+      return { tag: t.children[0].tagname, msg: t.children[0].kwargs?.message, warned: f._warnings.filter((w) => /^could not resolve asset reference x: <[a-z-]+ src="x">: file-path src is not loaded/.test(w)).length === 1 && f._warnings.length === 1 };
     };
     const family = ['code-block', 'diagram', 'code'].map(flagOf);
     assert.ok(family.every((r) => r.tag === '__asset-error'), 'uniformity: all three convert to __asset-error');
@@ -544,27 +546,26 @@ export function run() {
     const flags = tree.children.filter((n) => n?.tagname === '__asset-error');
     assert.equal(flags.length, 1, 'L2: exactly one duplicate flag');
     assert.match(flags[0].kwargs.message, /both a src= and an inline base64 body.*external src wins/, 'L2: the flag names src-wins over the body');
-    // Channel 2: the CLI/console warning.
-    assert.ok(file._warnings.some((w) => /<fig #fig:both> declares both src= and a base64 body/.test(w)),
-      'L2: a warning names the src+body conflict (second channel)');
+    // Channel 2: the CLI/console warning, in the flag's words (#862).
+    assert.deepEqual(file._warnings, [flags[0].kwargs.message],
+      'L2: a warning names the src+body conflict in the flag\'s words, once (second channel)');
     console.log('PASS: #413 L2 — a <fig> with both src= and a body keeps the src (first-wins) and flags the ignored body (both channels)');
   }
 
-  // 29. #413 L3 — a <dataset> with NO format handed to <table src="@id"> naming no format word:
-  //     the bytes cannot be parsed as a table → visible flag + warn (both channels), not silent raw-HTML.
+  // 29. #413 L3, #860 — a <dataset> with NO format handed to <table src="@id"> naming no format word: the table's
+  //     one read (its own consumer of the store) cannot tell the format → the table keeps its place and carries
+  //     the flag; the run says the same words once. Never silent raw-HTML.
   {
     const file = makeFile();
     const tableNode = makeTag('table', null, { kwargs: { src: '@d' }, positional: [] });
     const tree = { type: 'root', children: [makeTag('data', [dataset('d', [{ type: 'text', value: 'a,b\n1,2' }])]), tableNode] };
-    buildAssetIndex(tree, file);            // register the dataset (no format hint)
-    enscribeAssetResolution()(tree, file);  // resolve the table src → should flag the missing format
-    // Channel 1: the table node became a visible __asset-error naming the miss.
-    assert.equal(tableNode.tagname, '__asset-error', 'L3: the no-format table becomes a visible __asset-error (not raw HTML)');
-    assert.match(tableNode.kwargs.message, /neither names a format \(csv\/tsv\/json\/yaml\)/, 'L3: the flag names the missing format (the DATA formats: a dataset holds data)');
-    // Channel 2: the CLI/console warning.
-    assert.ok(file._warnings.some((w) => /neither the table nor the <dataset> names a format/.test(w)),
-      'L3: a warning names the missing format (second channel)');
-    console.log('PASS: #413 L3 — a dataset→table with no format on either side flags the miss (both channels), never silent raw-HTML');
+    buildAssetIndex(tree, file);              // register the dataset (no format hint)
+    enscribeTableCellParse()(tree, file);     // the table's one read
+    const words = 'Table: Enscribe cannot tell the format of the dataset d. Write it on the table: `<table csv src="@d" />`.';
+    assert.equal(tableNode.tagname, 'table', 'L3: the table stays a table (its caption and number are kept)');
+    assert.deepEqual(tableNode._parsedCells, { headers: null, rows: [], flags: [words], unread: true }, 'L3: no rows, and the flag the page draws');
+    assert.deepEqual(file._warnings, [words], 'L3: the run says the same words, once');
+    console.log('PASS: #413 L3, #860 — a dataset→table with no format on either side is flagged and said, never silent raw-HTML');
   }
 
   // 30. #478 — a <dataset> of MARKDOWN rows is not loaded into a table. Markdown rows are document
@@ -575,14 +576,14 @@ export function run() {
     const rows = '| a | b |\n|---|---|\n| 1 | 2 |';
     const tree = { type: 'root', children: [makeTag('data', [dataset('d', [{ type: 'text', value: rows }], { positional: ['md'] })]), tableNode] };
     buildAssetIndex(tree, file);
-    enscribeAssetResolution()(tree, file);
+    enscribeTableCellParse()(tree, file);     // the table's one read is the store's table consumer
     // Channel 1: the table node became a visible __asset-error.
     assert.equal(tableNode.tagname, '__asset-error', '#478: the table becomes a visible __asset-error');
     assert.match(tableNode.kwargs.message, /holds Markdown rows.*<include src=…>/, '#478: the flag names <include src=…>');
     assert.equal(tableNode.content, null, '#478: the rows are NOT delivered as content');
-    // Channel 2: the warning.
-    assert.ok(file._warnings.some((w) => /the <dataset> holds Markdown rows.*<include src=…>/.test(w)),
-      '#478: a warning names <include src=…> (second channel)');
+    // Channel 2: the warning, in the flag's words (#862).
+    assert.ok(file._warnings.filter((w) => /<dataset> "d" holds Markdown rows.*<include src=…>/.test(w)).length === 1,
+      '#478: a warning names <include src=…>, once (second channel)');
     console.log('PASS: #478 — a <dataset> of Markdown rows is not loaded into a table: flag + warning, naming <include src=…>');
   }
 }

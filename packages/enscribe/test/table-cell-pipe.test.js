@@ -56,18 +56,18 @@ export async function run() {
       assert.deepStrictEqual(tds(out), ['x&#x3C;note', 'cell footnote>'],
         `${spelling}: the tag's unescaped pipe splits the row into two cells, and both are rendered (nothing is dropped)`);
       assert.ok(!/noteref|data-note-id/.test(out), `${spelling}: no footnote: the tag was cut in two`);
-      assert.deepStrictEqual(flagRows(out), ['⚠ body row 1 has 2 cells; the header row has 1 — an unescaped | in a cell is a column boundary'],
+      assert.deepStrictEqual(flagRows(out), ['⚠ row 2 has 2 cells; the header (row 1) has 1 — an unescaped | in a cell is a column boundary'],
         `${spelling}: the row is flagged in the table (channel 1)`);
       const warnings = file.messages.filter((m) => m.ruleId === 'row-cell-count' && m.source === 'table');
       assert.equal(warnings.length, 1, `${spelling}: one warning on the message stream (channel 2)`);
-      assert.match(warnings[0].reason, /body row 1 has 2 cells; the header row has 1/, `${spelling}: the warning names the row`);
+      assert.match(warnings[0].reason, /row 2 has 2 cells; the header \(row 1\) has 1/, `${spelling}: the warning names the row`);
       assert.match(warnings[0].reason, /<b>x<\/b> or <b \\\| x>/, `${spelling}: the warning says how to write a tag in a cell`);
     }
     // A row with too FEW cells is flagged the same way; a row that fits is not.
     {
       const file = process(write('| only one |\n| a | b |'));
       assert.equal(flagRows(String(file)).length, 1, `${spelling}: a row with too few cells is flagged`);
-      assert.match(flagRows(String(file))[0], /body row 1 has 1 cell; the header row has 2/, `${spelling}: the flag names the short row`);
+      assert.match(flagRows(String(file))[0], /row 2 has 1 cell; the header \(row 1\) has 2/, `${spelling}: the flag names the short row`);
       const clean = process(write('| a | b |'));
       assert.equal(flagRows(String(clean)).length, 0, `${spelling}: a row that fits its header is not flagged`);
       assert.equal(clean.messages.length, 0, `${spelling}: and raises no warning`);

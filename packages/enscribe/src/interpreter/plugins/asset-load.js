@@ -59,7 +59,7 @@ import { ENSCRIBE_ASSETS } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
 import { collectDataNodes } from './library-load.js';
-import { DATA_TABLE_FORMATS, isMarkdownTableFormat, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
+import { assetWarningWords } from '../handlers/asset.js';
 
 // #190: the embedded-asset format flag → the image MIME type for the data: URI.
 // External assets are format-agnostic (the type follows from the path). Adding a
@@ -103,21 +103,33 @@ function collectAssetPayload(content) {
  * A visible `__asset-error` node (rendered by assetErrorHandler). always-renders
  * (#190, mirroring __library-error): an unresolved @id / unsupported format / empty
  * payload shows a visible block naming the reference, never a broken <img src="@…">.
+ *
+ * The one function that makes an asset warning, and so the one that writes its message to the run, in
+ * the page's words (`assetWarningWords`), at the tag it is about (#862; data-store.md). No caller writes
+ * a message of its own beside it.
+ *
+ * @param {string} ref     - the reference the warning names ('' when it names none)
+ * @param {string} message - what is wrong
+ * @param {object} [run]
+ * @param {object} [run.file]  - the run's file, whose messages the warning is written to
+ * @param {object} [run.place] - the node the warning is about (its position places the message)
+ * @param {string} [run.kind]  - the message's kind, `source:rule`
  */
-export function makeAssetError(ref, message) {
+export function makeAssetError(ref, message, { file = null, place = null, kind = 'asset:unresolved' } = {}) {
+  file?.message?.(assetWarningWords(ref, message), place ?? undefined, kind);
   return makeErrorNode('__asset-error', 'ref', ref, message);
 }
 
 /**
- * Turn a <fig> node in place into a visible __asset-error (the resolution path,
- * before numbering — so the error is never counted as a figure).
+ * Turn a use-site node (a fig, a table, a diagram, a code) in place into a visible __asset-error (before
+ * numbering — so the error is never counted), and say it in the run at the node.
  *
  * Exported (#115): the minipage no-external guard reuses this to neutralize a
  * forbidden <data>/@src node in a sealed body, so the `__asset-error` shape (and
  * its numbering-safe field clearing) stays defined in one place.
  */
-export function assetError(node, ref, message) {
-  Object.assign(node, makeAssetError(ref, message));
+export function assetError(node, ref, message, { file = null, kind } = {}) {
+  Object.assign(node, makeAssetError(ref, message, { file, place: node, kind }));
   node.id = null;
   node.positional = [];
   node.booleans = {};
@@ -195,8 +207,10 @@ export function buildAssetIndex(tree, file, options = {}) {
       // and has no such ambiguity. So a non-long-form <dataset> is a visible authoring
       // error, never a silently-truncated store entry. (from-markdown sets form:'long'
       // only for the <tag>…</tag> body form; pipe/bare/slash are form:'short'.)
-      if (isDataset && child.form !== 'long') {
-        errors.push(makeAssetError('', `<dataset${child.id ? ` #${child.id}` : ''}> must use the long form <dataset>…</dataset> — the pipe form truncates the payload at the first ">" (e.g. Mermaid's "-->")`));
+      // A dataset kept in a file (`src=`, #860) holds no words, so it may be written in any form.
+      const keptInFile = isDataset && Boolean(child.kwargs?.src) && datasetPayload(child.content) === '';
+      if (isDataset && child.form !== 'long' && !keptInFile) {
+        errors.push(makeAssetError('', `<dataset${child.id ? ` #${child.id}` : ''}> must use the long form <dataset>…</dataset> — the pipe form truncates the payload at the first ">" (e.g. Mermaid's "-->")`, { file, place: child, kind: 'asset:dataset-form' }));
         return false;                                          // strip; never register a truncated payload
       }
       const id = child.id ?? null;
@@ -204,7 +218,7 @@ export function buildAssetIndex(tree, file, options = {}) {
         // #395 (always-renders): an id-less declaration can never be consumed (no @id
         // names it) and <data> renders to nothing, so a vfile warning alone is invisible.
         // Same visible flag its sibling failures (non-long-form, duplicate id) get.
-        errors.push(makeAssetError('', `<${child.tagname}> in <data> has no #id — not registered in the data store`));
+        errors.push(makeAssetError('', `<${child.tagname}> in <data> has no #id — not registered in the data store`, { file, place: child, kind: 'asset:no-id' }));
         return true;                                          // malformed: leave it (inert), flagged
       }
       if (assets.has(id)) {
@@ -216,12 +230,23 @@ export function buildAssetIndex(tree, file, options = {}) {
         // namespace across assets + datasets (#313), so a cross-kind clash is caught too.
         errors.push(makeAssetError('', isDataset
           ? `duplicate data-store id "${id}" declared in more than one <data> block — last declaration wins`
-          : `duplicate embedded-asset id "${id}" declared in more than one <data> block — last declaration wins`));
+          : `duplicate embedded-asset id "${id}" declared in more than one <data> block — last declaration wins`, { file, place: child, kind: 'asset:duplicate-id' }));
       }
       if (isDataset) {
         // Pure opaque storage: the raw bytes + an optional format hint
-        // (`<dataset #id csv>…</dataset>` or `format=csv`), stored verbatim for an @id consumer.
-        assets.set(id, { format: child.positional?.[0] ?? child.kwargs?.format ?? null, content: datasetPayload(child.content) });
+        // (`<dataset #id csv>…</dataset>` or `format=csv`), stored verbatim for an @id consumer; or, for a dataset
+        // kept in a file (#860), the file's path, which the table that uses it reads (`{ format, file }`, a key of
+        // its own, so that no consumer takes it for an external picture's `{ src }`). Both a file and words: the
+        // file is kept, and the warning says so.
+        const format = child.positional?.[0] ?? child.kwargs?.format ?? null;
+        if (child.kwargs?.src) {
+          if (datasetPayload(child.content) !== '') {
+            errors.push(makeAssetError('', `<dataset #${id}> declares both a src= and words — the file is read, the words are not`, { file, place: child, kind: 'asset:src-and-body' }));
+          }
+          assets.set(id, { format, file: child.kwargs.src });
+        } else {
+          assets.set(id, { format, content: datasetPayload(child.content) });
+        }
       } else {
         // External (<fig #id src="path" />) vs embedded (<fig #id fmt>base64</fig>):
         // store the (already assembly-rebased) src for external, or the {format,
@@ -230,9 +255,8 @@ export function buildAssetIndex(tree, file, options = {}) {
         if (child.kwargs?.src && inlineBody) {
           // #413 L2: a <fig> declaring BOTH a src= and an inline base64 body. First-wins — the src= in
           // the tag HEAD lexically precedes the body — so the external src is kept; the inline payload
-          // is ignored. Never silently: a visible duplicate flag (channel 1) + a warning (channel 2).
-          errors.push(makeAssetError('', `embedded-asset id "${id}" declares both a src= and an inline base64 body — the external src wins (first in source order); the inline body is ignored`));
-          file?.message?.(`asset-load: <fig #${id}> declares both src= and a base64 body — src wins (first-wins), the inline body is ignored`, child, 'asset:src-and-body');
+          // is ignored. Never silently: a visible duplicate flag, and its message in the same words (#862).
+          errors.push(makeAssetError('', `embedded-asset id "${id}" declares both a src= and an inline base64 body — the external src wins (first in source order); the inline body is ignored`, { file, place: child, kind: 'asset:src-and-body' }));
         }
         assets.set(id, child.kwargs?.src
           ? { src: child.kwargs.src }
@@ -263,7 +287,8 @@ export function buildAssetIndex(tree, file, options = {}) {
  *   - `@id` not in the store → { ref, id, found: false, entry: null }
  *   - `@id` found            → { ref, id, found: true, entry }
  *     `entry` is the raw, UNINTERPRETED store entry:
- *       { format, base64 } embedded image asset | { src } external asset | { format, content } dataset.
+ *       { format, base64 } embedded image asset | { src } external asset | { format, content } dataset |
+ *       { format, file } a dataset kept in a file.
  *
  * @param {*} src - the use-site `src` (only a string starting with `@` is an asset reference)
  * @param {Map<string,object>|null} assets - file.data.enscribeAssets
@@ -284,13 +309,13 @@ export function resolveAssetReference(src, assets) {
  * case** — the data: URI / path construction MOVED here from the resolver; the result is
  * unchanged. `adopted` is the set of asset ids already claimed by an earlier placement.
  */
-function resolveFig(node, assets, adopted) {
+function resolveFig(node, assets, adopted, file) {
   const r = resolveAssetReference(node.kwargs?.src, assets);
   if (r == null) return;                                        // not an asset reference — untouched
   const { id, ref, found, entry } = r;
 
   if (!found) {
-    assetError(node, ref, `no asset declared with id "${id}"`);
+    assetError(node, ref, `no asset declared with id "${id}"`, { file });
     return;
   }
 
@@ -298,9 +323,9 @@ function resolveFig(node, assets, adopted) {
     // External asset: the declared (assembly-rebased) path goes straight into the
     // <img src>. External is format-agnostic — the type follows from the path.
     node.kwargs.src = entry.src;
-  } else if (entry.content != null) {
+  } else if (entry.content != null || entry.file != null) {
     // A <dataset> (opaque tabular data) — a figure cannot render data as an image.
-    assetError(node, ref, `"${id}" is a <dataset> (data, not an image) — reference it from a <table src="@${id}">, not a <fig>`);
+    assetError(node, ref, `"${id}" is a <dataset> (data, not an image) — reference it from a <table src="@${id}">, not a <fig>`, { file });
     return;
   } else {
     // Embedded image asset: rewrite src to a data: URI built from the format flag.
@@ -308,11 +333,11 @@ function resolveFig(node, assets, adopted) {
     if (!mime) {
       assetError(node, ref, entry.format
         ? `unsupported embedded-asset format "${entry.format}" (supported: ${Object.keys(FORMAT_MIME).join(', ')})`
-        : `embedded asset "${id}" has no format flag (e.g. png)`);
+        : `embedded asset "${id}" has no format flag (e.g. png)`, { file });
       return;
     }
     if (!entry.base64) {
-      assetError(node, ref, `embedded asset "${id}" has no base64 payload`);
+      assetError(node, ref, `embedded asset "${id}" has no base64 payload`, { file });
       return;
     }
     node.kwargs.src = `data:${mime};base64,${entry.base64}`;
@@ -331,74 +356,13 @@ function resolveFig(node, assets, adopted) {
 }
 
 /**
- * The `<table src="@id">` CONSUMER's resolution (#313 slice 2 — the second consumer of the
- * neutral hand-off). Calls resolveAssetReference, then HANDS OFF the opaque bytes to the
- * table node so the table handler parses them with its EXISTING CSV/TSV/JSON/… parser — the
- * table owns the PARSE (its interpretation is unchanged; we only deliver the bytes). A
- * dataset's bytes become the table's inline content (with the dataset's format hint when the
- * table named no format word); an external asset becomes a file `src` the handler reads as
- * before. A not-found id — or an embedded IMAGE asset (not tabular) — is the SAME visible
- * `__asset-error` a bad <fig> ref gets (F2.1 closed: the table no longer fails silently). A
- * non-`@` `src` (a real file path) and an inline `<table | …>` are untouched.
- *
- * The bytes go straight from the store to the table parser, in-tree — never serialized then
- * re-parsed (the round-trip invariant, data-store.md Piece 3).
- */
-function resolveTableSrc(node, assets, file) {
-  const r = resolveAssetReference(node.kwargs?.src, assets);
-  if (r == null) return;                                        // not an @-ref — a file path / inline, untouched
-  const { id, ref, found, entry } = r;
-
-  if (!found) {
-    assetError(node, ref, `no data declared with id "${id}"`);
-    return;
-  }
-
-  if (entry.content != null) {
-    // A <dataset> holds DATA. Markdown rows are document content, not data, and are not
-    // loaded into a table (#478). A dataset that declares them is refused the way this
-    // function refuses every other unusable reference: the visible flag (channel 1) and the
-    // warning (channel 2). (A table that names the Markdown format itself was flagged at the
-    // gate; this is the case only this stage can see, where the word comes from the dataset.)
-    if ((node.positional == null || node.positional.length === 0) && isMarkdownTableFormat(entry.format)) {
-      assetError(node, ref, `<dataset> "${id}" holds Markdown rows — ${MARKDOWN_TABLE_SRC}`);
-      file?.message?.(`asset-load: <table src="@${id}"> — the <dataset> holds Markdown rows: ${MARKDOWN_TABLE_SRC}.`, node, 'table:markdown-src');
-      return;
-    }
-    // Hand the dataset's opaque bytes to the table as inline content, and supply the
-    // dataset's format hint when the table named no format word (`<table src="@id">`).
-    node.content = entry.content;
-    if (node.kwargs) delete node.kwargs.src;
-    if ((node.positional == null || node.positional.length === 0) && entry.format) {
-      node.positional = [entry.format];
-    }
-    // #413 L3: neither side named a format (the table has no format word AND the dataset carries no
-    // hint) → the bytes cannot be parsed as a table; the handler would wrap them as raw HTML (garbage).
-    // Missing-info: a visible flag naming the miss (channel 1) + a warning (channel 2), rather than a
-    // silent mis-render. Replaces the table node with the error (keeps it out of table numbering).
-    if ((node.positional == null || node.positional.length === 0) && !entry.format) {
-      assetError(node, ref, `<dataset> "${id}" was handed to <table src="@${id}"> but neither names a format (${DATA_TABLE_FORMATS.join('/')}) — the data cannot be parsed as a table`);
-      file?.message?.(`asset-load: <table src="@${id}"> — neither the table nor the <dataset> names a format; the data cannot be parsed as a table`, node, 'asset:table-no-format');
-    }
-  } else if (entry.src != null) {
-    // An external asset that is a data file: resolve the @id to its path; the table
-    // handler reads it through its existing file-path branch.
-    node.kwargs.src = entry.src;
-  } else {
-    // An embedded image asset is not tabular data.
-    assetError(node, ref, `"${id}" is an embedded image asset (not tabular data) — reference it from a <fig src="@${id}">, not a <table>`);
-  }
-}
-
-/**
  * Shared resolve → (dataset bytes | visible error) for the `<diagram>` and `<code>` dataset
  * consumers (#313 consumer wiring). Both read a stored `<dataset>`'s opaque bytes at an `@id`
  * `src` and hand them to their own render (engine source / verbatim code body); the
  * resolve + not-found + wrong-kind shape is identical, so it lives here once (the #349
- * contributor-helper pattern — one helper, its callers stay symmetric). `<table>`'s
- * `resolveTableSrc` predates this and keeps its own copy: it ALSO interprets an external
- * asset as a file `src` (a branch these two lack — their handlers read no files), so it does
- * not fold in cleanly; sharing it would smear the table-only file path across all three.
+ * contributor-helper pattern — one helper, its callers stay symmetric). They read a dataset's own
+ * words only: a dataset kept in a file is their wrong-kind case (data-store.md). `<table>` is its
+ * own consumer, in its one read (table-cell-parse.js), which also reads files.
  *
  *   - `src` not an `@`-ref     → null   (a file path / inline; the node is left untouched)
  *   - `@id` not in the store   → the node becomes a visible `__asset-error`; returns null
@@ -413,13 +377,17 @@ function resolveTableSrc(node, assets, file) {
  * @param {string} consumerName - the consuming element name, for the wrong-kind message
  * @returns {{ bytes: string, format: string|null, ref: string }|null}
  */
-function readDatasetSource(node, assets, consumerName) {
+function readDatasetSource(node, assets, consumerName, file) {
   const r = resolveAssetReference(node.kwargs?.src, assets);
   if (r == null) return null;                                   // not an @-ref — untouched
   const { id, ref, found, entry } = r;
 
   if (!found) {
-    assetError(node, ref, `no data declared with id "${id}"`);
+    assetError(node, ref, `no data declared with id "${id}"`, { file });
+    return null;
+  }
+  if (entry.file != null) {
+    assetError(node, ref, `"${id}" is a <dataset> kept in a file — a <${consumerName}> reads a dataset's own words`, { file });
     return null;
   }
   if (entry.content == null) {
@@ -428,7 +396,7 @@ function readDatasetSource(node, assets, consumerName) {
     // pointing one at an image / external asset is misuse — the same visible __asset-error a
     // wrong-kind <fig>/<table> ref gets (F2.1: every consumer's kind mismatch is visible).
     const kind = entry.src != null ? 'an external asset' : 'an embedded image asset';
-    assetError(node, ref, `"${id}" is ${kind} (not a <dataset>) — a <${consumerName}> reads a stored <dataset> by @id`);
+    assetError(node, ref, `"${id}" is ${kind} (not a <dataset>) — a <${consumerName}> reads a stored <dataset> by @id`, { file });
     return null;
   }
   return { bytes: entry.content, format: entry.format ?? null, ref };
@@ -451,7 +419,7 @@ function readDatasetSource(node, assets, consumerName) {
  * (a non-`@` `src`, or a `<diagram | …>` body) is untouched.
  */
 function resolveDiagramSrc(node, assets, file) {
-  const ds = readDatasetSource(node, assets, 'diagram');
+  const ds = readDatasetSource(node, assets, 'diagram', file);
   if (ds == null) {
     // #423 (mirrors #421): a FILE-PATH src on <diagram> is unsupported BY DESIGN (the handler
     // reads no files; datasets via @id are the mechanism) — but it used to render a silent empty
@@ -463,14 +431,14 @@ function resolveDiagramSrc(node, assets, file) {
       (Array.isArray(node.content) && node.content.length > 0);
     if (src && !String(src).startsWith('@')) {
       const msg = `<diagram src="${src}">: file-path src is not loaded (by design) — source a <dataset> via src="@id" (diagram.md)`;
-      file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
-      if (!hasBody) assetError(node, String(src), msg);
+      if (hasBody) file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
+      else assetError(node, String(src), msg, { file, kind: 'asset:unsupported-src' });
     }
     return;                                                     // non-@ (body untouched) or already errored
   }
   const engine = node.positional?.[0] ?? null;
   if (engine && ds.format && ds.format !== engine) {
-    assetError(node, ds.ref, `dataset "${ds.ref}" has format "${ds.format}", which does not match the diagram engine "${engine}" — a <diagram> reads engine source, not ${ds.format} data`);
+    assetError(node, ds.ref, `dataset "${ds.ref}" has format "${ds.format}", which does not match the diagram engine "${engine}" — a <diagram> reads engine source, not ${ds.format} data`, { file });
     return;
   }
   node.content = ds.bytes;
@@ -486,7 +454,7 @@ function resolveDiagramSrc(node, assets, file) {
  * (a non-`@` `src`, or a `<code | …>` body) is untouched.
  */
 function resolveCodeSrc(node, assets, file) {
-  const ds = readDatasetSource(node, assets, 'code');
+  const ds = readDatasetSource(node, assets, 'code', file);
   if (ds == null) {
     // #423 (mirrors #421): a FILE-PATH src on inline <code> is unsupported BY DESIGN (the handler
     // reads no files; datasets via @id are the mechanism) — but it used to render a silent empty
@@ -498,8 +466,8 @@ function resolveCodeSrc(node, assets, file) {
       (Array.isArray(node.content) && node.content.length > 0);
     if (src && !String(src).startsWith('@')) {
       const msg = `<code src="${src}">: file-path src is not loaded (by design) — source a <dataset> via src="@id" (code.md)`;
-      file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
-      if (!hasBody) assetError(node, String(src), msg);
+      if (hasBody) file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
+      else assetError(node, String(src), msg, { file, kind: 'asset:unsupported-src' });
     }
     return;                                                     // non-@ (body untouched) or already errored
   }
@@ -523,7 +491,7 @@ function resolveCodeSrc(node, assets, file) {
  * as on inline `<code>`. Inline body (a non-`@` `src`, or a `<code-block …>…</code-block>` body) is untouched.
  */
 function resolveCodeBlockSrc(node, assets, file) {
-  const ds = readDatasetSource(node, assets, 'code-block');
+  const ds = readDatasetSource(node, assets, 'code-block', file);
   if (ds == null) {
     // #421: a FILE-PATH src on <code-block> is unsupported BY DESIGN (the handler reads
     // no files; datasets via @id are the mechanism) — but it used to render a silent
@@ -536,8 +504,8 @@ function resolveCodeBlockSrc(node, assets, file) {
       (Array.isArray(node.content) && node.content.length > 0);
     if (src && !String(src).startsWith('@')) {
       const msg = `<code-block src="${src}">: file-path src is not loaded (by design) — source a <dataset> via src="@id" (code-block.md)`;
-      file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
-      if (!hasBody) assetError(node, String(src), msg);
+      if (hasBody) file?.message?.(`asset-load: ${msg}`, node, 'asset:unsupported-src');
+      else assetError(node, String(src), msg, { file, kind: 'asset:unsupported-src' });
     }
     return;                                                     // non-@ (body untouched) or already errored
   }
@@ -573,8 +541,8 @@ function lintInlineCodeWhitespace(node, file) {
  * buildAssetIndex, dispatching each use-site to its CONSUMER. Every consumer calls the one
  * neutral resolveAssetReference and then interprets what it gets:
  *   - `<fig src="@id">`     → resolveFig (image: data: URI / path; a dataset ref → visible error)
- *   - `<table src="@id">`   → resolveTableSrc (hand the bytes to the table parser; a bad/non-tabular
- *      ref → the SAME visible __asset-error — F2.1 closed)
+ *   - `<table src="@id">`   → not here: the table's one read is its own consumer (table-cell-parse.js),
+ *      before this pass, with the SAME visible __asset-error for a bad/non-tabular ref — F2.1 closed
  *   - `<diagram src="@id">` → resolveDiagramSrc (dataset bytes become the engine source; a
  *      format hint that disagrees with the engine → visible error)
  *   - `<code src="@id">`    → resolveCodeSrc (dataset bytes become the verbatim INLINE code body)
@@ -582,7 +550,7 @@ function lintInlineCodeWhitespace(node, file) {
  * The code/code-block/diagram consumers share readDatasetSource for the resolve→bytes-or-error shape.
  * Runs BEFORE numbering, so a placed figure registers under its adopted id and an errored ref is turned
  * into a non-numbered __asset-error (never counted — this matters for the numbered `<diagram>` too).
- * Use-sites without an `@`-src are untouched (a non-@ table `src` is a file path; output is byte-identical).
+ * Use-sites without an `@`-src are untouched.
  * A new consumer is a trivial new branch here — same resolveAssetReference, its own interpretation.
  *
  * The same walk carries the multi-line-`<code>` authoring lint (lintInlineCodeWhitespace), placed AFTER
@@ -598,8 +566,7 @@ export function enscribeAssetResolution() {
     const walk = (nodes) => {
       for (const node of nodes ?? []) {
         if (!node || typeof node !== 'object') continue;
-        if (isEnscribeTag(node, 'fig')) resolveFig(node, assets, adopted);
-        else if (isEnscribeTag(node, 'table')) resolveTableSrc(node, assets, file);
+        if (isEnscribeTag(node, 'fig')) resolveFig(node, assets, adopted, file);
         else if (isEnscribeTag(node, 'diagram')) resolveDiagramSrc(node, assets, file);
         else if (isEnscribeTag(node, 'code')) resolveCodeSrc(node, assets, file);
         else if (isEnscribeTag(node, 'code-block')) resolveCodeBlockSrc(node, assets, file);
