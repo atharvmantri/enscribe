@@ -69,11 +69,12 @@ The walk reads the tree the reading stage leaves, so a document's strictness is 
 
 **The colours are theme tokens**, `--enscribe-source-*`, with a role each (`scripts/lib/theme-token-roles.mjs`). A theme sets the light value; the dark value is derived by the role's rule, as for every other colour, and both pass the same checks (`check:theme-tokens`, `check:dark`). The contract table in the theming page lists them with their values.
 
-**The first theme** follows Ariel's words of 18 December:
+**The first theme** follows Ariel's words of 18 December, and his choice of 21 December among the pictures of five themes ("E": the tag name bold and the settings italic):
 
 - a grey behind each whole tag, from `<` to `>`;
 - the brackets darker than the text, and bold;
 - signs, tag names, ids, classes, flags, settings, reference keys, format words and the bar in one colour;
+- a tag's name bold, and a setting's name and value italic;
 - Markdown's own marks and an escape in that colour too, inside a tag or not: `$` looks as `<$` does;
 - a tag's words in the text's colour, of every kind: code is no different from mathematics or emphasis;
 - Markdown's words as the page shows them: a heading's bold, emphasis italic, strong bold, struck-through words with a line through;

@@ -3,7 +3,8 @@
 // (packages/enscribe/test/source-constructs.test.js). What only a real browser can say is checked here, on a one-file page
 // with the real editor, in light and in dark: the editor draws each part the engine gives, by its construct's class, and
 // nothing else; the theme gives them their look (brackets darker than the text in light, brighter in dark; signs,
-// names and settings one colour; a tag's words in the text's colour; a grey behind each tag, and none behind code);
+// names and settings one colour, a name bold and settings italic; a tag's words in the text's colour; a grey behind
+// each tag, and none behind code);
 // between pauses the parts move with the text, and a tag left open leaves what follows it as it was; the help that
 // closes a tag keeps out of code and mathematics by the parts of the last pause.
 //
@@ -81,6 +82,8 @@ function drawn() {
     words: colour('tag-words'),
     codeBackground: [...backgroundOf('md-code'), ...backgroundOf('tag-code')],
     greys: [...document.querySelectorAll('.enscribe-source-tag-back')].map((el) => getComputedStyle(el).backgroundColor),
+    nameWeights: [...new Set([...content.querySelectorAll('.enscribe-source-tag-name')].map((el) => getComputedStyle(el).fontWeight))],
+    settingStyles: [...new Set([...content.querySelectorAll('.enscribe-source-setting-name, .enscribe-source-setting-value')].map((el) => getComputedStyle(el).fontStyle))],
   };
 }
 
@@ -124,6 +127,7 @@ export async function run_tests() {
       assert.deepEqual(seen.words, [seen.text_colour], `${scheme}: a tag's words are in the text's colour`);
       assert.ok(seen.greys.length > 0 && new Set(seen.greys).size === 1, `${scheme}: one grey behind the tags: ${[...new Set(seen.greys)]}`);
       assert.ok(seen.codeBackground.every((c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c)), `${scheme}: no background behind code: ${seen.codeBackground}`);
+      assert.deepEqual([seen.nameWeights, seen.settingStyles], [['700'], ['italic']], `${scheme}: a tag's name bold, its settings italic (theme E)`);
     }
 
     // Between pauses, in light: what is drawn moves with the text; a new tag is drawn after the pause; a tag left open

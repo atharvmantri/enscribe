@@ -1428,13 +1428,16 @@ toc-num {
 
 /* ── The source's parts (#815; notes/specs/source-constructs.md) ─────────────────────────────────────────────────────
    The editor marks each part of the source with its construct's class, `enscribe-source-<construct>`; these rules are
-   the first theme (Ariel, 18 December): a grey behind each tag, the brackets darker than the text, signs, names,
-   settings, the bar and Markdown's own marks in one colour, a tag's words in the text's colour, code no different. */
+   the first theme (Ariel, 18 December; "E", 21 December): a grey behind each tag, the brackets darker than the text,
+   signs, names, settings, the bar and Markdown's own marks in one colour, a tag's name bold and its settings italic, a
+   tag's words in the text's colour, code no different. */
 .enscribe-source-tag-back { background: var(--enscribe-source-tag-bg); }
 .enscribe-source-bracket { color: var(--enscribe-source-bracket); font-weight: 700; }
 .enscribe-source-sign, .enscribe-source-tag-name, .enscribe-source-id, .enscribe-source-class, .enscribe-source-flag,
 .enscribe-source-setting-name, .enscribe-source-setting-value, .enscribe-source-reference-key, .enscribe-source-format-word,
 .enscribe-source-bar, .enscribe-source-md-mark, .enscribe-source-escape { color: var(--enscribe-source-sign); }
+.enscribe-source-tag-name { font-weight: 700; }
+.enscribe-source-setting-name, .enscribe-source-setting-value { font-style: italic; }
 .enscribe-source-address { color: var(--enscribe-source-address); text-decoration: underline; }
 .enscribe-source-tag-words, .enscribe-source-tag-code, .enscribe-source-tag-math, .enscribe-source-tag-data,
 .enscribe-source-tag-language { color: var(--enscribe-source-words); }
