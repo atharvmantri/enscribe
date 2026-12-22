@@ -200,6 +200,21 @@ export async function run() {
     console.log('PASS: source-constructs — what the review found: a tag with no content, a quotation\'s > under a tag, an opening across lines in a container, a fence with no closer, a <table md>\'s rows');
   }
 
+  // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──
+  {
+    const kinds = new Set(['flag', 'address', 'format-word']);
+    // The gate makes a bare word a flag by the tag's name as written, before a shorthand becomes its host:
+    // `<csv …>` has no entry, so its words stay words.
+    assert.deepEqual(parts('<csv numbered | a,b>', kinds), ['format-word:numbered'], 'a shorthand\'s word is not its host\'s flag');
+    // A link's first word is where it leads, never a flag (`+download` is the flag).
+    assert.deepEqual(parts('A <a download | x>.', kinds), ['address:download'], 'a link\'s first word is its address');
+    // The format word is read after the flags are taken out: `numbered` is a flag, `md` the format.
+    const rows = '<table numbered md>\n| a |\n|---|\n</table>\n';
+    assert.deepEqual(parts(rows, kinds), ['flag:numbered', 'format-word:md'], 'a table\'s flag, then its format word');
+    assert.ok(parts(rows, new Set(['md-mark'])).includes('md-mark:|'), 'and its rows are read as Markdown rows');
+    console.log('PASS: source-constructs — a tag\'s flags and format word as the gate reads the tag as written');
+  }
+
   // ── #868, part 1: a tag the gate makes from Markdown's emphasis keeps its place ──
   {
     const tree = liftToCanonicalMdast('Some *x* and **y** and ~~z~~.\n');
