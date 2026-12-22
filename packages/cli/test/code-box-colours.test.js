@@ -14,7 +14,9 @@ import { run } from '../src/cli.js';
 import { buildSingleFile } from '../src/build-live.js';
 import { browserToUse, openBrowser } from './delivery-browser.mjs';
 
-const EXAMPLE = '<aside type=note | A *note* with <b | bold>, `code` and $x$.>';
+// Text outside every tag, a tag in another's words, a tag that is the whole of another's words, an unknown tag (its
+// name and its warning over the same characters), Markdown's marks, code and mathematics.
+const EXAMPLE = 'Before <aside type=note | A *note* with <b | <i | bold>>, <bogus | x>, `code` and $x$.> after.';
 const page = (word) => `An example:\n\n<code-block #code:a ${word}>\n${EXAMPLE}\n</code-block>\n\nAfter.\n`;
 
 function command(argv) {
@@ -24,9 +26,22 @@ function command(argv) {
   return out;
 }
 
-/** In the page: for each character of the example, as the read state shows it and as the editor shows it, its looks. */
+/**
+ * In the page: for each character of the example, as the read state shows it and as the editor shows it, its looks.
+ * A decoration is drawn under every character of the element that has it, its children's too, so the decorations of the
+ * elements around a character count, up to the box or the editor's line.
+ */
 function looksOf(example, where) {
-  const pick = (el) => { const s = getComputedStyle(el); return [s.color, s.fontWeight, s.fontStyle, s.textDecorationLine, s.textDecorationStyle].join(' '); };
+  const pick = (el) => {
+    const s = getComputedStyle(el);
+    const decorations = [];
+    for (let at = el; at && !at.matches('code, .cm-line'); at = at.parentElement) {
+      const d = getComputedStyle(at);
+      if (d.textDecorationLine !== 'none') decorations.push(`${d.textDecorationLine} ${d.textDecorationStyle}`);
+    }
+    if (el.matches('code, .cm-line') && s.textDecorationLine !== 'none') decorations.push(`${s.textDecorationLine} ${s.textDecorationStyle}`);
+    return [s.color, s.fontWeight, s.fontStyle, [...new Set(decorations)].sort().join('+') || 'none'].join(' ');
+  };
   const chars = [];
   const walkText = (root) => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
