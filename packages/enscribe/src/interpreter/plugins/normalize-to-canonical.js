@@ -165,6 +165,20 @@ const shorthandRegistry = createShorthandRegistry({ reservedNames: RESERVED_NAME
 // structuring routes it to <book-back>, article-structuring to <article-back> —
 // and the JATS exporter projects it to <book-part> (book) or <app> (article).
 // `appendix` is not a reserved name, so unconditional registration is permitted.
+/**
+ * The name the gate gives a tag as its author wrote it: a sign's, an alias's or a shorthand's canonical name, else its
+ * own (#815). The vocabulary is asked about that name, before the gate runs, where a tag is known or not
+ * (source-constructs.md, "an unknown tag"); after it, the handler's lookup asks the same name.
+ *
+ * @param {string} tagname
+ * @returns {string}
+ */
+export function canonicalTagname(tagname) {
+  if (isSigilTagname(tagname)) return SIGIL_TO_TAGNAME[tagname];
+  if (TAGNAME_ALIASES.has(tagname)) return TAGNAME_ALIASES.get(tagname);
+  return shorthandRegistry.map.get(tagname)?.tagname ?? tagname;
+}
+
 shorthandRegistry.register('appendix', {
   tagname: 'book-part',
   kwargs: { type: 'appendix' },
@@ -685,16 +699,17 @@ function headingToPassThroughHN(node, file) {
 // marker is minted. (A bracket link, an image, a reference link and a definition
 // line are never nodes: the reader does not read them, shorthand-syntax.md.)
 
+// Each keeps the place of the Markdown it is made from (#868), as inline code does.
 function liftEmphasis(node) {
-  return makeTag('i', node.children ?? []);
+  return standingWhere(node, makeTag('i', node.children ?? []));
 }
 
 function liftStrong(node) {
-  return makeTag('b', node.children ?? []);
+  return standingWhere(node, makeTag('b', node.children ?? []));
 }
 
 function liftDelete(node) {
-  return makeTag('s', node.children ?? []);
+  return standingWhere(node, makeTag('s', node.children ?? []));
 }
 
 function liftInlineCode(node) {
@@ -1421,7 +1436,7 @@ const FORMAT_WORD_HOSTS = ['table', 'diagram', 'library', 'display-math'];
 // Returns null when no format word is present (the host uses its default —
 // e.g. a `<table>` with no format word, the raw-HTML escape hatch). If a handler's format
 // accessor ever changes, update this in lockstep.
-function hostFormatWord(node) {
+export function hostFormatWord(node) {
   const positional = node.positional?.[0];
   if (positional != null && positional !== '') return positional;
   if (node.tagname === 'library') {
@@ -1525,7 +1540,7 @@ function booleanHome(tagname) {
 }
 
 /** Is `name` a known boolean ON `tagname`? Config: a boolean config kwarg; else: a vocab boolean. */
-function isKnownBoolean(tagname, name) {
+export function isKnownBoolean(tagname, name) {
   if (booleanHome(tagname) === 'config') return isBooleanConfigKwarg(name);
   const attrs = VOCABULARY?.[tagname]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;
@@ -1562,16 +1577,40 @@ export function readLinkTarget(node) {
 }
 
 /** Promote a single node's bare known-boolean positionals (see header). */
+/**
+ * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
+ * by the tag's name as written, before a shorthand becomes its host (a `<csv …>` has no entry, so its words stay
+ * words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+ * download, and the flag is written `+download` (#824). The gate's promotion asks it; so does the walk of the
+ * source's parts (lib/source-constructs.js), which reads a tag before the gate does.
+ *
+ * @param {object} node - an enscribeTag as written
+ * @param {unknown} word
+ * @returns {boolean}
+ */
+export function isBareFlag(node, word) {
+  return typeof word === 'string' && word !== linkTarget(node) && isKnownBoolean(node.tagname, word);
+}
+
+/**
+ * The format word of a tag as written, as the gate reads it: after its bare flags are made flags
+ * (promoteNodeBareBooleans), the first of its words that is left (hostFormatWord). For a reader of the tag before the
+ * gate (the walk of the source's parts): `<table numbered md>`'s format word is `md`.
+ *
+ * @param {object} node - an enscribeTag as written
+ * @returns {string|null}
+ */
+export function writtenFormatWord(node) {
+  return hostFormatWord({ ...node, positional: (node.positional ?? []).filter((word) => !isBareFlag(node, word)) });
+}
+
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
   const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
-  // A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
-  // download, and the flag is written `+download` (#824).
-  const target = linkTarget(node);
   const remaining = [];
   for (const p of positional) {
-    if (typeof p === 'string' && p !== target && isKnownBoolean(node.tagname, p)) {
+    if (isBareFlag(node, p)) {
       if (isConfig) {
         node.kwargs = node.kwargs ?? {};
         if (!(p in node.kwargs)) node.kwargs[p] = 'true'; // == <config name=true>

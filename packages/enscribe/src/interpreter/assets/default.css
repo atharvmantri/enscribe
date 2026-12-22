@@ -37,6 +37,15 @@
   --enscribe-border-thick:   3px;                       /* thick look: border width */
   --enscribe-border-subtle:  #e6e6e6;                   /* subtle look: thin light-gray color */
   --enscribe-error:          #c0392b;
+  /* The source's parts, as the editor shows them (#815; notes/specs/source-constructs.md, "The look"). */
+  --enscribe-source-tag-bg:  #f4f4f4;   /* the grey behind a whole tag */
+  --enscribe-source-bracket: #000000;   /* a tag's brackets: darker than the text */
+  --enscribe-source-sign:    #0f6b74;   /* signs, names, settings, the bar, Markdown's marks */
+  --enscribe-source-words:   var(--enscribe-text-primary);   /* a tag's words */
+  --enscribe-source-comment: #555555;
+  --enscribe-source-address: var(--enscribe-link);
+  --enscribe-source-error:   var(--enscribe-error);
+  --enscribe-source-warning: #76590f;
 
   /* Callout / admonition accents (#31 Phase B). Per-type accent + light
    * background tint for <aside type=…> callouts; themes may override these.
@@ -1408,6 +1417,30 @@ toc-num {
   }
 }
 
+
+
+/* ── The source's parts (#815; notes/specs/source-constructs.md) ─────────────────────────────────────────────────────
+   The editor marks each part of the source with its construct's class, `enscribe-source-<construct>`; these rules are
+   the first theme (Ariel, 18 December; "E", 21 December): a grey behind each tag, the brackets darker than the text,
+   signs, names, settings, the bar and Markdown's own marks in one colour, a tag's name bold and its settings italic, a
+   tag's words in the text's colour, code no different. */
+.enscribe-source-tag-back { background: var(--enscribe-source-tag-bg); }
+.enscribe-source-bracket { color: var(--enscribe-source-bracket); font-weight: 700; }
+.enscribe-source-sign, .enscribe-source-tag-name, .enscribe-source-id, .enscribe-source-class, .enscribe-source-flag,
+.enscribe-source-setting-name, .enscribe-source-setting-value, .enscribe-source-reference-key, .enscribe-source-format-word,
+.enscribe-source-bar, .enscribe-source-md-mark, .enscribe-source-escape { color: var(--enscribe-source-sign); }
+.enscribe-source-tag-name { font-weight: 700; }
+.enscribe-source-setting-name, .enscribe-source-setting-value { font-style: italic; }
+.enscribe-source-address { color: var(--enscribe-source-address); text-decoration: underline; }
+.enscribe-source-tag-words, .enscribe-source-tag-code, .enscribe-source-tag-math, .enscribe-source-tag-data,
+.enscribe-source-tag-language { color: var(--enscribe-source-words); }
+.enscribe-source-md-heading, .enscribe-source-md-strong { font-weight: 700; }
+.enscribe-source-md-emphasis { font-style: italic; }
+.enscribe-source-md-strikethrough { text-decoration: line-through; }
+.enscribe-source-comment { color: var(--enscribe-source-comment); font-style: italic; }
+.enscribe-source-error { text-decoration: wavy underline var(--enscribe-source-error); }
+.enscribe-source-warning, .enscribe-source-shown-as-typed { text-decoration: dotted underline var(--enscribe-source-warning); }
+
 /* ── BEGIN generated: dark variant (scripts/gen-dark-variants.mjs) — do not edit; derived per the contract's per-role rules from the light tokens above. Hand overrides go in your own :root[data-theme-variant="dark"] block; the generator folds them in. ── */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme-variant="light"]) {
@@ -1426,6 +1459,11 @@ toc-num {
     --enscribe-accent: #b3b3b3;
     --enscribe-border-subtle: #3e3e3e;
     --enscribe-error: #e36f5e;
+    --enscribe-source-tag-bg: #2b2b2b;
+    --enscribe-source-bracket: #e8e8e8;
+    --enscribe-source-sign: #6daeb6;
+    --enscribe-source-comment: #939393;
+    --enscribe-source-warning: #b99e68;
     --enscribe-callout-note-accent: #6ea1f8;
     --enscribe-callout-note-bg: #22272e;
     --enscribe-callout-info-accent: #63a9ba;
@@ -1454,6 +1492,11 @@ toc-num {
   --enscribe-accent: #b3b3b3;
   --enscribe-border-subtle: #3e3e3e;
   --enscribe-error: #e36f5e;
+  --enscribe-source-tag-bg: #2b2b2b;
+  --enscribe-source-bracket: #e8e8e8;
+  --enscribe-source-sign: #6daeb6;
+  --enscribe-source-comment: #939393;
+  --enscribe-source-warning: #b99e68;
   --enscribe-callout-note-accent: #6ea1f8;
   --enscribe-callout-note-bg: #22272e;
   --enscribe-callout-info-accent: #63a9ba;

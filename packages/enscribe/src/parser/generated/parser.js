@@ -45,12 +45,68 @@
       contentHandler: 'default',
       content: processContentItems(content, at),
       contentPlaces: [{ at: 0, ...at }],
+      constructs: [part('sign', loc.start, along(loc.start, 2)), part('words', along(loc.start, 2), along(loc.end, -1)), part('sign', along(loc.end, -1), loc.end)],
       isOpaqueContent: false,
       ...defaultAttrs(),
     }, loc)
   }
   function shortcutError(subtype, source, loc) {
-    return placed({ type: 'enscribeParseError', subtype, source }, loc)
+    const error = placed({ type: 'enscribeParseError', subtype, source }, loc)
+    // A shortcut with no closing brace is like a tag with no closer: its opening is the error, and what follows it is
+    // words (#815; source-constructs.md).
+    if (subtype === 'unterminated-shortcut') error.constructs = [part('error', loc.start, along(loc.start, 2))]
+    return error
+  }
+
+  // ─── A tag's parts (#815; source-constructs.md) ───────────────────────────
+  // The grammar records each part of a tag as it reads it: its brackets, its name or sign, each argument, its bar and
+  // its closer, each a span of the source the grammar reads (from location()). from-markdown.js places them in the
+  // file with the tag's record of where its text stands. A positional word's kind (a format word, an address, a word a
+  // tag lists as a flag) is the vocabulary's to say: the grammar records it as `positional`, with its number.
+
+  /** A part of the kind `kind`, from `start` to `end`. */
+  function part(kind, start, end, extra) {
+    return { kind, start: point(start), end: point(end), ...extra }
+  }
+  /** The point `n` characters after `p`, on its line. */
+  function along(p, n) {
+    return { line: p.line, column: p.column + n, offset: p.offset + n }
+  }
+  /** The parts of a tag's arguments. A setting gives two: its name, and its value after the `=`. */
+  function argumentConstructs(attrList) {
+    const parts = []
+    let n = 0
+    for (const a of attrList) {
+      const { start, end } = a.loc
+      if (a.t === 'id') parts.push(part('id', start, end))
+      else if (a.t === 'class') parts.push(part('class', start, end))
+      else if (a.t === 'bool') parts.push(part('flag', start, end))
+      else if (a.t === 'atref') parts.push(part('reference-key', start, end))
+      else if (a.t === 'pos') parts.push(part('positional', start, end, { n: n++ }))
+      else if (a.t === 'kwarg') {
+        parts.push(part('setting-name', start, along(start, a.k.length)))
+        parts.push(part('setting-value', along(start, a.k.length + 1), end))
+      }
+    }
+    return parts
+  }
+  /**
+   * The parts of a tag the grammar read at `loc`: its opening (`open` characters: a `<` and a name, or a sign), its
+   * arguments, its bar (the character before `at`, where its words begin), and its closer (`close` characters at its
+   * end). `name` is a named tag's name, which follows its `<`.
+   */
+  function tagConstructs(loc, { name, sign, attrs, at, close }) {
+    const parts = []
+    if (name !== undefined) {
+      parts.push(part('bracket', loc.start, along(loc.start, 1)))
+      parts.push(part('tag-name', along(loc.start, 1), along(loc.start, 1 + name.length)))
+    } else {
+      parts.push(part('sign', loc.start, along(loc.start, sign.length)))
+    }
+    if (attrs?.constructs) parts.push(...attrs.constructs)
+    if (at) parts.push(part('bar', along(at, -1), at))
+    parts.push(part(name !== undefined ? 'bracket' : 'sign', along(loc.end, -close.length), loc.end))
+    return parts
   }
 
   // ─── Where a piece built out of a tag's words stands (#524) ───────────────
@@ -79,11 +135,13 @@
   function intoWords(piece, at) {
     if (piece.position) piece.position = { start: inWords(piece.position.start, at), end: inWords(piece.position.end, at) }
     if (piece.contentPlaces) piece.contentPlaces = piece.contentPlaces.map((e) => ({ at: e.at, ...inWords(e, at) }))
+    if (piece.constructs) piece.constructs = piece.constructs.map((c) => ({ ...c, start: inWords(c.start, at), end: inWords(c.end, at) }))
     return piece
   }
 
   function applyAttributes(attrList) {
     const result = emptyAttrs()
+    result.constructs = argumentConstructs(attrList)
     for (const attr of attrList) {
       if (attr.t === 'id')    result.id = attr.v
       if (attr.t === 'class') result.classes.push(attr.v)
@@ -424,30 +482,33 @@ function peg$parse(input, options) {
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<###", attrs, at, close: "###>" })
       return node
     };
   var peg$f1 = function(at, content) {
-      return makeNode("###", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("###", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<###", close: "###>" }) })
     };
   var peg$f2 = function(attrs, at, content) {
       const node = makeNode("##")
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<##", attrs, at, close: "##>" })
       return node
     };
   var peg$f3 = function(at, content) {
-      return makeNode("##", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("##", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<##", close: "##>" }) })
     };
   var peg$f4 = function(attrs, at, content) {
       const node = makeNode("#")
       Object.assign(node, attrs)
       node.content = processContentItems(content, at)
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<#", attrs, at, close: "#>" })
       return node
     };
   var peg$f5 = function(at, content) {
-      return makeNode("#", { content: processContentItems(content, at), contentAt: at })
+      return makeNode("#", { content: processContentItems(content, at), contentAt: at, constructs: tagConstructs(location(), { sign: "<#", close: "#>" }) })
     };
   var peg$f6 = function(item) { return item };
   var peg$f7 = function(item) { return item };
@@ -457,44 +518,49 @@ function peg$parse(input, options) {
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<$$", attrs, at, close: "$$>" })
       return node
     };
   var peg$f10 = function(at, content) {
-      return makeNode("$$", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("$$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$$", close: "$$>" }) })
     };
   var peg$f11 = function(attrs, at, content) {
       const node = makeNode("$", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<$", attrs, at, close: "$>" })
       return node
     };
   var peg$f12 = function(at, content) {
-      return makeNode("$", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$", close: "$>" }) })
     };
   var peg$f13 = function(attrs, at, content) {
       const node = makeNode("```", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<```", attrs, at, close: "```>" })
       return node
     };
   var peg$f14 = function(at, content) {
-      return makeNode("```", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("```", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<```", close: "```>" }) })
     };
   var peg$f15 = function(attrs, at, content) {
       const node = makeNode("`", { isOpaqueContent: true })
       Object.assign(node, attrs)
       node.content = content
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { sign: "<`", attrs, at, close: "`>" })
       return node
     };
   var peg$f16 = function(at, content) {
-      return makeNode("`", { isOpaqueContent: true, content, contentAt: at })
+      return makeNode("`", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<`", close: "`>" }) })
     };
   var peg$f17 = function(name, attrs) {
       const node = makeNode(name, { selfClosing: true })
       Object.assign(node, attrs)
+      node.constructs = tagConstructs(location(), { name, attrs, close: "/>" })
       return node
     };
   var peg$f18 = function(name, attrs, at, content) {
@@ -503,11 +569,13 @@ function peg$parse(input, options) {
       node.content = processContentItems(content.items, at)
       node.typedContent = content.typed
       node.contentAt = at
+      node.constructs = tagConstructs(location(), { name, attrs, at, close: ">" })
       return node
     };
   var peg$f19 = function(name, attrs) {
       const node = makeNode(name)
       Object.assign(node, attrs)
+      node.constructs = tagConstructs(location(), { name, attrs, close: ">" })
       return node
     };
   var peg$f20 = function() { return location().start };
@@ -546,14 +614,14 @@ function peg$parse(input, options) {
       return result
     };
   var peg$f47 = function() { const result = emptyAttrs(); result.rawArgs = text(); return result };
-  var peg$f48 = function(v) { return { t: 'id', v } };
-  var peg$f49 = function(v) { return { t: 'atref', v } };
-  var peg$f50 = function(v) { return { t: 'class', v } };
-  var peg$f51 = function(k) { return { t: 'bool', k, v: true } };
-  var peg$f52 = function(k) { return { t: 'bool', k, v: false } };
-  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v } };
-  var peg$f54 = function(items) { return { t: 'pos', v: items } };
-  var peg$f55 = function(v) { return { t: 'pos', v } };
+  var peg$f48 = function(v) { return { t: 'id', v, loc: location() } };
+  var peg$f49 = function(v) { return { t: 'atref', v, loc: location() } };
+  var peg$f50 = function(v) { return { t: 'class', v, loc: location() } };
+  var peg$f51 = function(k) { return { t: 'bool', k, v: true, loc: location() } };
+  var peg$f52 = function(k) { return { t: 'bool', k, v: false, loc: location() } };
+  var peg$f53 = function(k, v) { return { t: 'kwarg', k, v, loc: location() } };
+  var peg$f54 = function(items) { return { t: 'pos', v: items, loc: location() } };
+  var peg$f55 = function(v) { return { t: 'pos', v, loc: location() } };
   var peg$f56 = function(head, tail) {
       return [head, ...tail.map(([, , , item]) => item)]
     };

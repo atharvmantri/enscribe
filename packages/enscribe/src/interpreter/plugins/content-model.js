@@ -213,10 +213,9 @@ function firstPosition(node) {
   return undefined;
 }
 
-/** Where the warning stands: a tag's own range; for a paragraph, the heading's; a tag the gate made
- *  from a Markdown idiom has none, so the range of the first thing it may not hold. */
+/** Where the warning stands: a tag's own range; for a paragraph, the range of the first thing it may not hold. */
 function placeOf(holder, things, isParagraph) {
-  if (holder.position && !isParagraph) return holder.position;
+  if (!isParagraph) return holder.position;
   for (const t of things) {
     const p = firstPosition(t);
     if (p) return p;

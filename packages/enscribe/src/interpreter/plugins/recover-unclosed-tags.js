@@ -137,6 +137,8 @@ function reparse(error, processor, inParagraph) {
   const opener = openerText(error, inParagraph);
   const lead = opener === undefined ? '' : opener.replace(ASCII_PUNCTUATION, '\\$&');
   const reparsed = processor.parse(lead + error.content);
+  // The escapes in the opener read ahead of the content are the recovery's, not the author's: their parts go (#815).
+  if (lead) visit(reparsed, (node) => { if (node.constructs) node.constructs = node.constructs.filter((part) => part.start.offset >= lead.length); });
   const joins = opener !== undefined && takeOffOpener(reparsed, opener, lead.length, inParagraph);
   recoverUnclosed(reparsed, processor);
   const blocks = Array.isArray(reparsed.children) ? reparsed.children : [];
@@ -240,6 +242,8 @@ function withNoContent(error) {
   for (const key of Object.keys(defaultEnscribeTagAttrs())) tag[key] = error[key] ?? defaultEnscribeTagAttrs()[key];
   Object.assign(tag, { content: null, isOpaqueContent: false, contentHandler: error.contentHandler });
   if (error.position && error.contentPlaces) tag.position = { start: error.position.start, end: placeAt(error.contentPlaces, 0) };
+  // Its parts: those its opening was read with, and the marks recorded on it (#815; source-constructs.md).
+  if (error.constructs) tag.constructs = error.constructs;
   return tag;
 }
 

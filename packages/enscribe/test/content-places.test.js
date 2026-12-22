@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { VFile } from 'vfile';
 import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
-import { readAsTheRender } from './the-reading.mjs';
+import { readSource, buildReadingPipeline, innerReader } from '../src/interpreter/index.js';
+import { getContentHandler } from '../src/core/dsl-registry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -68,31 +69,39 @@ const wordsOf = (n) => (typeof n.content === 'string' ? n.content
 const holdsWords = (n) => (n.type === 'enscribeTag' || n.type === 'enscribeTagError') && n.content != null && n.content !== ''
   && (typeof n.content === 'string' || Array.isArray(n.content));
 
+/** The page's reading of a source, and no more: the engine's reading stage (pipeline.md, "the reading"). */
+const watchedReading = (source) => readSource(source).tree;
+
 /**
- * The render's reading (the-reading.mjs), with each tree it reads watched: `seen` is given every tag of it as it is
- * read, before it is placed and its words are read in turn: the tag, its words as the parse left them, the text the
- * tree was read from, and where in that text the character at each index of the words stands, by the tag's record
- * then. A piece the grammar built inside a tag's words is given too: its record counts in that tag's words, so its
- * characters stand where the tag's record puts the index its own record gives.
+ * Each level of reading, by its parse: the document by the reading's parser, each tag's prose words by the inner reader
+ * (each string of a mixed array alone, as recursive content reads it), down to the last. `seen` is given every tag of
+ * each level with its words as the parse left them, the text the level was read from, and where in that text the
+ * character at each index of the words stands, by the tag's record. A piece the grammar built inside a tag's words is
+ * given too: its record counts in that tag's words.
  */
-function watchedReading(source, seen) {
-  const copy = (record) => record && record.map((e) => ({ ...e }));
-  return readAsTheRender(source, (tree, text) => {
+function levels(source, seen) {
+  const outer = buildReadingPipeline();
+  const inner = innerReader();
+  (function level(text, parser) {
+    const tree = parser.parse(text);
     (function walk(node) {
       if (holdsWords(node)) {
-        const record = copy(node.contentPlaces);
+        const record = node.contentPlaces;
         seen(node, wordsOf(node), text, record && ((i) => placeOf(record, i)));
         if (Array.isArray(node.content)) {
           for (const piece of node.content) {
             if (!holdsWords(piece)) continue;
-            const own = copy(piece.contentPlaces);
+            const own = piece.contentPlaces;
             seen(piece, wordsOf(piece), text, record && own && ((i) => placeOf(record, placeOf(own, i).offset)));
           }
+        }
+        if (node.type === 'enscribeTag' && getContentHandler(node.tagname) === 'default') {
+          for (const words of typeof node.content === 'string' ? [node.content] : node.content.filter((item) => typeof item === 'string')) level(words, inner);
         }
       }
       for (const child of node.children ?? []) walk(child);
     })(tree);
-  });
+  })(source, outer);
 }
 
 /** Where `place(i)` says each string of `words` stands in `text`: the characters that differ, at most one per string. */
@@ -134,7 +143,7 @@ export async function run() {
   // ── #524's own case: a tag in a long form's words, and the message about it ──
   {
     const source = 'Line one.\n\nLine three.\n\n<note>\nSee <bogus-tag | x> here, file line 6.\n</note>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('bogus-tag'))), span(source, '<bogus-tag | x>'), 'the tag stands on line 6 of the file');
     assert.equal(where(find(read, text(' here, file line 6.'))), span(source, ' here, file line 6.'), 'and the words after it');
     const said = render(source).messages.find((m) => /bogus-tag/.test(String(m.reason)));
@@ -146,7 +155,7 @@ export async function run() {
   // ── Three levels deep, over lines ──
   {
     const source = 'Intro.\n\n<aside | First line\n  <b | bold\n    <i | deep *em* <code | four>>\n  > tail>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('b'))), span(source, '<b | bold\n    <i | deep *em* <code | four>>\n  >'), 'level 2');
     assert.equal(where(find(read, tag('i'))), span(source, '<i | deep *em* <code | four>>'), 'level 3');
     assert.equal(where(find(read, (n) => n.type === 'emphasis')), span(source, '*em*'), 'Markdown at level 4');
@@ -159,7 +168,7 @@ export async function run() {
   // ── A tag inside a quotation inside a list item ──
   {
     const source = '- item\n\n  > quoted <aside | a\n  > b <b | c>\n  > d>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('aside'))), span(source, '<aside | a\n  > b <b | c>\n  > d>'), 'the tag the quotation holds');
     assert.equal(where(find(read, tag('b'))), span(source, '<b | c>'), 'a tag on a later line, after the item\'s indent and the quotation\'s >');
     assert.equal(where(find(read, text('c'))), span(source, 'c'), 'its words');
@@ -170,20 +179,20 @@ export async function run() {
   // ── A long form with indented words, in the file and in a quotation ──
   {
     const source = 'Text.\n\n<aside>\n    Indented <b | words>\n  here, <i | too>.\n</aside>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('b'))), span(source, '<b | words>'), 'a tag on an indented line');
     assert.equal(where(find(read, tag('i'))), span(source, '<i | too>'), 'and on the next, indented less');
     const quoted = '> <aside>\n>   Quoted <b | words>\n> </aside>\n';
-    assert.equal(where(find(watchedReading(quoted, () => {}), tag('b'))), span(quoted, '<b | words>'), 'a long form in a quotation');
+    assert.equal(where(find(watchedReading(quoted), tag('b'))), span(quoted, '<b | words>'), 'a long form in a quotation');
     console.log('PASS: content-places — a long form\'s indented words');
   }
 
   // ── A tag in a line of text; a tag that holds paragraphs ──
   {
     const inLine = 'Text <aside | x <b | y> z> after.\n';
-    assert.equal(where(find(watchedReading(inLine, () => {}), tag('b'))), span(inLine, '<b | y>'), 'in a line of text');
+    assert.equal(where(find(watchedReading(inLine), tag('b'))), span(inLine, '<b | y>'), 'in a line of text');
     const paragraphs = '<aside | One <b | first>.\n\nTwo <i | second>.>\n';
-    const read = watchedReading(paragraphs, () => {});
+    const read = watchedReading(paragraphs);
     assert.equal(where(find(read, tag('b'))), span(paragraphs, '<b | first>'), 'the first paragraph');
     assert.equal(where(find(read, tag('i'))), span(paragraphs, '<i | second>'), 'the second paragraph');
     assert.equal(where(find(read, (n) => n.type === 'paragraph', 1)), span(paragraphs, 'Two <i | second>.'), 'the second paragraph itself');
@@ -193,7 +202,7 @@ export async function run() {
   // ── What the grammar builds: a ^{…} and an escape error, and the words between them ──
   {
     const source = 'So <aside | x^{2} and <b | y>, \\q <i | z>>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('sup'))), span(source, '^{2}'), 'the ^{…} the grammar built');
     assert.equal(where(find(read, text('2'))), span(source, '2'), 'its words');
     assert.equal(where(find(read, (n) => n.type === 'enscribeParseError')), span(source, '\\q'), 'the escape error');
@@ -205,7 +214,7 @@ export async function run() {
   // ── An unclosed tag in a quotation: what it took, read again as flow ──
   {
     const source = '> <aside | x\n> <b | y>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('b'))), span(source, '<b | y>'), 'a tag on the quotation\'s second line');
     console.log('PASS: content-places — the recovery places what an unclosed tag took, on later lines too');
   }
@@ -213,7 +222,7 @@ export async function run() {
   // ── Part of a tab: a list item takes two of its columns, and the rest is kept as spaces ──
   {
     const source = '- a\n\n\t<aside | b\n\t\tc <b | d>>\n';
-    const read = watchedReading(source, () => {});
+    const read = watchedReading(source);
     assert.equal(where(find(read, tag('b'))), span(source, '<b | d>'), 'a tag after a tab the item took part of');
     console.log('PASS: content-places — the spaces left of a tab stand where the tab stands');
   }
@@ -252,16 +261,16 @@ export async function run() {
   // ── A line that holds only what is left of a tab (review, 1b) ──
   {
     const quoted = '> <aside |\n> one\n>\t\n> two <b | x>>\n';
-    assert.equal(where(find(watchedReading(quoted, () => {}), tag('b'))), span(quoted, '<b | x>'), 'after a quoted line that holds only part of a tab');
+    assert.equal(where(find(watchedReading(quoted), tag('b'))), span(quoted, '<b | x>'), 'after a quoted line that holds only part of a tab');
     const listed = '- <aside |\n  a\n\t\n  b <b | x>>\n';
-    assert.equal(where(find(watchedReading(listed, () => {}), tag('b'))), span(listed, '<b | x>'), 'after a list item\'s line that holds only part of a tab');
+    assert.equal(where(find(watchedReading(listed), tag('b'))), span(listed, '<b | x>'), 'after a list item\'s line that holds only part of a tab');
     console.log('PASS: content-places — a line that holds only part of a tab keeps its place in the record');
   }
 
   // ── The opener the recovery reads ahead of an unclosed tag's content stands where the opener does (review, 1e) ──
   {
     const source = 'One.\n\n<b | x\n===\n';
-    const heading = find(watchedReading(source, () => {}), (n) => n.type === 'heading');
+    const heading = find(watchedReading(source), (n) => n.type === 'heading');
     assert.ok(heading, 'the unclosed tag\'s line and the rule under it read as a heading');
     assert.equal(where(heading), span(source, '<b | x\n==='), 'the heading begins where the opener does');
     console.log('PASS: content-places — what the recovery reads ahead of the content stands where the opener does');
@@ -284,14 +293,14 @@ export async function run() {
   {
     const lines = Array.from({ length: 200 }, (_, i) => `Line ${i}.`).join('\n');
     const source = `<aside>\n<code | x>\n${lines}\n</aside>\n`;
-    const code = find(watchedReading(source, () => {}), tag('code'));
+    const code = find(watchedReading(source), tag('code'));
     assert.equal(code?.contentPlaces?.length, 1, `one entry for one line of words, not ${code?.contentPlaces?.length}`);
     console.log('PASS: content-places — a record holds its own words\' lines only');
   }
 
   // ── The check on every stored document ──
   // Each tag's words, sliced at the places its record gives, are exactly the words the parser kept, at every depth:
-  // watched as each tree is read, in the text it was read from, before the reading moves it and reads its words (it
+  // each level as its parse leaves it, in the text it was read from, before the reading moves it and reads its words (it
   // takes a prose tag's record off with them). A space may stand on a tab (the part of a tab a list item or quotation
   // did not take). After the reading, in the file: every tag at every depth begins and ends where its signs stand, a
   // tag whose words are not read keeps a record that slices them from the file, and every place is the file's own
@@ -306,13 +315,14 @@ export async function run() {
     for (const file of files) {
       const source = readFileSync(file, 'utf8');
       const name = file.split('/').slice(-2).join('/');
-      const tree = watchedReading(source, (node, words, text, place) => {
+      levels(source, (node, words, text, place) => {
         tags += 1;
         if (!place) { differ.push(`${name}: <${node.tagname ?? node.type}> has no record of where its words stand`); return; }
         const found = wordsAgainst(text, words, place);
         characters += found.characters;
         for (const d of found) differ.push(`${name}: <${node.tagname ?? node.type}> ${d}`);
       });
+      const tree = watchedReading(source);
       for (const n of nodes(tree)) {
         for (const p of [n.position?.start, n.position?.end]) {
           if (!p) continue;

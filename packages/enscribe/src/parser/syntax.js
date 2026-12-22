@@ -1359,9 +1359,15 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
         // subtokenize algorithm accounts for the boundary.
         effects.enter('lineEnding')
         effects.consume(code)
-        effects.exit('lineEnding')
+        const ending = effects.exit('lineEnding')
         prevWasSlash = false  // whitespace clears the slash tracking
-        return scanOpenAttrs
+        // Where the next line's own text begins is known only when its first character comes, after a quotation's
+        // `>` or a list item's indent (as for a short tag's lines, lineEndingInRaw). The line ending carries it, for
+        // the places of the opening's parts (from-markdown.js, openerPieces; #815).
+        return function openLineStart(c) {
+          ending._enscribeNextLine = self.now()
+          return scanOpenAttrs(c)
+        }
       }
       if (code === PIPE) return nok(code)
       if (code === BACKSLASH) {

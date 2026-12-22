@@ -23,6 +23,7 @@ enscribe_attributes:
     maps_to: class
   positional:
     - name: format
+      kind: word
       values: [csv, tsv, json, other]
       notes: |
         The format word — the canonical way to name the payload language

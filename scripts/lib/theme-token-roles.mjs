@@ -50,6 +50,17 @@ export const ROLES = {
   'callout-warning-accent': 'accent',
   'callout-caution-accent': 'accent',
 
+  // The source's parts (#815): the grey behind a tag is a surface; the brackets and a comment are text, darker than the
+  // text in light and brighter in dark; signs and a warning are accents; the rest follow the tokens they name.
+  'source-tag-bg': 'surface',
+  'source-bracket': 'text',
+  'source-comment': 'text',
+  'source-sign': 'accent',
+  'source-warning': 'accent',
+  'source-words': 'alias',
+  'source-address': 'alias',
+  'source-error': 'alias',
+
   'border': 'border',
   'border-strong': 'border',
   'border-subtle': 'border',
@@ -251,6 +262,13 @@ export function contrastReport(palette) {
     ...['note', 'info', 'tip', 'warning', 'caution'].map((t) => [
       `text-primary / callout-${t}-bg`, p('text-primary'), p(`callout-${t}-bg`), 4.5,
     ]),
+    // The source's parts (#815): text-sized, so AA, on the page and on the grey behind a tag.
+    ...[['source-bracket', 'source-bracket'], ['source-sign', 'source-sign'], ['source-comment', 'source-comment'],
+      ['source-warning', 'source-warning'], ['text-primary', 'text-primary'], ['link', 'link'], ['error', 'error']]
+      .flatMap(([label, token]) => [
+        [`${label} / bg`, p(token), p('bg'), 4.5],
+        [`${label} / source-tag-bg`, p(token), p('source-tag-bg'), 4.5],
+      ]),
     // The invisible-border bug, encoded: rules must be perceptible against the page.
     ['border / bg', p('border'), p('bg'), 1.3],
     ['border-strong / bg', p('border-strong'), p('bg'), 1.5],

@@ -21,6 +21,7 @@ enscribe_attributes:
     maps_to: class
   positional:
     - name: engine
+      kind: word
       values: [mermaid, abc]
       notes: |
         The diagram engine — the language that renders the body. The

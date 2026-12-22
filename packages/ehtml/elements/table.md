@@ -16,6 +16,7 @@ enscribe_attributes:
     maps_to: class
   positional:
     - name: format
+      kind: word
       values: [csv, tsv, json, yaml, md]
       notes: |
         The format word names the language the rows are written in. `md` is a

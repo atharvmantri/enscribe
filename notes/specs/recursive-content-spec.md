@@ -158,6 +158,8 @@ The record is counted in the frame the tag was read in. A tag read from the file
 
 Each reading moves what it made into the frame of the words it read, and those words are already in the frame of the tag that holds them. So each level maps into its parent, and a node three tags deep stands in the file.
 
+**A node's constructs are places too.** A node keeps its parts as a list, `constructs` (`source-constructs.md`): a tag's brackets, name, settings and bar, recorded by the grammar; Markdown's marks, recorded from micromark's tokens. Each entry's `start` and `end` are places, and the one function moves them with the node's `position`. A piece the grammar builds counts its constructs in the tag's words, as it counts its place.
+
 **What the grammar builds is placed in the words.** Before the words are read, the grammar builds some pieces out of them: a `^{…}` or `_{…}`, and an escape error. These carry places counted in the tag's words, and a `^{…}` or `_{…}` carries its own `contentPlaces` counted in them too. The reading moves them with the rest. In a mixed array, a string of words begins where the piece before it ends.
 
 **Held by a check on every stored document.** For each tag that this plugin's reading reaches in each stored document, at every depth, its words, sliced at the places its record gives in the text it was read from, are exactly the words the parser kept; after the reading every tag stands on its signs in the file, and a tag that keeps its record slices its words from the file. A minipage's box and a `<table md>`'s rows are read in a run of their own, and are held by cases of their own.
