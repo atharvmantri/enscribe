@@ -130,6 +130,7 @@ import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
 import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf } from './plugins/normalize-to-canonical.js';
+import { sourceConstructs } from './lib/source-constructs.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
 import { enscribeConfigDiscovery } from './plugins/config-discovery.js';
 import { enscribeArticleStructuring } from './plugins/article-structuring.js';
@@ -253,6 +254,7 @@ import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_C
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
+export { sourceConstructs } from './lib/source-constructs.js';   // the source's parts, for its colours (#815)
 export { readLinkTarget, contentAttributesOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
@@ -1393,6 +1395,28 @@ export function buildReadingPipeline(options = {}) {
  */
 export function buildRenderingPipeline(options = {}) {
   return unified().use(remarkParse).use(languageParser()).use(enscribeRendering, options);
+}
+
+/**
+ * The parts of a source, for its colours (delivery-modes.md, "One control"; source-constructs.md): the reading stage on
+ * `source` alone, then one walk of what it made. What a minipage's box and a `<table md>` hold is read by the same
+ * stage. Nothing is fetched.
+ *
+ * @param {string} source
+ * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ * @returns {Array<{ kind: string, from: number, to: number }>} offsets in `source`, in its order
+ */
+export function readSourceConstructs(source, options = {}) {
+  const processor = buildReadingPipeline(options);
+  // A box's words are parsed, placed in the file, then read: the order the render's own box takes (its minipage
+  // step), since the one mover moves only what is not read yet.
+  const read = (text, places) => {
+    const file = new VFile({ value: text });
+    const tree = processor.parse(file);
+    placeIn(tree.children, places);
+    return processor.runSync(tree, file);
+  };
+  return sourceConstructs(readSource(source, options, processor).tree, { read });
 }
 
 /**

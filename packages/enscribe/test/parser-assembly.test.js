@@ -65,7 +65,8 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 // ─── Every assembly uses it ───────────────────────────────────────────────────────────────
 //
 // Every `.use(remarkParse)` chain in src/ continues with the statement handed the language's facts —
-// `.use(languageParser(…))`, or `.use(enscribeInterpreter, …)`, which registers it itself — and no
+// `.use(languageParser(…))`, or `.use(enscribeInterpreter, …)` or `.use(enscribeReading, …)`, which register it
+// themselves (the reading is the interpreter's first stage, pipeline.md) — and no
 // file attaches remark-math, remark-gfm or remarkEnscribe on its own, or calls enscribeParser outside
 // languageParser. The sites are named, so that a new one is added here on purpose.
 {
@@ -84,7 +85,7 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
       assert.equal(calls, 0, `${rel}: calls enscribeParser() — assemble through languageParser()`);
     }
     for (const m of code.matchAll(/\.use\(\s*remarkParse\s*\)\s*\.use\(\s*([A-Za-z]+)/g)) {
-      assert.ok(m[1] === 'languageParser' || m[1] === 'enscribeInterpreter',
+      assert.ok(m[1] === 'languageParser' || m[1] === 'enscribeInterpreter' || m[1] === 'enscribeReading',
         `${rel}: a parser assembled with .use(remarkParse).use(${m[1]}…) — use languageParser()`);
       sites[rel] = (sites[rel] ?? 0) + 1;
     }
@@ -92,8 +93,9 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
   }
   assert.deepEqual(sites, {
     // buildEnscribePipeline, the inner (recursive-content) processor, the recovery processor, and
-    // registersOnParser (lift's first parse, and the gate's steps in canonicalizeTree)
-    'interpreter/index.js': 4,
+    // registersOnParser (lift's first parse, and the gate's steps in canonicalizeTree), and the
+    // reading and the rendering alone (buildReadingPipeline, buildRenderingPipeline; #815)
+    'interpreter/index.js': 6,
     // the interpreter's own registration on the outer processor
     'interpreter/index.js (this.use)': 1,
     // the table-cell parser and its inner processor
@@ -101,7 +103,7 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
     // the strict modes' registers-off processor
     'interpreter/lib/strict-mode.js': 1,
   }, 'the parser assemblies in src/');
-  console.log('PASS: every parser assembly in src/ uses languageParser() (7 sites, named)');
+  console.log('PASS: every parser assembly in src/ uses languageParser() (9 sites, named)');
 }
 
 // ─── Each assembly reads a tag that sits in a line as the document does ────────────────────

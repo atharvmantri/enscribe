@@ -165,6 +165,20 @@ const shorthandRegistry = createShorthandRegistry({ reservedNames: RESERVED_NAME
 // structuring routes it to <book-back>, article-structuring to <article-back> —
 // and the JATS exporter projects it to <book-part> (book) or <app> (article).
 // `appendix` is not a reserved name, so unconditional registration is permitted.
+/**
+ * The name the gate gives a tag as its author wrote it: a sign's, an alias's or a shorthand's canonical name, else its
+ * own (#815). The vocabulary is asked about that name, before the gate runs, where a tag is known or not
+ * (source-constructs.md, "an unknown tag"); after it, the handler's lookup asks the same name.
+ *
+ * @param {string} tagname
+ * @returns {string}
+ */
+export function canonicalTagname(tagname) {
+  if (isSigilTagname(tagname)) return SIGIL_TO_TAGNAME[tagname];
+  if (TAGNAME_ALIASES.has(tagname)) return TAGNAME_ALIASES.get(tagname);
+  return shorthandRegistry.map.get(tagname)?.tagname ?? tagname;
+}
+
 shorthandRegistry.register('appendix', {
   tagname: 'book-part',
   kwargs: { type: 'appendix' },
@@ -1526,7 +1540,7 @@ function booleanHome(tagname) {
 }
 
 /** Is `name` a known boolean ON `tagname`? Config: a boolean config kwarg; else: a vocab boolean. */
-function isKnownBoolean(tagname, name) {
+export function isKnownBoolean(tagname, name) {
   if (booleanHome(tagname) === 'config') return isBooleanConfigKwarg(name);
   const attrs = VOCABULARY?.[tagname]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;

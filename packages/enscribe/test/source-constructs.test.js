@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { readSource, sourceConstructs, liftToCanonicalMdast } from '../src/interpreter/index.js';
+import { readSourceConstructs, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const constructsOf = (text) => sourceConstructs(readSource(text).tree);
+const constructsOf = (text) => readSourceConstructs(text);
 const WORDS = new Set(['tag-words', 'tag-code', 'tag-math', 'tag-data', 'tag-language']);
 
 /**
@@ -21,7 +21,7 @@ function marks(text) {
   const all = constructsOf(text);
   const out = [];
   for (const c of all) {
-    if (c.kind === 'error' && /^</.test(text.slice(c.from, c.to))) { out.push([c.from, c.to]); continue; }
+    if (c.kind === 'error' && /^(<|\^\{|_\{)/.test(text.slice(c.from, c.to))) { out.push([c.from, c.to]); continue; }
     if (c.kind !== 'tag') continue;
     const own = all.filter((w) => WORDS.has(w.kind) && w.from >= c.from && w.to <= c.to).sort((a, b) => a.from - b.from)[0];
     if (!own) { out.push([c.from, c.to]); continue; }
@@ -115,7 +115,8 @@ export async function run() {
     ['a reference key', 'See <ref @fig:cup>.', ['bracket:<', 'tag-name:ref', 'reference-key:@fig:cup', 'bracket:>']],
     ['a format word, by the vocabulary', '<table csv | a,b>', ['bracket:<', 'tag-name:table', 'format-word:csv', 'bar:|', 'bracket:>']],
     ['an address, by the vocabulary', 'A <a https://x.org | link>.', ['bracket:<', 'tag-name:a', 'address:https://x.org', 'bar:|', 'bracket:>']],
-    ['a word a tag lists as a flag', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'flag:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
+    ['a positional word the vocabulary does not describe is a format word', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'format-word:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
+    ['a word a tag lists as a flag, written bare', '<details open | x>', ['bracket:<', 'tag-name:details', 'flag:open', 'bar:|', 'bracket:>']],
     ['a quoted value, its marks with it', '<fig caption="A | b" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:caption', 'setting-value:"A | b"', 'bar:|', 'bracket:>']],
     ['a self-closing tag', '<fig src=a.png />', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:a.png', 'bracket:/>']],
     ['signs', '<# Title #> and <$ x $> and <^ note> and x^{2}', ['sign:<#', 'sign:#>', 'sign:<$', 'sign:$>', 'sign:<^', 'bracket:>', 'sign:^{', 'sign:}']],
@@ -198,7 +199,7 @@ export async function run() {
       'format-word': (s) => /^[^\s|>]+$/.test(s),
       address: (s) => /^[^\s|>]+$/.test(s),
       bar: (s) => /^\\?\|$/.test(s),
-      'md-mark': (s) => /^(\*+|_+|~+|#+|[-*+]|\d+[.)]|>|\||:?-+:?|`+|\$+|=+|\[\^|\]|\[[ xX]\])$/.test(s),
+      'md-mark': (s) => /^(\*+|_+|~+|#+|[-*+]|\d+|[.)]|>|\||:?-+:?|:|`+|\$+|=+|\[\^|\[|\]|\[[ xX]\])$/.test(s),
       escape: (s) => /^\\[!-/:-@[-`{-~]$/.test(s),
       comment: (s) => /^<!--/.test(s),
       error: (s) => /^(<|\\|\^|_)/.test(s),

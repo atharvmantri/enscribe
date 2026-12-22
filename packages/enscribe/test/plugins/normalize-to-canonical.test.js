@@ -73,7 +73,9 @@ export function run() {
     // Archival eHTML shape: the two lifted trees must be structurally identical
     // (position metadata aside). serializeCanonical is a pure function of the
     // tree, so identical trees ⇒ identical archival source.
-    const stripPos = (n) => JSON.stringify(n, (k, v) => (k === 'position' ? undefined : v));
+    // Places are left out: a node's `position`, its parts' (`constructs`) and its words' (`contentPlaces`), which say
+    // where the two spellings stand, not what they are.
+    const stripPos = (n) => JSON.stringify(n, (k, v) => (['position', 'constructs', 'contentPlaces'].includes(k) ? undefined : v));
     const firstFig = (tree) => {
       let found = null;
       (function walk(nodes) {
