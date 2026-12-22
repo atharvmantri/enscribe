@@ -7,34 +7,33 @@
 // a comment, an error, and a warning for a tag the vocabulary does not know. It reads the source no second time.
 //
 // The vocabulary decides two things: a positional word's kind (its entry's `kind`: `word` or `address`; a word the
-// tag lists as a flag is a flag), and whether a tag is known. A minipage's box and a `<table md>`'s rows hold the
-// author's own Enscribe and Markdown: the walk reads them as the reading reads a tag's words, places what it reads in
-// the file, and walks it. It reads nothing else.
+// tag lists as a flag is a flag), and whether a tag is known. The registry of content handlers decides what a tag's
+// words are (core/dsl-registry.js, HANDLER_WORDS), and a host's format word where its format table changes them
+// (host-accept-sets.js, HOST_FORMAT_WORDS). Where they are the author's own writing that a run of its own reads (a
+// minipage's box, a `<table md>`'s rows), the walk reads them as that run does, places what it reads in the file, and
+// walks it. It reads nothing else, and names no tag (but `list`, below).
 
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { getContentHandler } from '../../core/dsl-registry.js';
-import { canonicalTagname, isKnownBoolean } from '../plugins/normalize-to-canonical.js';
+import { getContentHandler, HANDLER_WORDS } from '../../core/dsl-registry.js';
+import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
+import { canonicalTagname, isKnownBoolean, hostFormatWord } from '../plugins/normalize-to-canonical.js';
 import { LIST_TAGNAME } from '../plugins/list-structuring.js';
 
-/** A tag's words, by what its content handler reads them as. A handler not named here holds another language. */
-const WORDS = {
-  default: 'tag-words',
-  code: 'tag-code', 'code-block': 'tag-code',
-  math: 'tag-math', 'math-display': 'tag-math',
-  csv: 'tag-data', tsv: 'tag-data', table: 'tag-data', library: 'tag-data', dataset: 'tag-data',
-};
-
 /**
- * What a tag holds when its words are the author's own Enscribe and Markdown, read as a document's are: a minipage's
- * box, a `<table md>`'s rows. Their words are words, and the walk reads them.
+ * What a tag's words are, and the run that reads them if they are the author's own writing read by a run of its own:
+ * its handler's entry (HANDLER_WORDS), or its format word's where its host's format table changes it
+ * (HOST_FORMAT_WORDS).
  */
-function writingIn(node) {
-  if (node.tagname === 'minipage') return 'box';
-  if (node.tagname === 'table' && node.positional?.[0] === 'md') return 'rows';
-  return null;
+function wordsOf(node) {
+  const byFormat = HOST_FORMAT_WORDS.get(canonicalTagname(node.tagname))?.get(hostFormatWord(node));
+  return byFormat ?? HANDLER_WORDS.get(node.contentHandler ?? getContentHandler(node.tagname));
 }
 
-/** Whether a tag is known: the vocabulary has the name the gate gives it, or it is the list the list step reads. */
+/**
+ * Whether a tag is known: the vocabulary has the name the gate gives it. One exception: `<list>`, which authors write,
+ * has no entry, and the list step turns it into Markdown's list before the vocabulary is asked, so the walk asks the
+ * list step's own name, as the render does. It goes when the vocabulary has an entry for `list` (#873).
+ */
 function known(tagname) {
   const name = canonicalTagname(tagname);
   return !!VOCABULARY[name] || name === LIST_TAGNAME;
@@ -62,11 +61,7 @@ export function sourceConstructs(tree, { read } = {}) {
   const add = (kind, from, to) => { if (to > from) out.push({ kind, from, to }); };
   const span = (kind, start, end) => add(kind, start.offset, end.offset);
 
-  function words(node) {
-    if (writingIn(node)) return 'tag-words';
-    const handler = node.contentHandler ?? getContentHandler(node.tagname);
-    return WORDS[handler] ?? 'tag-language';
-  }
+  const words = (node) => `tag-${wordsOf(node).words}`;
 
   function positional(node, part) {
     const name = canonicalTagname(node.tagname);
@@ -77,11 +72,11 @@ export function sourceConstructs(tree, { read } = {}) {
     return entry?.enscribe_attributes?.positional?.[part.n]?.kind === 'address' ? 'address' : 'format-word';
   }
 
-  /** What a box or a `<table md>` holds, read and placed in the file, then walked. */
+  /** What the author wrote in a tag whose words a run of its own reads (a box, a `<table md>`), read, placed, walked. */
   function inside(node) {
-    const what = writingIn(node);
-    if (!read || !what || typeof node.content !== 'string' || !node.contentPlaces) return;
-    const tree = read(node.content, node.contentPlaces, what);
+    const { run } = wordsOf(node);
+    if (!read || !run || typeof node.content !== 'string' || !node.contentPlaces) return;
+    const tree = read(node.content, node.contentPlaces, run);
     for (const child of tree.children ?? []) walk(child);
   }
 

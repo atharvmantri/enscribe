@@ -1436,7 +1436,7 @@ const FORMAT_WORD_HOSTS = ['table', 'diagram', 'library', 'display-math'];
 // Returns null when no format word is present (the host uses its default —
 // e.g. a `<table>` with no format word, the raw-HTML escape hatch). If a handler's format
 // accessor ever changes, update this in lockstep.
-function hostFormatWord(node) {
+export function hostFormatWord(node) {
   const positional = node.positional?.[0];
   if (positional != null && positional !== '') return positional;
   if (node.tagname === 'library') {

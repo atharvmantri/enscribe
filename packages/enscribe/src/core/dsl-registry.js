@@ -142,6 +142,37 @@ export const LANGUAGES = new Map([
 ]);
 
 /**
+ * What each handler's words are, to a reader of the source (the editor's colours; source-constructs.md, "The list the
+ * editor gets"): the author's own Enscribe and Markdown (`words`), `code`, `math`, `data`, or another language
+ * (`language`). Where they are the author's own writing that a run of its own reads, `run` names the run: a minipage's
+ * box (`box`), read in a pipeline run of its own. Every handler above has an entry (checked below): a new language
+ * says what its words are. A host's format word may change them: a `<table md>`'s rows are the author's own, read as a
+ * table's rows (interpreter/lib/host-accept-sets.js, HOST_FORMAT_WORDS, from the table's own format table).
+ */
+export const HANDLER_WORDS = new Map([
+  ['default', { words: 'words' }],
+  ['math', { words: 'math' }],
+  ['math-display', { words: 'math' }],
+  ['code', { words: 'code' }],
+  ['code-block', { words: 'code' }],
+  ['csv', { words: 'data' }],
+  ['tsv', { words: 'data' }],
+  ['table', { words: 'data' }],
+  ['library', { words: 'data' }],
+  ['dataset', { words: 'data' }],
+  ['diagram', { words: 'language' }],
+  ['svg', { words: 'language' }],
+  // The external-library DSLs (mermaid, abc): derived from the registration seeds, as their LANGUAGES rows are.
+  ...deriveDslLanguageEntries().map(([, handler]) => [handler, { words: 'language' }]),
+  ['minipage', { words: 'words', run: 'box' }],
+]);
+
+{
+  const unsaid = [...new Set(LANGUAGES.values())].filter((handler) => !HANDLER_WORDS.has(handler));
+  if (unsaid.length) throw new Error(`dsl-registry: the handler(s) ${unsaid.join(', ')} do not say what their words are (HANDLER_WORDS).`);
+}
+
+/**
  * Look up the content handler for a tag name.
  * Returns the registered handler name for a DSL tag, or `'default'` for
  * any other tag (regular vocabulary, structured-data-containers, or
