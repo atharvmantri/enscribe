@@ -76,6 +76,7 @@ import { run as runDslRegistry } from './dsl-registry.test.js';
 import { run as runHostAcceptSets } from './lib/host-accept-sets.test.js';
 import { run as runMathEnvironments } from './math-environments.test.js';
 import { run as runIdPrefix } from './id-prefix.test.js';
+import { run as runHtmlNames } from './html-names.test.js';
 import { run as runShorthandExpansions } from './lib/shorthand-expansions.test.js';
 import { run as runHtmlTableCells } from './plugins/html-table-cells.test.js';
 import { run as runSmartTypography } from './smart-typography.test.js';
@@ -170,6 +171,7 @@ const suites = [
   ['lib/host-accept-sets',         runHostAcceptSets],
   ['math-environments',            runMathEnvironments],
   ['id-prefix',                    runIdPrefix],
+  ['html-names',                   runHtmlNames],
   ['lib/shorthand-expansions',     runShorthandExpansions],
   ['lib/registry',                 runRegistry],
   ['lib/walk-normalize',           runWalkNormalize],

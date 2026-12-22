@@ -1,5 +1,6 @@
 ---
 semantic_role: doi
+html_name: emd-doi
 category: metadata
 semantic_family: quotation-and-sourcing
 html_output:

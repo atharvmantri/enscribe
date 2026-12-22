@@ -1,5 +1,6 @@
 ---
 semantic_role: name
+html_name: emd-name
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

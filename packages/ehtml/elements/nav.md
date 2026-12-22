@@ -1,5 +1,6 @@
 ---
 semantic_role: navigation
+html_name: emd-nav
 category: navigation
 semantic_family: structural-scaffolding
 html_output:

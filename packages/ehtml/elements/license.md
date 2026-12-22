@@ -1,5 +1,6 @@
 ---
 semantic_role: license
+html_name: emd-license
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

@@ -1,5 +1,6 @@
 ---
 semantic_role: p
+html_name: p
 category: block-prose
 semantic_family: primary-prose
 html_output:

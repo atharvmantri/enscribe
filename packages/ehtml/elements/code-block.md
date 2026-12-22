@@ -1,5 +1,6 @@
 ---
 semantic_role: code-block
+html_name: emd-code-block
 category: code
 id_prefix: code
 semantic_family: notation
