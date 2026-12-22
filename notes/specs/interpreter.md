@@ -1044,7 +1044,8 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    has, in one shared function (`rowLengthFlags`, `lib/table-rows.js`): the row keeps its values,
    and rows are counted from 1, the header row first, blank lines not counted. Every error the
    reader reports (Papa Parse's `MissingQuotes`, `InvalidQuotes`; a JSON or YAML text it cannot
-   read, or of another shape), a file that cannot be had, data that holds nothing, and no format,
+   read, or of another shape), a value that starts with a space and then a quote (whose quotes the
+   page shows as text, #271), a file that cannot be had, data that holds nothing, and no format,
    are said in the words `table.md` lists. When no rows could be had, `_parsedCells.unread` is true
    and the table carries only its flags.
 

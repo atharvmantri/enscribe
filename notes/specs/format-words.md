@@ -106,8 +106,9 @@ content from a file says, beside each format word, the file endings that name it
 `TABLE_LANGUAGES` gives `csv` `.csv`, `tsv` `.tsv`, `json` `.json`, `yaml` `.yaml` and `.yml`. A tag
 that loads a data file and names no format takes the format its file's ending names, through one
 function (`formatOfFile`), for every tag that loads a data file (a table, and a dataset kept in a
-file that a table uses). The step that loads the file gets no list of its own. An ending the map
-does not hold is no format: the tag is flagged and warned about.
+file that a table uses). The step that loads the file gets no list of its own. The ending is read
+without regard to case, from the name's path (a web address's `?` and `#` parts are not the name).
+An ending the map does not hold is no format: the tag is flagged and warned about.
 
 These per-host accept-sets are mirrored in one lookup (`HOST_ACCEPT_SETS` in
 `interpreter/lib/host-accept-sets.js`) so the system can ask "does host H admit
