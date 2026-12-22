@@ -110,6 +110,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { unified } from 'unified';
+import { VFile } from 'vfile';
 import remarkParse from 'remark-parse';
 import { enscribeParser } from '../parser/index.js';
 // Relative path import: @enscribejs/enscribe/parser does not re-export this module via
@@ -564,6 +565,20 @@ function replaceDslContractsWithSvg(node, dsl) {
  * read from the statement itself: its last register is Enscribe's.
  * @param {import('unified').Processor} processor
  */
+/**
+ * The inner reader: what reads a tag's words again (remarkRecursiveContent), and a tagged Markdown table's rows (the
+ * gate). The parser's registers in their one order, and no code by indentation: an indented body re-parses its inner
+ * constructs (Slice 4, #279's replacement). Both stages build one.
+ */
+function innerReader() {
+  const disableCodeIndented = function () {
+    const data = this.data();
+    data.micromarkExtensions ??= [];
+    data.micromarkExtensions.push({ disable: { null: ['codeIndented'] } });
+  };
+  return unified().use(remarkParse).use(languageParser()).use(disableCodeIndented);
+}
+
 function refuseOwnParser(processor) {
   const plugins = enscribeParser().plugins.map((entry) => (Array.isArray(entry) ? entry[0] : entry));
   const at = (plugin) => processor.attachers.findIndex(([attached]) => attached === plugin);
@@ -599,30 +614,20 @@ function refuseOwnParser(processor) {
  * @param {'off'|'sigil'|'canonical'} [options.strictMode='off'] Strictness register switch (#36). Each value names the loosest register still interpreted. 'off' (default) interprets all three registers — today's behavior, byte-identical. 'sigil' turns the markdown register off: `*`, `#`, `-`, `>`, `` ` ``, `[](…)`, `$…$` pass through as literal characters (no escaping) while canonical tags and sigils stay live everywhere, including inside tag pipe bodies; would-be-markdown text is flagged with a visible lint. 'canonical' turns markdown AND sigils off (`<# #>`, `<$ $>`, `<->`, `<*>` also literal), leaving only canonical named tags — the canonical `<li>` and the `^{}`/`_{}` shortcuts stay live; would-be-markdown and would-be-sigil text is flagged. The flag CSS is injected only for a non-`off` rung. Native inferences (blank-line→paragraph, section nesting) stay on in all states. eHTML / JATS are unaffected. Also settable per-document via `<config strict-mode=…>`; the option wins.
  */
 export function enscribeInterpreter(options = {}) {
-  // embedResources is the global embed/external switch for the two resources
-  // enscribe would otherwise inline (fonts, KaTeX CSS); default false → link
-  // externally (lean output, the Quarto pattern). Each per-resource option below
-  // overrides it when set explicitly. hoverPreviewMode and dslMode are NOT driven
-  // by it — they keep their own defaults; the browser entry (src/browser.js) sets
-  // those to 'link' / 'live-link' for client-side use.
-  const embed = options.embedResources ?? false;
-  const fontsMode = options.documentFontsCss ?? (embed ? 'inline' : 'link');
-  const cssMode = options.katexCss ?? (embed ? 'inline' : 'link');
-  const hoverMode = options.hoverPreviewMode ?? 'inline';
-  const assetsDir = options.assetsDir ?? null;
-  // Phase 8 Slice 1: table-of-contents. false (default) / true / 'auto'
-  // (show only past a few top-level sections). Off → applyToc is a no-op.
-  const tocOption = options.toc ?? false;
-  // Opt-in single-chapter PAGING (Slice C). Default OFF — a book + ToC renders as
-  // one scrolling document with chapter-navigation chrome (the reading interface);
-  // `chapterNav: true` swaps in the paging script. The `=== true` gate below depends
-  // on this staying a raw read (undefined unless the caller opts in).
-  const chapterNavOption = options.chapterNav;
-  // #54: smart typography — display-projection punctuation (curly quotes, dashes,
-  // ellipses) on the HTML side only. On by default; `smartTypography: false` opts
-  // out. Never touches the canonical AST / `.emd` / JATS (see smart-typography.js).
-  const smartTypoOption = options.smartTypography;
+  // The two named stages, one after the other (pipeline.md, "Stages 1 and 2: the reading"): the reading, which
+  // the editor's colours run alone (readSource), then the rendering.
+  this.use(enscribeReading, options);
+  this.use(enscribeRendering, options);
+}
 
+/**
+ * The reading (pipeline.md, "Stages 1 and 2: the reading"): the parser's registers, the document's strictness, the
+ * always-render recovery of an unclosed tag, and the reading of each tag's words. The interpreter runs it first; it
+ * runs alone where only the source's shape is wanted (readSource). It reads the text it is given and nothing else.
+ *
+ * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ */
+export function enscribeReading(options = {}) {
   // The parser's registers, in their one order (enscribeParser, parser/index.js): remark-math so
   // top-level bare $...$ is tokenized (G3), remark-gfm so top-level bare pipe tables are (footnotes,
   // strikethrough, autolinks and tasklists come with it; AUD-20, Option A), then Enscribe's own
@@ -646,12 +651,7 @@ export function enscribeInterpreter(options = {}) {
   // on — not gated on strict mode. The sigil/canonical processors below already disable
   // codeIndented via disableMarkdownIdioms (DISABLED_IDIOMS includes it), so only the
   // default innerProcessor needs this.
-  const disableCodeIndented = function () {
-    const data = this.data();
-    data.micromarkExtensions ??= [];
-    data.micromarkExtensions.push({ disable: { null: ['codeIndented'] } });
-  };
-  const innerProcessor = unified().use(remarkParse).use(languageParser()).use(disableCodeIndented);
+  const innerProcessor = innerReader();
 
   // #36 strict mode: the registers-OFF processors, one per non-`off` rung.
   //   sigilProcessor    — markdown idioms disabled; the enscribe extension intact
@@ -691,6 +691,42 @@ export function enscribeInterpreter(options = {}) {
   //    Each content it parses is recovered as the document was (step 0.5): an unclosed tag inside
   //    a tag's content flags at its opener and the rest of that content renders (#562).
   this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed, contentAttributesOf });
+}
+
+/**
+ * The rendering: everything after the reading (pipeline.md, stages 3 to 6), to the page's HTML. It expects a tree
+ * the reading made, and the file the reading ran on.
+ *
+ * @param {object} [options] - enscribeInterpreter's
+ */
+export function enscribeRendering(options = {}) {
+  // embedResources is the global embed/external switch for the two resources
+  // enscribe would otherwise inline (fonts, KaTeX CSS); default false → link
+  // externally (lean output, the Quarto pattern). Each per-resource option below
+  // overrides it when set explicitly. hoverPreviewMode and dslMode are NOT driven
+  // by it — they keep their own defaults; the browser entry (src/browser.js) sets
+  // those to 'link' / 'live-link' for client-side use.
+  const embed = options.embedResources ?? false;
+  const fontsMode = options.documentFontsCss ?? (embed ? 'inline' : 'link');
+  const cssMode = options.katexCss ?? (embed ? 'inline' : 'link');
+  const hoverMode = options.hoverPreviewMode ?? 'inline';
+  const assetsDir = options.assetsDir ?? null;
+  // Phase 8 Slice 1: table-of-contents. false (default) / true / 'auto'
+  // (show only past a few top-level sections). Off → applyToc is a no-op.
+  const tocOption = options.toc ?? false;
+  // Opt-in single-chapter PAGING (Slice C). Default OFF — a book + ToC renders as
+  // one scrolling document with chapter-navigation chrome (the reading interface);
+  // `chapterNav: true` swaps in the paging script. The `=== true` gate below depends
+  // on this staying a raw read (undefined unless the caller opts in).
+  const chapterNavOption = options.chapterNav;
+  // #54: smart typography — display-projection punctuation (curly quotes, dashes,
+  // ellipses) on the HTML side only. On by default; `smartTypography: false` opts
+  // out. Never touches the canonical AST / `.emd` / JATS (see smart-typography.js).
+  const smartTypoOption = options.smartTypography;
+
+  // The gate reads a tagged Markdown table's rows with the inner reader (#478), as the reading reads a tag's words.
+  const innerProcessor = innerReader();
+
 
   // 1.2 (#408): the universal child-relative src rebase. Runs after recursive-content
   //     (a child's nested tags exist as nodes) and before the gate (nothing downstream
@@ -1335,6 +1371,43 @@ export function enscribeInterpreter(options = {}) {
  */
 export function buildEnscribePipeline(options = {}) {
   return unified().use(remarkParse).use(enscribeInterpreter, options);
+}
+
+/**
+ * The reading alone (pipeline.md, "Stages 1 and 2: the reading"): a processor whose run is the reading stage of the
+ * interpreter, and no more. `buildRenderingPipeline` is the rest; together they are `buildEnscribePipeline`.
+ *
+ * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ * @returns {import('unified').Processor}
+ */
+export function buildReadingPipeline(options = {}) {
+  return unified().use(remarkParse).use(enscribeReading, options);
+}
+
+/**
+ * The rendering alone: a processor that runs the rest of the pipeline on a tree the reading made, and writes the page.
+ * Give it the file the reading ran on: the reading leaves on it what the rendering reads (the document's strictness).
+ *
+ * @param {object} [options] - enscribeInterpreter's
+ * @returns {import('unified').Processor}
+ */
+export function buildRenderingPipeline(options = {}) {
+  return unified().use(remarkParse).use(languageParser()).use(enscribeRendering, options);
+}
+
+/**
+ * Read a source as the page reads it, and stop: the reading stage on `source` alone. It follows no include and fetches
+ * nothing. What the editor's colours come from (sourceConstructs; delivery-modes.md, "One control").
+ *
+ * @param {string} source
+ * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ * @param {import('unified').Processor} [processor] - a reading pipeline already built (buildReadingPipeline)
+ * @returns {{ tree: import('mdast').Root, file: import('vfile').VFile }}
+ */
+export function readSource(source, options = {}, processor = buildReadingPipeline(options)) {
+  const file = new VFile({ value: source });
+  const tree = processor.runSync(processor.parse(file), file);
+  return { tree, file };
 }
 
 /**
