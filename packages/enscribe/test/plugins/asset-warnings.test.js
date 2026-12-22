@@ -37,9 +37,10 @@ const plain = (s) => s
   .replace(/&#x3C;/g, '<').replace(/&#x26;/g, '&').replace(/&quot;/g, '"')
   .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/→/g, '-->');
 
+// The page's warnings, wherever they are: a declaration's warning goes to the top of the body, or of the
+// document when it has no body.
 function warningsOnPage(html) {
-  const body = html.slice(html.indexOf('<article-body>'));
-  return [...body.matchAll(/<div class="enscribe-asset-error"[^>]*?role="alert"(?: data-ref="[^"]*")?>([\s\S]*?)<\/div>/g)]
+  return [...html.matchAll(/<div class="enscribe-asset-error"[^>]*?role="alert"(?: data-ref="[^"]*")?>([\s\S]*?)<\/div>/g)]
     .map((m) => plain(m[1]).replace(/^⚠ /, ''));
 }
 

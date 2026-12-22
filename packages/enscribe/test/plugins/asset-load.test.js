@@ -523,7 +523,8 @@ export function run() {
       const t = { type: 'root', children: [n] };
       const f = mkFile();
       enscribeAssetResolution()(t, f);
-      return { tag: t.children[0].tagname, msg: t.children[0].kwargs?.message, warned: f._warnings.some((w) => /asset-load: <.* src=/.test(w)) };
+      // #862: the warning's message is the flag's own words, said once (no message of the caller's own beside it).
+      return { tag: t.children[0].tagname, msg: t.children[0].kwargs?.message, warned: f._warnings.filter((w) => /^could not resolve asset reference x: <[a-z-]+ src="x">: file-path src is not loaded/.test(w)).length === 1 && f._warnings.length === 1 };
     };
     const family = ['code-block', 'diagram', 'code'].map(flagOf);
     assert.ok(family.every((r) => r.tag === '__asset-error'), 'uniformity: all three convert to __asset-error');
@@ -544,9 +545,9 @@ export function run() {
     const flags = tree.children.filter((n) => n?.tagname === '__asset-error');
     assert.equal(flags.length, 1, 'L2: exactly one duplicate flag');
     assert.match(flags[0].kwargs.message, /both a src= and an inline base64 body.*external src wins/, 'L2: the flag names src-wins over the body');
-    // Channel 2: the CLI/console warning.
-    assert.ok(file._warnings.some((w) => /<fig #fig:both> declares both src= and a base64 body/.test(w)),
-      'L2: a warning names the src+body conflict (second channel)');
+    // Channel 2: the CLI/console warning, in the flag's words (#862).
+    assert.deepEqual(file._warnings, [flags[0].kwargs.message],
+      'L2: a warning names the src+body conflict in the flag\'s words, once (second channel)');
     console.log('PASS: #413 L2 — a <fig> with both src= and a body keeps the src (first-wins) and flags the ignored body (both channels)');
   }
 
@@ -561,9 +562,9 @@ export function run() {
     // Channel 1: the table node became a visible __asset-error naming the miss.
     assert.equal(tableNode.tagname, '__asset-error', 'L3: the no-format table becomes a visible __asset-error (not raw HTML)');
     assert.match(tableNode.kwargs.message, /neither names a format \(csv\/tsv\/json\/yaml\)/, 'L3: the flag names the missing format (the DATA formats: a dataset holds data)');
-    // Channel 2: the CLI/console warning.
-    assert.ok(file._warnings.some((w) => /neither the table nor the <dataset> names a format/.test(w)),
-      'L3: a warning names the missing format (second channel)');
+    // Channel 2: the CLI/console warning, in the flag's words (#862).
+    assert.ok(file._warnings.filter((w) => /neither names a format \(csv\/tsv\/json\/yaml\)/.test(w)).length === 1,
+      'L3: a warning names the missing format, once (second channel)');
     console.log('PASS: #413 L3 — a dataset→table with no format on either side flags the miss (both channels), never silent raw-HTML');
   }
 
@@ -580,9 +581,9 @@ export function run() {
     assert.equal(tableNode.tagname, '__asset-error', '#478: the table becomes a visible __asset-error');
     assert.match(tableNode.kwargs.message, /holds Markdown rows.*<include src=…>/, '#478: the flag names <include src=…>');
     assert.equal(tableNode.content, null, '#478: the rows are NOT delivered as content');
-    // Channel 2: the warning.
-    assert.ok(file._warnings.some((w) => /the <dataset> holds Markdown rows.*<include src=…>/.test(w)),
-      '#478: a warning names <include src=…> (second channel)');
+    // Channel 2: the warning, in the flag's words (#862).
+    assert.ok(file._warnings.filter((w) => /<dataset> "d" holds Markdown rows.*<include src=…>/.test(w)).length === 1,
+      '#478: a warning names <include src=…>, once (second channel)');
     console.log('PASS: #478 — a <dataset> of Markdown rows is not loaded into a table: flag + warning, naming <include src=…>');
   }
 }

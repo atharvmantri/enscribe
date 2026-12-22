@@ -384,7 +384,8 @@ function stepTwoA() {
     assert.match(images(dot.c[2])[0].c[2][0], /^probe-media\/[0-9a-f]{40}\.png$/, 'the picture the page shows from a data: address, a file beside the output');
     assert.deepEqual(images(bad.c[2]), [], 'a picture the render cannot resolve is not written');
     assert.equal(textOf(bad.c[1]).trim(), 'A bitmap.', 'its caption is');
-    assert.ok(said.some((m) => /^14: pandoc-export: the picture "@fig:bad": unsupported embedded-asset format/.test(m)), JSON.stringify(said));
+    // #862: the render says its asset warning once, at the tag's line, and the export says nothing beside it.
+    assert.deepEqual(said.filter((m) => /@fig:bad/.test(m)), ['14: could not resolve asset reference @fig:bad: unsupported embedded-asset format "bmp" (supported: png, jpg, jpeg, svg, gif, webp)'], JSON.stringify(said));
     assert.equal(reports.filter((r) => r === message('fig-asset')).length, 1, JSON.stringify(reports));
   });
   check('what a figure has that Pandoc\'s figure has not is said: its alignment, its type, its border, and that the render does not number it', () => {
@@ -667,8 +668,10 @@ function theSecondReviewsCases() {
   check('7. code whose dataset the render cannot resolve is said, in the render\'s words', () => {
     const { tree, said, reports } = inDir(ARTICLE('<data>\n<dataset #snip python>\nx = 1\n</dataset>\n</data>\n\n<code-block python src="@snipp" />\n\n<diagram mermaid src="@snip" />'));
     assert.deepEqual(all(tree, 'CodeBlock'), []);
-    assert.equal(said.filter((m) => /^pandoc-export: the code "@snipp"/.test(m)).length, 1, JSON.stringify(said));
-    assert.equal(said.filter((m) => /^pandoc-export: the code "@snip"/.test(m)).length, 1, JSON.stringify(said));
+    // #862: the render says each asset warning once, and the export says nothing beside it.
+    assert.equal(said.filter((m) => m === 'could not resolve asset reference @snipp: no data declared with id "snipp"').length, 1, JSON.stringify(said));
+    assert.equal(said.filter((m) => /^could not resolve asset reference @snip: dataset "@snip" has format "python"/.test(m)).length, 1, JSON.stringify(said));
+    assert.deepEqual(said.filter((m) => /^pandoc-export: the code/.test(m)), [], JSON.stringify(said));
     assert.ok(!reports.includes(message('diagram-src')), 'no row says a diagram was written');
   });
   check('8. LaTeX says what it does not write of a box: its mark, its type (a theorem is amsthm\'s since step 2b, and says nothing)', () => {
@@ -694,7 +697,9 @@ function theSecondReviewsCases() {
     const lost = inDir(ARTICLE('<lost what=table | Gone -- "quoted">')).tree;
     assert.ok(all(lost, 'Str').some((x) => x.c === '--') && all(lost, 'Str').some((x) => x.c === '"quoted"'), JSON.stringify(all(lost, 'Str')));
     const table = inDir(ARTICLE('Alpha.\n\n<table csv src="@nope" caption="Kept" />'));
-    assert.ok(table.said.some((m) => /^pandoc-export: the table: /.test(m) && !/ENOENT/.test(m)), JSON.stringify(table.said));
+    // #862: the render says the table's asset warning once, and the export says nothing beside it.
+    assert.equal(table.said.filter((m) => m === 'could not resolve asset reference @nope: no data declared with id "nope"').length, 1, JSON.stringify(table.said));
+    assert.deepEqual(table.said.filter((m) => /^pandoc-export: the table/.test(m)), [], JSON.stringify(table.said));
   });
   check('11. a link that shows its own address keeps its characters as typed; a link with no words shows its address', () => {
     const body = ARTICLE('See https://example.org/a--b, <a https://example.org/c---d>, <a href=https://example.org/e--f | https://example.org/e--f>, www.example.org/g--h and jo--e@example.org. Not "an--address" <a href=https://example.org/i--j | here--now>.');
