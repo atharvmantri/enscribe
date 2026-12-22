@@ -111,11 +111,28 @@ print(1)
 sign's opener, so it takes an id, classes and attributes as the sign does.
 Its text is the lines between the fences. (#480)*
 
-<code #code:eh-code-block-4>
+<code-block #code:eh-code-block-4>
+```enscribe
+A <b | bold> word.
+```
+</code-block>
+
+<minipage #mp:eh-code-block-4 -numbered>
+```enscribe
+A <b | bold> word.
+```
+</minipage>
+
+*A box whose language is `enscribe` (or `emd`, the file's extension) holds
+Enscribe's own source: the page shows it in the colours the editor shows it
+in, in your own documents as on these pages. A box with no language, or
+another language's, stays plain. (#17)*
+
+<code #code:eh-code-block-5>
 <``` this is all content ```>
 </code>
 
-<minipage #mp:eh-code-block-4 -numbered>
+<minipage #mp:eh-code-block-5 -numbered>
 <``` this is all content ```>
 </minipage>
 

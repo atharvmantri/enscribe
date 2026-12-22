@@ -233,6 +233,31 @@ export async function run() {
     console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting, its escapes as escapes');
   }
 
+  // ── An example of Enscribe in a code box (#17): its words are read as a document of their own, so the editor shows
+  // them as the page will; a box with no word, or another language's, holds code ──
+  {
+    const box = '<code-block enscribe>\n<b | bold> and *x*\n</code-block>\n';
+    const inside = parts(box, new Set(['tag-words', 'tag-code', 'bracket', 'tag-name', 'md-mark']));
+    assert.ok(inside.includes('tag-name:b') && inside.includes('md-mark:*'), `the example's parts are there: ${inside.join(' / ')}`);
+    assert.ok(!inside.some((p) => p.startsWith('tag-code:')), 'and its words are not code');
+    for (const [what, text] of [['no word', '<code-block>\n<b | bold>\n</code-block>\n'], ['python', '<code-block python>\n<b | bold>\n</code-block>\n']]) {
+      const got = parts(text, new Set(['tag-code', 'tag-name']));
+      assert.deepEqual(got.filter((p) => p.startsWith('tag-name:')), ['tag-name:code-block', 'tag-name:code-block'], `${what}: only the box's own name`);
+      assert.ok(got.some((p) => p.startsWith('tag-code:')), `${what}: its words are code`);
+    }
+    assert.ok(parts('A line: <code language=emd><b | x></code>.\n', new Set(['tag-name'])).includes('tag-name:b'), 'a one-line <code> marked emd');
+    console.log('PASS: source-constructs — an example in a box marked enscribe is read as Enscribe; a box with no word, or another language\'s, holds code');
+  }
+
+  // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
+  {
+    const kinds = new Set(['warning']);
+    assert.deepEqual(parts('Before.\n\n<include src=methods.emd />\n\nAfter.\n', kinds), [], 'include is known');
+    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known');
+    assert.deepEqual(parts('A <bogus | x>.\n', kinds), ['warning:bogus'], 'a tag nothing knows still is not');
+    console.log('PASS: source-constructs — include and list are known, by the steps that read them');
+  }
+
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──
   {
     const kinds = new Set(['flag', 'address', 'format-word']);

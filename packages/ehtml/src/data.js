@@ -1954,6 +1954,11 @@ const _code_block = Object.freeze({
         "notes": "A Markdown fence is the same code block. Its first line is read as the\nsign's opener, so it takes an id, classes and attributes as the sign does.\nIts text is the lines between the fences. (#480)\n",
       },
       {
+        "source": "```enscribe\nA <b | bold> word.\n```",
+        "ehtml": "<pre><code class=\"language-enscribe\">A <span class=\"enscribe-source-tag enscribe-source-bracket\">&#x3C;</span><span class=\"enscribe-source-tag enscribe-source-tag-name\">b</span><span class=\"enscribe-source-tag\"> </span><span class=\"enscribe-source-tag enscribe-source-bar\">|</span><span class=\"enscribe-source-tag enscribe-source-tag-words\"> bold</span><span class=\"enscribe-source-tag enscribe-source-bracket\">></span> word.\n</code></pre>",
+        "notes": "A box whose language is `enscribe` (or `emd`, the file's extension) holds\nEnscribe's own source: the page shows it in the colours the editor shows it\nin, in your own documents as on these pages. A box with no language, or\nanother language's, stays plain. (#17)\n",
+      },
+      {
         "source": "<``` this is all content ```>",
         "ehtml": "<pre><code> this is all content </code></pre>",
         "notes": "The no-pipe form: the entire body is opaque content with no language\nextraction.\n",

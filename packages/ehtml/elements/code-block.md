@@ -86,6 +86,18 @@ shorthand_examples:
       A Markdown fence is the same code block. Its first line is read as the
       sign's opener, so it takes an id, classes and attributes as the sign does.
       Its text is the lines between the fences. (#480)
+  - source: |-
+      ```enscribe
+      A <b | bold> word.
+      ```
+    ehtml: |-
+      <pre><code class="language-enscribe">A <span class="enscribe-source-tag enscribe-source-bracket">&#x3C;</span><span class="enscribe-source-tag enscribe-source-tag-name">b</span><span class="enscribe-source-tag"> </span><span class="enscribe-source-tag enscribe-source-bar">|</span><span class="enscribe-source-tag enscribe-source-tag-words"> bold</span><span class="enscribe-source-tag enscribe-source-bracket">></span> word.
+      </code></pre>
+    notes: |
+      A box whose language is `enscribe` (or `emd`, the file's extension) holds
+      Enscribe's own source: the page shows it in the colours the editor shows it
+      in, in your own documents as on these pages. A box with no language, or
+      another language's, stays plain. (#17)
   - source: '<``` this is all content ```>'
     ehtml: '<pre><code> this is all content </code></pre>'
     notes: |
