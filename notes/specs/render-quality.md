@@ -930,9 +930,11 @@ conventional theorem-environment look from mathematical typesetting.
 - **`RQ-THM-S1`** — each theorem-family element renders `display: block` with
   vertical margin, so the statement is set off from body prose rather than
   flowing inline.
-- **`RQ-THM-S2`** — each `.{kind}-label` span renders with prominence
-  (`font-weight: 700`), visually distinguishing the run-in label from the
-  statement body.
+- **`RQ-THM-S2`** — each statement's label (each element the statement handler's
+  `STATEMENT_LABELS` names) renders with prominence (`font-weight: 700`), visually
+  distinguishing the run-in label from the statement body, by one rule whose
+  selector is made from the vocabulary's category of statements (`frameable.md`,
+  "Every exhibit's label has one look").
 
 **Out of spec.** Per-kind theming (coloured rules, background tints); the QED
 mark beyond the literal symbol an author writes in the proof body; italicised

@@ -28,6 +28,7 @@
 
 import rehypeFormat from 'rehype-format';
 import { EXHIBIT_LABELS } from './frameable.js';
+import { STATEMENT_LABELS } from '../handlers/theorem.js';
 
 /**
  * Enscribe custom elements that render INLINE in prose. These — and ONLY these — are presented
@@ -49,11 +50,11 @@ import { EXHIBIT_LABELS } from './frameable.js';
  */
 export const ENSCRIBE_INLINE_ELEMENTS = new Set([
   'inline-math', 'term',
-  // numbering + labels (frameable.js formatLabel emits the exhibits' labels, EXHIBIT_LABELS)
+  // numbering + labels (the exhibits' labels, EXHIBIT_LABELS from frameable.js; the statements', STATEMENT_LABELS from
+  // handlers/theorem.js)
   'section-number', 'equation-number',
   ...EXHIBIT_LABELS,
-  'theorem-label', 'lemma-label', 'corollary-label', 'definition-label', 'example-label',
-  'proposition-label', 'remark-label', 'proof-label', 'axiom-label', 'conjecture-label',
+  ...STATEMENT_LABELS,
   // ToC / nav chrome (lib/toc.js), the margin sidenote (lib/sidenotes.js)
   'toc-num', 'toc-title', 'nav-label', 'book-home-title', 'chapter-arrow', 'sidenote',
   // diagnostics (parser-errors.js, strict-mode.js) and the unlinked cross-ref (ref.js)
