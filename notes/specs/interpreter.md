@@ -2009,7 +2009,10 @@ with a visible error message in a `<td>`.
 
 **Output:** `<pre><code class="language-X" id="Y">content</code></pre>`.
 Id and classes are on `<code>`, not `<pre>`. Language class is prepended to
-any sigil-provided classes.
+any sigil-provided classes. Where the language names Enscribe (`enscribe`,
+`emd`), the class is `language-enscribe` and the content is written in the
+spans of its parts (`source-constructs.md`, "Enscribe's source on a page");
+the text is the same.
 
 ### 7.5 inlineCodeHandler
 
@@ -2018,7 +2021,8 @@ any sigil-provided classes.
 **Input:** `enscribeTag` with `` tagname: '`' ``; opaque content; optional
 `positional[0]` = language.
 
-**Output:** `<code class="language-X" id="Y">content</code>`.
+**Output:** `<code class="language-X" id="Y">content</code>`. Enscribe's own
+source is written as in 7.4; so is a `<code>` whose `language` setting names it.
 
 ### 7.6 Note handlers
 

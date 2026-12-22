@@ -12,6 +12,13 @@ html_output:
     directly, matching the output of markdown backtick spans. The element
     field is used only as a dispatch key for the interpreter.
 enscribe_attributes:
+  positional:
+    - name: language
+      kind: word
+      role: language
+      notes: |
+        The language of the code, emitted as a `language-X` class. `enscribe` (or `emd`) is
+        Enscribe's own source, shown in the editor's colours.
   id:
     maps_to: id
     notes: |

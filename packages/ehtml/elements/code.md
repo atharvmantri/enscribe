@@ -14,9 +14,11 @@ enscribe_attributes:
   kwargs:
     language:
       maps_to: 'class (as language-X)'
+      role: language
       notes: |
         The programming language of the code. Maps to a class like
-        "language-python" for syntax highlighting via shiki/prism.
+        "language-python". `enscribe` (or `emd`) is Enscribe's own source, shown
+        in the editor's colours, with the class `language-enscribe`.
     src:
       notes: |
         An @id reference (#313 consumer wiring) that pulls a stored <dataset>

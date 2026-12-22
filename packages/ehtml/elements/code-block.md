@@ -17,6 +17,15 @@ html_output:
     `<fig caption="…" | <code-block …>>`): a `caption=` or `title=` written on
     one is not shown, and the run says so, and how to write one (#857).
 enscribe_attributes:
+  positional:
+    - name: language
+      kind: word
+      role: language
+      notes: |
+        The language the code is written in, emitted as a `language-X` class on the <code>.
+        `enscribe` (or `emd`, the file's extension: the same) says the box holds Enscribe's
+        own source: the page shows it in the colours the editor shows it in, and the class
+        is `language-enscribe`. A box with no language, or another's, stays plain.
   id:
     maps_to: id
     notes: |
@@ -132,6 +141,14 @@ The fence is the same element. Its first line is read as the sign's opener is, s
 the language, `#id`, `.class` and attributes go there. Its text is the lines between
 the fences. A first line that cannot be read keeps its first word as the language,
 and the run says which words were not read.
+
+## Enscribe's own source
+
+A box whose language is `enscribe` holds Enscribe's own source; `emd`, the file's
+extension, says the same. The page shows such a box in the colours the editor shows it
+in: each tag, sign, setting and mark as Enscribe reads it. Your own documents get the
+colours the same way, by the word. A box with no language, or with another language's,
+stays plain.
 
 ## No-pipe form
 
