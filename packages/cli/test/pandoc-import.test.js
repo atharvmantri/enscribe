@@ -1041,7 +1041,7 @@ export function run_tests() {
     for (const table of ['latex', 'quarto', 'pandoc']) {
       const said = [];
       const tree = convertPandoc({ meta: {}, blocks: ['figures/plot.pdf', 'b.EPS', 'c.ps', 'd.png', 'e.svg', 'f.emf', 'figures/plot.pdf'].map(picture) }, { table, onDropped: (m) => said.push(m) });
-      assert.deepEqual(said.filter((m) => /Browsers/.test(m)), ['Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`, `b.EPS`, `c.ps`, `f.emf` (4 in all).'], `${table}: ${said.join(' | ')}`);
+      assert.deepEqual(said.filter((m) => /Browsers/.test(m)), ['Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`, `b.EPS`, `c.ps`, `f.emf` (4 in all). To show one, save it as SVG or PNG too, and name that file in its place.'], `${table}: ${said.join(' | ')}`);
       assert.equal(tagged(tree, 'fig')[0].kwargs.src, 'figures/plot.pdf', 'the picture stays as the document names it');
     }
     console.log('PASS: pandoc-import (#749) — a picture in a format for print is said to be one browsers do not show');

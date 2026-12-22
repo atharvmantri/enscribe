@@ -1698,7 +1698,8 @@ are kept.
   charts pasted from older programs, or in a format for print (`.pdf`, `.eps`, `.ps`; ruled
   2026-12-16, #749), in which LaTeX's authors keep their plots. It is written, and the output names it, as any picture;
   it is not converted. The run says so in one line of the account, which names each as the
-  output does: "Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`."
+  output does, and says what helps (ruled 2026-12-22, reply 58): "Browsers do not show pictures
+  in the EMF, WMF, PDF, EPS and PS formats: `figures/plot.pdf`. To show one, save it as SVG or PNG too, and name that file in its place."
   The line holds for every picture an import writes into its output, one the file holds or one
   the document names, whatever the format it is read from.
 
