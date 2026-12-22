@@ -132,8 +132,11 @@ function tagCompletionSource(context) {
 // each `{ kind, from, to }`. The editor marks each with its construct's class, `enscribe-source-<kind>`, and the theme
 // gives each its look (default.css): no colour is written here. Between two pauses the parts move with the text.
 
-/** The parts the help that closes a tag stays out of: code and mathematics, a tag's or Markdown's. */
-const LITERAL = new Set(['tag-code', 'tag-math', 'md-code', 'md-math']);
+/**
+ * The parts the help that closes a tag stays out of: words that are not Enscribe's writing. Code and mathematics, a
+ * tag's or Markdown's; a tag's data rows (`<csv>` and `<table csv>` alike); and another language (a diagram).
+ */
+const LITERAL = new Set(['tag-code', 'tag-math', 'tag-data', 'tag-language', 'md-code', 'md-math']);
 
 /**
  * The parts in the editor's state: given by the engine (`given`), moved with every change between two pauses, and
@@ -191,7 +194,7 @@ function makeAutoClose({ EditorView, places }) {
     const two = view.state.sliceDoc(Math.max(0, from - 2), from);
     if (two.length !== 2 || two[0] !== '<' || !AUTO_WRAP.includes(two[1])) return false;
     const tag = two[1];
-    // Not in code or mathematics, by the parts of the last pause: in code typed since then, it may close one.
+    // Not in words that are not Enscribe's writing (LITERAL), by the parts of the last pause: in code typed since then, it may close one.
     if (view.state.field(places.field).parts.some((p) => LITERAL.has(p.kind) && from - 2 >= p.from && from - 2 < p.to)) return false;
     const after = view.state.sliceDoc(from);
     if (after.replace(/^\s*/, '').startsWith(`</${tag}>`)) return false; // a close already follows — don't double
@@ -264,7 +267,13 @@ export async function codeMirrorEditorFactory() {
           if (next === cur) return;
           view.dispatch({ changes: { from: 0, to: cur.length, insert: next } });
         },
-        // #815: the source's parts, `{ kind, from, to }`, which the engine finds after each pause (readSourceConstructs).
+        // #815: the text the editor holds, which the parts' places count in: its line endings are its own (one
+        // character each, as CodeMirror keeps them), whatever the file's are.
+        text() {
+          return view.state.doc.toString();
+        },
+        // #815: the source's parts, `{ kind, from, to }` in that text, which the engine finds after each pause
+        // (readSourceConstructs).
         setPlaces(parts) {
           view.dispatch({ effects: places.given.of(parts) });
         },

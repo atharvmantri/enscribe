@@ -10,10 +10,12 @@
 // Tier 2 (opportunistic, the delivery-browser.mjs pattern).
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { join, dirname, extname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import { readSourceConstructs } from '@enscribejs/enscribe';
 import { buildSingleFile } from '../src/build-live.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
@@ -45,10 +47,10 @@ A tag left <b | open, and what follows it is read as the page reads it.
 The last line.
 `;
 
-/** For each character of the source, the parts that hold it, as the engine gives them. */
-function engineKinds(text) {
+/** For each character of the source, the parts that hold it, as the engine gives them (in `options`' strict mode). */
+function engineKinds(text, options = {}) {
   const kinds = Array.from(text, () => new Set());
-  for (const { kind, from, to } of readSourceConstructs(text)) for (let i = from; i < to; i++) kinds[i].add(kind);
+  for (const { kind, from, to } of readSourceConstructs(text, options)) for (let i = from; i < to; i++) kinds[i].add(kind);
   return kinds.map((set) => [...set].sort().join(' '));
 }
 
@@ -158,10 +160,57 @@ export async function run_tests() {
     // the code or the mathematics to keep it out.
     assert.ok((await typeAt('code span', 4, '<b>')).includes('`code<b> span`'), 'in a code span the last pause read, it is not');
     assert.ok((await typeAt('x^2 $>', 3, '<b>')).includes('<$ x^2<b> $>'), 'in mathematics the last pause read, it is not');
+    assert.equal(await typeAt('A,B', 3, '<b>'), 'A,B<b>', 'in a table\'s data rows the last pause read, it is not');
     assert.equal(await typeAt(null, 0, '\nNow <$>'), 'Now <$>', 'a sign is not closed as a tag is');
     // Main's editor read the text itself and took a backtick typed just now as the start of code; the parse does not.
     assert.equal(await typeAt(null, 0, '\nNow `<b>'), 'Now `<b></b>', 'after a backtick with no closer yet, the help closes the tag: a change from main');
-    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses; the help that closes a tag keeps out of code and mathematics the last pause read (Tier 2)');
+
+    // The colours have a pause of their own: a switch to Side by side within it draws the page and leaves them to come.
+    await p.eval(() => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.dispatch({ changes: { from: 0, insert: '<i | switched> ' } }); });
+    await p.click('button[data-enscribe-mode="side"]');
+    await wait(700);
+    assert.ok((await p.eval(drawn)).kinds[0].split(' ').includes('bracket'), 'a switch of mode within the pause does not cancel the colours');
+
+    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses, also across a switch of mode; the help that closes a tag keeps out of code, mathematics and data the last pause read (Tier 2)');
+
+    // A chapter is read in the strict mode of its book's main file (as assembly reads it), and so are its colours: in a
+    // book whose main file turns Markdown off, a chapter's `*x*` is words on the page and in the editor. Its file's lines
+    // end in CR LF, as the page has them from the file: the editor holds them with its own line endings, and the parts
+    // are places in that text from the moment it opens. (A one-file page cannot show this: a browser reads a page's own
+    // text with LF line endings.)
+    const site = join(dir, 'site'); const out = join(dir, 'out');
+    const FILES = {
+      'index.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<config editable />\n\n<nav>\n<item src="bk" +homepage | Book>\n</nav>\n',
+      'bk/index.emd': '<meta type=book slug=bk>\n<title | Book>\n</meta>\n\n<config strict-mode=sigil />\n\n<chapter src=a.emd />\n',
+      'bk/a.emd': '<meta title="First" />\r\n\r\nSome *x* and <i | y> here.\r\n\r\n<aside | A tag on line 5.>\r\n',
+    };
+    for (const [name, text] of Object.entries(FILES)) { mkdirSync(dirname(join(site, name)), { recursive: true }); writeFileSync(join(site, name), text); }
+    const built = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js'), 'build', join(site, 'index.emd'), '-o', out], { encoding: 'utf8' });
+    assert.equal(built.status, 0, built.stderr);
+    const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
+    const server = createServer((q, r) => {
+      let at = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (at.endsWith('/')) at += 'index.html';
+      const f = join(out, at); if (!existsSync(f)) { r.writeHead(404); r.end(); return; }
+      r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }); r.end(readFileSync(f));
+    });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    try {
+      const w = await browser.page(false);   // with the network: the site is served from this machine
+      await w.setViewport({ width: 1400, height: 1000 });
+      await w.goto(`http://127.0.0.1:${server.address().port}/first.html`);
+      await w.waitFor('.content', 8000);
+      assert.ok((await w.eval(() => document.querySelector('.content').textContent)).includes('Some *x* and'), 'the page shows the chapter\'s *x* as typed');
+      await w.click('button[data-enscribe-mode="edit"]'); await w.waitFor('.cm-content', 8000);
+      await wait(400);
+      const seen = await w.eval(drawn);
+      assert.equal(seen.text, FILES['bk/a.emd'].replace(/\r\n/g, '\n'), 'the editor holds the chapter\'s lines with its own line endings');
+      const star = seen.text.indexOf('*x*');
+      assert.equal(seen.kinds[star], '', 'and the editor draws no mark on *x*');
+      const want = engineKinds(seen.text, { strictMode: 'sigil' });
+      const differ = seen.kinds.map((k, i) => (k === null || k === want[i] ? null : `${i} ${JSON.stringify(seen.text[i])}: drawn "${k}", given "${want[i]}"`)).filter(Boolean);
+      assert.deepEqual(differ.slice(0, 8), [], `each character of the chapter drawn with its own parts, on every line (${differ.length} differ)`);
+    } finally { server.close(); }
+    console.log('PASS: editor-colours — a book\'s chapter, its file in CR LF, is coloured in the strict mode of the book\'s main file, each part in its place (Tier 2)');
   } finally {
     if (browser) await browser.close();
     rmSync(dir, { recursive: true, force: true });

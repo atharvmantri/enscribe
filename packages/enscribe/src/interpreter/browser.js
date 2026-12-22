@@ -48,6 +48,7 @@ import {
   WEBSITE_SHELL_CSS,
   buildReadingPipeline,
   readSourceConstructs,
+  detectStrictMode,
 } from './index.js';
 import { preloadSources } from './lib/preload-library-sources.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
@@ -959,9 +960,11 @@ const htmlOf = (render, source) => { try { return render(source); } catch (err) 
  * @param {(source: string) => void} o.onChange - keeps the edited source
  * @param {(pane: Element) => void} o.draw - draws the page into its pane, from the source kept
  * @param {number} o.debounceMs
+ * @param {string} [o.strictMode] - the strict mode the page reads this file in, where the page decides it (its
+ *   `strictMode` option, or a book's main file); otherwise the file's own
  * @returns {{ frame: Element, handle: object|undefined, settle: () => void, teardown: () => void }}
  */
-function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs }) {
+function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs, strictMode }) {
   const page = [...region.childNodes];
   region.insertAdjacentHTML('beforeend', buildEditFrame());
   const frame = region.lastElementChild;
@@ -975,21 +978,26 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
     draw(pane);
   };
   // The colours of the source (#815; delivery-modes.md, "One control"): the parts the reading stage finds in the text of
-  // the file being edited, alone, after each pause in every state, and when the editor opens. An editor that cannot
-  // show them (no setPlaces) is given none.
-  const reading = buildReadingPipeline();
-  let text = source;
-  const colour = () => { if (typeof handle?.setPlaces === 'function') handle.setPlaces(readSourceConstructs(text, {}, reading)); };
-  const later = debounce(() => { colour(); if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
+  // the file being edited, alone, in the strict mode the page reads it in, when the editor opens and after each pause,
+  // in every state. They have their pause of their own, which a draw does not cancel (settle cancels the draw's). The
+  // parts are places in the text the editor holds, so the editor gives that text (its line endings are its own). An
+  // editor that cannot show them (no setPlaces, no text) is given none.
+  const reading = buildReadingPipeline({ strictMode });
+  const colour = () => {
+    if (typeof handle?.setPlaces === 'function' && typeof handle.text === 'function') handle.setPlaces(readSourceConstructs(handle.text(), {}, reading));
+  };
+  const colourLater = debounce(colour, debounceMs);
+  const later = debounce(() => { if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
   const handle = editor.mount(paneOf(frame, 'source'), {
     value: source,
-    onChange: (next) => { text = next; onChange(next); drawn = false; later(); },
+    onChange: (next) => { onChange(next); drawn = false; later(); colourLater(); },
   });
   colour();
   return {
     frame, handle, settle,
     teardown() {
       later.cancel();
+      colourLater.cancel();
       if (handle && typeof handle.destroy === 'function') { try { handle.destroy(); } catch { /* adapter destroy is best-effort */ } }
     },
   };
@@ -1013,12 +1021,12 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
  * @param {object} o.documentTier - what wireDocumentTier needs besides the source
  * @returns {object} editInPlace's
  */
-function editArticle({ region, file, changes, undrawn, render, assets, editor, debounceMs, control, pristineHtml = null, documentTier }) {
+function editArticle({ region, file, changes, undrawn, render, assets, editor, debounceMs, control, pristineHtml = null, documentTier, strictMode }) {
   const getSource = () => changes.textOf(file);
   const say = pristineHtml == null ? control.say : wireSave(control.corner, { getSource, pristineHtml });
   say();
   const open = editInPlace({
-    region, source: getSource(), undrawn, editor, debounceMs,
+    region, source: getSource(), undrawn, editor, debounceMs, strictMode,
     onChange: (next) => { changes.set(file, next); say(); },
     draw: (pane) => {
       const html = htmlOf(render, getSource());
@@ -1131,6 +1139,8 @@ function liveBook({
     text.append(own);
     return editInPlace({
       region: text, source: textIn(src), undrawn, editor, debounceMs,
+      // A chapter is read in the strict mode of the book's main file, as assembly reads it (resolveAssemblyStrict).
+      strictMode: detectStrictMode(proc.parse(source)),
       onChange: (next) => { changes.set(src, next); stale = true; control.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it).
@@ -1239,7 +1249,7 @@ export async function mountLiveArticle(target, source, options = {}) {
     region: root, changes,
     begin: (adapter) => editArticle({
       region: root, file: masterName, changes, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files, site },
-      control, pristineHtml, documentTier: { proc },
+      control, pristineHtml, documentTier: { proc }, strictMode: pipelineOptions.strictMode,
     }),
   });
   return root;
@@ -1396,12 +1406,12 @@ function renderTree(proc, tree, data, value = '') {
  * Show an article page of a website to the control. `render` is its reading render (#718). `siteVariant` is the site's
  * light or dark, which the page goes back to when the reader leaves it.
  */
-function showSiteArticle({ control, region, proc, file, changes, undrawn, render, siteVariant, showOwnVariant, debounceMs, assets }) {
+function showSiteArticle({ control, region, proc, file, changes, undrawn, render, siteVariant, showOwnVariant, debounceMs, assets, strictMode }) {
   return control.show({
     region, changes, undrawn,
     begin: (editor) => {
       const open = editArticle({
-        region, file, changes, undrawn, render, editor, debounceMs, assets, control, documentTier: { proc, siteVariant, showOwnVariant },
+        region, file, changes, undrawn, render, editor, debounceMs, assets, control, documentTier: { proc, siteVariant, showOwnVariant }, strictMode,
       });
       return { ...open, teardown() { open.teardown(); showVariant(siteVariant); } };
     },
@@ -1937,6 +1947,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     return showSiteArticle({
       control, region: contentRegion, proc, file, changes, render, siteVariant, showOwnVariant: siteVariant !== undefined,
       debounceMs, assets: { pageSrcDir: src },   // #352: figures resolve page-relative here too
+      strictMode: pipelineOptions.strictMode,
     });
   };
 
