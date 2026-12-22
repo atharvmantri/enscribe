@@ -10,7 +10,7 @@ import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@ens
 import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
-import { readTableData, rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
+import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
 import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a';
 import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { MATH_ENVIRONMENTS, DEFAULT_MATH_ENVIRONMENT, displayMathTex } from '@enscribejs/enscribe/core/math-environments';
@@ -806,15 +806,12 @@ function latexNumbers(target, at) {
 }
 
 /**
- * Whether the render could not read a table, and shows the reason in place of its rows (an error of
- * its own, or a dataset its loader cannot read): the table builder then writes its caption alone.
+ * Whether the render could not read a table, and shows the reason in place of its rows (the store's asset warning
+ * in its place, or a table whose one read had no rows to carry): the table builder then writes its caption alone.
  */
 function tableUnread(n, at) {
   if (at.doc.renderedError(n)) return true;
-  const rendered = at.doc.rendered(n) ?? n;
-  const cells = tableCells(n, rendered, at);
-  if (cells.carried?.unread) return true;
-  return !cells.grid && !cells.carried && readTableData(rendered, { assetsDir: at.doc.folder }).error !== undefined;
+  return tableCells(n, at.doc.rendered(n) ?? n, at).carried?.unread === true;
 }
 
 /**
@@ -1411,16 +1408,9 @@ const BUILDERS = {
     if (cells.grid) {
       rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1 })) }));
     } else {
-      let read = cells.carried;
-      if (!read) {
-        read = readTableData(rendered, { assetsDir: at.doc.folder });
-        if (read.error !== undefined) {
-          // The page shows the reason in place of the rows: it is said, and the caption is kept.
-          at.doc.say(`the table: ${read.error}`, n, 'table-unread');
-          return [...before, ...captionBlocks.map((b) => ({ t: 'Para', c: b.c }))];
-        }
-        read = { headers: read.headers?.map((text) => ({ text })) ?? null, rows: read.rows.map((r) => r.map((text) => ({ text }))) };
-      }
+      // The cells the one read carries (table.md, "Reading a data table"); a table it did not take (a word the
+      // table host does not take) has none.
+      const read = cells.carried ?? { headers: null, rows: [] };
       const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1 });
       rows = [...(read.headers ? [{ head: true, cells: read.headers.map(one) }] : []), ...read.rows.map((r) => ({ head: false, cells: r.map(one) }))];
     }

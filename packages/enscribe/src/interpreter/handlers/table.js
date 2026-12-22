@@ -1,15 +1,12 @@
-// Table handler — renders <table format | data> tags.
+// Table handler — renders <table> tags. It draws; it reads no data (interpreter.md §7.3).
 //
-// Dispatch order:
-//   1. node.positional[0] is the format word: a data format (csv, tsv, json, yaml),
-//      which this handler parses, or `md`, Markdown pipe rows, which the gate has
-//      already read (the handler renders the `_parsedCells` it finds on the node).
-//   2. For a data format, node.content is the raw data string (the parser leaves a
-//      table's content opaque: `LANGUAGES` maps 'table' to 'table', not 'default').
-//   3. For a data format, node.kwargs.src is an optional path to an external file;
-//      when present, the file is read and its text used instead of content. (A
-//      Markdown table takes no src=: the gate flags one that names it.)
-//   4. Parsed data — or the cells a table carries — is rendered to a hast <table>.
+// What it draws from:
+//   1. A table written in HTML carries its grid (`_htmlTable`, html-table-cells.js).
+//   2. A Markdown table carries the cells the gate read (`_parsedCells`, §3.1.5); a data table carries the cells
+//      its one read took (`_parsedCells`, table-cell-parse.js, table.md "Reading a data table"), with a flag for
+//      each problem the read met. The handler draws the rows as they were read, then one flag row each.
+//   3. A table with no format word and no cells is the raw HTML escape hatch.
+//   4. A word the table host does not take is an error table (the host's warning says it too).
 //
 // Numbering: node.computedNumber and node.registryType are set by the
 // numbering plugin (runs before this handler). When computedNumber is not null,
@@ -19,29 +16,21 @@
 //
 // See notes/tables-investigation.md for Phase 0 findings.
 //
-// This module also exports `parseCsv` / `parseTsv` (the format parsers) and
-// `buildTableBodyHast`. The standalone `<csv>` / `<tsv>` handlers were retired in
-// #22 slice 3 (`<csv>` → `<table csv>` gate shorthands), and the dead helpers
-// they left behind (`renderParsedTable` / `renderDelimitedTable`) were removed in
-// the #82 dead-code sweep.
+// This module also holds the table host's format map (TABLE_LANGUAGES: each format word, the kind of rows it
+// names, its reader, its file endings) and the readers the one read asks (`readTableText`, `formatOfFile`), and
+// exports `parseCsv` / `parseTsv`, which read with Papa Parse as the one read does.
 
-// Node built-ins for the server/build path. In the browser bundle these are dead
-// code (browser defaults never call them); tsup aliases both the node: and bare
-// forms to a throwing stub. See packages/enscribe/src/interpreter/tsup.config.js.
 import yaml from 'js-yaml';
 import Papa from 'papaparse';
-import { readNamedFile } from '../lib/named-files.js';
-import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
 
 // ─── Format parsers ───────────────────────────────────────────────────────────
 
 /**
- * Parse CSV text into {headers, rows}.
- * Handles quoted fields per RFC 4180. Strips leading/trailing whitespace from
- * unquoted fields. Leading blank lines (from pipe-content formatting) are
- * skipped.
+ * Read CSV text into {headers, rows}, with Papa Parse, as the one read of a data table reads it (table.md, "Reading
+ * a data table"): a quoted value may hold a comma, a line break or a doubled quote; a blank line is not a row; each
+ * value is trimmed. The problems the read says are not returned here. An engine export (`@enscribejs/enscribe`).
  *
  * @param {string} text
  * @param {object} opts
@@ -49,217 +38,20 @@ import { convertChildren } from '../lib/ast-helpers.js';
  * @returns {{ headers: string[]|null, rows: string[][] }}
  */
 export function parseCsv(text, { hasHeaders }) {
-  const allRows = parseDelimited(text, ',');
-  return splitHeadersRows(allRows, hasHeaders);
+  const { headers, rows } = readTableText('csv', text, { hasHeaders });
+  return { headers, rows };
 }
 
 /**
- * Parse TSV text into {headers, rows}.
- * RFC-4180-aware, sharing the same parser as CSV with the delimiter set to a
- * tab: a quoted field may contain tabs and doubled-up quotes (""). Unquoted
- * cells are trimmed (matching CSV).
+ * Read TSV text into {headers, rows}: as parseCsv, with a tab between values.
  *
  * @param {string} text
  * @param {object} opts
  * @returns {{ headers: string[]|null, rows: string[][] }}
  */
 export function parseTsv(text, { hasHeaders }) {
-  const allRows = parseDelimited(text, '\t');
-  return splitHeadersRows(allRows, hasHeaders);
-}
-
-/**
- * Parse JSON into {headers, rows}.
- * Supports:
- *   (a) Array of objects — headers from object keys (union, insertion order)
- *   (b) Array of arrays — first array is headers (unless -headers)
- *
- * @param {string} text
- * @param {object} opts
- * @returns {{ headers: string[]|null, rows: any[][] }}
- * @throws {Error} if JSON is invalid or doesn't match the expected shapes
- */
-function parseJson(text, { hasHeaders }) {
-  let data;
-  try {
-    data = JSON.parse(text.trim());
-  } catch (err) {
-    throw new Error(`JSON parse error: ${err.message}`);
-  }
-  if (!Array.isArray(data)) {
-    throw new Error('JSON table data must be an array');
-  }
-  if (data.length === 0) {
-    return { headers: null, rows: [] };
-  }
-  if (typeof data[0] === 'object' && !Array.isArray(data[0])) {
-    // Array of objects
-    const keySet = new Set();
-    for (const row of data) {
-      for (const key of Object.keys(row)) keySet.add(key);
-    }
-    const headers = hasHeaders ? [...keySet] : null;
-    const keys = [...keySet];
-    const rows = data.map(obj =>
-      keys.map(k => (obj[k] !== undefined ? String(obj[k]) : '')),
-    );
-    return { headers: headers ? headers.map(String) : null, rows };
-  }
-  if (Array.isArray(data[0])) {
-    // Array of arrays
-    const allRows = data.map(row => row.map(cell => String(cell)));
-    return splitHeadersRows(allRows, hasHeaders);
-  }
-  throw new Error('JSON table data must be an array of objects or array of arrays');
-}
-
-/**
- * Parse YAML into {headers, rows}.
- * Supports:
- *   (a) Sequence of mappings — headers from keys
- *   (b) Sequence of sequences — first sequence is headers (unless -headers)
- *
- * @param {string} text
- * @param {object} opts
- * @returns {{ headers: string[]|null, rows: any[][] }}
- * @throws {Error} if YAML is invalid or doesn't match expected shapes
- */
-function parseYaml(text, { hasHeaders }) {
-  let data;
-  try {
-    data = yaml.load(text.trim());
-  } catch (err) {
-    throw new Error(`YAML parse error: ${err.message}`);
-  }
-  if (!Array.isArray(data)) {
-    throw new Error('YAML table data must be a sequence');
-  }
-  if (data.length === 0) {
-    return { headers: null, rows: [] };
-  }
-  if (typeof data[0] === 'object' && !Array.isArray(data[0]) && data[0] !== null) {
-    // Sequence of mappings
-    const keySet = new Set();
-    for (const row of data) {
-      for (const key of Object.keys(row)) keySet.add(key);
-    }
-    const keys = [...keySet];
-    const headers = hasHeaders ? keys.map(String) : null;
-    const rows = data.map(obj =>
-      keys.map(k => (obj[k] !== undefined ? String(obj[k]) : '')),
-    );
-    return { headers, rows };
-  }
-  if (Array.isArray(data[0])) {
-    // Sequence of sequences
-    const allRows = data.map(row => row.map(cell => String(cell)));
-    return splitHeadersRows(allRows, hasHeaders);
-  }
-  throw new Error('YAML table data must be a sequence of mappings or sequence of sequences');
-}
-
-// ─── CSV helpers ─────────────────────────────────────────────────────────────
-
-/**
- * Parse a delimiter-separated text into rows of cells.
- * Handles RFC 4180 quoting, parameterized by delimiter — `,` for CSV and a tab
- * for TSV both route through here.
- *
- * @param {string} text
- * @param {string} delimiter
- * @returns {string[][]}
- */
-function parseDelimited(text, delimiter) {
-  const rows = [];
-  const lines = text.split('\n');
-  for (const rawLine of lines) {
-    const line = rawLine.trimEnd();
-    if (line.trim() === '') continue;
-    rows.push(parseCsvLine(line, delimiter));
-  }
-  return rows;
-}
-
-/**
- * Parse a single CSV line into an array of cell values.
- * Handles double-quote escaping (RFC 4180): quoted fields may contain
- * the delimiter, newlines, and doubled-up quotes ("").
- *
- * One field is read per iteration. A trailing empty field is produced ONLY when
- * the line ends on an unconsumed delimiter (`a,b,` → `['a','b','']`); a line that
- * ends on a closed quoted field gets NO trailing empty (`a,"b,c"` → `['a','b,c']`,
- * not `['a','b,c','']`). The earlier loop emitted a phantom trailing empty after
- * any field that reached end-of-line, which mis-split rows whose last column was a
- * quoted (e.g. comma-bearing) value into one extra empty column.
- *
- * @param {string} line
- * @param {string} delimiter
- * @returns {string[]}
- */
-function parseCsvLine(line, delimiter) {
-  const cells = [];
-  let pos = 0;
-  for (;;) {
-    // #271: a space after the comma delimiter must not defeat a quoted field —
-    // `, "x, y"` should parse the quote the same as `,"x, y"`. Skip optional
-    // leading whitespace before the opening-quote test. CSV (`,`) ONLY: a TSV
-    // cell may legitimately begin with spaces (the tab is the delimiter), so
-    // TSV behavior is left intact. For unquoted CSV cells this is a no-op —
-    // they are trimmed below anyway — so only the quoted case changes.
-    if (delimiter === ',') {
-      while (line[pos] === ' ' || line[pos] === '\t') pos++;
-    }
-    if (line[pos] === '"') {
-      // Quoted field: may contain the delimiter, newlines, and doubled quotes.
-      pos++; // skip opening quote
-      let cell = '';
-      while (pos < line.length) {
-        if (line[pos] === '"') {
-          if (line[pos + 1] === '"') {
-            cell += '"'; // escaped quote
-            pos += 2;
-          } else {
-            pos++; // closing quote
-            break;
-          }
-        } else {
-          cell += line[pos++];
-        }
-      }
-      cells.push(cell);
-      // A delimiter continues to the next field; end-of-line ends the row here —
-      // no phantom trailing empty.
-      if (line[pos] === delimiter) { pos++; continue; }
-      break;
-    }
-    // Unquoted field: read until the next delimiter. A trailing delimiter leaves
-    // pos at end-of-line, so this branch reads an empty final field (the real
-    // trailing empty); end-of-input with no delimiter ends the row.
-    const end = line.indexOf(delimiter, pos);
-    if (end === -1) {
-      cells.push(line.slice(pos).trim());
-      break;
-    }
-    cells.push(line.slice(pos, end).trim());
-    pos = end + 1;
-  }
-  return cells;
-}
-
-/**
- * Split row array into headers + body rows based on the hasHeaders flag.
- *
- * @param {string[][]} allRows
- * @param {boolean} hasHeaders
- * @returns {{ headers: string[]|null, rows: string[][] }}
- */
-function splitHeadersRows(allRows, hasHeaders) {
-  if (allRows.length === 0) return { headers: null, rows: [] };
-  if (hasHeaders) {
-    const [first, ...rest] = allRows;
-    return { headers: first, rows: rest };
-  }
-  return { headers: null, rows: allRows };
+  const { headers, rows } = readTableText('tsv', text, { hasHeaders });
+  return { headers, rows };
 }
 
 // ─── hast builders ────────────────────────────────────────────────────────────
@@ -268,49 +60,11 @@ function makeTextNode(value) {
   return { type: 'text', value: String(value) };
 }
 
-function makeTd(cell, isHeader) {
-  return {
-    type: 'element',
-    tagName: isHeader ? 'th' : 'td',
-    properties: {},
-    children: [makeTextNode(cell)],
-  };
-}
-
-function makeTr(cells, isHeader) {
-  return {
-    type: 'element',
-    tagName: 'tr',
-    properties: {},
-    children: cells.map(c => makeTd(c, isHeader)),
-  };
-}
-
-function makeThead(headers) {
-  return {
-    type: 'element',
-    tagName: 'thead',
-    properties: {},
-    children: [makeTr(headers, true)],
-  };
-}
-
-function makeTbody(rows) {
-  return {
-    type: 'element',
-    tagName: 'tbody',
-    properties: {},
-    children: rows.map(row => makeTr(row, false)),
-  };
-}
-
-// Phase 3 slice 3c: caption construction moved into renderFrameable
-// (lib/frameable.js). tableHandler builds the table BODY (thead + tbody)
-// via buildTableBodyHast and lets renderFrameable produce the wrapped
-// <table> with title/caption placement.
+// Caption construction lives in renderFrameable (lib/frameable.js): tableHandler builds the table BODY and lets
+// renderFrameable produce the wrapped <table> with title/caption placement.
 
 /**
- * Build an error placeholder table when parsing fails.
+ * An error table: a word the table host does not take, or a data table that arrived with no cells.
  *
  * @param {string} errorMsg
  * @param {string|null} id
@@ -359,8 +113,8 @@ function makeErrorTable(errorMsg, id) {
 //
 // Each entry says which KIND of rows its format word names (table.md: cell
 // reading is "keyed to the table's kind"):
-//   data      The content is data. `parse` turns it into string cells, which are
-//             literal unless the author opts in (plugins/table-cell-parse.js).
+//   data      The content is data, which the one read reads (plugins/table-cell-parse.js) into
+//             string cells, literal unless the author opts in.
 //   markdown  The content is Markdown pipe rows. They have one reader, the
 //             Markdown library: the gate hands them to it and carries the cells
 //             on the node (plugins/normalize-to-canonical.js). So this handler
@@ -372,20 +126,18 @@ export const MARKDOWN_TABLE_FORMAT = 'md';
 //   read      The reader of the one read (plugins/table-cell-parse.js): text → { headers, rows, problems }.
 //   endings   The file endings that name the format (format-words.md, "A file's ending names a format"):
 //             a table that loads a file and names no format takes the one its ending names (#860).
-// LIFESPAN: `parse` is the handler's own read (readTableData), which goes in the next commit of
-// table-faults, when the page and both exports draw from the one read only.
 const TABLE_LANGUAGES = {
-  csv: { rows: 'data', parse: parseCsv, read: readCsvText, endings: ['.csv'] },
-  tsv: { rows: 'data', parse: parseTsv, read: readTsvText, endings: ['.tsv'] },
-  json: { rows: 'data', parse: parseJson, read: readJsonText, endings: ['.json'] },
-  yaml: { rows: 'data', parse: parseYaml, read: readYamlText, endings: ['.yaml', '.yml'] },
+  csv: { rows: 'data', read: readCsvText, endings: ['.csv'] },
+  tsv: { rows: 'data', read: readTsvText, endings: ['.tsv'] },
+  json: { rows: 'data', read: readJsonText, endings: ['.json'] },
+  yaml: { rows: 'data', read: readYamlText, endings: ['.yaml', '.yml'] },
   [MARKDOWN_TABLE_FORMAT]: { rows: 'markdown' },
 };
 
 /** The `table` host's accept-set: the format words its content may declare. */
 export const TABLE_FORMATS = Object.freeze(Object.keys(TABLE_LANGUAGES));
 
-/** The data formats: the ones this handler parses, and the cell-parse opt-in applies to. */
+/** The data formats: the ones the one read reads, and the cell-parse opt-in applies to. */
 export const DATA_TABLE_FORMATS = Object.freeze(
   TABLE_FORMATS.filter((format) => TABLE_LANGUAGES[format].rows === 'data'),
 );
@@ -393,22 +145,6 @@ export const DATA_TABLE_FORMATS = Object.freeze(
 /** Does this format word name Markdown pipe rows? (An absent or unknown word does not.) */
 export function isMarkdownTableFormat(format) {
   return TABLE_LANGUAGES[format]?.rows === 'markdown';
-}
-
-/**
- * Parse data-table text in a given format into {headers, rows} of string cells.
- * The single dispatch over the format → parser map, shared so the table-cell-parse
- * plugin (#21) parses identically to this handler. Throws on an unknown format.
- *
- * @param {string} format - a DATA_TABLE_FORMATS member
- * @param {string} rawData
- * @param {{hasHeaders: boolean}} opts
- * @returns {{ headers: string[]|null, rows: any[][] }}
- */
-export function parseTableData(format, rawData, { hasHeaders }) {
-  const parserFn = TABLE_LANGUAGES[format]?.parse;
-  if (!parserFn) throw new Error(`unknown format "${format}"`);
-  return parserFn(rawData, { hasHeaders });
 }
 
 // ─── The readers of the one read (table.md, "Reading a data table") ─────────────────────────────
@@ -553,16 +289,15 @@ export function formatOfFile(name) {
   return found ? found[0] : null;
 }
 
-// ─── #21: parsed-cell rendering ────────────────────────────────────────────
+// ─── Drawing the carried cells ─────────────────────────────────────────────
 //
-// A table that carries its cells (`node._parsedCells = { headers, rows }`): a Markdown
-// table, whose rows the gate read (#478), or a data table whose cells the
-// table-cell-parse plugin opted into Enscribe inline markup (#21). Every cell, in the
-// header row as in a body row, is either a literal `{ text }` or a parsed
-// `{ inline: <canonical inline mdast> }` (already resolved — refs/cites resolved by the
-// resolution plugins, which the shared walkers route through the carried cell arrays).
-// This builder renders that structure, a `<th>` the way a `<td>`; the literal path
-// (buildTableBodyHast) is untouched, so non-opted tables are byte-identical.
+// A table that carries its cells (`node._parsedCells = { headers, rows, flags? }`): a Markdown
+// table, whose rows the gate read (#478), or a data table, whose rows its one read took
+// (table-cell-parse.js). Every cell, in the header row as in a body row, is either a literal
+// `{ text }` or a parsed `{ inline: <canonical inline mdast> }` (an opted-in cell, #21; already
+// resolved — refs/cites resolved by the resolution plugins, which the shared walkers route through
+// the carried cell arrays). This builder renders that structure, a `<th>` the way a `<td>`, then
+// one flag row for each flag. A literal cell renders as the text node it always did.
 
 function makeParsedCell(state, node, cell, tagName) {
   const children = Array.isArray(cell?.inline)
@@ -698,11 +433,9 @@ export const MARKDOWN_TABLE_SRC =
  * @param {object} node      - enscribeTag with tagname 'table'
  * @param {object} _vocab    - vocabulary entry (unused — handler builds the
  *                             full element directly)
- * @param {object} [options] - interpreter options; options.assetsDir is the
- *                             base directory for resolving src= paths
  * @returns {import('hast').Element} hast element
  */
-export function tableHandler(state, node, _vocab, options) {
+export function tableHandler(state, node, _vocab) {
   const format = node.positional?.[0] ?? null;
   const id = node.id ?? null;
 
@@ -764,21 +497,10 @@ export function tableHandler(state, node, _vocab, options) {
     return { type: 'raw', value: rawTableHtml(node) };
   }
 
-  const parsed = readTableData(node, options);
-  if (parsed.error !== undefined) return makeErrorTable(parsed.error, id);
-
-  const bodyHast = buildTableBodyHast(parsed);
-
-  return renderFrameable({
-    kind: 'table',
-    bodyHast,
-    wrapperEl: 'table',
-    wrapperProps: tableProps,
-    captionHast,
-    titleHast,
-    computedNumber: node.computedNumber ?? null,
-    scope: node._scope ?? null,
-  });
+  // A data table always arrives carrying its cells, even one whose data could not be had (no rows, and its
+  // flags). One that does not was never read (the table step did not run): said, not drawn empty.
+  if (DATA_TABLE_FORMATS.includes(format)) return makeErrorTable('its rows were not read', id);
+  return makeErrorTable(`unknown format "${format}"`, id);
 }
 
 /**
@@ -792,68 +514,4 @@ export function rawTableHtml(node) {
   const id = node.id ?? null;
   const rawContent = typeof node.content === 'string' ? node.content.trim() : '';
   return `<table${id ? ` id="${id}"` : ''}>\n${rawContent}\n</table>`;
-}
-
-/**
- * The rows of a data table, as this handler reads them: its content, or the file its `src=` names,
- * parsed by its format word. Shared with the Pandoc export (#536), so that a table is read in one
- * place. A table that cannot be read gives the reason the page shows, as `{ error }`.
- *
- * @param {object} node      - enscribeTag with tagname 'table' and a data format word
- * @param {object} [options] - options.assetsDir / options.loadedSources, as for the handler
- * @returns {{ headers: string[]|null, rows: any[][] } | { error: string }}
- */
-export function readTableData(node, options) {
-  const format = node.positional?.[0] ?? null;
-  const hasHeaders = readBoolKwarg(node, 'headers', null, null, true);
-  // Load content: src= takes precedence over inline pipe content.
-  let rawData;
-  const srcPath = node.kwargs?.src ?? null;
-  if (srcPath) {
-    // #195/#626: the one reader (lib/named-files.js): the run's given files, else the disk under Node.
-    // The global pass has usually read it already (table-cell-parse), so this is answered from the
-    // run's record.
-    const got = readNamedFile(srcPath, { file: options?.file ?? null, loaded: options?.loadedSources ?? null, assetsDir: options?.assetsDir ?? null });
-    if (got.missing) {
-      return {
-        error: `src="${srcPath}" was not pre-loaded and no assetsDir is set — a path-style src needs an async render (renderAsync / the CLI render command)`,
-      };
-    }
-    if (got.error != null) {
-      return { error: got.from === 'disk' ? `cannot read file "${srcPath}": ${got.error}` : `cannot load "${srcPath}": ${got.error}` };
-    }
-    rawData = got.content;
-  } else {
-    rawData = typeof node.content === 'string' ? node.content : '';
-  }
-
-  // Parse data according to format (TABLE_LANGUAGES is the module-scope format
-  // map; its keys are the host's accept-set, exported as TABLE_FORMATS).
-  const parserFn = TABLE_LANGUAGES[format]?.parse;
-  if (!parserFn) {
-    return { error: `unknown format "${format}"` };
-  }
-
-  try {
-    return parserFn(rawData, { hasHeaders });
-  } catch (err) {
-    return { error: err.message };
-  }
-}
-
-/**
- * Build the body hast children for a table from parsed {headers, rows}
- * data — the [thead?, tbody?] sequence that goes inside <table>
- * alongside <caption>.
- *
- * Used by `tableHandler` to build the table body inside the `<table>` wrapper.
- *
- * @param {{ headers: string[]|null, rows: any[][] }} parsed
- * @returns {import('hast').Element[]}
- */
-export function buildTableBodyHast(parsed) {
-  const children = [];
-  if (parsed.headers) children.push(makeThead(parsed.headers));
-  if (parsed.rows.length > 0) children.push(makeTbody(parsed.rows));
-  return children;
 }

@@ -42,7 +42,7 @@ import { displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 // carry the same chapter prefix as the `<xref>` cross-references that
 // resolve to them (RQ-BOOK-M4). It is the SAME helper computeRefText uses
 // for the xref text, so the two agree by construction.
-import { parseCsv, parseTsv, formatScopedNumber } from '@enscribejs/enscribe';
+import { formatScopedNumber } from '@enscribejs/enscribe';
 // #224: the front-matter book-part types derive from the interpreter's single source
 // (book-regions.js), the same set book-structuring.js routes by — so the JATS exporter
 // can't disagree with the renderer on which parts are front matter.
@@ -1300,41 +1300,24 @@ function emitTableWrapJats(node, indent) {
     }
     out += `${pad}  </caption>\n`;
   }
-  // Inner <table>. Phase 5 slice 5c (2026-05-28): parse the data
-  // and emit `<thead>` + `<tbody>` + `<tr>` + `<th>`/`<td>` rows,
-  // mirroring the HTML pipeline's `buildTableBodyHast` shape (it
-  // produces the same nested structure into hast; we serialize the
-  // equivalent into JATS directly). Falls back to a comment-only
-  // placeholder when the format is unknown or parsing fails — the
-  // table's caption + label still emit so the document remains
-  // structured.
+  // Inner <table>: the rows the one read of a data table carries (table.md, "Reading a data table"; #871), or
+  // the gate's cells of a Markdown table, or the grid of a table written in HTML. The table's caption + label
+  // emit whatever the inner table holds, so the document remains structured.
   out += emitTableInner(node, indent + 2);
   out += `${pad}</table-wrap>\n`;
   return out;
 }
 
 /**
- * Phase 5 slice 5c (2026-05-28): emit the inner `<table>` element
- * with parsed `<thead>` / `<tbody>` rows. JATS table cells use the
- * XHTML model directly (`<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>` —
- * the same vocabulary), so we can serialize the parsed rows from
- * `parseCsv` / `parseTsv` into XML straight from the {headers, rows}
- * shape.
- *
- * Format detection mirrors `tableHandler` in
- * `enscribe/interpreter/src/handlers/table.js`:
- *   - `<table csv | ...>` / `<table tsv | ...>` — positional format
- *   - `<csv | ...>` / `<tsv | ...>` — tagname is the format
- *   - `<table>` (no format) — escape-hatch raw HTML; emit as comment
- *     placeholder (raw HTML in JATS isn't portable across consumers)
- *
- * Unsupported formats (json / yaml) — out of scope for slice 5c;
- * emit comment placeholder. Those formats are less common in
- * publishing pipelines; CSV/TSV is the 80% case for tabular data.
- *
- * A Markdown table (bare, or `<table md>`) is not parsed here at all: the gate read
- * its rows and carries the cells (#478), so it exports through `_parsedCells` below,
- * the same way in both spellings.
+ * Emit the inner `<table>` element. JATS table cells use the XHTML model directly
+ * (`<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>`), so the cells a table carries are written straight in:
+ *   - a data table (csv, tsv, json, yaml): the cells its one read carries (table-cell-parse.js; #871); one whose
+ *     data could not be had has no rows, so no inner `<table>` (the render said why, at the table)
+ *   - a Markdown table (bare, or `<table md>`): the cells the gate carries (#478)
+ *   - a table written in HTML: its grid (`_htmlTable`, #106/#108)
+ *   - a `<table>` with no format and no grid: the raw HTML escape hatch, written as a comment placeholder (raw HTML
+ *     in JATS isn't portable across consumers); a word the table host does not take, the same
+ * This export reads no table's data itself.
  */
 function emitTableInner(node, indent) {
   const pad = ' '.repeat(indent);
@@ -1362,53 +1345,11 @@ function emitTableInner(node, indent) {
     return emitHtmlTableGrid(node._htmlTable, indent);
   }
 
-  const format = node.tagname === 'table' ? (node.positional?.[0] ?? null)
-               : node.tagname;
-  const rawData = typeof node.content === 'string' ? node.content : '';
-  const hasHeaders = node.booleans?.headers !== false; // default true
-
-  if (!format || rawData.trim() === '') {
-    return `${pad}<table>\n${pad}  <!-- table data; format=${format ?? 'raw'} -->\n${pad}</table>\n`;
-  }
-
-  const parsers = { csv: parseCsv, tsv: parseTsv };
-  const parserFn = parsers[format];
-  if (!parserFn) {
-    // json / yaml not yet handled in JATS path; emit placeholder. (So is a Markdown
-    // table that carries no cells: one whose content held no table, or that named a src=.)
-    return `${pad}<table>\n${pad}  <!-- unsupported table format for JATS export: ${escapeXmlText(format)} -->\n${pad}</table>\n`;
-  }
-
-  let parsed;
-  try {
-    parsed = parserFn(rawData, { hasHeaders });
-  } catch (err) {
-    return `${pad}<table>\n${pad}  <!-- table parse error: ${escapeXmlText(err.message)} -->\n${pad}</table>\n`;
-  }
-
-  let out = `${pad}<table>\n`;
-  if (parsed.headers) {
-    out += `${pad}  <thead>\n`;
-    out += `${pad}    <tr>\n`;
-    for (const cell of parsed.headers) {
-      out += `${pad}      <th>${escapeXmlText(String(cell))}</th>\n`;
-    }
-    out += `${pad}    </tr>\n`;
-    out += `${pad}  </thead>\n`;
-  }
-  if (parsed.rows.length > 0) {
-    out += `${pad}  <tbody>\n`;
-    for (const row of parsed.rows) {
-      out += `${pad}    <tr>\n`;
-      for (const cell of row) {
-        out += `${pad}      <td>${escapeXmlText(String(cell))}</td>\n`;
-      }
-      out += `${pad}    </tr>\n`;
-    }
-    out += `${pad}  </tbody>\n`;
-  }
-  out += `${pad}</table>\n`;
-  return out;
+  const format = node.tagname === 'table' ? (node.positional?.[0] ?? null) : node.tagname;
+  if (!format) return `${pad}<table>\n${pad}  <!-- table data; format=raw -->\n${pad}</table>\n`;
+  // A word the table host does not take (or a Markdown table with no cells: one whose content held no table, or
+  // that named a src=, which the gate flags).
+  return `${pad}<table>\n${pad}  <!-- unsupported table format for JATS export: ${escapeXmlText(format)} -->\n${pad}</table>\n`;
 }
 
 /**

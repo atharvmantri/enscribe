@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { tableHandler, parseCsv } from '../../src/interpreter/handlers/table.js';
+import { enscribeTableCellParse } from '../../src/interpreter/plugins/table-cell-parse.js';
 
 // State mock is not used by tableHandler (it builds hast directly from data),
 // but we pass a minimal object in case future code checks for properties.
@@ -13,6 +14,20 @@ const STATE = {
   },
 };
 const VOCAB = {};
+
+// The handler draws; the one read of a data table (table-cell-parse.js) reads. Each table here is read first, as
+// the pipeline reads it before the handler runs (a Markdown table, or one with no format word and no src=, is left
+// as it is). What the read says goes to SAID.
+const SAID = [];
+function read(node) {
+  enscribeTableCellParse()({ type: 'root', children: [node] }, { data: {}, message: (m) => SAID.push(String(m)) });
+  return node;
+}
+const flagOf = (hast) => {
+  const tbody = hast.children.find((c) => c.tagName === 'tbody');
+  const cell = tbody?.children.at(-1)?.children[0];
+  return cell?.properties?.className?.includes('enscribe-table-error') ? cell.children[0].value : null;
+};
 
 function makeNode({
   id = null,
@@ -51,7 +66,7 @@ export function run() {
       positional: ['csv'],
       content: 'a,b,c\n1,2,3\n4,5,6',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.tagName, 'table');
     const [thead, tbody] = hast.children;
     assert.equal(thead.tagName, 'thead');
@@ -72,7 +87,7 @@ export function run() {
       booleans: { headers: false },
       content: 'x,y\n1,2',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.tagName, 'table');
     assert.equal(hast.children.length, 1, 'only tbody, no thead');
     assert.equal(hast.children[0].tagName, 'tbody');
@@ -85,7 +100,7 @@ export function run() {
       positional: ['csv'],
       content: '"last, first",age\n"Smith, John",42',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const headerCells = hast.children[0].children[0].children;
     assert.equal(headerCells[0].children[0].value, 'last, first');
     const bodyRow = hast.children[1].children[0].children;
@@ -100,7 +115,7 @@ export function run() {
       positional: ['csv'],
       content: '\n\nkey,val\nfoo,1',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.children[0].tagName, 'thead', 'leading blanks skipped');
     assert.equal(hast.children[0].children[0].children[0].children[0].value, 'key');
     console.log('PASS: table handler: CSV with leading blank lines');
@@ -113,7 +128,7 @@ export function run() {
       positional: ['tsv'],
       content: 'col1\tcol2\nA\tB\nC\tD',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.tagName, 'table');
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'col1');
@@ -129,7 +144,7 @@ export function run() {
       positional: ['tsv'],
       content: 'a\tb\tc\n"x\ty"\t"she said ""hi"""\tz',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children.length, 3, 'TSV header has 3 columns');
     assert.equal(tbody.children.length, 1, 'TSV: one data row (no phantom split)');
@@ -148,7 +163,7 @@ export function run() {
       positional: ['json'],
       content: JSON.stringify([{ x: 1, y: 2 }, { x: 3, y: 4 }]),
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'x');
     assert.equal(thead.children[0].children[1].children[0].value, 'y');
@@ -162,7 +177,7 @@ export function run() {
       positional: ['json'],
       content: JSON.stringify([['h1', 'h2'], ['v1', 'v2']]),
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'h1');
     assert.equal(tbody.children[0].children[1].children[0].value, 'v2');
@@ -176,7 +191,7 @@ export function run() {
       booleans: { headers: false },
       content: JSON.stringify([{ a: 1 }, { a: 2 }]),
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     // No thead when hasHeaders=false for array-of-objects: headers derived from
     // keys, but since hasHeaders=false we emit only tbody rows.
     assert.equal(hast.children.length, 1, 'only tbody');
@@ -190,10 +205,10 @@ export function run() {
       positional: ['json'],
       content: 'not valid json {{{',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.tagName, 'table');
-    assert.equal(hast.properties.className[0], 'table-parse-error');
-    console.log('PASS: table handler: JSON parse error → error table');
+    assert.match(flagOf(hast), /^⚠ Table: Enscribe cannot read the JSON: /, 'the table keeps its place and shows the reader\'s reason');
+    console.log('PASS: table handler: JSON the reader cannot read → a flag row (table.md, "Reading a data table")');
   }
 
   // ─── YAML ─────────────────────────────────────────────────────────────────
@@ -204,7 +219,7 @@ export function run() {
       positional: ['yaml'],
       content: '- key: a\n  val: 1\n- key: b\n  val: 2',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'key');
     assert.equal(tbody.children[0].children[1].children[0].value, '1');
@@ -218,7 +233,7 @@ export function run() {
       positional: ['yaml'],
       content: '- [H1, H2]\n- [v1, v2]',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'H1');
     assert.equal(tbody.children[0].children[0].children[0].value, 'v1');
@@ -241,7 +256,7 @@ export function run() {
       headers: [{ text: 'col1' }, { text: 'col2' }],
       rows: [[{ text: 'A' }, { text: 'B' }], [{ text: 'C' }, { text: 'D' }]],
     };
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     assert.equal(thead.children[0].children[0].children[0].value, 'col1');
     assert.equal(thead.children[0].children[1].children[0].value, 'col2');
@@ -259,7 +274,7 @@ export function run() {
       rows: [[{ text: '1' }, { text: '2' }, { text: '3' }]],
       flags: ['row 2 has 3 cells; the header (row 1) has 2 — an unescaped | in a cell is a column boundary'],
     };
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const tbody = hast.children[1];
     assert.equal(tbody.children.length, 2, 'the table\'s row, then the flag row');
     assert.equal(tbody.children[0].children.length, 3, 'the ragged row keeps all three cells');
@@ -278,7 +293,7 @@ export function run() {
     const why = 'no Markdown table found — a Markdown table needs a header row and, under it, a delimiter row of dashes';
     const node = makeNode({ positional: ['md'], kwargs: { src: 'rows.md' }, content: null });
     node._parsedCells = { headers: null, rows: [], flags: [why] };
-    const hast = tableHandler(STATE, node, VOCAB, { assetsDir: '/nonexistent' });
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.tagName, 'table', 'still a table');
     const tbody = hast.children.find((c) => c.tagName === 'tbody');
     assert.equal(tbody.children.length, 1, 'no rows of its own: one flag row');
@@ -297,7 +312,7 @@ export function run() {
       content: '<tbody><tr><td>raw</td></tr></tbody>',
       id: 'raw-tbl',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, node, VOCAB);   // the handler alone: no grid reader before it
     assert.equal(hast.type, 'raw', 'raw pass-through node');
     assert.ok(hast.value.includes('<table'), 'contains opening table tag');
     assert.ok(hast.value.includes('id="raw-tbl"'), 'id attribute present');
@@ -315,7 +330,7 @@ export function run() {
       parts: [captionPart('My caption')],
       content: 'h\n1',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [caption] = hast.children;
     assert.equal(caption.tagName, 'caption');
     // No <table-label> when not numbered
@@ -332,7 +347,7 @@ export function run() {
       content: 'h\n1',
       computedNumber: 3,
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [caption] = hast.children;
     assert.equal(caption.tagName, 'caption');
     const labelSpan = caption.children.find(c => c.tagName === 'table-label');
@@ -352,7 +367,7 @@ export function run() {
       content: 'h\n1',
       computedNumber: 1,
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [caption] = hast.children;
     assert.equal(caption.tagName, 'caption');
     assert.equal(caption.children[0].children[0].value, 'Table 1.');
@@ -368,7 +383,7 @@ export function run() {
       classes: ['wide'],
       content: 'a\n1',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.properties.id, 'tbl-1');
     assert.deepEqual(hast.properties.className, ['wide']);
     console.log('PASS: table handler: id and classes on table element');
@@ -381,7 +396,7 @@ export function run() {
       positional: ['xlsx'],
       content: '...',
     });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     assert.equal(hast.properties.className[0], 'table-parse-error');
     assert.ok(
       hast.children[0].children[0].children[0].children[0].value.includes('unknown format'),
@@ -397,12 +412,9 @@ export function run() {
       positional: ['csv'],
       kwargs: { src: 'data.csv' },
     });
-    const hast = tableHandler(STATE, node, VOCAB, {}); // no assetsDir
-    assert.equal(hast.properties.className[0], 'table-parse-error');
-    assert.ok(
-      hast.children[0].children[0].children[0].children[0].value.includes('assetsDir'),
-    );
-    console.log('PASS: table handler: src= without assetsDir → error table');
+    const hast = tableHandler(STATE, read(node), VOCAB); // no assetsDir, no given file
+    assert.equal(flagOf(hast), '⚠ Table: Enscribe cannot find the file data.csv.', 'a file nobody can read here is not found');
+    console.log('PASS: table handler: src= with no folder and no given file → a flag row');
   }
 
   // ─── parseCsv: no phantom trailing cell after a quoted final field ───────────
@@ -419,22 +431,21 @@ export function run() {
     console.log('PASS: table handler: parseCsv no phantom trailing cell (quoted final field)');
   }
 
-  // ─── #271: a space after the comma must not defeat a quoted field ─────────────
-  // `, "x, y"` is standard-CSV-tolerant and should parse the quote exactly as
-  // `,"x, y"` does — the leading space is skipped before the quote test.
+  // ─── #271, as Papa Parse reads it (table.md, "Reading a data table") ─────────
+  // A quote starts a quoted value only as its first character (the CSV standard): after a space it is text, and
+  // the one read says so (data-table-read.test.js). Written right after the comma, it quotes.
   {
     const row = (text) => parseCsv(text, { hasHeaders: false }).rows[0];
-    assert.deepEqual(row('label, "x, y"'), ['label', 'x, y'], 'space-after-comma: quote honored, no inner split');
-    assert.deepEqual(row('label,"x, y"'), ['label', 'x, y'], 'no-space form still parses identically');
-    assert.deepEqual(row('a,  "b, c",  "d"'), ['a', 'b, c', 'd'], 'multiple spaces, multiple quoted fields');
-    assert.deepEqual(row('a, plain, c'), ['a', 'plain', 'c'], 'unquoted fields after a space are unaffected (still trimmed)');
-    console.log('PASS: table handler: #271 space-after-comma does not defeat a quoted CSV field');
+    assert.deepEqual(row('label, "x, y"'), ['label', '"x', 'y"'], 'a quote after a space is text');
+    assert.deepEqual(row('label,"x, y"'), ['label', 'x, y'], 'a quote right after the comma quotes');
+    assert.deepEqual(row('a, plain, c'), ['a', 'plain', 'c'], 'the spaces around a value are dropped');
+    console.log('PASS: table handler: #271 — a quote after a space is text; right after the comma it quotes');
   }
 
   // ─── render: a quoted comma-bearing last column → header width == body width ──
   {
     const node = makeNode({ positional: ['csv'], content: 'name,tags\nA,"x, y, z"\nB,"p, q"' });
-    const hast = tableHandler(STATE, node, VOCAB);
+    const hast = tableHandler(STATE, read(node), VOCAB);
     const [thead, tbody] = hast.children;
     const headerW = thead.children[0].children.length;
     assert.equal(headerW, 2, 'two header columns');
