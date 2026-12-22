@@ -1598,10 +1598,17 @@ are kept.
     one, at the end (none in a document with no library). A request that names works (`nocite: "@a, @b"`) has no form in
     Enscribe: the run says so, and such a work is in the list only when the text cites
     it. A request that holds both asks for every work.
-- **What a figure takes in.** A figure is built from its first image, which gives it its
+- **What a figure takes in.** A figure is built from its picture, which gives it its
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
-  caption, whose blocks take rows of their own. Its other images are lost
-  (`figure-panels`). **Its other blocks are its body, inside it** (`figure-body`;
+  caption, whose blocks take rows of their own. **A figure of several pictures**
+  (`figure-panels`; ruled 2026-12-22, reply 59, #743) has no picture of its own: it holds
+  each as a figure of its own, in the order they stand, unnumbered and with its width and
+  description, as a picture alone in a paragraph is (`image-alone`), so that the rows of a
+  picture say what each one loses. Its id and its caption are its own, as a figure that
+  holds panels has them, and a reference to it reaches it. The pictures stand one under
+  the other, and the row's line says that they are not set side by side; a figure that
+  sets its panels side by side, with their letters, is #116. A `center` that holds only
+  pictures gives them up the same way. **Its other blocks are its body, inside it** (`figure-body`;
   ruled 2026-12-17, #826): a table, a code block, words, a figure it holds. The vocabulary's
   figure holds a body beside its caption (`fig.md`), so the caption is then a `<caption>`
   child, written after the body, and the body's blocks take rows of their own. A figure

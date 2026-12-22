@@ -2147,8 +2147,9 @@ export function run_tests() {
       assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
       assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
         'a notebook holds what its cells printed and what is attached to them: both written out');
-      // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link and a
-      // figure's later panel are not named; a picture in running text with no description takes the written name as its words.
+      // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link is not
+      // named; every picture of a figure is, each a figure of its own (#743); a picture in running text with no description
+      // takes the written name as its words.
       {
         const used = new Set();
         const linked = { t: 'Link', c: [A(), [img('media/in-link.png')], ['https://example.org', '']] };
@@ -2157,7 +2158,7 @@ export function run_tests() {
         const names = { 'media/in-link.png': 'a.png', 'media/first.png': 'b.png', 'media/second.png': 'c.png', 'media/bare.png': 'd.png' };
         const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [linked] }, panels, { t: 'Para', c: [S('See'), SP, bare, SP, S('here.')] }] },
           { source: { name: 'p.docx', text: '' }, onDropped: () => {}, paths: { source, target: source }, media: { names, folder: join(source, 'p-media'), base: source, used } });
-        assert.deepEqual([...used].sort(), ['b.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
+        assert.deepEqual([...used].sort(), ['b.png', 'c.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
         const bareLink = tagged(tree, 'a').find((a) => a.kwargs?.href === 'p-media/d.png');
         assert.equal(bareLink?.content?.[0]?.value, 'p-media/d.png', `a picture with no description reads as the written name, not its path in the file: ${JSON.stringify(bareLink?.content)}`);
       }
@@ -2498,5 +2499,41 @@ export function run_tests() {
     // A citation whose key has none of Quarto's prefixes stays a citation, as in bookdown.
     assert.equal(read('rmarkdown', [{ t: 'Para', c: [cite('knuth1984', 1)] }]).cites, 1, 'a citation of a work stays a citation');
     console.log('PASS: pandoc-import — an .Rmd written in Quarto\'s forms comes in as a .qmd does, and bookdown\'s forms beside them keep their meaning (#838)');
+  }
+
+  // A figure of several pictures keeps every one: each is a figure of its own inside it, unnumbered, with its width, as a
+  // picture alone in a paragraph is (`image-alone`); the figure keeps its id and caption and has no picture of its own, and
+  // a reference to it reaches it (ruled 2026-12-22, reply 59, #743; interchange.md, "What a figure takes in"). The trees
+  // are those Pandoc 3.10 gives two files of my own: LaTeX's, and the Quarto reader's.
+  {
+    const img = (src, kvs = [], alt = []) => ({ t: 'Image', c: [['', [], kvs], alt, [src, '']] });
+    const twoShapes = [{ t: 'Plain', c: [S('Two'), SP, S('shapes.')] }];
+    const half = [['width', '.45\\linewidth']];
+    const cases = {
+      latex: { table: 'latex', id: 'fig:pair', blocks: [{ t: 'Figure', c: [['fig:pair', [], []], [null, twoShapes], [{ t: 'Para', c: [img('a.png', half, [S('image')]), { t: 'SoftBreak' }, img('b.png', half, [S('image')])] }]] }] },
+      quarto: { table: 'quarto', id: 'fig:shapes', blocks: [
+        { t: 'Div', c: [['fig-shapes', [], [['layout-ncol', '2']]], [{ t: 'Para', c: [img('a.png')] }, { t: 'Para', c: [img('b.png')] }, { t: 'Para', c: [S('Two'), SP, S('shapes.')] }]] },
+        { t: 'Para', c: [S('See'), SP, { t: 'Cite', c: [[{ citationId: 'fig-shapes', citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 1, citationHash: 0 }], [S('@fig-shapes')]] }, S('.')] },
+      ] },
+      // A `center` that holds the two pictures gives them up the same way.
+      centred: { table: 'pandoc', id: 'pair', blocks: [{ t: 'Figure', c: [['pair', [], []], [null, twoShapes], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Plain', c: [img('a.png'), SP, img('b.png')] }]] }]] }] },
+    };
+    for (const [name, { table, id, blocks }] of Object.entries(cases)) {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(String(m)) });
+      const outer = tagged(tree, 'fig').find((f) => f.id === id);
+      assert.ok(outer, `${name}: the figure keeps its id: ${JSON.stringify(tagged(tree, 'fig').map((f) => f.id))}`);
+      assert.equal(outer.kwargs?.src, undefined, `${name}: the figure has no picture of its own: ${JSON.stringify(outer.kwargs)}`);
+      const panels = (outer.content ?? []).filter((c) => c?.tagname === 'fig')
+        .map((p) => [p.kwargs?.src ?? null, p.kwargs?.width ?? null, String(p.booleans?.numbered ?? p.kwargs?.numbered ?? 'numbered')]);
+      const width = name === 'latex' ? '45%' : null;
+      assert.deepEqual(panels, [['a.png', width, 'false'], ['b.png', width, 'false']], `${name}: each picture once, a figure of its own, unnumbered, with its width: ${JSON.stringify(panels)}`);
+      const last = (outer.content ?? []).at(-1);
+      assert.ok(last?.tagname === 'caption' && JSON.stringify(last).includes('shapes.'), `${name}: the caption is the figure's, after the pictures: ${JSON.stringify(last)}`);
+      assert.equal(tagged(tree, 'fig').length, 3, `${name}: no other figure, and no picture twice: ${tagged(tree, 'fig').length}`);
+      assert.ok(said.some((m) => /pictures are shown one under the other/.test(m)) && !said.some((m) => /Only the first image/.test(m)), `${name}: the line says the pictures are not set side by side: ${JSON.stringify(said)}`);
+      if (name === 'quarto') assert.deepEqual(tagged(tree, 'ref').map((r) => r.atRefs?.[0]), ['fig:shapes'], 'a reference to the whole figure reaches it');
+    }
+    console.log('PASS: pandoc-import — a figure of several pictures keeps each, a figure of its own, unnumbered, and says they are not side by side (#743)');
   }
 }
