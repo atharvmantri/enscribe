@@ -2125,13 +2125,14 @@ export function run_tests() {
         { t: 'Para', c: [img('/nowhere/at/all.png')] },
       ] };
       const source = join(root, 'doc');
-      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.',
+      // Every picture of a figure is looked for, each a figure of its own (#743): its second picture too.
+      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.', 'The picture `second-panel.png` is not there.',
         'The picture `a-folder.png` is not there.', 'The picture `/nowhere/at/all.png` is not there.'];
       for (const target of [source, join(root, 'out')]) {
         const said = [];
         convertPandoc(structuredClone(ast), { source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
         assert.deepEqual(pictureLines(said), lines,
-          `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link, a figure's later panel: ${JSON.stringify(said)}`);
+          `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link; a figure's second picture is: ${JSON.stringify(said)}`);
       }
       // Which pictures the file holds inside is the call's `media` (the record's, for a stored tree), not the reader's
       // name nor the file's: one it holds is written out and not looked for; one it does not hold is looked for.

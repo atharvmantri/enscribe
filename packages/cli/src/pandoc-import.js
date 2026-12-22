@@ -1214,6 +1214,14 @@ function figureImages(n) {
   walk(n.c[2]);
   return out;
 }
+/**
+ * A figure's own picture: its one image. A figure of several pictures has none of its own: each is a figure in it
+ * (`figure-panels`, #743), whose own rows read it ("What a figure takes in").
+ */
+function figurePicture(n) {
+  const images = figureImages(n);
+  return images.length === 1 ? images[0] : null;
+}
 /** A block a figure's body holds that is a figure of its own, whose pictures are its own: a figure, or a block its rows make one of. */
 const isFigureOfItsOwn = (node) => node.t === 'Figure' || (node.t === 'Div' && _rows?.take(node, FLOW)?.deciding?.selectors?.to?.name === 'fig');
 /**
@@ -1229,11 +1237,14 @@ function openGroups(tree) {
   return tree;
 }
 /**
- * A block of a figure's body that holds only its images, with the space between them, or that centres one picture
- * (LaTeX's `center`; what centres several is imported as it stands, after the figure, until a figure may hold them, #743).
+ * A block of a figure's body that holds only its images, with the space between them, or that centres them (LaTeX's
+ * `center`): a figure of several gives each up as a figure of its own (`picturesOf`, #743).
  */
-const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].every(onlyImages) && figureImages({ c: [null, null, b.c[1]] }).length === 1
+const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].every(onlyImages) && figureImages({ c: [null, null, b.c[1]] }).length > 0
   : (b.t === 'Plain' || b.t === 'Para') && b.c.some((x) => x.t === 'Image') && b.c.every((x) => x.t === 'Image' || x.t === 'Space' || x.t === 'SoftBreak'));
+
+/** A block that holds only pictures (`onlyImages`), as one block for each, in order: each the paragraph of a picture alone. */
+const picturesOf = (b) => (b.t === 'Div' ? b.c[1].flatMap(picturesOf) : b.c.filter((x) => x.t === 'Image').map((img) => ({ t: 'Plain', c: [img] })));
 
 /** An entry of the metadata's value, as a list of values (a list gives its items). */
 const metaItems = (value) => (value?.t === 'MetaList' ? value.c : value ? [value] : []);
@@ -1742,15 +1753,15 @@ const CASES = {
   'table-foot': (n) => tableParts(n).footRows.length > 0,
   // Figures and images.
   'figure-image-attributes': (n) => {
-    const img = figureImages(n)[0];
+    const img = figurePicture(n);
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
   // #748: a figure whose picture's width is none, said by a row of its own: a line that says a picture's width was not
   // kept serves the author better than one about a figure's attributes in general.
-  'figure-width-unread': (n) => widthUnread(figureImages(n)[0]),
+  'figure-width-unread': (n) => widthUnread(figurePicture(n)),
   'latex-figure-width-line': (n) => {
-    const width = imageKv(figureImages(n)[0], 'width');
+    const width = imageKv(figurePicture(n), 'width');
     return LINE_SHARE.test(String(width ?? '').trim()) && importedWidth(width) != null;
   },
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
@@ -2161,8 +2172,8 @@ const VALUE_OF = {
   marker: (n) => (n.t === 'OrderedList' ? n.c[0][1].t.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase() : null),
   language: (n) => (n.t === 'Code' ? classesOf(n)[0] ?? null : null),
   environment: (n) => displayEnvironment(n)?.word ?? null,
-  // An image's `width`; a figure's is its first image's.
-  width: (n) => importedWidth(imageKv(n.t === 'Figure' ? figureImages(n)[0] : n.t === 'Image' ? n : null, 'width')),
+  // An image's `width`; a figure's is its picture's (none for a figure of several pictures, each its own: #743).
+  width: (n) => importedWidth(imageKv(n.t === 'Figure' ? figurePicture(n) : n.t === 'Image' ? n : null, 'width')),
   // Whether the sections are numbered: the entry's own value, or R Markdown's output format's (outputNumbering).
   'number-sections': (n) => (n.t !== 'Meta' ? null : n.key === 'number-sections' ? metaScalar(n.value) : outputNumbering(n.value)),
   // The list's heading, from `reference-section-title`: its words. Whether it held formatting is kept for
@@ -2597,9 +2608,10 @@ const BUILDERS = {
     const inlines = takesImages ? withoutImages(n.c[1]) : n.c[1];
     return makeTag('a', mapInlines(inlines, { ...at, wrappers: at.wrappers + 1 }), placed('a', attrs));
   },
-  // A figure: built from its first image (its `src`, a path the document names for Enscribe to read,
+  // A figure: built from its picture (its `src`, a path the document names for Enscribe to read,
   // its `width`, and its description as the figure's `alt`) and its caption, whose blocks take rows of
-  // their own. Its other images are lost (`figure-panels`); its other blocks are its body, inside it,
+  // their own. A figure of several pictures has none of its own: each is a figure in it, as a picture alone
+  // in its paragraph is (`figure-panels`, #743). Its other blocks are its body, inside it,
   // and the caption is then a child of its own, after the body (`figure-body`, #826). An image
   // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
   // note), and it takes in the paragraph.
@@ -2642,14 +2654,18 @@ const BUILDERS = {
       const opts = placed('fig', { ...attrs, src: namedPicture(heldPath(n.c[2][0]) ?? pathFor(n.c[2][0])), ...(alt ? { alt } : {}) });
       return Object.assign({ ...makeTag('fig', [], opts), selfClosing: true }, { [STANDS_ALONE]: true });
     }
-    const image = figureImages(n)[0];
+    const image = figurePicture(n);
     if (image) lookForPicture(image.c[2][0]);
     const caption = mapBlocks(n.c[1][1] ?? [], { ...FLOW, container: 'figure' });
     const alt = image ? line(wordsOf(image.c[1])) : '';
     const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
-    const body = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
+    // Its pictures, where it has several: each block of pictures is one paragraph for each, so that each is mapped as a
+    // picture alone is (`image-alone`), in its place among the body's blocks.
+    const blocks = n.c[2] ?? [];
+    const several = figureImages(n).length > 1;
+    const body = mapBlocks(several ? blocks.flatMap((b) => (onlyImages(b) ? picturesOf(b) : [b])) : blocks.filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
     if (body.length === 0) return caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
     // With a body, the caption is given apart, so the body is not read as one: an empty caption where it has none.
     const given = caption.length ? { ...makeTag('caption', caption), form: short ? 'short' : 'long' } : { ...makeTag('caption', []), selfClosing: true };

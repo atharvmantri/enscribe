@@ -19975,11 +19975,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -31763,11 +31764,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -43299,11 +43301,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -48507,11 +48510,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -53874,11 +53878,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",

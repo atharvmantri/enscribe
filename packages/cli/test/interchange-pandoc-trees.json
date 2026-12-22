@@ -14088,7 +14088,7 @@
  "row figure-panels": {
   "pandoc": "3.10",
   "from": "html",
-  "source-sha256": "64db1138b23c74f17d4271be0bea09457abeffc0dcdc22bf9178e87943f66da7",
+  "source-sha256": "d778b72ae04abfdaa9264c390bc98ed53c919079fc84980ba83b69b50427dd97",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -14162,7 +14162,19 @@
             [],
             []
            ],
-           [],
+           [
+            {
+             "t": "Str",
+             "c": "Left"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "probe"
+            }
+           ],
            [
             "a.png",
             ""
@@ -14177,7 +14189,19 @@
             [],
             []
            ],
-           [],
+           [
+            {
+             "t": "Str",
+             "c": "Right"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "probe"
+            }
+           ],
            [
             "b.png",
             ""
