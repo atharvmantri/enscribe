@@ -174,6 +174,17 @@ export function run_tests() {
     assert.ok(!/`\\newpage` \(line 5\)/.test(said), `not at the line of the inline code: ${said}`);
   });
 
+  // A note's words written apart from its mark, in LaTeX written in a Quarto file (#766): each LaTeX piece is read by
+  // Pandoc on its own, so words in a piece with no mark are dropped, and the run names them at the file's lines.
+  check('Quarto: the words of a note Pandoc drops in a LaTeX piece are said, at the file\'s lines', true, () => {
+    const { code, said } = imported({
+      'notes.qmd': ['---', 'title: Notes', '---', '', 'Text.', '', '\\begin{tabular}{lr}', 'Small\\footnotemark & 1 \\\\', 'Large\\footnotemark & 2 \\\\',
+        '\\end{tabular}', '\\footnotetext{Words one.}', '\\footnotetext{Words two.}', '', 'After.', ''].join('\n'),
+    }, 'notes.qmd');
+    assert.equal(code, 0, said);
+    assert.match(said, /The words of a note written apart from its mark \(`\\footnotetext`\) are not kept, where Pandoc gives them no mark or gives their mark later words \(2 times, lines 11, 12\)\./, said);
+  });
+
   check('Markdown: one label in LaTeX and in the document\'s own markup is said', true, () => {
     const { emd, said } = imported({ 'd.md': ['# Results', '', '\\begin{table}', '\\caption{T.}\\label{results}', '\\begin{tabular}{l}', 'a \\\\', '\\end{tabular}', '\\end{table}', '', 'Read [the section](#results).', ''].join('\n') }, 'd.md');
     assert.match(said, /The label results is given in LaTeX and in the document's own markup/, said);

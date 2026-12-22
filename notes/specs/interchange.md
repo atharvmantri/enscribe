@@ -874,7 +874,8 @@ with it. A `SkippedContent` also has `contents`, the whole of what it holds, tri
 keyed by it matches one exact line (`\setcounter{secnumdepth}{-\maxdimen}`, Pandoc's
 template's). A `MacroAlreadyDefined` has `command` too, the command it names. A comment of a
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
-named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
+named `Comment`, and the words of a `\footnotetext` Pandoc drops, which the importer finds by
+Pandoc's own count, a node named `NoteWordsDropped` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
 `UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
@@ -2433,6 +2434,21 @@ entry of Pandoc's log (below).
   are some. The preamble's comments are not counted: the preamble is not carried, and its
   settings are said above. An author's own command that takes its text literally is not
   known for one, and a `%` in it counts as a comment.
+- **A note's words written apart from its mark** (`\footnotetext`; #766, ruled 2026-12-22,
+  reply 59). Pandoc keeps some and drops others, and logs nothing of it. Measured with
+  Pandoc 3.10 on files of my own, it pairs them by a count of notes: each `\footnote` and
+  each `\footnotemark` with no number adds one; a `\footnotetext` is filed under its number
+  (`\footnotetext[3]{…}`), or under the count where it stands; and each mark (`\footnotemark`
+  at the count, `\footnotemark[3]` at its number) takes the last words filed under its
+  number. Words filed under a number no mark has (written before any mark, after a
+  `\footnote`, or under a number no mark gives) are dropped, and so are words that later
+  words under the same number replace (two sets of words after two marks: the first is
+  dropped, though LaTeX prints both). Pandoc reads no `\addtocounter` or `\setcounter`,
+  and neither does this count. The importer reads the same count in the body, in the main
+  file and in each file read in there, where it is read in, and in each LaTeX piece of a
+  Markdown file. The row keyed by `NoteWordsDropped` says one line, counted, with the line
+  of each `\footnotetext` whose words are dropped, when there are some. The words are not
+  carried: that needs LaTeX's own count followed through the document, which waits (#766).
 - **The list of references** (ruled 2026-12-13). A log row cannot keep the list's place:
   the tree holds none. So `\printbibliography` and `\bibliography{…}` each leave a mark,
   by a line of the macro file: `\printbibliography`'s a mark that carries its options'
@@ -2666,8 +2682,9 @@ importer, and the one function that writes an imported tree as source (what `imp
 row of a table that extends Pandoc's (the Quarto table) is run the same way, through
 the importer reading by that table; the guard runs the table's own rows, and the rows
 it inherits in the table they come from ("`extends`"). A row keyed by an entry of
-Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` is run
-on its framed example's text, which is the file whose comments are counted, and the
+Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` or
+`NoteWordsDropped` is run on its framed example's text, which is the file whose comments
+are counted and whose notes are read, and the
 log's rows read the same text for where an entry stands ("The LaTeX table"). An export row of Pandoc's tree
 is run through the exporter's first two steps, which give the tree `enscribe export`
 hands Pandoc's writer, and an export row of a table that extends Pandoc's (LaTeX's)
