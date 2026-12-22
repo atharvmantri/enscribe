@@ -1,46 +1,50 @@
 <meta type=article slug=bring-your-document>
-  <title | Bring your own document>
-  <subtitle | A Quarto, R Markdown or LaTeX file, imported, and opened as a live page you can edit>
-  <author | The Enscribe Project>
+<title | Bring your own document>
+
+<subtitle | A Quarto, R Markdown or LaTeX file, imported, and opened as a live page you can edit>
+
+<author | The Enscribe Project>
 </meta>
 
-<config toc toc-location=right />
+<config toc-location=right toc=true />
 
 This page takes a document you already have, written in Quarto, R Markdown or LaTeX, and turns it into an Enscribe page that you can open in a browser and edit. Use your own document. The examples are three small documents, one in each format: every command below was run on them, and each listing under a command is what that command printed or wrote.
 
 Two things to know before you start:
 
-- **Nothing runs.** A code cell of Quarto or R Markdown comes in as a listing of its code. What it would print, a figure it would draw, and the value of an inline expression are not on the page. The run says so.
-- **Not everything translates.** An import keeps what has a form in Enscribe, and says what it leaves out or changes. <a interchange | What translates> lists every construct, format by format.
+<list>
+<li> <b | Nothing runs.> A code cell of Quarto or R Markdown comes in as a listing of its code. What it would print, a figure it would draw, and the value of an inline expression are not on the page. The run says so.
+<li> <b | Not everything translates.> An import keeps what has a form in Enscribe, and says what it leaves out or changes. <a interchange | What translates> lists every construct, format by format.
+</list>
 
-# Install Pandoc
+<# Install Pandoc #>
 
 Enscribe reads other formats through Pandoc, version 3.10 or later. Check the one on your PATH:
 
-```
+<```
 pandoc --version
-```
+```>
 
-If it is missing or older, install it as <a href="https://pandoc.org/installing.html" | pandoc.org/installing.html> says. Quarto and RStudio each carry a Pandoc inside them, which Enscribe does not use, so install Pandoc itself even if you have those. With no Pandoc, an import stops with a line saying Pandoc is required; with an older one, with this line:
+If it is missing or older, install it as <a https://pandoc.org/installing.html | pandoc.org/installing.html> says. Quarto and RStudio each carry a Pandoc inside them, which Enscribe does not use, so install Pandoc itself even if you have those. With no Pandoc, an import stops with a line saying Pandoc is required; with an older one, with this line:
 
-```
+<```
 enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install it from https://pandoc.org/installing.html
-```
+```>
 
-# Install Enscribe
+<# Install Enscribe #>
 
-Enscribe's command, `enscribe`, needs Node.js 22 or later. Install Enscribe, then check that the command answers with its version:
+Enscribe's command, <`enscribe`>, needs Node.js 22 or later. Install Enscribe, then check that the command answers with its version:
 
-```
+<```
 npm install -g @enscribejs/cli
 enscribe --version
-```
+```>
 
-# Import your document
+<# Import your document #>
 
-Go to the folder that holds your document, with its pictures and its bibliography beside it. If one of them is not there, the import still writes the page, and says which file is missing. The examples use a Quarto file, `cups.qmd`, with a bibliography, `refs.bib`, and a picture, `cooling.png`, beside it:
+Go to the folder that holds your document, with its pictures and its bibliography beside it. If one of them is not there, the import still writes the page, and says which file is missing. The examples use a Quarto file, <`cups.qmd`>, with a bibliography, <`refs.bib`>, and a picture, <`cooling.png`>, beside it:
 
-<code-block #code:byod-qmd>
+<``` #code:byod-qmd |
 ---
 title: "How Fast a Cup of Tea Cools"
 author: "Rae Ostrander"
@@ -70,17 +74,17 @@ k
 ```
 
 With a half-life of 6.5 minutes, $k$ is about 0.107 per minute.
-</code-block>
+```>
 
-To see it as a page, import it to HTML, and open `cups.html` in your browser:
+To see it as a page, import it to HTML, and open <`cups.html`> in your browser:
 
-```
+<```
 enscribe import cups.qmd -o cups.html
-```
+```>
 
 The page has the citations and the list of references, the equation with its number, and the references to the equation and the figure. What the run prints says one thing, about the code cell:
 
-<code-block #code:byod-qmd-said>
+<``` #code:byod-qmd-said |
 cups.qmd
  warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. noted pandoc-import
 
@@ -88,13 +92,13 @@ cups.qmd
 enscribe: diagnostics summary — 1 message in 1 file
   cups.qmd: 1
     1 × pandoc-import:noted
-</code-block>
+```>
 
-To edit it in Enscribe, import it to Enscribe source instead, a `.emd` file:
+To edit it in Enscribe, import it to Enscribe source instead, a <`.emd`> file:
 
-```
+<```
 enscribe import cups.qmd --emd -o cups.emd
-```
+```>
 
 It prints the same lines, and writes:
 
@@ -134,18 +138,18 @@ With a half-life of 6.5 minutes, <$k$> is about 0.107 per minute.
 </data>
 </code-block>
 
-The `<config>` line numbers what Quarto numbers (what carries a label) and gives each kind of reference Quarto's word ("Figure", "Equation"). Quarto's labels take Enscribe's prefixes: `fig-curve` is `fig:curve`, `eq-cooling` is `eqn:cooling`.
+The <`<config>`> line numbers what Quarto numbers (what carries a label) and gives each kind of reference Quarto's word ("Figure", "Equation"). Quarto's labels take Enscribe's prefixes: <`fig-curve`> is <`fig:curve`>, <`eq-cooling`> is <`eqn:cooling`>.
 
 <## R Markdown ##>
 
-An R Markdown file, `.Rmd`, is read with Quarto's conventions and bookdown's cross-references: a reference is written `\@ref(fig:curve)`, an equation's label `(\#eq:cooling)`, and a chunk with a caption (`fig.cap`) is a figure. The R Markdown example is written with them; in it a chunk draws the figure, and the text holds an inline expression. These are its equation and the sentence that refers to it and to the figure:
+An R Markdown file, <`.Rmd`>, is read with Quarto's conventions and bookdown's cross-references: a reference is written <`\@ref(fig:curve)`>, an equation's label <`(\#eq:cooling)`>, and a chunk with a caption (<`fig.cap`>) is a figure. The R Markdown example is written with them; in it a chunk draws the figure, and the text holds an inline expression. These are its equation and the sentence that refers to it and to the figure:
 
-<code-block #code:byod-rmd>
+<``` #code:byod-rmd |
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 (\#eq:cooling)
 where $k$ depends on the cup. Equation \@ref(eq:cooling) has one free
 constant, and Figure \@ref(fig:curve) shows the curve it gives.
-</code-block>
+```>
 
 In what the import writes, the label is the equation's id, the references point at the equation and the figure, and the chunk is a numbered figure that holds its code:
 
@@ -167,7 +171,7 @@ knitr::include_graphics("cooling.png")
 
 The run's lines are about the two chunks (their code is not run, so the picture is not on the page), the inline expression, and the output format, of which only whether it numbers the sections is read:
 
-<code-block #code:byod-rmd-said>
+<``` #code:byod-rmd-said |
 cups.Rmd
  warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (2 times) noted pandoc-import
  warning pandoc-import: An inline expression is kept as code, as typed, and not run, so its value is not on the page. noted pandoc-import
@@ -177,13 +181,13 @@ cups.Rmd
 enscribe: diagnostics summary — 3 messages in 1 file
   cups.Rmd: 3
     3 × pandoc-import:noted
-</code-block>
+```>
 
 <## LaTeX ##>
 
-A `.tex` file is read with LaTeX's conventions: `\label`, `\ref` and `\eqref`, `\cite` from the bibliography `\bibliography` names, a figure with its caption. The LaTeX example, `cups.tex`:
+A <`.tex`> file is read with LaTeX's conventions: <`\label`>, <`\ref`> and <`\eqref`>, <`\cite`> from the bibliography <`\bibliography`> names, a figure with its caption. The LaTeX example, <`cups.tex`>:
 
-<code-block #code:byod-tex>
+<``` #code:byod-tex |
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{graphicx}
@@ -222,11 +226,11 @@ With a half-life of 6.5 minutes, $k$ is about 0.107 per minute
 \bibliography{refs}
 
 \end{document}
-</code-block>
+```>
 
 imports with the equation numbered, "Equation (1)", "Figure 1" and both citations, and the run prints:
 
-<code-block #code:byod-tex-said>
+<``` #code:byod-tex-said |
 cups.tex
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle{plain}` (line 35). noted pandoc-import
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import
@@ -236,46 +240,48 @@ cups.tex
 enscribe: diagnostics summary — 3 messages in 1 file
   cups.tex: 3
     3 × pandoc-import:noted
-</code-block>
+```>
 
-LaTeX mixes meaning and typesetting; Enscribe does not. A command that only sets type, such as `\centering`, is left out, and the line names it with where it stood.
+LaTeX mixes meaning and typesetting; Enscribe does not. A command that only sets type, such as <`\centering`>, is left out, and the line names it with where it stood.
 
-# Read what the run prints
+<# Read what the run prints #>
 
 Each line is one kind of thing the import left out or changed, in a sentence, with how many times it happened when that is more than once. A summary follows. When you import to a page, the same sentences are in the browser's console as you open that page. <a import-export | How import and export work> says how to read them, and where to look a construct up.
 
-# Open it in your browser, and try editing
+<# Open it in your browser, and try editing #>
 
-This is a taste of editing in the browser, not a finished editor. For real work, edit `cups.emd` in your own editor: a change made in the browser is saved in the page, an `.html` file, not in `cups.emd`.
+This is a taste of editing in the browser, not a finished editor. For real work, edit <`cups.emd`> in your own editor: a change made in the browser is saved in the page, an <`.html`> file, not in <`cups.emd`>.
 
 Build one file that holds the document and the files it names:
 
-<code-block #code:open-live>
+<``` #code:open-live |
 enscribe build cups.emd --single-file --assets inlined -o cups.html
-</code-block>
+```>
 
 It prints:
 
-<code-block #code:byod-live-said>
+<``` #code:byod-live-said |
 Wrote cups.html. It holds cups.emd and the 2 files it names: refs.bib, cooling.png.
 It can be edited in a browser, and Save writes the page again, with the changes in it.
 It needs no network.
-</code-block>
+```>
 
-Open `cups.html` in your browser: double-click it, no server is needed. It shows the document with its citations, its picture and its list of references.
+Open <`cups.html`> in your browser: double-click it, no server is needed. It shows the document with its citations, its picture and its list of references.
 
-- **Edit**, at the top right, opens the editor. Change a sentence, then press **View**: the page shows it. **Side by side** shows both at once.
-- **Save**, beside these buttons, writes the page again, with the change in it. Chrome and Edge ask where to save it: choose `cups.html` to replace it. Firefox and Safari download a new `cups.html`, and the page says the change is in the downloaded file: move that file over the old one.
-- Until you save, the page says "unsaved", and your browser asks before you close it or load it again. The gear beside the buttons holds the reading settings: light or dark, text size, line spacing and width.
+<list>
+<li> <b | Edit>, at the top right, opens the editor. Change a sentence, then press <b | View>: the page shows it. <b | Side by side> shows both at once.
+<li> <b | Save>, beside these buttons, writes the page again, with the change in it. Chrome and Edge ask where to save it: choose <`cups.html`> to replace it. Firefox and Safari download a new <`cups.html`>, and the page says the change is in the downloaded file: move that file over the old one.
+<li> Until you save, the page says "unsaved", and your browser asks before you close it or load it again. The gear beside the buttons holds the reading settings: light or dark, text size, line spacing and width.
+</list>
 
-# Going back
+<# Going back #>
 
-`enscribe export` writes the `.emd` back as Quarto or LaTeX, with the works it cites in a `.bib` file beside it, and says what it does not write:
+<`enscribe export`> writes the <`.emd`> back as Quarto or LaTeX, with the works it cites in a <`.bib`> file beside it, and says what it does not write:
 
-```
+<```
 enscribe export cups.emd --to quarto -o cups-back.qmd
 enscribe export cups.emd --to latex -o cups-back.tex
-```
+```>
 
 <a import-export | How import and export work> says what comes back, and <a interchange | What translates> says it construct by construct.
 

@@ -1,11 +1,12 @@
 <meta type=article slug=what-works>
-  <title | What Works Today>
-  <author | The Enscribe Project>
+<title | What Works Today>
+
+<author | The Enscribe Project>
 </meta>
 
 What the home page names, and what is planned that a reader may ask about, and where each stands today. Something that is planned links the issue that plans it. For each format's detail, see <a interchange | What translates>; for the rest, <a https://github.com/enscribejs/enscribe/blob/main/STATUS.md | the project's status>.
 
-<table -numbered md>
+<table md -numbered>
 | What | Today |
 |---|---|
 | Headings, text formatting, lists, citations, footnotes, numbering, cross-references, captions, tables and equations | Work. The <a authoring-guide \| Authoring Guide> shows each. |

@@ -1,19 +1,19 @@
 A tag does not have to fit on one line. Its content runs from its opener to its
-closing `>`, and every line in between belongs to it: inside a paragraph as much as
+closing <`>`>, and every line in between belongs to it: inside a paragraph as much as
 at the start of one.
 
-# A tag may span lines
+<# A tag may span lines #>
 
 Inside a paragraph, a tag that is still open at the end of a line keeps the
 paragraph going. The next line is part of the tag even when it would otherwise start
-something else, such as a line that begins with `>`, `#`, `-`, `$$` or three
+something else, such as a line that begins with <`>`>, <`#`>, <`-`>, <`$$`> or three
 backticks:
 
-<code-block #code:tal-span>
+<``` #code:tal-span |
 The energy is <$$
 E = m c^2,
 $$> where m is the mass.
-</code-block>
+```>
 
 <minipage #mp:tal-span -numbered>
 The energy is <$$
@@ -21,19 +21,19 @@ E = m c^2,
 $$> where m is the mass.
 </minipage>
 
-A `>` at the start of a line closes the tag that is open, so a closer can sit on a
+A <`>`> at the start of a line closes the tag that is open, so a closer can sit on a
 line of its own.
 
-# Blank lines included
+<# Blank lines included #>
 
 An open tag holds its paragraph across a blank line too, so one tag can hold more
 than one paragraph. Here is a footnote of two paragraphs, written inside a sentence:
 
-<code-block #code:tal-blank>
+<``` #code:tal-blank |
 A claim.<note | The first paragraph of the note.
 
 The second paragraph of the note.> The sentence goes on.
-</code-block>
+```>
 
 <minipage #mp:tal-blank -numbered>
 A claim.<note | The first paragraph of the note.
@@ -43,14 +43,14 @@ The second paragraph of the note.> The sentence goes on.
 
 A footnote holds paragraphs, and in them lists, code and equations, but not a
 heading. A heading written inside one is flagged and shown as an ordinary line of the
-note, with no number and no entry in the contents. A box, an `<aside>` or a
-`<frame>`, may hold a heading.
+note, with no number and no entry in the contents. A box, an <`<aside>`> or a
+<`<frame>`>, may hold a heading.
 
 A tag inside a block quote or a list item ends with it at the latest: a new list
-item, or a blank line without the quote's `>`, closes the container first. After a
-blank line, so does a line without the quote's `>` or the item's indentation.
+item, or a blank line without the quote's <`>`>, closes the container first. After a
+blank line, so does a line without the quote's <`>`> or the item's indentation.
 
-# Only a blank line starts a new paragraph
+<# Only a blank line starts a new paragraph #>
 
 Whatever is on a line, words, a bold phrase, a citation or a footnote, a line
 directly under another belongs to the same paragraph. Where you pressed Enter inside a
@@ -59,23 +59,23 @@ sentence never changes the page. To set something apart, leave a blank line.
 So this is one sentence, in one paragraph, though the citation stands on a line of its
 own:
 
-<code-block #code:tal-sentence>
+<``` #code:tal-sentence |
 This was first shown by
 <cite @knuth84 />
 and later confirmed by two other groups.
-</code-block>
+```>
 
 A footnote on the line under its sentence belongs to that sentence. With a blank line
 before it, it stands alone, as a paragraph of its own:
 
-<code-block #code:tal-own-line>
+<``` #code:tal-own-line |
 The result holds for every prime.
 <note | Proved in the appendix.>
 
 A second result holds for every odd prime.
 
 <note | This one stands alone.>
-</code-block>
+```>
 
 <minipage #mp:tal-own-line -numbered>
 The result holds for every prime.
@@ -90,14 +90,14 @@ A list item is read the same way. What follows its marker is read as a line of i
 so the item's first paragraph goes on over the lines under it, and a tag opened on the
 marker's line may close on a later one:
 
-<code-block #code:tal-list-item>
+<``` #code:tal-list-item |
 <list>
 <li> The first item, whose sentence
 goes on over a second line.
 <li> The second item, with <b | a bold phrase
 that closes on the next line>.
 </list>
-</code-block>
+```>
 
 <minipage #mp:tal-list-item -numbered>
 <list>
@@ -114,16 +114,16 @@ a footnote. A box, a figure, a display equation or a heading on a line of its ow
 set apart from the paragraph around it, blank line or not. Under a table, leave a blank
 line first: a line directly under a table's rows is part of the table, whatever it holds.
 
-# A long form across lines
+<# A long form across lines #>
 
-A tag written in the long form, `<tag>` … `</tag>`, closes at its closing tag. Opened in the
+A tag written in the long form, <`<tag>`> … <`</tag>`>, closes at its closing tag. Opened in the
 middle of a line, it closes anywhere later in its paragraph, as a tag in its pipe form does: a
 line break inside a paragraph means nothing.
 
-<code-block #code:tal-long-form-wrap>
+<``` #code:tal-long-form-wrap |
 before <b>some bold words
 that wrap to the next line</b> and after.
-</code-block>
+```>
 
 <minipage #mp:tal-long-form-wrap -numbered>
 before <b>some bold words
@@ -134,13 +134,13 @@ Opened at the start of a line, it may also reach past blank lines: start a later
 closing tag; words may follow it there. At the start of a block, the opening tag may stand alone on its line or have words
 after it, and everything up to the closing tag is the tag's, blank lines included:
 
-<code-block #code:tal-long-form>
+<``` #code:tal-long-form |
 <details><summary>Click to open</summary>
 
 The hidden text.
 
 </details>
-</code-block>
+```>
 
 <minipage #mp:tal-long-form -numbered>
 <details><summary>Click to open</summary>
@@ -153,11 +153,11 @@ The hidden text.
 A tag that sits in a line of text, written this way with its opening tag alone on its line,
 is part of a paragraph, as it is on one line: the bold below is a paragraph of its own,
 between two others. Written alone on its line with no closing tag, a citation or a link whose
-opening tag says what it means (`<cite @key>`, `<a https://example.org>`) holds nothing, as it
-does in a sentence; an opening tag with nothing after its name (`<b>`, `<note>`) is unfinished,
+opening tag says what it means (<`<cite @key>`>, <`<a https://example.org>`>) holds nothing, as it
+does in a sentence; an opening tag with nothing after its name (<`<b>`>, <`<note>`>) is unfinished,
 and is flagged where it opens.
 
-<code-block #code:tal-long-form-line>
+<``` #code:tal-long-form-line |
 Before.
 
 <b>
@@ -165,7 +165,7 @@ Warning.
 </b>
 
 After.
-</code-block>
+```>
 
 <minipage #mp:tal-long-form-line -numbered>
 Before.
@@ -177,25 +177,25 @@ Warning.
 After.
 </minipage>
 
-# When a `>` is left out
+<# When a <`>`> is left out #>
 
-A tag ends at the first `>` that does not close a tag nested inside it. So a `>`
-that is left out is not noticed as missing when another `>` comes later: the tag ends
+A tag ends at the first <`>`> that does not close a tag nested inside it. So a <`>`>
+that is left out is not noticed as missing when another <`>`> comes later: the tag ends
 there, and everything before it is the tag's content. When a stretch of text comes
-out in bold or italic, or ends up inside a note, look for a missing `>` where the
+out in bold or italic, or ends up inside a note, look for a missing <`>`> where the
 stretch begins.
 
 A tag that holds words within one paragraph, such as a bold or an italic, is flagged
 when it holds more than that. Where it opens, a mark says how many paragraphs it
 holds. The build prints a warning with the lines where the tag opens and where the
-`>` that closed it stands, and says that a closing `>` is probably missing. The bold
+<`>`> that closed it stands, and says that a closing <`>`> is probably missing. The bold
 still shows how far it ran:
 
-<code-block #code:tal-runs-on>
+<``` #code:tal-runs-on |
 Some <b | bold text whose closer was forgotten.
 
 The bold runs on to the next closer, which here is the one in 3 > 2.
-</code-block>
+```>
 
 <minipage #mp:tal-runs-on -numbered>
 Some <b | bold text whose closer was forgotten.
@@ -204,14 +204,14 @@ The bold runs on to the next closer, which here is the one in 3 > 2.
 </minipage>
 
 A tag that is never closed is flagged where it opens, and the rest of the document
-renders after the flag. Inside another tag's content, such as an `<aside>`, the rest
+renders after the flag. Inside another tag's content, such as an <`<aside>`>, the rest
 of that content renders after the flag:
 
-<code-block #code:tal-unclosed>
+<``` #code:tal-unclosed |
 Some text <b | that is never closed
 
 The next paragraph still renders.
-</code-block>
+```>
 
 <minipage #mp:tal-unclosed -numbered>
 Some text <b | that is never closed
@@ -220,5 +220,5 @@ The next paragraph still renders.
 </minipage>
 
 In a list, a tag left open among an item's words stops at the next item, even when a
-`>` comes later: the flag stands in the item where the `>` was left out, and the items
-after it are read as usual, whether the list is written with `<li>` or with `-`.
+<`>`> comes later: the flag stands in the item where the <`>`> was left out, and the items
+after it are read as usual, whether the list is written with <`<li>`> or with <`-`>.

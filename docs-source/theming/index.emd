@@ -1,53 +1,58 @@
 <meta type=article slug=theming>
 <title | Theming — the token-and-selector contract>
+
 <subtitle | Pick a theme, retune tokens, or write a full theme — against a published, versioned surface>
 </meta>
 
-A theme changes how an enscribe document *looks* without changing what it *is*. This page is the **published, versioned contract** a theme is written against: the list of `--enscribe-*` tokens a theme may retune, the selector surface a full theme may target, and the compatibility promise that lets a theme keep working across engine versions. It is the answer to "are enscribe themes wedded to the engine?" — no: a theme conforms to this contract, the way an implementation conforms to the eHTML vocabulary. (Decision record and rationale: enscribe issue #398.)
+A theme changes how an enscribe document <i | looks> without changing what it <i | is>. This page is the <b | published, versioned contract> a theme is written against: the list of <`--enscribe-*`> tokens a theme may retune, the selector surface a full theme may target, and the compatibility promise that lets a theme keep working across engine versions. It is the answer to "are enscribe themes wedded to the engine?" — no: a theme conforms to this contract, the way an implementation conforms to the eHTML vocabulary. (Decision record and rationale: enscribe issue #398.)
 
-# The three rungs
+<# The three rungs #>
 
-Theming is a ladder — pick the rung that fits the effort you want to spend. This is the deliberate middle rung the neighbours miss: RMarkdown gives you rung 1; Quarto jumps you from rung 1 straight to authoring Sass against a framework; enscribe's token vocabulary *is* rung 2, with no compiler.
+Theming is a ladder — pick the rung that fits the effort you want to spend. This is the deliberate middle rung the neighbours miss: RMarkdown gives you rung 1; Quarto jumps you from rung 1 straight to authoring Sass against a framework; enscribe's token vocabulary <i | is> rung 2, with no compiler.
 
-**1. Pick a theme — one config word.** `<config theme=tufte>` (or `--theme tufte` on the CLI) selects a bundled theme. Zero install, self-contained: the theme's CSS is inlined into the rendered document, so the file carries its own look. The shipped set is listed under The themes, below.
+<b | 1\. Pick a theme — one config word.> <`<config theme=tufte>`> (or <`--theme tufte`> on the CLI) selects a bundled theme. Zero install, self-contained: the theme's CSS is inlined into the rendered document, so the file carries its own look. The shipped set is listed under The themes, below.
 
-**2. Retune tokens — a few lines of CSS, no compiler.** Every knob in the token reference is a CSS custom property. Override any subset in your own stylesheet (a `:root { … }` block) cascaded after the default:
+<b | 2\. Retune tokens — a few lines of CSS, no compiler.> Every knob in the token reference is a CSS custom property. Override any subset in your own stylesheet (a <`:root { … }`> block) cascaded after the default:
 
-<code-block |
+<```
 :root {
   --enscribe-font-body:     "Iowan Old Style", Georgia, serif;
   --enscribe-content-width: 46rem;
   --enscribe-link:          #2b6cb0;
 }
->
+```>
 
-No Sass, no build step, no layer-ordering to learn — the token *is* the override. This rung changes the whole feel of a document from a handful of lines, and is the **supported path** for most theming.
+No Sass, no build step, no layer-ordering to learn — the token <i | is> the override. This rung changes the whole feel of a document from a handful of lines, and is the <b | supported path> for most theming.
 
-**3. Write a full theme — structural selectors allowed.** A theme that needs more than the tokens can express (a margin-note layout, an italic heading idiom) may also write structural CSS against the selector surface below. This is a real theme file; the shipped `tufte` theme is the worked example. Two rules bound it: **prefer the token rung** — structural CSS is for what tokens genuinely cannot reach, and each such rule should be justifiable as exactly that — and **style the document, not the chrome** (see The selector surface).
+<b | 3\. Write a full theme — structural selectors allowed.> A theme that needs more than the tokens can express (a margin-note layout, an italic heading idiom) may also write structural CSS against the selector surface below. This is a real theme file; the shipped <`tufte`> theme is the worked example. Two rules bound it: <b | prefer the token rung> — structural CSS is for what tokens genuinely cannot reach, and each such rule should be justifiable as exactly that — and <b | style the document, not the chrome> (see The selector surface).
 
-# The compatibility promise
+<# The compatibility promise #>
 
-The token vocabulary is **versioned with the engine, and the version travels with the release notes.** The promise, stated as a promise:
+The token vocabulary is <b | versioned with the engine, and the version travels with the release notes.> The promise, stated as a promise:
 
-- **Adding a token is non-breaking** — new knobs appear; existing themes are unaffected.
-- **Renaming or removing a token is breaking** — it is called out in the release notes for the version that does it, with the replacement named.
-- **A token's *default value* may change between releases** — a default is a default, not a contract; a theme that wants a specific value sets it explicitly.
-- **The selector surface a full theme targets is the post-#397 eHTML rendering** (native `<h*>` wrapped inside the outline title elements — see below); changes to it follow the same add-is-safe / change-is-release-noted rule.
+<list>
+<li> <b | Adding a token is non-breaking> — new knobs appear; existing themes are unaffected.
+<li> <b | Renaming or removing a token is breaking> — it is called out in the release notes for the version that does it, with the replacement named.
+<li> <b | A token's <i | default value> may change between releases> — a default is a default, not a contract; a theme that wants a specific value sets it explicitly.
+<li> <b | The selector surface a full theme targets is the post-#397 eHTML rendering> (native <`<h*>`> wrapped inside the outline title elements — see below); changes to it follow the same add-is-safe / change-is-release-noted rule.
+</list>
 
-That is the whole "not wedded to the engine" answer: a theme is decoupled the moment the surface it targets is a stated, versioned contract — independent of *where* the theme's files live.
+That is the whole "not wedded to the engine" answer: a theme is decoupled the moment the surface it targets is a stated, versioned contract — independent of <i | where> the theme's files live.
 
-# The selector surface
+<# The selector surface #>
 
-Rung-3 structural CSS targets the **eHTML rendering surface**, whose stable, contract-relevant facts are:
+Rung-3 structural CSS targets the <b | eHTML rendering surface>, whose stable, contract-relevant facts are:
 
-- **Outline titles wrap a native heading** (#397): `<section-title>` renders `<section-title><h2>…</h2></section-title>` and family, the level derived from nesting. The wrapped heading carries `font: inherit` and `margin: 0`, so **styling the outer title element is sufficient** — the inner heading inherits it (as the `tufte` theme's italic-headings rule relies on).
-- **Margin notes are a document capability, not a theme one.** `note-position=margin` — a `<config>` setting, not a theme — relocates notes into a right-margin gutter as `<sidenote>` elements, with a bottom-list fallback below 900px; the layout ships in the engine. A theme makes margin notes *look* a certain way by retuning the tokens that layout reads; it does not own the placement.
-- **The chrome is the shell's, not the theme's** (chrome-unification, #414). A theme styles the *document* — prose, headings, figures, notes, callouts. It must **not** target the shell chrome: the book chapter rail, the website top bar and nav, the page masthead. That chrome is one unified surface across document types, and a theme reshaping it would fracture that. A theme's colours do reach chrome that *reads the shared tokens* (a retuned `--enscribe-bg-subtle` tints the active chapter block); that is the token system working, not a chrome override. The line is: **retune tokens freely; add no structural rule against a chrome selector.**
-- **A case transform is for generated labels only.** `text-transform` may style a label Enscribe generates itself, such as "Notes" or "See source". It never applies to text the author wrote (a table header, a caption, a title), because case can carry meaning: `mW` is not `MW`, and `z` is not `Z`. The suite enforces it: `npm run check:case-transform` fails when a stylesheet Enscribe ships puts a case transform on any selector other than the generated labels the check lists.
+<list>
+<li> <b | Outline titles wrap a native heading> (#397): <`<section-title>`> renders <`<section-title><h2>…</h2></section-title>`> and family, the level derived from nesting. The wrapped heading carries <`font: inherit`> and <`margin: 0`>, so <b | styling the outer title element is sufficient> — the inner heading inherits it (as the <`tufte`> theme's italic-headings rule relies on).
+<li> <b | Margin notes are a document capability, not a theme one.> <`note-position=margin`> — a <`<config>`> setting, not a theme — relocates notes into a right-margin gutter as <`<sidenote>`> elements, with a bottom-list fallback below 900px; the layout ships in the engine. A theme makes margin notes <i | look> a certain way by retuning the tokens that layout reads; it does not own the placement.
+<li> <b | The chrome is the shell's, not the theme's> (chrome-unification, #414). A theme styles the <i | document> — prose, headings, figures, notes, callouts. It must <b | not> target the shell chrome: the book chapter rail, the website top bar and nav, the page masthead. That chrome is one unified surface across document types, and a theme reshaping it would fracture that. A theme's colours do reach chrome that <i | reads the shared tokens> (a retuned <`--enscribe-bg-subtle`> tints the active chapter block); that is the token system working, not a chrome override. The line is: <b | retune tokens freely; add no structural rule against a chrome selector.>
+<li> <b | A case transform is for generated labels only.> <`text-transform`> may style a label Enscribe generates itself, such as "Notes" or "See source". It never applies to text the author wrote (a table header, a caption, a title), because case can carry meaning: <`mW`> is not <`MW`>, and <`z`> is not <`Z`>. The suite enforces it: <`npm run check:case-transform`> fails when a stylesheet Enscribe ships puts a case transform on any selector other than the generated labels the check lists.
+</list>
 
-# The token reference
+<# The token reference #>
 
-Every `--enscribe-*` token a theme may retune, its default, and which shipped theme(s) retune it. This table is **generated from the engine's `default.css`** and guarded against drift (`npm run check:theme-tokens`), so it cannot silently fall out of step with the stylesheet.
+Every <`--enscribe-*`> token a theme may retune, its default, and which shipped theme(s) retune it. This table is <b | generated from the engine's <`default.css`>> and guarded against drift (<`npm run check:theme-tokens`>), so it cannot silently fall out of step with the stylesheet.
 
 <!-- BEGIN generated: token table (scripts/gen-theme-tokens.mjs) -->
 
@@ -121,76 +126,84 @@ Every `--enscribe-*` token a theme may retune, its default, and which shipped th
 
 <!-- END generated: token table -->
 
-# The themes
+<# The themes #>
 
-The bundled starter set — one config word each (`<config theme=…>` or `--theme …`):
+The bundled starter set — one config word each (<`<config theme=…>`> or <`--theme …`>):
 
-- **`default`** — the academic / print house look: a serif body, a sans heading face, bold headings, a white page. Injects nothing (it *is* the base stylesheet).
-- **`modern`** — a clean, web-native retune: sans-serif body, lighter headings, a touch more air, a blue accent. A pure token retune.
-- **`compact`** — tighter spacing and smaller type for dense reading and review. A pure token retune.
-- **`tufte`** — the sidenote-forward, generous-margin, old-style-serif look of Edward Tufte's books: a Palatino-family serif for body *and* headings, a warm cream page, italic section headings, a classic reading measure, and margin notes as the presented default (pair it with `<config note-position=margin>`). The worked example of a rung-3 full theme — almost entirely a token retune, plus one structural rule (see The Tufte worked example).
+<list>
+<li> <b | <`default`>> — the academic / print house look: a serif body, a sans heading face, bold headings, a white page. Injects nothing (it <i | is> the base stylesheet).
+<li> <b | <`modern`>> — a clean, web-native retune: sans-serif body, lighter headings, a touch more air, a blue accent. A pure token retune.
+<li> <b | <`compact`>> — tighter spacing and smaller type for dense reading and review. A pure token retune.
+<li> <b | <`tufte`>> — the sidenote-forward, generous-margin, old-style-serif look of Edward Tufte's books: a Palatino-family serif for body <i | and> headings, a warm cream page, italic section headings, a classic reading measure, and margin notes as the presented default (pair it with <`<config note-position=margin>`>). The worked example of a rung-3 full theme — almost entirely a token retune, plus one structural rule (see The Tufte worked example).
+</list>
 
-The theme name is an enumerable family: the value spec for `<config theme=…>` (the validated allowlist), the engine's `KNOWN_THEMES`, the CLI `--theme` help, and this list are kept in step, and a test asserts the value spec equals the shipped themes directory.
+The theme name is an enumerable family: the value spec for <`<config theme=…>`> (the validated allowlist), the engine's <`KNOWN_THEMES`>, the CLI <`--theme`> help, and this list are kept in step, and a test asserts the value spec equals the shipped themes directory.
 
-# Dark mode
+<# Dark mode #>
 
-A theme ships **one (light) token set**; the engine **derives the dark variant automatically** from those tokens (#398 decision, 2026-07-14) — a theme never hand-authors a second palette, and every theme gets a coherent light/dark pair for free. The derivation is **deterministic and baked**: it runs at generation time (`npm run dark:gen`, guarded by `npm run check:dark`) and writes the derived values into the stylesheets themselves — no runtime colour math, no JavaScript required for dark to work.
+A theme ships <b | one (light) token set>; the engine <b | derives the dark variant automatically> from those tokens (#398 decision, 2026-07-14) — a theme never hand-authors a second palette, and every theme gets a coherent light/dark pair for free. The derivation is <b | deterministic and baked>: it runs at generation time (<`npm run dark:gen`>, guarded by <`npm run check:dark`>) and writes the derived values into the stylesheets themselves — no runtime colour math, no JavaScript required for dark to work.
 
-## The derivation rules
+<## The derivation rules ##>
 
-Each token's **Role** (the column in the token reference above) selects its rule. The rules operate in OKLCH — perceptual lightness, **hue always preserved** — so a warm cream page derives to a warm near-black, never a neutral one:
+Each token's <b | Role> (the column in the token reference above) selects its rule. The rules operate in OKLCH — perceptual lightness, <b | hue always preserved> — so a warm cream page derives to a warm near-black, never a neutral one:
 
-- **surface** — backgrounds darken. The page maps to dark-surface lightness (L 0.215); other surfaces keep their *elevation*, inverted: what sat below the page in light sits above it in dark. Chroma is capped to a whisper — warmth survives, tint does not glare.
-- **text** — text lightens and reflects (L′ = 1 − 0.75·L, clamped to the readable band), preserving the emphasis *order*: primary stays brightest, muted stays dimmest.
-- **accent** — links, the accent, the error flag, and callout accents keep their hue and rise into the contrast-on-dark band (L′ = 1 − 0.6·L, clamped to [0.65, 0.84]), chroma slightly tamed — vivid, never neon.
-- **border** — rules and dividers mute: near-neutral grays whose visibility *order* survives (the further from white in light, the further from black in dark), clamped to a muted band — visible, never crisp.
-- **tint** — callout washes become a just-above-surface wash of the same hue.
-- **alias** — tokens defined as `var(<another token>)` are never derived; they follow their referent.
-- **fixed** — non-colour tokens (fonts, weights, sizes, leading, spacing, layout) pass through untouched: dark never changes typography or geometry.
+<list>
+<li> <b | surface> — backgrounds darken. The page maps to dark-surface lightness (L 0.215); other surfaces keep their <i | elevation>, inverted: what sat below the page in light sits above it in dark. Chroma is capped to a whisper — warmth survives, tint does not glare.
+<li> <b | text> — text lightens and reflects (L′ = 1 − 0.75·L, clamped to the readable band), preserving the emphasis <i | order>: primary stays brightest, muted stays dimmest.
+<li> <b | accent> — links, the accent, the error flag, and callout accents keep their hue and rise into the contrast-on-dark band (L′ = 1 − 0.6·L, clamped to \[0.65, 0.84]), chroma slightly tamed — vivid, never neon.
+<li> <b | border> — rules and dividers mute: near-neutral grays whose visibility <i | order> survives (the further from white in light, the further from black in dark), clamped to a muted band — visible, never crisp.
+<li> <b | tint> — callout washes become a just-above-surface wash of the same hue.
+<li> <b | alias> — tokens defined as <`var(<another token>)`> are never derived; they follow their referent.
+<li> <b | fixed> — non-colour tokens (fonts, weights, sizes, leading, spacing, layout) pass through untouched: dark never changes typography or geometry.
+</list>
 
-Every derived palette must pass the **contrast gate** before it can be baked: WCAG-AA floors for the text tiers, links, and the error flag against every surface; the non-text floor for callout accents on their tints; and a visible-border floor (the invisible-border classic, encoded). A palette that fails cannot ship — the generator exits with the failing pairs.
+Every derived palette must pass the <b | contrast gate> before it can be baked: WCAG-AA floors for the text tiers, links, and the error flag against every surface; the non-text floor for callout accents on their tints; and a visible-border floor (the invisible-border classic, encoded). A palette that fails cannot ship — the generator exits with the failing pairs.
 
-## Correcting a single dial (the per-token override)
+<## Correcting a single dial (the per-token override) ##>
 
-Auto-dark is the zero-effort default; when one derived value isn't what your theme wants, override **that token only** — never fork a palette. In your theme file, add one block:
+Auto-dark is the zero-effort default; when one derived value isn't what your theme wants, override <b | that token only> — never fork a palette. In your theme file, add one block:
 
-```
+<```
 :root[data-theme-variant="dark"] {
   --enscribe-link: #8ab4f8;
 }
-```
+```>
 
-The generator reads it, **skips deriving those tokens** (derivation fills only what you didn't), folds your values into both dark scopes (so they hold under OS-auto too), and still runs the contrast gate over the result. One write point; the system makes it total. (For the record: all four shipped themes currently pass the gate on pure derivation — zero overrides.)
+The generator reads it, <b | skips deriving those tokens> (derivation fills only what you didn't), folds your values into both dark scopes (so they hold under OS-auto too), and still runs the contrast gate over the result. One write point; the system makes it total. (For the record: all four shipped themes currently pass the gate on pure derivation — zero overrides.)
 
-## Where dark lives at runtime
+<## Where dark lives at runtime ##>
 
 The baked block ships under two scopes:
 
-- `@media (prefers-color-scheme: dark)` with `:root:not([data-theme-variant="light"])` — **auto**: the document follows the OS, with zero JavaScript.
-- `:root[data-theme-variant="dark"]` — the **explicit hook**: set `data-theme-variant="dark"` (or `"light"`, which defeats the media block) on the document root. This is the reader-tier switch's attachment point — the settings panel (below) drives exactly this attribute; `color-scheme` rides along so native scrollbars and form controls follow.
+<list>
+<li> <`@media (prefers-color-scheme: dark)`> with <`:root:not([data-theme-variant="light"])`> — <b | auto>: the document follows the OS, with zero JavaScript.
+<li> <`:root[data-theme-variant="dark"]`> — the <b | explicit hook>: set <`data-theme-variant="dark"`> (or <`"light"`>, which defeats the media block) on the document root. This is the reader-tier switch's attachment point — the settings panel (below) drives exactly this attribute; <`color-scheme`> rides along so native scrollbars and form controls follow.
+</list>
 
-The **document-tier default** is `<config theme-variant=light|dark|auto>` (default `auto`): `light`/`dark` pin the variant by stamping the attribute on `<html>` in every static build — the single-file render, a static website (site-wide, from the master's `<config>`), and a separate-pages book — and at mount on the live path; `auto` (or omitting it) leaves the OS in charge. An unknown value warns and falls back to `auto` — the standard config behaviour. Per the two-tier model, the document sets this default and the reader's own switch overrides it locally.
+The <b | document-tier default> is <`<config theme-variant=light|dark|auto>`> (default <`auto`>): <`light`>/<`dark`> pin the variant by stamping the attribute on <`<html>`> in every static build — the single-file render, a static website (site-wide, from the master's <`<config>`>), and a separate-pages book — and at mount on the live path; <`auto`> (or omitting it) leaves the OS in charge. An unknown value warns and falls back to <`auto`> — the standard config behaviour. Per the two-tier model, the document sets this default and the reader's own switch overrides it locally.
 
-## Testing your theme in dark
+<## Testing your theme in dark ##>
 
-Three ways, no tooling required: flip your OS appearance (the auto path); add `data-theme-variant="dark"` to `<html>` in the rendered file (the explicit path); or set `<config theme-variant=dark />` while iterating. To check the derived values themselves, `npm run dark:gen -- --report` prints every theme's contrast table. One known boundary: hover-preview tooltips keep their light styling in dark for now (the tooltip layer sits on a vendored stylesheet) — a known boundary of the settings panel (below).
+Three ways, no tooling required: flip your OS appearance (the auto path); add <`data-theme-variant="dark"`> to <`<html>`> in the rendered file (the explicit path); or set <`<config theme-variant=dark />`> while iterating. To check the derived values themselves, <`npm run dark:gen -- --report`> prints every theme's contrast table. One known boundary: hover-preview tooltips keep their light styling in dark for now (the tooltip layer sits on a vendored stylesheet) — a known boundary of the settings panel (below).
 
-# The settings panel
+<# The settings panel #>
 
-A **gear** in the shell chrome (beside the editor's buttons and the repository mark) opens a small panel with **two tiers** — the concrete expression of the theme system's split between what a document *is* and how a *reader* takes it in.
+A <b | gear> in the shell chrome (beside the editor's buttons and the repository mark) opens a small panel with <b | two tiers> — the concrete expression of the theme system's split between what a document <i | is> and how a <i | reader> takes it in.
 
-**The document tier** edits the document's `<config>` block: it is a friendly editor over document state, not a separate store. Its controls cover the document-scope display options — numbering, the contents listing, the citation style, notes, the theme and its light/dark default — grouped into collapsible sections that mirror the option families of the `<config>` options reference, one control per option. Every control rewrites its kwarg right in the source (visible in the source pane) — the change is the document's, saved with it; picking a control's **Default** removes the kwarg so the documented default applies, and a small *i* beside each control tells you what the option does, its accepted values, and its default (the same text the options reference is generated from). This tier appears wherever a single-document source with a `<config>` is being edited: a live article or single-file in edit mode, **and an article page of a website whose pages can be edited**, such as this one: press Edit and open the gear to try the options on. A page whose editor is not open shows the reader tier alone; so does a **book** in edit mode, whose editor holds its chapter files, not the master `<config>` where the display options live (editing a book's master `<config>` is a separate affordance, not this per-chapter surface).
+<b | The document tier> edits the document's <`<config>`> block: it is a friendly editor over document state, not a separate store. Its controls cover the document-scope display options — numbering, the contents listing, the citation style, notes, the theme and its light/dark default — grouped into collapsible sections that mirror the option families of the <`<config>`> options reference, one control per option. Every control rewrites its kwarg right in the source (visible in the source pane) — the change is the document's, saved with it; picking a control's <b | Default> removes the kwarg so the documented default applies, and a small <i | i> beside each control tells you what the option does, its accepted values, and its default (the same text the options reference is generated from). This tier appears wherever a single-document source with a <`<config>`> is being edited: a live article or single-file in edit mode, <b | and an article page of a website whose pages can be edited>, such as this one: press Edit and open the gear to try the options on. A page whose editor is not open shows the reader tier alone; so does a <b | book> in edit mode, whose editor holds its chapter files, not the master <`<config>`> where the display options live (editing a book's master <`<config>`> is a separate affordance, not this per-chapter surface).
 
-**The reader tier** is the visitor's own — local to their browser, never touching the document: **text size**, **line spacing**, **text width**, and a **light/dark switch**. It persists per-origin in `localStorage`, applies on load, and offers *reset to theme*. Each control is a CSS custom-property override on the document root (`--enscribe-text-base`, `--enscribe-line-height`, `--enscribe-content-width`) layered *above* the theme's tokens — an inline style outranks every stylesheet `:root` by cascade origin, so theme and reader settings **compose** with no `!important`. The light/dark switch drives the same `data-theme-variant` hook above (auto removes it → the OS decides; light/dark pin it). Because every override lives on the persistent document root, the settings survive a live site's page-to-page navigation.
+<b | The reader tier> is the visitor's own — local to their browser, never touching the document: <b | text size>, <b | line spacing>, <b | text width>, and a <b | light/dark switch>. It persists per-origin in <`localStorage`>, applies on load, and offers <i | reset to theme>. Each control is a CSS custom-property override on the document root (<`--enscribe-text-base`>, <`--enscribe-line-height`>, <`--enscribe-content-width`>) layered <i | above> the theme's tokens — an inline style outranks every stylesheet <`:root`> by cascade origin, so theme and reader settings <b | compose> with no <`!important`>. The light/dark switch drives the same <`data-theme-variant`> hook above (auto removes it → the OS decides; light/dark pin it). Because every override lives on the persistent document root, the settings survive a live site's page-to-page navigation.
 
-**View, Edit and Side by side** are three buttons in the same corner, on a page that can be edited. The one you pick holds for the whole site: the next page you open in this browser tab is shown the same way. Your browser also remembers whether you last picked Edit or Side by side, and nothing of it is written into the document.
+<b | View, Edit and Side by side> are three buttons in the same corner, on a page that can be edited. The one you pick holds for the whole site: the next page you open in this browser tab is shown the same way. Your browser also remembers whether you last picked Edit or Side by side, and nothing of it is written into the document.
 
-**Why two tiers — and where the line falls.** The document/theme tier owns *identity*: the theme, the typeface, the default appearance — what the author decides and the document carries. The reader tier owns *legibility of that same design*: how large, how loose, how wide, and the flip between the light and dark variants the theme already provides. The rule that draws the line — **anything that changes the design's identity is document-tier; anything that changes the legibility of the same design is reader-tier** — is why **font family stays document-tier** (it *is* the design) while **text size is reader-tier**. That is the deliberate departure from e-reader convention, which puts typeface reader-side only because those systems have no theme tier to hold it. Precedence follows from the same idea: the document sets the defaults, the reader overrides them locally the way a reader controls their own reading, and *reset to theme* hands control back.
+<b | Why two tiers — and where the line falls.> The document/theme tier owns <i | identity>: the theme, the typeface, the default appearance — what the author decides and the document carries. The reader tier owns <i | legibility of that same design>: how large, how loose, how wide, and the flip between the light and dark variants the theme already provides. The rule that draws the line — <b | anything that changes the design's identity is document-tier; anything that changes the legibility of the same design is reader-tier> — is why <b | font family stays document-tier> (it <i | is> the design) while <b | text size is reader-tier>. That is the deliberate departure from e-reader convention, which puts typeface reader-side only because those systems have no theme tier to hold it. Precedence follows from the same idea: the document sets the defaults, the reader overrides them locally the way a reader controls their own reading, and <i | reset to theme> hands control back.
 
-# The Tufte worked example
+<# The Tufte worked example #>
 
-`tufte` is the reference full theme — proof that even the showpiece is **almost entirely a token retune**. Its `:root` block retunes the font, colour, measure, leading, and heading-scale tokens; that carries the entire look, and the margin notes inherit it through the shared margin layout — no theme rule touches the sidenotes. The theme adds **exactly one** structural rule, and it earns its place because no token can express it:
+<`tufte`> is the reference full theme — proof that even the showpiece is <b | almost entirely a token retune>. Its <`:root`> block retunes the font, colour, measure, leading, and heading-scale tokens; that carries the entire look, and the margin notes inherit it through the shared margin layout — no theme rule touches the sidenotes. The theme adds <b | exactly one> structural rule, and it earns its place because no token can express it:
 
-- **Italic section headings** — `section-title, sub-section-title, sub-sub-section-title { font-style: italic }`, the Tufte section-head idiom. There is no `--enscribe-*` token for `font-style`, and the article and book titles stay roman (so the rule is scoped to the section family). The post-#397 native heading inherits the style through `font: inherit`, so styling the outer element suffices.
+<list>
+<li> <b | Italic section headings> — <`section-title, sub-section-title, sub-sub-section-title { font-style: italic }`>, the Tufte section-head idiom. There is no <`--enscribe-*`> token for <`font-style`>, and the article and book titles stay roman (so the rule is scoped to the section family). The post-#397 native heading inherits the style through <`font: inherit`>, so styling the outer element suffices.
+</list>
 
-Everything else Tufte-ish is a token: the serif is `--enscribe-font-body` / `--enscribe-font-heading`, the light headings are `--enscribe-weight-heading: 400`, the cream page is `--enscribe-bg`, the measure is `--enscribe-content-width`. (One honest edge: the margin-note *marker* stays in the sans face, because the margin layout pins it to `--enscribe-font-sans` and the theme does not override that; a serif marker would need an engine-side token or a structural rule that beats the margin layout — deferred, not needed for the look.)
+Everything else Tufte-ish is a token: the serif is <`--enscribe-font-body`> / <`--enscribe-font-heading`>, the light headings are <`--enscribe-weight-heading: 400`>, the cream page is <`--enscribe-bg`>, the measure is <`--enscribe-content-width`>. (One honest edge: the margin-note <i | marker> stays in the sans face, because the margin layout pins it to <`--enscribe-font-sans`> and the theme does not override that; a serif marker would need an engine-side token or a structural rule that beats the margin layout — deferred, not needed for the look.)
