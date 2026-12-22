@@ -4,7 +4,7 @@ Mathematical content a DSL owns — inline and displayed math, multi-line alignm
 
 Compiles to eHTML `<display-math>`.
 
-<code #code:ag-display-math-1>
+<code language=enscribe #code:ag-display-math-1>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
@@ -20,7 +20,7 @@ output). A display with no label has no number.*
 
 Compiles to eHTML `<inline-math>`.
 
-<code #code:ag-inline-math-1>
+<code language=enscribe #code:ag-inline-math-1>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </code>
 
@@ -38,7 +38,7 @@ environment's body: the rows of `align` below are aligned at their equals signs 
 broken at `\\`. The long form takes the word the same way: `<math align>` …
 `</math>`. The display still has one number.
 
-<code-block #code:ag-math-environments-1>
+<code-block enscribe #code:ag-math-environments-1>
 <$$ align |
 x &= a + b \\
   &= c

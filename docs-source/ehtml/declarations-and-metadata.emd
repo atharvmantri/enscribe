@@ -15,7 +15,7 @@ Produced by: canonical `<abstract>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-abstract-1>
+<code-block enscribe #code:eh-abstract-1>
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -33,7 +33,7 @@ role in shaping vegetation and carbon storage.
 
 *Unstructured abstract (the default). Single paragraph of summary prose.*
 
-<code-block #code:eh-abstract-2>
+<code-block enscribe #code:eh-abstract-2>
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -61,7 +61,7 @@ role in shaping vegetation and carbon storage.
 Common in medical and scientific journals. The structure is
 visible in the rendered output via the bold prefixes.*
 
-<code-block #code:eh-abstract-3>
+<code-block enscribe #code:eh-abstract-3>
 <abstract word-limit=250 |
 This paper presents...
 >
@@ -85,7 +85,7 @@ Produced by: canonical `<affiliation>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-affiliation-1>
+<code-block enscribe #code:eh-affiliation-1>
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -103,7 +103,7 @@ Produced by: canonical `<affiliation>`.
 of &lt;author&gt;, parallel to other rich-author-metadata elements
 (&lt;orcid&gt;, &lt;email&gt;).*
 
-<code-block #code:eh-affiliation-2>
+<code-block enscribe #code:eh-affiliation-2>
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -168,7 +168,7 @@ Produced by: canonical `<author>`.
 
 <sub-section | Examples>
 
-<code #code:eh-author-1>
+<code language=enscribe #code:eh-author-1>
 <author | Jane Goodall>
 </code>
 
@@ -183,7 +183,7 @@ authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
 way.*
 
-<code #code:eh-author-2>
+<code language=enscribe #code:eh-author-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </code>
 
@@ -195,7 +195,7 @@ way.*
 +corresponding stays as a boolean kwarg on the canonical
 eHTML &lt;author&gt;.*
 
-<code-block #code:eh-author-3>
+<code-block enscribe #code:eh-author-3>
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
@@ -216,7 +216,7 @@ eHTML &lt;author&gt;.*
 *Child-tag form. The canonical eHTML shape. Both this form and
 the equivalent kwarg form above produce the same eHTML output.*
 
-<code-block #code:eh-author-4>
+<code-block enscribe #code:eh-author-4>
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
@@ -290,7 +290,7 @@ Produced by: canonical `<config>`.
 
 <sub-section | Examples>
 
-<code #code:eh-config-1>
+<code language=enscribe #code:eh-config-1>
 <config citation-style=author-year number-sections=true />
 </code>
 
@@ -302,7 +302,7 @@ Produced by: canonical `<config>`.
 discovery pass into the configuration registry; the element itself
 produces no output: it renders nothing, on the page or in an export.*
 
-<code #code:eh-config-2>
+<code language=enscribe #code:eh-config-2>
 <config number-figures=true number-tables=true show-source=true />
 </code>
 
@@ -314,7 +314,7 @@ produces no output: it renders nothing, on the page or in an export.*
 (citation-style, number-sections, number-figures, number-tables,
 number-equations, show-source, parse-data-tables, ref-prefix-*).*
 
-<code #code:eh-config-3>
+<code language=enscribe #code:eh-config-3>
 <config number-theorems number-figures=false />
 </code>
 
@@ -344,7 +344,7 @@ Produced by: canonical `<date>`.
 
 <sub-section | Examples>
 
-<code #code:eh-date-1>
+<code language=enscribe #code:eh-date-1>
 <date | 2024-03-15>
 </code>
 
@@ -357,7 +357,7 @@ Produced by: canonical `<date>`.
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
 type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 
-<code #code:eh-date-2>
+<code language=enscribe #code:eh-date-2>
 <date type=submission | 2023-11-01>
 </code>
 
@@ -365,7 +365,7 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 <date type=submission | 2023-11-01>
 </minipage>
 
-<code-block #code:eh-date-3>
+<code-block enscribe #code:eh-date-3>
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
@@ -384,7 +384,7 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 *Multiple dates of different types. The publication date is the
 primary; submission, acceptance, etc., go in JATS history.*
 
-<code #code:eh-date-4>
+<code language=enscribe #code:eh-date-4>
 <date | March 15, 2024>
 </code>
 
@@ -413,7 +413,7 @@ Produced by: canonical `<editor>`.
 
 <sub-section | Examples>
 
-<code #code:eh-editor-1>
+<code language=enscribe #code:eh-editor-1>
 <editor | The Editor>
 </code>
 
@@ -424,7 +424,7 @@ Produced by: canonical `<editor>`.
 *Casual form — the pipe content is the editor's name (text content,
 not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
 
-<code #code:eh-editor-2>
+<code language=enscribe #code:eh-editor-2>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </code>
 
@@ -448,7 +448,7 @@ Produced by: canonical `<email>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-email-1>
+<code-block enscribe #code:eh-email-1>
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -466,7 +466,7 @@ Produced by: canonical `<email>`.
 the corresponding author (see also the +corresponding boolean
 kwarg on &lt;author&gt;).*
 
-<code #code:eh-email-2>
+<code language=enscribe #code:eh-email-2>
 <author name="Jane Goodall" email=jane@example.org />
 </code>
 
@@ -489,7 +489,7 @@ Produced by: canonical `<keywords>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-keywords-1>
+<code-block enscribe #code:eh-keywords-1>
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -504,7 +504,7 @@ Produced by: canonical `<keywords>`.
 *Comma-separated keyword list — the simpler and more common
 authoring form. The exporter splits on commas when emitting JATS.*
 
-<code #code:eh-keywords-2>
+<code language=enscribe #code:eh-keywords-2>
 <meta keywords="elephants, conservation, climate" />
 </code>
 
@@ -526,7 +526,7 @@ Produced by: canonical `<lang>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-lang-1>
+<code-block enscribe #code:eh-lang-1>
 <meta>
   <lang | en-US>
 </meta>
@@ -542,7 +542,7 @@ Produced by: canonical `<lang>`.
 child element of &lt;meta&gt;; downstream consumers (the JATS exporter,
 the render-mode lowering) project it where each format expects.*
 
-<code #code:eh-lang-2>
+<code language=enscribe #code:eh-lang-2>
 <meta lang="fr" />
 </code>
 
@@ -566,7 +566,7 @@ Produced by: canonical `<license>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-license-1>
+<code-block enscribe #code:eh-license-1>
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -580,7 +580,7 @@ Produced by: canonical `<license>`.
 
 *License name with canonical URL.*
 
-<code #code:eh-license-2>
+<code language=enscribe #code:eh-license-2>
 <meta license="MIT License" />
 </code>
 
@@ -610,7 +610,7 @@ Produced by: canonical `<meta>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-meta-1>
+<code-block enscribe #code:eh-meta-1>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -640,7 +640,7 @@ wrapper. The structural plugin reads type=article and generates:
 &lt;title&gt; is promoted to &lt;article-title&gt; as the first child of &lt;meta&gt;.
 &lt;meta&gt; itself survives in the output, inside &lt;article-front&gt;.*
 
-<code-block #code:eh-meta-2>
+<code-block enscribe #code:eh-meta-2>
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -669,7 +669,7 @@ Produced by: canonical `<name>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-name-1>
+<code-block enscribe #code:eh-name-1>
 <author>
   <name | Jane Goodall>
 </author>
@@ -683,7 +683,7 @@ Produced by: canonical `<name>`.
 
 *The common case. Pipe content becomes the name string.*
 
-<code #code:eh-name-2>
+<code language=enscribe #code:eh-name-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </code>
 
@@ -709,7 +709,7 @@ Produced by: canonical `<orcid>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-orcid-1>
+<code-block enscribe #code:eh-orcid-1>
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -725,7 +725,7 @@ Produced by: canonical `<orcid>`.
 
 *Bare 16-digit ORCID — the canonical form.*
 
-<code-block #code:eh-orcid-2>
+<code-block enscribe #code:eh-orcid-2>
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
@@ -755,7 +755,7 @@ Produced by: canonical `<publication-date>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-publication-date-1>
+<code-block enscribe #code:eh-publication-date-1>
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -769,7 +769,7 @@ Produced by: canonical `<publication-date>`.
 
 *ISO 8601 publication date — the preferred form.*
 
-<code-block #code:eh-publication-date-2>
+<code-block enscribe #code:eh-publication-date-2>
 <meta>
   <publication-date | March 15, 2024>
 </meta>
@@ -858,7 +858,7 @@ Produced by: canonical `<subject>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-subject-1>
+<code-block enscribe #code:eh-subject-1>
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -872,7 +872,7 @@ Produced by: canonical `<subject>`.
 
 *Free-form subject. Common for general-interest documents.*
 
-<code-block #code:eh-subject-2>
+<code-block enscribe #code:eh-subject-2>
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
@@ -902,7 +902,7 @@ Produced by: canonical `<subtitle>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-subtitle-1>
+<code-block enscribe #code:eh-subtitle-1>
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -928,7 +928,7 @@ Produced by: canonical `<title>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-title-1>
+<code-block enscribe #code:eh-title-1>
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -942,7 +942,7 @@ Produced by: canonical `<title>`.
 
 *Inside &lt;article&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;article-title&gt;.*
 
-<code-block #code:eh-title-2>
+<code-block enscribe #code:eh-title-2>
 <book>
   <meta>
     <title | A Comprehensive Guide>
@@ -960,7 +960,7 @@ Produced by: canonical `<title>`.
 
 *Inside &lt;book&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;book-title&gt;.*
 
-<code-block #code:eh-title-3>
+<code-block enscribe #code:eh-title-3>
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
@@ -987,7 +987,7 @@ Produced by: canonical `<version>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-version-1>
+<code-block enscribe #code:eh-version-1>
 <meta>
   <version | 1.0.0>
 </meta>
@@ -1002,7 +1002,7 @@ Produced by: canonical `<version>`.
 *Semantic version. Other formats are equally valid as a free-form
 string.*
 
-<code #code:eh-version-2>
+<code language=enscribe #code:eh-version-2>
 <meta version="draft-2" />
 </code>
 

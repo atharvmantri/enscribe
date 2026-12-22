@@ -4,7 +4,7 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 
 Compiles to eHTML `<corollary>`.
 
-<code #code:ag-corollary-1>
+<code language=enscribe #code:ag-corollary-1>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
@@ -16,7 +16,7 @@ Compiles to eHTML `<corollary>`.
 
 Compiles to eHTML `<dd>`.
 
-<code #code:ag-dd-1>
+<code language=enscribe #code:ag-dd-1>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
@@ -31,7 +31,7 @@ following the term it defines.*
 
 Compiles to eHTML `<definition>`.
 
-<code #code:ag-definition-1>
+<code language=enscribe #code:ag-definition-1>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
@@ -43,7 +43,7 @@ Compiles to eHTML `<definition>`.
 
 Compiles to eHTML `<dl>`.
 
-<code-block #code:ag-dl-1>
+<code-block enscribe #code:ag-dl-1>
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -72,7 +72,7 @@ authoring pattern.*
 
 Compiles to eHTML `<dt>`.
 
-<code #code:ag-dt-1>
+<code language=enscribe #code:ag-dt-1>
 <dt | enscribe>
 </code>
 
@@ -86,7 +86,7 @@ Compiles to eHTML `<dt>`.
 
 Compiles to eHTML `<example>`.
 
-<code #code:ag-example-1>
+<code language=enscribe #code:ag-example-1>
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
@@ -98,7 +98,7 @@ Compiles to eHTML `<example>`.
 
 Compiles to eHTML `<glossary>`.
 
-<code-block #code:ag-glossary-1>
+<code-block enscribe #code:ag-glossary-1>
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -132,7 +132,7 @@ in the entry's own envelope for cross-reference / styling.*
 
 Compiles to eHTML `<glossary-entry>`.
 
-<code-block #code:ag-glossary-entry-1>
+<code-block enscribe #code:ag-glossary-entry-1>
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -154,7 +154,7 @@ resolve into the entry.*
 
 Compiles to eHTML `<lemma>`.
 
-<code #code:ag-lemma-1>
+<code language=enscribe #code:ag-lemma-1>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
@@ -166,7 +166,7 @@ Compiles to eHTML `<lemma>`.
 
 Compiles to eHTML `<proof>`.
 
-<code-block #code:ag-proof-1>
+<code-block enscribe #code:ag-proof-1>
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -191,7 +191,7 @@ The proof is NOT nested inside the theorem.*
 
 Compiles to eHTML `<proposition>`.
 
-<code #code:ag-proposition-1>
+<code language=enscribe #code:ag-proposition-1>
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
@@ -203,7 +203,7 @@ Compiles to eHTML `<proposition>`.
 
 Compiles to eHTML `<remark>`.
 
-<code #code:ag-remark-1>
+<code language=enscribe #code:ag-remark-1>
 <remark | The converse does not hold in general.>
 </code>
 
@@ -215,7 +215,7 @@ Compiles to eHTML `<remark>`.
 
 Compiles to eHTML `<theorem>`.
 
-<code #code:ag-theorem-1>
+<code language=enscribe #code:ag-theorem-1>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 

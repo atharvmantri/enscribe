@@ -8,7 +8,7 @@ Compiles to eHTML `<caption>`.
 
 Compiles to eHTML `<diagram>`.
 
-<code-block #code:ag-diagram-1>
+<code-block enscribe #code:ag-diagram-1>
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
@@ -34,7 +34,7 @@ contract as the legacy `<mermaid>` shorthand expands to.*
 
 Compiles to eHTML `<fig>`.
 
-<code #code:ag-fig-1>
+<code language=enscribe #code:ag-fig-1>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -53,7 +53,7 @@ while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
 
 Compiles to eHTML `<frame>`.
 
-<code #code:ag-frame-1>
+<code language=enscribe #code:ag-frame-1>
 <frame | A short callout.>
 </code>
 
@@ -70,7 +70,7 @@ for &lt;frame&gt;, so the class appears automatically.*
 
 Compiles to eHTML `<minipage>`.
 
-<code #code:ag-minipage-1>
+<code language=enscribe #code:ag-minipage-1>
 <minipage | Two panels side by side.>
 </code>
 
@@ -88,7 +88,7 @@ sealed eHTML.*
 
 Compiles to eHTML `<svg>`.
 
-<code-block #code:ag-svg-1>
+<code-block enscribe #code:ag-svg-1>
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
@@ -108,7 +108,7 @@ attributes pass through to the rendered &lt;svg&gt; element.*
 
 Compiles to eHTML `<table>`.
 
-<code-block #code:ag-table-1>
+<code-block enscribe #code:ag-table-1>
 | Name | Price |
 |------|-------|
 | foo  | 1     |

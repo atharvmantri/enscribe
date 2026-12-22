@@ -19,6 +19,7 @@
 //   3. Authoring guide lighter (one example per element, no argument tables).
 //   4. Every table has a header row — mdTable() is the only table emitter; no -headers.
 //   5. Multi-line examples use <code-block>; single-line may use inline <code> (exampleBlock()).
+//      Each is marked as Enscribe (`enscribe`), so the page colours it as the editor does (#17).
 //   6. Examples show source AND rendered result (the <code>/<code-block> source + a <minipage>).
 //
 // Source of record for markdown idioms is notes/specs/idioms.md (NOT the element prose,
@@ -38,6 +39,8 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
+// The word that marks an example as Enscribe, for the page's colours (#17).
+import { ENSCRIBE_LANGUAGE } from '@enscribejs/enscribe/core/dsl-registry';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
@@ -199,10 +202,13 @@ const isMultiline = (src) => /\n/.test(src.replace(/\s+$/, ''));
 // Rules 5 + 6: an example is its SOURCE (inline <code> for one line, <code-block> for
 // many — never inline <code> multi-line) PLUS a <minipage> that re-renders the same
 // source (the rendered companion). `note` renders as an italic caption (escaped).
+// The source is marked as Enscribe, the box by its language word and the one-line code by
+// its `language` setting (#17; source-constructs.md, "Enscribe's source on a page").
 function exampleBlock(id, source, note) {
   const src = source.replace(/\s+$/, '');
-  const tag = isMultiline(src) ? 'code-block' : 'code';
-  let out = `<${tag} #code:${id}>\n${src}\n</${tag}>\n\n`;
+  const opener = isMultiline(src) ? `code-block ${ENSCRIBE_LANGUAGE}` : `code language=${ENSCRIBE_LANGUAGE}`;
+  const tag = opener.split(' ')[0];
+  let out = `<${opener} #code:${id}>\n${src}\n</${tag}>\n\n`;
   // The <minipage> preview is a SEALED sub-document: it forbids <data> / @-src, which
   // resolve at DOCUMENT scope (a store + its consumer), not inside a preview sandbox
   // (the #115 no-external guard). For such examples show the source only — a live
@@ -830,7 +836,7 @@ const CHAPTER_EXTRAS = {
 The sigil shorthand forms have one sibling from another chapter: the footnote sigil. It is
 listed here because this chapter is where the sigil forms live side by side.
 
-<code #code:ag-caret-1>
+<code language=${ENSCRIBE_LANGUAGE} #code:ag-caret-1>
 A claim<^ A footnote written with the sigil.>.
 </code>
 

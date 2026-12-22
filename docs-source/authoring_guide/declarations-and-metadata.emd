@@ -4,7 +4,7 @@ Statements about the work, not part of its discourse — titles, contributors, p
 
 Compiles to eHTML `<abstract>`.
 
-<code-block #code:ag-abstract-1>
+<code-block enscribe #code:ag-abstract-1>
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -26,7 +26,7 @@ role in shaping vegetation and carbon storage.
 
 Compiles to eHTML `<affiliation>`.
 
-<code-block #code:ag-affiliation-1>
+<code-block enscribe #code:ag-affiliation-1>
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -56,7 +56,7 @@ Compiles to eHTML `<article-title>`.
 
 Compiles to eHTML `<author>`.
 
-<code #code:ag-author-1>
+<code language=enscribe #code:ag-author-1>
 <author | Jane Goodall>
 </code>
 
@@ -91,7 +91,7 @@ Compiles to eHTML `<book-title>`.
 
 Compiles to eHTML `<config>`.
 
-<code #code:ag-config-1>
+<code language=enscribe #code:ag-config-1>
 <config citation-style=author-year number-sections=true />
 </code>
 
@@ -109,7 +109,7 @@ The complete option reference: <ref @sec:config-options>.
 
 Compiles to eHTML `<date>`.
 
-<code #code:ag-date-1>
+<code language=enscribe #code:ag-date-1>
 <date | 2024-03-15>
 </code>
 
@@ -126,7 +126,7 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 
 Compiles to eHTML `<editor>`.
 
-<code #code:ag-editor-1>
+<code language=enscribe #code:ag-editor-1>
 <editor | The Editor>
 </code>
 
@@ -141,7 +141,7 @@ not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
 
 Compiles to eHTML `<email>`.
 
-<code-block #code:ag-email-1>
+<code-block enscribe #code:ag-email-1>
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -163,7 +163,7 @@ kwarg on &lt;author&gt;).*
 
 Compiles to eHTML `<keywords>`.
 
-<code-block #code:ag-keywords-1>
+<code-block enscribe #code:ag-keywords-1>
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -182,7 +182,7 @@ authoring form. The exporter splits on commas when emitting JATS.*
 
 Compiles to eHTML `<lang>`.
 
-<code-block #code:ag-lang-1>
+<code-block enscribe #code:ag-lang-1>
 <meta>
   <lang | en-US>
 </meta>
@@ -202,7 +202,7 @@ the render-mode lowering) project it where each format expects.*
 
 Compiles to eHTML `<license>`.
 
-<code-block #code:ag-license-1>
+<code-block enscribe #code:ag-license-1>
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -220,7 +220,7 @@ Compiles to eHTML `<license>`.
 
 Compiles to eHTML `<meta>`.
 
-<code-block #code:ag-meta-1>
+<code-block enscribe #code:ag-meta-1>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -254,7 +254,7 @@ wrapper. The structural plugin reads type=article and generates:
 
 Compiles to eHTML `<name>`.
 
-<code-block #code:ag-name-1>
+<code-block enscribe #code:ag-name-1>
 <author>
   <name | Jane Goodall>
 </author>
@@ -272,7 +272,7 @@ Compiles to eHTML `<name>`.
 
 Compiles to eHTML `<orcid>`.
 
-<code-block #code:ag-orcid-1>
+<code-block enscribe #code:ag-orcid-1>
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -292,7 +292,7 @@ Compiles to eHTML `<orcid>`.
 
 Compiles to eHTML `<publication-date>`.
 
-<code-block #code:ag-publication-date-1>
+<code-block enscribe #code:ag-publication-date-1>
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -334,7 +334,7 @@ Compiles to eHTML `<sub-sub-section-title>`.
 
 Compiles to eHTML `<subject>`.
 
-<code-block #code:ag-subject-1>
+<code-block enscribe #code:ag-subject-1>
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -352,7 +352,7 @@ Compiles to eHTML `<subject>`.
 
 Compiles to eHTML `<subtitle>`.
 
-<code-block #code:ag-subtitle-1>
+<code-block enscribe #code:ag-subtitle-1>
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -370,7 +370,7 @@ Compiles to eHTML `<subtitle>`.
 
 Compiles to eHTML `<title>`.
 
-<code-block #code:ag-title-1>
+<code-block enscribe #code:ag-title-1>
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -388,7 +388,7 @@ Compiles to eHTML `<title>`.
 
 Compiles to eHTML `<version>`.
 
-<code-block #code:ag-version-1>
+<code-block enscribe #code:ag-version-1>
 <meta>
   <version | 1.0.0>
 </meta>

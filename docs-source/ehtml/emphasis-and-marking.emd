@@ -14,7 +14,7 @@ Produced by: canonical `<abbr>`.
 
 <sub-section | Examples>
 
-<code #code:eh-abbr-1>
+<code language=enscribe #code:eh-abbr-1>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
@@ -25,7 +25,7 @@ The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 *Standard pattern — abbreviation with its expansion as the title
 kwarg. Browsers show the expansion in a hover tooltip.*
 
-<code #code:eh-abbr-2>
+<code language=enscribe #code:eh-abbr-2>
 Using <abbr | CSS> selectors.
 </code>
 
@@ -50,7 +50,7 @@ Produced by: canonical `<b>`, markdown `**…**`.
 
 <sub-section | Examples>
 
-<code #code:eh-b-1>
+<code language=enscribe #code:eh-b-1>
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
@@ -58,7 +58,7 @@ The keyword <b type=keyword | recursion> is fundamental.
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
-<code #code:eh-b-2>
+<code language=enscribe #code:eh-b-2>
 Use <b type=product-name | Acrobat> to read the file.
 </code>
 
@@ -78,7 +78,7 @@ Produced by: canonical `<em>`.
 
 <sub-section | Examples>
 
-<code #code:eh-em-1>
+<code language=enscribe #code:eh-em-1>
 This has *emphasized* content.
 </code>
 
@@ -90,7 +90,7 @@ This has *emphasized* content.
 visual &lt;i&gt;, not the semantic &lt;em&gt; — markdown emphasis maps to the visual
 tag. &lt;em&gt; is reached only by the explicit form.*
 
-<code #code:eh-em-2>
+<code language=enscribe #code:eh-em-2>
 <em | emphasized>
 </code>
 
@@ -100,7 +100,7 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 
 *The explicit form is reached for when attributes are needed.*
 
-<code #code:eh-em-3>
+<code language=enscribe #code:eh-em-3>
 <em #key-term .highlighted | distinguishing feature>
 </code>
 
@@ -122,7 +122,7 @@ Produced by: canonical `<i>`, markdown `*…*` (or `_…_`).
 
 <sub-section | Examples>
 
-<code #code:eh-i-1>
+<code language=enscribe #code:eh-i-1>
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
@@ -130,7 +130,7 @@ The species is <i type=taxonomic | Loxodonta africana>.
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
-<code #code:eh-i-2>
+<code language=enscribe #code:eh-i-2>
 The French <i type=foreign | tour de force> is impressive.
 </code>
 
@@ -138,7 +138,7 @@ The French <i type=foreign | tour de force> is impressive.
 The French <i type=foreign | tour de force> is impressive.
 </minipage>
 
-<code #code:eh-i-3>
+<code language=enscribe #code:eh-i-3>
 The technical term <i type=technical | mitochondria> refers to organelles.
 </code>
 
@@ -158,7 +158,7 @@ Produced by: canonical `<kbd>`.
 
 <sub-section | Examples>
 
-<code #code:eh-kbd-1>
+<code language=enscribe #code:eh-kbd-1>
 Press <kbd | Ctrl+C> to copy.
 </code>
 
@@ -170,7 +170,7 @@ Press <kbd | Ctrl+C> to copy.
 monospace font by default, distinguishing it from surrounding
 prose.*
 
-<code #code:eh-kbd-2>
+<code language=enscribe #code:eh-kbd-2>
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </code>
 
@@ -197,7 +197,7 @@ Produced by: canonical `<lost>`.
 
 <sub-section | Examples>
 
-<code #code:eh-lost-1>
+<code language=enscribe #code:eh-lost-1>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
@@ -220,7 +220,7 @@ Produced by: canonical `<output>`.
 
 <sub-section | Examples>
 
-<code #code:eh-output-1>
+<code language=enscribe #code:eh-output-1>
 The function returns <output | 42> for the test input.
 </code>
 
@@ -247,7 +247,7 @@ Produced by: canonical `<s>`, markdown `~~…~~`.
 
 <sub-section | Examples>
 
-<code #code:eh-s-1>
+<code language=enscribe #code:eh-s-1>
 The price is ~~\$50~~ now \$40.
 </code>
 
@@ -260,7 +260,7 @@ authoring path for casual strikethrough. A dollar sign is written
 `\$` here: two in one sentence are mathematics, in Enscribe as in
 Markdown.*
 
-<code #code:eh-s-2>
+<code language=enscribe #code:eh-s-2>
 The claim <s type=retracted | was unsupported> has been corrected.
 </code>
 
@@ -280,7 +280,7 @@ Produced by: canonical `<samp>`.
 
 <sub-section | Examples>
 
-<code #code:eh-samp-1>
+<code language=enscribe #code:eh-samp-1>
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
@@ -292,7 +292,7 @@ The command prints <samp | Hello, world!> to stdout.
 monospace font by default, distinguishing it from surrounding
 prose.*
 
-<code #code:eh-samp-2>
+<code language=enscribe #code:eh-samp-2>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
@@ -316,7 +316,7 @@ Produced by: canonical `<strong>`.
 
 <sub-section | Examples>
 
-<code #code:eh-strong-1>
+<code language=enscribe #code:eh-strong-1>
 This is **strongly emphasized** content.
 </code>
 
@@ -328,7 +328,7 @@ This is **strongly emphasized** content.
 visual &lt;b&gt;, not the semantic &lt;strong&gt; — markdown emphasis maps to the
 visual tag. &lt;strong&gt; is reached only by the explicit form.*
 
-<code #code:eh-strong-2>
+<code language=enscribe #code:eh-strong-2>
 <strong | important>
 </code>
 
@@ -336,7 +336,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong | important>
 </minipage>
 
-<code #code:eh-strong-3>
+<code language=enscribe #code:eh-strong-3>
 <strong #critical .warning | This is critical.>
 </code>
 
@@ -356,7 +356,7 @@ Produced by: canonical `<sub>`.
 
 <sub-section | Examples>
 
-<code #code:eh-sub-1>
+<code language=enscribe #code:eh-sub-1>
 Water is H<sub | 2>O.
 </code>
 
@@ -364,7 +364,7 @@ Water is H<sub | 2>O.
 Water is H<sub | 2>O.
 </minipage>
 
-<code #code:eh-sub-2>
+<code language=enscribe #code:eh-sub-2>
 The vector x<sub | i> represents the i-th component.
 </code>
 
@@ -384,7 +384,7 @@ Produced by: canonical `<sup>`.
 
 <sub-section | Examples>
 
-<code #code:eh-sup-1>
+<code language=enscribe #code:eh-sup-1>
 The 1<sup | st> edition of the work.
 </code>
 
@@ -392,7 +392,7 @@ The 1<sup | st> edition of the work.
 The 1<sup | st> edition of the work.
 </minipage>
 
-<code #code:eh-sup-2>
+<code language=enscribe #code:eh-sup-2>
 The function f(x) = x<sup | 2>.
 </code>
 
@@ -400,7 +400,7 @@ The function f(x) = x<sup | 2>.
 The function f(x) = x<sup | 2>.
 </minipage>
 
-<code #code:eh-sup-3>
+<code language=enscribe #code:eh-sup-3>
 The isotope <sup | 12>C is abundant.
 </code>
 
@@ -420,7 +420,7 @@ Produced by: canonical `<term>`.
 
 <sub-section | Examples>
 
-<code #code:eh-term-1>
+<code language=enscribe #code:eh-term-1>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
@@ -432,7 +432,7 @@ An <term | eigenvector> is a non-zero vector that scales under a linear transfor
 "this is a term being introduced," typically rendered in italic
 or bold by default CSS.*
 
-<code #code:eh-term-2>
+<code language=enscribe #code:eh-term-2>
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </code>
 
@@ -459,7 +459,7 @@ Produced by: canonical `<u>`.
 
 <sub-section | Examples>
 
-<code #code:eh-u-1>
+<code language=enscribe #code:eh-u-1>
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
@@ -467,7 +467,7 @@ The author wrote <u type=misspelling | recieve> in the original.
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
-<code #code:eh-u-2>
+<code language=enscribe #code:eh-u-2>
 The Chinese name <u type=proper-name | 王明> appears here.
 </code>
 
@@ -487,7 +487,7 @@ Produced by: canonical `<var>`.
 
 <sub-section | Examples>
 
-<code #code:eh-var-1>
+<code language=enscribe #code:eh-var-1>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
@@ -498,7 +498,7 @@ The function takes a parameter <var | n> and returns <var | n>²+1.
 *Variable names in prose. Browsers render &lt;var&gt; in italic by
 default, distinguishing it from surrounding prose.*
 
-<code #code:eh-var-2>
+<code language=enscribe #code:eh-var-2>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 

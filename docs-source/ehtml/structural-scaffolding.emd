@@ -15,7 +15,7 @@ Produced by: canonical `<article>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-article-1>
+<code-block enscribe #code:eh-article-1>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -49,7 +49,7 @@ container and the three region wrappers. &lt;title&gt; in &lt;meta&gt; is
 promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
 &lt;article-front&gt;.*
 
-<code-block #code:eh-article-2>
+<code-block enscribe #code:eh-article-2>
 <article | The Effect of Elephants on Climate>
 <meta>
   <author | Jane Goodall>
@@ -74,7 +74,7 @@ respects the explicit wrapper. Pipe content from &lt;article&gt; becomes
 &lt;article-title&gt;, placed as the first child of &lt;meta&gt; (creating
 &lt;meta&gt; if absent, or appending if present).*
 
-<code-block #code:eh-article-3>
+<code-block enscribe #code:eh-article-3>
 <section | Introduction>
 The introduction.
 
@@ -139,7 +139,7 @@ Produced by: canonical `<book>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-book-1>
+<code-block enscribe #code:eh-book-1>
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -161,7 +161,7 @@ wrapper. The structural plugin generates &lt;book&gt; + the three region
 wrappers. Each book-part contains its own &lt;meta&gt; with the promoted
 &lt;book-part-title&gt;; no &lt;book-part-meta&gt; wrapper.*
 
-<code-block #code:eh-book-2>
+<code-block enscribe #code:eh-book-2>
 <meta type=book>
   <title | The Comprehensive Guide>
   <author | Author Name>
@@ -229,14 +229,14 @@ Produced by: canonical `<book-part>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-book-part-1>
+<code-block enscribe #code:eh-book-part-1>
 <chapter | Origins>
 Content of the chapter.
 </code-block>
 
 *(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
 
-<code-block #code:eh-book-part-2>
+<code-block enscribe #code:eh-book-part-2>
 <part | Part I: Foundations>
 <chapter | First Chapter>
 Content.
@@ -247,7 +247,7 @@ Content.
 
 *(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
 
-<code-block #code:eh-book-part-3>
+<code-block enscribe #code:eh-book-part-3>
 <preface | A Note from the Author>
 I wrote this book because...
 
@@ -263,7 +263,7 @@ Notation conventions used in this book.
 *The structural plugin places the preface in book-front, the chapter
 in book-body, and the appendix in book-back based on book-part-type.*
 
-<code-block #code:eh-book-part-4>
+<code-block enscribe #code:eh-book-part-4>
 <chapter #ch:start />
 The chapter content begins here.
 </code-block>
@@ -289,7 +289,7 @@ Produced by: canonical `<hr>`.
 
 <sub-section | Examples>
 
-<code #code:eh-hr-1>
+<code language=enscribe #code:eh-hr-1>
 <hr>
 </code>
 
@@ -297,7 +297,7 @@ Produced by: canonical `<hr>`.
 <hr>
 </minipage>
 
-<code #code:eh-hr-2>
+<code language=enscribe #code:eh-hr-2>
 <hr type=scene-break>
 </code>
 
@@ -305,7 +305,7 @@ Produced by: canonical `<hr>`.
 <hr type=scene-break>
 </minipage>
 
-<code-block #code:eh-hr-3>
+<code-block enscribe #code:eh-hr-3>
 <p | First paragraph.>
 
 <hr type=ornamental>
@@ -372,7 +372,7 @@ Produced by: canonical `<section>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-section-1>
+<code-block enscribe #code:eh-section-1>
 <section | Introduction>
 The paper begins here.
 </code-block>
@@ -382,7 +382,7 @@ The paper begins here.
 The paper begins here.
 </minipage>
 
-<code-block #code:eh-section-2>
+<code-block enscribe #code:eh-section-2>
 <section #methods sec-type=methods | Methods>
 <section-subtitle | A description of our experimental approach>
 The methods used in this study were as follows.
@@ -394,7 +394,7 @@ The methods used in this study were as follows.
 The methods used in this study were as follows.
 </minipage>
 
-<code-block #code:eh-section-3>
+<code-block enscribe #code:eh-section-3>
 <section | Results>
 Results paragraph.
 
@@ -433,7 +433,7 @@ Produced by: canonical `<sub-section>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-sub-section-1>
+<code-block enscribe #code:eh-sub-section-1>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </code-block>
@@ -443,7 +443,7 @@ Sub-section content.
 Sub-section content.
 </minipage>
 
-<code-block #code:eh-sub-section-2>
+<code-block enscribe #code:eh-sub-section-2>
 <section | Results>
 <sub-section | Statistical methods>
 Sub-section content.
@@ -484,7 +484,7 @@ Produced by: canonical `<sub-sub-section>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-sub-sub-section-1>
+<code-block enscribe #code:eh-sub-sub-section-1>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </code-block>
@@ -494,7 +494,7 @@ Detailed methods for the regression.
 Detailed methods for the regression.
 </minipage>
 
-<code-block #code:eh-sub-sub-section-2>
+<code-block enscribe #code:eh-sub-sub-section-2>
 <section | Methods>
 <sub-section | Statistical methods>
 <sub-sub-section | Regression>

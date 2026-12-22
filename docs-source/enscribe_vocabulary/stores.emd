@@ -10,7 +10,7 @@ Registers:
 
 - Canonical: `<data>`
 
-<code-block #code:sh-data-1>
+<code-block enscribe #code:sh-data-1>
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -39,7 +39,7 @@ Registers:
 
 - Canonical: `<dataset>`
 
-<code-block #code:sh-dataset-1>
+<code-block enscribe #code:sh-dataset-1>
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -75,7 +75,7 @@ Registers:
 
 - Canonical: `<library>`
 
-<code-block #code:sh-library-1>
+<code-block enscribe #code:sh-library-1>
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -103,7 +103,7 @@ entries and registers goodall2024 and darwin1859 in the citation
 registry. Citations elsewhere (e.g., &lt;cite goodall2024&gt;) resolve
 against these entries. The block itself produces no rendered output.*
 
-<code-block #code:sh-library-2>
+<code-block enscribe #code:sh-library-2>
 <data>
   <library format=csl-json>
     [

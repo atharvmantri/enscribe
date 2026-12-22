@@ -4,7 +4,7 @@ The document’s skeleton — containers, regions, sections, the website page-se
 
 Compiles to eHTML `<article>`.
 
-<code-block #code:ag-article-1>
+<code-block enscribe #code:ag-article-1>
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -54,7 +54,7 @@ Compiles to eHTML `<article-front>`.
 
 Compiles to eHTML `<book>`.
 
-<code-block #code:ag-book-1>
+<code-block enscribe #code:ag-book-1>
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -92,7 +92,7 @@ Compiles to eHTML `<book-front>`.
 
 Compiles to eHTML `<book-part>`.
 
-<code-block #code:ag-book-part-1>
+<code-block enscribe #code:ag-book-part-1>
 <chapter | Origins>
 Content of the chapter.
 </code-block>
@@ -103,7 +103,7 @@ Content of the chapter.
 
 Compiles to eHTML `<hr>`.
 
-<code #code:ag-hr-1>
+<code language=enscribe #code:ag-hr-1>
 <hr>
 </code>
 
@@ -127,7 +127,7 @@ Compiles to eHTML `<nav-group>`.
 
 Compiles to eHTML `<section>`.
 
-<code-block #code:ag-section-1>
+<code-block enscribe #code:ag-section-1>
 <section | Introduction>
 The paper begins here.
 </code-block>
@@ -141,7 +141,7 @@ The paper begins here.
 
 Compiles to eHTML `<sub-section>`.
 
-<code-block #code:ag-sub-section-1>
+<code-block enscribe #code:ag-sub-section-1>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </code-block>
@@ -155,7 +155,7 @@ Sub-section content.
 
 Compiles to eHTML `<sub-sub-section>`.
 
-<code-block #code:ag-sub-sub-section-1>
+<code-block enscribe #code:ag-sub-sub-section-1>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </code-block>

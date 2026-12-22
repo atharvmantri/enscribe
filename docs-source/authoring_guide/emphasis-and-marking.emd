@@ -4,7 +4,7 @@ Marks the author places on their own words — emphasis and the small typographi
 
 Compiles to eHTML `<abbr>`.
 
-<code #code:ag-abbr-1>
+<code language=enscribe #code:ag-abbr-1>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
@@ -19,7 +19,7 @@ kwarg. Browsers show the expansion in a hover tooltip.*
 
 Compiles to eHTML `<b>`; markdown `**…**`.
 
-<code #code:ag-b-1>
+<code language=enscribe #code:ag-b-1>
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
@@ -31,7 +31,7 @@ The keyword <b type=keyword | recursion> is fundamental.
 
 Compiles to eHTML `<em>`.
 
-<code #code:ag-em-1>
+<code language=enscribe #code:ag-em-1>
 This has *emphasized* content.
 </code>
 
@@ -47,7 +47,7 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 
 Compiles to eHTML `<i>`; markdown `*…*` (or `_…_`).
 
-<code #code:ag-i-1>
+<code language=enscribe #code:ag-i-1>
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
@@ -59,7 +59,7 @@ The species is <i type=taxonomic | Loxodonta africana>.
 
 Compiles to eHTML `<kbd>`.
 
-<code #code:ag-kbd-1>
+<code language=enscribe #code:ag-kbd-1>
 Press <kbd | Ctrl+C> to copy.
 </code>
 
@@ -75,7 +75,7 @@ prose.*
 
 Compiles to eHTML `<span>`.
 
-<code #code:ag-lost-1>
+<code language=enscribe #code:ag-lost-1>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
@@ -90,7 +90,7 @@ and the italic goes on after it.*
 
 Compiles to eHTML `<output>`.
 
-<code #code:ag-output-1>
+<code language=enscribe #code:ag-output-1>
 The function returns <output | 42> for the test input.
 </code>
 
@@ -107,7 +107,7 @@ display artifact); &lt;output&gt; is the result of a computation
 
 Compiles to eHTML `<s>`; markdown `~~…~~`.
 
-<code #code:ag-s-1>
+<code language=enscribe #code:ag-s-1>
 The price is ~~\$50~~ now \$40.
 </code>
 
@@ -124,7 +124,7 @@ Markdown.*
 
 Compiles to eHTML `<samp>`.
 
-<code #code:ag-samp-1>
+<code language=enscribe #code:ag-samp-1>
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
@@ -140,7 +140,7 @@ prose.*
 
 Compiles to eHTML `<strong>`.
 
-<code #code:ag-strong-1>
+<code language=enscribe #code:ag-strong-1>
 This is **strongly emphasized** content.
 </code>
 
@@ -156,7 +156,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 
 Compiles to eHTML `<sub>`.
 
-<code #code:ag-sub-1>
+<code language=enscribe #code:ag-sub-1>
 Water is H<sub | 2>O.
 </code>
 
@@ -168,7 +168,7 @@ Water is H<sub | 2>O.
 
 Compiles to eHTML `<sup>`.
 
-<code #code:ag-sup-1>
+<code language=enscribe #code:ag-sup-1>
 The 1<sup | st> edition of the work.
 </code>
 
@@ -180,7 +180,7 @@ The 1<sup | st> edition of the work.
 
 Compiles to eHTML `<term>`.
 
-<code #code:ag-term-1>
+<code language=enscribe #code:ag-term-1>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
@@ -196,7 +196,7 @@ or bold by default CSS.*
 
 Compiles to eHTML `<u>`.
 
-<code #code:ag-u-1>
+<code language=enscribe #code:ag-u-1>
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
@@ -208,7 +208,7 @@ The author wrote <u type=misspelling | recieve> in the original.
 
 Compiles to eHTML `<var>`.
 
-<code #code:ag-var-1>
+<code language=enscribe #code:ag-var-1>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 

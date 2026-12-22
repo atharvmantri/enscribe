@@ -18,7 +18,7 @@ Produced by: canonical `<aside>`.
 
 <sub-section | Examples>
 
-<code #code:eh-aside-1>
+<code language=enscribe #code:eh-aside-1>
 <aside | A side note about the elephant.>
 </code>
 
@@ -26,7 +26,7 @@ Produced by: canonical `<aside>`.
 <aside | A side note about the elephant.>
 </minipage>
 
-<code #code:eh-aside-2>
+<code language=enscribe #code:eh-aside-2>
 <aside type=warning .important | Be careful here.>
 </code>
 
@@ -34,7 +34,7 @@ Produced by: canonical `<aside>`.
 <aside type=warning .important | Be careful here.>
 </minipage>
 
-<code-block #code:eh-aside-3>
+<code-block enscribe #code:eh-aside-3>
 <aside type=callout |
 This is a multi-line callout.
 
@@ -66,7 +66,7 @@ Produced by: canonical `<details>`.
 
 <sub-section | Examples>
 
-<code-block #code:eh-details-1>
+<code-block enscribe #code:eh-details-1>
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
@@ -86,7 +86,7 @@ Produced by: canonical `<details>`.
 followed by the disclosure body. The body is recursively parsed
 as prose / block content.*
 
-<code-block #code:eh-details-2>
+<code-block enscribe #code:eh-details-2>
 <details +open>
   <summary | Always-expanded section>
   This disclosure is expanded by default.
@@ -129,7 +129,7 @@ Produced by: canonical `<note>`.
 
 <sub-section | Examples>
 
-<code #code:eh-note-1>
+<code language=enscribe #code:eh-note-1>
 Some text<note | A substantive note about the text.>.
 </code>
 
@@ -137,7 +137,7 @@ Some text<note | A substantive note about the text.>.
 Some text<note | A substantive note about the text.>.
 </minipage>
 
-<code #code:eh-note-2>
+<code language=enscribe #code:eh-note-2>
 A claim<note placement=foot | A footnote.>.
 </code>
 
@@ -145,7 +145,7 @@ A claim<note placement=foot | A footnote.>.
 A claim<note placement=foot | A footnote.>.
 </minipage>
 
-<code #code:eh-note-3>
+<code language=enscribe #code:eh-note-3>
 A claim<^ A footnote written with the sigil.>.
 </code>
 
@@ -160,7 +160,7 @@ the note's position follows the document note-position config just like any
 longhand to id or otherwise attribute a footnote. (No stored golden: the
 render is exactly the &lt;note&gt; examples above.)*
 
-<code #code:eh-note-4>
+<code language=enscribe #code:eh-note-4>
 A definition<note position=margin | A margin note.>.
 </code>
 
@@ -192,7 +192,7 @@ Produced by: canonical `<summary>`.
 
 <sub-section | Examples>
 
-<code #code:eh-summary-1>
+<code language=enscribe #code:eh-summary-1>
 <summary | More background>
 </code>
 
@@ -203,7 +203,7 @@ Produced by: canonical `<summary>`.
 *The visible heading of a &lt;details&gt; disclosure. Appears as a
 child of &lt;details&gt;.*
 
-<code #code:eh-summary-2>
+<code language=enscribe #code:eh-summary-2>
 <summary | Click to reveal the <em | hidden> details>
 </code>
 
