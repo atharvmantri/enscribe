@@ -719,7 +719,8 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
       else if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1, c), table: 'latex' });
     }
     for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
-    const pieceFacts = latexSourceFacts(piece.written);
+    // What Pandoc skipped in the piece, which its count does not read (#766).
+    const pieceFacts = latexSourceFacts(piece.written, [], JSON.parse(kv.log ?? '[]').filter((e) => e?.type === 'SkippedContent' && !e.source));
     for (const { line: l } of pieceFacts.comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
     // A note's words Pandoc drops in the piece, which it reads on its own (#766).
     for (const { line: l } of pieceFacts.notes) read.log.push({ type: 'NoteWordsDropped', ...at(l), table: 'latex' });
@@ -1507,11 +1508,13 @@ function chunkLabelOf(n) {
   const k = _unnamedChunks.get(n);
   return k ? `unnamed-chunk-${k}` : null;
 }
-/** The labels of the chunks that stay listings: chunks of the table's `cell` row that its figure row does not take. */
+/** Whether a chunk makes a figure: by bookdown's row (its `fig.cap`), or by Quarto's (a figure's label, #838). */
+const chunkMakesFigure = (n) => (meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)) || (meetsRowFrom('quarto-cell-fig', n) && CASES['quarto-cell-fig'](n));
+/** The labels of the chunks that stay listings: chunks of the table's `cell` row that no figure row takes. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
   _listingChunks = new Set([...pandocNodes(_ast)].map(({ node }) => node)
-    .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !(meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)))
+    .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !chunkMakesFigure(n))
     .map(chunkLabelOf).filter(Boolean));
   return _listingChunks;
 }
@@ -1527,7 +1530,7 @@ function givenLabels() {
     if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
     if (node.t === 'Math' && node.c[0].t === 'DisplayMath') for (const l of labelsIn(node.c[1])) _givenLabels.add(l);
     if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
-    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
+    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && chunkMakesFigure(node)) {
       const label = chunkFigureLabel('bookdown-figure-chunk', node);
       if (label) _givenLabels.add(label);
     }
@@ -2633,11 +2636,12 @@ const BUILDERS = {
         // The cell's rows said their lines for the cell; the listing made of it, the same cell, does not say those again.
         _listingOfCell.set(cellOf, _rowsSaid.get(n) ?? new Set());
         const built = framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
-        // A chunk bookdown's row reads too (`bookdown-figure-chunk`, the R Markdown table): its label for the figure,
-        // `fig:` and the chunk's label, is the figure's other label, so `\@ref(fig:fig-flow)` reaches it as `@fig-flow`
-        // does (reply 59, #838), as a reference to a display's other label reaches the display.
+        // Where the table reads bookdown's forms (the R Markdown table's `bookdown-figure-chunk`), bookdown's label for a
+        // figure a chunk makes, `fig:` and the chunk's label, whatever its caption is written as, is the figure's other
+        // label, so `\@ref(fig:fig-flow)` reaches it as `@fig-flow` does (reply 59, #838; found by its review), as a
+        // reference to a display's other label reaches the display.
         const fig = [built].flat().find((x) => x?.type === 'enscribeTag' && x.tagname === 'fig');
-        const bookdowns = _labelOf.get(n);
+        const bookdowns = chunkFigureLabel('bookdown-figure-chunk', n);
         if (fig && bookdowns && bookdowns !== fig.id) fig[OTHER_LABELS] = [...(fig[OTHER_LABELS] ?? []), bookdowns];
         return built;
       }
@@ -3593,7 +3597,9 @@ function outsideLine({ row, names, entries }, main) {
 function mapOutside(log, source) {
   const main = source?.name ?? null;
   let facts;
-  const factsOf = () => (facts === undefined ? (facts = source?.text != null ? latexSourceFacts(source.text, source.files) : null) : facts);
+  // What Pandoc skipped, which the count of notes does not read (#766): its log's entries, the main file's with no source.
+  const skipped = (Array.isArray(log) ? log : []).filter((e) => e?.type === 'SkippedContent').map((e) => ({ ...e, source: e.source && e.source !== main ? e.source : null }));
+  const factsOf = () => (facts === undefined ? (facts = source?.text != null ? latexSourceFacts(source.text, source.files, skipped) : null) : facts);
   const nodes = [];
   for (const entry of Array.isArray(log) ? log : []) {
     if (!entry || typeof entry.type !== 'string' || !_rows.rowsOf(entry.type)) continue;

@@ -423,7 +423,7 @@ function standsOf(text, files) {
  * `{ line }` in the main file, with its `source` in a file read in. `files`: the files read in, where they are known
  * (readInFiles).
  */
-export function latexSourceFacts(text, files = []) {
+export function latexSourceFacts(text, files = [], skipped = []) {
   const { at } = bodyOf(nodesOf(text));
   const stands = standsOf(text, files);
   return {
@@ -431,7 +431,7 @@ export function latexSourceFacts(text, files = []) {
     stands,
     comments: [...commentsOf(text).map((line) => ({ line })),
       ...files.filter((f) => stands.get(f.name) === 'body').flatMap((f) => commentsOf(f.text).map((line) => ({ source: f.name, line })))],
-    notes: droppedNoteWords(text, files),
+    notes: droppedNoteWords(text, files, skipped),
   };
 }
 
@@ -450,35 +450,96 @@ function noteNumberAfter(text, list, i) {
   return /^\s*\d+$/.test(written) ? Number(written) : `[${written}]`;
 }
 
+/** An offset of a text at a line and a column of Pandoc's log, which counts both from 1. */
+function offsetAt(text, line, column) {
+  let at = 0;
+  for (let l = 1; l < line; l++) {
+    const next = text.indexOf('\n', at);
+    if (next < 0) return text.length;
+    at = next + 1;
+  }
+  return at + Math.max(0, (column ?? 1) - 1);
+}
+/** The stretches of a text that Pandoc skipped, by its log's `SkippedContent` entries for it: what it skipped, as written, round the place the entry names. */
+function skippedIn(text, entries) {
+  return entries.flatMap(({ line, column, contents }) => {
+    if (typeof contents !== 'string' || contents === '' || typeof line !== 'number') return [];
+    const at = offsetAt(text, line, column);
+    const from = text.lastIndexOf(contents, at);
+    return from >= 0 && from + contents.length >= at ? [[from, from + contents.length]] : [];
+  });
+}
+/**
+ * The definition at `i` of `list` (`\newcommand{\fnurl}[1]{…}`, `\newcommand\fnurl{…}`, `\renewcommand`,
+ * `\providecommand`): the command's name, its body, and the index of the body's group; null for any other node.
+ */
+function definitionAt(list, i) {
+  if (!isMacro(list[i], { newcommand: '', renewcommand: '', providecommand: '' })) return null;
+  const skip = (k) => { while (['whitespace', 'comment'].includes(list[k]?.type) || isWord(list[k], '*')) k += 1; return k; };
+  let k = skip(i + 1);
+  const named = list[k]?.type === 'group' ? list[k].content.find((n) => n.type === 'macro') : list[k]?.type === 'macro' ? list[k] : null;
+  if (!named) return null;
+  k = skip(k + 1);
+  for (let options = 0; options < 2 && isWord(list[k], '['); options++) {
+    const close = list.findIndex((node, j) => j > k && isWord(node, ']'));
+    if (close < 0) return null;
+    k = skip(close + 1);
+  }
+  return list[k]?.type === 'group' ? { name: named.content, body: list[k].content, at: k } : null;
+}
+
 /**
  * The words of each `\footnotetext` Pandoc drops (#766; "The LaTeX table"), by its own count, measured with Pandoc 3.10:
  * each `\footnote` and each `\footnotemark` with no number adds one; a `\footnotetext` is filed under its number, or
  * under the count where it stands; each mark takes the last words filed under its number (`\footnotemark` the count's,
  * `\footnotemark[3]` its own). Words filed under a number no mark has, or that later words under the same number
- * replace, are dropped. Read in the body, and in each file read in there, where it is read in; not in mathematics,
- * where Pandoc keeps the TeX. Each `{ line }`, or `{ source, line }` in a file read in, in the order read.
+ * replace, are dropped. The count reads what Pandoc reads (found by the review of #766, measured): the body, and each
+ * file read in there, where it is read in; the author's own commands (`\newcommand` and its kin, in the text or a
+ * file of it) where they are used, as Pandoc expands them, and not where they are defined; not mathematics, where
+ * Pandoc keeps the TeX, nor what Pandoc's log says it skipped (`skipped`: its `SkippedContent` entries, `source` null
+ * for the main text). Each `{ line }`, or `{ source, line }` in a file read in, in the order read; words in an
+ * author's command are at the line it is used on.
  */
-export function droppedNoteWords(text, files = []) {
+export function droppedNoteWords(text, files = [], skipped = []) {
   let count = 0;
   const marks = new Set();
   const filed = [];
-  const read = (fileText, source, within) => {
-    for (const { node, list, i, math } of walk(bodyOf(nodesOf(fileText)).list)) {
-      if (math) continue;
+  // The author's own commands, and where each text defines them.
+  const commands = new Map();
+  const definitions = new Map();
+  for (const t of [text, ...files.map((f) => f.text)]) {
+    const spans = [];
+    for (const { list, i } of walk(nodesOf(t))) {
+      const definition = definitionAt(list, i);
+      if (!definition) continue;
+      commands.set(definition.name, { text: t, body: definition.body });
+      spans.push([start(list[i]), stop(list[definition.at])]);
+    }
+    definitions.set(t, spans);
+  }
+  const read = (fileText, nodes, source, within, used, line) => {
+    // In a command's body, its own text; elsewhere, not a definition, nor what Pandoc skipped.
+    const gaps = line === null ? [...definitions.get(fileText) ?? [], ...skippedIn(fileText, skipped.filter((e) => (e.source ?? null) === source))] : [];
+    for (const { node, list, i, math } of walk(nodes)) {
+      if (math || gaps.some(([a, b]) => start(node) >= a && start(node) < b)) continue;
+      const at = line ?? node.position.start.line;
       if (isMacro(node, { footnote: '' })) count += 1;
       else if (isMacro(node, { footnotemark: '', footnotetext: '' })) {
         const number = noteNumberAfter(fileText, list, i);
         if (node.content === 'footnotemark') {
           if (number === null) count += 1;
           marks.add(number ?? count);
-        } else filed.push({ key: number ?? count, line: node.position.start.line, ...(source ? { source } : {}) });
+        } else filed.push({ key: number ?? count, line: at, ...(source ? { source } : {}) });
+      } else if (node.type === 'macro' && commands.has(node.content) && !used.includes(node.content)) {
+        const command = commands.get(node.content);
+        read(command.text, command.body, source, within, [...used, node.content], at);
       }
-      const found = fileNameAfter(fileText, list, i);
+      const found = line === null ? fileNameAfter(fileText, list, i) : null;
       const file = found && !within.includes(found.file) ? files.find((f) => f.name === found.file) : null;
-      if (file) read(file.text, file.name, [...within, file.name]);
+      if (file) read(file.text, bodyOf(nodesOf(file.text)).list, file.name, [...within, file.name], used, null);
     }
   };
-  read(text, null, []);
+  read(text, bodyOf(nodesOf(text)).list, null, [], [], null);
   const last = new Map(filed.map((words, k) => [words.key, k]));
   return filed.filter((words, k) => last.get(words.key) !== k || !marks.has(words.key))
     .map(({ source, line }) => (source ? { source, line } : { line }));

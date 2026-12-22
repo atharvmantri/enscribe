@@ -199,9 +199,11 @@ end
 local function yaml_scalar(text)
   text = trim(text)
   if text:match('^!expr%f[%s]') or text == '!expr' then return nil, text:gsub('^!expr%s*', '') end
-  local q = text:sub(1, 1)
-  if q == '"' and text:sub(-1) == '"' and #text >= 2 then return (text:sub(2, -2):gsub('\\(.)', function(e) return ESCAPES[e] or e end)) end
-  if q == "'" and text:sub(-1) == "'" and #text >= 2 then return (text:sub(2, -2):gsub("''", "'")) end
+  -- A quoted string, and a comment after it, as YAML reads it (found by the review of #674).
+  local double = text:match('^"(.-)"%s*$') or text:match('^"(.-)"%s+#.*$')
+  if double then return (double:gsub('\\(.)', function(e) return ESCAPES[e] or e end)) end
+  local single = text:match("^'(.-)'%s*$") or text:match("^'(.-)'%s+#.*$")
+  if single then return (single:gsub("''", "'")) end
   return (text:gsub('%s+#.*$', ''))
 end
 -- `child` and `eval` of a chunk's option lines (their texts after `#|`), as YAML gives them: `child` a list of strings or
@@ -270,21 +272,22 @@ end
 local function child_path(target, file, knitr)
   if target:sub(1, 1) == '/' then return target end
   local folder = knitr and file and file:match('^(.*/)[^/]*$') or ''
+  -- A child's own child, where the child's path starts with `/`, is read from there (found by the review of #674).
+  if folder:sub(1, 1) == '/' then return '/' .. fold_path(folder .. target) end
   return fold_path(folder .. target)
 end
--- A child's text without its front matter, as knitr leaves it out: its lines blank, so the others keep their numbers.
+-- A child's text as knitr pastes it: where its first line is `---` and a later line is too, the lines from the first to
+-- that one blank, whatever they hold (knitr's `knit`, in child mode, for Markdown: measured, words too), so the others
+-- keep their numbers. Returns the text, and whether lines were blanked.
 local function without_front_matter(text)
-  if not front_matter(text) then return text end
-  local out, open = {}, true
-  local k = 0
-  for line in (text:sub(-1) == '\n' and text or text .. '\n'):gmatch('(.-)\n') do
-    k = k + 1
-    if open then
-      out[#out + 1] = ''
-      if k > 1 and (line:match('^%-%-%-[ \t]*$') or line:match('^%.%.%.[ \t]*$')) then open = false end
-    else out[#out + 1] = line end
-  end
-  return table.concat(out, '\n') .. '\n'
+  local lines = {}
+  for line in (text:sub(-1) == '\n' and text or text .. '\n'):gmatch('(.-)\n') do lines[#lines + 1] = line end
+  if not (lines[1] and lines[1]:match('^%-%-%-%s*$')) then return text, false end
+  local close
+  for k = 2, #lines do if lines[k]:match('^%-%-%-%s*$') then close = k; break end end
+  if not close then return text, false end
+  for k = 1, close do lines[k] = '' end
+  return table.concat(lines, '\n') .. '\n', true
 end
 
 -- A line for the run, in the form Pandoc gives its own messages (`[WARNING] …`), which the importer reads
@@ -382,7 +385,11 @@ local function paste_includes(sources)
             if not seen(child.path) then files[#files + 1] = child.path end
             pasted_by.knitr = true
             chain[#chain + 1] = child.path
-            local pasted, from = expand(without_front_matter(child.body), chain, false, true, child.path)
+            local body, opened = without_front_matter(child.body)
+            if opened then
+              say('child: the lines that open `' .. child.path .. '`, from its first `---` line to the next, are not pasted, as knitr leaves them out.')
+            end
+            local pasted, from = expand(body, chain, false, true, child.path)
             chain[#chain] = nil
             out[#out + 1] = ''; origins[#out] = here
             local k = 0
