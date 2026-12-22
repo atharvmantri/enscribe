@@ -1050,12 +1050,13 @@ export function run_tests() {
     for (const table of ['quarto', 'rmarkdown', 'pandoc']) {
       const first = emdOf(table, [H(1, 'intro', 'Intro'), P('Text.'), H(1, 'app-form', 'The form', ['appendix']), P('Form.'),
         H(2, 'part-one', 'Part one'), P('Sub.'), H(1, 'after', 'After'), P('More.'), H(2, 'after-part', 'After part'), P('Last.')]);
-      assert.match(first.emd, /<book-part #app-form type=appendix \| The form>\n\nForm\.\n\n<section #part-one \| Part one>\n\nSub\./, `${table}: the marked heading is an appendix, and the heading under it a section of it:\n${first.emd}`);
-      assert.match(first.emd, /<section #after \| After>\n\nMore\.\n\n<sub-section #after-part \| After part>/, `${table}: the next unmarked heading of its level ends the appendix:\n${first.emd}`);
+      // A table whose labels are renamed by their target (R Markdown's) gives the ids its prefixes (`app:`, `sec:`).
+      assert.match(first.emd, /<book-part #(?:app:)?app-form type=appendix \| The form>\n\nForm\.\n\n<section #(?:sec:)?part-one \| Part one>\n\nSub\./, `${table}: the marked heading is an appendix, and the heading under it a section of it:\n${first.emd}`);
+      assert.match(first.emd, /<section #(?:sec:)?after \| After>\n\nMore\.\n\n<sub-section #(?:sec:)?after-part \| After part>/, `${table}: the next unmarked heading of its level ends the appendix:\n${first.emd}`);
       assert.ok(!first.said.some((m) => /classes/.test(m)), `${table}: no line says the class was lost: ${JSON.stringify(first.said)}`);
       // A document whose sections are `##`: the marked `##` is the appendix, and its `###` is read one level up.
       const second = emdOf(table, [H(2, 'a', 'A'), P('Text.'), H(2, 'app', 'App', ['appendix']), P('Form.'), H(3, 'sub', 'Sub'), P('Sub.')]);
-      assert.match(second.emd, /<sub-section #a \| A>\n\nText\.\n\n<book-part #app type=appendix \| App>\n\nForm\.\n\n<sub-section #sub \| Sub>/, `${table}: at the second level:\n${second.emd}`);
+      assert.match(second.emd, /<sub-section #(?:sec:)?a \| A>\n\nText\.\n\n<book-part #(?:app:)?app type=appendix \| App>\n\nForm\.\n\n<sub-section #(?:sec:)?sub \| Sub>/, `${table}: at the second level:\n${second.emd}`);
     }
     console.log('PASS: pandoc-import (#758) — a heading marked as an appendix is an appendix, its headings read one level up, until the next unmarked heading of its level');
   }
@@ -1707,7 +1708,7 @@ export function run_tests() {
   // mark and a line in the run name the decider, its answer and its rows. Run on the tables loaded with a
   // wrong decider (the loaded tables may be given as `tables`).
   {
-    const name = 'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
+    const name = 'header-nested header-appendix header-appendix-marked header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
     assert.equal(typeof IMPORTER_CASES[name], 'function', 'the importer decides header-nested and header-appendix together');
     const tables = loadPandocTables(INTERCHANGE, { ...IMPORTER_CASES, [name]: () => 'header-2' });
     const reports = [];

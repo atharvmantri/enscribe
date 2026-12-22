@@ -1304,7 +1304,8 @@ const keyAsLookedUp = (key) => key.charAt(0).toLowerCase() + key.slice(1);
 let _takenIn = new WeakMap(); // a list of inlines → the indices of its words taken in
 let _titleIds = []; // per run: the ids of headings taken in as statements' titles, which are not kept
 let _fieldMarkup = false; // per run: whether `reference-section-title` held formatting (takeInListHeading says it where the field heads the list)
-let _inAppendix = false; // per run: whether a block the walk passed became an appendix (mapBlocks)
+let _inAppendix = false; // per run: whether the walk is under an appendix: a block it passed became one, and none ended it (mapBlocks)
+let _appendixLevel = 1; // per run: the level of the heading the appendix the walk is under was made from (mapBlocks)
 let _afterAppendix = false; // per run: whether a block the walk has passed took a row of `\appendix` (mapBlocks, APPENDIX_COMMAND)
 let _labelOf = new WeakMap();
 /** Per run: the \label commands a display's TeX holds, where its row takes them in (`math-display-tex-label`). */
@@ -1614,17 +1615,21 @@ const CASES = {
   'ordered-list-loose': (n) => looseItems(n.c[1]),
   'definition-list-loose': (n) => n.c.some(([, defs]) => looseItems(defs)),
   // A heading inside a quotation is a paragraph, after `\appendix` too: an appendix is made only from a
-  // heading in the flow of the document. (header-appendix's own `from` names the first level.)
+  // heading in the flow of the document. (header-appendix's own `from` names the first level.) A heading marked
+  // as an appendix (`{.appendix}`, #758) is one, at whatever level it stands.
   // Under an appendix (at.inAppendix), the headings below its own are read one level up, as Enscribe's export
-  // writes them (`##` a section of the appendix).
-  'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep': (n, at) => {
+  // writes them (`##` a section of the appendix). A heading of the marked appendix's level or above (at.appendixLevel)
+  // that is not marked ends it, and is read at its own level; after `\appendix` none ends.
+  'header-nested header-appendix header-appendix-marked header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep': (n, at) => {
     if (nestedHeading(n, at)) return 'header-nested';
-    if (at.afterAppendix !== true) return null;
-    if (n.c[0] === 1) return 'header-appendix';
+    if (classesOf(n).includes('appendix')) return 'header-appendix-marked';
+    if (at.afterAppendix === true && n.c[0] === 1) return 'header-appendix';
     if (at.inAppendix !== true) return null;
+    if (at.afterAppendix !== true && n.c[0] <= at.appendixLevel) return null;
     return n.c[0] === 2 ? 'header-appendix-2' : n.c[0] === 3 ? 'header-appendix-3' : n.c[0] === 4 ? 'header-appendix-4' : 'header-appendix-deep';
   },
-  'header-attributes': (n) => classesOf(n).some((c) => c !== 'unnumbered' && c !== 'unlisted') || kvs(n).length > 0,
+  // A heading's classes, but the mark of an appendix in the flow, which the appendix spends (header-appendix-marked).
+  'header-attributes': (n, at) => classesOf(n).some((c) => c !== 'unnumbered' && c !== 'unlisted' && !(c === 'appendix' && !nestedHeading(n, at))) || kvs(n).length > 0,
   // The list of references (div-refs): where it does not stand as the whole of a section of its own, before
   // the document's end or its appendices.
   'div-refs-moved': (n, at) => listPlace(n, at).moved,
@@ -3224,11 +3229,17 @@ function mapBlocks(given, at = FLOW) {
   const out = [];
   const blocks = marksEndParagraphs(given);
   for (const b of blocks ?? []) {
-    const here = { ...at, siblings: blocks, outermost: at === DOCUMENT, ...(_afterAppendix ? { afterAppendix: true } : {}), ...(_inAppendix ? { inAppendix: true } : {}) };
+    const here = { ...at, siblings: blocks, outermost: at === DOCUMENT, ...(_afterAppendix ? { afterAppendix: true } : {}), ...(_inAppendix ? { inAppendix: true, appendixLevel: _appendixLevel } : {}) };
     const r = isPiece(b) ? readPiece(() => mapBlocks(b.c[1], at)) : byRows(b, here, BLOCKS);
     if (r) out.push(...(Array.isArray(r) ? r : [r]));
-    // Under an appendix: once a block the walk passed became one, read from what was built.
-    if ([r].flat().some((x) => x?.tagname === 'book-part' && x.kwargs?.type === 'appendix')) _inAppendix = true;
+    // Under an appendix: once a block the walk passed became one, read from what was built, from the level of its
+    // heading. A heading in the flow of the marked appendix's level or above that became none ends it (#758).
+    if ([r].flat().some((x) => x?.tagname === 'book-part' && x.kwargs?.type === 'appendix')) {
+      _inAppendix = true;
+      _appendixLevel = b.t === 'Header' ? b.c[0] : 1;
+    } else if (_inAppendix && !_afterAppendix && b.t === 'Header' && !nestedHeading(b, here) && b.c[0] <= _appendixLevel) {
+      _inAppendix = false;
+    }
   }
   return out;
 }
@@ -3621,6 +3632,7 @@ export function convertPandoc(ast, opts = {}) {
   _takenIn = new WeakMap();
   _afterAppendix = false;
   _inAppendix = false;
+  _appendixLevel = 1;
   _titleIds = [];
   _fieldMarkup = false;
   _labelOf = new WeakMap();

@@ -19334,6 +19334,37 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "header-appendix-marked",
+          "from": "Header.appendix",
+          "variant": "marked as an appendix (`{.appendix}`), in the flow of the document",
+          "example": "# Notation {.appendix}\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The mark Quarto and R Markdown's distill give an appendix, at whatever level its heading stands. An `<appendix>` with the heading's id, as after `\\appendix`; the headings under it are read one level up, up to the next heading of its level or above that is not marked. The mark is spent on the appendix. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "appendix",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "header-appendix-2",
           "from": "Header[level=2]",
           "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
@@ -31115,6 +31146,36 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "header-appendix-marked",
+          "from": "Header.appendix",
+          "variant": "marked as an appendix (`{.appendix}`), in the flow of the document",
+          "example": "# Notation {.appendix}\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The mark Quarto and R Markdown's distill give an appendix, at whatever level its heading stands. An `<appendix>` with the heading's id, as after `\\appendix`; the headings under it are read one level up, up to the next heading of its level or above that is not marked. The mark is spent on the appendix. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "appendix",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+        },
+        {
           "id": "header-appendix-2",
           "from": "Header[level=2]",
           "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
@@ -42597,6 +42658,37 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "header-appendix-marked",
+          "from": "Header.appendix",
+          "variant": "marked as an appendix (`{.appendix}`), in the flow of the document",
+          "example": "# Notation {.appendix}\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The mark Quarto and R Markdown's distill give an appendix, at whatever level its heading stands. An `<appendix>` with the heading's id, as after `\\appendix`; the headings under it are read one level up, up to the next heading of its level or above that is not marked. The mark is spent on the appendix. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "appendix",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "header-appendix-2",
           "from": "Header[level=2]",
           "variant": "under an appendix (after `\\appendix`, once a first-level heading has begun one)",
@@ -47732,6 +47824,37 @@ export const INTERCHANGE = deepFreeze({
                   "value": "1",
                 },
               ],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-marked",
+          "from": "Header.appendix",
+          "variant": "marked as an appendix (`{.appendix}`), in the flow of the document",
+          "example": "# Notation {.appendix}\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The mark Quarto and R Markdown's distill give an appendix, at whatever level its heading stands. An `<appendix>` with the heading's id, as after `\\appendix`; the headings under it are read one level up, up to the next heading of its level or above that is not marked. The mark is spent on the appendix. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "appendix",
+              ],
+              "attrs": [],
             },
             "to": {
               "name": "book-part",
@@ -53064,6 +53187,37 @@ export const INTERCHANGE = deepFreeze({
                   "value": "1",
                 },
               ],
+            },
+            "to": {
+              "name": "book-part",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "type",
+                  "op": "=",
+                  "value": "appendix",
+                },
+              ],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
+          "id": "header-appendix-marked",
+          "from": "Header.appendix",
+          "variant": "marked as an appendix (`{.appendix}`), in the flow of the document",
+          "example": "# Notation {.appendix}\n\nAppendix text.",
+          "disposition": "maps",
+          "to": "book-part[type=appendix]",
+          "note": "The mark Quarto and R Markdown's distill give an appendix, at whatever level its heading stands. An `<appendix>` with the heading's id, as after `\\appendix`; the headings under it are read one level up, up to the next heading of its level or above that is not marked. The mark is spent on the appendix. Decided together with `header-nested` and the rows of the headings under an appendix.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Header",
+              "classes": [
+                "appendix",
+              ],
+              "attrs": [],
             },
             "to": {
               "name": "book-part",

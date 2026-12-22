@@ -1569,7 +1569,7 @@ function checkImporterLoad() {
   // holds it to the table: it refuses, naming the decider, one that names a row the table does not have,
   // rows of two kinds, a row with no variant, a row with a case of its own, or fewer than two rows, and a
   // row that two deciders name; and a row with a variant that no case and no decider names.
-  const DECIDER = 'header-nested header-appendix header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
+  const DECIDER = 'header-nested header-appendix header-appendix-marked header-appendix-2 header-appendix-3 header-appendix-4 header-appendix-deep';
   assert.equal(typeof PANDOC_CASES[DECIDER], 'function', 'interchange rows: the importer decides header-nested and header-appendix together');
   assert.ok(!('header-nested' in PANDOC_CASES) && !('header-appendix' in PANDOC_CASES), 'interchange rows: and neither has a case of its own');
   const { [DECIDER]: decideHeadings, ...undecided } = PANDOC_CASES;
@@ -1601,9 +1601,11 @@ function checkImporterLoad() {
   const backward = loadPandocRows([...rows].reverse(), PANDOC_CASES);
   const together = orderProblems([['probe import', forward, backward, rows]]);
   assert.deepEqual(together.problems, [], `interchange rows: the order check holds the rows decided together, both ways: ${together.problems.join('; ')}`);
-  // header-nested with header-appendix and with each of the four rows of the headings under an appendix (which exclude
-  // each other by level), and the works a document holds with their markup (meta-references-works, -markup).
-  assert.ok(/, 6 decided together/.test(together.counts[0]), `interchange rows: the order check counts the six pairs decided together: ${together.counts[0]}`);
+  // header-nested with header-appendix, with the heading marked as an appendix and with each of the four rows of the
+  // headings under an appendix (which exclude each other by level); the marked heading with header-appendix and with
+  // each of the four (it stands at any level); and the works a document holds with their markup
+  // (meta-references-works, -markup).
+  assert.ok(/, 12 decided together/.test(together.counts[0]), `interchange rows: the order check counts the twelve pairs decided together: ${together.counts[0]}`);
   const blind = orderProblems([['probe import', forward, { ...backward, decidedWith: () => null }, rows]]);
   assert.ok(blind.problems.some((m) => m.includes('header-nested') && m.includes('header-appendix') && m.includes('decided together')),
     `interchange rows: the order check names a pair decided together in one order and not the other: ${blind.problems.join('; ')}`);
