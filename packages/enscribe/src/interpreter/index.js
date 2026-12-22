@@ -129,7 +129,7 @@ import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
-import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf } from './plugins/normalize-to-canonical.js';
+import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf, fenceLanguage } from './plugins/normalize-to-canonical.js';
 import { sourceConstructs } from './lib/source-constructs.js';
 import { leadingChildOf } from './plugins/html-table-cells.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
@@ -1408,7 +1408,25 @@ export function readSourceConstructs(source, options = {}, processor = buildRead
     placeIn(tree.children, places);
     return processor.runSync(tree, file);
   };
-  return sourceConstructs(readSource(source, options, processor).tree, { read });
+  // A fence's language is read as the gate reads its first line, with the same inner reader.
+  const fence = (node) => fenceLanguage(node, processor.data('enscribeInnerReader'));
+  return sourceConstructs(readSource(source, options, processor).tree, { read, example: readExampleConstructs, fenceLanguage: fence });
+}
+
+/** The reading stage for examples, built once: every example is read with the reading's defaults. */
+let exampleReading = null;
+
+/**
+ * The parts of an example of Enscribe (#17; source-constructs.md, "Enscribe's source on a page"): the example read as a
+ * document of its own, with the reading's defaults, counted in the example. The one function both ask: the page writes
+ * them as spans (lib/source-spans.js), and the editor's walk places them in the file, so the two agree.
+ *
+ * @param {string} text - the example, as its box holds it
+ * @returns {Array<{ kind: string, from: number, to: number }>}
+ */
+export function readExampleConstructs(text) {
+  exampleReading ??= buildReadingPipeline();
+  return readSourceConstructs(text, {}, exampleReading);
 }
 
 /**

@@ -11,15 +11,16 @@
 // language`). The registry of content handlers decides what a tag's words are (core/dsl-registry.js, HANDLER_WORDS),
 // a host's format word where its format table changes them (host-accept-sets.js, HOST_FORMAT_WORDS), and a code's
 // language where it is Enscribe (wordsOfLanguage, #17). Where they are the author's own writing that a run of its own
-// reads (a minipage's box, an example of Enscribe, a `<table md>`'s rows), the walk reads them as that run does, places
-// what it reads in the file, and walks it. It reads nothing else, and names no tag: whether a tag is known, it asks
-// `isKnownTag` (known-tags.js).
+// reads (a minipage's box, a `<table md>`'s rows), the walk reads them as that run does, places what it reads in the
+// file, and walks it. An example of Enscribe it takes as the page has it (`example`), and places each part in the file.
+// It reads nothing else, and names no tag: whether a tag is known, it asks `isKnownTag` (known-tags.js).
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { getContentHandler, HANDLER_WORDS, wordsOfLanguage } from '../../core/dsl-registry.js';
 import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
 import { canonicalTagname, isBareFlag, writtenFormatWord, contentAttributesOf, languageOf } from '../plugins/normalize-to-canonical.js';
 import { isKnownTag } from './known-tags.js';
+import { placeAt, endAt } from '../../core/content-places.js';
 
 /**
  * What a tag's words are, and the run that reads them if they are the author's own writing read by a run of its own:
@@ -47,9 +48,12 @@ const MARKDOWN_WORDS = {
  *   what a minipage's box and a `<table md>`'s rows hold: it parses the text as the render parses a box (`box`) or as
  *   the gate parses a table's rows (`rows`), places what it parsed by `places`, and reads it (the order the render's
  *   own box takes); without it, what they hold is words
+ * @param {(text: string) => Array<{ kind: string, from: number, to: number }>} [o.example] - the parts of an example of
+ *   Enscribe as the page has them (readExampleConstructs), counted in the example; without it, an example is words
+ * @param {(node: object) => string|null} [o.fenceLanguage] - a fence's language as the gate reads it (fenceLanguage)
  * @returns {Array<{ kind: string, from: number, to: number }>}
  */
-export function sourceConstructs(tree, { read } = {}) {
+export function sourceConstructs(tree, { read, example, fenceLanguage } = {}) {
   const out = [];
   const add = (kind, from, to) => { if (to > from) out.push({ kind, from, to }); };
   const span = (kind, start, end) => add(kind, start.offset, end.offset);
@@ -84,9 +88,17 @@ export function sourceConstructs(tree, { read } = {}) {
     readAndWalk(node.content, node.contentPlaces, wordsOf(node).run);
   }
 
-  /** Text the author wrote that a run of its own reads: read by that run, placed by `places`, walked. */
+  /**
+   * Text the author wrote that a run of its own reads: read by that run, placed by `places`, walked. An example of
+   * Enscribe: its parts as the page has them, each placed in the file by `places`.
+   */
   function readAndWalk(text, places, run) {
-    if (!read || !run || typeof text !== 'string' || !places) return;
+    if (!run || typeof text !== 'string' || !places) return;
+    if (run === 'example') {
+      for (const part of example?.(text) ?? []) span(part.kind, placeAt(places, part.from), endAt(places, part.to));
+      return;
+    }
+    if (!read) return;
     const tree = read(text, places, run);
     for (const child of tree.children ?? []) walk(child);
   }
@@ -117,8 +129,8 @@ export function sourceConstructs(tree, { read } = {}) {
     } else {
       for (const part of node.constructs ?? []) span(part.kind, part.start, part.end);
       const kind = MARKDOWN_WORDS[node.type];
-      // A fence's language is its word (`lang`): an example of Enscribe in it is read, as in a box, where it stands.
-      const byLanguage = node.type === 'code' ? wordsOfLanguage(node.lang) : null;
+      // A fence's language, as the gate reads its first line: an example of Enscribe in it is taken as in a box.
+      const byLanguage = node.type === 'code' && fenceLanguage ? wordsOfLanguage(fenceLanguage(node)) : null;
       if (byLanguage) readAndWalk(node.value, node.contentPlaces, byLanguage.run);
       else if (kind && position) markdownWords(node, kind);
       if (node.type === 'html' && position) span(/^<!--/.test(node.value ?? '') ? 'comment' : 'raw-html', position.start, position.end);

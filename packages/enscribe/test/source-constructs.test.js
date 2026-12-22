@@ -286,7 +286,8 @@ export async function run() {
 
   // ── An example is read as the page reads it, whatever the document's strict mode, each part where it stands ──
   {
-    const text = '<config strict-mode=sigil />\n\nWords *here*.\n\n<code-block enscribe>\nA *note* and <b | bold>.\n</code-block>\n\n```enscribe\n> A <i | quote>.\n```\n';
+    // A strict document reads no Markdown fence, so its second example is a box too.
+    const text = '<config strict-mode=sigil />\n\nWords *here*.\n\n<code-block enscribe>\nA *note* and <b | bold>.\n</code-block>\n\n<code-block enscribe>\n> A <i | quote>.\n</code-block>\n';
     for (const strictMode of [undefined, 'sigil']) {
       const got = constructsOf(text, strictMode).filter((c) => ['md-mark', 'md-emphasis', 'tag-name'].includes(c.kind)).map((c) => `${c.kind}:${text.slice(c.from, c.to)}`);
       for (const want of ['md-mark:*', 'md-emphasis:note', 'tag-name:b', 'md-mark:>', 'tag-name:i']) assert.ok(got.includes(want), `strict ${strictMode}: ${want} (${got.join(' / ')})`);

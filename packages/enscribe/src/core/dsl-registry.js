@@ -194,10 +194,11 @@ export function isEnscribeLanguage(language) {
 
 /**
  * What a code's words are by its language, where the language decides it: Enscribe's own source is the author's own
- * writing, read as a document of its own (`box`), as a minipage's box is. Any other language: null (the handler says).
+ * writing, read as an example, a document of its own (`example`), as the page reads it. Any other language: null (the
+ * handler says).
  */
 export function wordsOfLanguage(language) {
-  return isEnscribeLanguage(language) ? { words: 'words', run: 'box' } : null;
+  return isEnscribeLanguage(language) ? { words: 'words', run: 'example' } : null;
 }
 
 /**

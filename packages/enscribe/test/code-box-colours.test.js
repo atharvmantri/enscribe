@@ -69,7 +69,7 @@ export async function run() {
 
   // ── Parts over the same characters are one span, with each one's class (the editor's order for them is not fixed) ──
   {
-    const [code] = codes(render('<code-block enscribe>\n<bogus | x> and <b | <i | y>>\n</code-block>\n'));
+    const [code] = codes(render('<code-block enscribe>\n<bogus | x> and <b |<i | y>>\n</code-block>\n'));
     assert.ok(code.inner.includes('<span class="enscribe-source-tag-name enscribe-source-warning">bogus</span>'), `the unknown tag's name and its warning: ${code.inner}`);
     assert.ok(/<span class="enscribe-source-tag-words enscribe-source-tag"><span class="enscribe-source-bracket">&#x3C;<\/span><span class="enscribe-source-tag-name">i<\/span>/.test(code.inner), `a tag that is the whole of another's words: ${code.inner}`);
     console.log('PASS: code-box-colours — parts over the same characters are one span with each one\'s class');
