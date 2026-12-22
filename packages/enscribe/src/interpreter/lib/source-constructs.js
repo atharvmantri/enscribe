@@ -11,13 +11,13 @@
 // words are (core/dsl-registry.js, HANDLER_WORDS), and a host's format word where its format table changes them
 // (host-accept-sets.js, HOST_FORMAT_WORDS). Where they are the author's own writing that a run of its own reads (a
 // minipage's box, a `<table md>`'s rows), the walk reads them as that run does, places what it reads in the file, and
-// walks it. It reads nothing else, and names no tag (but `list`, below).
+// walks it. It reads nothing else, and names no tag: whether a tag is known, it asks `isKnownTag` (known-tags.js).
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { getContentHandler, HANDLER_WORDS } from '../../core/dsl-registry.js';
 import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
 import { canonicalTagname, isBareFlag, writtenFormatWord, contentAttributesOf } from '../plugins/normalize-to-canonical.js';
-import { LIST_TAGNAME } from '../plugins/list-structuring.js';
+import { isKnownTag } from './known-tags.js';
 
 /**
  * What a tag's words are, and the run that reads them if they are the author's own writing read by a run of its own:
@@ -27,16 +27,6 @@ import { LIST_TAGNAME } from '../plugins/list-structuring.js';
 function wordsOf(node) {
   const byFormat = HOST_FORMAT_WORDS.get(canonicalTagname(node.tagname))?.get(writtenFormatWord(node));
   return byFormat ?? HANDLER_WORDS.get(node.contentHandler ?? getContentHandler(node.tagname));
-}
-
-/**
- * Whether a tag is known: the vocabulary has the name the gate gives it. One exception: `<list>`, which authors write,
- * has no entry, and the list step turns it into Markdown's list before the vocabulary is asked, so the walk asks the
- * list step's own name, as the render does. It goes when the vocabulary has an entry for `list` (#873).
- */
-function known(tagname) {
-  const name = canonicalTagname(tagname);
-  return !!VOCABULARY[name] || name === LIST_TAGNAME;
 }
 
 /** Markdown's words, by the node that holds them: the parts between the node's marks, or its children. */
@@ -112,7 +102,7 @@ export function sourceConstructs(tree, { read } = {}) {
         if (part.kind === 'setting-value' && isContent(node, part.name)) { contentSetting(node, part); continue; }
         const kind = part.kind === 'words' ? words(node) : part.kind === 'positional' ? positional(node, part) : part.kind;
         span(kind, part.start, part.end);
-        if (part.kind === 'tag-name' && !known(node.tagname) && !node.constructs.some((p) => p.kind === 'sign')) {
+        if (part.kind === 'tag-name' && !isKnownTag(node.tagname) && !node.constructs.some((p) => p.kind === 'sign')) {
           span('warning', part.start, part.end);
         }
       }

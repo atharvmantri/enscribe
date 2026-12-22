@@ -55,13 +55,19 @@ export function isMasterSrcEntry(node) {
 }
 
 /**
+ * The tag assembly reads as an include (#424): it puts the named file's text in its place, before the vocabulary is
+ * asked, so the vocabulary has no entry for it (#873). Named here once; whatever asks which tags are known asks this.
+ */
+export const INCLUDE_TAGNAME = 'include';
+
+/**
  * True iff `node` is an `<include src=…>` — the transclusion primitive (#424;
  * master-document.md §Transclusion point 3): a block-level splice of the named
  * file's content at the call site, opening nothing and closing nothing. The
  * structural `src=` forms are sugar over it.
  */
 export function isIncludeEntry(node) {
-  return isEnscribeTag(node, 'include') && node.kwargs?.src != null;
+  return isEnscribeTag(node, INCLUDE_TAGNAME) && node.kwargs?.src != null;
 }
 
 function isSourceEntry(node) {
