@@ -194,9 +194,6 @@ Here is the table that this example makes:
 
 <table src="@harvest" />
 
-Write the quotes around <`@harvest`>. Without them it does not work yet: Enscribe shows an error
-where the table would be (<a https://github.com/enscribejs/enscribe/issues/849 | #849>).
-
 A table that points to a dataset can have a caption, as any table can: write <`caption="…"`> on it.
 
 If no dataset has the name you wrote, Enscribe shows a warning on the page. It does not yet show the
