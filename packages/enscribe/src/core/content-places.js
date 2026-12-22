@@ -31,6 +31,25 @@ export function placeAt(places, at) {
 }
 
 /**
+ * Where a stretch of the words that ends before index `at` ends: just after its last character, `at - 1`. The
+ * character at `at` may stand further on, past what the parser took out between the two (the backslash of a value's
+ * escape or of a table's `\|`, a quotation's `>` on the next line); the stretch does not take that in. After a line
+ * ending, it ends at the start of the next line.
+ *
+ * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {number} at
+ * @returns {{line: number, column: number, offset: number}}
+ */
+export function endAt(places, at) {
+  if (at <= 0) return placeAt(places, at);
+  const last = placeAt(places, at - 1);
+  const next = placeAt(places, at);
+  if (next.offset === last.offset + 1) return next;
+  if (next.line !== last.line) return { line: last.line + 1, column: 1, offset: last.offset + 1 };
+  return { line: last.line, column: last.column + 1, offset: last.offset + 1 };
+}
+
+/**
  * The record of words read from index `from` of other words whose record is `outer`, given the record they have
  * counted in the text that was read: each entry's offset is an index into that text. Each run of the inner record
  * is split where the outer record has an entry inside it (a line of the outer words begins there). The last run
@@ -58,7 +77,8 @@ export function placesWithin(inner, outer, from = 0, until = Infinity) {
 
 /**
  * Move every place in `nodes`, read from the words whose record is `places` starting at their index `from`, into
- * the frame of that record: the `position` of each node, its parts (`constructs`) and the `contentPlaces` of each tag, through the
+ * the frame of that record: the `position` of each node, its parts (`constructs`), and the `contentPlaces` and `valuePlaces`
+ * of each tag, through the
  * children of what was read. A place read from those words gives its offset as an index into the text that was
  * read; its line and column are taken from the record. What a tag in it holds is not moved: its words, and the
  * pieces the grammar built from them, are counted in the tag's own words until they are read in turn.
@@ -69,13 +89,23 @@ export function placesWithin(inner, outer, from = 0, until = Infinity) {
  */
 export function placeIn(nodes, places, from = 0) {
   const move = (point) => placeAt(places, from + point.offset);
+  // An end stands after its last character (endAt).
+  const moveEnd = (point) => endAt(places, from + point.offset);
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
     // A tag's words end before the tag does.
     if (Array.isArray(node.contentPlaces)) node.contentPlaces = placesWithin(node.contentPlaces, places, from, node.position?.end.offset);
-    if (node.position) node.position = { start: move(node.position.start), end: move(node.position.end) };
+    // Each setting's value ends with its last character, on its one line.
+    if (node.valuePlaces) {
+      for (const [name, record] of Object.entries(node.valuePlaces)) {
+        const last = record[record.length - 1];
+        const value = node.kwargs?.[name];
+        node.valuePlaces[name] = last && typeof value === 'string' ? placesWithin(record, places, from, last.offset + (value.length - last.at)) : [];
+      }
+    }
+    if (node.position) node.position = { start: move(node.position.start), end: moveEnd(node.position.end) };
     // A node's parts are places too (#815; source-constructs.md).
-    if (Array.isArray(node.constructs)) node.constructs = node.constructs.map((part) => ({ ...part, start: move(part.start), end: move(part.end) }));
+    if (Array.isArray(node.constructs)) node.constructs = node.constructs.map((part) => ({ ...part, start: move(part.start), end: moveEnd(part.end) }));
     if (Array.isArray(node.children)) node.children.forEach(visit);
   };
   nodes.forEach(visit);
@@ -94,6 +124,7 @@ export function withoutPlaces(nodes) {
     if (!node || typeof node !== 'object') return;
     delete node.position;
     delete node.contentPlaces;
+    delete node.valuePlaces;
     delete node.constructs;
     if (Array.isArray(node.children)) node.children.forEach(visit);
     if (Array.isArray(node.content)) node.content.forEach(visit);

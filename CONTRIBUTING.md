@@ -187,7 +187,10 @@ slice is not done until code and documentation agree.
 >    its GitHub Issue. Every item this slice discovered: file a new GitHub Issue
 >    with the appropriate milestone and labels — a finding reaches Issues in the
 >    slice that surfaces it, not a follow-on slice. If the slice changes a
->    release's scope, update `ROADMAP.md` in the same edit.
+>    release's scope, update `ROADMAP.md` in the same edit. For every issue
+>    this slice fixes, search `docs-source` for the issue's number. Delete or
+>    rewrite every sentence that says the fault still exists, and list those
+>    sentences in the report.
 >
 > 3. **STATUS.** Flip the relevant `STATUS.md` checkbox for any capability that
 >    shipped, and confirm the checklist still matches reality. STATUS is a

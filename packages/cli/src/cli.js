@@ -599,7 +599,7 @@ function librarySources(tree) {
 /** Fetch a library source URL's text; throws (→ a visible error) on a non-OK response. */
 async function fetchSourceText(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new CliError(`could not fetch ${url}: HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
+  if (!res.ok) throw Object.assign(new CliError(`could not fetch ${url}: HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
   return res.text();
 }
 

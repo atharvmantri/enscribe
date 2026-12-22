@@ -2237,7 +2237,7 @@ export function run() {
   // ── Document 72: dataset consumers — <table>/<diagram>/<code> read a stored <dataset> by @id (#313) ─
   // Output-adding (the #313 consumer-wiring slice). ONE <data> store, THREE readers via the neutral
   // @id hand-off (asset-load.js `resolveAssetReference`), each consumer interpreting the opaque bytes
-  // its own way (`resolveTableSrc` / `resolveDiagramSrc` / `resolveCodeSrc`): a CSV dataset renders as
+  // its own way (the table's one read / `resolveDiagramSrc` / `resolveCodeSrc`): a CSV dataset renders as
   // a table grid, a Mermaid dataset feeds a diagram's engine source, a Python dataset renders as a
   // verbatim <code> body. The Mermaid dataset is authored LONG-FORM so its `-->` arrows (which contain
   // `>`) survive; a matching format hint is accepted. Resolution is in-tree before render, so no

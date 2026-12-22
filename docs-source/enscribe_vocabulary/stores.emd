@@ -64,6 +64,7 @@ consuming element decides how to present the opaque bytes.*
 |---|---|---|---|
 | `format` | format-word | `csv` `tsv` `json` `other` | The format word — the canonical way to name the payload language (`<dataset #id csv>…</dataset>`). |
 | `format` | kwarg | `csv` `tsv` `json` `other` | Attribute-form equivalent of the format-word positional (`<dataset #id format=csv>…</dataset>`). |
+| `src` | kwarg |  | A file that holds the dataset's data, in place of words written in the dataset (#860). |
 
 <section #sec:sh-library | `<library>`>
 

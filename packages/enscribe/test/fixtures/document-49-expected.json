@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Callout types"
+                          "value": "Callout types",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 40,
+                              "offset": 39
+                            }
+                          }
                         }
                       ]
                     }
@@ -177,7 +189,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "A note"
+                          "value": "A note",
+                          "position": {
+                            "start": {
+                              "line": 10,
+                              "column": 25,
+                              "offset": 278
+                            },
+                            "end": {
+                              "line": 10,
+                              "column": 31,
+                              "offset": 284
+                            }
+                          }
                         }
                       ]
                     },
@@ -286,7 +310,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Reproducibility"
+                          "value": "Reproducibility",
+                          "position": {
+                            "start": {
+                              "line": 14,
+                              "column": 24,
+                              "offset": 399
+                            },
+                            "end": {
+                              "line": 14,
+                              "column": 39,
+                              "offset": 414
+                            }
+                          }
                         }
                       ]
                     },
@@ -579,7 +615,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Experimental setup"
+                          "value": "Experimental setup",
+                          "position": {
+                            "start": {
+                              "line": 27,
+                              "column": 46,
+                              "offset": 829
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 64,
+                              "offset": 847
+                            }
+                          }
                         }
                       ]
                     },
@@ -644,7 +692,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "The full calibration rig."
+                          "value": "The full calibration rig.",
+                          "position": {
+                            "start": {
+                              "line": 27,
+                              "column": 75,
+                              "offset": 858
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 100,
+                              "offset": 883
+                            }
+                          }
                         }
                       ]
                     }

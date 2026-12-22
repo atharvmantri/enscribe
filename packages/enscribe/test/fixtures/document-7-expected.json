@@ -193,7 +193,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Greek letters and values"
+                          "value": "Greek letters and values",
+                          "position": {
+                            "start": {
+                              "line": 10,
+                              "column": 30,
+                              "offset": 187
+                            },
+                            "end": {
+                              "line": 10,
+                              "column": 54,
+                              "offset": 211
+                            }
+                          }
                         }
                       ]
                     },
@@ -738,7 +750,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Coordinates"
+                          "value": "Coordinates",
+                          "position": {
+                            "start": {
+                              "line": 29,
+                              "column": 32,
+                              "offset": 495
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 43,
+                              "offset": 506
+                            }
+                          }
                         }
                       ]
                     },
@@ -963,7 +987,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "YAML data"
+                          "value": "YAML data",
+                          "position": {
+                            "start": {
+                              "line": 35,
+                              "column": 32,
+                              "offset": 641
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 41,
+                              "offset": 650
+                            }
+                          }
                         }
                       ]
                     },
@@ -1153,7 +1189,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Pipe table"
+                          "value": "Pipe table",
+                          "position": {
+                            "start": {
+                              "line": 43,
+                              "column": 28,
+                              "offset": 767
+                            },
+                            "end": {
+                              "line": 43,
+                              "column": 38,
+                              "offset": 777
+                            }
+                          }
                         }
                       ]
                     },
@@ -1592,7 +1640,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "From file"
+                          "value": "From file",
+                          "position": {
+                            "start": {
+                              "line": 60,
+                              "column": 50,
+                              "offset": 1153
+                            },
+                            "end": {
+                              "line": 60,
+                              "column": 59,
+                              "offset": 1162
+                            }
+                          }
                         }
                       ]
                     },
@@ -1840,7 +1900,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Unnumbered"
+                          "value": "Unnumbered",
+                          "position": {
+                            "start": {
+                              "line": 64,
+                              "column": 47,
+                              "offset": 1245
+                            },
+                            "end": {
+                              "line": 64,
+                              "column": 57,
+                              "offset": 1255
+                            }
+                          }
                         }
                       ]
                     },

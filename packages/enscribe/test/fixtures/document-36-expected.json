@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Frameable build fixture (Phase 3 slice 3b)"
+                          "value": "Frameable build fixture (Phase 3 slice 3b)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 69,
+                              "offset": 68
+                            }
+                          }
                         }
                       ]
                     }
@@ -1153,7 +1165,19 @@
                             },
                             {
                               "type": "text",
-                              "value": "Software engineer salary by level"
+                              "value": "Software engineer salary by level",
+                              "position": {
+                                "start": {
+                                  "line": 37,
+                                  "column": 29,
+                                  "offset": 1333
+                                },
+                                "end": {
+                                  "line": 37,
+                                  "column": 62,
+                                  "offset": 1366
+                                }
+                              }
                             }
                           ]
                         },
@@ -1410,7 +1434,19 @@
                             },
                             {
                               "type": "text",
-                              "value": "Compilation flow"
+                              "value": "Compilation flow",
+                              "position": {
+                                "start": {
+                                  "line": 46,
+                                  "column": 29,
+                                  "offset": 1525
+                                },
+                                "end": {
+                                  "line": 46,
+                                  "column": 45,
+                                  "offset": 1541
+                                }
+                              }
                             }
                           ]
                         }
@@ -1681,7 +1717,19 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "value": "Fundamental Theorem of Arithmetic"
+                                  "value": "Fundamental Theorem of Arithmetic",
+                                  "position": {
+                                    "start": {
+                                      "line": 65,
+                                      "column": 33,
+                                      "offset": 2219
+                                    },
+                                    "end": {
+                                      "line": 65,
+                                      "column": 66,
+                                      "offset": 2252
+                                    }
+                                  }
                                 }
                               ]
                             },

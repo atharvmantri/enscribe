@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Opt-in Enscribe markup in data-table cells (#21)"
+                          "value": "Opt-in Enscribe markup in data-table cells (#21)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 75,
+                              "offset": 74
+                            }
+                          }
                         }
                       ]
                     }
@@ -275,7 +287,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "A reference plot, cross-referenced from a table cell."
+                          "value": "A reference plot, cross-referenced from a table cell.",
+                          "position": {
+                            "start": {
+                              "line": 12,
+                              "column": 40,
+                              "offset": 554
+                            },
+                            "end": {
+                              "line": 12,
+                              "column": 93,
+                              "offset": 607
+                            }
+                          }
                         }
                       ]
                     }
@@ -310,7 +334,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "Results — only the notes column parses."
+                          "value": "Results — only the notes column parses.",
+                          "position": {
+                            "start": {
+                              "line": 14,
+                              "column": 56,
+                              "offset": 668
+                            },
+                            "end": {
+                              "line": 14,
+                              "column": 95,
+                              "offset": 707
+                            }
+                          }
                         }
                       ]
                     },
@@ -871,7 +907,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Every cell parsed."
+                          "value": "Every cell parsed.",
+                          "position": {
+                            "start": {
+                              "line": 25,
+                              "column": 33,
+                              "offset": 1032
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 51,
+                              "offset": 1050
+                            }
+                          }
                         }
                       ]
                     },
@@ -1081,7 +1129,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Explicitly literal."
+                          "value": "Explicitly literal.",
+                          "position": {
+                            "start": {
+                              "line": 36,
+                              "column": 33,
+                              "offset": 1402
+                            },
+                            "end": {
+                              "line": 36,
+                              "column": 52,
+                              "offset": 1421
+                            }
+                          }
                         }
                       ]
                     },

@@ -30,7 +30,19 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "The number alone: format=number (#540)"
+                          "value": "The number alone: format=number (#540)",
+                          "position": {
+                            "start": {
+                              "line": 1,
+                              "column": 27,
+                              "offset": 26
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 65,
+                              "offset": 64
+                            }
+                          }
                         }
                       ]
                     }
@@ -944,7 +956,19 @@
                         },
                         {
                           "type": "text",
-                          "value": "The data."
+                          "value": "The data.",
+                          "position": {
+                            "start": {
+                              "line": 16,
+                              "column": 30,
+                              "offset": 486
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 39,
+                              "offset": 495
+                            }
+                          }
                         }
                       ]
                     },

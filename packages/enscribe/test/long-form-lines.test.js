@@ -156,6 +156,70 @@ check('in a line, an opener with no closer in its paragraph is a tag with no con
   equal(body(L('Before <b>some text and the rest.')), '<p>Before <b></b>some text and the rest.</p>', 'the page');
 });
 
+// #810 — an opener that ends its line in the middle of a paragraph (words before it, none after) holds everything up
+// to its closer later in its paragraph, as an opener with words after it does; with none there, a tag with no content.
+check('#810: a footnote whose opener ends its line inside a sentence holds its words', () => {
+  const src = L('Four<note>', 'long form', '</note> here.');
+  equal(body(src), `<p>Four${NOTE_MARK} here.</p>`, 'the sentence keeps the marker and goes on after the closer');
+  ok(region(src, 'note-list').includes('long form'), `the footnote holds its words: ${region(src, 'note-list')}`);
+});
+check('#810: a bold whose opener ends its line inside a sentence holds its words', () => {
+  equal(body(L('Five <b>', 'bold words', '</b> here.')), '<p>Five <b>bold words</b> here.</p>', 'one bold across the line breaks');
+});
+check('#810: code whose opener ends its line inside a sentence holds its text', () => {
+  const page = body(L('Six<code>', 'a > b', '</code> here.'));
+  // The code keeps its line breaks, as typed; the page's formatter folds the space after the closer into the last one,
+  // as it does for code whose opener has words after it (on main too): a reader sees one space, inside the code's box.
+  ok(/^<p>Six<code>\s*a > b\s*<\/code> ?here\.<\/p>$/.test(page), `the code holds its text, the sentence goes on: ${page}`);
+});
+check('#810: with no closer in its paragraph, such an opener is a tag with no content, as before', () => {
+  equal(body(L('Text <b>', 'more words.')), '<p>Text <b></b>more words.</p>', 'an empty bold, the words after it (as on main)');
+});
+check('#810: the closer after a blank line is not reached (#669)', () => {
+  const page = body(L('Four<note>', 'words', '', '</note> here.'));
+  ok(!page.includes('<p>Four<sup') || !region(L('Four<note>', 'words', '', '</note> here.'), 'note-list').includes('words'), `the footnote does not reach past the blank line: ${page}`);
+});
+
+// #811 — at block position, words after the closer on its line begin a paragraph, as if they began the next line.
+check('#811: a tag written right after a block\'s closer is read, as it is after a space', () => {
+  const tight = body(L('<aside>', 'A side note.', '</aside><b | Next> sentence.'));
+  const spaced = body(L('<aside>', 'A side note.', '</aside> <b | Next> sentence.'));
+  ok(tight.endsWith('</aside><p><b>Next</b> sentence.</p>'), `the box, then the paragraph with its bold: ${tight}`);
+  equal(tight, spaced, 'the same page as with a space after the closer');
+});
+check('#811: the paragraph after the closer begins at its first word, not one character late', () => {
+  const src = L('<aside>', 'A side note.', '</aside><b | Next> sentence.');
+  const para = liftToCanonicalMdast(src).children.find((n) => n.type === 'paragraph');
+  equal(para?.position?.start?.offset, src.indexOf('<b | Next>'), 'where the paragraph starts in the source');
+});
+check('#811: the words after the closer and the next line are one paragraph', () => {
+  equal(body(L('<aside>', 'A.', '</aside>Words', 'go on here.')), '<aside class="frameable-border"><p>A.</p></aside><p>Words go on here.</p>', 'one paragraph after the box');
+});
+check('#811: spaces alone after the closer change nothing', () => {
+  equal(body(L('<aside>', 'A.', '</aside>  ', '', 'After.')), '<aside class="frameable-border"><p>A.</p></aside><p>After.</p>', 'the box, then the paragraph after the blank line');
+});
+check('#811: words after a list\'s closer', () => {
+  const page = body(L('<list>', '<li> one', '</list>Then words.'));
+  ok(/<\/ul><p>Then words\.<\/p>$/.test(page), `the list, then the paragraph: ${page}`);
+});
+
+// #811, the review: the words after a block's closer are read as a line's are.
+check('#811: a heading written after a block\'s closer is a heading', () => {
+  ok(/<\/aside><section[^>]*>\s*<section-title>\s*<h2>Heading<\/h2>/.test(body(L('<aside>', 'A.', '</aside># Heading', '', 'Body.'))), `the box, then the heading: ${body(L('<aside>', 'A.', '</aside># Heading', '', 'Body.'))}`);
+});
+check('#811: a table written after a block\'s closer is a table', () => {
+  const page = body(L('<aside>', 'A.', '</aside>| a | b |', '|---|---|', '| 1 | 2 |'));
+  ok(/<\/aside><table[\s>]/.test(page) && page.includes('<td>1</td>'), `the box, then the table: ${page}`);
+});
+check('#811: a comment written after a block\'s closer leaves no empty paragraph', () => {
+  const page = body(L('<aside>', 'A.', '</aside><!-- c -->', '', 'After.'));
+  ok(!page.includes('<p></p>'), `no empty paragraph: ${page}`);
+});
+check('#811: a list item\'s marker after a block\'s closer is a word, a list item only begins a line', () => {
+  const page = body(L('<aside>', 'A.', '</aside>- item'));
+  ok(page.endsWith('<p>- item</p>'), `a paragraph holding the marker: ${page}`);
+});
+
 if (failures.length) {
   console.error(`FAIL: ${failures.length} of ${passed + failures.length} long-form-lines (#596) checks do not hold:\n  ${failures.join('\n  ')}`);
   process.exit(1);
