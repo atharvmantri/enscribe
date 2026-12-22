@@ -249,6 +249,33 @@ export async function run() {
     console.log('PASS: source-constructs — an example in a box marked enscribe is read as Enscribe; a box with no word, or another language\'s, holds code');
   }
 
+  // ── An example of Enscribe in a Markdown fence (#17): read where its lines stand, at the top, in a quotation, inside
+  // a tag's words, with no closer yet, with Windows line endings; a fence with no word, or another language's, is code ──
+  {
+    const kinds = new Set(['tag-name', 'md-mark', 'md-emphasis', 'md-code', 'bar']);
+    for (const [what, text] of [
+      ['at the top', '```enscribe\n<b | bold> and *x*\n```\n'],
+      ['a blank first line', '```enscribe\n\n<b | bold> and *x*\n```\n'],
+      ['in a quotation', '> ```enscribe\n> A line.\n> <b | bold> and *x*\n> ```\n'],
+      ['in a list item', '- An item:\n\n  ```enscribe\n  A line.\n  <b | bold> and *x*\n  ```\n'],
+      ['inside a tag\'s words', '<aside | Before.\n\n```enscribe\nA line.\n<b | bold> and *x*\n```\n>\n'],
+      ['with no closer yet', 'Before.\n\n```enscribe\n<b | bold> and *x*\n'],
+      ['emd', '```emd\n<b | bold> and *x*\n```\n'],
+      ['Windows line endings', '```enscribe\r\nA line.\r\n<b | bold> and *x*\r\n```\r\n'],
+    ]) {
+      const got = parts(text, kinds);
+      for (const want of ['tag-name:b', 'bar:|', 'md-mark:*', 'md-emphasis:x']) assert.ok(got.includes(want), `${what}: ${want} is there (${got.join(' / ')})`);
+      assert.ok(got.includes('md-mark:```'), `${what}: the fence's mark is a mark (${got.join(' / ')})`);
+      assert.ok(!got.some((p) => p.startsWith('md-code:')), `${what}: the example is not code (${got.join(' / ')})`);
+    }
+    for (const [what, text] of [['no word', '```\n<b | bold>\n```\n'], ['python', '```python\n<b | bold>\n```\n']]) {
+      const got = parts(text, kinds);
+      assert.ok(got.some((p) => p.startsWith('md-code:') && p.includes('<b | bold>')), `${what}: its code is code (${got.join(' / ')})`);
+      assert.ok(!got.includes('tag-name:b'), `${what}: nothing in it is read (${got.join(' / ')})`);
+    }
+    console.log('PASS: source-constructs — an example in a fence marked enscribe is read where its lines stand; a fence with no word, or another language\'s, holds code');
+  }
+
   // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
   {
     const kinds = new Set(['warning']);
