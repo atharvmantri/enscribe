@@ -103,6 +103,9 @@ jobs:
         run: npm run check:theme-tokens
       - name: Dark-variant freshness + contrast gate (#398)
         run: npm run check:dark
+      # The one rule for every exhibit's label, its selector made from the code's words (frameable.md).
+      - name: Exhibit labels' rule freshness guard
+        run: npm run check:labels
       # The case-transform rule of docs-source/theming/index.emd ("The selector surface"),
       # held over every stylesheet Enscribe ships.
       - name: Case-transform gate (#511)

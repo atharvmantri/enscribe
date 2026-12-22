@@ -1755,21 +1755,21 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | Enscribe | Quarto | After a round trip |
 |---|---|---|
 | `theorem` | `Div` | `theorem` (maps) |
-| `theorem[name]` | `Div[name]` | `theorem[name]` (maps) |
+| `theorem[name]` | `Div` | `theorem[name]` (maps) |
 | `lemma` | `Div` | `lemma` (maps) |
-| `lemma[name]` | `Div[name]` | `lemma[name]` (maps) |
+| `lemma[name]` | `Div` | `lemma[name]` (maps) |
 | `corollary` | `Div` | `corollary` (maps) |
-| `corollary[name]` | `Div[name]` | `corollary[name]` (maps) |
+| `corollary[name]` | `Div` | `corollary[name]` (maps) |
 | `proposition` | `Div` | `proposition` (maps) |
-| `proposition[name]` | `Div[name]` | `proposition[name]` (maps) |
+| `proposition[name]` | `Div` | `proposition[name]` (maps) |
 | `definition` | `Div` | `definition` (maps) |
-| `definition[name]` | `Div[name]` | `definition[name]` (maps) |
+| `definition[name]` | `Div` | `definition[name]` (maps) |
 | `example` | `Div` | `example` (maps) |
-| `example[name]` | `Div[name]` | `example[name]` (maps) |
+| `example[name]` | `Div` | `example[name]` (maps) |
 | `proof` | `Div.proof` | `proof` (maps) |
-| `proof[name]` | `Div.proof[name]` | `proof[name]` (maps) |
+| `proof[name]` | `Div.proof` | `proof[name]` (maps) |
 | `remark` | `Div.remark` | `remark` (maps) |
-| `remark[name]` | `Div.remark[name]` | `remark[name]` (maps) |
+| `remark[name]` | `Div.remark` | `remark[name]` (maps) |
 
 **Comes across changed (degrades)**
 

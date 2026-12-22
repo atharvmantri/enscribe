@@ -281,7 +281,7 @@
       "id": "RQ-FRM-S1",
       "area": "RQ-FRM",
       "kind": "S",
-      "asserts": "`.figure-label` and `.table-label` render `font-weight: 700` (the number/label is prominent within the caption)."
+      "asserts": "every exhibit's label (each element frameable.js `EXHIBIT_LABELS` names) renders `font-weight: 700`, with a small space after (the number/label is prominent within the caption), by one rule whose selector is made from the code's words (`frameable.md`, \"Every exhibit's label has one look\")."
     },
     {
       "id": "RQ-FRM-S2",

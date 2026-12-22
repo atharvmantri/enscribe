@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { PREDICATES } from './spec-data.mjs';
+import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSS_PATH = join(__dirname, '..', '..', 'src', 'interpreter', 'assets', 'default.css');
@@ -94,7 +95,8 @@ const S_CHECKS = {
   'RQ-INL-S1': () => cssRuleHas(/strong/, /font-weight\s*:\s*(700|bold)/) || cssRuleHas(/em\b/, /font-style\s*:\s*italic/),
   // #703: code's size is a share of the words around it (em), not one size fixed to the page.
   'RQ-INL-S2': () => /--enscribe-text-code\s*:\s*0\.95em\s*;/.test(CSS) && /font-size\s*:\s*var\(--enscribe-text-code\)/.test(cssRuleBody('code')),
-  'RQ-FRM-S1': () => cssRuleHas(/figure-label|table-label/, /font-weight\s*:\s*700/),
+  // Every exhibit's label, as the code names them, is in a rule that renders it bold.
+  'RQ-FRM-S1': () => EXHIBIT_LABELS.every((name) => cssRuleHas(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`), /font-weight\s*:\s*700/)),
   'RQ-FRM-S2': () => cssRuleHas(/figure/, /display\s*:\s*block|margin/) && cssHasSelector(/figcaption|caption/),
   // #703: a table is its own box that scrolls sideways; its captions are blocks; one step smaller on a narrow screen.
   'RQ-FRM-S3': () => {

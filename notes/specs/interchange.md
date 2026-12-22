@@ -487,14 +487,21 @@ paper.emd
     hides the label from the import, while a span round the display stops Quarto
     numbering it.
   - **A theorem, lemma, corollary, proposition, definition or example** is Quarto's
-    block marked by its label, `::: {#thm-x name="T"}`, then its content, its label as
-    above ("What Quarto numbers by its label"). Its name is the block's `name`, which
-    Quarto prints as its title and the import reads back: the page's name is an
-    attribute, words with no markup, so the attribute keeps all of it. One the page does
-    not number is written with no label, so Quarto shows its content alone, as the page
-    shows it, since Quarto has no theorem without a number, and the run says so. **A proof** is `::: {.proof}`, **a remark**
+    block marked by its label, `::: {#thm-x}`, then its content, its label as above
+    ("What Quarto numbers by its label"). Its name is the block's first heading
+    (`## T`), for every name: Quarto prints it as the statement's title, with its
+    markup (mathematics set), and the import reads it back as the name (ruled
+    2026-12-18, reply 55: Quarto's own way to name a theorem, one form for every name,
+    which Pandoc writes with no second call; checked with Quarto 1.11.9 for every
+    kind). The rows say where a name goes: a statement row whose `from` tests `name` and
+    whose `to` writes no `name` attribute puts the name first in the block, as its
+    heading (the `Div` builder); Pandoc's tree keeps it as the block's attribute
+    (`Div.theorem[name]`), and LaTeX's own form writes it in the environment's
+    brackets. One the page does not number is written with no label, so Quarto shows
+    its content alone, as the page shows it, since Quarto has no theorem without a
+    number, and the run says so. **A proof** is `::: {.proof}`, **a remark**
     `::: {.remark}`, each with its label where it has an id (`{#prf-x .proof}`,
-    `{#rem-x .remark}`) and its name as the block's `name`.
+    `{#rem-x .remark}`) and its name as the block's first heading.
   - **A reference** to a statement Quarto numbers is a citation of its label holding
     the words the render prints before the number (`[theorem @thm-x]`, "theorem 1"), or
     the label alone where the render prints the number alone (`-@thm-x`): Quarto prints
