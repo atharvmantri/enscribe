@@ -3114,6 +3114,7 @@ and what it holds. These are the forms, all of them:
 | `\@@input rows` in a table, which an author writes where a rule follows the rows, since LaTeX stops at a rule after `\input{rows}` | nothing of the file, and its name as a word of the cell where no braces hold it (#789) | as for `\input{rows}`: the rows themselves; for a file that holds none, `\input{rows}` |
 | a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
 | an `&` in a web address in a table, as in `?x=1&y=2` | a row with a cell too many: the whole table is loose words, without its caption (#800) | `\&` |
+| a web address between two signs, `\url|…|` or `\nolinkurl|…|`, in the text or in a table | in the text the import stops ("unexpected \|"); in a table the address is lost, and nothing is said (#814, ruled 2026-12-16) | the address in braces, `\url{…}` (in a table with its `%` and `&` as above). `\path|…|` stays as written: Pandoc reads `\path` in neither spelling, and between two signs keeps its words |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is

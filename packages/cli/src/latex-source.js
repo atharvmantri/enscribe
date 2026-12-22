@@ -37,6 +37,9 @@ export const RESTATED = Object.freeze({
   // A `%` or an `&` in a web address in a table, where Pandoc takes them for a comment and for the end of a cell: `\%`
   // and `\&` (#797, #800).
   addresses: ['url', 'href', 'nolinkurl', 'path'],
+  // A web address between two signs, `\url|…|`, which Pandoc does not read: in the text it stops, in a table it loses
+  // the address. The address in braces (#814). `\path` is not on the list: Pandoc reads it in neither spelling.
+  signs: ['url', 'nolinkurl'],
 });
 /** The marks that end a long table's parts, each part before its mark. */
 const PART_MARKS = ['endfirsthead', 'endhead', 'endfoot', 'endlastfoot'];
