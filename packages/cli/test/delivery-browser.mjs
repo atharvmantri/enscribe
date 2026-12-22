@@ -49,8 +49,6 @@ export async function detectDriver() {
   return null;
 }
 
-// A tiny uniform page adapter over the two driver families, so the checks below are written once.
-// `keepsPages`: as a reader's browser does, keep a page as it stood for the way back (both drivers turn that off).
 /**
  * The one rule for a browser test that finds no browser (#874): with no driver, or with a driver that needs a browser
  * and none is found, there is nothing to run in, and the test skips, saying so. Otherwise, the driver and the browser
@@ -65,6 +63,8 @@ export async function browserToUse() {
   return { driver, executable: /-core$/.test(driver.name) ? chromium : undefined };
 }
 
+// A tiny uniform page adapter over the two driver families, so the checks below are written once.
+// `keepsPages`: as a reader's browser does, keep a page as it stood for the way back (both drivers turn that off).
 export async function openBrowser(driver, executablePath, { keepsPages = false } = {}) {
   const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'];
   const without = keepsPages ? { ignoreDefaultArgs: ['--disable-back-forward-cache'] } : {};
