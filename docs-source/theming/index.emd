@@ -50,6 +50,8 @@ Rung-3 structural CSS targets the **eHTML rendering surface**, whose stable, con
 Every `--enscribe-*` token a theme may retune, its default, and which shipped theme(s) retune it. This table is **generated from the engine's `default.css`** and guarded against drift (`npm run check:theme-tokens`), so it cannot silently fall out of step with the stylesheet.
 
 <!-- BEGIN generated: token table (scripts/gen-theme-tokens.mjs) -->
+
+<table md>
 | Token | Role | Meaning | Default | Retuned by |
 |---|---|---|---|---|
 | `--enscribe-text-primary` | text | Body text colour. | `#1a1a1a` | `modern`, `tufte` |
@@ -113,8 +115,10 @@ Every `--enscribe-*` token a theme may retune, its default, and which shipped th
 | `--enscribe-space-12` | fixed | Spacing scale — step 12 (largest — big structural gaps). | `3rem` | `compact` |
 | `--enscribe-content-width` | fixed | Readable content column width. | `760px` | `compact`, `modern`, `tufte` |
 | `--enscribe-content-padding` | fixed | Content horizontal padding. | `1.5rem` | — |
+</table>
 
-*61 tokens. Generated from `packages/enscribe/src/interpreter/assets/default.css` and the shipped `themes/*.css` by `scripts/gen-theme-tokens.mjs`; guarded by `npm run check:theme-tokens`.*
+<i | 61 tokens. Generated from <`packages/enscribe/src/interpreter/assets/default.css`> and the shipped <`themes/*.css`> by <`scripts/gen-theme-tokens.mjs`>; guarded by <`npm run check:theme-tokens`>.>
+
 <!-- END generated: token table -->
 
 # The themes

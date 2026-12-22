@@ -1,36 +1,41 @@
 <meta type=article slug=interchange>
 <title | What translates>
+
 <subtitle | Every construct, format by format: what it becomes, and what is lost>
+
 <author | Generated from the disposition tables (docs-gen/generate-docs.mjs)>
 </meta>
 
-<config toc toc-location=right number-tables=false />
+<config toc-location=right number-tables=false toc=true />
 
 Import and export do not aim at complete fidelity. They aim at a practical level of function, and an honest list of what does not translate. This page is that list. It is generated from the disposition tables, one per format, and a test runs every row of them through its converter.
 
-A row says what the two formats allow. Where Enscribe does not do that yet, the row names the issue that will make it work, in the column "Not working yet"; on an export, the mark **not working yet** beside "After a round trip" is about what comes back.
+A row says what the two formats allow. Where Enscribe does not do that yet, the row names the issue that will make it work, in the column "Not working yet"; on an export, the mark <b | not working yet> beside "After a round trip" is about what comes back.
 
 In each part, the rows stand in a table for each disposition, in this order, each under its label:
 
+<table md>
 | Label | What it means |
 |---|---|
 | Comes across whole (maps) | One construct here, one there. |
 | Comes across whole, in one of several forms (maps with a choice) | Several targets are reasonable. The row names the one Enscribe writes today. |
 | Comes across changed (degrades) | It comes through in a weaker form. "What is lost" says how. |
 | Not brought over (does not translate) | It is left out. |
+</table>
 
 A format that Pandoc reads (Markdown, Quarto, R Markdown, LaTeX, Word and the rest) is imported through Pandoc's tree: by the rows of the table of Pandoc's tree, and by those of a table of its own, where it has one.
 
 How a document is exported, and how to read what a run prints, is on the page <a import-export | How import and export work>.
 
-A construct is named the way the tables name it: an element, then a test of its attributes or classes in brackets. `note[position=margin]` is a `<note>` whose `position` is `margin`; `Div.callout-note` is a node with the class `callout-note`. "After a round trip" is what comes back when the export is imported again: it **maps** only when the same construct comes back and the two documents render the same.
+A construct is named the way the tables name it: an element, then a test of its attributes or classes in brackets. <`note[position=margin]`> is a <`<note>`> whose <`position`> is <`margin`>; <`Div.callout-note`> is a node with the class <`callout-note`>. "After a round trip" is what comes back when the export is imported again: it <b | maps> only when the same construct comes back and the two documents render the same.
 
-<section | JATS 1.3 (articles) and BITS 2.0 (books)>
+<# JATS 1.3 (articles) and BITS 2.0 (books) #>
 
-<sub-section | At a glance>
+<## At a glance ##>
 
 One row for each construct both sides have. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to JATS, and back" is what comes back when an export is imported again. "JATS, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
 
+<table md>
 | Construct | JATS to Enscribe | Enscribe to JATS | Enscribe, to JATS, and back | JATS, to Enscribe, and back |
 |---|---|---|---|---|
 | <ref @sec:sh-p> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -77,27 +82,33 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>, <a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | not measured yet |
 | <ref @sec:sh-section> | maps; of its 9 cases, 6 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <ref @sec:sh-sub-sub-section> | degrades | maps | maps | not measured yet |
+</table>
 
-<sub-section | From Enscribe to JATS>
+<## From Enscribe to JATS ##>
 
-<sub-sub-section | Primary prose>
+<### Primary prose ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | JATS | After a round trip |
 |---|---|---|
 | `p` | `p` | `p` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|
 | `p.lead[id]` | `p[id]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The class of a paragraph is not written: JATS has no class. (a limit of JATS) | `p` (degrades) |
+</table>
 
-<sub-sub-section | Emphasis & marking>
+<### Emphasis & marking ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `abbr` |  | `abbrev` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `abbr` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
@@ -113,9 +124,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `sup` |  | `sup` |  | `sup` (maps) |
 | `term` |  | `named-content[content-type=term]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `term` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `u` |  | `underline` |  | `u` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `b[type=keyword]` | `bold` | The `type` of `<b>` is not written. | `b` (degrades) |
@@ -126,11 +139,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `samp` | its words only | `<samp>` is not written; its words are kept. | its words only (degrades) |
 | `u[type=misspelling]` | `underline` | The `type` of `<u>` is not written. | `u` (degrades) |
 | `var` | its words only | `<var>` is not written; its words are kept. | its words only (degrades) |
+</table>
 
-<sub-sub-section | Aside>
+<### Aside ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `aside` |  | `boxed-text[content-type=aside]` |  | `aside` (maps) |
@@ -152,26 +167,32 @@ One row for each construct both sides have. A cell says what the plain case does
 | `note` | holding a code block | `fn` |  | `note` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `note-list` |  | `fn-group` |  | `note-list` (maps) |
 | `endnotes` |  | `fn-group` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `endnotes` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | JATS | After a round trip |
 |---|---|---|
 | `note[position=margin]` | `boxed-text[content-type=marginnote]` | `note[position=margin]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `aside.important[type=warning]` | `boxed-text[content-type=warning]` | The class of an `<aside>` is not written. | `aside[type=warning]` (degrades) |
 | `details` | `p` | `<details>` is written as one paragraph, its summary and its body run together. | `p` (degrades) |
 | `details[open=true]` | `p` | `<details>` is written as one paragraph, its summary and its body run together. | `p` (degrades) |
 | `summary` | its words only | `<summary>` is not written; its words begin the paragraph that `<details>` becomes. | its words only (degrades) |
+</table>
 
-<sub-sub-section | Quotation & sourcing>
+<### Quotation & sourcing ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `a` |  | `ext-link` |  | `a` (maps) |
@@ -198,18 +219,22 @@ One row for each construct both sides have. A cell says what the plain case does
 | `ref` | to a code block (`code:`) | `xref` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `ref` | to a note (`note:`) | `xref[ref-type=fn]` |  | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `ref[format=number]` | the number alone (`format=number`) | `xref[ref-type=fig]` |  | `ref` (degrades) |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `bibliography` |  | `ref-list` |  | `bibliography` (degrades) |
 | `bibliography[type=full]` |  | `ref-list` |  | `bibliography[type=full]` (degrades) |
 | `bibliography` | no marker: generated at the end | `ref-list` |  | `bibliography` (degrades) |
 | `bib-entry` |  | `ref` | <a href="https://github.com/enscribejs/enscribe/issues/544" \| #544> | `library` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `q` |  | its words only |  | `<q>` is not written, and no quotation marks are added; its words are kept. | its words only (degrades) |
@@ -217,11 +242,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `quote[cite]` |  | `disp-quote` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The `cite` of a quotation is not written: JATS's `<disp-quote>` has no source address. (a limit of JATS) | `blockquote` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `cite` | a key that is not in the library | `italic[specific-use=cite-error]` |  | A citation that does not resolve is written as its error marker, in italics. | its words only (degrades) |
 | `ref` | to an id that does not exist | `italic[specific-use=ref-error]` |  | A reference that does not resolve is written as its error marker, in italics. | its words only (degrades) |
+</table>
 
-<sub-sub-section | Exhibit>
+<### Exhibit ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `minipage` |  | `boxed-text` |  | `aside` (degrades) |
@@ -246,25 +273,31 @@ One row for each construct both sides have. A cell says what the plain case does
 | `table[format=tsv]` |  | `table-wrap` |  | `table` (maps) |
 | `table[format=csv][parse-text=true]` |  | `table-wrap` |  | `table` (maps) |
 | `table[numbered=false]` |  | `table-wrap` |  | `table[numbered=false]` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | JATS | After a round trip |
 |---|---|---|
 | `diagram` | `fig[specific-use=enscribe-dsl-mermaid]` | `diagram` (maps) |
 | `diagram[engine=abc]` | `fig[specific-use=enscribe-dsl-abc]` | `diagram` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `fig[width]` | `fig` | A picture's width is not written: JATS has no width for a picture. (a limit of JATS) | `fig` (degrades) |
 | `fig[align]` | `fig` | A figure's place in the column (`align`) is not written: JATS has none. (a limit of JATS) | `fig` (degrades) |
+</table>
 
-<sub-sub-section | Formal statements>
+<### Formal statements ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `dl` |  | `def-list` |  | `dl` (maps) |
@@ -287,11 +320,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `proof[name]` |  | `statement` |  | `proof[name]` (maps) |
 | `theorem[id]` |  | `statement[id]` |  | `theorem[id]` (maps) |
 | `theorem[numbered=false]` |  | `statement` |  | `theorem[numbered=false]` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-<sub-sub-section | Notation>
+<### Notation ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `inline-code` |  | `monospace` |  | `inline-code` (maps) |
@@ -301,9 +336,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `code-block` | written as the sigil, with a language | `code` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `code-block` | written as a Markdown fence | `code` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `code-block` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `display-math[numbered=false]` |  | `disp-formula` |  | `display-math[numbered=false]` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | Case | JATS | After a round trip |
 |---|---|---|---|
 | `inline-math` |  | `inline-formula` | `inline-math` (maps) |
@@ -319,32 +356,40 @@ One row for each construct both sides have. A cell says what the plain case does
 | `display-math[environment=eqnarray]` | written as the `<eqnarray>` shorthand | `disp-formula` | `display-math` (maps) |
 | `display-math[environment=matrix]` |  | `disp-formula` | `display-math` (maps) |
 | `display-math[environment=matrix]` | written as the `<matrix>` shorthand | `disp-formula` | `display-math` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `code-block` | with an id and a caption | `code[id]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The caption of a code block is not written: JATS's `<code>` has none. (a limit of JATS) | `code-block` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-<sub-sub-section | Stores>
+<### Stores ###>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `dataset` | `table` | A dataset is not written as such; the table that shows it is written with its rows. | `table` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `library` | — | A library entry that the document's list of references does not hold is not written. | nothing (does not translate) |
 | `data` | — | `<data>` is not written. | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Declarations & metadata>
+<### Declarations & metadata ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `title` |  | `article-title` |  | `title` (maps) |
@@ -376,18 +421,22 @@ One row for each construct both sides have. A cell says what the plain case does
 | `section-title` | holding inline formatting and math | `title` |  | `section-title` (maps) |
 | `sub-section-title` |  | `title` |  | `sub-section-title` (maps) |
 | `sub-sub-section-title` |  | `title` |  | `sub-sub-section-title` (maps) |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | Case | JATS | After a round trip |
 |---|---|---|---|
 | `author` |  | `contrib[contrib-type=author]` | `author` (maps) |
 | `author` | with a `<name>` child | `contrib[contrib-type=author]` | `author` (degrades) |
 | `name` |  | `string-name` | `author` (degrades) |
 | `affiliation` |  | `aff` | `affiliation` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `abstract` | written outside `<meta>` | `abstract` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | An `<abstract>` outside `<meta>` is written in `<article-meta>`: JATS has no abstract in the body. (a limit of JATS) | `abstract` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
@@ -395,18 +444,22 @@ One row for each construct both sides have. A cell says what the plain case does
 | `section-subtitle` |  | `p` |  | A section's subtitle is written as a paragraph at the top of the section. | `p` (degrades) |
 | `sub-section-subtitle` |  | `p` |  | A section's subtitle is written as a paragraph at the top of the section. | `p` (degrades) |
 | `sub-sub-section-subtitle` |  | `p` |  | A section's subtitle is written as a paragraph at the top of the section. | `p` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Case | JATS | What is lost | After a round trip |
 |---|---|---|---|---|
 | `config` |  | — | `<config>` is not written. Its settings act on the output (a numbered section gets a `<label>`), and are not kept. | nothing (does not translate) |
 | `config` | in a book with no other back matter | — | `<config>` is not written. Its settings act on the output (a numbered chapter gets a `<label>`), and are not kept. | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Structural scaffolding>
+<### Structural scaffolding ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `article` |  | `article` |  | `article` (maps) |
@@ -435,25 +488,31 @@ One row for each construct both sides have. A cell says what the plain case does
 | `sub-sub-section` |  | `sec` |  | `sub-sub-section` (maps) |
 | `hr` |  | `hr` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `hr` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
 | `hr` | written as Markdown `---` | `hr` | <a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `hr` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>, <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | JATS | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|
 | `hr[type=scene-break]` | `hr` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The `type` of a thematic break is not written: JATS's `<hr>` has none. (a limit of JATS) | `hr` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | JATS | What is lost | After a round trip |
 |---|---|---|---|
 | `nav` | — | A website has no JATS form: its export is refused. (a limit of JATS) | nothing (does not translate) |
 | `nav-group` | — | A website has no JATS form: its export is refused. (a limit of JATS) | nothing (does not translate) |
 | `item` | — | A website has no JATS form: its export is refused. (a limit of JATS) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Constructs with no vocabulary file>
+<### Constructs with no vocabulary file ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | JATS | After a round trip |
 |---|---|---|---|
 | `list` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | `list` (maps) |
@@ -462,9 +521,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `list` | holding a list; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list` | `list` (maps) |
 | `list` | an item holding two paragraphs; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list-item` | `list` (maps) |
 | `list` | an item holding display math; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list-item` | `list` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | JATS | What is lost | After a round trip |
 |---|---|---|---|---|
 | `list[ordered=true]` | starting at 3; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=order]` | The start number of a list is not written. | `list` (degrades) |
@@ -472,22 +533,26 @@ One row for each construct both sides have. A cell says what the plain case does
 | `list[ordered=true]` | reversed; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=order]` | `reversed` is not written: the list counts up. | `list` (degrades) |
 | `list` | a task list; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | The boxes of a task list are not written. | `list` (degrades) |
 | `unknown-tag` | no vocabulary file: not an element: any tag the vocabulary does not hold (`<span>` left it in <a href="https://github.com/enscribejs/enscribe/issues/334" \| #334>) | its words only | A tag the vocabulary does not hold is written as its words. | its words only (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Case | JATS | What is lost | After a round trip |
 |---|---|---|---|---|
 | `br` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>: a hard break has no vocabulary file; `<br />` becomes one | — | A hard line break is not written: the two lines are joined. | nothing (does not translate) |
 | `comment` | no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | — | A comment is not written. | nothing (does not translate) |
+</table>
 
-<sub-section | From JATS to Enscribe>
+<## From JATS to Enscribe ##>
 
 "Reported" is how the table says a loss is to be reported. The converters do not print from the table yet.
 
-<sub-sub-section | Front matter>
+<### Front matter ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | JATS | Case | Enscribe | Not working yet |
 |---|---|---|---|
 | `title-group` |  | `title` |  |
@@ -509,9 +574,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `article-id` |  | `doi` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
 | `article-version` |  | `version` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
 | `article-categories` |  | `subject` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | JATS | Case | Enscribe | Not working yet | What is lost | Reported |
 |---|---|---|---|---|---|
 | `contrib` | holding a `<collab>` | `author` |  | A group author is imported as an `<author>`, with nothing that says it is a group. | each time |
@@ -521,9 +588,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `funding-group` |  | `section` |  | A funding statement is imported as a section at the end of the body. | each time |
 | `funding-group` | holding an `<award-group>` | `section` |  | An award is imported as a section whose text runs the funder and the award number together. | each time |
 | `permissions` |  | `license` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> | The copyright statement is not imported: Enscribe has no element for it. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | JATS | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `alt-title` |  | — | An alternate title is not imported. | where it stood |
@@ -541,11 +610,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `conference` |  | — | The conference is not imported. | once per run, in one line |
 | `counts` |  | — | The counts (pages, figures) are not imported. | once per run, in one line |
 | `custom-meta-group` |  | — | Custom metadata is not imported. | once per run, in one line |
+</table>
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | JATS | Case | Enscribe | Not working yet |
 |---|---|---|---|
 | `p` |  | `p` |  |
@@ -592,9 +663,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `xref[ref-type=disp-formula]` |  | `ref` |  |
 | `xref[ref-type=statement]` |  | `ref` |  |
 | `xref[ref-type=app]` |  | `ref` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | JATS | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `sec` | nested four deep | `sub-sub-section` | A fourth level of section is imported as a sibling of the third. | each time |
@@ -610,9 +683,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `sc` |  | its words only | Small capitals are not imported; the words are kept. | each time |
 | `named-content` |  | its words only | `<named-content>` and its `content-type` are not imported: Enscribe has no element for an arbitrary named phrase. The words are kept. (a limit of Enscribe) | each time |
 | `xref[ref-type=supplementary-material]` |  | its words only | A reference to supplementary material is not imported as a reference; its words are kept. | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | JATS | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `disp-formula` | holding only a `<graphic>` | — | An equation given only as an image is not imported; `(math)` stands in its place. | where it stood |
@@ -621,11 +696,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `supplementary-material` | in the body | — | Supplementary material in the body is not imported. | where it stood |
 | `break` |  | — | A line break is not imported: the text on either side is joined with no space. | where it stood |
 | `inline-graphic` |  | — | An inline image is not imported. | where it stood |
+</table>
 
-<sub-sub-section | Back matter>
+<### Back matter ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | JATS | Case | Enscribe | Not working yet |
 |---|---|---|---|
 | `ref-list` |  | `bibliography` |  |
@@ -636,38 +713,46 @@ One row for each construct both sides have. A cell says what the plain case does
 | `glossary` |  | `glossary` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
 | `sec` | in `<back>` | `section` |  |
 | `floats-group` |  | `fig` |  |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | JATS | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `ref` | holding a `<mixed-citation>` | `library` | The author of a `<mixed-citation>`, which is untagged text, is not imported. | each time |
 | `ack` |  | `section` | Acknowledgments are imported as an ordinary section. | each time |
 | `notes` |  | `section` | A `<notes>` block is imported as an ordinary section; its `notes-type` is not imported. | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | JATS | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `ref` | holding a note, not a citation | — | A reference that holds a note, not a citation, is not imported. | where it stood |
 | `bio` | in `<back>` | — | A biography is not imported. | once per run, in one line |
 | `sig-block` |  | — | An element of the back matter that the importer does not know is not imported. | where it stood |
+</table>
 
-<sub-sub-section | Whole documents>
+<### Whole documents ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | JATS | Enscribe | Not working yet |
 |---|---|---|
 | `xref[ref-type=bibr]` | `cite` |  |
 | `xref[ref-type=fn]` | `note` |  |
 | `fn` | `note` |  |
 | `book` | `book` | <a href="https://github.com/enscribejs/enscribe/issues/580" \| #580> |
+</table>
 
-<sub-section | Choices>
+<## Choices ##>
 
 Where several targets are reasonable, the table names a choice. Each is shown here as what Enscribe writes today.
 
+<table md>
 | Choice | What Enscribe writes | For |
 |---|---|---|
 | `author-name` | the name whole, in `<string-name>` | `author`, `name` |
@@ -676,9 +761,11 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `margin-notes` | an inline `<boxed-text content-type="marginnote">` where the note stands | `note[position=margin]` |
 | `citation-form` | a structured `<element-citation>` | `bibliography`, `bibliography[type=full]`, `bib-entry` |
 | `diagram` | the diagram's source, in `<preformat>`, in a `<fig>` marked with its engine | `diagram`, `diagram[engine=abc]` |
+</table>
 
-<sub-sub-section | Other targets, which cannot be selected yet>
+<### Other targets, which cannot be selected yet ###>
 
+<table md>
 | Choice | Other target |
 |---|---|
 | `author-name` | the name split into `<surname>` and `<given-names>`, in `<name>` |
@@ -689,17 +776,19 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `citation-form` | a `<mixed-citation>` holding the formatted reference |
 | `diagram` | a rendered picture, in `<graphic>` |
 | `diagram` | the picture and the source |
+</table>
 
-<section | Pandoc's tree (every format Pandoc reads and writes)>
+<# Pandoc's tree (every format Pandoc reads and writes) #>
 
-`enscribe import` reads a file by this table when its name ends in `.md`, `.markdown`, `.odt`, `.epub`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `.textile`, `.html`, `.htm`, `.ipynb`, `.typ` or `.rtf`, in capitals or not, and any file given a format with `--from` that has no table of its own here.
+<`enscribe import`> reads a file by this table when its name ends in <`.md`>, <`.markdown`>, <`.odt`>, <`.epub`>, <`.rst`>, <`.adoc`>, <`.asciidoc`>, <`.org`>, <`.textile`>, <`.html`>, <`.htm`>, <`.ipynb`>, <`.typ`> or <`.rtf`>, in capitals or not, and any file given a format with <`--from`> that has no table of its own here.
 
-`enscribe export` with `--to quarto` (a `.qmd`) and `--to latex` (a `.tex`) writes by the rows of this table too, through the format's own table, which extends it.
+<`enscribe export`> with <`--to quarto`> (a <`.qmd`>) and <`--to latex`> (a <`.tex`>) writes by the rows of this table too, through the format's own table, which extends it.
 
-<sub-section | At a glance>
+<## At a glance ##>
 
 One row for each construct both sides have. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to Pandoc's tree, and back" is what comes back when an export is imported again. "Pandoc's tree, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
 
+<table md>
 | Construct | Pandoc's tree to Enscribe | Enscribe to Pandoc's tree | Enscribe, to Pandoc's tree, and back | Pandoc's tree, to Enscribe, and back |
 |---|---|---|---|---|
 | <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -737,27 +826,33 @@ One row for each construct both sides have. A cell says what the plain case does
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+</table>
 
-<sub-section | From Enscribe to Pandoc's tree>
+<## From Enscribe to Pandoc's tree ##>
 
-<sub-sub-section | Primary prose>
+<### Primary prose ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `p` | `Para` | `p` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `p[type]` | `Para` | A paragraph's type is not written. (a limit of Pandoc's tree) | `p` (degrades) |
+</table>
 
-<sub-sub-section | Emphasis & marking>
+<### Emphasis & marking ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `b` | `Strong` | `b` (maps) |
@@ -768,9 +863,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `sub` | `Subscript` | `sub` (maps) |
 | `sup` | `Superscript` | `sup` (maps) |
 | `u` | `Underline` | `u` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `abbr` | its words only | An abbreviation's expansion is not written; its words are. (a limit of Pandoc's tree) | its words only (degrades) |
@@ -784,11 +881,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `term` | its words only | A term is not marked; its words are written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `u[type=misspelling]` | `Underline` | The `type` of `<u>` is not written. (a limit of Pandoc's tree) | `u` (degrades) |
 | `var` | its words only | A variable is not marked; its words are written. (a limit of Pandoc's tree) | its words only (degrades) |
+</table>
 
-<sub-sub-section | Aside>
+<### Aside ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `note` | `Note` | `note` (maps) |
@@ -796,9 +895,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `note[position=end]` | `Note` | `note` (maps) |
 | `note-list` | `Note` | `note-list` (maps) |
 | `aside[type]` | `Div.aside[type]` | its words only (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `details` | `Div.details` | Pandoc's tree has no disclosure: it is written as a block marked `details`, always open. (a limit of Pandoc's tree) | its words only (degrades) |
@@ -807,17 +908,21 @@ One row for each construct both sides have. A cell says what the plain case does
 | `note[placement=margin]` | `Note` | A margin note is written as a footnote. (a limit of Pandoc's tree) | `note` (degrades) |
 | `note[type]` | `Note` | A note's type is not written. (a limit of Pandoc's tree) | `note` (degrades) |
 | `aside` | `Div.aside` | Pandoc's tree has no aside: it is written as a block marked `aside`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `endnotes` | — | The place of the notes is not written: each format places them itself. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Quotation & sourcing>
+<### Quotation & sourcing ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | Not working yet | After a round trip |
 |---|---|---|---|---|
 | `a` |  | `Link[target]` |  | `a` (maps) |
@@ -835,9 +940,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `bibliography[type=full]` |  | `Div[id=refs]` |  | `bibliography[type=full]` (degrades) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=reference-section-title]` |  | `bibliography` (maps) |
 | `bib-entry` |  | `Meta[key=bibliography]` | <a href="https://github.com/enscribejs/enscribe/issues/544" \| #544> | `library` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `a[target]` |  | `Link[target]` | A link's `target`, the window it opens in, is not written. (a limit of Pandoc's tree) | `a` (degrades) |
@@ -848,17 +955,21 @@ One row for each construct both sides have. A cell says what the plain case does
 | `ref` |  | `Link[target]` | A cross-reference is written as a link holding the words Enscribe prints for it; the format does not keep it up to date. (a limit of Pandoc's tree) | `a` (degrades) |
 | `ref[type]` |  | `Link[target]` | The `type` of a reference is not written. (a limit of Pandoc's tree) | `a` (degrades) |
 | `ref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Pandoc's tree) | `i` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `doi` | — | A DOI is not written: Pandoc's tree gives it no field. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Exhibit>
+<### Exhibit ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | After a round trip |
 |---|---|---|---|
 | `frame[type]` |  | `Div.frame[type]` | its words only (degrades) |
@@ -868,9 +979,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `table` | written in HTML (no format word) that is no grid of rows | `RawBlock[format=html]` | nothing (does not translate) |
 | `svg` |  | `Figure` | `fig` (degrades) |
 | `svg` | not framed by the render (no caption, no title, no number) | `Image` | `fig` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `frame` |  | `Div.frame` |  | Pandoc's tree has no frame: it is written as a block marked `frame`, with its id; its frame, its border and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
@@ -888,17 +1001,21 @@ One row for each construct both sides have. A cell says what the plain case does
 | `svg[border]` |  | `Figure` |  | A drawing's border is not written: Pandoc's figure has none. (a limit of Pandoc's tree) | `fig` (degrades) |
 | `diagram` |  | `CodeBlock` |  | A diagram is written as its source, in a code block marked with its engine; its caption is not written. (a limit of Pandoc's tree) | `code-block` (degrades) |
 | `diagram[src]` |  | `CodeBlock` |  | A diagram is written as its source, in a code block marked with its engine; its caption is not written. (a limit of Pandoc's tree) | `code-block` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `fig` | an asset declared in `<data>` | — | An asset is not written where it is declared: Pandoc's tree has no store. Each figure that places it holds its picture, as on the page. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Formal statements>
+<### Formal statements ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `dl` | `DefinitionList` | `dl` (maps) |
@@ -913,9 +1030,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `example[name]` | `Div.example[name]` | its words only (degrades) |
 | `remark[name]` | `Div.remark[name]` | its words only (degrades) |
 | `proof[name]` | `Div.proof[name]` | its words only (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `glossary` | `Div.glossary` | Pandoc's tree has no glossary: it is written as a block marked `glossary`, holding its terms and their definitions. (a limit of Pandoc's tree) | `dl` (degrades) |
@@ -927,11 +1046,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `example` | `Div.example` | Pandoc's tree has no example: it is written as a block marked `example`, with its id; its label and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `remark` | `Div.remark` | Pandoc's tree has no remark: it is written as a block marked `remark`, with its id; its label and its number are not written. (a limit of Pandoc's tree) | its words only (degrades) |
 | `proof` | `Div.proof` | Pandoc's tree has no proof: it is written as a block marked `proof`, with its id; its label is not written. (a limit of Pandoc's tree) | its words only (degrades) |
+</table>
 
-<sub-sub-section | Notation>
+<### Notation ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `inline-code` | `Code` | `inline-code` (maps) |
@@ -943,39 +1064,49 @@ One row for each construct both sides have. A cell says what the plain case does
 | `inline-math` | `Math[type=InlineMath]` | `inline-math` (maps) |
 | `display-math` | `Math[type=DisplayMath]` | `display-math` (maps) |
 | `math` | `Math[type=DisplayMath]` | `display-math` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `display-math` | numbered by the render | `Math[type=DisplayMath]` | An equation's number is not written: Pandoc's tree has no numbered equation. (a limit of Pandoc's tree) | `display-math` (degrades) |
 | `display-math[environment]` |  | `Math[type=DisplayMath]` | A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`). (a limit of Pandoc's tree) | `display-math` (degrades) |
+</table>
 
-<sub-sub-section | Stores>
+<### Stores ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `data` | `Meta` | `data` (maps) |
 | `library` | `Meta[key=bibliography]` | `library` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `library` | in a format other than BibTeX | `Meta[key=bibliography]` | A library in another format is written in BibTeX, converted by the engine's reader (citation-js): a field may be named otherwise, or left out. (a limit of Pandoc's tree) | `library` (maps) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `dataset` | — | A dataset is not written: Pandoc's tree has no data store. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Declarations & metadata>
+<### Declarations & metadata ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `meta` | `Meta` | `meta` (maps) |
@@ -997,9 +1128,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `book-title` | `Meta[key=title]` | `title` (degrades) |
 | `book-subtitle` | `Meta[key=subtitle]` | `subtitle` (degrades) |
 | `book-part-title` | `Header` | `section-title` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | Not working yet | What is lost | After a round trip |
 |---|---|---|---|---|---|
 | `meta[icon]` |  | `Meta` |  | A page's icon is not written. (a limit of Pandoc's tree) | `meta` (degrades) |
@@ -1022,9 +1155,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `sub-section-subtitle` |  | `Para` |  | A section's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
 | `sub-sub-section-subtitle` |  | `Para` |  | A section's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
 | `book-part-subtitle` |  | `Para` | <a href="https://github.com/enscribejs/enscribe/issues/536" \| #536> | A chapter's subtitle is written as a paragraph under its heading. (a limit of Pandoc's tree) | `p` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `affiliation` |  | — | An author's affiliation is not written: Pandoc's tree gives it no field. (a limit of Pandoc's tree) | nothing (does not translate) |
@@ -1036,11 +1171,13 @@ One row for each construct both sides have. A cell says what the plain case does
 | `license` |  | — | A licence is not written: Pandoc's tree gives it no field. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `version` |  | — | A version is not written: Pandoc's tree gives it no field. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `config` |  | — | Enscribe's settings are not written, but those a choice of the format's table writes (whether sections are numbered; LaTeX's citation style): Pandoc's tree has none of the others. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Structural scaffolding>
+<### Structural scaffolding ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | After a round trip |
 |---|---|---|---|
 | `article` |  | `Pandoc` | `article` (maps) |
@@ -1069,9 +1206,11 @@ One row for each construct both sides have. A cell says what the plain case does
 | `book-part` | not numbered by the page, in a document that numbers its sections (inside another construct, or below its number-depth) | `Header[level=1].unnumbered` | `section` (degrades) |
 | `book-part[numbered=false]` |  | `Header[level=1].unnumbered` | `book-part[numbered=false]` (maps) |
 | `book-part[listed=false]` |  | `Header[level=1].unlisted` | `book-part[listed=false]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `article[numbering-style]` | `Pandoc` | An article's numbering style is not written. (a limit of Pandoc's tree) | `article` (degrades) |
@@ -1095,19 +1234,23 @@ One row for each construct both sides have. A cell says what the plain case does
 | `book-part[type=colophon]` | `Header[level=1].unnumbered.colophon` | A colophon is written as an unnumbered chapter with its title, marked with its kind (a class): the format has no colophon of its own. (a limit of Pandoc's tree) | `section` (degrades) |
 | `book-part[numbering-style]` | `Header[level=1]` | A part's numbering style is not written. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
 | `book-part[note-position]` | `Header[level=1]` | A part's place for its notes is not written: each format places them itself. (a limit of Pandoc's tree) | `book-part[type=appendix]` (degrades) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|
 | `nav` | — | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `nav-group` | — | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
 | `item` | — | A website's navigation is not written. (a limit of Pandoc's tree) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Constructs with no vocabulary file>
+<### Constructs with no vocabulary file ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | After a round trip |
 |---|---|---|---|
 | `list` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `BulletList` | `list` (maps) |
@@ -1116,26 +1259,30 @@ One row for each construct both sides have. A cell says what the plain case does
 | `br` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>: a hard break has no vocabulary file; `<br />` becomes one | `LineBreak` | nothing (does not translate) |
 | `comment` | no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawBlock[format=html]` | `comment` (maps) |
 | `comment` | inside a line; no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawInline[format=html]` | `comment` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `unknown-tag` | no vocabulary file: not an element: any tag the vocabulary does not hold (`<span>` left it in <a href="https://github.com/enscribejs/enscribe/issues/334" \| #334>) | its words only | A tag the vocabulary does not hold is written as typed, as the page shows it: its opener, what it holds, its closer. (a limit of Enscribe) | its words only (degrades) |
 | `parse-error` | no vocabulary file: not an element: what the parser could not read | its words only | What the parser could not read in a tag is written as typed; the page shows it in a mark (`??parse: …??`). (a limit of Enscribe) | its words only (degrades) |
 | `tag-error` | no vocabulary file: not an element: a tag that is never closed | its words only | A tag that is never closed is written as typed, its opener (the page shows it in a mark); what follows it is read as the page reads it. (a limit of Enscribe) | its words only (degrades) |
 | `list` | a bullet list with a `marker=`; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `BulletList` | A bullet list's marker is not written: Pandoc's tree has one bullet. (a limit of Pandoc's tree) | `list` (degrades) |
+</table>
 
-<sub-section | From Pandoc's tree to Enscribe>
+<## From Pandoc's tree to Enscribe ##>
 
-In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
+In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
-<sub-sub-section | Front matter>
+<### Front matter ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Pandoc's tree | Case | Enscribe |
 |---|---|---|
 | `Meta[key=title]` |  | `title` |
@@ -1149,9 +1296,11 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Meta[key=bibliography]` |  | `library[src]` |
 | `Meta[key=references]` | records of works, each with its fields | `library[format=csl-json]` |
 | `Meta[key=nocite]` | asking for every work (`@*`) | `bibliography[type=full]` |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Pandoc's tree | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Meta[key=title]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `title` | A title given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
@@ -1163,20 +1312,24 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Meta[key=lang]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `lang` | A language given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=reference-section-title]` | given as several paragraphs, as a block that is not a paragraph, or as a map of fields | `config[bibliography-heading]` | A heading for the list of references given as several paragraphs, other blocks or a map of fields is imported as one line of its words. (a limit of Enscribe) | each time |
 | `Meta[key=references]` | records of works, one holding markup that CSL-JSON has no form for, or a text of several paragraphs | `library[format=csl-json]` | In the record of a cited work, markup that CSL-JSON has no form for (mathematics, code, a link) is imported as its words. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Pandoc's tree | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `Meta` | — | A metadata field with no row of its own is not imported. (a limit of Enscribe) | once per run, in one line that names the fields |
 | `Meta[key=references]` | — | `references` that are not records of works, each with its fields, are not imported. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=csl]` | — | A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=nocite]` | — | `nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`). (a limit of Enscribe) | once per run, in one line |
+</table>
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Pandoc's tree | Case | Enscribe |
 |---|---|---|
 | `Para` |  | `p` |
@@ -1228,9 +1381,11 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Cite[mode=SuppressAuthor]` |  | `cite[style=suppress-author]` |
 | `Note` |  | `note` |
 | `RawInline[format=html]` | holding only an HTML comment | `comment` |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Pandoc's tree | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `LineBlock` |  | `p` | A line block's line breaks are not kept; its lines join into one paragraph. (a limit of Enscribe) | each time |
@@ -1275,43 +1430,51 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Cite` | with markup in a prefix or a suffix, or, in a citation of several items, a prefix that ends with a comma | `cite` | The markup in a citation's prefix or suffix is not kept, nor raw content written for another format, nor the comma that ends a prefix in a citation of several items; its words are. (a limit of Enscribe) | each time |
 | `Cite` | whose items have different forms | `cite` | A citation whose items have different forms takes one form for all of them. (a limit of Enscribe) | each time |
 | `Span` |  | its words only | An inline span is not kept, nor its id, classes and attributes; its words are. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Pandoc's tree | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `RawBlock` | — | Raw content written for one output format is not imported; a marker stands in its place. (a limit of Enscribe) | where it stood |
 | `RawInline` | — | Raw content written for one output format is not imported; a marker stands in its place. (a limit of Enscribe) | where it stood |
 | `LineBreak` | — | A hard line break is not kept; the two lines join with a space. (a limit of Enscribe) | once per run, in one line |
+</table>
 
-<sub-sub-section | Any other kind of node>
+<### Any other kind of node ###>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Pandoc's tree | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Table` | with a short caption | `table` | A table's short caption, for a list of tables, is not kept. (a limit of Enscribe) | each time |
 | `Figure` | with a short caption | `fig` | A figure's short caption, for a list of figures, is not kept. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Pandoc's tree | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `Block` | — | A block of a kind this table has no row for is not imported; a marker stands in its place. | where it stood |
 | `Inline` | — | An inline node of a kind this table has no row for is not imported; a marker stands in its place. | where it stood |
+</table>
 
-<section | LaTeX>
+<# LaTeX #>
 
-`enscribe import` reads a file by this table when its name ends in `.tex` or `.latex`, in capitals or not, and any file given with `--from latex`.
+<`enscribe import`> reads a file by this table when its name ends in <`.tex`> or <`.latex`>, in capitals or not, and any file given with <`--from latex`>.
 
-`enscribe export` writes by this table with `--to latex` (a `.tex`).
+<`enscribe export`> writes by this table with <`--to latex`> (a <`.tex`>).
 
-LaTeX is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list LaTeX's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `latex-auto_identifiers`.
+LaTeX is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list LaTeX's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader <`latex-auto_identifiers`>.
 
-<sub-section | At a glance>
+<## At a glance ##>
 
 One row for each construct both sides have, the rows of Pandoc's tree included. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to LaTeX, and back" is what comes back when an export is imported again. "LaTeX, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
 
+<table md>
 | Construct | LaTeX to Enscribe | Enscribe to LaTeX | Enscribe, to LaTeX, and back | LaTeX, to Enscribe, and back |
 |---|---|---|---|---|
 | <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1358,56 +1521,66 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+</table>
 
-<sub-section | Labels>
+<## Labels ##>
 
-Each label is renamed by the element it names: that element's prefix (a display's `eqn:`, a theorem's `thm:`), then the label after its own first colon (`eq:newton` on a display is `eqn:newton`). References and links to it follow.
+Each label is renamed by the element it names: that element's prefix (a display's <`eqn:`>, a theorem's <`thm:`>), then the label after its own first colon (<`eq:newton`> on a display is <`eqn:newton`>). References and links to it follow.
 
-<sub-section | From Enscribe to LaTeX>
+<## From Enscribe to LaTeX ##>
 
-Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (<a href="https://github.com/enscribejs/enscribe/issues/663" | #663>).
+Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (<a https://github.com/enscribejs/enscribe/issues/663 | \#663>).
 
-<sub-sub-section | Aside>
+<### Aside ###>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | LaTeX | What is lost | After a round trip |
 |---|---|---|---|
 | `details` | `Div.details` | Pandoc's tree has no disclosure, and Pandoc's LaTeX writer writes no block's mark: it is written as its content, always shown. (a limit of LaTeX) | its words only (degrades) |
 | `aside` | `Div.aside` | Pandoc's tree has no aside, and Pandoc's LaTeX writer writes no block's mark: it is written as its content, with its id as a label; its frame, its border and its number are not written. (a limit of LaTeX) | its words only (degrades) |
 | `aside[type]` | `Div.aside[type]` | An aside's type is not written: Pandoc's LaTeX writer writes no attribute of a block. (a limit of LaTeX) | its words only (degrades) |
+</table>
 
-<sub-sub-section | Quotation & sourcing>
+<### Quotation & sourcing ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `bibliography` |  | `Meta[key=biblio-title]` | `bibliography` (maps) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=biblio-title]` | `bibliography` (maps) |
 | `ref` |  | `RawInline[format=latex]` | `ref` (degrades) |
 | `ref[link=false]` |  | `RawInline[format=latex]` | `ref` (degrades) |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | LaTeX | After a round trip |
 |---|---|---|
 | `cite` | `Cite` | `cite` (maps) |
 | `bibliography[type=full]` | `Meta[key=biblio-title]` | `bibliography[type=full]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | LaTeX | What is lost | After a round trip |
 |---|---|---|---|---|
 | `bibliography` | standing before an appendix, as the page sets it | `Meta[key=biblio-title]` | biblatex prints the list of references at the end of the document, after the appendices, where the page shows it before them. (a limit of LaTeX) | `bibliography` (degrades) |
 | `bibliography[id]` |  | `Meta[key=biblio-title]` | The id of a list of references is not written: biblatex's list has none. (a limit of LaTeX) | `bibliography` (degrades) |
 | `ref` | to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box) | `RawInline[format=latex]` | A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\hyperref`) unless it links nothing: LaTeX does not keep them up to date. (a limit of LaTeX) | `a` (degrades) |
 | `ref[type]` |  | `RawInline[format=latex]` | The `type` of a reference is not written. (a limit of LaTeX) | `ref` (degrades) |
+</table>
 
-<sub-sub-section | Exhibit>
+<### Exhibit ###>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | LaTeX | What is lost | After a round trip |
 |---|---|---|---|---|
 | `frame` |  | `Div.frame` | Pandoc's tree has no frame, and Pandoc's LaTeX writer writes no block's mark: it is written as its content, with its id as a label; its frame, its border and its number are not written. (a limit of LaTeX) | its words only (degrades) |
@@ -1415,17 +1588,21 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `svg` |  | `Figure` | An SVG picture is written as LaTeX's `\includesvg`, which needs Inkscape where the .tex is compiled. (a limit of LaTeX) | `fig` (degrades) |
 | `svg` | not framed by the render (no caption, no title, no number) | `Image` | An SVG picture is written as LaTeX's `\includesvg`, which needs Inkscape where the .tex is compiled. (a limit of LaTeX) | `fig` (degrades) |
 | `fig` | whose picture is an SVG file | `Figure` | An SVG picture is written as LaTeX's `\includesvg`, which needs Inkscape where the .tex is compiled. (a limit of LaTeX) | `fig` (maps) |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Enscribe | Case | LaTeX | What is lost | After a round trip |
 |---|---|---|---|---|
 | `table` | written in HTML (no format word) that is no grid of rows | — | A table written in HTML is not written: LaTeX takes no HTML. (a limit of LaTeX) | nothing (does not translate) |
+</table>
 
-<sub-sub-section | Formal statements>
+<### Formal statements ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | LaTeX | After a round trip |
 |---|---|---|
 | `theorem` | `RawBlock[format=latex]` | `theorem` (maps) |
@@ -1444,53 +1621,65 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `remark[name]` | `RawBlock[format=latex]` | `remark[name]` (maps) |
 | `proof` | `RawBlock[format=latex]` | `proof` (maps) |
 | `proof[name]` | `RawBlock[format=latex]` | `proof[name]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | LaTeX | What is lost | After a round trip |
 |---|---|---|---|---|
 | `glossary` |  | `Div.glossary` | Pandoc's tree has no glossary, and Pandoc's LaTeX writer writes no block's mark: it is written as its terms and their definitions, a description list. (a limit of LaTeX) | `dl` (degrades) |
 | `proof` | numbered by the render | `RawBlock[format=latex]` | A proof's number is not written: amsthm's proof has none. (a limit of LaTeX) | `proof` (degrades) |
+</table>
 
-<sub-sub-section | Notation>
+<### Notation ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `display-math` | numbered by the render | `RawInline[format=latex]` | `display-math` (maps) |
 | `display-math[environment]` |  | `RawInline[format=latex]` | `display-math` (maps) |
 | `display-math[environment]` | whose word is no display of LaTeX's (cases, a matrix) | `RawInline[format=latex]` | `display-math` (degrades) |
+</table>
 
-<sub-sub-section | Declarations & metadata>
+<### Declarations & metadata ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `meta` | of a book (`<meta type=book>`) | `Meta[key=documentclass][documentclass=book]` | `meta` (degrades) |
+</table>
 
-<sub-sub-section | Structural scaffolding>
+<### Structural scaffolding ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | LaTeX | After a round trip |
 |---|---|---|
 | `book-front` | `RawBlock[format=latex][text=\frontmatter]` | `section` (degrades) |
 | `book-body` | `RawBlock[format=latex][text=\mainmatter]` | `section` (degrades) |
 | `book-back` | `RawBlock[format=latex][text=\backmatter]` | `article-back` (degrades) |
+</table>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | LaTeX | After a round trip |
 |---|---|---|
 | `section` | `Header[level=1]` | `section` (maps) |
 | `sub-section` | `Header[level=2]` | `sub-section` (maps) |
 | `sub-sub-section` | `Header[level=3]` | `sub-sub-section` (maps) |
 | `book-part` | `Header[level=1]` | `section` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | LaTeX | What is lost | After a round trip |
 |---|---|---|---|
 | `book-part[type=part]` | `RawInline[format=latex][text=\part{]` | A part is LaTeX's own part (`\part`), which LaTeX numbers apart from the chapters, so the chapters after it are numbered otherwise than on the page, where a part takes a number of the chapters' count. (a limit of LaTeX) | `section` (degrades) |
@@ -1503,43 +1692,51 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 | `book-part[type=glossary]` | `Header[level=1].unnumbered` | A glossary is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no glossary of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
 | `book-part[type=afterword]` | `Header[level=1].unnumbered` | An afterword is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no afterword of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
 | `book-part[type=colophon]` | `Header[level=1].unnumbered` | A colophon is written as an unnumbered chapter in LaTeX's back matter: LaTeX has no colophon of its own, and its kind is not written. (a limit of LaTeX) | `section` (degrades) |
+</table>
 
-<sub-sub-section | Constructs with no vocabulary file>
+<### Constructs with no vocabulary file ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | LaTeX | After a round trip |
 |---|---|---|---|
 | `comment` | no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawBlock[format=latex]` | nothing (does not translate) |
 | `comment` | inside a line; no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawInline[format=latex]` | nothing (does not translate) |
+</table>
 
-<sub-section | From LaTeX to Enscribe>
+<## From LaTeX to Enscribe ##>
 
-A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (`\resizebox`, `\scalebox`, `\rotatebox`, `\adjustbox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (`\input chapter1`) is read as one in braces. The rows of a table that stand in a file of their own are read where `\input` (or `\@@input`) reads them in, a web address in a table may have a `%` or an `&` in it, and a heading across the columns may follow the space or the dashed rule between two rows (`\addlinespace`, `\hdashline`). A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.
+A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (<`\resizebox`>, <`\scalebox`>, <`\rotatebox`>, <`\adjustbox`>), a table or a figure across both columns, turned or with text round it (<`table*`>, <`sidewaystable`>, <`wrapfigure`> and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (<`\input chapter1`>) is read as one in braces. The rows of a table that stand in a file of their own are read where <`\input`> (or <`\@@input`>) reads them in, a web address in a table may have a <`%`> or an <`&`> in it, and a heading across the columns may follow the space or the dashed rule between two rows (<`\addlinespace`>, <`\hdashline`>). A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
-<sub-sub-section | Front matter>
+<### Front matter ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | LaTeX | Enscribe |
 |---|---|
 | `SkippedContent[contents=\setcounter{secnumdepth}{-\maxdimen}]` | `config[number-sections=false]` |
 | `SkippedContent[contents=\setcounter{secnumdepth}{5}]` | `config[number-sections=true]` |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | LaTeX | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `SkippedContent` | in the preamble | — | A setting in the preamble, which tells LaTeX how to set the document, is not carried. (a limit of Enscribe) | once per run, in one line |
 | `CouldNotLoadIncludeFile` | a package or a class (`.sty`, `.cls`) | — | A package or class the document loads is not read; a command of it that Enscribe does not read is said where the document uses it. (a limit of the outside reader) | once per run, in one line |
 | `MacroAlreadyDefined` | of a command Enscribe defines before the document (`\appendix`) | — | The document's own definition of a command Enscribe reads itself is not used. | in one line for each name, with its lines |
+</table>
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | LaTeX | Case | Enscribe |
 |---|---|---|
 | `Pandoc` |  | `config[number-sections=true][number-equations=true][number-figures=true][number-tables=true][number-theorems=true][number-definitions=true][number-examples=true]` |
@@ -1574,9 +1771,11 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Span[id=enscribe:printbibliography]` |  | `bibliography` |
 | `Span[id=enscribe:bibliography]` |  | `bibliography` |
 | `Span[id=enscribe:appendix]` |  | `book-part[type=appendix]` |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | LaTeX | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Math[type=DisplayMath]` | whose TeX holds a `\tag{…}` | `display-math[numbered=false]` | A display's `\tag` is printed in place of its number; a reference to it prints the display's label, not the tag. (a limit of Enscribe) | each time |
@@ -1586,9 +1785,11 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Span[id=enscribe:printbibliography]` | with options (`[title=…]`, `[heading=none]`) | `bibliography` | The options given to the list of references are not read. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:bibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | LaTeX | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `SkippedContent` |  | — | A command Enscribe does not read is left out, with all it holds. (a limit of the outside reader) | in one line for each name, with its lines |
@@ -1597,11 +1798,13 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `CouldNotLoadIncludeFile` |  | — | A file the document reads in is not found, and nothing of it is imported. | in one line for each name, with its lines |
 | `MacroAlreadyDefined` |  | — | A command the document defines twice keeps its first definition; the second is not used. | in one line for each name, with its lines |
 | `Comment` |  | — | A comment is not kept. (a limit of the outside reader) | once per run, in one line |
+</table>
 
-<sub-section | Choices>
+<## Choices ##>
 
-The choice `citation-style` (for `cite`, `bibliography[type=full]`) follows the document's `citation-style`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice <`citation-style`> (for <`cite`>, <`bibliography[type=full]`>) follows the document's <`citation-style`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
+<table md>
 | The document's `citation-style` | What Enscribe writes |
 |---|---|
 | `apa` | biblatex-apa's style (`apa`) |
@@ -1610,27 +1813,31 @@ The choice `citation-style` (for `cite`, `bibliography[type=full]`) follows the 
 | `chicago-author-date`, `chicago`, `author-year`, `inline-author-year` (the default) | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load |
 | `numbered` | biblatex's own numeric style (`numeric`) |
 | any other | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
+</table>
 
-The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`, `book-part`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-section`>, <`book-part`>) follows the document's <`number-sections`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
+<table md>
 | The document's `number-sections` | What Enscribe writes |
 |---|---|
 | `false` (the default) | the sections unnumbered (`numbersections: false`) |
 | `true` | the sections numbered, as the page numbers them (`numbersections: true`) |
 | any other | the sections unnumbered (`numbersections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
+</table>
 
-<section | Quarto>
+<# Quarto #>
 
-`enscribe import` reads a file by this table when its name ends in `.qmd`, in capitals or not, and any file given with `--from quarto`.
+<`enscribe import`> reads a file by this table when its name ends in <`.qmd`>, in capitals or not, and any file given with <`--from quarto`>.
 
-`enscribe export` writes by this table with `--to quarto` (a `.qmd`).
+<`enscribe export`> writes by this table with <`--to quarto`> (a <`.qmd`>).
 
-Quarto is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list Quarto's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `quarto.lua-smart`.
+Quarto is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. "At a glance" counts them in; the tables after it list Quarto's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader <`quarto.lua-smart`>.
 
-<sub-section | At a glance>
+<## At a glance ##>
 
 One row for each construct both sides have, the rows of Pandoc's tree included. A cell says what the plain case does, then how many of the construct's cases (an attribute, a form, a place) come through weaker or are lost; the tables below say which. "Enscribe, to Quarto, and back" is what comes back when an export is imported again. "Quarto, to Enscribe, and back", a file imported and exported again, is not measured yet. A construct only one side has is in the tables below.
 
+<table md>
 | Construct | Quarto to Enscribe | Enscribe to Quarto | Enscribe, to Quarto, and back | Quarto, to Enscribe, and back |
 |---|---|---|---|---|
 | <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1678,11 +1885,13 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
 | <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
 | <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+</table>
 
-<sub-section | Labels>
+<## Labels ##>
 
 A label's prefix is renamed, on ids, on the targets of references and on links to an id: Quarto's on the left, Enscribe's on the right.
 
+<table md>
 | Quarto | Enscribe |
 |---|---|
 | `lst-` | `fig:` |
@@ -1707,32 +1916,38 @@ A label's prefix is renamed, on ids, on the targets of references and on links t
 | `cau-` | `box:` |
 | `imp-` | `box:` |
 | `nte-` | `box:` |
+</table>
 
-Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Enscribe has one kind for them, and an export writes the last of them.
+Where several of Quarto's prefixes give one of Enscribe's (<`fig:`>, <`box:`>), Enscribe has one kind for them, and an export writes the last of them.
 
-<sub-section | From Enscribe to Quarto>
+<## From Enscribe to Quarto ##>
 
-<sub-sub-section | Quotation & sourcing>
+<### Quotation & sourcing ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `ref` | to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers) | `Cite` | `ref` (degrades) |
 | `ref` | to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections) | `Cite` | `ref` (degrades) |
 | `bibliography` |  | `Header[level=1].unnumbered` | `bibliography` (maps) |
 | `bibliography[type=full]` |  | `Header[level=1].unnumbered` | `bibliography[type=full]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
 | `ref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Quarto) | `i` (degrades) |
+</table>
 
-<sub-sub-section | Exhibit>
+<### Exhibit ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `fig` | numbered by the render, with no caption | `Figure` | `fig` (maps) |
@@ -1740,19 +1955,23 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | `svg` | numbered by the render, with no caption | `Figure` | `fig` (degrades) |
 | `svg` | not numbered by the render, with a caption | `Figure` | `fig` (degrades) |
 | `table` | not numbered by the render, with a caption | `Table` | `table` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
 | `fig` | numbered by the render, with no id | `Figure` | A figure with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `fig` (degrades) |
 | `svg` | numbered by the render, with no id | `Figure` | A drawing with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `fig` (degrades) |
 | `table` | numbered by the render, with a caption and no id | `Table` | A table with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `table` (degrades) |
+</table>
 
-<sub-sub-section | Formal statements>
+<### Formal statements ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Quarto | After a round trip |
 |---|---|---|
 | `theorem` | `Div` | `theorem` (maps) |
@@ -1771,9 +1990,11 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | `proof[name]` | `Div.proof` | `proof[name]` (maps) |
 | `remark` | `Div.remark` | `remark` (maps) |
 | `remark[name]` | `Div.remark` | `remark[name]` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
 | `theorem` | with no id | `Div` | A theorem with no id is given a label of its kind, which Quarto needs to know it as a theorem: the label comes back as its id. (a limit of Quarto) | `theorem` (degrades) |
@@ -1790,36 +2011,44 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | `example` | not numbered by the render | `Div.example` | A example the page does not number is written with no label, as its content alone: Quarto has no example without a number. (a limit of Quarto) | its words only (degrades) |
 | `proof` | numbered by the render | `Div.proof` | A proof's number is not written: Quarto's proof has none. (a limit of Quarto) | `proof` (degrades) |
 | `remark` | numbered by the render | `Div.remark` | A remark's number is not written: Quarto's remark has none. (a limit of Quarto) | `remark` (degrades) |
+</table>
 
-<sub-sub-section | Notation>
+<### Notation ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `display-math` | numbered by the render | `RawInline[format=markdown]` | `display-math` (maps) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
 | `display-math` | numbered by the render, with no id | `RawInline[format=markdown]` | An equation with no id is given a label, which Quarto needs to number it: the label comes back as its id. (a limit of Quarto) | `display-math` (degrades) |
 | `display-math` | numbered by the render, with classes | `RawInline[format=markdown]` | A numbered equation's classes are not written: Quarto's numbered equation carries its label alone, and a class beside the label would hide the label from the import. (a limit of Quarto) | `display-math` (degrades) |
 | `display-math` | numbered by the render, with no id and with classes | `RawInline[format=markdown]` | An equation with no id is given a label, which Quarto needs to number it, and its classes are not written: Quarto's numbered equation carries its label alone. (a limit of Quarto) | `display-math` (degrades) |
 | `display-math` | with an id, not numbered by the render | `Math[type=DisplayMath]` | An equation the render does not number keeps its id on a span round it, which Quarto leaves unnumbered; the Quarto import keeps no span's id, so the id does not come back. (a limit of Quarto) | `display-math` (degrades) |
+</table>
 
-<sub-sub-section | Declarations & metadata>
+<### Declarations & metadata ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
 | `meta` | of a book (`<meta type=book>`) | `Meta[key=documentclass][documentclass=book]` | `meta` (degrades) |
+</table>
 
-<sub-sub-section | Structural scaffolding>
+<### Structural scaffolding ###>
 
-**Comes across whole, in one of several forms (maps with a choice)**
+<b | Comes across whole, in one of several forms (maps with a choice)>
 
+<table md>
 | Enscribe | Quarto | After a round trip |
 |---|---|---|
 | `section` | `Header[level=1]` | `section` (degrades) |
@@ -1827,32 +2056,38 @@ Where several of Quarto's prefixes give one of Enscribe's (`fig:`, `box:`), Ensc
 | `sub-sub-section` | `Header[level=3]` | `sub-sub-section` (degrades) |
 | `book-body` | `Pandoc` | `section` (degrades) |
 | `book-part` | `Header[level=1]` | `section` (degrades) |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
 | `book-part[type=appendix]` | lettered by the page (in a document that numbers its sections) | `RawBlock[format=latex]` | An appendix is numbered by Quarto on from the chapters or sections before it, where the page letters it (A): Quarto letters appendices only in a book project. (a limit of Quarto) | `book-part[type=appendix]` (degrades) |
+</table>
 
-<sub-section | From Quarto to Enscribe>
+<## From Quarto to Enscribe ##>
 
-LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.
+LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
-<sub-sub-section | Front matter>
+<### Front matter ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Quarto | Enscribe |
 |---|---|
 | `Meta[key=number-sections]` | `config[number-sections]` |
 | `Meta[key=toc]` | `config[toc]` |
+</table>
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Quarto | Case | Enscribe |
 |---|---|---|
 | `Pandoc` |  | `config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
@@ -1886,9 +2121,11 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div.remark` |  | `remark[name]` |
 | `Div.proof` | with an id, which Quarto does not number | `proof[numbered=false]` |
 | `Div.remark` | with an id, which Quarto does not number | `remark[numbered=false]` |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | Quarto | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Div[id^=tbl-]` | holding no table | its words only | A table's block that holds no table keeps what it holds and its caption as they stand, and not its label: a reference to it shows as missing. (a limit of Enscribe) | each time |
@@ -1919,93 +2156,109 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div[id^=prf-]` | with classes or attributes other than its own and `name=` | `proof` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.proof` | with classes or attributes other than its own and `name=` | `proof` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.remark` | with classes or attributes other than its own and `name=` | `remark` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Quarto | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `QuartoPassageLeftOut` | — | A passage written for another output is left out. (a limit of Enscribe) | in one line for each name, with its lines |
 | `QuartoCellOptionsUnread` | — | A cell's option lines could not be read as YAML, and stay in its code. | in one line for each name, with its lines |
+</table>
 
-<sub-section | Choices>
+<## Choices ##>
 
-The choice `section-numbering` (for `section`, `sub-section`, `sub-sub-section`, `book-part`) follows the document's `number-sections`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-section`>, <`book-part`>) follows the document's <`number-sections`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
+<table md>
 | The document's `number-sections` | What Enscribe writes |
 |---|---|
 | `false` (the default) | the sections unnumbered (`number-sections: false`) |
 | `true` | the sections numbered, as the page numbers them (`number-sections: true`) |
 | any other | the sections unnumbered (`number-sections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
+</table>
 
-The choice `chapter-numbers` (for `book-body`) follows the document's `book-numbering`: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
+The choice <`chapter-numbers`> (for <`book-body`>) follows the document's <`book-numbering`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
 
+<table md>
 | The document's `book-numbering` | What Enscribe writes |
 |---|---|
 | `false` (the default) | numbered on through the document (`crossref: chapters: false`) |
 | `true` | numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`) |
 | any other | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |
+</table>
 
-<section | R Markdown>
+<# R Markdown #>
 
-`enscribe import` reads a file by this table when its name ends in `.rmd`, in capitals or not, and any file given with `--from rmarkdown`.
+<`enscribe import`> reads a file by this table when its name ends in <`.rmd`>, in capitals or not, and any file given with <`--from rmarkdown`>.
 
-R Markdown is read through Quarto, and so through Pandoc's tree (every format Pandoc reads and writes): every row of those tables applies. The tables below list R Markdown's own rows, and those of Quarto and of Pandoc's tree are listed in their sections. Pandoc reads it with the reader `quarto.lua-smart`.
+R Markdown is read through Quarto, and so through Pandoc's tree (every format Pandoc reads and writes): every row of those tables applies. The tables below list R Markdown's own rows, and those of Quarto and of Pandoc's tree are listed in their sections. Pandoc reads it with the reader <`quarto.lua-smart`>.
 
-<sub-section | Labels>
+<## Labels ##>
 
-Each label is renamed by the element it names: that element's prefix (a display's `eqn:`, a theorem's `thm:`), then the label after its own first colon (`eq:newton` on a display is `eqn:newton`). References and links to it follow.
+Each label is renamed by the element it names: that element's prefix (a display's <`eqn:`>, a theorem's <`thm:`>), then the label after its own first colon (<`eq:newton`> on a display is <`eqn:newton`>). References and links to it follow.
 
-<sub-section | From R Markdown to Enscribe>
+<## From R Markdown to Enscribe ##>
 
-LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, `(\#eq:x)`, is read as the display's label, as bookdown writes it in LaTeX.
+LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, <`(\#eq:x)`>, is read as the display's label, as bookdown writes it in LaTeX.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
-<sub-sub-section | Front matter>
+<### Front matter ###>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | R Markdown | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `Meta[key=output]` | `config[number-sections]` | The output format is not imported, only whether it numbers the sections. (a limit of Enscribe) | each time |
+</table>
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | R Markdown | Case | Enscribe |
 |---|---|---|
 | `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
 | `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |
 | `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `code-block.cell` |
+</table>
 
-**Comes across changed (degrades)**
+<b | Comes across changed (degrades)>
 
+<table md>
 | R Markdown | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+</table>
 
-<section | Word>
+<# Word #>
 
-`enscribe import` reads a file by this table when its name ends in `.docx`, in capitals or not, and any file given with `--from word` or `--from docx`.
+<`enscribe import`> reads a file by this table when its name ends in <`.docx`>, in capitals or not, and any file given with <`--from word`> or <`--from docx`>.
 
-Word is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. The tables below list Word's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader `docx+citations`.
+Word is read through Pandoc's tree (every format Pandoc reads and writes): every row of that table applies. The tables below list Word's own rows, and those of Pandoc's tree are listed in its section. Pandoc reads it with the reader <`docx+citations`>.
 
-<sub-section | From Word to Enscribe>
+<## From Word to Enscribe ##>
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
-<sub-sub-section | Body>
+<### Body ###>
 
-**Comes across whole (maps)**
+<b | Comes across whole (maps)>
 
+<table md>
 | Word | Enscribe |
 |---|---|
 | `Cite` | `cite` |
+</table>
 
-**Not brought over (does not translate)**
+<b | Not brought over (does not translate)>
 
+<table md>
 | Word | Enscribe | What is lost | Reported |
 |---|---|---|---|
 | `ReviewMarkup` | — | Tracked changes are read as accepted, and comments are left out. (a limit of Enscribe) | once per run, in one line |
@@ -2017,3 +2270,4 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 | `UnreadCitation` | — | A citation whose work cannot be read from the file (Word's own, Mendeley's, some of EndNote's) is not imported as a citation; its words are kept. (a limit of the outside reader) | once per run, in one line |
 | `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
 | `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
+</table>

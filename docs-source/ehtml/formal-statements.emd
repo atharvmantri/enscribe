@@ -1,19 +1,21 @@
 Labeled formal units asserted in the argument — theorems, proofs, definitions, and the definitional structures.
 
-<section #eh-corollary | `<corollary>`>
+<# #eh-corollary | <`<corollary>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<corollary>` · JATS `statement[content-type=corollary]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<corollary>`> · JATS <`statement[content-type=corollary]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The corollary's name, the "(…)" of "Corollary 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this corollary is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<corollary>`.
+Produced by: canonical <`<corollary>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-corollary-1>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
@@ -23,11 +25,11 @@ Produced by: canonical `<corollary>`.
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
-<code-block #code:eh-corollary-2>
+<``` #code:eh-corollary-2 |
 <corollary #cor:bounded>
 Any continuous function on a closed interval is bounded.
 </corollary>
-</code-block>
+```>
 
 <minipage #mp:eh-corollary-2 -numbered>
 <corollary #cor:bounded>
@@ -35,17 +37,17 @@ Any continuous function on a closed interval is bounded.
 </corollary>
 </minipage>
 
-<section #eh-dd | `<dd>`>
+<# #eh-dd | <`<dd>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<dd>` · JATS `def` (maps) · `content` `structured` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<dd>`> · JATS <`def`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<dd>`.
+Produced by: canonical <`<dd>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-dd-1>
 <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -55,16 +57,16 @@ Produced by: canonical `<dd>`.
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </minipage>
 
-*A definition-list description. Appears as a child of &lt;dl&gt;,
-following the term it defines.*
+<i | A definition-list description. Appears as a child of \<dl\>,
+following the term it defines.>
 
-<code-block #code:eh-dd-2>
+<``` #code:eh-dd-2 |
 <dd |
 A multi-paragraph definition.
 
 The second paragraph of the definition.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-dd-2 -numbered>
 <dd |
@@ -74,23 +76,25 @@ The second paragraph of the definition.
 >
 </minipage>
 
-*Multi-paragraph descriptions are valid — the pipe content's
-paragraph structure is preserved.*
+<i | Multi-paragraph descriptions are valid — the pipe content's
+paragraph structure is preserved.>
 
-<section #eh-definition | `<definition>`>
+<# #eh-definition | <`<definition>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<definition>` · JATS `statement[content-type=definition]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<definition>`> · JATS <`statement[content-type=definition]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The definition's name, the "(…)" of "Definition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this definition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<definition>`.
+Produced by: canonical <`<definition>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-definition-1>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
@@ -100,12 +104,12 @@ Produced by: canonical `<definition>`.
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
-<code-block #code:eh-definition-2>
+<``` #code:eh-definition-2 |
 <definition name="Group" #def:group>
 A *group* is a set $G$ together with a binary operation
 $\cdot$ satisfying associativity, identity, and inverses.
 </definition>
-</code-block>
+```>
 
 <minipage #mp:eh-definition-2 -numbered>
 <definition name="Group" #def:group>
@@ -114,19 +118,19 @@ $\cdot$ satisfying associativity, identity, and inverses.
 </definition>
 </minipage>
 
-<section #eh-dl | `<dl>`>
+<# #eh-dl | <`<dl>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<dl>` · JATS `def-list` (maps) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<dl>`> · JATS <`def-list`> (maps) · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<dl>`.
+Produced by: canonical <`<dl>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-dl-1>
+<``` #code:eh-dl-1 |
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -135,7 +139,7 @@ Produced by: canonical `<dl>`.
   <dt | Enscribe shorthand>
   <dd | The shorthand authoring syntax that compiles to eHTML.>
 </dl>
-</code-block>
+```>
 
 <minipage #mp:eh-dl-1 -numbered>
 <dl>
@@ -148,16 +152,16 @@ Produced by: canonical `<dl>`.
 </dl>
 </minipage>
 
-*Long-form &lt;dl&gt; with short-form &lt;dt&gt;/&lt;dd&gt; children. The natural
-authoring pattern.*
+<i | Long-form \<dl\> with short-form \<dt\>/\<dd\> children. The natural
+authoring pattern.>
 
-<code-block #code:eh-dl-2>
+<``` #code:eh-dl-2 |
 <dl .compact>
   <dt | term-1>
   <dd | First definition of term-1.>
   <dd | Second definition of term-1.>
 </dl>
-</code-block>
+```>
 
 <minipage #mp:eh-dl-2 -numbered>
 <dl .compact>
@@ -167,19 +171,19 @@ authoring pattern.*
 </dl>
 </minipage>
 
-*One term with multiple definitions — a valid HTML pattern.*
+<i | One term with multiple definitions — a valid HTML pattern.>
 
-<section #eh-dt | `<dt>`>
+<# #eh-dt | <`<dt>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<dt>` · JATS `term` (maps) · `content` `prose` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<dt>`> · JATS <`term`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<dt>`.
+Produced by: canonical <`<dt>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-dt-1>
 <dt | enscribe>
@@ -189,7 +193,7 @@ Produced by: canonical `<dt>`.
 <dt | enscribe>
 </minipage>
 
-*A definition-list term. Appears as a child of &lt;dl&gt;.*
+<i | A definition-list term. Appears as a child of \<dl\>.>
 
 <code #code:eh-dt-2>
 <dt | <code | strict-mode>>
@@ -199,23 +203,25 @@ Produced by: canonical `<dt>`.
 <dt | <code | strict-mode>>
 </minipage>
 
-*Inline markup in a term. The recursive-content pass parses the
-pipe content normally.*
+<i | Inline markup in a term. The recursive-content pass parses the
+pipe content normally.>
 
-<section #eh-example | `<example>`>
+<# #eh-example | <`<example>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<example>` · JATS `statement[content-type=example]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<example>`> · JATS <`statement[content-type=example]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The example's name, the "(…)" of "Example 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this example is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<example>`.
+Produced by: canonical <`<example>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-example-1>
 <example #ex:addition | The integers under addition form a group.>
@@ -225,13 +231,13 @@ Produced by: canonical `<example>`.
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
-<code-block #code:eh-example-2>
+<``` #code:eh-example-2 |
 <example #ex:integers>
 The integers $\mathbb{Z}$ under addition form a group: the
 operation is associative, $0$ is the identity, and every
 integer has an additive inverse.
 </example>
-</code-block>
+```>
 
 <minipage #mp:eh-example-2 -numbered>
 <example #ex:integers>
@@ -241,19 +247,19 @@ integer has an additive inverse.
 </example>
 </minipage>
 
-<section #eh-glossary | `<glossary>`>
+<# #eh-glossary | <`<glossary>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<glossary>` · JATS `glossary` (maps), not working yet (#496) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<glossary>`> · JATS <`glossary`> (maps), not working yet (#496) · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<glossary>`.
+Produced by: canonical <`<glossary>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-glossary-1>
+<``` #code:eh-glossary-1 |
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -264,7 +270,7 @@ Produced by: canonical `<glossary>`.
     <dd | The canonical semantic HTML vocabulary.>
   </glossary-entry>
 </glossary>
-</code-block>
+```>
 
 <minipage #mp:eh-glossary-1 -numbered>
 <glossary #project-terms>
@@ -279,11 +285,11 @@ Produced by: canonical `<glossary>`.
 </glossary>
 </minipage>
 
-*A glossary with two entries. Each &lt;glossary-entry&gt; uses &lt;dt&gt;/&lt;dd&gt;
-for its term and definition (the same shapes &lt;dl&gt; uses), wrapped
-in the entry's own envelope for cross-reference / styling.*
+<i | A glossary with two entries. Each \<glossary-entry\> uses \<dt\>/\<dd\>
+for its term and definition (the same shapes \<dl\> uses), wrapped
+in the entry's own envelope for cross-reference / styling.>
 
-<code-block #code:eh-glossary-2>
+<``` #code:eh-glossary-2 |
 <meta type=book title="A Book" />
 
 <chapter | Origins>
@@ -297,34 +303,34 @@ Text.
 <dd | The first letter.>
 </glossary-entry>
 </glossary>
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*In a book a glossary is a book part, placed in the back matter, and it
+<i | In a book a glossary is a book part, placed in the back matter, and it
 still holds its entries: what its long form encloses is its body, as in
-an article, except a phrase alone, which is its title. A &lt;title&gt; among
-the entries is its title too, and so is `<glossary | Glossary of Terms>`
-followed by its entries. With none of these it has no title.*
+an article, except a phrase alone, which is its title. A \<title\> among
+the entries is its title too, and so is <`<glossary | Glossary of Terms>`>
+followed by its entries. With none of these it has no title.>
 
-<section #eh-glossary-entry | `<glossary-entry>`>
+<# #eh-glossary-entry | <`<glossary-entry>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<glossary-entry>` · JATS `def-item[id]` (maps), not working yet (#496) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<glossary-entry>`> · JATS <`def-item[id]`> (maps), not working yet (#496) · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<glossary-entry>`.
+Produced by: canonical <`<glossary-entry>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-glossary-entry-1>
+<``` #code:eh-glossary-entry-1 |
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
 </glossary-entry>
-</code-block>
+```>
 
 <minipage #mp:eh-glossary-entry-1 -numbered>
 <glossary-entry #term:enscribe>
@@ -333,24 +339,26 @@ Produced by: canonical `<glossary-entry>`.
 </glossary-entry>
 </minipage>
 
-*A single glossary entry. The id uses the "term:" colon-prefix
-convention so cross-references like &lt;ref @term:enscribe&gt; can
-resolve into the entry.*
+<i | A single glossary entry. The id uses the "term:" colon-prefix
+convention so cross-references like \<ref @term:enscribe\> can
+resolve into the entry.>
 
-<section #eh-lemma | `<lemma>`>
+<# #eh-lemma | <`<lemma>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<lemma>` · JATS `statement[content-type=lemma]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<lemma>`> · JATS <`statement[content-type=lemma]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The lemma's name, the "(…)" of "Lemma 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this lemma is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<lemma>`.
+Produced by: canonical <`<lemma>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-lemma-1>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
@@ -360,12 +368,12 @@ Produced by: canonical `<lemma>`.
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
-<code-block #code:eh-lemma-2>
+<``` #code:eh-lemma-2 |
 <lemma name="Zorn" #lem:zorn>
 Every non-empty partially-ordered set in which every chain has
 an upper bound contains a maximal element.
 </lemma>
-</code-block>
+```>
 
 <minipage #mp:eh-lemma-2 -numbered>
 <lemma name="Zorn" #lem:zorn>
@@ -374,29 +382,31 @@ an upper bound contains a maximal element.
 </lemma>
 </minipage>
 
-<section #eh-proof | `<proof>`>
+<# #eh-proof | <`<proof>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<proof>` · JATS `statement[content-type=proof]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<proof>`> · JATS <`statement[content-type=proof]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The proof's name, the "(…)" of "Proof (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proof is numbered; with no flag, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<proof>`.
+Produced by: canonical <`<proof>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-proof-1>
+<``` #code:eh-proof-1 |
 <theorem | The sum of two even integers is even.>
 
 <proof>
 Let $a = 2m$ and $b = 2n$. Then $a + b = 2(m + n)$, which is
 even. $\square$
 </proof>
-</code-block>
+```>
 
 <minipage #mp:eh-proof-1 -numbered>
 <theorem | The sum of two even integers is even.>
@@ -407,14 +417,14 @@ even. $\square$
 </proof>
 </minipage>
 
-*The canonical pattern: &lt;theorem&gt; followed by sibling &lt;proof&gt;.
-The proof is NOT nested inside the theorem.*
+<i | The canonical pattern: \<theorem\> followed by sibling \<proof\>.
+The proof is NOT nested inside the theorem.>
 
-<code-block #code:eh-proof-2>
+<``` #code:eh-proof-2 |
 <proof name="of Theorem 1.2">
 The argument follows from the preceding lemma.
 </proof>
-</code-block>
+```>
 
 <minipage #mp:eh-proof-2 -numbered>
 <proof name="of Theorem 1.2">
@@ -422,24 +432,26 @@ The argument follows from the preceding lemma.
 </proof>
 </minipage>
 
-*Optional `name` kwarg lets the proof identify what it proves
+<i | Optional <`name`> kwarg lets the proof identify what it proves
 (useful when the proof is separated from its theorem by
-intervening text).*
+intervening text).>
 
-<section #eh-proposition | `<proposition>`>
+<# #eh-proposition | <`<proposition>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<proposition>` · JATS `statement[content-type=proposition]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<proposition>`> · JATS <`statement[content-type=proposition]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The proposition's name, the "(…)" of "Proposition 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this proposition is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<proposition>`.
+Produced by: canonical <`<proposition>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-proposition-1>
 <proposition #prop:even | The sum of two even integers is even.>
@@ -449,12 +461,12 @@ Produced by: canonical `<proposition>`.
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
-<code-block #code:eh-proposition-2>
+<``` #code:eh-proposition-2 |
 <proposition name="Cauchy-Schwarz">
 For any vectors $u$, $v$ in an inner-product space,
 $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 </proposition>
-</code-block>
+```>
 
 <minipage #mp:eh-proposition-2 -numbered>
 <proposition name="Cauchy-Schwarz">
@@ -463,20 +475,22 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 </proposition>
 </minipage>
 
-<section #eh-remark | `<remark>`>
+<# #eh-remark | <`<remark>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<remark>` · JATS `statement[content-type=remark]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<remark>`> · JATS <`statement[content-type=remark]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The remark's name, the "(…)" of "Remark (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this remark is numbered; with no flag, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<remark>`.
+Produced by: canonical <`<remark>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-remark-1>
 <remark | The converse does not hold in general.>
@@ -486,12 +500,12 @@ Produced by: canonical `<remark>`.
 <remark | The converse does not hold in general.>
 </minipage>
 
-<code-block #code:eh-remark-2>
+<``` #code:eh-remark-2 |
 <remark>
 The hypothesis of compactness is essential here; without it
 the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 </remark>
-</code-block>
+```>
 
 <minipage #mp:eh-remark-2 -numbered>
 <remark>
@@ -500,20 +514,22 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 </remark>
 </minipage>
 
-<section #eh-theorem | `<theorem>`>
+<# #eh-theorem | <`<theorem>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `theorem-family` · eHTML `<theorem>` · JATS `statement[content-type=theorem]` (maps) · `content` `structured` → `<children>`
+<`category`> <`theorem-family`> · eHTML <`<theorem>`> · JATS <`statement[content-type=theorem]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The theorem's name, the "(…)" of "Theorem 1 (…)"; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#850). |
 | `+numbered` / `-numbered` | flag |  | Whether this theorem is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-Produced by: canonical `<theorem>`.
+Produced by: canonical <`<theorem>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-theorem-1>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
@@ -523,14 +539,14 @@ Produced by: canonical `<theorem>`.
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </minipage>
 
-*Short-form with pipe content. The body is parsed normally.*
+<i | Short-form with pipe content. The body is parsed normally.>
 
-<code-block #code:eh-theorem-2>
+<``` #code:eh-theorem-2 |
 <theorem name="Pythagoras" #thm:pyth>
 If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$
 is right-angled.
 </theorem>
-</code-block>
+```>
 
 <minipage #mp:eh-theorem-2 -numbered>
 <theorem name="Pythagoras" #thm:pyth>
@@ -539,11 +555,11 @@ is right-angled.
 </theorem>
 </minipage>
 
-*Long-form with the optional name. Cross-referenceable via id
+<i | Long-form with the optional name. Cross-referenceable via id
 (the "thm:" colon-prefix convention is consistent with "fig:",
 "eqn:", "sec:" elsewhere in enscribe). The name stands in the
 head, as the "(Pythagoras)" after "Theorem N", in
-&lt;theorem-name&gt;. (Each $…$ stands for KaTeX's markup.)*
+\<theorem-name\>. (Each <$…$> stands for KaTeX's markup.)>
 
 <code #code:eh-theorem-3>
 <theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
@@ -553,7 +569,7 @@ head, as the "(Pythagoras)" after "Theorem N", in
 <theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
 </minipage>
 
-*A name holds what text holds (#850): `name="Bound on $x$"` is read
+<i | A name holds what text holds (#850): <`name="Bound on $x$"`> is read
 as the same words in the text are, so its mathematics is set, in
-the head. Written as a child, `<name | Bound on $x$>` on the
-theorem's first line, it is the same.*
+the head. Written as a child, <`<name | Bound on $x$>`> on the
+theorem's first line, it is the same.>
