@@ -8,8 +8,9 @@
 //   - the same output from `lift`, `lower` and `lower --markdown`;
 // and, written back by each command and read again, the same node.
 //
-// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and the places (`position`, and a tag's record of where its
-// words stand, `contentPlaces`) record how and where a node was spelled, not what it is, as for every idiom
+// WHAT IS NOT COMPARED, and why. `form`, `rawArgs` and the places (`position`, a tag's record of where its
+// words stand, `contentPlaces`, and the parts of its spelling, `constructs`) record how and where a node was
+// spelled, not what it is, as for every idiom
 // (table-identity.test.js).
 //
 // THE WRITER (lift-lower-round-trip.md, "Idiom precedence"; escape-rules-spec.md, "Writing text back"):
@@ -96,7 +97,7 @@ function dropKey(value, key) {
 function nodesAfterGate(source) {
   const found = [];
   discover(liftToCanonicalMdast(source), new Map([['code-block', (node) => found.push(node)]]));
-  return found.map(({ form, rawArgs, position, contentPlaces, ...what }) => dropKey(dropKey(what, 'position'), 'contentPlaces'));
+  return found.map(({ form, rawArgs, position, contentPlaces, constructs, ...what }) => dropKey(dropKey(dropKey(what, 'position'), 'contentPlaces'), 'constructs'));
 }
 
 function rendered(source) {
