@@ -4,7 +4,8 @@
 // with the real editor, in light and in dark: the editor draws each part the engine gives, by its construct's class, and
 // nothing else; the theme gives them their look (brackets darker than the text in light, brighter in dark; signs,
 // names and settings one colour; a tag's words in the text's colour; a grey behind each tag, and none behind code);
-// between pauses the parts move with the text, and a tag left open leaves what follows it as it was.
+// between pauses the parts move with the text, and a tag left open leaves what follows it as it was; the help that
+// closes a tag keeps out of code and mathematics by the parts of the last pause.
 //
 // Tier 2 (opportunistic, the delivery-browser.mjs pattern).
 
@@ -142,7 +143,25 @@ export async function run_tests() {
     const after = await p.eval(drawn);
     assert.ok(after.kinds[after.text.indexOf('<i')].includes('bracket'), 'after the pause, it is');
     assert.equal(await lastLine(), before, 'a tag left open further up leaves the last line drawn as it was');
-    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses (Tier 2)');
+
+    // The help that closes a tag (#376) asks the parts of the last pause whether the `<` stands in code or mathematics.
+    // What was typed since the pause is not read yet, and a backtick with no closer is not code to the parser.
+    const typeAt = async (find, offset, text) => {
+      await p.eval(([f, o]) => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; v.focus(); v.dispatch({ selection: { anchor: f === null ? v.state.doc.length : v.state.doc.toString().indexOf(f) + o } }); }, [find, offset]);
+      await p.type('.cm-content', text);
+      const line = await p.eval(() => { const c = document.querySelector('.cm-content'); const v = c.cmView?.view ?? c.cmTile?.view; return v.state.doc.lineAt(v.state.selection.main.head).text; });
+      await wait(500);
+      return line;
+    };
+    assert.equal(await typeAt(null, 0, '\nNow <b>'), 'Now <b></b>', 'a tag typed in the text is closed');
+    // Each place is followed by a space: the help never closes a tag in the middle of a word, so the space leaves only
+    // the code or the mathematics to keep it out.
+    assert.ok((await typeAt('code span', 4, '<b>')).includes('`code<b> span`'), 'in a code span the last pause read, it is not');
+    assert.ok((await typeAt('x^2 $>', 3, '<b>')).includes('<$ x^2<b> $>'), 'in mathematics the last pause read, it is not');
+    assert.equal(await typeAt(null, 0, '\nNow <$>'), 'Now <$>', 'a sign is not closed as a tag is');
+    // Main's editor read the text itself and took a backtick typed just now as the start of code; the parse does not.
+    assert.equal(await typeAt(null, 0, '\nNow `<b>'), 'Now `<b></b>', 'after a backtick with no closer yet, the help closes the tag: a change from main');
+    console.log('PASS: editor-colours — #815: in the real editor, light and dark: each character drawn with the parts the parse gives; the theme\'s looks; the parts move with the text between pauses; the help that closes a tag keeps out of code and mathematics the last pause read (Tier 2)');
   } finally {
     if (browser) await browser.close();
     rmSync(dir, { recursive: true, force: true });
