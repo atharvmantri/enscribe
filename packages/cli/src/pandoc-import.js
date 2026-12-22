@@ -3652,7 +3652,8 @@ export function convertPandoc(ast, opts = {}) {
     const log = Array.isArray(ast.log) ? ast.log : [];
     const outside = [...mapOutside(log.filter((e) => !e?.table), opts.source),
       ...[...new Set(log.map((e) => e?.table).filter(Boolean))].flatMap((name) => withTable(name, () => mapOutside(log.filter((e) => e?.table === name), { name: opts.source?.name })))];
-    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: ${listed([..._unshown], _unshown.size)}.`);
+    // The line names each as the output does, and says what helps (#749; ruled 2026-12-22, reply 58).
+    if (_unshown.size) say('unshown', `Browsers do not show pictures in the EMF, WMF, PDF, EPS and PS formats: ${listed([..._unshown], _unshown.size)}. To show one, save it as SVG or PNG too, and name that file in its place.`);
     // The last heading heads the list where Pandoc puts the list under it: the document cites a work and
     // names a bibliography, and has no `refs` block and no `reference-section-title` ("The list of references").
     const lastBlock = (ast.blocks ?? []).at(-1);
