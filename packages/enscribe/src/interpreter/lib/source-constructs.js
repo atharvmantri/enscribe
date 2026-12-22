@@ -16,7 +16,7 @@
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { getContentHandler, HANDLER_WORDS } from '../../core/dsl-registry.js';
 import { HOST_FORMAT_WORDS } from './host-accept-sets.js';
-import { canonicalTagname, isKnownBoolean, hostFormatWord } from '../plugins/normalize-to-canonical.js';
+import { canonicalTagname, isBareFlag, writtenFormatWord } from '../plugins/normalize-to-canonical.js';
 import { LIST_TAGNAME } from '../plugins/list-structuring.js';
 
 /**
@@ -25,7 +25,7 @@ import { LIST_TAGNAME } from '../plugins/list-structuring.js';
  * (HOST_FORMAT_WORDS).
  */
 function wordsOf(node) {
-  const byFormat = HOST_FORMAT_WORDS.get(canonicalTagname(node.tagname))?.get(hostFormatWord(node));
+  const byFormat = HOST_FORMAT_WORDS.get(canonicalTagname(node.tagname))?.get(writtenFormatWord(node));
   return byFormat ?? HANDLER_WORDS.get(node.contentHandler ?? getContentHandler(node.tagname));
 }
 
@@ -66,9 +66,8 @@ export function sourceConstructs(tree, { read } = {}) {
   function positional(node, part) {
     const name = canonicalTagname(node.tagname);
     const entry = VOCABULARY[name];
-    const word = node.positional?.[part.n];
-    // A word the tag lists as a flag is one, by the gate's own rule (its bare flags, #219).
-    if (typeof word === 'string' && isKnownBoolean(name, word)) return 'flag';
+    // A word the gate makes a flag is one: its own rule, on the tag as written (#219).
+    if (isBareFlag(node, node.positional?.[part.n])) return 'flag';
     return entry?.enscribe_attributes?.positional?.[part.n]?.kind === 'address' ? 'address' : 'format-word';
   }
 

@@ -168,8 +168,15 @@ export const HANDLER_WORDS = new Map([
 ]);
 
 {
-  const unsaid = [...new Set(LANGUAGES.values())].filter((handler) => !HANDLER_WORDS.has(handler));
+  const handlers = new Set(['default', ...LANGUAGES.values()]);
+  const unsaid = [...handlers].filter((handler) => !HANDLER_WORDS.has(handler));
   if (unsaid.length) throw new Error(`dsl-registry: the handler(s) ${unsaid.join(', ')} do not say what their words are (HANDLER_WORDS).`);
+  const left = [...HANDLER_WORDS.keys()].filter((handler) => !handlers.has(handler));
+  if (left.length) throw new Error(`dsl-registry: HANDLER_WORDS has an entry for ${left.join(', ')}, which no tag is read by.`);
+  const WORDS = new Set(['words', 'code', 'math', 'data', 'language']);
+  const RUNS = new Set([undefined, 'box', 'rows']);
+  const wrong = [...HANDLER_WORDS].filter(([, entry]) => !WORDS.has(entry.words) || !RUNS.has(entry.run)).map(([handler]) => handler);
+  if (wrong.length) throw new Error(`dsl-registry: HANDLER_WORDS says something unknown for ${wrong.join(', ')} (words: ${[...WORDS].join(', ')}; run: box or rows).`);
 }
 
 /**

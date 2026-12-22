@@ -1577,16 +1577,40 @@ export function readLinkTarget(node) {
 }
 
 /** Promote a single node's bare known-boolean positionals (see header). */
+/**
+ * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
+ * by the tag's name as written, before a shorthand becomes its host (a `<csv …>` has no entry, so its words stay
+ * words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+ * download, and the flag is written `+download` (#824). The gate's promotion asks it; so does the walk of the
+ * source's parts (lib/source-constructs.js), which reads a tag before the gate does.
+ *
+ * @param {object} node - an enscribeTag as written
+ * @param {unknown} word
+ * @returns {boolean}
+ */
+export function isBareFlag(node, word) {
+  return typeof word === 'string' && word !== linkTarget(node) && isKnownBoolean(node.tagname, word);
+}
+
+/**
+ * The format word of a tag as written, as the gate reads it: after its bare flags are made flags
+ * (promoteNodeBareBooleans), the first of its words that is left (hostFormatWord). For a reader of the tag before the
+ * gate (the walk of the source's parts): `<table numbered md>`'s format word is `md`.
+ *
+ * @param {object} node - an enscribeTag as written
+ * @returns {string|null}
+ */
+export function writtenFormatWord(node) {
+  return hostFormatWord({ ...node, positional: (node.positional ?? []).filter((word) => !isBareFlag(node, word)) });
+}
+
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
   const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
-  // A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
-  // download, and the flag is written `+download` (#824).
-  const target = linkTarget(node);
   const remaining = [];
   for (const p of positional) {
-    if (typeof p === 'string' && p !== target && isKnownBoolean(node.tagname, p)) {
+    if (isBareFlag(node, p)) {
       if (isConfig) {
         node.kwargs = node.kwargs ?? {};
         if (!(p in node.kwargs)) node.kwargs[p] = 'true'; // == <config name=true>
