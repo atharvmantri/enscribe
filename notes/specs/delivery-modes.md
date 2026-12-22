@@ -654,7 +654,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   an error, and what follows is read as the page reads it, so it never takes the colour of a tag's words, and nothing
   below it changes colour while the author writes the tag to its end.
 - **The help that closes a tag** (`<b>` typed: `</b>` goes after the cursor) does not close one in code or mathematics,
-  by the parts of the last pause. In code typed since that pause, it may.
+  by the parts of the last pause. In code typed since that pause, it may. After a backtick with no closer yet, it does,
+  also after a pause: the parser does not read that backtick as the start of code (`` Now `<b> `` gives
+  `` Now `<b></b> ``).
 - **A book's chapters share one book.** A change in one shows in every other: its numbers, its references and its
   names in the lists. A chapter keeps its address while the book is
   edited, also when its title is changed. Each chapter shows the file it is written in: one written inside another
