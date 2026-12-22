@@ -122,6 +122,7 @@ extraction.*
 
 | attribute | kind | values / default | notes |
 |---|---|---|---|
+| `language` | format-word |  | The language the code is written in, emitted as a `language-X` class on the &lt;code&gt;. |
 | `options` | kwarg |  | A code cell's label and options, as its header wrote them. |
 | `src` | kwarg |  | An @id reference (Option A / #313) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the code block's verbatim body — e.g. |
 
@@ -336,6 +337,12 @@ The code sign is <inline-code><` … `></inline-code>.
 
 *The long form, for code the sigil cannot hold: here the code holds the
 sigil's own closer. It is read as it stands up to its closing tag. (#488)*
+
+<sub-section | Arguments>
+
+| attribute | kind | values / default | notes |
+|---|---|---|---|
+| `language` | format-word |  | The language of the code, emitted as a `language-X` class. |
 
 <section #sec:sh-inline-math | `<inline-math>`>
 
