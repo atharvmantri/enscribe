@@ -313,6 +313,86 @@ const noErrors = (html, what) => {
   console.log(`PASS: E — the finder and the grammar agree on where a heading sign ends (${contents.length * levels.length * 2 + 2} readings)`);
 }
 
+// ─── F. The long form of a tag that keeps its words as written, in a tag's words (#812) ─────────────────────
+//
+// shorthand-syntax.md, "Closing rules — Short form": the long form of a tag whose content handler is not `default`
+// (code, mathematics, data, …) is read to its own closer as one unit, when that closer is on the opener's line, so a
+// `>` in it closes nothing outside it. A backtick that opens no span quotes the tag right after it, so prose about
+// tags keeps its meaning. Every input below was written for this test.
+{
+  const cases = [
+    // [what, source, strings the body must hold]
+    ['the issue: code holding `> in a footnote', 'Text<note | see <inline-code>a `> b</inline-code> here> after.', ['data-note-id="note-1"', '</sup> after.', '<code>a `> b</code> here']],
+    ['code holding > in a footnote', 'Text<note | see <code>a > b</code> here> after.', ['data-note-id="note-1"', '</sup> after.', '<code>a > b</code> here']],
+    ['code holding > in a bold', 'Text <b | see <inline-code>x > y</inline-code> here> after.', ['<b>see <code>x > y</code> here</b> after.']],
+    ['math holding > in a bold', 'Text <b | let <inline-math>a > b</inline-math> hold> after.', ['</inline-math> hold</b> after.']],
+    ['code holding the closer of a heading sign', '<# Use <code>a #> b</code> now #>\n\nBody.', ['<code>a #> b</code> now', '<p>Body.</p>']],
+    ['a tag in the code is code, not a tag', 'Text <b | see <code><i | x></code> here> after.', ['<code>&#x3C;i | x></code> here</b> after.']],
+    ['code in a bold in a footnote', 'Text<note | see <b | <code>a > b</code>> here> after.', ['</sup> after.', '<b><code>a > b</code></b> here']],
+    ['an escaped backtick does not quote', 'Text <b | a \\`<code>x > y</code> b> after.', ['<code>x > y</code> b</b> after.']],
+  ];
+  for (const [what, src, holds] of cases) {
+    const html = body(src);
+    noErrors(html, what);
+    for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
+  }
+
+  // Prose about tags, from the review of the first attempt (phone-and-parser, 2026-12-18): a tag written in backticks
+  // is quoted, and a long form whose closer is on a later line is not read whole.
+  const prose = [
+    ['the review\'s crash: a quoted tag in a footnote, then a heading', '# Title\n\nSee <note | the `<math>` tag>.\n\n## Next\n\nBody.',
+      ['data-note-id="note-1"', '<h3>Next</h3>', '<p>Body.</p>', 'the <code>&#x3C;math></code> tag']],
+    ['prose about a tag in a bold', 'The <b | `<code>`> tag is closed by `</code>`.',
+      ['<b><code>&#x3C;code></code></b> tag is closed by <code>&#x3C;/code></code>.']],
+    ['prose about a tag in a link', 'Use <a href="#c" | `<code>`> for code. Close with `</code>`.',
+      ['<code>&#x3C;code></code></a> for code. Close with <code>&#x3C;/code></code>.']],
+    ['two footnotes on one line stay two', 'Text<note | The `<code>` element.> more<note | Close with `</code>`.> end.',
+      ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> end.']],
+    ['two footnotes on two lines stay two', 'Text<note | The `<code>` element.>\nmore<note | Close with `</code>`.> end.',
+      ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> end.']],
+  ];
+  for (const [what, src, holds] of prose) {
+    // The whole page: a footnote's words stand in the list of notes, after the body.
+    const html = String(proc.processSync(src)).replace(/\s*\n\s*/g, ' ');
+    noErrors(html, what);
+    for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
+  }
+
+  // Right before the change, and still right: the sign; a prose tag's long form; code over two lines (not read whole).
+  const keep = [
+    ['the code sign', 'Text <b | see <`a > b`> here> after.', '<b>see <code>a > b</code> here</b> after.'],
+    ['a prose tag in its long form', 'Text <b | see <i>x</i> here> after.', '<b>see <i>x</i> here</b> after.'],
+  ];
+  for (const [what, src, holds] of keep) {
+    const html = body(src);
+    noErrors(html, what);
+    assert.ok(html.includes(holds), `${what}: holds ${JSON.stringify(holds)} — ${html}`);
+  }
+
+  // The finder and the grammar end the outer tag at the same place.
+  const contents = [
+    '<inline-code>a `> b</inline-code>', '<code>a > b</code>', '<inline-math>a > b</inline-math>', '<code title="t">a>b</code>',
+    '<code title="a>b">c > d</code>', '<code>x</code> and <code>y > z</code>', '<code>a <b | x> c</code>', '<b | <code>a > b</code>>',
+    '`<code>` x', '`<code>`', 'x `<code>` y', '\\`<code>a > b</code>', '<code lang=js>a > b</code>',
+    '<code / >x', '<code\\|x>y', '<diagram mermaid>A --> B</diagram>', '<csv>a,b > c</csv>',
+  ];
+  for (const content of contents) {
+    const para = parse(`Text <aside | ${content}> tail.`).children[0];
+    const [lead, tag, tail, ...rest] = para.children;
+    assert.equal(lead.value, 'Text ', `${JSON.stringify(content)}: the text before`);
+    assert.equal(tag.type, 'enscribeTag', `${JSON.stringify(content)}: the grammar reads the finder's span (${tag.type}: ${tag.error ?? ''})`);
+    assert.equal(tail?.value, ' tail.', `${JSON.stringify(content)}: the finder ends at the tag's own closer (got ${JSON.stringify(tail?.value)})`);
+    assert.equal(rest.length, 0, `${JSON.stringify(content)}: nothing after`);
+  }
+  // Over a line ending the long form is not read whole: both readers end the outer tag at the code's own `>`.
+  for (const content of ['<code>a\nb > c</code>', '<code>a > b\n</code>']) {
+    const flow = parse(`<aside | ${content}>\n\nAfter.`);
+    const html = body(`<aside | ${content}>\n\nAfter.`);
+    assert.ok(flow.children.length >= 1 && html.includes('<p>After.</p>'), `${JSON.stringify(content)}: the document goes on — ${html}`);
+  }
+  console.log(`PASS: F — the long form of a tag that keeps its words as written, closed on its line, is read whole (${cases.length + prose.length + keep.length} inputs, ${contents.length} agreements)`);
+}
+
 // ─── A raw-text tag's pipe content is kept as typed (#482, Q6, ruled 2026-12-11; built with #488) ────
 //
 // "I think `\` should be literal." The content of `<code | …>`, `<table md | …>`, `<inline-math | …>` is what
