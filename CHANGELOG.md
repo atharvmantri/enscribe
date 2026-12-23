@@ -121,6 +121,10 @@ and the date. The commit log is the record of every change.
 - In a document written in HTML, a note's arrow back in the list of notes leads to the note's number in the text, in a
   browser and in a built file with JavaScript off. Before, it led nowhere. A theme styles that number with an ordinary
   rule, `sup[data-note-id]`, as on a page made from the shorthand.
+- A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
+  `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
+  the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
+  `default.css`, and a one-file page, and a live folder built with `--assets cdn`, load the stylesheet from there.
 - The class `.visually-hidden` hides words from the eye only. A picture marked `.logo`, and a website's icon when its
   `<meta>` is marked `.logo`, is drawn light on a dark page.
 - Importing a Quarto or an R Markdown file reads Quarto's blocks. A block labelled `#fig-…` or `#tbl-…` becomes the
