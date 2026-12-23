@@ -15,26 +15,34 @@
 // When this fails: open the named source file and update the version literal to
 // the installed version printed in the failure message.
 //   katex   → src/interpreter/assets/font-loader.js  (_katexVersion)
-//   mermaid → src/dsl/registry.js    (_mermaidVersion)
-//   abcjs   → src/dsl/registry.js    (_abcjsVersion)
+//   mermaid → src/core/dsl-registrations.js (_mermaidVersion)
+//   abcjs   → src/core/dsl-registrations.js (_abcjsVersion)
 //   engine  → src/shell/emit-shell.js (SINGLE_FILE_CDN_ROOT)
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { KATEX_CDN_URL } from '../src/interpreter/index.js';
 import { MERMAID_CDN_URL, ABCJS_CDN_URL } from '../src/interpreter/dsl/registry.js';
 import { SINGLE_FILE_CDN_ROOT } from '../src/shell/emit-shell.js';
 
 const require = createRequire(import.meta.url);
+const PACKAGE = fileURLToPath(new URL('..', import.meta.url));
 
 export function run() {
   const cases = [
     ['katex', KATEX_CDN_URL, 'src/interpreter/assets/font-loader.js (_katexVersion)'],
-    ['mermaid', MERMAID_CDN_URL, 'src/dsl/registry.js (_mermaidVersion)'],
-    ['abcjs', ABCJS_CDN_URL, 'src/dsl/registry.js (_abcjsVersion)'],
+    ['mermaid', MERMAID_CDN_URL, 'src/core/dsl-registrations.js (_mermaidVersion)'],
+    ['abcjs', ABCJS_CDN_URL, 'src/core/dsl-registrations.js (_abcjsVersion)'],
     ['@enscribejs/enscribe', SINGLE_FILE_CDN_ROOT, 'src/shell/emit-shell.js (SINGLE_FILE_CDN_ROOT)'],
   ];
   for (const [pkg, url, where] of cases) {
+    // The place a failure names is where the literal is: a file that exists, and holds it (#396: it named a folder
+    // that had gone).
+    const [, file, literal] = /^(\S+) \((\w+)\)$/.exec(where);
+    assert.ok(existsSync(PACKAGE + file) && readFileSync(PACKAGE + file, 'utf8').includes(`const ${literal} =`),
+      `${pkg}: the message names ${file} for ${literal}, and ${literal} is not set there`);
     const installed = require(`${pkg}/package.json`).version;
     assert.ok(
       url.includes(`${pkg}@${installed}/`),
