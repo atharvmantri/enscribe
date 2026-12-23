@@ -1,0 +1,89 @@
+// A link to a place (notes/specs/spec-internal-links.md, "A link to a place"; design-link-to-place-1.md, accepted in
+// reply 16 to session 41). `<a page#place>` is a place on another page of a website; `<a href=#place>` a place on this
+// page, or on the page that holds it. One rule for both: a link to a place that is not there is said, once a link.
+//
+// This file holds the engine's part: the marker the link handler writes, the places the address pass learns, and the
+// warning of a lone document, which has only its own places. The website's and the book's parts are in the cli tests.
+//
+// Every input here is written for this test.
+
+import assert from 'node:assert/strict';
+import { VFile } from 'vfile';
+import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import * as keys from '../src/core/file-data-keys.js';
+
+// Loaded in run(), so that what is not there yet fails its own cases, not the whole suite.
+let pagePlaceOf = () => { throw new Error('handlers/a.js has no pagePlaceOf'); };
+
+const HEAD = '<meta type=article>\n<title | Places>\n</meta>\n\n';
+
+function render(body, head = HEAD) {
+  const proc = buildEnscribePipeline({ embedResources: false });
+  const file = new VFile({ path: '/x/places.emd', value: head + body });
+  const tree = proc.runSync(proc.parse(file), file);
+  const html = String(proc.stringify(tree, file));
+  const main = html.slice(html.indexOf('<article-body'), html.indexOf('</article-body>'));
+  return { file, main, said: file.messages.filter((m) => m.ruleId === 'place-missing').map((m) => m.reason) };
+}
+
+/** The run's places: each chapter's, by its address. */
+const placesOf = (file) => {
+  const places = file.data[keys.ENSCRIBE_PLACES];
+  assert.ok(keys.ENSCRIBE_PLACES && places instanceof Map, `the run's places are a Map of each chapter's places: ${places}`);
+  return places;
+};
+const allPlaces = (file) => new Set([...placesOf(file).values()].flatMap((set) => [...set]));
+
+const CASES = [];
+const test = (name, fn) => CASES.push([name, fn]);
+
+test('a page and a place, written together, are read as the page and the place', () => {
+  assert.deepEqual(pagePlaceOf('install#sec:windows'), { slug: 'install', place: 'sec:windows' });
+  assert.deepEqual(pagePlaceOf('install'), { slug: 'install', place: null });
+  for (const href of ['#sec:windows', 'https://x.org/a#b', 'a.html#b', 'install#', '#']) assert.equal(pagePlaceOf(href), null, href);
+});
+
+test('the link handler writes the page and the place as its marker, for the website\'s builder', () => {
+  const { main } = render('See <a install#sec:windows | the Windows steps>.\n');
+  assert.match(main, /<a data-page-slug="install" data-page-place="sec:windows">the Windows steps<\/a>/, main);
+});
+
+test('the places of a page are its ids, a table row\'s anchor too, and its headings\' addresses', () => {
+  const { file } = render('<# #sec:methods | Methods #>\n\nWords.\n\n<# The results #>\n\n| a | b |\n|---|---|\n| <a #row-one />One | 1 |\n\n<figure #fig:map src=x.png | A map.>\n');
+  const places = allPlaces(file);
+  for (const p of ['sec:methods', 'row-one', 'sec:the-results', 'fig:map']) assert.ok(places.has(p), `${p}: ${JSON.stringify([...places])}`);
+  assert.deepEqual([...placesOf(file).keys()], [null], 'an article has no chapters: its places stand under null');
+});
+
+test('a book\'s places stand under the address of the chapter that holds them', () => {
+  const { file } = render('<chapter | One>\n\nWords.\n\n<chapter | Two>\n\n<# #sec:deep | Deep #>\n\nWords.\n', '<meta type=book title=B />\n\n');
+  const byChapter = placesOf(file);
+  const two = [...byChapter].find(([, set]) => set.has('sec:deep'));
+  assert.ok(two, JSON.stringify([...byChapter].map(([k, s]) => [k, [...s]])));
+  assert.ok(two[0] && two[1].has(two[0]), `the chapter's own address is its place, and its key: ${two[0]}`);
+});
+
+test('a lone document: a link to a place it holds says nothing; each link to a place it does not hold, one warning', () => {
+  const held = render('<# #sec:start | Start #>\n\nGo to <a href=#sec:start | the start>, <a href=# | the top> and <a href=#top | the top>.\n');
+  assert.deepEqual(held.said, [], '# and #top are the page\'s top in every browser');
+  const missing = render('<# #sec:start | Start #>\n\nGo to <a href=#sec:nowhere | nowhere>, twice: [again](#sec:nowhere).\n');
+  assert.equal(missing.said.length, 2, `one a link, as a cross-reference to a missing target: ${JSON.stringify(missing.said)}`);
+  assert.match(missing.said[0], /the link to `#sec:nowhere` finds no such place/);
+  assert.match(missing.main, /href="#sec:nowhere"/, 'the link stays as written');
+});
+
+test('a cross-reference keeps its own warning and is not counted here', () => {
+  const r = render('See <xref @fig:none>.\n');
+  assert.deepEqual(r.said, []);
+});
+
+export async function run() {
+  const a = await import('../src/interpreter/handlers/a.js');
+  if (a.pagePlaceOf) pagePlaceOf = a.pagePlaceOf;
+  const failed = [];
+  for (const [name, fn] of CASES) {
+    try { fn(); console.log(`PASS: ${name}`); }
+    catch (err) { failed.push(name); console.log(`FAIL: ${name}\n  ${String(err.message).split('\n').join('\n  ')}`); }
+  }
+  if (failed.length) throw new Error(`place-links: ${failed.length} of ${CASES.length} cases failed`);
+}
