@@ -1,7 +1,8 @@
 // The library of HTML documents in a browser (notes/specs/ehtml-spelling.md, "Where Enscribe's added parts go").
 //
-// A page written in eHTML loads the engine's bundle and calls `enscribe.defineElements()`. The library then makes each
-// Enscribe tag a custom element. Once the page is read, and again whenever the author's tags change, it:
+// A page written in eHTML loads dist/enscribe-elements.js, which loads the engine's bundle and calls
+// `enscribe.defineElements()` (ehtml-spelling.md, "Loading the library"); a page that gives options loads the bundle and
+// calls it itself. The library then makes each Enscribe tag a custom element. Once the page is read, and again whenever the author's tags change, it:
 //
 //   1. reads the root's elements into the tree (hast-util-from-dom, then the reader of elements), keeping, for each
 //      element and text it read, the node of the page it came from;

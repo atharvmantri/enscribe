@@ -56,14 +56,16 @@ const FLAT_FILENAMES = {
 export const SINGLE_FILE_CDN_ROOT = 'https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.6.0/';
 
 // The four chrome assets at their REAL paths in the engine's npm package. These mirror the package
-// `exports`: `./browser-global` → `dist/…`, `./default.css` → `src/interpreter/assets/…`,
-// `enscribe-shell.css` via `./shell/*` → `src/shell/…`. The editor is the exception:
+// `exports`: `./browser-global` → `dist/…`, `enscribe-shell.css` via `./shell/*` → `src/shell/…`. Enscribe's stylesheet
+// loads from `dist/`, where the build copies it beside the engine from its one source (`./default.css` →
+// `src/interpreter/assets/…`), as a document written in HTML loads it (ehtml-spelling.md, "Loading the library"). The
+// editor is the exception:
 // `./shell/editor-codemirror.js` now resolves to the BUNDLED `dist/editor-codemirror.js` (CodeMirror
 // inlined), so it points at `dist/…` here too — the raw `src/shell/editor-codemirror.js` carries a bare
 // `import('codemirror')` that a browser cannot resolve without an import map, and it is not shipped.
 export const SINGLE_FILE_ASSETS = Object.freeze({
   engine: SINGLE_FILE_CDN_ROOT + 'dist/enscribe.browser.global.js',
-  defaultCss: SINGLE_FILE_CDN_ROOT + 'src/interpreter/assets/default.css',
+  defaultCss: SINGLE_FILE_CDN_ROOT + 'dist/default.css',
   shellCss: SINGLE_FILE_CDN_ROOT + 'src/shell/enscribe-shell.css',
   editor: SINGLE_FILE_CDN_ROOT + 'dist/editor-codemirror.js',
 });
