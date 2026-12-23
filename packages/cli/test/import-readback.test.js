@@ -36,7 +36,8 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SaxesParser } from 'saxes';
-import { convertPandoc, detectFormat, tableFor } from '../src/pandoc-import.js';
+import { convertPandoc, detectFormat, sayingOf, tableFor } from '../src/pandoc-import.js';
+import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { importJats } from '../src/jats-import/index.js';
 import { VFile } from 'vfile';
 import { writeImported } from '../src/cli.js';
@@ -45,6 +46,7 @@ import { renderArticleTreeFile } from '../src/render-document.js';
 import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, piecesSha256, macrosSha256, restatedSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
 import { CLASSES as REGISTER_CLASSES } from './register-roundtrip.known-failures.js';
 import { CLASSES as READBACK_CLASSES, KNOWN_FAILURES } from './import-readback.known-failures.js';
+import { FAULTS as ACCEPTANCE_FAULTS, SAID as ACCEPTANCE_SAID } from './acceptance.known-failures.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -55,15 +57,33 @@ const JATS = 'import-jats --emd';
 
 const docName = (path) => relative(REPO_ROOT, path).split(sep).join('/');
 
-// THE ACCEPTANCE SET (#679; lift-lower-round-trip.md, "The acceptance set"): the first point of the import and
-// export finish line. Each document is imported as `enscribe import` imports it (the source's text, its folder,
-// its reader), and must import, hold no error mark on its page, and hold the law. None can be in the registry.
+// THE ACCEPTANCE SET (#679; lift-lower-round-trip.md, "The acceptance set", "The real papers"): the first point of the
+// import and export finish line. Each document is imported as `enscribe import` imports it (the source's text, its
+// folder, its reader), and must import and hold the law: none can be in the registry. An error mark on its page, or a
+// marker gone from it with no line, is a fault the acceptance registry lists with its issue (acceptance.known-failures.js).
 export const ACCEPTANCE = [
   'packages/cli/test/fixtures/import-readback/quarto/acceptance/paper.qmd',
   'packages/cli/test/fixtures/import-readback/quarto/acceptance-split/paper.qmd',
   'packages/cli/test/fixtures/import-readback/latex/acceptance/paper.tex',
   'packages/cli/test/fixtures/import-readback/rmarkdown/acceptance/paper.Rmd',
+  // The real papers (lift-lower-round-trip.md, "The real papers"; #679): the stocktake's seven, written as authors write.
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto/paper.qmd',
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto/report.qmd',
+  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/paper.Rmd',
+  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/report.Rmd',
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/paper.tex',
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/report.tex',
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/journal.tex',
 ];
+
+// A real paper's markers ("The real papers"): a word of two to six capitals, then Q, R, L or J, then a digit, in every
+// form whose words the author's own output shows. A marker stands on the page when its text or an attribute holds it.
+const MARKER = /\b[A-Z]{2,6}[QRLJ]\d\b/g;
+/** The markers of a source that its page does not hold, in the order the source first has them. */
+export function markersGone(source, html) {
+  const page = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<style\b[\s\S]*?<\/style>/g, '');
+  return [...new Set(source.match(MARKER) ?? [])].filter((m) => !page.includes(m));
+}
 
 // The engine's marks for what it could not do, by its own names (lift-lower-round-trip.md, "The acceptance set"):
 // each one on a page, as its text. Its `??…??` family by its text, but the import's loss mark (`??import:`),
@@ -82,6 +102,44 @@ export function errorMarks(html) {
 // The CLI hands each importer an onDropped callback (its drops go on the run's file); without
 // one, an importer prints them to the console. Where they go does not change the tree.
 const onDropped = () => {};
+
+/**
+ * What keeps one document of the acceptance set from its checks, beyond its entries in the acceptance registry: a broken law;
+ * an error mark, or a marker gone with no line, that FAULTS does not list; a marker gone whose row SAID names and the run
+ * no longer says; and an entry that no longer holds.
+ */
+function acceptanceProblems(doc, record, registry = { faults: ACCEPTANCE_FAULTS, said: ACCEPTANCE_SAID }) {
+  if (!record) return [`${doc}: not in the corpus (no source, or no stored tree)`];
+  const problems = Object.values(record.results ?? {}).flat().map((b) => `${doc}: ${b}`);
+  const { marks: faultMarks = {}, gone: faultGone = {} } = registry.faults[doc] ?? {};
+  const said = registry.said[doc] ?? {};
+  for (const issue of [...Object.values(faultMarks), ...Object.values(faultGone)]) {
+    if (!/^#\d+$/.test(issue)) problems.push(`${doc}: a fault's issue is "${issue}", not a number such as #679`);
+  }
+  const marks = record.marks ?? [];
+  for (const m of marks) if (!Object.hasOwn(faultMarks, m)) problems.push(`${doc}: ${m}`);
+  for (const m of Object.keys(faultMarks)) if (!marks.includes(m)) problems.push(`${doc}: the registry lists the mark ${m}, which the page no longer shows`);
+  const gone = record.gone ?? [];
+  const lines = record.lines ?? [];
+  const sayings = new Set(lines.map(sayingOf));
+  const rows = INTERCHANGE[tableFor(join(REPO_ROOT, doc))]?.import ?? [];
+  for (const marker of gone) {
+    const listed = Object.hasOwn(said, marker) || Object.hasOwn(faultGone, marker);
+    if (lines.some((line) => line.includes(marker))) {
+      if (listed) problems.push(`${doc}: a line of the run quotes ${marker}, so the registry need not list it`);
+    } else if (Object.hasOwn(said, marker)) {
+      const row = rows.find((r) => r.id === said[marker]);
+      if (!row) problems.push(`${doc}: the registry names the row ${said[marker]} for ${marker}, which the paper's table does not have`);
+      else if (!sayings.has(row.message)) problems.push(`${doc}: ${marker} is gone, and the run does not say the line of ${row.id}`);
+    } else if (!Object.hasOwn(faultGone, marker)) {
+      problems.push(`${doc}: ${marker} is gone from the page, and no line says what took it`);
+    }
+  }
+  for (const marker of [...Object.keys(said), ...Object.keys(faultGone)]) {
+    if (!gone.includes(marker)) problems.push(`${doc}: the registry lists ${marker}, which is on the page`);
+  }
+  return problems;
+}
 
 /** A file `enscribe import` reads: one whose format the importer can tell from its name. */
 function isPandocSource(name) {
@@ -154,7 +212,7 @@ function vocabularyProblems(file) {
   return file.messages.filter((m) => VOCABULARY_RULES[m.ruleId]).map((m) => `${VOCABULARY_RULES[m.ruleId]}: ${m.reason}`);
 }
 
-function readBack(path, command, importTree, doc = docName(path)) {
+function readBack(path, command, importTree, doc = docName(path), more = null) {
   // The written source is rendered as the `.emd` beside the input, with the input's folder for
   // its assets: what `enscribe render` does with the file the import writes.
   const emdPath = path.slice(0, -extname(path).length) + '.emd';
@@ -167,7 +225,7 @@ function readBack(path, command, importTree, doc = docName(path)) {
     // The oracle: the import's HTML path, the interpreter over the importer's own tree. The run changes
     // the tree it is given, so it is given a copy; its messages are the vocabulary check's.
     const file = renderArticleTreeFile(structuredClone(tree), { assetsDir: dirname(emdPath) });
-    return { doc, vocabulary: vocabularyProblems(file), marks: errorMarks(String(file)),
+    return { doc, vocabulary: vocabularyProblems(file), marks: errorMarks(String(file)), ...(more ? more(String(file)) : {}),
       results: { [command]: brokenLaws(tree, emdPath, undefined, String(file), written) } };
   } catch (err) {
     return { doc, results: { [command]: [`${THREW}: ${err?.message ?? err}`] } };
@@ -182,6 +240,10 @@ export function runLaw() {
   const records = [];
   for (const treePath of storedTrees()) {
     const source = treePath.slice(0, -TREE_SUFFIX.length);
+    // A document of the acceptance set keeps the lines its run says, and the markers its page does not hold.
+    const accepted = ACCEPTANCE.includes(docName(source));
+    const lines = [];
+    const more = accepted ? (html) => ({ lines, gone: markersGone(readFileSync(source, 'utf8'), html) }) : null;
     records.push(readBack(source, PANDOC, () => {
       const stored = JSON.parse(readFileSync(treePath, 'utf8'));
       // A document of the acceptance set is imported as the command imports it.
@@ -189,8 +251,8 @@ export function runLaw() {
         ? { source: { name: basename(source), text: readFileSync(source, 'utf8') }, paths: { source: dirname(source), target: dirname(source) } } : {};
       // The pictures the file holds inside, as the command names them, written beside an .emd written beside the source (#677).
       const media = stored.media ? { media: { names: stored.media, ...picturesFolder(source, source.replace(/\.[^./]*$/, '.emd')) } } : {};
-      return convertPandoc(stored.tree, { table: tableFor(source), onDropped, ...asTheCommand, ...media });
-    }));
+      return convertPandoc(stored.tree, { table: tableFor(source), onDropped: accepted ? (line) => lines.push(String(line)) : onDropped, ...asTheCommand, ...media });
+    }, docName(source), more));
   }
   // The rows of each table that reads Pandoc's tree, each its example's tree in its frame, run beside the
   // files the rows name (lift-lower-round-trip.md, "Imported trees: the read-back law"): named "<table>
@@ -270,14 +332,28 @@ export function run_tests() {
   assert.equal(vocabulary.length, 0, `import read-back: ${vocabulary.length} imported tree(s) hold what the vocabulary does not, or lose an attribute at the gate`);
   console.log(`PASS: the vocabulary check: ${records.filter((r) => r.vocabulary).length} imported trees hold only the vocabulary's tags, and the gate drops none of their attributes`);
 
-  // The acceptance set: each document imports, holds no error mark, and holds the law (no entry can excuse it).
-  const accepted = ACCEPTANCE.map((doc) => {
-    const record = records.find((r) => r.doc === doc);
-    if (!record) return [`${doc}: not in the corpus (no source, or no stored tree)`];
-    const broken = Object.values(record.results ?? {}).flat();
-    return [...broken.map((b) => `${doc}: ${b}`), ...(record.marks ?? []).map((m) => `${doc}: ${m}`)];
-  }).flat();
+  // The acceptance set: each document imports and holds the law, which no entry can excuse; every error mark on its page and
+  // every marker gone from it with no line is a fault the acceptance registry lists with its issue (lift-lower-round-trip.md,
+  // "The acceptance set", "The real papers").
+  for (const doc of [...Object.keys(ACCEPTANCE_FAULTS), ...Object.keys(ACCEPTANCE_SAID)]) {
+    assert.ok(ACCEPTANCE.includes(doc), `import read-back: the acceptance registry lists ${doc}, which is not in the acceptance set`);
+  }
+  // The check's own rules: a made-up record and registry for a LaTeX paper, each rule broken once, each named.
+  {
+    const doc = 'probe/paper.tex';
+    const record = { results: { [PANDOC]: [] }, marks: ['??xref: a??', '??xref: b??'], gone: ['QUOTEL1', 'SAIDL1', 'GONEL1', 'LOSTL1', 'ROWL1'],
+      lines: ['A command Enscribe does not read is left out, with all it holds: `\\x{QUOTEL1}` (line 3).', 'A comment is not kept (line 9).'] };
+    const registry = { faults: { [doc]: { marks: { '??xref: a??': '#1', '??xref: gone??': '#2' }, gone: { GONEL1: '#3', BACKL1: '#4', QUOTEL1: 'none' } } },
+      said: { [doc]: { SAIDL1: 'latex-skipped-environment', ROWL1: 'no-such-row' } } };
+    const found = acceptanceProblems(doc, record, registry).join('\n');
+    for (const rule of [/fault's issue is "none"/, /: \?\?xref: b\?\?$/m, /lists the mark \?\?xref: gone\?\?/, /quotes QUOTEL1/, /does not say the line of latex-skipped-environment/,
+      /LOSTL1 is gone from the page, and no line says/, /row no-such-row for ROWL1/, /lists BACKL1, which is on the page/]) {
+      assert.match(found, rule, `import read-back: the acceptance check breaks a rule without naming it: ${rule}\n${found}`);
+    }
+  }
+  const accepted = ACCEPTANCE.flatMap((doc) => acceptanceProblems(doc, records.find((r) => r.doc === doc)));
   for (const line of accepted) console.error(`  ACCEPTANCE: ${line}`);
-  assert.equal(accepted.length, 0, `import read-back: the acceptance set: ${accepted.length} failure(s), each naming its document and its mark`);
-  console.log(`PASS: the acceptance set: ${ACCEPTANCE.length} documents import as the command imports them, with no error mark, and their saved .emd gives the same page`);
+  assert.equal(accepted.length, 0, `import read-back: the acceptance set: ${accepted.length} failure(s), each naming its document and its mark or marker`);
+  const faults = Object.values(ACCEPTANCE_FAULTS).reduce((n, f) => n + Object.keys(f.marks ?? {}).length + Object.keys(f.gone ?? {}).length, 0);
+  console.log(`PASS: the acceptance set: ${ACCEPTANCE.length} documents import as the command imports them, and their saved .emd gives the same page; each error mark and each marker gone with no line is a registered fault (${faults} left), and a line says every other marker gone`);
 }

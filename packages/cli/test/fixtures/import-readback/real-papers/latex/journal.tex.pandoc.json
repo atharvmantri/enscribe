@@ -1,0 +1,489 @@
+{
+ "pandoc": "3.10",
+ "from": "latex-auto_identifiers",
+ "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+ "source-sha256": "695851b1b99f98fb18f9185980e473aab9d319900e9d959293f2ee7c67a45898",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "abstract": {
+    "t": "MetaBlocks",
+    "c": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Abstract"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "words"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ABSJ1."
+       }
+      ]
+     }
+    ]
+   },
+   "author": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ada"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Quill"
+       }
+      ]
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Cooling"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "coffee"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "journal’s"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "class"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "TIJ1"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "frontmatter"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Div",
+       "c": [
+        [
+         "",
+         [
+          "keyword"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "cooling"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "KWJ1"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": ",insulation"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "KWJ2"
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Introduction"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "introduction"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "INJ1,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "after"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\citet{newton1701}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "thebibliography"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "9"
+           }
+          ]
+         ]
+        },
+        {
+         "t": "SoftBreak"
+        },
+        {
+         "t": "Str",
+         "c": "I."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Newton,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "Scala"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "graduum"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "caloris,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "1701"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "BIBJ1."
+        }
+       ]
+      }
+     ]
+    ]
+   }
+  ],
+  "log": [
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amsmath.sty",
+    "source": "journal.tex",
+    "line": 2,
+    "column": 21,
+    "pretty": "Could not load include file amsmath.sty at journal.tex line 2 column 21"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "graphicx.sty",
+    "source": "journal.tex",
+    "line": 3,
+    "column": 22,
+    "pretty": "Could not load include file graphicx.sty at journal.tex line 3 column 22"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\journal{Journal of Warm Drinks}",
+    "source": "journal.tex",
+    "line": 4,
+    "column": 33,
+    "pretty": "Skipped '\\journal{Journal of Warm Drinks}' at journal.tex line 4 column 33"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\corref{cor1}",
+    "source": "journal.tex",
+    "line": 10,
+    "column": 34,
+    "pretty": "Skipped '\\corref{cor1}' at journal.tex line 10 column 34"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\ead{ada@example.org}",
+    "source": "journal.tex",
+    "line": 11,
+    "column": 22,
+    "pretty": "Skipped '\\ead{ada@example.org}' at journal.tex line 11 column 22"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\cortext[cor1]{Corresponding author CORJ1.}",
+    "source": "journal.tex",
+    "line": 12,
+    "column": 44,
+    "pretty": "Skipped '\\cortext[cor1]{Corresponding author CORJ1.}' at journal.tex line 12 column 44"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\affiliation[a]{organization={Northfield University AFFJ1}, city={Northfield}, country={UK}}",
+    "source": "journal.tex",
+    "line": 13,
+    "column": 93,
+    "pretty": "Skipped '\\affiliation[a]{organization={Northfield University AFFJ1}, city={Northfield}, country={UK}}' at journal.tex line 13 column 93"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\begin{keyword}",
+    "source": "journal.tex",
+    "line": 19,
+    "column": 16,
+    "pretty": "Skipped '\\begin{keyword}' at journal.tex line 19 column 16"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\end{keyword}",
+    "source": "journal.tex",
+    "line": 21,
+    "column": 14,
+    "pretty": "Skipped '\\end{keyword}' at journal.tex line 21 column 14"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\begin{frontmatter}",
+    "source": "journal.tex",
+    "line": 8,
+    "column": 20,
+    "pretty": "Skipped '\\begin{frontmatter}' at journal.tex line 8 column 20"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\end{frontmatter}",
+    "source": "journal.tex",
+    "line": 22,
+    "column": 18,
+    "pretty": "Skipped '\\end{frontmatter}' at journal.tex line 22 column 18"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\bibitem{newton1701}",
+    "source": "journal.tex",
+    "line": 28,
+    "column": 21,
+    "pretty": "Skipped '\\bibitem{newton1701}' at journal.tex line 28 column 21"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\begin{thebibliography}",
+    "source": "journal.tex",
+    "line": 27,
+    "column": 24,
+    "pretty": "Skipped '\\begin{thebibliography}' at journal.tex line 27 column 24"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\end{thebibliography}",
+    "source": "journal.tex",
+    "line": 29,
+    "column": 22,
+    "pretty": "Skipped '\\end{thebibliography}' at journal.tex line 29 column 22"
+   }
+  ]
+ }
+}

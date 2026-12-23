@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage[numbers]{natbib}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{algorithm,algpseudocode}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newcommand{\Tamb}{T_{\mathrm{a}}}
+
+\title{Thermal decay of coffee\thanks{Funded by a small grant THXL1.}}
+\author{Ada Quill\thanks{Northfield University AFFL1} \and Ben Okafor}
+\date{14 March 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We measured how fast coffee cools in four cup types ABSL1.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Newton described cooling \citep{newton1701}, and \citet{fourier1822} gave the heat
+equation \cite[p.~4]{newton1701}. \Cref{sec:methods} says how, \cref{fig:cup} shows the cup,
+\eqref{eq:newton} is the model and Table~\ref{tab:data} lists the rates.
+A note\footnote{Footnote words FNL1.} goes here.
+
+Words in \emph{emphasis EML1}, \textbf{bold BFL1}, \texttt{type TTL1}, \textsc{Small Caps SCL1},
+\underline{underlined ULL1} and \textcolor{red}{red words RCL1}. The room was at \SI{20}{\celsius} SIL1
+and the run took \num{1.5e3} seconds NUML1. See \url{https://example.org} and
+\href{https://example.org}{the project page HRL1}.
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Setup}
+
+\paragraph{Cups PHL1} We used four cups.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{cup.png}
+  \caption{The cup we used CAPL1.}
+  \label{fig:cup}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\linewidth]{a.png}
+    \caption{Left cup SUBL1}\label{fig:a}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\linewidth]{b.png}
+    \caption{Right cup SUBL2}\label{fig:b}
+  \end{subfigure}
+  \caption{Two cups side by side PAIRL1.}
+  \label{fig:pair}
+\end{figure}
+
+\begin{table}[h]
+  \centering
+  \caption{Measured rates TCAPL1.}
+  \label{tab:data}
+  \begin{tabular}{lrr}
+    \toprule
+    Cup & $T_0$ & $k$ \\
+    \midrule
+    \multirow{2}{*}{Steel MRL1} & 90 & 0.02 \\
+                                & 85 & 0.03 \\
+    \multicolumn{2}{c}{Spanned MCL1} & 0.04 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The model is
+\begin{equation}
+  T(t) = \Tamb + (T_0 - \Tamb)\, e^{-kt}
+  \label{eq:newton}
+\end{equation}
+and
+\begin{align}
+  a &= b \label{eq:a} \\
+  c &= d \nonumber
+\end{align}
+
+\begin{theorem}[Decay THL1]\label{thm:decay}
+Every cup cools toward the room THL2.
+\end{theorem}
+
+\begin{proof}
+The proof words PRL1.
+\end{proof}
+
+\begin{definition}
+A cup is insulated when DFL1.
+\end{definition}
+
+\begin{itemize}[noitemsep]
+  \item First item ITL1
+  \item Second item ITL2
+  \begin{enumerate}[label=(\alph*)]
+    \item Nested item ENL1
+  \end{enumerate}
+\end{itemize}
+
+\begin{description}
+  \item[Term DTL1] Description words DDL1.
+\end{description}
+
+\begin{quote}
+Quoted words QUL1.
+\end{quote}
+
+\begin{lstlisting}[language=Python, caption={Fitting code CCL1}]
+def fit(t): return t  # CODEL1
+\end{lstlisting}
+
+\begin{verbatim}
+verbatim words VBL1
+\end{verbatim}
+
+\begin{algorithm}
+  \caption{Fit the rate ALL1}
+  \begin{algorithmic}
+    \State $x \gets 0$ \Comment{start ALSL1}
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{center}
+Centred words CEL1.
+\end{center}
+
+\noindent\begin{minipage}{0.4\textwidth}
+Words in a minipage MPL1.
+\end{minipage}
+
+\section*{Acknowledgements}
+Thanks ACKL1.
+
+\appendix
+\section{Extra}\label{app:extra}
+Appendix words APL1.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

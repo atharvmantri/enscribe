@@ -1,0 +1,596 @@
+{
+ "pandoc": "3.10",
+ "from": "quarto.lua-smart",
+ "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "source-sha256": "3a255591290e31708a8af1661193c1eee74afdc03140cd95d09a379cf5725016",
+ "included-sha256": {
+  "sections/child.Rmd": "86964e45bc91c4a7ab035bdcaa98a962cfefd5bf0d04fa58c941cb15b061a6d8"
+ },
+ "pieces-sha256": "3a9fd54e35b00d33c4b5a49ea6aab0e5a57c0203f9a13c7baeea00a946c772fb",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "author": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Ada"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Quill"
+     }
+    ]
+   },
+   "output": {
+    "t": "MetaMap",
+    "c": {
+     "html_document": {
+      "t": "MetaMap",
+      "c": {
+       "number_sections": {
+        "t": "MetaBool",
+        "c": true
+       },
+       "toc": {
+        "t": "MetaBool",
+        "c": true
+       }
+      }
+     }
+    }
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "plain"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "R"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Markdown"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "report"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "data",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Data"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Table",
+    "c": [
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "(#tab:cups)"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Cups"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "and"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "their"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "rates"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TCAPR3."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "t": "AlignDefault"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ],
+      [
+       {
+        "t": "AlignRight"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Cup"
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Rate"
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       0,
+       [],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Steel"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "CELLR3"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.02"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      []
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "See"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Table"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(tab:cups)."
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "echo=FALSE, results='asis'"
+       ]
+      ]
+     ],
+     "cat(\"Printed by code ASISR3\")"
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "<table>"
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "<tr>"
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "<td>"
+    ]
+   },
+   {
+    "t": "Plain",
+    "c": [
+     {
+      "t": "Str",
+      "c": "An"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "HTML"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "table"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cell"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "HTMLR3"
+     }
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "</td>"
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "</tr>"
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "</table>"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Math",
+         "c": [
+          {
+           "t": "DisplayMath"
+          },
+          "\\begin{align}\na &= b \\label{eq:ab} \\\\\nc &= d \\label{eq:cd}\n\\end{align}"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Equations"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(eq:ab)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(eq:cd)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "ALIGNR3."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "a-child-section",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "A"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "child"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "section"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "from"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "child"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "document"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "CHILDR3."
+     }
+    ]
+   }
+  ],
+  "log": []
+ }
+}

@@ -1,0 +1,178 @@
+---
+title: "Thermal decay of coffee in insulated cups"
+subtitle: "A field study SUBQ1"
+author:
+  - name: Ada Quill
+    affiliations:
+      - name: Northfield University AFFQ1
+        department: Physics
+    email: ada@example.org
+    orcid: 0000-0002-1825-0097
+    corresponding: true
+  - name: Ben Okafor
+    affiliations:
+      - name: Southmere Institute AFFQ2
+date: 2026-03-14
+abstract: |
+  We measured how fast coffee cools in **four** cup types. ABSQ1
+keywords: [heat transfer KWQ1, insulation]
+bibliography: refs.bib
+number-sections: true
+toc: true
+lang: en-GB
+format:
+  html:
+    code-fold: true
+  pdf:
+    documentclass: article
+execute:
+  echo: false
+crossref:
+  fig-prefix: Fig.
+---
+
+# Introduction {#sec-intro}
+
+Newton described cooling [@newton1701], and @fourier1822 gave the heat equation [see @newton1701, p. 4; @fourier1822].
+Fourier's book [-@fourier1822] is long.
+A short note^[Inline note words FNQ1.] and a longer one.[^long]
+Methods are in @sec-methods, and the main result is @thm-decay.
+
+[^long]: First paragraph of the long note FNQ2.
+
+    Second paragraph of the long note FNQ3.
+
+Words in [small capitals SCQ1]{.smallcaps}, [a highlight HLQ1]{.mark}, [underlined ULQ1]{.underline},
+~~struck words SKQ1~~, H~2~O and x^2^, and a [link LKQ1](https://quarto.org "Link title LTQ1").
+
+# Methods {#sec-methods}
+
+## Cups
+
+![The cup we used CAPQ1.](cup.png){#fig-cup width=60% fig-alt="A brown cup ALTQ1."}
+
+::: {#fig-pair layout-ncol=2}
+
+![Left cup SUBQ2](a.png){#fig-a}
+
+![Right cup SUBQ3](b.png){#fig-b}
+
+Two cups side by side PAIRQ1.
+:::
+
+@fig-cup shows the cup, and @fig-a shows one of the pair in @fig-pair.
+
+| Cup | Start (°C) | Rate |
+|:----|----------:|-----:|
+| Steel CELLQ1 | 90 | 0.02 |
+| Paper | 85 | 0.03 |
+
+: Measured rates TCAPQ1. {#tbl-data}
+
+@tbl-data lists the rates.
+
+```{r}
+#| label: fig-curve
+#| fig-cap: "Cooling curves CAPQ2."
+plot(times, temps)
+```
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "The fitted model TCAPQ2."
+knitr::kable(fit)
+```
+
+The model is
+
+$$
+T(t) = T_a + (T_0 - T_a)\,e^{-kt}
+$$ {#eq-newton}
+
+where $k$ is the rate; see @eq-newton and @fig-curve.
+
+::: {.callout-note title="Note title CTQ1"}
+Callout words CWQ1.
+:::
+
+::: {.callout-tip collapse="true"}
+## Tip heading CTQ2
+Tip words CWQ2.
+:::
+
+::: {#thm-decay}
+## Decay THQ1
+Every cup cools toward the room THQ2.
+:::
+
+::: {.proof}
+The proof words PRQ1.
+:::
+
+3. Third item OLQ1
+4. Fourth item OLQ2
+   - nested bullet NBQ1
+
+Term DTQ1
+: Definition words DDQ1
+
+- [ ] An open task TKQ1
+- [x] A done task TKQ2
+
+> Quoted words BQQ1.
+>
+> --- An author ATQ1
+
+```{.python filename="fit.py"}
+def fit(t): return t  # CODEQ1
+```
+
+#### A deep heading H4Q1
+
+Words under the deep heading.\
+After a hard break HBQ1.
+
+| Line block words LBQ1
+|     indented line LBQ2
+
+::: {.panel-tabset}
+## Tab one TABQ1
+First tab words TWQ1.
+
+## Tab two TABQ2
+Second tab words TWQ2.
+:::
+
+::: {.column-margin}
+Margin words MGQ1.
+:::
+
+Words with an aside [Aside words ASQ1]{.aside}.
+
+{{< pagebreak >}}
+
+```{mermaid}
+flowchart LR
+  A[Hot MMQ1] --> B[Cold]
+```
+
+::: {.content-visible when-format="html"}
+Web only words HVQ1.
+:::
+
+::: {.content-visible when-format="pdf"}
+Print only words PVQ1.
+:::
+
+<!-- A comment the author keeps -->
+
+***
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Extra tables {.appendix}
+
+Appendix words APQ1.
