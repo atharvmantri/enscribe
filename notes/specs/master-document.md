@@ -202,8 +202,9 @@ fails). An `<include>` opens nothing, so its marker stands alone.
 kinds of entry: `could not load <section src=missing.emd> (resolved "ch/missing.emd"): no such
 file or directory` — the tag and path as the author wrote them (the path bare, quoted only where a
 bare value could not hold it), the path they resolved to inside
-the document when it differs, then the reason. The marker on the page never shows a path from the
-author's computer (a built page is published); the terminal message may.
+the document when it differs, then the reason. Neither the marker on the page nor the terminal
+message shows a path from the author's computer or Node's code for the failure: the reason is the
+plain one every reader gives (`principles.md`, "A file that cannot be read is said in plain words").
 The same file included at **two different sites** is *not* a cycle and is legal — pure substitution
 means it reads exactly as if its text were typed at both places (each splice is independent; ids
 duplicated by double inclusion are handled by the ordinary duplicate-id diagnostics, not by the

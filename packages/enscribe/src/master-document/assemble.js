@@ -33,6 +33,7 @@ import { isEnscribeTag } from '../core/tag.js';
 import { composeRel, dirOf } from '../core/paths.js';
 import { QUOTED_VALUE } from '../core/quoted-value.js';
 import { placesSpliced } from '../core/content-places.js';
+import { readFailureReason } from '../core/read-failure.js';
 import { BOOK_PART_SHORTHANDS } from '../interpreter/plugins/normalize-to-canonical.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
 import { SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
@@ -325,19 +326,6 @@ function asWritten(src) {
   return src.includes('"') ? `'${src}'` : `"${src}"`;
 }
 
-// The reason a file could not be read, in words that hold no path from the author's computer. A Node
-// file-system error names the absolute path it tried (`ENOENT: no such file or directory, open
-// '/home/…'`), so its plain description is kept and the path is not (#574; master-document.md
-// §Recursion and cycles, "A file that cannot be read"). Other readers' reasons — the browser's
-// `HTTP 404 Not Found`, an editor's in-memory map — carry no such path.
-function readFailureReason(err) {
-  const message = String(err?.message ?? err);
-  if (typeof err?.path === 'string' && err.path !== '') {
-    const plain = /^[A-Z][A-Z0-9_]*: ([^,]+)/.exec(message);
-    return plain ? plain[1] : message.split(err.path).join('…');
-  }
-  return message;
-}
 
 // A visible `__include-error` marker node (rendered by includeErrorHandler as a
 // role=alert block, the asset/library error family's shape). Emitted from the

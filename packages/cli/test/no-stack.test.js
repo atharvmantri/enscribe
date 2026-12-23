@@ -2,7 +2,7 @@
 //
 // Two complementary nets:
 //   (1) SOURCE-GREP (regression net): the swept CLI files never reintroduce a bare `throw new Error(`
-//       (must be CliError → one clean line) or a bare writeFileSync/cpSync (must route through the
+//       (the command's own failures are CliErrors, which name the remedy) or a bare writeFileSync/cpSync (must route through the
 //       shared guarded writer in lib/safe-write.js). Cheap, and it fires the moment a new write site
 //       is added ungarded.
 //   (2) BEHAVIORAL: every command that writes with `-o` is driven at an UNWRITABLE destination and must
@@ -12,6 +12,7 @@ import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 
@@ -74,6 +75,39 @@ export function run_tests() {
         assert.ok(noStack(r.err), `${label}: NO raw Node stack ( at / node:fs) leaks`);
       }
       console.log(`PASS: #413 no-stack (behavioral) — ${cases.length} -o write paths fail cleanly with no leaked stack`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // ── (3) #579: an error the command did not make itself is one line, and output cut short ends quietly ──
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-nostack-'));
+    try {
+      // An importer's own error (a JATS book, which import-jats does not read yet) reaches the command's catch
+      // as a plain Error, not a CliError: the run says its message, once, and nothing else.
+      const book = join(dir, 'shelf.xml');
+      writeFileSync(book, '<?xml version="1.0" encoding="UTF-8"?>\n<book><book-meta><book-title-group><book-title>Shelf</book-title>'
+        + '</book-title-group></book-meta><book-body><book-part book-part-type="chapter"><body><p>Tea keeps in a dry tin.</p>'
+        + '</body></book-part></book-body></book>\n');
+      const r = invoke(['import-jats', book]);
+      assert.equal(r.code, 1, 'import-jats of a book: exits 1');
+      assert.equal(r.err, 'enscribe: JATS import: <book> (BITS) import is not yet supported (article only)\n',
+        `import-jats of a book: one line, what happened, no stack (got: ${JSON.stringify(r.err.slice(0, 200))})`);
+
+      // Whoever reads the output stops after its first line: the command stops writing, says nothing, exits 0.
+      const doc = join(dir, 'tea.emd');
+      writeFileSync(doc, '<meta title="Tea" />\n\n' + Array.from({ length: 4000 }, (_, i) => `Cup ${i} of green tea steeps for two minutes.`).join('\n\n') + '\n');
+      const bin = join(__dirname, '..', 'bin', 'enscribe.js');
+      // The page is far longer than a pipe holds (64 KB), so the reader's leaving makes a write fail with EPIPE.
+      const whole = spawnSync(process.execPath, [bin, 'render', doc], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+      assert.ok(whole.status === 0 && whole.stdout.length > 4 * 65536, `the whole page is longer than four pipe buffers (got ${whole.stdout.length} bytes)`);
+      // The paths go in as the script's own arguments, so no character of a folder's name can change the command.
+      const cut = spawnSync('bash', ['-c', 'set -o pipefail; "$1" "$2" render "$3" | head -c 10 > /dev/null', 'cut', process.execPath, bin, doc],
+        { encoding: 'utf8', timeout: 120000 });
+      assert.ok(noStack(cut.stderr) && !/EPIPE/.test(cut.stderr), `render | head: no stack and no EPIPE (got: ${JSON.stringify(cut.stderr.slice(0, 200))})`);
+      assert.equal(cut.status, 0, `render | head: the command exits 0 (got ${cut.status})`);
+      console.log('PASS: #579 no-stack — an importer\'s error is one line; output cut short by its reader ends quietly');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

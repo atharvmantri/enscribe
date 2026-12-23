@@ -87,8 +87,8 @@ With it:
   next press tries again. A page opened from a folder on the disk cannot fetch them, and the status says that.
 - **It is the one control and the one editor.** The page's own content moves beside the source, as it stands. A
   changed page is rendered as a live website renders it, and its links are written as the built site's addresses.
-  So a change that is undone gives back the page as it was built. (Only the words about a file that was not there may
-  differ: what is published never names a folder of the author's computer, #574.)
+  So a change that is undone gives back the page as it was built, the words about a file that was not there
+  included: both say the reason in plain words, with no folder of the author's computer (principles.md).
 - **A change stays in the browser tab (#469).** The tab's own storage holds one entry for each changed page, under the
   page's address: its source as the reader has it, and the page as the engine last drew it. It is written with every
   change, and again when the page has been drawn, so whichever way the reader leaves, nothing is left to be done then. A
