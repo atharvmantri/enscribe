@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { sayTip } from '../src/core/markdown-forms.js';
 
 const processor = buildEnscribePipeline();
 
@@ -109,6 +110,59 @@ export async function run() {
     assert.deepEqual(tipsOf('```{.python #b}\nx = 1\n```\n', 'fence-braces').map((m) => m.text),
       ['Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```{.python #b} gives the code the language {.python and the id b}. Write ```python #b.']);
     assert.deepEqual(tipsOf('```python\nx = 1\n```\n', 'fence-braces'), [], 'a fence with a word of its own gets no tip');
+  });
+
+  // ── What the review found (the tips read the gate's tree, once per kind; idioms.md) ──────────────────
+  const said = (source, rule) => tipsOf(source, rule).map((m) => [m.text, m.line, m.column]);
+  check('a form is quoted as typed, at its own place, even after a picture and an apostrophe', () => {
+    assert.deepEqual(said('See ![a cup](cup.png) and [Smith\'s site](https://a.example).\n', 'markdown-as-typed'), [
+      ['Enscribe does not read Markdown pictures, so ![a cup](cup.png) shows as typed. Write <fig src=cup.png | a cup>.', 1, 5],
+      ['Enscribe does not read Markdown links, so [Smith\'s site](https://a.example) shows as typed. Write <a https://a.example | Smith\'s site>.', 1, 27],
+    ]);
+  });
+  check('the page\'s copies of the author\'s words are not counted: a contents list, a margin note', () => {
+    assert.deepEqual(said('<config toc />\n\n# Results[^1]\n\n[^1]: The note.\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown footnotes, so [^1] and its line [^1]: The note. show as typed. Write the note where it belongs: <^ The note.>.']);
+    assert.deepEqual(said('<config note-position=margin />\n\nA claim.<^ See [a](https://x.example).>\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown links, so [a](https://x.example) shows as typed. Write <a https://x.example | a>.']);
+  });
+  check('quotes stay as typed: a named link\'s title, a footnote\'s line', () => {
+    assert.deepEqual(said('See [my site][site].\n\n[site]: https://example.com "The site"\n', 'markdown-as-typed'),
+      [['Enscribe does not read Markdown\'s named links, so the line [site]: https://example.com "The site" shows as typed. Write the address where the link stands: <a https://example.com | …>.', 3, 1]]);
+    assert.deepEqual(said('A claim.[^1]\n\n[^1]: Smith\'s "classic" study.\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown footnotes, so [^1] and its line [^1]: Smith\'s "classic" study. show as typed. Write the note where it belongs: <^ Smith\'s "classic" study.>.']);
+  });
+  check('an emphasis inside the words does not hide the form: its words are read', () => {
+    assert.deepEqual(said('See [*Nature*](https://nature.com).\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown links, so [Nature](https://nature.com) shows as typed. Write <a https://nature.com | Nature>.']);
+    assert.deepEqual(said('A claim.[^1]\n\n[^1]: See *Nature* 2020.\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown footnotes, so [^1] and its line [^1]: See Nature 2020. show as typed. Write the note where it belongs: <^ See Nature 2020.>.']);
+  });
+  check('a picture inside a link, and an address with parentheses, are read whole', () => {
+    assert.deepEqual(said('[![CI](badge.svg)](ci.html)\n', 'markdown-as-typed').map(([t]) => t), [
+      'Enscribe does not read Markdown links, so [![CI](badge.svg)](ci.html) shows as typed. Write <a ci.html | ![CI](badge.svg)>.',
+      'Enscribe does not read Markdown pictures, so ![CI](badge.svg) shows as typed. Write <fig src=badge.svg | CI>.',
+    ]);
+    assert.deepEqual(said('See [Mercury](https://en.wikipedia.org/wiki/Mercury_(planet)).\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown links, so [Mercury](https://en.wikipedia.org/wiki/Mercury_(planet)) shows as typed. Write <a https://en.wikipedia.org/wiki/Mercury_(planet) | Mercury>.']);
+  });
+  check('every tip is said once in a file: the braces and the label with the count, an HTML tag on its first warning', () => {
+    const braces = said('```{r}\na\n```\n\n```{r}\nb\n```\n\n```{r}\nc\n```\n', 'fence-braces').map(([t]) => t);
+    assert.deepEqual(braces, ['Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```{r} gives the code the language {r}. Write ```r. (and 2 more in this file)']);
+    const labels = said('<$$ \\label{a} x $$>\n\n<$$ \\label{b} y $$>\n', 'label-inside').map(([t]) => t);
+    assert.deepEqual(labels, ['In Enscribe a label goes on the tag, not inside the mathematics, so \\label{a} is not a label. Write <$$ #a | … $$>. (and 1 more in this file)']);
+    assert.deepEqual(said('A <img src="a.png"> and <img src="b.png">.\n', 'unknown-tag').map(([t]) => t),
+      ['unknown tag <img>. Enscribe\'s tag for a picture is <fig>: <fig src=a.png | …>.', 'unknown tag <img>']);
+  });
+  check('what a tip suggests is escaped as Enscribe reads it; an escaped bracket gets no tip', () => {
+    assert.deepEqual(said('A claim.[^1]\n\n[^1]: Wilcoxon, p > 0.05.\n', 'markdown-as-typed').map(([t]) => t),
+      ['Enscribe does not read Markdown footnotes, so [^1] and its line [^1]: Wilcoxon, p > 0.05. show as typed. Write the note where it belongs: <^ Wilcoxon, p \\> 0.05.>.']);
+    assert.deepEqual(said('See \\[a\\](https://x.example).\n', 'markdown-as-typed'), []);
+  });
+  check('no braces tip for Pandoc\'s raw block; no tip for words in an attribute; a stand-in file is no fault', () => {
+    assert.deepEqual(said('```{=html}\n<b>x</b>\n```\n', 'fence-braces'), []);
+    assert.deepEqual(said('Some <span title="see [1](https://a.example)">x</span>.\n', 'markdown-as-typed'), []);
+    assert.doesNotThrow(() => sayTip({ data: {}, message() {} }, 'link', 'Some `words`.', undefined, 'enscribe:markdown-as-typed'));
   });
 
   if (failed) throw new Error(`markdown-tips: ${failed} check(s) failed`);
