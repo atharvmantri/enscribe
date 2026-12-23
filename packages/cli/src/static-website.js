@@ -10,21 +10,21 @@
 // asset side of a build, so the enscribe package stays browser-safe.
 //
 // RENDER MODEL (#300 slice 2 — COMPOSITION, replacing the #278 per-page-isolated model): the site is built
-// by COMPOSITION over a merged site cross-ref registry — NOT by flattening every page to one page-scope
+// by COMPOSITION over a merged site cross-reference registry — NOT by flattening every page to one page-scope
 // assembly (the synthetic-`<book>` flatten the live SPA once used; removed in #320 — both surfaces now
 // compose), and NOT by the per-page-ISOLATED render that bypassed the site registry (the #300 regression:
 // a cross-page `<xref>` could not resolve, since each page was a separate pass). Two numbering/render phases,
 // then a framing pass.
 // PHASE 1 numbers each page in its OWN native
 // scope — an article as an article, a book as a book (assembleAndNumber/prepareBook) — and harvests its
-// cross-ref registry, MERGING every anchor into ONE site registry (anchor → its NATIVE number + the
+// cross-reference registry, MERGING every anchor into ONE site registry (anchor → its NATIVE number + the
 // page/chapter-page that owns it). PHASE 2 renders each page NATIVELY through the SAME shared per-document
 // path the CLI single-document build uses (renderArticleDocument for an article, assembleAndNumber +
 // publishBookPageBodies for a book), with the page's numbering registry pre-seeded to a read-through over the
 // site registry — so a cross-page `<xref>` resolves to its target's native number — then rewrites the outbound
-// ref href to the owning page's file. Each page is framed by the ONE static website shell
+// cross-reference href to the owning page's file. Each page is framed by the ONE static website shell
 // (composeWebsiteShellPage, #295). Nothing is flattened: books keep book numbering, articles keep article
-// numbering, and cross-page refs resolve in every direction. A website page passes only assetsDir, keeping
+// numbering, and cross-page cross-references resolve in every direction. A website page passes only assetsDir, keeping
 // its embed/dsl at the library defaults (a multi-page site does not inline KaTeX CSS into every page).
 
 import { CliError } from './lib/cli-error.js';
@@ -410,7 +410,7 @@ function firstParagraphText(contentHtml) {
   const edges = [...html.matchAll(TAGS)].filter((m) => m[3] === 'p');
   if (edges.length < 2) return '';
   let text = html.slice(edges[0].index + edges[0][0].length, edges[1].index)
-    .replace(TAGS, '')                                         // strip inline tags (ref/cite anchors, emphasis, …)
+    .replace(TAGS, '')                                         // strip inline tags (cross-reference/cite anchors, emphasis, …)
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ').trim();
@@ -684,8 +684,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     { title: masterTitle, icon: brandIconRel ? (/^(?:[a-z][a-z0-9+.-]*:)/i.test(brandIconRel) ? brandIconRel : `${up}${brandIconRel}`) : null, firstSlug: homeSlug, classes: brandClasses }, entries, buildShellActions({ repoUrl, settings: true, modes: hasEditor }));
 
 
-  // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-ref
-  //    registry, MERGE into one SITE registry, then render each page natively and resolve cross-page refs
+  // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-reference
+  //    registry, MERGE into one SITE registry, then render each page natively and resolve cross-page cross-references
   //    against the merge. NOTHING is flattened: a book keeps book numbering (a figure is "3.2"), an article
   //    keeps article numbering; an <xref @id> across pages reads the target's NATIVE number + links to the
   //    page (or book chapter-page) it renders on. (Replaces the per-page-ISOLATED render that bypassed the
@@ -693,7 +693,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //    both surfaces share this one composition core.)
   const destPrefixOf = (slug) => { const np = navPathOf.get(slug) ?? slug; return np === '' ? '' : `${np}/`; };
 
-  // PHASE 1 (website.md) — number every page natively, harvest, MERGE into one site cross-ref registry, and
+  // PHASE 1 (website.md) — number every page natively, harvest, MERGE into one site cross-reference registry, and
   // build the read-through SEED Phase 2 consumes. The composition is the BROWSER-PURE core
   // (master-document/compose-site.js, the live #300 step 1, #324) — this static build is now just one caller
   // of it; a later live caller is the other. The static side injects its readFileSync-based assembleAndNumber
@@ -708,7 +708,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     warn: (m) => warnings.push(m),
   });
 
-  // #404 routing invariant: a cross-page ref whose owner page is not among the emitted pages routes to
+  // #404 routing invariant: a cross-page cross-reference whose owner page is not among the emitted pages routes to
   // the graceful NOT-FOUND view — never the old silent bare `#anchor` (point 3). `needsNotFound` triggers
   // the lazy emission of one `not-found/` page after the render loop (so a healthy site — every owner
   // emitted — is byte-identical, no not-found page written). The URL is a pure function of ownership +
@@ -733,7 +733,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   };
 
   // PHASE 2 — render each page NATIVELY (book/article scope intact) with the read-through pre-seeded, then
-  // rewrite OUTBOUND cross-page ref hrefs to the owning page's file. (Per-page render options stay at the
+  // rewrite OUTBOUND cross-page cross-reference hrefs to the owning page's file. (Per-page render options stay at the
   // library default dslMode 'skip'; the page shell delivers the diagram runtime — #298.)
   const rendered = [];                 // [{ outPath, slug, title, content, editor } | { outPath, slug, page }]
   const files = new Map();             // #719: what is written beside the pages for their editors
@@ -747,7 +747,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     for (const a of colocatedAssets) shippedAssetDests.add(a.to); // seed BEFORE the audit (no dup ships)
     try {
       if (isBook) {
-        // Re-number with the read-through seeded so the book's OUTBOUND cross-page refs resolve to native
+        // Re-number with the read-through seeded so the book's OUTBOUND cross-page cross-references resolve to native
         // numbers (the assembler warnings were already collected in Phase 1, so suppress them here). The
         // authored `<a {slug}>` resolver (#318) rides the SAME file.data: the engine resolves the markers
         // in-tree as publishBookPageBodies stringifies each chapter. Every chapter page sits at the book's
@@ -782,7 +782,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             rendered.push({ outPath, slug, page: entry.page });   // cover-OFF redirect — hosted as-is
           } else {
             // WITHIN-book cross-chapter hrefs are already `chapter.html#id` (publishBookPageBodies), so only
-            // OUTBOUND cross-page refs (still bare `#anchor`) rewrite; pass this chapter-page's own owner key
+            // OUTBOUND cross-page cross-references (still bare `#anchor`) rewrite; pass this chapter-page's own owner key
             // so its OWN anchors stay intra-page. (Authored `<a {slug}>` links were already resolved in-tree
             // during the stringify above — #318.)
             const body = rewriteCrossPageHrefs(entry.body, bookFnameOwner.get(outPath), {
@@ -805,7 +805,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         // STANDALONE single-article build is a separate call site (cli.js) and is unaffected — it keeps
         // embed:true → inline self-contained assets.)
         // Authored `<a {slug}>` links resolve in-tree during this render — the resolver rides file.data
-        // alongside the read-through seed (#318); the bare-`#anchor` cross-page refs rewrite after (a
+        // alongside the read-through seed (#318); the bare-`#anchor` cross-page cross-references rewrite after (a
         // disjoint href set — slug links carry a path URL, never `href="#…"` — so the order is immaterial).
         // #402: each page renders on its own vfile (path = the page's source file), reported
         // through the seam as it completes — channel 1's per-document granularity. #415: the
@@ -846,7 +846,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     assets.push(...colocatedAssets);
   }
 
-  // #404 routing invariant, point 3 (lazy emission): if any cross-page ref routed to the not-found view,
+  // #404 routing invariant, point 3 (lazy emission): if any cross-page cross-reference routed to the not-found view,
   // emit ONE `not-found/` page so that route resolves to a real, explicable landing — the same view the
   // live `?page=` router already renders (notFoundViewHtml, single-sourced). Added to `rendered` BEFORE
   // the framing pass, so it is framed in the universal shell like any other page. A healthy site (every

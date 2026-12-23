@@ -27,10 +27,10 @@
 //   that are content"), and it is written inside the head as `<theorem-name>` (one per kind, as the head itself is
 //   `<theorem-label>`), never in the body and never as an attribute.
 //
-// HANDLER SHAPE: prepend label span + non-breaking-space-equivalent
-// (regular space) to the converted body content, emit as the custom
-// element matching the source tagname (preserves the source-intent
-// distinction — `<theorem>` vs `<lemma>` vs etc. in the eHTML output).
+// HANDLER SHAPE: prepend the label element (`<theorem-label>`, one per kind)
+// and a space to the converted body content, emit as the custom element
+// matching the source tagname (preserves the source-intent distinction —
+// `<theorem>` vs `<lemma>` vs etc. in the eHTML output).
 
 import { mapAttributes } from '../../core/map-attributes.js';
 import { htmlEmit, aggregateHtmlProps } from '../lib/html-emit.js';
@@ -90,14 +90,23 @@ function statementLabel(state, node, prefix, number) {
 const prefixOf = (tagname) => THEOREM_PREFIXES.get(tagname) ?? tagname;
 
 /**
- * Every label element statementLabel makes, one for each statement the vocabulary names (its category
- * `theorem-family`): the one source of which elements are statement labels. The stylesheet's rule for them is made
- * from it (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page formatter
- * keeps them in a line of text (format-html.js).
+ * Every statement the vocabulary names (its category `theorem-family`), with the word its label prints and the label
+ * element statementLabel makes for it: the one source of which elements are statements and statement labels. The
+ * render-quality checks of statements read it (test/coverage/predicate-harness.mjs, RQ-THM-M1 and RQ-THM-M2).
+ *
+ * @type {ReadonlyArray<{ kind: string, word: string, label: string }>}
+ */
+export const STATEMENTS = Object.freeze([...tagnamesInCategory('theorem-family')]
+  .map((kind) => Object.freeze({ kind, word: prefixOf(kind), label: labelElementOf(prefixOf(kind)) })));
+
+/**
+ * Every label element statementLabel makes, one for each statement (STATEMENTS). The stylesheet's rule for them is
+ * made from it (scripts/gen-label-rule.mjs; frameable.md, "Every exhibit's label has one look"), and the page
+ * formatter keeps them in a line of text (format-html.js).
  *
  * @type {ReadonlyArray<string>}
  */
-export const STATEMENT_LABELS = Object.freeze([...new Set([...tagnamesInCategory('theorem-family')].map((tagname) => labelElementOf(prefixOf(tagname))))].sort());
+export const STATEMENT_LABELS = Object.freeze([...new Set(STATEMENTS.map((s) => s.label))].sort());
 
 /**
  * Theorem-family handler. Dispatched via HANDLER_REGISTRY when any of the

@@ -59,7 +59,7 @@ function renderXref() {
 // `<appendix src>`). The assembler resolves them exactly as it does `<section src>`;
 // the pipeline then structures the assembled tree as a `<book>` with front/body/back.
 // Proves: book detection survives assembly, parts route by type, and per-chapter
-// numbering + cross-chapter refs resolve over the one assembled tree.
+// numbering + cross-chapter cross-references resolve over the one assembled tree.
 function renderBookMaster() {
   const proc = buildEnscribePipeline({});
   const warnings = [];
@@ -226,7 +226,7 @@ export function run_tests() {
   // ── slice 2: cross-file numbering + cross-references (#190) ──────────────────
   // The existing tree-based numbering and xref-resolution plugins run over the
   // ONE assembled tree (the assembler stitches all children into it before the
-  // pipeline runs), so numbers run continuously across files and refs resolve to
+  // pipeline runs), so numbers run continuously across files and cross-references resolve to
   // targets wherever they live. This fixture proves that across three children.
   {
     const { html: xref, warnings } = renderXref();
@@ -253,7 +253,7 @@ export function run_tests() {
       'cross-file: third section numbered 3');
     console.log('PASS: #190 slice 2 — sections number continuously across child files (master <config>)');
 
-    // Cross-file cross-REFERENCES resolve to the target's number wherever the
+    // Cross-file cross-references resolve to the target's number wherever the
     // target lives: backward, forward (target in a LATER file), and to a section.
     assert.ok(xref.includes('<a href="#fig:alpha" class="xref">figure 1</a>'),
       'cross-file: a <xref> in beta.emd resolves BACKWARD to the figure in alpha.emd');
@@ -265,13 +265,13 @@ export function run_tests() {
       'cross-file: a <xref> resolves to a SECTION that lives in another file');
     console.log('PASS: #190 slice 2 — cross-references resolve across file boundaries (backward, forward, section)');
 
-    // Unresolved cross-ref still renders (always-renders) as a visible marker.
+    // Unresolved cross-reference still renders (always-renders) as a visible marker.
     assert.ok(xref.includes('class="xref-error"') && xref.includes('??xref: fig:missing??'),
       'cross-file: an unresolved <xref> renders a visible error marker, not a crash');
     // The well-formed master assembles with no assembler diagnostics.
     assert.equal(warnings.length, 0,
       `cross-file: no assembler warnings for the well-formed master (got: ${warnings.join('; ')})`);
-    console.log('PASS: #190 slice 2 — unresolved cross-ref renders visibly; clean assembly');
+    console.log('PASS: #190 slice 2 — unresolved cross-reference renders visibly; clean assembly');
   }
 
   // ── Slice B: a multi-file BOOK master assembles into one <book> ─────────────
@@ -311,7 +311,7 @@ export function run_tests() {
     assert.ok(book.includes('Guest Contributor'), 'a chapter child\'s loose <author> assembles as per-chapter authorship');
     console.log('PASS: Slice B — child bodies load; pipe title overrides child title; per-chapter author');
 
-    // ── per-chapter numbering + cross-chapter ref over the one assembled tree ──
+    // ── per-chapter numbering + cross-chapter cross-reference over the one assembled tree ──
     // Chapter 2's first figure is 2.1 (renumbered from one per chapter), NOT 2.
     assert.ok(/Figure 1\.1\./.test(book) && /Figure 2\.1\./.test(book),
       'figures number per-chapter: chapter 1 → 1.1, chapter 2 → 2.1');

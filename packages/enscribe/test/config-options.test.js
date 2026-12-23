@@ -55,7 +55,7 @@ export function run() {
     console.log('PASS: config: number-equations=false suppresses the equation number');
   }
 
-  // --- hoverPreviewMode: ONE switch for footnote / ref / cite previews ---
+  // --- hoverPreviewMode: ONE switch for footnote / cross-reference / cite previews ---
   {
     const noteSrc = 'Body text.<note | The note body.>';
     const inline = processHtml(noteSrc, { hoverPreviewMode: 'inline' });
@@ -75,7 +75,7 @@ export function run() {
   // The document of #499 §3: an unlabelled equation, then a labelled one, then a reference.
   const issueDoc = (configLine) => `${configLine}\n\n<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>\n\nSee <xref @eqn:x>.\n`;
 
-  // --- no setting: one number, (1), on the labelled equation; the ref reads "equation 1". The retired
+  // --- no setting: one number, (1), on the labelled equation; the cross-reference reads "equation 1". The retired
   //     word `labeled` (#499), and its spelling `labelled`, mean exactly that, silently ---
   {
     const pages = [];

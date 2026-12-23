@@ -110,7 +110,7 @@ export function minipageScopeSlug(node) {
 //   __xref-error
 // (and an authored <a> whose kwargs.href is `#` and a box-local id: qualifyScopeIds, below)
 // A reference is qualified only when its target is DEFINED in this box (the localIds gate),
-// so an OUTBOUND ref to a document label is left bare — the one-way seal.
+// so an OUTBOUND cross-reference to a document label is left bare — the one-way seal.
 const REF_KWARG_BY_TAG = {
   '__note-marker': 'noteId',
   '__note-list-item': 'refId',
@@ -126,14 +126,14 @@ const REF_KWARG_BY_TAG = {
  * boxes in the assembled document. Acting on the structured mdast — not the serialized HTML —
  * means a `<table>`/`<csv>` colon-id is qualified on `node.id` (so the handler bakes the
  * qualified id straight into its raw-HTML output, with no regex over the literal string) and
- * the marker↔list↔ref links are rewritten by named field, not by attribute scraping.
+ * the marker↔list↔cross-reference links are rewritten by named field, not by attribute scraping.
  *
  * Prefix every id DEFINED in the box with the box's unique `slug` and rewrite every in-box
  * reference to one in lockstep:
  *   - DEFINITIONS: `node.id` (colon-id'd elements and the `__note-list-item`'s own id),
  *     and the `__note-marker`'s own id `kwargs.refId`.
  *   - REFERENCES: the id-valued kwarg named in REF_KWARG_BY_TAG, and an authored `<a href=#x>`'s href, qualified only
- *     if its target is a box-local id (so outbound refs to document labels — the seal's read-through — stay bare).
+ *     if its target is a box-local id (so outbound cross-references to document labels — the seal's read-through — stay bare).
  *
  * NESTING composes: the walk descends a nested minipage's `node.minipageResolved` (already
  * qualified with the INNER slug by that box's own sub-run), so the inner ids also pick up the

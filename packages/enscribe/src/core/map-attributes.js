@@ -92,7 +92,7 @@ export function mapAttributes(node, vocab, target, emit) {
 
   // booleans (+flag / -flag). Mirrors the kwargs loop. Handler-strategy
   // booleans (handled_by: 'handler' — e.g. +numbered on figures/tables, +link
-  // on refs) flow through their element's handler and are skipped here so they
+  // on cross-references) flow through their element's handler and are skipped here so they
   // are not double-mapped. A boolean with a target maps_to emits its attribute
   // only when the value DEVIATES from the attribute's declared default (#230):
   // a deviating true → the bare presence form; a deviating false → the

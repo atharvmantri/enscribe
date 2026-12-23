@@ -83,11 +83,11 @@ function rawNotePlacement(node) {
 /**
  * Unified plugin. Register note nodes via a discover() walk and store
  * { node, entry } pairs for enscribeNotePlacement. <note> nodes stay in the
- * tree at their authored positions through ref- and cite-resolution.
+ * tree at their authored positions through cross-reference and cite resolution.
  *
  * Does NOT splice markers, assign display numbers, or inject the note-list.
  * Those happen in enscribeNotePlacement (note-placement.js) after
- * registry.numberRegistry() and ref/cite resolution have run.
+ * registry.numberRegistry() and cross-reference/cite resolution have run.
  *
  * @returns {(tree: import('mdast').Root, file: import('vfile').VFile) => void}
  */

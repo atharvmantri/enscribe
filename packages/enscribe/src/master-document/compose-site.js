@@ -3,7 +3,7 @@
 // This is `notes/specs/website.md` Phase 1, lifted verbatim out of the CLI's static-website.js so BOTH
 // surfaces compose a site the same way: number each page in its OWN native scope (an article as an
 // article via the pipeline; a book as a book via the injected assembleAndNumber + prepareBook), harvest
-// each page's cross-ref registry, and MERGE every anchor into ONE site registry
+// each page's cross-reference registry, and MERGE every anchor into ONE site registry
 // `anchor → { native number, owner, title, type }`. It returns those merge maps plus the
 // makeReadThroughRegistry SEED that Phase 2 pre-seeds per page (own numbering shadows; a cross-page
 // anchor reads through to the merge for its target's NATIVE number). NOTHING is flattened.
@@ -34,7 +34,7 @@ import { placesOfRun } from '../interpreter/lib/places.js';
 import { sitePlacesOf } from './cross-page-links.js';
 
 /**
- * Number every page in its native scope, harvest, and merge into one site cross-ref registry; build the
+ * Number every page in its native scope, harvest, and merge into one site cross-reference registry; build the
  * read-through seed Phase 2 consumes. (website.md "Phase 1 — number natively, harvest, merge.")
  *
  * @param {object} o
@@ -49,7 +49,7 @@ import { sitePlacesOf } from './cross-page-links.js';
  *   => { numbered: object, file: object }} o.assembleAndNumber  the injected book assemble+number (the I/O step).
  * @param {(message: string) => void} o.warn  diagnostic sink (the static build collects these into `warnings`).
  * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, seedRegistry: () => object }}
- *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the ref TEXT);
+ *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the cross-reference TEXT);
  *   idToOwner: anchor → ownerKey (the page/chapter-page that OWNS it, for the href);
  *   ownerToUrl: ownerKey → site-relative URL; bookFnameOwner: a chapter-page outPath → its ownerKey;
  *   places: every page's places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each

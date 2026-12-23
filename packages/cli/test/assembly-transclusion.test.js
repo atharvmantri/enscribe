@@ -154,7 +154,7 @@ export function run_tests() {
     const other = [...pages.entries()].find(([k]) => /other/.test(k))?.[1] || '';
     assert.ok(/href="[^"]*#fig:websiteinter"/.test(other),
       '#433: a cross-page <xref> into the interstitial resolves to a real href on the owning chapter page (not not-found)');
-    console.log('PASS: #433 — a website book-item interstitial renders on the last chapter; cross-page ref resolves');
+    console.log('PASS: #433 — a website book-item interstitial renders on the last chapter; cross-page cross-reference resolves');
   }
 
   // ── #417: an inline website `<item | Title>` builds (no TypeError) and its body is the page ──

@@ -55,7 +55,8 @@ Neither replaces the other, and the fixture count is a target for neither.
 | `spec-data.test.js` | **Drift check.** Re-runs the parse and `deepEqual`s against the committed JSON; fails if stale. SKIPs when `notes/specs/` is absent (shipped checkout), so the test path never hard-depends on `notes/`. |
 | `spec-data.mjs` | Thin loader: imports `spec-data.generated.json` and re-exports it; computes derived helpers (`GENERATED`, `MARKDOWN_ELEMENTS`). |
 | `build-coverage.mjs` | The manifest generator. Derives cells from the live `VOCABULARY` + sigil map + `spec-data.mjs`, scans fixtures for `<!-- cell: … -->` markers, reads `results.json`, emits `../fixtures/coverage.json` + `../fixtures/COVERAGE.md`. |
-| `predicate-harness.mjs` | Runs M/S/O predicate checks keyed to `RQ-…` ids; writes `results.json`. |
+| `predicate-harness.mjs` | Runs M/S/O predicate checks keyed to `RQ-…` ids; writes `results.json` when run by itself. Its test (`runForTest`, in the suite) fails when a check fails and its predicate is not listed in `FILED_BUGS` with its issue, when a listed check passes, and when `results.json` is not what the harness gives (#909). |
+| `harness-fails.test.js` | Breaks a check on purpose and asks that the harness's test fail. |
 | `results.json` | Predicate-check verdicts: `{ "RQ-DOC-M1": { "pass": true }, "RQ-FRM-S4": { "pass": false, "bug": "#NN" } }`. |
 | `../fixtures/COVERAGE.md` | **The instrument.** Generated; never hand-edited. |
 | `../fixtures/coverage.json` | Machine form of the manifest. |
@@ -95,10 +96,12 @@ sigil register live from `core/tagname-sigil-map.js`. To reconcile after a
    construct: `<!-- cell: element/behavior-key -->` (e.g. `<!-- cell: section/form:pipe -->`).
    The comment is stripped by the pipeline; if it would perturb output, move it
    adjacent.
-3. Regenerate: `node test/coverage/build-coverage.mjs`. The cell's `covered-by`
-   fills in; once the predicate harness verifies the cell's predicates, status flips
-   to `pass` (or `divergent:#NN` if current output fails the predicate — that is a
-   filed render-quality bug, never a softened assertion).
+3. Regenerate: `node test/coverage/predicate-harness.mjs`, then
+   `node test/coverage/build-coverage.mjs`. The cell's `covered-by` fills in; once
+   the predicate harness verifies the cell's predicates, status flips to `pass`. If
+   current output fails a predicate, mend the page or the check, or file the gap and
+   list it in the harness's `FILED_BUGS`: the cell then shows `divergent:#NN`, never
+   a softened assertion. An unlisted failure fails the suite.
 
 ## Status legend
 

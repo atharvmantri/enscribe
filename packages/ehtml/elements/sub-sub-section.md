@@ -1,6 +1,8 @@
 ---
 semantic_role: sub-sub-section
 html_name: emd-sub-sub-section
+html_counterparts:
+  h3: { what: a heading, write: "<### {words} ###>" }
 category: sections
 id_prefix: sec
 semantic_family: structural-scaffolding

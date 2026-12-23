@@ -62,7 +62,7 @@ source text
     │  book structure → article structure → section nesting →
     │  list structuring → citation index → table-cell parse →
     │  html-table cells → asset index → asset resolution → notes → numbering →
-    │  apply numbers → ref resolution → cite resolution →
+    │  apply numbers → cross-reference resolution → cite resolution →
     │  note placement → bibliography
     │
     ├──────────────────────────────────┐
@@ -618,7 +618,7 @@ Markdown table is not one, its cells were read at the gate) as
 Enscribe inline markup — `+parse-text` / `-parse-text` / `parse-columns="…"`, or a
 doc-wide `<config parse-data-tables=true />` (per-table wins). Parsed cells are
 stamped on `node._parsedCells`; a no-op otherwise (byte-identical). Runs here —
-after the citation index, **before** notes / numbering / refs — so a cell
+after the citation index, **before** notes / numbering / cross-references — so a cell
 `<note>` / `<xref>` / `<cite>` is tree-resident for the resolution passes (the
 shared walkers descend `_parsedCells`). Full detail: `interpreter.md` §3.5.5.
 
@@ -679,7 +679,7 @@ figure.
 **What it does:** Registers note elements (record-only): `registry.assign('note',
 id, { numbered: true })` for each `<note>` node, storing `{ node, entry }` pairs
 in `file.data.enscribeNotesPending`. `<note>` nodes **stay in the tree** through
-steps 4.7–4.9 so that any refs/cites inside note bodies are resolved before
+steps 4.7–4.9 so that any cross-references/cites inside note bodies are resolved before
 placement. Actual marker splicing and note-list injection happen in
 `enscribeNotePlacement` (step 4.10).
 
@@ -752,7 +752,7 @@ elements in a single ordered pass, then writes them back to nodes.
 **Dependencies:** the merged registration walk (steps 4.5+4.6, one traversal)
 — all registration must be complete before numbering is computed.
 
-**Must precede:** `enscribeXrefResolution` (step 4.7) — ref resolution reads
+**Must precede:** `enscribeXrefResolution` (step 4.7) — cross-reference resolution reads
 `entry.number` when building reference display text.
 
 #### 4.7 enscribeXrefResolution
@@ -798,7 +798,7 @@ builds `__note-list-item` nodes from the now-resolved note content, and injects
 a `__note-list` into `<article-back>`.
 
 **Why after cite-resolution:** `<note>` nodes were left in the tree through
-steps 4.7–4.8 so that any refs/cites inside note bodies were resolved. By
+steps 4.7–4.8 so that any cross-references/cites inside note bodies were resolved. By
 step 4.9, note content arrays contain `__xref-marker`/`__cite-marker` nodes
 instead of raw `<xref>`/`<cite>` tags.
 
@@ -936,7 +936,7 @@ mode: CDN `<link>` and `<script src>` elements plus local files inline.
 
 **Lazy loading:** All asset content is read from disk on first use and cached
 in module-level variables. The assets are not read at all when not needed
-(no math → no KaTeX CSS read; no notes/refs/cites → no hover assets read).
+(no math → no KaTeX CSS read; no notes/cross-references/cites → no hover assets read).
 
 ---
 
@@ -1026,11 +1026,11 @@ These are processed by `enscribeConfigDiscovery` and stored in
 
 | key | type | consumed by | effect |
 |-----|------|-------------|--------|
-| `citation-style` | CSL style name | `buildCitationIndex` | Citation format (default: `chicago-author-date`) |
+| `citation-style` | CSL style name, a style citation-js has | `buildCitationIndex` | Citation format (default: `apa`) |
 | `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` | `enscribeNumbering` | Which elements of that kind are numbered: every one, or none; with no setting, those with a label (`interpreter.md` §3.7, the one rule) |
 | `bibliography-heading` | string | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
-| `xref-prefix-eqn` | string | `enscribeXrefResolution` | Override "equation" word in ref labels |
-| `xref-prefix-fig` | string | `enscribeXrefResolution` | Override "figure" word in ref labels |
+| `xref-prefix-eqn` | string | `enscribeXrefResolution` | Override "equation" word in cross-reference labels |
+| `xref-prefix-fig` | string | `enscribeXrefResolution` | Override "figure" word in cross-reference labels |
 | *(other `xref-prefix-*` keys)* | string | `enscribeXrefResolution` | Override any prefix word |
 
 Config values are strings; a bare boolean flag (`<config toc />`) is stored as
@@ -1142,13 +1142,13 @@ See <cite @Smith2020>.
 **Stage 1:** `enscribeTag { tagname: 'cite', atRefs: ['Smith2020'], positional: [] }`
 
 **Stage 3 — buildCitationIndex:**
-- `file.data.enscribeCitations = { cite: Cite([Smith2020]), order: [], style: 'chicago-author-date' }`
+- `file.data.enscribeCitations = { cite: Cite([Smith2020]), order: [], style: 'apa' }`
 
 **Stage 3 — enscribeCiteResolution:**
 - `extractCiteKeys(node)` → `['Smith2020']` from `node.atRefs`
 - `cite.data.find(e => e.id === 'Smith2020')` → found
 - `order.push('Smith2020')` → `citations.order = ['Smith2020']`
-- `cite.format('citation', { entry: ['Smith2020'], template: 'chicago-author-date', format: 'html', lang: 'en-US' })` → `'(Smith, 2020)'`
+- `cite.format('citation', { entry: ['Smith2020'], template: 'apa', format: 'html', lang: 'en-US' })` → `'(Smith, 2020)'`
 - `<cite>` replaced with `__cite-marker { keys: 'Smith2020', html: '(Smith, 2020)' }`
 
 **Stage 3 — enscribeBibliography:**
@@ -1194,7 +1194,7 @@ Here is some text.<note | This is an endnote.> More text.
   document order — by the time `enscribeNotePlacement` runs, the note's
   content array contains `__xref-marker` / `__cite-marker` nodes rather than
   raw `<xref>` / `<cite>` tags. (This single-note example has no inner
-  refs/cites, so these steps are no-ops, but they are the reason
+  cross-references/cites, so these steps are no-ops, but they are the reason
   `enscribeNotePlacement` runs as late as step 4.9.)
 
 **Stage 3 — enscribeNotePlacement:**
@@ -1273,7 +1273,7 @@ All asset reads are deferred until first use. Module-level cache variables
 hold `null` until the first document that needs the asset is processed. This
 means:
 - Processes that produce no math never read `katex.min.css`.
-- Processes that produce no notes/refs/cites never read the Tippy/Popper bundles.
+- Processes that produce no notes/cross-references/cites never read the Tippy/Popper bundles.
 
 For long-running servers processing many documents, the first document in each
 asset category pays the disk read cost; subsequent documents use the cached
@@ -1334,7 +1334,7 @@ options**: the build depends only on those options, not on the per-call source
 (which arrives via `processSync`), so a live editor re-rendering on each
 keystroke reuses one pipeline instead of rebuilding it per render. A changed
 option keys a distinct cached pipeline, so a stale one is never served.
-Relatedly, the shared compiler detects content assets (math, note markers, ref /
+Relatedly, the shared compiler detects content assets (math, note markers, cross-reference /
 cite links, DSL contract markers) in a **single tree walk** rather than one walk
 per asset — both are output-neutral perf changes. tsup bundles the entry into an
 ESM module and an IIFE global (`window.enscribe`); see `tsup.config.js`.

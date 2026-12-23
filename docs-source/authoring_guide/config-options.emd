@@ -38,7 +38,7 @@ The complete set of document-level <`<config>`> settings, grouped by concern —
 <table md>
 | Option | Values | Default | Scope | Description |
 |---|---|---|---|---|
-| `citation-style` | a citation-js / CSL style name (e.g. apa, vancouver, ieee) | chicago-author-date | all | The bibliography and in-text citation style. |
+| `citation-style` | a CSL style that citation-js has: apa, vancouver, harvard1 | apa | all | The bibliography and in-text citation style. |
 | `bibliography-heading` | any text | References | all | Overrides the bibliography’s default "References" heading. |
 </table>
 

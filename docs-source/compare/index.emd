@@ -85,7 +85,7 @@ The versions we read: Quarto 1.11.10; rmarkdown 2.33; JupyterLab 4.7.0 and nbcon
 <table md>
 | Tool | Grade | Why, and where we read it |
 |---|---|---|
-| Enscribe | Partly | Citations and the list of references work from a BibTeX, CSL-JSON or RIS file. Only two citation styles change the page: `vancouver` and `harvard1`. Every other style shows APA, and in `vancouver` every citation reads (1). See <a what-works#ww-citations \| What Works Today>, row “Citations”. |
+| Enscribe | Partly | Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning, and in `vancouver` every citation reads (1). See <a what-works#ww-citations \| What Works Today>, row “Citations”. |
 | Quarto | Yes | Any CSL style. <a https://quarto.org/docs/authoring/citations.html \| Its documentation>, read 22 December 2026. |
 | R Markdown | Yes | Any CSL style, through Pandoc. <a https://pkg.yihui.org/rmarkdown-cookbook/bibliography.html \| Its documentation>, read 22 December 2026. |
 | Jupyter | Partly | nbconvert cites BibTeX keys in LaTeX and PDF only; you pick a style by writing a template. <a https://nbconvert.readthedocs.io/en/latest/latex_citations.html \| Its documentation>, read 22 December 2026. |

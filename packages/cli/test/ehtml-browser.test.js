@@ -189,11 +189,11 @@ export async function run_tests() {
     await typo.goto(`${base}/typo.html`);
     await typo.eval(() => window.emd.whenRead());
     const said = await typo.eval(() => window.warned.map(([text, el]) => ({ text: String(text), element: el instanceof Element ? el.outerHTML.slice(0, el.outerHTML.indexOf('>') + 1) : null })));
-    const ref = VOCABULARY.xref.html_name;
+    const xref = VOCABULARY.xref.html_name;
     const aboutTypo = said.filter((m) => m.text.includes('fig:cpu'));
     assert.equal(aboutTypo.length, 1, `one warning about fig:cpu (${JSON.stringify(said)})`);
-    assert.ok(aboutTypo[0].text.startsWith(`<${ref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);
-    assert.ok(aboutTypo[0].element?.startsWith(`<${ref} `), `the warning hands the element to the console: ${aboutTypo[0].element}`);
+    assert.ok(aboutTypo[0].text.startsWith(`<${xref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);
+    assert.ok(aboutTypo[0].element?.startsWith(`<${xref} `), `the warning hands the element to the console: ${aboutTypo[0].element}`);
     console.log(`PASS: in a browser, a broken reference's message names the tag as written and hands the element to the console: "${aboutTypo[0].text}"`);
   } finally {
     await browser?.close();

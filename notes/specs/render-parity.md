@@ -169,12 +169,12 @@ and asserted byte-identical on matched options — now landed as
 - The #192 Phase-0 parity audit — a feature-rich single document rendered static
   (`processSync`) vs the bundled browser `render` on matched options came out
   byte-identical (sections, inline + display math, a figure with id, resolved and
-  unresolved cross-refs, a list, an aside).
+  unresolved cross-references, a list, an aside).
 - `packages/enscribe/test/render-chapter-parity.test.js` (lazy live book rendering,
   L1) — the **granularity** invariant: each `master-book` chapter compiled in
   isolation via `renderChapter` is byte-identical (`assert.strictEqual`) to that
   chapter's `<book-part>` fragment within the full-book compile, and the harvested
-  cross-reference registry's number equals the baked cross-ref text. Expected green
+  cross-reference registry's number equals the baked cross-reference text. Expected green
   on landing (holds by construction; a standing regression guard for the per-chapter
   render the live lazy path is built on).
 

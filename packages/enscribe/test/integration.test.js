@@ -226,28 +226,28 @@ export function run() {
     assert.ok(html.includes('>Eq. 1<'), 'doc6: config prefix override renders "Eq. 1"');
 
     // Unnumbered labeled: eqn:energy → "energy" (label-tail)
-    assert.ok(html.includes('>energy<'), 'doc6: unnumbered labeled ref uses label-tail "energy"');
+    assert.ok(html.includes('>energy<'), 'doc6: unnumbered labeled cross-reference uses label-tail "energy"');
 
     // Unnumbered labeled: eqn:alt-form → "alt-form" (label-tail)
-    assert.ok(html.includes('>alt-form<'), 'doc6: unnumbered labeled ref uses label-tail "alt-form"');
+    assert.ok(html.includes('>alt-form<'), 'doc6: unnumbered labeled cross-reference uses label-tail "alt-form"');
 
     // Numbered figure: fig:elephant → "figure 1"
-    assert.ok(html.includes('>figure 1<'), 'doc6: figure ref renders "figure 1"');
+    assert.ok(html.includes('>figure 1<'), 'doc6: figure cross-reference renders "figure 1"');
 
-    // Note ref: note:galton → "note 1"
-    assert.ok(html.includes('>note 1<'), 'doc6: note ref renders "note 1"');
+    // Note cross-reference: note:galton → "note 1"
+    assert.ok(html.includes('>note 1<'), 'doc6: note cross-reference renders "note 1"');
 
     // Unregistered prefix: custom:thing → just the number (no prefix word)
     // custom:thing is numbered; DEFAULT_PREFIXES has no 'custom' → text is "3"
-    assert.ok(html.includes('href="#custom:thing"'), 'doc6: custom:thing ref has href');
+    assert.ok(html.includes('href="#custom:thing"'), 'doc6: custom:thing cross-reference has href');
 
-    // Error refs
-    assert.ok(html.includes('??xref: eqn:nonexistent??'), 'doc6: missing ref renders error text');
-    assert.ok(html.includes('??xref: not-a-label??'), 'doc6: non-colon id ref renders error text');
-    assert.ok(html.includes('class="xref-error"'), 'doc6: error refs have xref-error class');
+    // Error cross-references
+    assert.ok(html.includes('??xref: eqn:nonexistent??'), 'doc6: missing cross-reference renders error text');
+    assert.ok(html.includes('??xref: not-a-label??'), 'doc6: non-colon id cross-reference renders error text');
+    assert.ok(html.includes('class="xref-error"'), 'doc6: error cross-references have xref-error class');
 
-    // Resolved refs have ref class
-    assert.ok(html.includes('class="xref"'), 'doc6: resolved refs have ref class');
+    // Resolved cross-references have the xref class
+    assert.ok(html.includes('class="xref"'), 'doc6: resolved cross-references have the xref class');
 
     // Equation numbers visible for numbered equations
     assert.ok(html.includes('<equation-number>'), 'doc6: equation numbers rendered');
@@ -305,14 +305,14 @@ export function run() {
     assert.ok(tableLabels.length >= 5, `doc7: at least 5 numbered table labels (got ${tableLabels.length})`);
 
     // Cross-references resolve to numbered tables
-    assert.ok(html.includes('class="xref"'), 'doc7: resolved ref links present');
-    assert.ok(html.includes('href="#tab:csv"'), 'doc7: ref link to CSV table');
+    assert.ok(html.includes('class="xref"'), 'doc7: resolved cross-reference links present');
+    assert.ok(html.includes('href="#tab:csv"'), 'doc7: cross-reference link to CSV table');
 
     // No KaTeX (no math in doc7), but hover-preview CSS is injected because
-    // doc7 has ref links (the guard was widened in the hover-preview fix).
+    // doc7 has cross-reference links (the guard was widened in the hover-preview fix).
     assert.ok(!html.includes('katex'), 'doc7: no KaTeX injected (no math)');
-    // Hover-preview assets present (doc7 has ref links even though it has no notes)
-    assert.ok(html.includes('tippy'), 'doc7: hover-preview injected (has ref links)');
+    // Hover-preview assets present (doc7 has cross-reference links even though it has no notes)
+    assert.ok(html.includes('tippy'), 'doc7: hover-preview injected (has cross-reference links)');
 
     snapshotHast('document-7', hast);
     console.log('PASS: integration doc7 (tables)');
@@ -452,7 +452,7 @@ export function run() {
       'doc12: body-cell emphasis/strong preserved');
     assert.ok(html.includes('<td><code>f(x)</code></td>'), 'doc12: body-cell inline code preserved');
     assert.ok(/<td><inline-math>.*katex/.test(html), 'doc12: body-cell inline math rendered');
-    // A cross-reference in a cell resolves (the carried cell mdast is reached by the ref pass).
+    // A cross-reference in a cell resolves (the carried cell mdast is reached by the cross-reference pass).
     assert.ok(html.includes('<a href="#sec:markup-cells" class="xref">Inline markup in cells</a>'),
       'doc12: cross-reference inside a body cell resolves');
     // #478: a header cell is an ordinary cell, so its markup is kept like a body cell's.
@@ -655,7 +655,7 @@ export function run() {
   // Exercises code-block sigil nodes with colon-ids:
   //   - <``` python #code:hello | ... ```> registers in the label index
   //   - <xref @code:hello> resolves to a __xref-marker (not __xref-error)
-  //   - <xref @code:missing> still produces a xref-error marker
+  //   - <xref @code:missing> still produces an xref-error marker
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-13-code-xrefs.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
@@ -666,11 +666,11 @@ export function run() {
 
     // The labeled code reference must resolve (no xref-error).
     assert.ok(!html.includes('xref-error') || html.split('xref-error').length === 2,
-      'doc13: at most one xref-error (the intentional missing ref)');
-    assert.ok(html.includes('xref-error'), 'doc13: missing code ref produces xref-error');
+      'doc13: at most one xref-error (the intentional missing cross-reference)');
+    assert.ok(html.includes('xref-error'), 'doc13: missing code cross-reference produces xref-error');
 
-    // The resolved ref link must target #code:hello.
-    assert.ok(html.includes('href="#code:hello"'), 'doc13: resolved ref links to #code:hello');
+    // The resolved cross-reference link must target #code:hello.
+    assert.ok(html.includes('href="#code:hello"'), 'doc13: resolved cross-reference links to #code:hello');
 
     snapshotHast('document-13', hast);
     console.log('PASS: integration doc13 (code-block cross-references — PG-6)');
@@ -795,14 +795,14 @@ export function run() {
       'doc18: sigil title text present');
 
     // Top-level <config xref-prefix-eqn="Eq."> override applied (existing path).
-    // Assert the rendered REF anchor specifically (not the prose mentioning
+    // Assert the rendered cross-reference anchor specifically (not the prose mentioning
     // "Eq. 1" as explanation), so the assertion proves the config override
     // actually reached the resolver.
     assert.ok(/<a [^>]*class="xref"[^>]*>Eq\. 1<\/a>/.test(html),
-      'doc18: top-level xref-prefix-eqn override produces "Eq. 1" in the rendered ref anchor');
+      'doc18: top-level xref-prefix-eqn override produces "Eq. 1" in the rendered cross-reference anchor');
 
     // PG-9: nested <config xref-prefix-fig="Fig."> would be visible if a figure
-    // ref appeared after it. The fixture sets up the nested block (proving the
+    // cross-reference appeared after it. The fixture sets up the nested block (proving the
     // walk reaches it without crashing); the override-applied assertion lives
     // in the doc19 follow-on where a nested config is exercised end-to-end is
     // unnecessary — this fixture proves the walk completes. The unit-level
@@ -855,7 +855,7 @@ export function run() {
   //     principles.md): enscribeParseError nodes (produced by the grammar
   //     for malformed escape sequences, etc.) now render as visible
   //     <parse-error>??parse: …??</parse-error> markers in the house
-  //     style of unresolved refs / cites.
+  //     style of unresolved cross-references / cites.
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-17-parser-edge-cases.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
@@ -897,18 +897,18 @@ export function run() {
 
     assert.ok(html.includes('<article>'), 'doc20: article structure present');
 
-    // Default ref → <a href="#eqn:newton" class="xref">equation 1</a> (the
+    // Default cross-reference → <a href="#eqn:newton" class="xref">equation 1</a> (the
     // hyperlink-default behavior, unchanged).
     assert.ok(/<a href="#eqn:newton" class="xref">equation 1<\/a>/.test(html),
-      'doc20: default ref renders as anchor with default text');
+      'doc20: default cross-reference renders as anchor with default text');
 
-    // -link ref → <xref>equation 1</xref> (no anchor).
+    // -link cross-reference → <xref>equation 1</xref> (no anchor).
     assert.ok(/<xref>equation 1<\/xref>/.test(html),
-      'doc20: -link ref renders as <span> (no anchor)');
+      'doc20: -link cross-reference renders as <span> (no anchor)');
 
-    // -preview ref → <a> with data-no-preview="true".
+    // -preview cross-reference → <a> with data-no-preview="true".
     assert.ok(/data-no-preview="true"/.test(html),
-      'doc20: -preview ref carries data-no-preview attribute');
+      'doc20: -preview cross-reference carries data-no-preview attribute');
 
     // type/format kwargs flow through to data-xref-type / data-xref-format.
     assert.ok(/data-xref-type="equation"/.test(html),
@@ -1627,14 +1627,14 @@ export function run() {
     );
 
     snapshotHast('document-38', hast);
-    console.log('PASS: integration doc38 (book structuring: book/front/body/back wrapping, chapter/preface/appendix routing, per-chapter counter resets, chapter-prefix cross-refs, per-chapter footnotes, per-book-part authorship)');
+    console.log('PASS: integration doc38 (book structuring: book/front/body/back wrapping, chapter/preface/appendix routing, per-chapter counter resets, chapter-prefix cross-references, per-chapter footnotes, per-book-part authorship)');
   }
 
   // ── Document 44: alpha cross-feature stress monograph (Phase 6) ──────────
   // The alpha integration check's single cross-feature artifact. Combines, in
   // one short book, the surface no other fixture exercises together: book
   // structure (preface / chapters / appendix + edited-volume per-chapter
-  // author), a <library> bibliography with <cite> cross-refs resolving INSIDE
+  // author), a <library> bibliography with citations (`<cite>`) resolving INSIDE
   // a book (the Phase 6 book-bibliography fix — buildCitationIndex now finds
   // <data> nested in book-body, and bibliography.js places the reference list
   // into book-back), external DSLs (mermaid + abc), the theorem family
@@ -1703,8 +1703,8 @@ export function run() {
     // Chapter-prefixed cross-references (per-chapter counter resets): the
     // figures in chapter 3 are "figure 3.N"; the CSV table in chapter 2 is
     // "table 2.N".
-    assert.ok(/figure 3\.\d+/.test(html), 'doc44: chapter-prefixed figure cross-ref (figure 3.N)');
-    assert.ok(/table 2\.\d+/.test(html), 'doc44: chapter-prefixed table cross-ref (table 2.N)');
+    assert.ok(/figure 3\.\d+/.test(html), 'doc44: chapter-prefixed figure cross-reference (figure 3.N)');
+    assert.ok(/table 2\.\d+/.test(html), 'doc44: chapter-prefixed table cross-reference (table 2.N)');
 
     // Per-chapter footnotes (book default note-scope=chapter): one note-list
     // per book-part that has notes (preface + 3 chapters + appendix = 5).
@@ -1773,7 +1773,7 @@ export function run() {
     // <svg>; the anonymous block does not. So exactly one rendered SVG has an id.
     assert.ok(
       /<svg class="enscribe-abc-rendered" id="music:c-scale"/.test(html),
-      'doc47: id-bearing abc block preserves its id on the <svg> (cross-ref survives)',
+      'doc47: id-bearing abc block preserves its id on the <svg> (cross-reference survives)',
     );
     const idBearingSvgs = html.match(/<svg class="enscribe-abc-rendered" id=/g) ?? [];
     assert.equal(
@@ -1784,7 +1784,7 @@ export function run() {
 
     // O1: static output is self-contained — no client-side JS. abc static mode
     // injects neither the abcjs bundle/CDN nor an init script, and this document
-    // has no math / notes / refs / cites, so there is no <script> at all.
+    // has no math / notes / cross-references / cites, so there is no <script> at all.
     assert.ok(
       !html.includes('ABCJS.renderAbc'),
       'doc47: no abcjs init script (static mode needs no view-time JS)',
@@ -1982,7 +1982,7 @@ export function run() {
       'doc51: nested sub-section numbered 1.1');
     assert.match(html, /<section-title>\s*<h2><section-number>2<\/section-number>/,
       'doc51: second section numbered 2');
-    // Cross-ref to a numbered section renders the number (one registry).
+    // Cross-reference to a numbered section renders the number (one registry).
     assert.ok(html.includes('class="xref">section 2</a>'),
       'doc51: <xref @sec:methods> renders "section 2"');
 
@@ -2007,10 +2007,10 @@ export function run() {
       'doc52: appendix heading lettered A');
     assert.match(html, /<section-title>\s*<h3><section-number>A\.1<\/section-number>/,
       'doc52: appendix section numbered A.1');
-    // Cross-refs to book-parts (registered) and a chapter-prefixed section.
-    assert.ok(html.includes('class="xref">appendix A</a>'), 'doc52: ref → "appendix A"');
-    assert.ok(html.includes('class="xref">chapter 1</a>'), 'doc52: ref → "chapter 1"');
-    assert.ok(html.includes('class="xref">section 1.1.1</a>'), 'doc52: ref → "section 1.1.1"');
+    // Cross-references to book-parts (registered) and a chapter-prefixed section.
+    assert.ok(html.includes('class="xref">appendix A</a>'), 'doc52: cross-reference → "appendix A"');
+    assert.ok(html.includes('class="xref">chapter 1</a>'), 'doc52: cross-reference → "chapter 1"');
+    assert.ok(html.includes('class="xref">section 1.1.1</a>'), 'doc52: cross-reference → "section 1.1.1"');
 
     snapshotHast('document-52', hast);
     console.log('PASS: integration doc52 (book numbering — chapters, appendix, sections)');
@@ -2096,7 +2096,7 @@ export function run() {
     assert.ok(html.includes('<td>see <i>the docs</i> at <a href="https://example.org">the site</a></td>'),
       'doc55: parse-columns parses the notes cell (emphasis + link)');
     assert.ok(html.includes('<a href="#fig:plot" class="xref">figure 1</a>'),
-      'doc55: a cross-ref authored in a cell resolves to "figure 1"');
+      'doc55: a cross-reference authored in a cell resolves to "figure 1"');
     assert.ok(/<cite class="cite"[^>]*>\(Smith, 2020\)<\/cite>/.test(html),
       'doc55: a cite authored in a cell resolves to a formatted citation');
     assert.ok(html.includes('<td>uses <code>inline code</code> and inline math'),
@@ -2137,10 +2137,10 @@ export function run() {
     assert.ok(/<figure id="mp-numbering-fig:inner">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*An inner figure/.test(html),
       'doc69: the box-private figure is ALSO "Figure 1" (private counter, document counter untouched)');
     assert.ok(html.includes('<a href="#fig:doc" class="xref">figure 1</a>'),
-      'doc69: the document figure cross-ref is "figure 1" — not bumped to 2 by the box figure');
+      'doc69: the document figure cross-reference is "figure 1" — not bumped to 2 by the box figure');
 
-    // Internal ref resolves within the box (baked text); inbound ref is forbidden.
-    // #267: the in-box ref href is rewritten in lockstep with the qualified id, so it still resolves.
+    // Internal cross-reference resolves within the box (baked text); inbound cross-reference is forbidden.
+    // #267: the in-box cross-reference href is rewritten in lockstep with the qualified id, so it still resolves.
     assert.ok(html.includes('<a href="#mp-numbering-fig:inner" class="xref">figure 1</a>'),
       'doc69: a body <xref @fig:inner> resolves WITHIN the box to "figure 1"');
     assert.ok(html.includes('<a href="#fig:inner" class="xref-error">??xref: fig:inner??</a>'),
@@ -2174,7 +2174,7 @@ export function run() {
       'doc69: the forbidden @src is NOT resolved into a working <img>');
 
     snapshotHast('document-69', hast);
-    console.log('PASS: integration doc69 (minipage — sealed frameable: private numbering, inbound xref-error, own-series refs, box-local notes, nesting, no-external guard)');
+    console.log('PASS: integration doc69 (minipage — sealed frameable: private numbering, inbound xref-error, own-series cross-references, box-local notes, nesting, no-external guard)');
   }
 
   // --- doc70: minipage outbound references — the one-way read-through (#115) ---
@@ -2190,7 +2190,7 @@ export function run() {
       'doc70: a body <xref @sec:intro> resolves OUTBOUND to the document section (its title)');
 
     // Internal still resolves: the box's own figure, in its private registry.
-    // #267: the in-box id and its in-box ref are qualified by the box slug (mp:out → mp-out) in lockstep.
+    // #267: the in-box id and its in-box cross-reference are qualified by the box slug (mp:out → mp-out) in lockstep.
     assert.ok(html.includes('<a href="#mp-out-fig:local" class="xref">figure 1</a>'),
       'doc70: a body <xref @fig:local> still resolves WITHIN the box ("figure 1", private)');
 
@@ -2201,7 +2201,7 @@ export function run() {
     // The seal still holds: an inbound document <xref> to a box-private label is a
     // not-found xref-error — the read-through is one-way, child labels never leak up.
     assert.ok(html.includes('<a href="#fig:local" class="xref-error">??xref: fig:local??</a>'),
-      'doc70: an inbound document <xref @fig:local> is still a xref-error (one-way seal holds)');
+      'doc70: an inbound document <xref @fig:local> is still an xref-error (one-way seal holds)');
 
     snapshotHast('document-70', hast);
     console.log('PASS: integration doc70 (minipage outbound — one-way read-through: outbound resolves, inbound still forbidden)');

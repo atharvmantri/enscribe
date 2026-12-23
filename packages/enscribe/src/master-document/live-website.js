@@ -2,7 +2,7 @@
 //
 // What remains here after the live #300 step-2 lift: the small browser-pure helpers the live
 // website shell still needs — the nav-model flattener and the `?page=` not-found view. The ACTUAL
-// live website composition — number each page in its OWN native scope, harvest, merge ONE cross-ref registry,
+// live website composition — number each page in its OWN native scope, harvest, merge ONE cross-reference registry,
 // render per page — moved to the shared browser-pure core (master-document/compose-site.js) that
 // BOTH surfaces (static build + live SPA) now call; browser.js's mountLiveWebsite drives it with
 // the fetch + DOM + `?page=` History router.

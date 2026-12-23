@@ -128,6 +128,23 @@ shorthand name, every kind but `glossary` and `other` to having its HTML name, a
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
 browser's parser keeps whole, and an `emd-` name to being a custom element name.
 
+### The HTML tags an element stands for (the `html_counterparts` field)
+
+An author who knows HTML types `<img>`, `<h1>` or `<ul>`, which Enscribe does not read. Where Enscribe has its own
+tag for the same thing, that element's file names the HTML tags it stands for, and the words a tip needs
+(`notes/specs/idioms.md`, "What the run says where a form is not read", #817). `fig` declares `img`, and
+`section`, `sub-section` and `sub-sub-section` declare `h1`, `h2` and `h3`:
+
+```yaml
+html_counterparts:
+  img: { what: a picture, write: "<fig src={src} | …>" }
+```
+
+`what` is the plain name of what the tag is for, and `write` is the form to write, in which `{src}` stands for the
+HTML tag's `src` and `{words}` for its words. The run reads the field when a tag is unknown, and its message ends
+with the tip: "unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png | …>`." No code names
+an HTML tag. `<ul>` and `<ol>` get their tip when `<list>` has an entry of its own (#873): today it has none.
+
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
 Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. Two elements write in HTML what the
@@ -350,13 +367,13 @@ For future readers and contributors, the load-bearing decisions:
 
 1. **Distinct container elements (Option Y).** `<article>`, `<book>`, and `<book-part>` are separate elements rather than a single recursive `<article>` with `document-type` distinctions. This matches BITS, makes JATS export simpler, and gives authors a more discoverable vocabulary. The cost is a slightly larger element list; the cost is bounded. Chapters, parts, appendices, etc. are `<book-part>` instances disambiguated by the `type` kwarg, not separate eHTML elements; the parser exposes them as authoring shorthands (`<chapter>`, `<part>`, `<appendix>`).
 
-2. **Citations and cross-refs as separate first-class elements.** `<cite>` and `<xref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
+2. **Citations and cross-references as separate first-class elements.** `<cite>` and `<xref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
 
 3. **Notes as first-class with positioning on two axes.** `<note>` and `<note-list>` are first-class elements. The document-level `note-position` attribute selects the render mode (`bottom`/`margin`); the per-note `placement` kwarg (`end`/`foot`/`side`) with `note-scope` chooses how notes collect. Per-note placement is implemented, not deferred.
 
 4. **HTML-native `<figure>` and `<figcaption>` for captioned content.** Tables, figures, listings, and equations that need a caption all wrap in HTML's standard `<figure>` element, with the caption supplied via `<figcaption>`. This applies Rule 2 (defer to HTML where HTML suffices) — no eHTML custom element is introduced for captioned content. Numbering is per-domain based on content type. See `elements/figure.md` for per-element details.
 
-5. **Captions as a sibling element inside `<figure>`.** `<figcaption>` is a child of `<figure>`, not an attribute on the captioned content. This allows rich content (cross-refs, citations, math) inside captions.
+5. **Captions as a sibling element inside `<figure>`.** `<figcaption>` is a child of `<figure>`, not an attribute on the captioned content. This allows rich content (cross-references, citations, math) inside captions.
 
 6. **Simple `<author>`.** Content is a single name string. Rich author metadata is a future extension.
 

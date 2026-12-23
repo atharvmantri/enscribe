@@ -9,7 +9,7 @@
 // is bound here to one chapter, run only when that chapter is viewed (L2).
 //
 // WHY IT IS BYTE-IDENTICAL (the gate, confirmed): proc.runSync bakes every cross-
-// chapter concern (ref text "figure 1.1", per-chapter numbering, per-chapter notes)
+// chapter concern (cross-reference text "figure 1.1", per-chapter numbering, per-chapter notes)
 // into the tree. A <book-part> subtree taken from that tree is therefore self-
 // contained; stringify-ing it is a pure projection of an already-resolved subtree.
 // The only depth-sensitive detail is rehype-format's indentation, so the subtree is
@@ -20,7 +20,7 @@
 // The `registry` (harvestXrefRegistry's output) is threaded for the L3 cross-
 // chapter preview overlay: a cross-chapter <xref> whose rich target was never
 // rendered falls back to the registry's number+title. The rendered fragment itself
-// does NOT need it under L1 (the ref's number is already baked from the global pass)
+// does NOT need it under L1 (the cross-reference's number is already baked from the global pass)
 // — it is plumbed here so L2/L3 have it at the per-chapter boundary.
 
 import { makeTag, isEnscribeTag } from '../core/tag.js';
@@ -108,8 +108,8 @@ export function extractBookPart(html) {
  * content fragment: the in-context full-render fragment, with the notes the book lists elsewhere.
  *
  * @param {object} bookPartNode - a `<book-part>` node from the numbered tree
- * @param {Map} registry - the harvested cross-ref registry (L3 plumbing; not needed
- *   for ref text under L1, where refs are baked by the global pass)
+ * @param {Map} registry - the harvested cross-reference registry (L3 plumbing; not needed
+ *   for cross-reference text under L1, where cross-references are baked by the global pass)
  * @param {object} opts
  * @param {object} opts.proc - a configured pipeline (buildEnscribePipeline(options));
  *   its stringify MUST use the SAME options as the full render for byte-identity

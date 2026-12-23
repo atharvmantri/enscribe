@@ -501,9 +501,11 @@ Free-valued keys (`toc-title`, `bibliography-heading`, the reserved keys) and th
 `xref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
 checked at a different layer** (#436), so a wrong style does enter the map: its readers
 (the bibliography's build, the export's choice of style) each check it against the styles
-the render knows (`KNOWN_CITATION_STYLES`, a fixed list since #445, which this gate could
-now check too: a follow-up). An unrecognized style is caught there, emitting one `cite:unknown-style` warning
-(mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`) while the built-in
+citation-js has. Enscribe keeps no list of styles of its own (Ariel, 2026-12-23: "that should
+simply be a matter of tapping into the citation.js capability"; #492): whether a name is a style
+is asked of citation-js's register of styles (`lib/citation-styles.js`). A name it does not have
+is caught there, emitting one `cite:unknown-style` warning that names the styles citation-js has,
+read from that register (mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`), while the
 default style still applies. The warned-default guarantee holds; only the layer
 differs, so no `<config>` value silently becomes a wrong default.
 
@@ -511,7 +513,7 @@ differs, so no `<config>` value silently becomes a wrong default.
 
 | Key | Consumed by | Effect |
 |-----|-------------|--------|
-| `citation-style` | `buildCitationIndex` | CSL style for citation formatting (default: `chicago-author-date`) |
+| `citation-style` | `buildCitationIndex` | CSL style for citation formatting: a style citation-js has (default: `apa`, the style citation-js shows when no style is named) |
 | `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, every one; `false`, none; with no setting, those with a label (§3.7, the one rule) |
 | `number-sections` | `numberSections` | Turn section numbering on/off (#57; its default: `toc-and-numbering.md`, "Defaults") |
 | `bibliography-heading` | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
@@ -753,12 +755,12 @@ outside the title. Every reader of the number takes it from the title
 node: the HTML emission, the JATS `<label>`, and the book scaffold's rail
 and contents entries. The number is also written onto the element's
 registry `entry.number` — book-parts are **registered here** (they have
-no numbering-visitor entry) so cross-refs resolve. Emission is one
+no numbering-visitor entry) so cross-references resolve. Emission is one
 mechanism: the number is real DOM content, a
 `<section-number>` prepended in `schemaDispatch` (HTML), and
 a `<label>` before `<title>` in JATS — `<sec><label>` for sections and
 `<book-part-meta><title-group><label>` for book-parts. Presentation (the
-words "Chapter"/"Appendix", separators) is the theme's / the cross-ref
+words "Chapter"/"Appendix", separators) is the theme's / the cross-reference
 prefix-word's job; the document carries the bare enumerator. When off,
 `numberSections` is a no-op — unnumbered output is byte-identical.
 
@@ -874,7 +876,7 @@ is therefore title text. Not yet built: a part holding the chapters
 that follow it, and a mark plus a warning for text wrapped in a
 structural tag (#572). The title tagname of each structural tag,
 the builder of a title element from own content, and the reader
-(`findTitleNode`, used by numbering, the book scaffold, the cross-ref
+(`findTitleNode`, used by numbering, the book scaffold, the cross-reference
 registry) live in `lib/section-kinds.js`.
 
 **Tree walk:** The plugin walks `enscribeTag.content` arrays manually (not
@@ -994,7 +996,7 @@ is last-wins, with a visible flag per collided key.
 {
   cite: Cite,          // citation-js instance with all entries (possibly none)
   order: [],           // first-cited key order (filled by cite-resolution)
-  style: string,       // CSL style from config, default 'chicago-author-date'
+  style: string,       // CSL style from config, a style citation-js has; default 'apa'
   incomplete: boolean, // a declared source, or an entry of one, was not read (#539)
 }
 ```
@@ -1170,7 +1172,7 @@ after the native heading); every contents list reads the address (`addressOf`,
 calls `registry.assign('note', id, { numbered: true })` for each `<note>` node
 found, and stores `{ node, entry }` pairs in `file.data.enscribeNotesPending`.
 `<note>` nodes **stay in the tree** at their authored positions through steps 9–10
-so that any refs/cites inside note bodies are resolved before placement. Actual
+so that any cross-references/cites inside note bodies are resolved before placement. Actual
 marker splicing and note-list injection are done by `enscribeNotePlacement` (step 11).
 
 **Placement modes:** Each note has a `placement` kwarg (also accepts `position`
@@ -1393,9 +1395,9 @@ registration is complete so that numbers are assigned in a single ordered pass.
 **Must run after:** Steps 6 (`enscribeNotes`) and 7 (`enscribeNumbering`) — all
 registration must be complete before numbering is computed.
 
-**Must run before:** `enscribeXrefResolution` (step 9) — ref resolution reads
+**Must run before:** `enscribeXrefResolution` (step 9) — cross-reference resolution reads
 `entry.number` when computing reference display text; nodes must have `computedNumber`
-set before ref text is built.
+set before cross-reference text is built.
 
 ---
 
@@ -1535,7 +1537,7 @@ from `enscribeNotes` in the R3a refactor.
 
 **When it runs:** After `enscribeCiteResolution` (step 10). At this point:
 - `<note>` nodes are still in the tree (they stayed through steps 9–10 so their
-  content arrays were resolved — refs/cites inside note bodies are now
+  content arrays were resolved — cross-references/cites inside note bodies are now
   `__xref-marker`/`__cite-marker` nodes).
 - `entry.number` is set for each note (from step 8).
 - `file.data.enscribeNotesPending` holds `{ node, entry }` pairs in document order.
@@ -2063,7 +2065,7 @@ The `sidenote-fallback` class is present when the original note used
 `placement=side`, so that future margin-positioning themes can identify and
 reposition these items.
 
-### 7.7 Ref handlers
+### 7.7 Cross-reference handlers
 
 **Source:** `packages/enscribe/src/interpreter/handlers/xref.js`
 
@@ -2076,7 +2078,7 @@ reposition these items.
 ```html
 <a href="#targetId" class="xref-error">??xref: targetId??</a>
 ```
-Visible in the rendered output. Authors see unresolved refs immediately.
+Visible in the rendered output. Authors see unresolved cross-references immediately.
 
 ### 7.8 Cite handlers
 
@@ -2196,7 +2198,7 @@ does not use its feature, so a default document stays byte-identical.
    win the cascade; an unknown theme warns and falls back to default (no injection).
 7. **`injectKaTeX`** — KaTeX CSS (§10.1), when the document uses math.
 8. **`injectHoverPreview`** — hover-preview JS+CSS (§10.2), when the document has
-   note / ref / cite markers.
+   note / cross-reference / cite markers.
 9. **`injectDslAssets`** — external-DSL (mermaid, abc) assets per used DSL; a
    `static` DSL is collected and replaced *after* `formatHtml`.
 

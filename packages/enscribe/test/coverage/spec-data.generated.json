@@ -1,5 +1,5 @@
 {
-  "_generatedFrom": "notes/specs/{render-quality,tag-forms-reference,idioms}.md via test/coverage/gen-spec-data.mjs",
+  "_generatedFrom": "notes/specs/{render-quality,tag-forms-reference}.md and src/core/markdown-forms.js via test/coverage/gen-spec-data.mjs",
   "areas": [
     [
       "RQ-DOC",
@@ -455,7 +455,7 @@
       "id": "RQ-THM-M1",
       "area": "RQ-THM",
       "kind": "M",
-      "asserts": "each statement renders as its own element (`<theorem>`, `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`, `<remark>`, `<proof>`), whose first child is a `<span class=\"{kind}-label\">` (e.g. `theorem-label`, `proof-label`), followed by a space, then the body."
+      "asserts": "each statement renders as its own element (`<theorem>`, `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`, `<remark>`, `<proof>`), whose first child is its label element, `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), followed by a space, then the body. The label is an element of its own, not a `<span>` with a class (`ehtml-naming.md`, \"Theorem-family elements\")."
     },
     {
       "id": "RQ-THM-M2",
@@ -1648,56 +1648,68 @@
   ],
   "idioms": [
     {
-      "bare": "# Heading",
+      "bare": "heading-1",
       "tagname": "section"
     },
     {
-      "bare": "## Heading",
+      "bare": "heading-2",
       "tagname": "sub-section"
     },
     {
-      "bare": "### Heading",
+      "bare": "heading-3",
       "tagname": "sub-sub-section"
     },
     {
-      "bare": "*emphasis*",
-      "tagname": "i"
+      "bare": "heading-closed",
+      "tagname": "sub-section"
     },
     {
-      "bare": "**strong**",
-      "tagname": "b"
-    },
-    {
-      "bare": "~~struck~~",
-      "tagname": "s"
-    },
-    {
-      "bare": " code ",
-      "tagname": "inline-code"
-    },
-    {
-      "bare": "$x$",
-      "tagname": "inline-math"
-    },
-    {
-      "bare": "$$ … $$ (each on its own line)",
-      "tagname": "display-math"
-    },
-    {
-      "bare": "$$x$$ (on one line)",
-      "tagname": "inline-math"
-    },
-    {
-      "bare": " lang  …    (each fence on its own line)",
+      "bare": "fence",
       "tagname": "code-block"
     },
     {
-      "bare": "\\",
+      "bare": "italic",
+      "tagname": "i"
+    },
+    {
+      "bare": "bold",
+      "tagname": "b"
+    },
+    {
+      "bare": "bold-italic",
+      "tagname": "b"
+    },
+    {
+      "bare": "bold-italic",
+      "tagname": "i"
+    },
+    {
+      "bare": "code",
+      "tagname": "inline-code"
+    },
+    {
+      "bare": "table",
       "tagname": "table"
     },
     {
-      "bare": "https://x, www.x, name@host, in text",
+      "bare": "table-cells",
+      "tagname": "table"
+    },
+    {
+      "bare": "strikethrough",
+      "tagname": "s"
+    },
+    {
+      "bare": "address",
       "tagname": "a"
+    },
+    {
+      "bare": "math",
+      "tagname": "display-math"
+    },
+    {
+      "bare": "math",
+      "tagname": "inline-math"
     }
   ]
 }

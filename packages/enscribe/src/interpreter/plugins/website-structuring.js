@@ -88,7 +88,7 @@ export function resolvePageSlug({ source = null, navTitle = '', src = null } = {
  * Allocate a unique site-wide slug under the ALWAYS-RENDER collision policy (decisions.md
  * always-render; #300). `used` is the per-build set of taken slugs. On a collision: a PINNED
  * (`<meta slug>`) duplicate is NEVER renamed — it is recorded as the collision it is and returned
- * as-is (the dependent link/ref/menu-item won't resolve, but the build completes); a DERIVED
+ * as-is (the dependent link/cross-reference/menu-item won't resolve, but the build completes); a DERIVED
  * (tier 2/3) duplicate is uniquified (`-2`, `-3`, …). `onCollision(kind, slug)` (kind: 'pinned' |
  * 'derived') is the caller's diagnostic sink — the one policy, two diagnostic shapes.
  *
@@ -155,7 +155,7 @@ function walkEntries(content, assignSlug, file) {
         while (i < nodes.length && !isEntry(nodes[i])) {
           // #440: capture a RAW snapshot. This runs at stage 2.4, before numbering (7-8) and
           // xref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
-          // bare reference would carry their master-scope numbers/resolved refs into the destination page
+          // bare reference would carry their master-scope numbers/resolved cross-references into the destination page
           // (a figure inside the body would be numbered in the master's scope, and a <xref> to it baked to
           // that stale number). Deep-cloning here hands the destination unnumbered, unresolved nodes, so
           // the page's own runSync numbers + resolves them in the destination scope (the article marker-7
@@ -172,7 +172,7 @@ function walkEntries(content, assignSlug, file) {
         while (i < nodes.length && !isEntry(nodes[i])) {
           // #440: capture a RAW snapshot. This runs at stage 2.4, before numbering (7-8) and
           // xref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
-          // bare reference would carry their master-scope numbers/resolved refs into the destination page
+          // bare reference would carry their master-scope numbers/resolved cross-references into the destination page
           // (a figure inside the body would be numbered in the master's scope, and a <xref> to it baked to
           // that stale number). Deep-cloning here hands the destination unnumbered, unresolved nodes, so
           // the page's own runSync numbers + resolves them in the destination scope (the article marker-7

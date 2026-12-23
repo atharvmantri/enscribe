@@ -6,7 +6,7 @@
 // routed by URL hash, lazily on navigate — the loop the edit surface will sit on.
 //
 // PURE BY DESIGN. This module does NO fetch and NO DOM: it is given the numbered tree
-// (the cheap global pass — numbering + cross-ref resolution, L1 #204) and produces (a)
+// (the cheap global pass — numbering + cross-reference resolution, L1 #204) and produces (a)
 // a live book MODEL — the scaffolded chapters + the router maps — and (b) a chapter's
 // mounted VIEW (content + chrome) as an HTML string. The browser entry (browser.js
 // mountLiveBook) wraps it with the fetch loader, the DOM mount, and the hash router;
@@ -98,7 +98,7 @@ export const coverHref = (pageSlug = null) => (pageSlug ? `?page=${pageSlug}` : 
 export const COVER_STEM = '::cover';
 
 /** A section's route href: the owning chapter's route + the section anchor — used by cross-chapter
- *  links (the cover contents listing, the rail at navDepth≥2, cross-chapter refs). A SAME-chapter
+ *  links (the cover contents listing, the rail at navDepth≥2, cross-chapter cross-references). A SAME-chapter
  *  section link is just `#<id>` (a pure in-page scroll); this is for links that may cross chapters. */
 export const sectionHref = (p, s, pageSlug = null) => `${chapterHref(p, pageSlug)}#${s.id}`;
 
@@ -111,9 +111,9 @@ export const sectionHref = (p, s, pageSlug = null) => `${chapterHref(p, pageSlug
  *
  *   - `stemToIndex`  chapter stem → index  (a `#stem` hash is a chapter route)
  *   - `idToStem`     element id → owning chapter stem  (a `#anchor` hash — a sub-section,
- *                    a cross-chapter ref target, any colon-id — routes to the chapter
+ *                    a cross-chapter cross-reference target, any colon-id — routes to the chapter
  *                    that owns it, then scrolls). Built from each chapter's own id, its
- *                    sub-section ids, and every harvested cross-ref anchor.
+ *                    sub-section ids, and every harvested cross-reference anchor.
  *
  * @param {object} opts
  * @param {object} opts.numbered - the numbered mdast tree
@@ -149,7 +149,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
     idToStem.set(p.id, p.stem);
     addSections(p.sections, p.stem);
   }
-  // Every harvested cross-ref target (figures, equations, tables, sections, …) → the
+  // Every harvested cross-reference target (figures, equations, tables, sections, …) → the
   // stem of the chapter that owns it, so a bare `#anchor` (in-chapter or cross-chapter)
   // resolves without P1's href rewrite.
   for (const [anchor, entry] of registry) {
@@ -228,11 +228,11 @@ function liveRail(parts, activeId, home, bookNav, pageSlug) {
   return toHtml(buildChapterRail(parts, (p) => chapterHref(p, pageSlug), activeId, home, opts));
 }
 
-/** Rewrite a rendered chapter's CROSS-chapter ref hrefs (`#anchor` whose owning chapter ≠ this one) to
+/** Rewrite a rendered chapter's CROSS-chapter cross-reference hrefs (`#anchor` whose owning chapter ≠ this one) to
  *  the owning chapter's route + the anchor (`?[page&]chapter=<owning-stem>#<anchor>`) — the live analog
- *  of P1's `<stem>.html#anchor` rewrite, via the SAME shared `rewriteCrossPageHrefs`. A SAME-chapter ref
+ *  of P1's `<stem>.html#anchor` rewrite, via the SAME shared `rewriteCrossPageHrefs`. A SAME-chapter cross-reference
  *  stays a bare `#anchor` (a pure in-page scroll). Done in the VIEW, never in renderLiveChapterContent
- *  (that stays bare — the parity target). Refs owned by NO chapter of this book (a cross-PAGE website ref)
+ *  (that stays bare — the parity target). Cross-references owned by NO chapter of this book (a cross-PAGE website cross-reference)
  *  are left bare for the website's own cross-page rewrite (resolveRefs) to handle. */
 function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
   const byId = new Map(model.parts.map((p) => [p.id, p]));
@@ -240,7 +240,7 @@ function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
     // #404 total ownership: a REGISTERED target outside every chapter is front-region content,
     // owned by the cover — its href is the cover route + anchor (the front content renders
     // there). A NON-registered anchor goes to the chapter that holds it when it is a place of the book (an authored
-    // `<a href=#place>`, spec-internal-links.md); otherwise it stays null → left bare (a cross-PAGE website ref for
+    // `<a href=#place>`, spec-internal-links.md); otherwise it stays null → left bare (a cross-PAGE website cross-reference for
     // resolveRefs, or a note's link, which is no place).
     ownerOf: (anchor) => {
       const e = model.registry.get(anchor);
@@ -293,7 +293,7 @@ export function renderLiveChapterView(model, idx, ctx) {
  */
 /** #404: the live cover's FRONT-region content — pre-first-part loose nodes rendered the same
  *  wrap-and-stringify way the static cover renders them (publish-pages renderFrontLoose), then
- *  cross-chapter refs rewritten with the COVER as the current owner (front→chapter refs route to
+ *  cross-chapter cross-references rewritten with the COVER as the current owner (front→chapter cross-references route to
  *  the owning chapter; front→front stays a bare in-page anchor). '' when the book has no front
  *  loose content or no ctx is supplied (older callers) — the cover stays byte-identical. */
 function renderLiveFrontLoose(model, ctx) {
@@ -379,7 +379,7 @@ export function resolveRoute(chapter, hash, model) {
 //   - PARSE is incremental: a memoized parse re-parses only the edited chapter (its source
 //     string is new → cache miss); every unchanged child + the master is served from cache.
 //   - RENDER is single-chapter: the browser loop re-renders only the current chapter.
-// The ASSEMBLE + the cheap GLOBAL pass (runSync: numbering + cross-ref resolution, no
+// The ASSEMBLE + the cheap GLOBAL pass (runSync: numbering + cross-reference resolution, no
 // render) DO run over the whole assembled tree each edit — that is what keeps a cross-
 // reference in another chapter correct after a structural edit (e.g. a new figure shifts
 // the numbers), even though that chapter isn't re-rendered until you navigate to it.

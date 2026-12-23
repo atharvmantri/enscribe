@@ -2,10 +2,11 @@
 
 What each version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@enscribejs/ehtml` changes for
 someone who installs it. A change that such a person would notice adds its line under "Unreleased", in the
-same branch as the change. A line stands under "Breaking changes" when a document or a command that worked
-in the last version stops working or gives a different result. At a release, the person who publishes reads
-that section, corrects it, and gives it the version and the date. The commit log is the record of every
-change.
+same branch as the change. A line stands under "Breaking changes" when an author or a script has to act: a
+tag, a setting, an export or a command is removed or renamed; a number, an address, a list or a text changes;
+or output that a script may read changes. A page that only looks different, with the same words, is under
+"Changed". At a release, the person who publishes reads that section, corrects it, and gives it the version
+and the date. The commit log is the record of every change.
 
 ## Unreleased
 
@@ -76,6 +77,11 @@ change.
     `booleanValuesOf` and `configValueSpellings` from `…/interpreter/lib/config-options-doc`;
     `ENSCRIBE_SOURCE_HANDLERS`, and the shell writers' `headExtra` option.
 - In `@enscribejs/ehtml`, the vocabulary's entry `ref` is `xref`, and fewer kinds are numbered by default.
+- A citation style is one that citation-js has: `apa` (the default), `vancouver` and `harvard1`. A name it does not
+  have, such as `ieee`, `chicago-author-date` or `author-year`, now gets a warning that names these three, where it was
+  accepted in silence; the page shows APA, as it did. The default's name is `apa` where it was `chicago-author-date`,
+  and the settings gear offers the three. The LaTeX export writes the style the page shows: biblatex's `apa` for a
+  document with no style, or with a name citation-js does not have, where it wrote `authoryear`, `ieee` or `numeric`.
 
 ### New
 

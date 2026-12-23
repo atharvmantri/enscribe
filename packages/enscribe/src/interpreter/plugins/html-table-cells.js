@@ -11,7 +11,7 @@
 // source.
 //
 // This plugin closes that round-trip. In the mdast phase (BEFORE the notes /
-// numbering / ref / cite resolution passes, like #21's cell-parse), it parses the
+// numbering / cross-reference / cite resolution passes, like #21's cell-parse), it parses the
 // escape-hatch content as an HTML grid, recovers each cell's Enscribe inline
 // source, parses it to canonical inline mdast (the same `parseInlineCellToMdast`
 // as #21/#105), and stamps the SAME `node._htmlTable` shape #106 defined — so the

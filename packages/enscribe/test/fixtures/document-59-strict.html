@@ -1563,8 +1563,8 @@ md-flag {
       </p>
       <p>
         A literal <md-flag title="looks like markdown or a sigil — use a canonical tag">*asterisk pair*</md-flag> is not emphasis here, and a sigil <md-flag title="looks like markdown or a sigil — use a canonical tag">&#x3C;# like this #></md-flag> is not
-        a heading; both are flagged. A markdown link <md-flag title="looks like markdown or a sigil — use a canonical tag">[text](https://example.com)</md-flag> and an
-        image <md-flag title="looks like markdown or a sigil — use a canonical tag">![alt](image.png)</md-flag> are flagged too — each has a canonical form (an anchor and
+        a heading; both are flagged. A markdown link <md-flag title="Enscribe does not read Markdown links, so [text](https://example.com) shows as typed. Write <a https://example.com | text>.">[text](https://example.com)</md-flag> and an
+        image <md-flag title="Enscribe does not read Markdown pictures, so ![alt](image.png) shows as typed. Write <fig src=image.png | alt>.">![alt](image.png)</md-flag> are flagged too — each has a canonical form (an anchor and
         a figure). A leading marker on its own line is flagged too:
       </p>
       <p><md-flag title="looks like markdown or a sigil — use a canonical tag"># </md-flag>This is not a heading in canonical mode</p>

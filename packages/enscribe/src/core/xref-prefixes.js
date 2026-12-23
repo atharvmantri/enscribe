@@ -27,7 +27,7 @@ export const DEFAULT_PREFIXES = {
   box:  'box',           // #31: numbered <aside> own counter (in-text "box 1"; caption label "Box 1.")
   mp:   'minipage',      // #115: numbered <minipage> own counter (in-text "minipage 1"; caption label "Minipage 1.")
   // #57 Layer 2: book-part headings (registered + numbered when section
-  // numbering is on). chapter → arabic, appendix → alphabetic ("A"); a ref to
+  // numbering is on). chapter → arabic, appendix → alphabetic ("A"); a cross-reference to
   // either renders the word + enumerator ("chapter 1", "appendix A").
   chapter: 'chapter',
   app:     'appendix',

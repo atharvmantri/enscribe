@@ -48,6 +48,7 @@ import { run as runEhtmlReaderEdges } from './ehtml-reader-edges.test.js';
 import { run as runMessagesNameNodes } from './messages-name-nodes.test.js';
 import { run as runTitleBlock } from './title-block.test.js';
 import { run as runDataTableCaption } from './data-table-caption.test.js';
+import { run as runCitationStyleNames } from './citation-style-names.test.js';
 import { run as runExhibitCaptionFirst } from './exhibit-caption-first.test.js';
 import { run as runPlaceLinks } from './place-links.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
@@ -136,10 +137,13 @@ import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
 import { run as runSourceConstructs } from './source-constructs.test.js';
 import { run as runCodeBoxColours } from './code-box-colours.test.js';
+import { run as runMarkdownForms } from './markdown-forms.test.js';
+import { run as runMarkdownTips } from './markdown-tips.test.js';
 import { run as runEmitShell } from './emit-shell.test.js';
 import { runForTest as runPredicateHarness } from './coverage/predicate-harness.mjs';
 import { run as runSpecDataDrift } from './coverage/spec-data.test.js';
 import { run as runCoverageFresh } from './coverage/coverage-fresh.test.js';
+import { run as runHarnessFails } from './coverage/harness-fails.test.js';
 import { run as runRegistriesGuard } from './registries-guard.test.js';
 import { run as runWalkBudget } from './walk-budget.test.js';
 import { run as runStrictMode } from './strict-mode.test.js';
@@ -171,7 +175,7 @@ const suites = [
   ['xref-format-number',            runXrefFormatNumber],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
-  ['handlers/ref',                 runXrefHandler],
+  ['handlers/xref',                runXrefHandler],
   ['handlers/code-block',          runCodeBlockHandler],
   ['always-render-recovery',       runAlwaysRenderRecovery],
   ['code-block-fence-parity',      runCodeBlockFenceParity],
@@ -201,6 +205,7 @@ const suites = [
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
+  ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
   ['exhibit-caption-first',        runExhibitCaptionFirst], // #676: a drawing's, a diagram's and a minipage's caption written first (reply 12)
   ['place-links',                  runPlaceLinks], // a link to a place: <a page#place>, and a place that is not there (reply 16)
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
@@ -293,9 +298,12 @@ const suites = [
   ['content-places',               runContentPlaces],
   ['source-constructs',            runSourceConstructs],
   ['code-box-colours',             runCodeBoxColours],
+  ['markdown-forms',               runMarkdownForms],
+  ['markdown-tips',                runMarkdownTips],
   ['emit-shell',                   runEmitShell],
   ['coverage/spec-data-drift',     runSpecDataDrift],
   ['coverage/predicate-harness',   runPredicateHarness],
+  ['coverage/harness-fails',       runHarnessFails],       // #909: the harness's test fails on a check that fails, unless listed with its issue
   ['coverage/manifest-fresh',      runCoverageFresh],
   ['registries-guard',             runRegistriesGuard],
   ['walk-budget',                  runWalkBudget],

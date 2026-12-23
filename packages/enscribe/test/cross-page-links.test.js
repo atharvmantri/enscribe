@@ -27,7 +27,7 @@ export function run() {
       ownerOf: (a) => ({ 'fig:x': 'page-b' })[a] ?? null,
       hrefFor: (owner, anchor) => `../${owner}/#${anchor}`,
     });
-    assert.match(out, /<a class="xref" href="\.\.\/page-b\/#fig:x">Fig X<\/a>/, 'website: a cross-page ref → the depth-relative URL');
+    assert.match(out, /<a class="xref" href="\.\.\/page-b\/#fig:x">Fig X<\/a>/, 'website: a cross-page cross-reference → the depth-relative URL');
     assert.match(out, /<a class="xref" href="#fig:self">self<\/a>/, 'website: an OWN-page anchor (no owner) stays in-page');
     assert.match(out, /<a href="#fn1">note<\/a>/, 'website: a non-owned anchor stays in-page');
   }
@@ -44,10 +44,10 @@ export function run() {
       ownerOf: (a) => registry.get(a)?.chapter ?? [...places].find(([, held]) => held.has(a))?.[0] ?? null,
       hrefFor: (owner, anchor) => { const u = idToUrl.get(owner); return u ? `${u}#${anchor}` : null; },
     });
-    assert.match(out, /<a href="ch2.html#fig:2" class="xref">Fig 2<\/a>/, 'book: a cross-chapter ref → the chapter page');
+    assert.match(out, /<a href="ch2.html#fig:2" class="xref">Fig 2<\/a>/, 'book: a cross-chapter cross-reference → the chapter page');
     assert.match(out, /<a href="ch2.html#row-2">row<\/a>/, 'book: a link to a place in another chapter → the chapter page');
     assert.match(out, /<a href="#fn1">note<\/a>/, 'book: a note\'s link (no place, no owner) stays in-page');
-    assert.match(out, /<a href="#fig:here" class="xref">here<\/a>/, 'book: an IN-chapter ref (owner === current) stays in-page');
+    assert.match(out, /<a href="#fig:here" class="xref">here<\/a>/, 'book: an IN-chapter cross-reference (owner === current) stays in-page');
   }
 
   // ── 1-G / 2-C / #318: render-time <a {slug}> resolver — resolve, auto-label, degrade; IN-TREE, no re-parse ──
