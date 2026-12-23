@@ -2107,7 +2107,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div.callout-important` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=callout][id]` |
 | `Cite` | each of whose keys is a label | `ref` |
 | `Cite` | some of whose keys are labels and some works | `ref` |
-| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `fig[id]` |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it | `fig[id]` |
 | `Div[id^=thm-]` |  | `theorem[id][name]` |
 | `Div[id^=lem-]` |  | `lemma[id][name]` |
 | `Div[id^=cor-]` |  | `corollary[id][name]` |
@@ -2256,8 +2256,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 |---|---|---|
 | `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
-| `CodeBlock.cell` | whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`): whether the code draws a picture, or how many, cannot be known without running it | `fig` |
-| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `fig[id]` |
+| `CodeBlock.cell` | whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`, `fig.keep='none'`): whether the code draws a picture, or how many, cannot be known without running it | `fig` |
+| `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it | `fig[id]` |
 </table>
 
 <b | Comes across changed (degrades)>

@@ -1163,7 +1163,7 @@ import:
   # ── A cell labelled by its own options (#740, reply 45): one figure comes in as one thing, however it is written ─
   - id: quarto-cell-fig
     from: CodeBlock.cell
-    variant: "whose options give a figure's label (`label: fig-…`)"
+    variant: "whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it"
     example: |-
       ```{python}
       #| label: fig-probe
@@ -1172,7 +1172,7 @@ import:
       ```
     disposition: maps
     to: fig[id]
-    note: "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run."
+    note: "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run. A cell whose options say that no picture is shown is no figure and stays a listing, as Quarto makes no figure of it, by the one test bookdown's row asks too (ruled 2026-12-22, reply 62, #888). A caption written as R code gives the figure no caption, and `quarto-cell-caption-code` says so."
   - id: quarto-cell-tbl
     from: CodeBlock.cell
     variant: "whose options give a table's label (`label: tbl-…`)"
