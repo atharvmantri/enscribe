@@ -1,0 +1,3 @@
+# Branches add lines to the section "Unreleased" of the changelog at the same time. A merge keeps the lines
+# of both sides there instead of stopping (CONTRIBUTING.md, "Versions").
+CHANGELOG.md merge=union
