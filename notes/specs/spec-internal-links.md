@@ -79,10 +79,25 @@ on another.
   goes to that chapter's page. In a book built as one page, every chapter is on the page.
 - **Where the places come from.** The build learns them where it already numbers each page: the website's Phase 1
   (`website.md`) and a book's harvest (`master-document.md`). Each page's places are the ids and the heading addresses
-  of its numbered tree. No page is read a second time.
-- **A place that is not there.** The link still goes to its page (or stays in its page), and the build says so once:
-  "the link to `#place` (on the page `page`) finds no such place". The same warning for both forms: a place missing on
-  another page and a place missing on this one.
+  of its numbered tree, a table row's anchor (`<a #id />` in a cell) included; a book's are kept by chapter. The walk
+  that makes the heading addresses learns them (`heading-addresses.js`), so no page is read a second time, and no walk
+  is added. `#` and `#top` are a place on every page: a browser goes to the page's top for them.
+- **What is not a place.** What the render makes after the places are learned: a note's link and its way back
+  (`#note-1`, `#noteref-1`), which stay on their page. A heading inside a box (a figure, an aside) has no address
+  (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run: its ids are not the
+  page's places, and the links inside it are not checked.
+- **Where it lands.** On a website, a link `#place` lands on its own page when the page holds the place, a
+  cross-reference's target too, even where a later page holds a place of the same name (the duplicate the site
+  registry warns of); a link from a third page goes to the later page, as a cross-reference does (#403). In a book cut
+  into pages, it lands on the chapter that holds the place, the first in the book's order, as a browser lands on the
+  first element with the id on the book's one page.
+- **A place that is not there.** The link still goes to its page (or stays in its page), and the build says so, once
+  for each link, as it says a cross-reference to a missing target: "the link to `#place` (on the page `page`) finds no
+  such place" (`link:place-missing`). The same warning for both forms: a place missing on another page and a place
+  missing on this one. The render says it, where it renders the link, so it stands among the page's own messages.
+- **Limitation.** With the heading signs off (`<config heading-links=false />`), a heading keeps its address only where
+  a list of contents links to it: a link to it from the page's words, or from another page, finds the address among
+  the places, but the page does not carry it, and the browser does not move (#915).
 - **A lone document** (not a website, not a book cut into pages) has only its own places: a link to a place it does not
   hold warns.
 - **A cross-reference** (`<xref @id>`) keeps its own job and its own warnings (`xref:target-not-found`); this rule is for

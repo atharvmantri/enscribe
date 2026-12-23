@@ -255,8 +255,8 @@ and `<!-- END generated: comparison -->`:
   slides sideways, and the words above it say so;
 - under it, for each need, a heading with an address (`cmp-` and the need's id), and a table of three
   columns: the tool, its grade in words, and its reason with its source and the date. Enscribe's
-  reason names its row of "What Works Today" and links that page. A link to a place on another page
-  has no form yet (`spec-internal-links.md`), so the words name the row.
+  reason names its row of "What Works Today" in words, and links the row itself,
+  `<a what-works#ww-… | What Works Today>` (`spec-internal-links.md`, "A link to a place").
 
 **The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
 commit, with no network, it holds that:
