@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import {
-  readComparison, problemsOf, whatWorksAddresses, regionOf, readDates, staleCells, withRegion, BEGIN, END,
+  readComparison, problemsOf, whatWorksAddresses, whatWorksRows, regionOf, readDates, staleCells, withRegion, firstDifference, BEGIN, END,
 } from './gen-comparison.mjs';
 
 const WHAT_WORKS = `<meta type=article slug=what-works>
@@ -121,6 +121,66 @@ test('at release: the cells read more than 90 days ago are listed; a younger cel
   const data = readComparison(GOOD);
   assert.deepEqual(staleCells(data, '2027-03-20', 90).map((c) => `${c.tool} ${c.need}`), ['Alpha plain-text']);
   assert.deepEqual(staleCells(data, '2027-01-15', 90), []);
+});
+
+// ── What the review of the branch found (review 1) ─────────────────────────────────────────────────
+
+const named = (text, ...words) => {
+  const problems = problemsOf(readComparison(text), ADDRESSES);
+  for (const w of words) assert.ok(problems.includes(w), `named: ${w}\n  problems: ${JSON.stringify(problems)}`);
+};
+
+test('an id that is not small letters, digits and hyphens is named (review A1)', () => {
+  named(GOOD.replace('id: pdf', 'id: "a b>c"'), 'the need "a b>c": an id is small letters, digits and hyphens');
+});
+
+test('row words or a heading that hold a bar, < or > are named; a source that holds one, or a space, is no web address (review A2)', () => {
+  named(GOOD.replace('row: PDF', 'row: "A > B"'), 'the need "pdf": its row words hold |, < or >');
+  named(GOOD.replace('heading: A PDF as output', 'heading: "A | PDF"'), 'the need "pdf": its heading holds |, < or >');
+  named(GOOD.replace('https://beta.example/pdf', 'https://beta.example/a>b?q=1'), 'Beta, "pdf": the source "https://beta.example/a>b?q=1" is not a web address');
+});
+
+test('two needs with one id, and two tools with one name, are named (review A4, A5)', () => {
+  named(GOOD.replace('  - id: pdf\n', '  - id: plain-text\n'), 'the need "plain-text" is listed twice');
+  named(GOOD.replace('  - name: Beta\n', '  - name: Alpha\n'), 'the tool "Alpha" is listed twice');
+});
+
+test('a date that is no day of the calendar is named (review A6)', () => {
+  named(GOOD.replace('"2026-12-20"', '"2026-02-30"'), 'Beta, "pdf": the date "2026-02-30" is not a date such as 2026-12-22');
+  named(GOOD.replace('"2026-12-20"', '"2026-13-45"'), 'Beta, "pdf": the date "2026-13-45" is not a date such as 2026-12-22');
+});
+
+test('a cell for a need the file does not list is named, and does not move the dates (review A7)', () => {
+  const extra = GOOD.replace('      pdf: { grade: no,', '      gone: { grade: yes, reason: "Old.", source: "https://alpha.example/old", read: "2019-01-01" }\n      pdf: { grade: no,');
+  named(extra, 'Alpha has a cell for "gone", which is no need of the file');
+  assert.deepEqual(readDates(readComparison(extra)), { earliest: '2026-12-18', latest: '2026-12-22' });
+});
+
+test('a word that every object has, such as constructor, is not a grade (review A8)', () => {
+  named(GOOD.replace('grade: no, reason: "Its docs show no way."', 'grade: constructor, reason: "Its docs show no way."'), 'Alpha, "pdf": the grade "constructor" is not yes, partly or no');
+});
+
+test('a file with no needs, or no tool beside Enscribe, and a tool with no name or no version, are named (review A9, A10)', () => {
+  named(GOOD.replace('needs:', 'need:'), 'the file lists no needs');
+  named(GOOD.slice(0, GOOD.indexOf('  - name: Alpha')), 'the file has no tool beside Enscribe');
+  named(GOOD.replace('    version: beta 2.3\n', ''), 'the tool "Beta" has no version');
+  named(GOOD.replace('  - name: Beta\n', '  - nme: Beta\n'), 'a tool has no name');
+});
+
+test('the addresses are those of the rows the page shows: none from a row in a comment, one from a row with no space after its bar, and an address held twice is named (review B2–B4)', () => {
+  const page = WHAT_WORKS.replace('</table>', '|<a #ww-licence />Licence | MIT. |\n| <a #ww-pdf />PDF again | Twice. |\n</table>\n\n<!--\n| <a #ww-ghost />Ghost | Not a row. |\n-->\n');
+  const rows = whatWorksRows(page);
+  assert.deepEqual(rows.map(([id]) => id), ['ww-source-file', 'ww-pdf', 'ww-licence', 'ww-pdf']);
+  assert.equal(whatWorksAddresses(page).has('ww-ghost'), false, 'a row inside a comment is no row');
+});
+
+test('each mark says whose mark it is, for a reader who hears the page (review E5)', () => {
+  assert.match(regionOf(readComparison(GOOD)), /<a href=#cmp-pdf title="Beta: yes" \\\| ✓>/);
+});
+
+test('a stale page is told with its first difference (review A11)', () => {
+  assert.equal(firstDifference('a\nb\nc\n', 'a\nB\nc\n'), 'line 2: the script writes "b", and the page holds "B"');
+  assert.equal(firstDifference('a\n', 'a\n'), null);
 });
 
 let failed = 0;
