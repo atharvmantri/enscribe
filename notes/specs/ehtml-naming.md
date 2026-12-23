@@ -141,6 +141,13 @@ These names hold `ref` and stay, because each is another format's name or anothe
 | the English word "reference" | a word, not a name |
 | `notes/archive` and `CHANGELOG.md` | records of past releases, under the names those releases had |
 
+Comments, specs and tests say "cross-reference", or `xref` where they name the tag. A few words still say "ref" for a
+cross-reference, because a stored page or a generated file holds them: the comments of the hover script
+(`assets/hover-preview.js`), which every page with a note, a cross-reference or a citation carries inline, and their copy
+in `note.md`'s example; the prose of the test documents 18, 20 and 55; and the rows RQ-XREF-M1 to M3 of
+`render-quality.md`, which the generated spec data holds. They change in whichever later branch already changes those
+stored pages. No author reads them.
+
 ## Two compilation targets
 
 Enscribe eHTML is the canonical, archival representation: custom-element-rich, semantically explicit, lossless. It is not the only useful output — a downstream **render-mode** lowering produces plain HTML (`<section-title>` → `<h1>`, and so on) for browser display without enscribe's CSS. Render mode is lossy and for display only; semantic mode is for everything else (archival, conversion, downstream tooling). This canonical-vs-render distinction is what lets the eHTML names stay semantically explicit instead of collapsing to presentational HTML.
