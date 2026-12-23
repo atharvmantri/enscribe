@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -255,7 +255,11 @@ the reading-interface chrome and cross-chapter references linking across pages. 
 complete, styled, standalone HTML file instead. Articles are always single-page.
 
 A document written in HTML (an .html file, its root <emd-article> or <emd-book>) is read
-into the same tree and built the same way; a message about it names its line.
+into the same tree; a message about it names its line. An article written in HTML builds
+to its built file: the file as written, with Enscribe's parts written into its tags, which
+a browser shows with no JavaScript, and Enscribe's stylesheet, default.css, beside it.
+With --fragment it gives the page an .emd file gives. A book written in HTML builds as a
+book in the shorthand does.
 
 Usage:
   enscribe build <master.emd> [options]
@@ -851,6 +855,15 @@ function doImport(opts, diag) {
     diag?.report(file);
     throw new CliError(e.message);
   }
+  return importAst(ast, opts, file, diag, table);
+}
+
+/**
+ * What `enscribe import` makes of Pandoc's tree once Pandoc has read the file: the `.emd` (`--emd`) or the page, with
+ * what the run loses said on `file`, and the pictures the file holds inside. One step for the command and for a tool
+ * that imports a stored tree as the command does (scripts/gen-samples.mjs, documentation.md "Real papers, imported").
+ */
+export function importAst(ast, opts, file, diag, table = tableFor(opts.input, opts.from)) {
   // Paths an import writes (notes/specs/interchange.md): relative to the folder of the `.emd`, which
   // is -o's, or the current folder for standard output; the HTML path reads them from the source's.
   // `-o` that names no plain file (a link, a device such as /dev/stdout) is standard output, as for the render.
@@ -1121,6 +1134,26 @@ function doBuild(opts, diag) {
     // An assembled-source (--emd) emit is deferred (#190): section titles live in `.content`, which
     // serializeCanonical does not round-trip.
     const fragment = String(proc.stringify(numbered, file));
+    // An article written in HTML builds to its built file: the author's file with each compartment written in, which a
+    // browser shows with no JavaScript (ehtml-spelling.md, "A built file"; reply 7, answer 1). It links Enscribe's
+    // stylesheet, which the build writes beside it. A book written in HTML is not built so yet (STATUS.md).
+    if (html && !isBook && !opts.fragment) {
+      // The built file is the author's file: the flags that shape today's page do not reach it, and are refused (#414).
+      const shaping = [['--css', opts.css], ['--title', opts.title], ['--theme', opts.theme], ['--toc', opts.toc],
+        ['--embed or --no-embed', opts.embed], ['--dsl-mode', opts.dslMode]].filter(([, set]) => set !== undefined).map(([flag]) => flag);
+      if (shaping.length) {
+        throw new CliError(`${shaping.join(', ')} ${shaping.length === 1 ? 'does' : 'do'} not apply to the built file of an article written in HTML, which is the file as written: give --fragment for the page`);
+      }
+      const before = file.messages.length;
+      if ((file.data?.[ENSCRIBE_CONFIG]?.get('theme') ?? 'default') !== 'default') {
+        file.message('the built file shows the default theme: a theme set in the document is not written into a built file yet', undefined, 'built-file:theme');
+      }
+      const built = writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] },
+        { stylesheet: 'default.css', katexCss: KATEX_CDN_URL, fontsCss: DOCUMENT_FONTS_CDN_URL },
+        { unwritable: (el, why) => file.message(`<${el.tagName}> is written into the built file, but a browser will not show it as Enscribe made it: ${why}`, el.position, 'built-file:unwritable') });
+      diag?.reportLate?.(file, before);
+      return { mode: 'single', html: built, beside: [['default.css', readDefaultCss()]] };
+    }
     return {
       mode: 'single',
       html: wrapStandalone(fragment, opts, () => (html ? html.title : extractDocumentTitle(source)), file.messages, configThemeVariant(file)),
@@ -1406,6 +1439,15 @@ export function run(argv, io = {}) {
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
+          // The files a built file links, beside it: Enscribe's stylesheet (ehtml-spelling.md, "A built file"). A file
+          // of that name that is not Enscribe's is the author's, and stays; a built file sent to standard output has
+          // nothing beside it.
+          for (const [name, text] of result.beside ?? []) {
+            const at = writtenToFile(opts) ? join(dirname(resolve(opts.output)), name) : null;
+            if (!at) { if (!opts.quiet) console.warn(`the built file links ${name}, which is not written when the file goes to standard output`); continue; }
+            if (existsSync(at) && readFileSync(at, 'utf8') !== text) { if (!opts.quiet) console.warn(`${name} beside the built file is not Enscribe's: it was left as it is, and the built file links it`); continue; }
+            writeFileGuarded(at, text);
+          }
           if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;

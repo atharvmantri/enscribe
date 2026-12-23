@@ -1406,6 +1406,41 @@ toc-num {
   }
 }
 
+/* ─── A document written in HTML: its tags' compartments (notes/specs/ehtml-spelling.md) ─────────────────────────
+ * Each Enscribe tag's compartment links this stylesheet. In a compartment, :host is the tag that holds it; outside a
+ * compartment, :host matches nothing. The tag's own box steps aside, so what its compartment holds stands in the
+ * page's flow. A tag a link can point to (one with an id) keeps a block box, because a browser scrolls to no element
+ * without one; a tag that stands in a line of text needs none. */
+:host { display: contents; }
+:host([id]:not(
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+emd-cite,
+emd-inline-math,
+emd-lost,
+emd-note,
+emd-term,
+emd-xref
+/* ── END generated: tags in a line of text ── */
+)) { display: block; }
+
+/* In a file written by hand, before the library runs, a tag whose words a reader never sees as written (a formula's
+ * TeX, a citation's keys, a note's words, data) is hidden, so its words do not flash; the library's compartment shows
+ * what it makes of them. A built file, whose head holds the stylesheets Enscribe linked (marked data-emd-added), shows
+ * its written compartments with no library, so the rule leaves it alone. */
+:root:not(:has(head > link[data-emd-added])) :is(
+/* ── BEGIN generated: tags hidden until defined (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (each entry that declares html_words). ── */
+emd-cite,
+emd-config,
+emd-data,
+emd-dataset,
+emd-diagram,
+emd-display-math,
+emd-inline-math,
+emd-library,
+emd-note
+/* ── END generated: tags hidden until defined ── */
+):not(:defined) { display: none; }
+
 /* ─── Responsive ────────────────────────────────────────────────────────────── */
 
 @media (max-width: 480px) {
