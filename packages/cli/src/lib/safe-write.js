@@ -2,8 +2,8 @@
 //
 // Every CLI file write / copy routes through here so that an fs failure — a missing parent directory
 // (ENOENT), a directory where a file was expected (EISDIR), a path segment that is not a directory
-// (ENOTDIR), no permission (EACCES) — becomes a clean, named `CliError` (one line, no raw Node stack)
-// instead of escaping to run()'s top-level catch, which for a non-CliError dumps the full stack. This
+// (ENOTDIR), no permission (EACCES) — becomes a clean, named `CliError` that names the path and the
+// remedy, rather than Node's own message reaching run()'s top-level catch. This
 // generalizes emit()'s C1 write-guard (cli.js) to the sibling raw writes the audit found: the
 // jats-package XML, the website pages + their asset copies, the separate-pages book pages, and the
 // live-shell write. A greppable source guard (test/no-stack.test.js) forbids a bare writeFileSync /
@@ -13,6 +13,7 @@
 import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { CliError } from './cli-error.js';
+import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 
 /** Map an fs error to a clean, remedy-bearing CliError. `verb` reads in the message ("write" / "copy to"). */
 function fsCliError(verb, path, e) {
@@ -20,7 +21,7 @@ function fsCliError(verb, path, e) {
   if (e.code === 'EISDIR') return new CliError(`cannot ${verb} ${path}: that path is a directory (give a file path)`);
   if (e.code === 'ENOTDIR') return new CliError(`cannot ${verb} ${path}: a path segment is not a directory`);
   if (e.code === 'EACCES') return new CliError(`cannot ${verb} ${path}: permission denied`);
-  return new CliError(`could not ${verb} ${path}: ${e.message}`);
+  return new CliError(`could not ${verb} ${path}: ${readFailureReason(e)}`);
 }
 
 /** writeFileSync, but an fs failure becomes a clean CliError naming the path. */
@@ -38,7 +39,7 @@ export function copyFileGuarded(src, dest) {
 /** A source that cannot be read, as a clean error naming it (the destination's words, in fsCliError, do not fit). */
 function readError(path, e) {
   if (e.code === 'EACCES') return new CliError(`cannot read ${path}: permission denied`);
-  return new CliError(`could not read ${path}: ${e.message}`);
+  return new CliError(`could not read ${path}: ${readFailureReason(e)}`);
 }
 
 /**
