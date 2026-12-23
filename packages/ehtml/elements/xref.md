@@ -158,7 +158,7 @@ A cross-reference to a numbered element within the document — figure, table, e
 
 The element resolves at build time. The author writes the target's id; the resolver looks up the numbered element by id and generates appropriate link text ("figure 3", "equation 1").
 
-This is distinct from `<a href="#id">` (a plain HTML link). `<xref>` carries semantic meaning ("this is a cross-reference"), participates in the cross-reference resolver's logic, and exports to JATS as JATS's own `<xref>` (with the appropriate `ref-type`). Use `<a>` for arbitrary internal links; use `<ref>` for scholarly cross-references.
+This is distinct from `<a href="#id">` (a plain HTML link). `<xref>` carries semantic meaning ("this is a cross-reference"), participates in the cross-reference resolver's logic, and exports to JATS as JATS's own `<xref>` (with the appropriate `ref-type`). Use `<a>` for arbitrary internal links; use `<xref>` for scholarly cross-references.
 
 ## Authoring
 
@@ -174,13 +174,13 @@ The id must be a colon-id (e.g., `fig:scatter`, `eqn:newton`, `note:galton`). On
 
 **Giving an `<xref>` its own id (rare).**
 
-The two sigils are independent and ride the attribute position: `#` declares an id on the element, `@` references a target. To give an `<xref>` an id *and* point it at a target, write both as attributes — `#` for the ref's own id, `@` for the target:
+The two sigils are independent and ride the attribute position: `#` declares an id on the element, `@` references a target. To give an `<xref>` an id *and* point it at a target, write both as attributes — `#` for the cross-reference's own id, `@` for the target:
 
 ```
 <xref #xref:see-fig @fig:elephant>
 ```
 
-(The `@` must be an attribute, not pipe content: `<xref #xref:see-fig | @fig:elephant>` puts `@fig:elephant` in the cross-reference's *content*, which references nothing — a broken cross-reference.) This is rarely needed; most cross-references have no id of their own. Note: the ref resolver does not currently surface an `<xref>`'s own `#id` on the rendered anchor, so a self-id has no visible effect today — but `#` still *declares* (it never references), which is why `<xref #fig:scatter>` is a broken cross-reference.
+(The `@` must be an attribute, not pipe content: `<xref #xref:see-fig | @fig:elephant>` puts `@fig:elephant` in the cross-reference's *content*, which references nothing — a broken cross-reference.) This is rarely needed; most cross-references have no id of their own. Note: the resolver does not currently surface an `<xref>`'s own `#id` on the rendered anchor, so a self-id has no visible effect today — but `#` still *declares* (it never references), which is why `<xref #fig:scatter>` is a broken cross-reference.
 
 **Numbered labeled element.**
 
