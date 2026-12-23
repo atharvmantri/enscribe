@@ -27,7 +27,7 @@ export async function run() {
   const MATH =
     '# M\n\nInline $x^2$ and a citation <cite a2023>.\n\n<data>\n<library>\n' +
     '@article{a2023, title={T}, author={A}, year={2023}, journal={J}}\n</library>\n</data>';
-  const NOTES = '# N\n\nA note <note | see this> and a ref <xref #sec:t>.\n\n# T\n\nbody';
+  const NOTES = '# N\n\nA note <note | see this> and a cross-reference <xref #sec:t>.\n\n# T\n\nbody';
   const PLAIN = 'Just prose, no assets at all.';
   const LIST = '<list>\n<li> one\n<li> two\n</list>';
   const MULTI = '# A\n\nx\n\n# B\n\ny\n\n# C\n\nz\n\n# D\n\nw';

@@ -11,7 +11,7 @@
 // L3 cross-chapter preview: a cross-chapter <xref> whose target chapter is never
 // rendered still has its number+title here. It reuses numbering's output and NEVER
 // re-numbers — `number` is formatted exactly as a cross-reference renders it (via
-// formatScopedNumber), so a harvested number equals the cross-ref text.
+// formatScopedNumber), so a harvested number equals the cross-reference text.
 
 import { ENSCRIBE_REGISTRY, ENSCRIBE_XREF_REGISTRY } from '../../core/file-data-keys.js';
 import { formatScopedNumber } from './scoped-number.js';
@@ -68,7 +68,7 @@ export function harvestXrefRegistry(tree, file) {
         if (entry) {
           out.set(node.id, {
             // formatScopedNumber is the single source of truth computeXrefText uses,
-            // so the harvested number is exactly the cross-ref display number.
+            // so the harvested number is exactly the cross-reference display number.
             number: formatScopedNumber(entry.number, entry.data?.scope),
             title: titleOf(node),
             type: entry.type,

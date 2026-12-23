@@ -26,13 +26,13 @@ const FILES = {
   'reference.emd': read('reference.emd'),
   'footer.emd': read('footer.emd'),
   // #246 per-page numbering: a two-page site (Alpha / Beta), each multi-section with a figure + a
-  // cross-page ref, exercising restart-per-page + cross-page resolution against per-page labels.
+  // cross-page cross-reference, exercising restart-per-page + cross-page resolution against per-page labels.
   'numbering-site.emd': read('numbering-site.emd'),
   'num-alpha.emd': read('num-alpha.emd'),
   'num-beta.emd': read('num-beta.emd'),
   // #314/#318: a website with a BOOK page (bookp, 2 chapters) + 2nd book (atlasp) + an article (artp), with
   // cross-page <xref>s in all four directions — the parity-effect proof that the live path now composes like
-  // the static build (book-pages render AS books; cross-page refs read the target's NATIVE number).
+  // the static build (book-pages render AS books; cross-page cross-references read the target's NATIVE number).
   'p314-master.emd': read('p314-master.emd'),
   'p314-artp.emd': read('p314-artp.emd'),
   'p314-bookp.emd': read('p314-bookp.emd'),
@@ -42,7 +42,7 @@ const FILES = {
   'p314-am1.emd': read('p314-am1.emd'),
   // #433: a live website whose book <item src=bi433> carries a TRAILING interstitial (a figure), cross-
   // referenced from an article page. The interstitial splices into the book's LAST chapter (deepest-open-
-  // container) on both live phases (Phase 1 harvest so the cross-page ref resolves; Phase 2 render).
+  // container) on both live phases (Phase 1 harvest so the cross-page cross-reference resolves; Phase 2 render).
   'bi433': '<meta type=book>\n<title | BI Book>\n</meta>\n\n<chapter src=bi433-c1.emd | One>\n<chapter src=bi433-c2.emd | Two>\n',
   'bi433-c1.emd': '<section | First>\nChapter one.\n',
   'bi433-c2.emd': '<section | Second>\nChapter two.\n',
@@ -152,7 +152,7 @@ export async function run() {
   // generated catalog to exercise here. The mountLiveWebsite parity tests below — the load-bearing
   // #314/#318 coverage — do not use the generators and stand on their own.)
 
-  // ── mount: chrome (brand + dropdown + sidebar + footer) + first-page content + cross-page ref ──
+  // ── mount: chrome (brand + dropdown + sidebar + footer) + first-page content + cross-page cross-reference ──
   {
     const { dom, orig } = installDom();
     try {
@@ -172,7 +172,7 @@ export async function run() {
       const groupLabel = [...sidebar.querySelectorAll('nav-label')].find((s) => /Docs/.test(s.textContent));
       assert.ok(groupLabel && groupLabel.tagName === 'NAV-LABEL', 'the sidebar renders the group as a non-link <nav-label> (not an <a>)');
       assert.ok([...sidebar.querySelectorAll('a')].some((a) => a.getAttribute('href') === '?page=guide'), 'the sidebar nests the group\'s page links');
-      // First-page content + the cross-page ref rewrite.
+      // First-page content + the cross-page cross-reference rewrite.
       assert.ok(root.querySelector('[data-enscribe-content]').innerHTML.includes('Welcome to the site'), 'content lands on the first page');
       assert.ok(root.innerHTML.includes('href="?page=guide#sec:install"'), 'cross-page <xref> → ?page=guide#sec:install');
       // Footer: present, OUTSIDE the content region.
@@ -298,7 +298,7 @@ export async function run() {
 
   // ── #246/core: a website is UNNUMBERED by default (section numbering off for ALL types) ──
   // Section headings carry no number; the per-page numbering MACHINERY stays intact, proven by the FLOAT
-  // counters (they still reset per page); a cross-page ref to an unnumbered section shows its TITLE.
+  // counters (they still reset per page); a cross-page cross-reference to an unnumbered section shows its TITLE.
   {
     const { dom, orig } = installDom();
     try {
@@ -321,7 +321,7 @@ export async function run() {
       assert.ok(/Figure 1\./.test(content().textContent),
         'page B figure RESTARTS per page (Figure 1, not Figure 2) — float per-page reset intact');
 
-      // Cross-page refs resolve GLOBALLY (to ?page=owner#anchor). The section is unnumbered → the ref
+      // Cross-page cross-references resolve GLOBALLY (to ?page=owner#anchor). The section is unnumbered → the cross-reference
       // shows its TITLE ("Alpha One"); the figure is still numbered → "figure 1".
       const xrefTo = (href) => [...content().querySelectorAll('a')].find((a) => a.getAttribute('href') === href);
       const secXref = xrefTo('?page=alpha#sec:a1');
@@ -330,7 +330,7 @@ export async function run() {
         'a cross-page <xref> to an UNnumbered section resolves to ?page=owner#anchor with the section TITLE ("Alpha One")');
       assert.ok(figXref && /figure 1/i.test(figXref.textContent),
         'a cross-page <xref> to a still-numbered figure shows "figure 1" + ?page=owner#anchor');
-      console.log('PASS: #246/core — a website is unnumbered by default (sections no number; floats still per-page); cross-page section ref shows the title');
+      console.log('PASS: #246/core — a website is unnumbered by default (sections no number; floats still per-page); cross-page section cross-reference shows the title');
     } finally {
       restoreDom(orig);
     }
@@ -557,7 +557,7 @@ export async function run() {
     } finally { restoreDom(orig); }
   }
 
-  // ── #314 / #318 — THE PARITY EFFECT: a book page renders AS a book + cross-page refs in all 4 directions ──
+  // ── #314 / #318 — THE PARITY EFFECT: a book page renders AS a book + cross-page cross-references in all 4 directions ──
   // The live #300, step 2 (#324): mountLiveWebsite now composes through composeSiteRegistry (the SAME core the
   // static build calls), so a BOOK page keeps BOOK numbering ("figure 2.1", NOT a flattened "figure 1") and a
   // cross-page <xref> reads its target's NATIVE number off ONE merged registry — resolved at render time, never
@@ -568,13 +568,13 @@ export async function run() {
       const root = await mountLiveWebsite('#root', FILES['p314-master.emd']);
       const content = () => root.querySelector('[data-enscribe-content]');
 
-      // (1) article→book: the article's ref to the BOOK figure shows the book NATIVE number "figure 2.1" (the
+      // (1) article→book: the article's cross-reference to the BOOK figure shows the book NATIVE number "figure 2.1" (the
       // composition signature — a flattened page-scope build would show "figure 1") + links to the book page.
       const aToB = xrefAnchor(content().innerHTML, 'fig:bookp');
       assert.ok(aToB, 'article page resolves its <xref @fig:bookp> (cross-page into the book)');
       assert.strictEqual(aToB.text, 'figure 2.1', `article→book shows the BOOK native "figure 2.1" (got "${aToB && aToB.text}") — NOT a flattened "figure 1"`);
       assert.strictEqual(ownerOfHref(aToB.href), 'bookp', 'article→book links to ?page=bookp');
-      console.log(`PASS: #314 — article→book ref shows the book NATIVE "${aToB.text}" (composition, not flattened) → ?page=bookp`);
+      console.log(`PASS: #314 — article→book cross-reference shows the book NATIVE "${aToB.text}" (composition, not flattened) → ?page=bookp`);
 
       // ── #318: authored <a {slug}> internal LINKS resolve at RENDER TIME (one registry, ?page= scheme, no parse5) ──
       // On the default (artp) view. Assert on the OWNER (scheme-normalized) + the DISPLAY text, never a raw href. A
@@ -613,7 +613,7 @@ export async function run() {
         'the book page renders AS a book — its chapter routes (?page=bookp&chapter=one/two) are present (not flattened)');
       console.log('PASS: #314 — the book PAGE renders as a native book (its chapters ?chapter=one/two are navigable)');
 
-      // (3) inside chapter one: the three OUTBOUND ref directions resolve to native numbers + the right scheme.
+      // (3) inside chapter one: the three OUTBOUND cross-reference directions resolve to native numbers + the right scheme.
       popTo(dom, '?page=bookp&chapter=one');
       const ch1 = content().innerHTML;
       const bToA = xrefAnchor(ch1, 'fig:artp');      // book→article: the article's native "figure 1"
@@ -626,7 +626,7 @@ export async function run() {
       // xrefAnchor reads the raw innerHTML, where the href's `&` serializes as the entity `&amp;` (getAttribute
       // would decode it — as the rail assertion above shows). Decode it to compare the functional URL.
       assert.ok(within && within.text === 'figure 2.1' && within.href.replace(/&amp;/g, '&') === '?page=bookp&chapter=two#fig:bookp',
-        `within-book cross-chapter ref shows "figure 2.1" + the owning chapter route + section (?page=bookp&chapter=two#fig:bookp) (got ${JSON.stringify(within)})`);
+        `within-book cross-chapter cross-reference shows "figure 2.1" + the owning chapter route + section (?page=bookp&chapter=two#fig:bookp) (got ${JSON.stringify(within)})`);
       console.log('PASS: #314 — book→article "figure 1"→?page=artp · book→book "figure 1.1"→?page=atlasp · within-book cross-chapter "figure 2.1"→?page=bookp&chapter=two#fig:bookp');
 
       // (4) navigating within the book to chapter two: the figure carries its BOOK native label "Figure 2.1".
@@ -661,10 +661,10 @@ export async function run() {
       const m = html.match(/href="([^"]*#fig:liveinter)"/);
       assert.ok(m, '#433 (live): the cross-page <xref> into the book interstitial resolves to a real href (harvested, not dropped)');
       // The book page's slug is "bi-book" (its own <meta title>), and the interstitial owns the LAST chapter
-      // ("two") — the ref routes to that chapter page, proving Phase-1 harvest owned the interstitial's id there.
+      // ("two") — the cross-reference routes to that chapter page, proving Phase-1 harvest owned the interstitial's id there.
       assert.ok(/page=bi-book\b/.test(m[1]) && /chapter=two\b/.test(m[1]),
         `#433 (live): it routes to the book's LAST chapter page (?page=bi-book&chapter=two#fig:liveinter) — got "${m[1]}"`);
-      console.log('PASS: #433 (live) — a book-item interstitial is harvested + rendered; its cross-page ref resolves to the chapter page');
+      console.log('PASS: #433 (live) — a book-item interstitial is harvested + rendered; its cross-page cross-reference resolves to the chapter page');
     } finally { restoreDom(orig); }
   }
 

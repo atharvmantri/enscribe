@@ -70,7 +70,7 @@ function theSentenceOf540() {
     assert.ok(html.includes('See <a href="#eqn:x" class="xref">equation 1</a>'), 'a reference without format is unchanged');
     assert.ok(html.includes('<a href="#fig:f" class="xref">figure 1</a>'), 'a figure reference without format is unchanged');
     assert.ok(html.includes('Section <a href="#sec:m" class="xref">Methods</a>'), 'a section reference without format is unchanged');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'no cross-reference warning');
     console.log('PASS: #540 — "Equation <xref @eqn:x format=number>" reads "Equation 1"; references without format are unchanged');
   }
 }
@@ -102,7 +102,7 @@ function everyKindPrintsItsNumberAlone() {
       xrefLines(cases), '',
     ].join('\n'));
     checkKinds(html, cases, 'article');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'article: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'article: no cross-reference warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in an article, every kind (${cases.length} targets): the default text without its word`);
   }
@@ -135,7 +135,7 @@ function everyKindPrintsItsNumberAlone() {
       '<section #sec:app | Symbols>', '',
     ].join('\n'));
     checkKinds(html, cases, 'book');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'book: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'book: no cross-reference warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in a book (${cases.length} targets): 2.1, A, A.1 and the book-wide note count`);
   }
@@ -238,7 +238,7 @@ function linkOffAndAMissingTarget() {
   {
     const { html, messages } = render('<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=number -link>.\n');
     assert.ok(html.includes('Equation <xref data-xref-format="number">1</xref>'), '-link with format=number: the number alone, in a <xref> with no href');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no cross-reference warning');
   }
   {
     const { html, messages } = render('Equation <xref @eqn:missing format=number>.\n');

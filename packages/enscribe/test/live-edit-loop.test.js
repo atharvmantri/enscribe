@@ -7,7 +7,7 @@
 // (a new labeled figure) renumbers cross-references — including one in ANOTHER chapter.
 //
 // This is what makes the browser edit loop both cheap (one chapter parsed, one rendered
-// per keystroke) and correct (cross-chapter refs stay consistent). The DOM half — the
+// per keystroke) and correct (cross-chapter cross-references stay consistent). The DOM half — the
 // CodeMirror pane, the debounce, the preview pane update — is driven over a fake editor
 // adapter in master-book-live.test.js; real CodeMirror is a browser-only your-eyes check.
 
@@ -52,8 +52,8 @@ export async function run() {
       'before the edit, fig:transect is figure 1.1');
     const ch2 = renderLiveChapterContent(r0.model.parts[ch2Idx], r0.model, ctx0);
     assert.ok(ch2.includes('<a href="#fig:transect" class="xref">figure 1.1</a>'),
-      'before the edit, chapter 2\'s cross-chapter ref renders "figure 1.1"');
-    console.log('PASS: edit-loop — initial rebuild builds a correct model (figure 1.1, cross-ref resolves)');
+      'before the edit, chapter 2\'s cross-chapter cross-reference renders "figure 1.1"');
+    console.log('PASS: edit-loop — initial rebuild builds a correct model (figure 1.1, cross-reference resolves)');
   }
 
   // ── edit chapter 1: insert a NEW figure before fig:transect → it renumbers to 1.2 ─────
@@ -86,7 +86,7 @@ export async function run() {
       'the edited chapter 1 renders the newly inserted figure');
     const ch2 = renderLiveChapterContent(r1.model.parts[ch2Idx], r1.model, ctx1);
     assert.ok(ch2.includes('<a href="#fig:transect" class="xref">figure 1.2</a>'),
-      'chapter 2\'s CROSS-chapter ref now renders "figure 1.2" — the global pass kept it consistent');
+      'chapter 2\'s CROSS-chapter cross-reference now renders "figure 1.2" — the global pass kept it consistent');
     console.log('PASS: edit-loop — a structural edit renumbers a cross-chapter reference (1.1 → 1.2)');
   }
 

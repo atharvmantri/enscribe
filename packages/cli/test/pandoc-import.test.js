@@ -2268,7 +2268,7 @@ export function run_tests() {
       const commaAlone = run(bracket(item('smith2020', [S('see,')]), item('fig-a'), item('jones2021')));
       assert.deepEqual(commaAlone.said, [], `a prefix that ends with a comma on a run of one work is kept, so nothing is said: ${JSON.stringify(commaAlone.said)}`);
       const twoLabels = run(bracket(item('fig-a'), item('fig-a'), item('smith2020')));
-      assert.deepEqual(twoLabels.parts, ['xref fig:a', '", "', 'xref fig:a', '"; "', 'cite smith2020'], `a run of labels is a reference as the row ref builds one: ${JSON.stringify(twoLabels.parts)}`);
+      assert.deepEqual(twoLabels.parts, ['xref fig:a', '", "', 'xref fig:a', '"; "', 'cite smith2020'], `a run of labels is a reference as the row `xref` builds one: ${JSON.stringify(twoLabels.parts)}`);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -48,7 +48,7 @@ import { TAGS } from '../core/html-tag.js';
  *     static: a depth-relative path URL).
  *   - separate-pages book publish (`xrefsOnly: true`): only a `<xref>` anchor (`… class="xref"`) is a
  *     candidate — a book chapter fragment also carries footnote/section anchors that must stay
- *     in-page; `ownerOf` reads the cross-ref registry's owning chapter, `hrefFor` maps it to the
+ *     in-page; `ownerOf` reads the cross-reference registry's owning chapter, `hrefFor` maps it to the
  *     chapter's `.html` (returning null to skip when the chapter has no page URL).
  *
  * @param {string}   html         - the rendered fragment.

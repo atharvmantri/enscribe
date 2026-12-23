@@ -69,7 +69,7 @@ export function run_tests() {
       '> a quoted line\n\nAfter the quote.',
     'figure + table + theorem':
       '<fig #fig:x src=a.png | A caption.>\n\n<table csv #tab:y caption="Data" |\na,b\n1,2\n>\n\n<theorem #thm:z name="Pyth" | The statement.>',
-    'citations + refs + notes':
+    'citations + cross-references + notes':
       'See <xref @fig:x> and <cite @smith2020, @jones2019>.<note | A footnote.>',
     'special characters in prose':
       'Compare a < b and use a pipe and backslash carefully.',
@@ -130,7 +130,7 @@ export function run_tests() {
   // the node arrives at the serializer selfClosing===true but WITH content. The serializer
   // used to short-circuit on selfClosing and emit `<fig … />`, dropping the caption from
   // lift/lower output. It must now serialize the lifted child; a genuinely empty self-
-  // closing tag (hr, cite/ref via @refs) must still self-close.
+  // closing tag (hr, cite/xref via @refs) must still self-close.
   {
     const figCaption = '<fig #f src=a.png caption="A dropped caption" />';
     const lifted = lift(figCaption);
@@ -143,7 +143,7 @@ export function run_tests() {
     const empties = 'Text <cite @a> and <xref @f>.<hr />\n\n<data>\n<library |\n@misc{a, title={T}, year={2020}}\n>\n</data>';
     const liftedEmpty = lift(empties);
     assert.ok(/<hr \/>/.test(liftedEmpty), '#457: an empty self-closing <hr /> still self-closes');
-    assert.ok(/<cite @a>/.test(liftedEmpty) && /<xref @f>/.test(liftedEmpty), '#457: attribute-only cite/ref are unchanged');
+    assert.ok(/<cite @a>/.test(liftedEmpty) && /<xref @f>/.test(liftedEmpty), '#457: attribute-only cite/xref are unchanged');
     console.log('PASS: round-trip — #457 empty self-closing tags still self-close (no false positives)');
   }
 

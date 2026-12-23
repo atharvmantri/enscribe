@@ -157,7 +157,7 @@ export const SCOPED_COUNTER_TYPES = new Set([
 //
 // Without this gate, slice 4a's walker treated all `<book-part>`s
 // uniformly, so a preface pushed the first chapter to chapter 2 and a
-// chapter-prefixed cross-ref to fig:intro rendered as "figure 2.1"
+// chapter-prefixed cross-reference to fig:intro rendered as "figure 2.1"
 // instead of "figure 1.1" (visible in doc-38's pre-fix HTML snapshot).
 
 /**
@@ -240,10 +240,10 @@ export function enscribeNumbering() {
     }
 
     // Visitor for book-parts (chapters / parts / appendices). Registered numbered:false with their
-    // title so a cross-ref to a chapter RESOLVES even when section numbering is off (#246/core: a
+    // title so a cross-reference to a chapter RESOLVES even when section numbering is off (#246/core: a
     // `<xref @ch:methods>` then shows "Methods", not a xref-error). When numbering is ON, numberSections
     // (#57 Layer 2) stamps the chapter/appendix number onto this same entry. Registering here (not only
-    // on-demand in stampSection) is what keeps unnumbered chapter refs from breaking.
+    // on-demand in stampSection) is what keeps unnumbered chapter cross-references from breaking.
     visitors.set('book-part', (node) => {
       registry.assign('book-part', node.id || null, { numbered: false, data: { title: structuralTitleText(node) }, position: node.position ?? null });
     });
@@ -362,10 +362,10 @@ function walkWithScope(nodes, visitors, scope) {
     // Front-matter (preface/foreword/dedication) and back-matter
     // (appendix/glossary/colophon) book-parts don't increment the
     // chapter counter — their content gets scope.chapter=0 (no
-    // chapter-prefix in cross-refs; sequential global counter in
+    // chapter-prefix in cross-references; sequential global counter in
     // fillNumbering's per-group renumber). Pre-2026-05-28 behavior
     // incremented for all book-parts uniformly, which produced wrong
-    // chapter-prefixed cross-ref text (doc-38's "figure 2.1" for
+    // chapter-prefixed cross-reference text (doc-38's "figure 2.1" for
     // fig:intro that should have been "figure 1.1").
     let enteredBookPart = false;
     let enteredSection = false;
@@ -485,7 +485,7 @@ export function fillNumbering(file) {
 // ─── Section numbering (#57) ─────────────────────────────────────────────────
 //
 // Optional hierarchical section numbering, computed at build time so the number
-// is REAL content (cross-refs render it, JATS carries it, no-JS/archival readers
+// is REAL content (cross-references render it, JATS carries it, no-JS/archival readers
 // see it) — not a CSS counter. Gated by the `number-sections` config key, which
 // resolveNumberSections (below) reads and whose comment states the default. When
 // off, numberSections is a no-op, so nothing is stamped and emission is unchanged.
@@ -497,7 +497,7 @@ export function fillNumbering(file) {
 // schemaDispatch prints a <section-number> for whichever node carries the stamp.
 // Every reader of the number (the HTML render, the JATS <label>, the book
 // scaffold's rail entries) reads it there. It is also written onto the section's
-// registry entry (so cross-refs render it via the existing computeXrefText — one
+// registry entry (so cross-references render it via the existing computeXrefText — one
 // registry, one source of truth). Presentation (separators, "Chapter N" framing)
 // is the theme's job.
 
@@ -514,7 +514,7 @@ function findRegionChild(node, tagname) {
   return structuralChildren(node).find((c) => isEnscribeTag(c, tagname)) ?? null;
 }
 
-/** A section / book-part's title text, or null — the cross-ref label when the heading is unnumbered
+/** A section / book-part's title text, or null — the cross-reference label when the heading is unnumbered
  *  (#246/core: numbering is opt-in, so a `<xref>` to an unnumbered heading shows its title). */
 function structuralTitleText(node) {
   const title = findTitleNode(node);
@@ -556,7 +556,7 @@ function resolveNumberDepth(config) {
 /**
  * Stamp a section's / book-part's computed number on its title node (the one node
  * that displays it — see the block comment above) and on its registry entry (for
- * cross-refs). The container node itself is NOT stamped (#497): schemaDispatch
+ * cross-references). The container node itself is NOT stamped (#497): schemaDispatch
  * prints the number for any node that carries the stamp, so a stamp on the
  * container would print a second copy outside its title.
  */
@@ -566,7 +566,7 @@ function stampSection(node, num, registry) {
   if (node.id) {
     let entry = registry.findByLabel(node.id);
     // Sections already have a (numbered:false) registry entry from the numbering
-    // visitor; book-parts do NOT (#57 Layer 2 registers them here so cross-refs
+    // visitor; book-parts do NOT (#57 Layer 2 registers them here so cross-references
     // resolve). Create the entry on demand for book-parts.
     if (!entry && node.tagname === 'book-part') {
       entry = registry.assign('book-part', node.id, { numbered: false, data: {}, position: node.position ?? null });
@@ -599,7 +599,7 @@ function numberSectionLevel(nodes, prefix, registry, maxDepth = Infinity, level 
 
 /**
  * Section-numbering pass. Runs after numberRegistry()/fillNumbering() (so the
- * section registry entries exist) and before xref-resolution (so cross-refs see
+ * section registry entries exist) and before xref-resolution (so cross-references see
  * the numbers). No-op when numbering is off.
  *
  * @param {import('mdast').Root} tree

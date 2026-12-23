@@ -130,7 +130,7 @@ Each subsystem's blueprint:
   across parallel / incremental / live renders; deferred).
 - **Extension blueprints (designed; unbuilt unless noted)** —
   `notes/specs/master-document.md` (the multi-file assembler — article-level
-  assembly with cross-file numbering/refs is **built** (#190) and renders live
+  assembly with cross-file numbering/cross-references is **built** (#190) and renders live
   in the browser (#194); the remaining slices are designed),
   `notes/specs/multi-column-display.md`,
   `notes/specs/render-mode.md`, and

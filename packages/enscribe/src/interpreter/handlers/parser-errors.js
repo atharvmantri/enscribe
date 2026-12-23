@@ -21,7 +21,7 @@
 // through silently in the rendered output. The always-renders guarantee
 // (`notes/specs/principles.md`) requires the opposite: every error renders
 // visibly at its source location, in the same house style the interpreter
-// already uses for unresolved refs (`??xref: id??`) and unresolved cites
+// already uses for unresolved cross-references (`??xref: id??`) and unresolved cites
 // (`??cite: key??`). These handlers register that visible rendering.
 //
 // Rendered output, by node type (a derived-display diagnostic element, not

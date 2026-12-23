@@ -276,7 +276,7 @@ export function run() {
     ensureRegistry(file).numberRegistry();
     enscribeXrefResolution()(tree, file);
 
-    // The ref node must be replaced with __xref-marker, not __xref-error.
+    // The cross-reference node must be replaced with __xref-marker, not __xref-error.
     const paraChildren = tree.children[0].content[1].content[1].children;
     const resolved = paraChildren[0];
     assert.equal(resolved.tagname, '__xref-marker',
@@ -284,7 +284,7 @@ export function run() {
     assert.equal(resolved.kwargs.targetId, 'sec:intro');
     // Unnumbered section: display text is the label-tail ("intro").
     assert.equal(resolved.kwargs.text, 'intro',
-      'unnumbered section ref uses label-tail as text');
+      'unnumbered section cross-reference uses label-tail as text');
     console.log('PASS: numbering/xref-resolution: <xref @sec:intro> resolves (AUD-09)');
   }
 
@@ -440,7 +440,7 @@ export function run() {
     assert.equal(resolved.kwargs.targetId, 'code:snippet');
     // Code block is unnumbered: display text is the label-tail ("snippet").
     assert.equal(resolved.kwargs.text, 'snippet',
-      'unnumbered code-block ref uses label-tail as text');
+      'unnumbered code-block cross-reference uses label-tail as text');
     console.log('PASS: numbering/xref-resolution: <xref @code:snippet> resolves (PG-6 end-to-end)');
   }
 

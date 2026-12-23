@@ -10,14 +10,14 @@ cross-referenceable like any float. Inwardly its content is a
 The seal is the design. Everything Ariel wants from a minipage falls out of "process the body as its own
 sealed sub-interpret" rather than inline:
 
-- **inbound refs to content forbidden** — the body's labels stay in the child registry, never enter the
+- **inbound cross-references to content forbidden** — the body's labels stay in the child registry, never enter the
   parent, so an outside `<xref>` can't reach them (a normal xref-error, no blocking code);
 - **private internal numbering** — the body numbers in its own context, doesn't touch document counters;
 - **LaTeX-local footnotes** — `note-placement` running inside the sub-tree collects the body's notes at
   the minipage's own boundary, which is exactly the LaTeX bottom-of-minipage behavior.
 
 The things paid for are the **read-throughs** (body → document): the parent label registry is seeded into the
-sub-run read-only (outbound refs), and — #411, following LaTeX — the parent **citation index** is seeded the
+sub-run read-only (outbound cross-references), and — #411, following LaTeX — the parent **citation index** is seeded the
 same way (boxed cites resolve against the document library and feed its bibliography). See "The seal policy"
 below for the full three-way table.
 
@@ -36,7 +36,7 @@ on their own alphabetic counter; `\label`/`\ref` and `\cite` are document-global
 `\cite` pulls its entry into the bibliography; LaTeX has no box-local bibliography concept). Ariel's
 decision, refined 2026-07-12:
 
-> *"Only notes local. Both cross-refs and citations (references) follow global. No local `<data>`
+> *"Only notes local. Both cross-references and citations (references) follow global. No local `<data>`
 > or `<library>` in a minipage."*
 
 Refined 2026-12-11 (#530): the numbering settings are local to the box too (the table's "Numbering
@@ -51,7 +51,7 @@ settings" row).
 | **Libraries** (`<data>`/`<library>` in the box) | **Prohibited** — never loaded, visibly flagged through the #410 misplacement family with a cite-count hint; one document, one library. A `<bibliography>` marker in a box is removed with a warning (one document, one References) | LaTeX has no box-local bibliography concept — one global cite-key namespace; the prohibition is the honest enscribe rendering of that fact |
 
 ## The one load-bearing subtlety: a one-way registry view
-The sub-run gets **read** access to the parent registry (so outbound refs resolve) but its own labels do
+The sub-run gets **read** access to the parent registry (so outbound cross-references resolve) but its own labels do
 **not** merge upward (so inbound stays forbidden and numbering stays private). A read-through parent with a
 private child overlay. This single seam is the whole reason one-way is strictly easier than two-way — two-way
 would force merging child labels up, unique-id namespacing across minipages, and document-coordinated
@@ -64,12 +64,12 @@ consequence of box-private numbering.) The **citation index**
 rides the same seam in the same direction (#411): the parent's `enscribeCitations` is seeded by reference
 into the sub-run, read for resolution, with `order` shared so boxed cites feed the document bibliography.
 
-The minipage resolves its own refs *inside* the sub-run before splicing, so the parent's xref-resolution
+The minipage resolves its own cross-references *inside* the sub-run before splicing, so the parent's xref-resolution
 treats the finished minipage as an opaque black box carrying exactly one outward-facing label.
 
 ## Ordering
 1. **Main pass** structures + numbers the main tree. The minipage appears as a frameable and gets its **own**
-   outward label/number in the parent registry (so it's referenceable, and one minipage can ref another).
+   outward label/number in the parent registry (so it's referenceable, and one minipage can cross-reference another).
    The main pass does **not** descend into the minipage body — see *the held body* below: the body is opaque
    at parse time, so every main-pass walk skips it for free.
 2. **Deferred phase** (after the parent registry is complete): for each minipage, run the sealed sub-interpret
@@ -79,7 +79,7 @@ treats the finished minipage as an opaque black box carrying exactly one outward
    handler renders it inside the `<figure>` shell.
 4. Parent xref-resolution runs over the main tree, seeing each minipage as a resolved black box.
 
-Because the parent registry is complete before any minipage runs, forward and backward outbound refs both
+Because the parent registry is complete before any minipage runs, forward and backward outbound cross-references both
 work, and a minipage-in-a-minipage just recurses within the deferred phase.
 
 ## The held body — opaque at parse (as built)
@@ -91,7 +91,7 @@ opacity decides only whether the body is re-parsed, not where it ends).
 
 This is the whole "main pass does not descend" mechanism, and it is **structural, not a maintained skip-list**:
 `recursive-content` skips it (so the body is never parsed into the main tree), and the `discover` / `walk-replace`
-walks every main-pass plugin uses (numbering, notes, citation/asset index, structuring, ref/cite resolution) all
+walks every main-pass plugin uses (numbering, notes, citation/asset index, structuring, cross-reference/cite resolution) all
 honor the same `!isOpaqueContent` guard, so none of them can see the body. The minipage *node itself* is still a
 walked tag, so it is registered and numbered (its own outward label). This is what the earlier draft of this spec
 mislabeled as "the asset-load stripping precedent": stripping is a different, weaker mechanism (asset-load
@@ -164,18 +164,18 @@ advice would mislead inside a box.
 read-through) cover, with HTML assertions + hast snapshots:
 - private numbering — a `<fig>` inside the minipage is "Figure 1" in the box's private registry and does not
   advance the document figure counter;
-- inbound ref (document → body label) produces a normal `??xref:…??` not-found xref-error;
+- inbound cross-reference (document → body label) produces a normal `??xref:…??` not-found xref-error;
 - the minipage's own frameable label is referenceable, and two minipages each resolve (the "Minipage N" series
   advances);
 - footnote inside the minipage renders at the box's bottom boundary (LaTeX);
 - nested minipage — each level numbers in its own private registry;
 - an `@src` / `<data>` pull inside a minipage is rejected with a visible error;
-- outbound ref (body → document section / float) resolves read-through, while inbound stays forbidden (the
+- outbound cross-reference (body → document section / float) resolves read-through, while inbound stays forbidden (the
   read-through is one-way — child labels never merge up).
 
 ## Limitations
 - **DOM id namespace — body ids are scope-qualified (#267, implemented).** The seal is at the registry /
-  cross-ref level; the DOM-id level is closed by `qualifyScopeIds` (lib/minipage.js), called at the sub-run
+  cross-reference level; the DOM-id level is closed by `qualifyScopeIds` (lib/minipage.js), called at the sub-run
   tail (index.js's deferred phase) on the box's **resolved body mdast**, before the handler converts it to hast.
   Every id a box emits — auto `note-N` / `noteref-N`, author colon-ids — is prefixed with the box's
   document-unique slug (`minipageScopeSlug`: the box's own id, else its source position for a bare box), and

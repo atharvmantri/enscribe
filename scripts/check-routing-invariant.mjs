@@ -32,12 +32,12 @@ const NOT_FOUND_SLUG = 'not-found'; // kept in sync with live-website.js NOT_FOU
 
 // The corpus — "the docs site build and the book fixtures" (the slice's stated targets). Each is ONE
 // multi-page projection. `book` builds apply the extra id-uniqueness clause (a book is one assembled
-// document, so a cross-ref anchor must render on exactly one chapter page); a website is a composition
+// document, so a cross-reference anchor must render on exactly one chapter page); a website is a composition
 // of independent page-documents, so uniqueness is per-page (HTML-guaranteed) and only the cross-page
 // href-resolution clause applies site-wide.
 const CORPUS = [
   { master: 'docs-source/index.emd', label: 'docs site (website)', kind: 'website' },
-  { master: 'test/routing-invariant/book-front-xref/master.emd', label: 'front-ref book (front-region cross-ref → cover)', kind: 'book' },
+  { master: 'test/routing-invariant/book-front-xref/master.emd', label: 'front-xref book (front-region cross-reference → cover)', kind: 'book' },
   { master: 'packages/cli/test/fixtures/book.emd', label: 'book fixture', kind: 'book' },
   // #424: a separate-pages book whose interlude arrives via <include> — ownership flows
   // through splices (the interlude's anchors are the preceding chapter's), so the invariant
@@ -51,8 +51,8 @@ const CORPUS = [
   // #433: a website whose book <item src> carries a TRAILING interstitial (a figure), cross-referenced
   // from another page. The interstitial splices into the book's last chapter (deepest-open-container); its
   // id must be OWNED by that chapter's emitted page so the inbound cross-page <xref> resolves — which makes
-  // this corpus BITE on ownership (a stranded interstitial anchor would dangle the ref and fail the gate).
-  { master: 'test/routing-invariant/website-book-interstitial/index.emd', label: 'website book-item interstitial (→ last chapter, cross-page ref)', kind: 'website' },
+  // this corpus BITE on ownership (a stranded interstitial anchor would dangle the cross-reference and fail the gate).
+  { master: 'test/routing-invariant/website-book-interstitial/index.emd', label: 'website book-item interstitial (→ last chapter, cross-page cross-reference)', kind: 'website' },
 ];
 
 function htmlFiles(dir) {
@@ -75,18 +75,18 @@ function idsOf(html) {
 }
 
 // Code blocks/spans render literal HTML examples (a docs page showing `<a class="xref" href="#…">` to
-// illustrate the ref element, or a JSDoc comment in a `<pre>` sample). Those are CONTENT, not routing
-// output, so strip `<pre>` and inline `<code>` regions before scanning for navigation refs — otherwise
+// illustrate the cross-reference element, or a JSDoc comment in a `<pre>` sample). Those are CONTENT, not routing
+// output, so strip `<pre>` and inline `<code>` regions before scanning for navigation cross-references — otherwise
 // the gate false-positives on documentation that demonstrates the very syntax it checks.
 // `<script>` regions are the same class (#405): an inlined asset's JSDoc comments — the
 // hover-preview asset documents `<a class="xref" href="#...">` literally — and the embedded
-// diagnostics recap both carry ref-shaped TEXT that is not routing output.
+// diagnostics recap both carry xref-shaped TEXT that is not routing output.
 const stripCode = (html) => html
   .replace(/<pre\b[\s\S]*?<\/pre>/gi, '')
   .replace(/<code\b[\s\S]*?<\/code>/gi, '')
   .replace(/<script\b[\s\S]*?<\/script>/gi, '');
 
-// Every NAVIGATION ref anchor: an <a …> whose class word-set includes `xref` but NOT `xref-error` (the
+// Every NAVIGATION cross-reference anchor: an <a …> whose class word-set includes `xref` but NOT `xref-error` (the
 // latter is the intentional visible-degrade), carrying an href. Returns [{ href }]. Attribute order is
 // arbitrary, so parse the open tag's attributes rather than assuming a fixed layout.
 function navXrefs(html) {
@@ -104,7 +104,7 @@ function navXrefs(html) {
 
 const isExternal = (href) => /^(https?:|mailto:|\?|\/\/)/.test(href);
 // The not-found route is a page link whose FINAL path segment is NOT_FOUND_SLUG (e.g. `../not-found/`).
-// Match the final segment, not any segment — otherwise a genuinely dead ref to an author page that
+// Match the final segment, not any segment — otherwise a genuinely dead cross-reference to an author page that
 // merely lives under a `not-found/…` path would be wrongly exempted (a false negative). NOT_FOUND_SLUG
 // is also reserved in the builder, so no author page can occupy it.
 const routesToNotFound = (href) => {
@@ -135,22 +135,22 @@ function checkBuild(dir, kind) {
     }
   }
 
-  // Clause 2 (all): every emitted navigation ref href resolves to an existing anchor on its target page,
+  // Clause 2 (all): every emitted navigation cross-reference href resolves to an existing anchor on its target page,
   // or routes to the not-found view.
   for (const [rel, ids] of idsByRel) {
     for (const { href } of navXrefs(readFileSync(join(dir, rel), 'utf8'))) {
       if (isExternal(href) || routesToNotFound(href)) continue;
       const [path, anchor] = href.split('#');
-      if (!anchor) continue; // a bare page link (no anchor) — the slug-link layer's concern, not a ref
+      if (!anchor) continue; // a bare page link (no anchor) — the slug-link layer's concern, not a cross-reference
       if (path === '') {
         // in-page anchor — must exist on THIS page
-        if (!ids.has(anchor)) violations.push(`${rel}: in-page ref "#${anchor}" — no such anchor on this page (dead link)`);
+        if (!ids.has(anchor)) violations.push(`${rel}: in-page cross-reference "#${anchor}" — no such anchor on this page (dead link)`);
       } else {
         // cross-page anchor — resolve the target file relative to this page's dir; anchor must exist there
         const target = normalize(join(dirname(rel), path.endsWith('/') ? `${path}index.html` : path));
         const targetIds = idsByRel.get(target);
-        if (!targetIds) violations.push(`${rel}: cross-page ref "${href}" — target page "${target}" was not emitted`);
-        else if (!targetIds.has(anchor)) violations.push(`${rel}: cross-page ref "${href}" — anchor "${anchor}" is not on "${target}" (dead link)`);
+        if (!targetIds) violations.push(`${rel}: cross-page cross-reference "${href}" — target page "${target}" was not emitted`);
+        else if (!targetIds.has(anchor)) violations.push(`${rel}: cross-page cross-reference "${href}" — anchor "${anchor}" is not on "${target}" (dead link)`);
       }
     }
   }
@@ -188,7 +188,7 @@ for (const { master, label, kind } of CORPUS) {
 if (failed) {
   console.error('\n[routing-invariant] FAILED — the routing invariant does not hold (website.md §"The routing invariant").');
   console.error('  Every cross-reference must resolve to an existing anchor on its owning emitted page, or route');
-  console.error('  to the not-found view. A dead in-page/cross-page ref means page ownership is not total (#404).');
+  console.error('  to the not-found view. A dead in-page/cross-page cross-reference means page ownership is not total (#404).');
   process.exit(1);
 }
 // Quiet success — mirrors check-boundary / check-examples-fresh / check-docs-fresh.

@@ -17,7 +17,7 @@
 // assembler emits ONE tree, the existing tree-based numbering and xref-resolution
 // plugins — run by the pipeline over the assembled tree — number figures/sections
 // (per-chapter in a book) and resolve <xref> to targets wherever they live (an
-// unresolved ref renders a visible marker).
+// unresolved cross-reference renders a visible marker).
 //
 // Cross-file citation registry merge IS done here (#190): a child's <data><library>
 // survives assembly (hoisted, not stripped) and its src is rewritten master-relative,

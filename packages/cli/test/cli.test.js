@@ -883,7 +883,7 @@ export function run_tests() {
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-cli-assets-'));
     try {
-      // --single-file --assets inlined → an offline file (the message says so; the output has no net refs
+      // --single-file --assets inlined → an offline file (the message says so; the output has no net cross-references
       // outside the inlined engine).
       const inl = invoke(['build', FIXTURE, '--single-file', '--assets', 'inlined', '-o', join(dir, 'inl.html')]);
       assert.equal(inl.code, 0, '--single-file --assets inlined exits 0');

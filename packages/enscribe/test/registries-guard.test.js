@@ -15,7 +15,7 @@
 //                      resolves to exactly one HANDLER_REGISTRY entry (and, via the
 //                      registration import, one handler file), and every registry
 //                      entry is claimed by ≥1 such vocab element. This assertion
-//                      catches the ref/cite drift (a declared handler_module with
+//                      catches the cross-reference/cite drift (a declared handler_module with
 //                      no registry entry) automatically.
 
 import assert from 'node:assert/strict';

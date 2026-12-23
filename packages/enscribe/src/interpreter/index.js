@@ -329,7 +329,7 @@ export const TIPPY_CDN_LIGHT_BORDER_URL = `https://unpkg.com/tippy.js@6.3.7/them
  * Single-pass asset detection (#48). One walk of the rendered hast collects
  * every content-presence signal the compiler's conditional asset injection
  * needs, replacing the former one-walk-per-asset predicates (a separate full
- * traversal each for math, note markers, ref links, cite links, and one
+ * traversal each for math, note markers, cross-reference links, cite links, and one
  * `hasDslMarker` walk per registered DSL). Each flag uses the exact same
  * per-node predicate as before, so the emitted assets — and therefore the
  * output — are byte-identical; this only removes redundant traversals.
@@ -535,7 +535,7 @@ function decorateStaticSvg(svg, id, className) {
  * whitespace-sensitive containers, which would corrupt the inlined SVG's
  * <text>/<tspan> runs (the RQ-DSL-M2 class of bug). Emitting the SVG as a raw
  * node after formatting means hast-util-to-html (allowDangerousHtml) serializes
- * it verbatim. The contract element's id moves onto the <svg> (so cross-refs
+ * it verbatim. The contract element's id moves onto the <svg> (so cross-references
  * survive); its sibling <figcaption>s are untouched (they are siblings, not
  * children, of the contract element).
  *
@@ -824,10 +824,10 @@ export function enscribeRendering(options = {}) {
   //     problem said twice (a flag and a message at the table, table.md "Reading a data table"); the
   //     no-format raw-HTML grid escape hatch stamps `_htmlTable` (#108, the form the JATS importer
   //     serializes complex tables to — closing the import-jats --emd → render round-trip). Runs after
-  //     the data store is built and BEFORE notes, numbering, and ref/cite resolution, so any <note> /
+  //     the data store is built and BEFORE notes, numbering, and cross-reference/cite resolution, so any <note> /
   //     <xref> / <cite> in an opted-in cell is tree-resident when those passes run — the shared walkers
   //     (discover / walkReplace) descend the stamped cells, so cell footnotes register/number/hoist and
-  //     cell refs/cites resolve exactly like body ones.
+  //     cell cross-references/cites resolve exactly like body ones.
   this.use(enscribeTableCellParse, { assetsDir });
 
   // 5.6 (#571, #590): the content-model check. A tag holding a kind its declaration does not allow
@@ -862,7 +862,7 @@ export function enscribeRendering(options = {}) {
 
   // 8. Apply numbers: single numbering stage. Calls numberRegistry() to assign
   //    all display numbers at once, then runs per-node fill steps.
-  //    Runs after all registration (the merged step 6+7) and before ref/cite resolution (9-10).
+  //    Runs after all registration (the merged step 6+7) and before cross-reference/cite resolution (9-10).
   this.use(function enscribeApplyNumbers() {
     return (tree, file) => {
       const registry = ensureRegistry(file);
@@ -870,7 +870,7 @@ export function enscribeRendering(options = {}) {
       fillNumbering(file);
       // #57: hierarchical section numbering (no-op unless number-sections is on;
       // resolveNumberSections in numbering.js holds the default). Runs here so section registry
-      // entries exist (registration ran in step 7) and cross-refs (step 9) see
+      // entries exist (registration ran in step 7) and cross-references (step 9) see
       // the numbers.
       numberSections(tree, file);
     };
@@ -884,7 +884,7 @@ export function enscribeRendering(options = {}) {
   //    this registry, its notes never bubbled. Here it is finally processed, each
   //    body in its OWN pipeline run with its OWN VFile (fresh file.data ⇒ fresh
   //    registry via ensureRegistry — the seal). The sub-run resolves the body's
-  //    own numbering / notes / refs / cites internally and we splice the resolved
+  //    own numbering / notes / cross-references / cites internally and we splice the resolved
   //    eHTML mdast onto node.minipageResolved for the compile-time handler.
   //
   //    Runs BEFORE step 9 so the parent's xref-resolution then walks past each
@@ -938,7 +938,7 @@ export function enscribeRendering(options = {}) {
             //     textually-earlier document cites: in a numbered style the
             //     list holds them first; an author-date style sorts by name.)
             // The seal elsewhere is unchanged: notes stay box-local (LaTeX
-            // seals footnotes), refs stay one-way read-through, and a boxed
+            // seals footnotes), cross-references stay one-way read-through, and a boxed
             // <library> is prohibited (minipage-guard, the #410 flag family).
             ...(file?.data?.[ENSCRIBE_CITATIONS]
               ? { [ENSCRIBE_CITATIONS]: file.data[ENSCRIBE_CITATIONS] }
@@ -977,8 +977,8 @@ export function enscribeRendering(options = {}) {
     };
   });
 
-  // 9. Ref resolution: replace <xref> nodes with __xref-marker or __xref-error.
-  //    <note> nodes are still in the tree, so refs inside notes resolve naturally.
+  // 9. Cross-reference resolution: replace <xref> nodes with __xref-marker or __xref-error.
+  //    <note> nodes are still in the tree, so cross-references inside notes resolve naturally.
   this.use(enscribeXrefResolution);
 
   // 10. Cite resolution: replace <cite> nodes with __cite-marker or __cite-error.
@@ -1189,7 +1189,7 @@ export function enscribeRendering(options = {}) {
     }
   }
 
-  // Hover-preview assets (Tippy/Popper) — only when the document has note / ref / cite
+  // Hover-preview assets (Tippy/Popper) — only when the document has note / cross-reference / cite
   // markers and the mode is not 'skip'. The CONDITION reads the detectAssets result
   // (`assets`); the unshift uses a separate local array (formerly a shadowing `const
   // assets` — kept distinct here). CSS-first ordering within the bundle.
@@ -1288,7 +1288,7 @@ export function enscribeRendering(options = {}) {
     // it) is untouched. `smartTypography: false` opts out.
     if (smartTypoOption !== false) smartTypography(hast);
 
-    // #48: detect every content asset in ONE walk (math / notes / refs / cites /
+    // #48: detect every content asset in ONE walk (math / notes / cross-references / cites /
     // DSL markers), here on the content tree before any asset injection. The
     // injected <style>/<script>/<link> nodes and the ToC <nav> match none of the
     // predicates, so detecting before they are added is result-identical to the
@@ -1502,7 +1502,7 @@ const registersOnParser = () => unified().use(remarkParse).use(languageParser())
  * content + the normalize-to-canonical gate, and nothing after. The result is a
  * tree where markdown/sigil authored forms have been coerced to canonical
  * eHTML `enscribeTag` nodes, but BEFORE the structural plugins restructure it
- * — sections are not yet nested, and refs/cites/notes are not yet resolved (so
+ * — sections are not yet nested, and cross-references/cites/notes are not yet resolved (so
  * `<xref>`/`<cite>`/`<note>` remain as authorable tags). This is the input the
  * `enscribe lift` CLI command serializes back to canonical source.
  *
@@ -1629,10 +1629,10 @@ export { renderChapter, extractBookPart } from '../master-document/render-chapte
 export { ENSCRIBE_XREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 // #300 slice 2: the static website composition builder pre-seeds each page's numbering registry with
 // a read-through over the merged SITE registry, so a cross-page <xref> resolves to its target's NATIVE
-// number (the page numbered itself) — the minipage outbound-ref mechanism, reused site-wide.
+// number (the page numbered itself) — the minipage outbound-xref mechanism, reused site-wide.
 export { makeReadThroughRegistry, ensureRegistry } from '../core/registry.js';
 // Publishing, P1 (#205): the static separate-pages book build — one standalone HTML
-// page per chapter at per-chapter URLs, cross-chapter refs resolving to cross-page
+// page per chapter at per-chapter URLs, cross-chapter cross-references resolving to cross-page
 // links. The first consumer of L1 (renderChapter + registry) and C (the chrome).
 // publishBookPageBodies (#295) is the sibling that returns each chapter's BODY FRAGMENT
 // (no page shell), so the static-website build can host a book inside its own universal
@@ -1658,7 +1658,7 @@ export { createIncrementalRebuilder } from '../master-document/live-book.js';
 // with the live #300 lift (#320).
 export { renderNotFoundView, notFoundViewHtml, pageErrorViewHtml, NOT_FOUND_SLUG, flattenNavPages } from '../master-document/live-website.js';
 // The browser-pure website COMPOSITION core (website.md Phase 1 — the live #300, step 1, #324): number
-// each page natively → harvest → merge one site cross-ref registry → the read-through seed Phase 2 consumes.
+// each page natively → harvest → merge one site cross-reference registry → the read-through seed Phase 2 consumes.
 // Browser-pure (I/O injected); the static build calls it, a later live caller will too. See compose-site.js.
 export { composeSiteRegistry, seedOf } from '../master-document/compose-site.js';
 // The file a book's chapter is written in, by its address (#718): what its editor shows.

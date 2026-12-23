@@ -51,21 +51,21 @@ gave a heading the same id.
 > **The effect (the rebuild check).** A cross-page `<xref>` resolves to its target's **native**
 > number and links to the page (or book chapter-page) that owns it, in **all four directions**:
 >
-> - article → article: the target renders `figure 1` (article-native); the ref shows `figure 1`.
+> - article → article: the target renders `figure 1` (article-native); the cross-reference shows `figure 1`.
 > - article → book: the target renders `figure 2.1` (the book chapter-native number, **not** a
->   flattened `figure 1`); the ref shows `figure 2.1` and links to that chapter's page.
-> - book → article: the book chapter's ref shows the article's `figure 1` and links to its page.
-> - book → book: the ref shows the other book's native `figure 1.1` and links to its chapter-page.
+>   flattened `figure 1`); the cross-reference shows `figure 2.1` and links to that chapter's page.
+> - book → article: the book chapter's cross-reference shows the article's `figure 1` and links to its page.
+> - book → book: the cross-reference shows the other book's native `figure 1.1` and links to its chapter-page.
 
 Books keep book numbering, articles keep article numbering, and a reference reads its target's number
 regardless of which page it sits on.
 
 > **Invariant — a fresh tree per phase (number-twice + in-place mutation).** A page is numbered
 > **twice** — in Phase 1 (native, to harvest its native numbers) and again in Phase 2 (over the
-> read-through seed, so its *outbound* cross-page refs resolve) — and the engine's `runSync`
+> read-through seed, so its *outbound* cross-page cross-references resolve) — and the engine's `runSync`
 > **mutates the tree in place**. So each phase MUST assemble a **fresh** tree from the page's (cached)
 > children; the two phases must never share one tree. Sharing it bakes Phase 1's results — including
-> its *unresolved* cross-page refs (Phase 1 runs with no seed) — into Phase 2, so a cross-page `<xref>`
+> its *unresolved* cross-page cross-references (Phase 1 runs with no seed) — into Phase 2, so a cross-page `<xref>`
 > renders as an unresolved marker even though the seed would have resolved it. A re-implementation must
 > not "optimize away" the double assembly. A page rendered from **source** gets this for free (each
 > phase re-parses it — the static build from disk, the live path from the cached source); a **book**

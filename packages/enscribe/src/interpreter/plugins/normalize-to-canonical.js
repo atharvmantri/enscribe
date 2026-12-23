@@ -443,7 +443,7 @@ function plainCellText(children) {
  * decides):
  *   - plain   → `{ text }`     (the cell's text)
  *   - markup  → `{ inline }`   (the cell's inline children, normalized in place to canonical
- *                               inline mdast by the in-module gate — so refs/cites/math then
+ *                               inline mdast by the in-module gate — so cross-references/cites/math then
  *                               resolve in the mdast phase via the `_parsedCells`-descending walkers)
  * So a header cell holds whatever a body cell can. Alignment is not carried.
  *

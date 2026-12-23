@@ -77,7 +77,7 @@ and Quarto-perfection are post-launch.
 The bodies of work feeding the releases, with where each stands:
 
 - **HTML output** — *in progress, mostly delegable.* Lists and figures migrated. Queue:
-  frame/diagram, code, cross-refs (output-neutral reconciliations); then the
+  frame/diagram, code, cross-references (output-neutral reconciliations); then the
   genuinely output-changing groups (theorem, math, front-matter). **Sections are
   blocked** on the #40 heading-level decision (see below).
 - **Multi-file / master-document** — *the spine is complete.* Assembles

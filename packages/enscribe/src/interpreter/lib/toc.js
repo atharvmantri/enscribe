@@ -40,7 +40,7 @@ const NAV_SECTIONS = new Set(NAV_ITEM_TAGNAMES);
 //   • DEMO boxes — a `<frame>`/`<aside>` showing a live-rendered `<section>` (e.g. a
 //     Documentation catalog's live-render box): the heading is illustration, not structure.
 //   • SEALED sub-documents — a `<minipage>` (#115), whose internal sections are private to
-//     the box by design (inbound refs forbidden, own registry) and must not enter the host ToC.
+//     the box by design (inbound cross-references forbidden, own registry) and must not enter the host ToC.
 // `'figure'` is the COMPILED wrapper for `<frame>`, `<fig>`, `<svg>`, AND `<minipage>` (they
 // all emit `<figure …>`), so skipping it covers every one; `'aside'` covers `<aside>`. Without
 // this, those headings leak into every ToC the collector feeds — the book ToC, the article ToC,

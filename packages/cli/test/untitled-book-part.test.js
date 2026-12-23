@@ -419,7 +419,7 @@ export function run_tests() {
       const lower = invoke(['lower', src]);
       assert.ok(lift.out.includes('\n<book-part #ch:a type=chapter />\n') && lower.out.includes('\n<book-part #ch:a type=chapter />\n'),
         'lift / lower write the chapter as the author did (they run before book structuring)');
-      console.log('PASS: #506 — an untitled numbered chapter: its number on every surface (body, both rails, prev/next, on-this-page, page name and <title>, ref, JATS); lift/lower unchanged');
+      console.log('PASS: #506 — an untitled numbered chapter: its number on every surface (body, both rails, prev/next, on-this-page, page name and <title>, cross-reference, JATS); lift/lower unchanged');
     });
 
     // ── No number and no title — lists print "Untitled"; the page is named from the type ──

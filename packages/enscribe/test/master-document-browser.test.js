@@ -98,7 +98,7 @@ export async function run() {
       console.log('PASS: #194 — sections number continuously across child files (browser)');
     }
 
-    // ── cross-file cross-REFERENCES resolve across boundaries (back/forward/section)
+    // ── cross-file cross-references resolve across boundaries (back/forward/section)
     {
       assert.ok(html.includes('<a href="#fig:gamma" class="xref">figure 3</a>'),
         'browser cross-file: a <xref> in alpha.emd resolves FORWARD to the figure in gamma.emd');
@@ -111,11 +111,11 @@ export async function run() {
       console.log('PASS: #194 — cross-references resolve across file boundaries (browser)');
     }
 
-    // ── an unresolved cross-ref still renders visibly (always-renders) ───────────
+    // ── an unresolved cross-reference still renders visibly (always-renders) ───────────
     {
       assert.ok(html.includes('class="xref-error"') && html.includes('??xref: fig:missing??'),
         'browser cross-file: an unresolved <xref> renders a visible error marker, not a crash');
-      console.log('PASS: #194 — unresolved cross-ref renders visibly (browser)');
+      console.log('PASS: #194 — unresolved cross-reference renders visibly (browser)');
     }
 
     // ── error path: a missing child renders a visible inline error, clean render ──

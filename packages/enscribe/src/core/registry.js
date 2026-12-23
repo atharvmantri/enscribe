@@ -164,7 +164,7 @@ export function createRegistry({ onCollision } = {}) {
 
 /**
  * Build a ONE-WAY read-through registry over a parent registry. Two consumers: #115,
- * minipage outbound refs (the parent is the enclosing document's registry); and #300,
+ * minipage outbound cross-references (the parent is the enclosing document's registry); and #300,
  * the static-website composition's per-page numbering, where the parent is a hand-rolled
  * findByLabel-only stub over the merged SITE registry (so a cross-page `<xref>` reads its
  * target's native number). It wraps a FRESH child registry: every WRITE (assign / number /

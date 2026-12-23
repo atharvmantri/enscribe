@@ -32,7 +32,7 @@ of three targets:
    visually.
 2. **eHTML + CSS + conditionally-injected JavaScript.** For affordances CSS
    cannot provide — hover previews for citations and cross-references. The
-   interpreter injects this bundle only when a document contains notes, refs,
+   interpreter injects this bundle only when a document contains notes, cross-references,
    or cites.
 3. **Render mode — lossy lowering to plain HTML.** `<section-title>` → `<h1>`,
    and so on, for consumers that cannot accept custom elements.
@@ -162,7 +162,7 @@ accounted for as one of three dispositions.
 | Specified — external DSLs | `mermaid`, `abc` | §9 |
 | Specified — math | `inline-math`, `display-math` (and its authoring forms: `math`, the environment shorthands `align`, `cases`, `matrix`, `eqnarray`) | §10 |
 | Specified — theorem family | `theorem`, `lemma`, `corollary`, `proposition`, `definition`, `example`, `remark`, `proof` | §11 |
-| Specified — refs & cites | `xref`, `cite`, `a` | §12 |
+| Specified — cross-references & cites | `xref`, `cite`, `a` | §12 |
 | Specified — footnotes | `note`, `note-list` | §13 |
 | Specified — bibliography | `bibliography`, `bib-entry` | §14 |
 | Specified — book | `book`, `book-front/body/back`, `book-part`, `book-title`, `book-subtitle`, `book-part-title`, `book-part-subtitle` | §15 |
@@ -982,9 +982,9 @@ required to).
 - **`RQ-XREF-S2`** — `cite.cite` renders `cursor: pointer` (signalling the
   hover-preview affordance); `cite.cite-error` renders in the error colour.
 
-**Out of spec.** Sentence-position capitalisation of the ref prefix word (the
+**Out of spec.** Sentence-position capitalisation of the cross-reference prefix word (the
 resolver emits the configured word verbatim — "figure 3", not "Figure 3" at a
-sentence start); author-supplied custom ref link text; per-`format`/`type`
+sentence start); author-supplied custom cross-reference link text; per-`format`/`type`
 variation of the resolved text.
 
 ---
@@ -1315,7 +1315,7 @@ the target; the Issues track the distance to it.
 - `notes/specs/interpreter.md` — how each element above is emitted: handler
   dispatch (§5), schema dispatch (§6), handler implementations (§7), the
   internal-node render table (§5.2), asset injection (§4.2).
-- `notes/specs/pipeline.md` — pipeline ordering: when numbering, ref/cite
+- `notes/specs/pipeline.md` — pipeline ordering: when numbering, cross-reference/cite
   resolution, note placement, and bibliography assembly run.
 - `packages/ehtml/SPEC.md` and `elements/` — the vocabulary each
   predicate renders.

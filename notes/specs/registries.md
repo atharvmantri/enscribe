@@ -96,7 +96,7 @@ a separate table.
 
 Today it has the same co-edit drift: adding a handler means hand-editing (a) the vocab file's `handler_module`,
 (b) a `HANDLER_REGISTRY` entry, and (c) the handler file — three lists that must agree, unguarded. **They
-already disagree:** `xref.md` / `cite.md` declare `handler_module: ./handlers/{ref,cite}.js` with no matching
+already disagree:** `xref.md` / `cite.md` declare `handler_module: ./handlers/{xref,cite}.js` with no matching
 `HANDLER_REGISTRY` entry (their real handling is plugin → internal-node via `INTERNAL_REGISTRY`), producing a
 silent runtime "unknown handler" warn-and-fallthrough. (Filed separately; the guard below catches it.)
 
@@ -116,7 +116,7 @@ assertions). One guard mechanism serves both registries:
   registration missing a derived index, or an index entry with no backing registration, fails loudly.
 - **Handler registry:** every vocab `handler_module` (for `interpreter_strategy: handler` elements) resolves to
   exactly one `HANDLER_REGISTRY` entry and one handler file, and every `HANDLER_REGISTRY` entry is claimed by at
-  least one vocab element. **This assertion catches the ref/cite drift automatically.**
+  least one vocab element. **This assertion catches the cross-reference/cite drift automatically.**
 
 This turns "one place to edit" from a convention into a structural guarantee for both registries.
 

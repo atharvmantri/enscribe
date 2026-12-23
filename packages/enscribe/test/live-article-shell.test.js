@@ -180,14 +180,14 @@ export async function run() {
         'the editor mounts on the Source pane');
       assert.ok(root.querySelector('[data-edit-pane="preview"]'), 'the Preview pane is present');
       assert.strictEqual(s.lastValue, ARTICLE, 'the editor is seeded with the article master source');
-      assert.strictEqual(xrefText(previewHtml(root)), 'equation 1', 'the initial preview ref is equation 1');
+      assert.strictEqual(xrefText(previewHtml(root)), 'equation 1', 'the initial preview cross-reference is equation 1');
 
       // Simulate an edit that inserts a PRIOR labeled equation: `#eqn:line` shifts to equation 2.
       s.lastOnChange(ARTICLE_EDITED);
       await new Promise((r) => setTimeout(r, 10));   // let the (0ms) debounce + re-render run
       assert.strictEqual(xrefText(previewHtml(root)), 'equation 2',
         'after the edit, the in-document <xref> re-resolves to equation 2 (the single global pass renumbers)');
-      console.log('PASS: #216 — the article edit loop re-renders the one unit; in-document refs stay correct');
+      console.log('PASS: #216 — the article edit loop re-renders the one unit; in-document cross-references stay correct');
     } finally { restoreDom(orig); }
   }
 
@@ -210,7 +210,7 @@ export async function run() {
       await new Promise((r) => setTimeout(r, 10));
       assert.ok(previewHtml(root).includes('Results and discussion') && /id="eqn:child"/.test(previewHtml(root)),
         'editing the master re-assembles + re-renders; the child content is preserved from memory');
-      console.log('PASS: #216 — a multi-file article edits via the assemble branch; cross-file refs resolve');
+      console.log('PASS: #216 — a multi-file article edits via the assemble branch; cross-file cross-references resolve');
     } finally { restoreDom(orig); }
   }
 
