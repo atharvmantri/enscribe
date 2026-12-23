@@ -8,7 +8,8 @@ import { makeHeldParagraph } from './held-paragraph.js'
 import { SIGIL_TO_TAGNAME, TAGNAME_TO_SIGIL, FOOTNOTE_SIGN, ITEM_SIGNS, SHORTCUT_SIGNS, SHORTCUT_BRACES } from '../core/tagname-sigil-map.js'
 import { FOOTNOTE_SIGIL_TAGNAME } from './from-markdown.js'
 import { VOID_ELEMENTS, SELF_NESTABLE_CONTAINERS } from '../core/tag-forms.js'
-import { getContentHandler } from '../core/dsl-registry.js'
+import { keepsWordsAsWritten } from '../core/dsl-registry.js'
+import { standsInBackticks } from './in-backticks.js'
 
 /**
  * The one close rule of every construct the finder claims: its source ends at its closer
@@ -326,8 +327,8 @@ const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
 //   - a nested math or code sigil (`<$`, `<$$`, `` <` ``, `` <``` ``) is read to its mirrored
 //     closer, its content opaque;
 //   - the long form of a tag that keeps its words as written (`<code>…</code>`) is read to the first closer of its
-//     name, when that closer is on the opener's line (#812, LONG_FORM_IN_WORDS); not where its `<` comes right after
-//     a backtick that opens no span, which quotes it (`` `<code>` ``);
+//     name, when that closer is on the opener's line (#812, longFormInWords); not where its `<` stands in
+//     backticks (in-backticks.js), which make it words about the tag (`` `<code>` ``);
 //   - any other `<` followed by a letter, `#`, `^` or `/` opens a nested construct, which a `>`
 //     closes.
 // A heading sign's body is read by the same rule with the sign's closer (`#>`, `##>`, `###>`) in
@@ -490,109 +491,115 @@ const NESTED_GRAVE_1 = nestedSigil(GRAVE, 1)
 /**
  * After a `<` in a tag's words, at a letter: the long form of a tag that keeps its words as written, read to the first
  * closer of its name as one unit, as a nested sign is (#812; shorthand-syntax.md, "Closing rules — Short form"). The
- * tags are those whose content handler is not `default` (`getContentHandler`, the one statement of them). The opener
- * is read as a long form's opener is (`scanOpenAttrs` in makeLongFormTokenizer): a quoted value is one unit, and so
- * are `\|` and `\\`; a `|` makes it no long form, and so does a `/` before the `>` with only spaces or tabs between.
+ * tags are those whose words are code, mathematics, data or another language (`keepsWordsAsWritten`, the registry's
+ * statement). Not where the `<` stands in backticks: `inBackticks` says so, by `standsInBackticks` over the tag's text
+ * before the `<`, which the grammar counts the same. The opener is read as a long form's opener is (`scanOpenAttrs` in
+ * makeLongFormTokenizer): a quoted value is one unit, and so is `\\`; a `|` makes it no long form, escaped or not (in a
+ * table's cell the grammar is given `\|` as `|`), and so does a `/` before the `>` with only spaces or tabs between.
  * The content runs to the first `</name>`, on the opener's line: a line ending, or the end of the input, before it
  * makes it no long form, so the reading never looks past its line. Anything else steps back, and the `<` opens a
  * nested construct (`nestedConstruct`). The grammar reads the same (`NestedLongForm`).
- * @type {import('micromark-util-types').Construct}
+ *
+ * @param {() => boolean} inBackticks - whether the `<` before the letter stands in backticks
+ * @returns {import('micromark-util-types').Construct}
  */
-const LONG_FORM_IN_WORDS = { tokenize: tokenizeLongFormInWords, partial: true }
+function longFormInWords(inBackticks) {
+  return { tokenize: tokenizeLongFormInWords, partial: true }
 
-/** @type {Tokenizer} */
-function tokenizeLongFormInWords(effects, ok, nok) {
-  /** @type {number[]} */ const name = []
-  let prevWasSlash = false
-  return readName
+  /** @type {Tokenizer} */
+  function tokenizeLongFormInWords(effects, ok, nok) {
+    /** @type {number[]} */ const name = []
+    let prevWasSlash = false
+    return readName
 
-  /** @param {Code} code */
-  function readName(code) {
-    if (code !== null && (name.length === 0 ? isAsciiAlphaCode(code) : isTagNameContinueCode(code))) {
-      name.push(code)
-      effects.consume(code)
-      return readName
+    /** @param {Code} code */
+    function readName(code) {
+      if (code !== null && (name.length === 0 ? isAsciiAlphaCode(code) : isTagNameContinueCode(code))) {
+        name.push(code)
+        effects.consume(code)
+        return readName
+      }
+      return name.length > 0 && keepsWordsAsWritten(String.fromCharCode(...name)) && !inBackticks() ? opener(code) : nok(code)
     }
-    return name.length > 0 && getContentHandler(String.fromCharCode(...name)) !== 'default' ? opener(code) : nok(code)
-  }
 
-  /** @param {Code} code — in the opener's settings */
-  function opener(code) {
-    if (code === null || markdownLineEnding(code) || code === PIPE) return nok(code)
-    if (code === GT) {
-      if (prevWasSlash) return nok(code)
+    /** @param {Code} code — in the opener's settings */
+    function opener(code) {
+      if (code === null || markdownLineEnding(code) || code === PIPE) return nok(code)
+      if (code === GT) {
+        if (prevWasSlash) return nok(code)
+        effects.consume(code)
+        return content
+      }
+      if (code === DQUOTE || code === SQUOTE) {
+        effects.consume(code)
+        prevWasSlash = false
+        return quotedValue(effects, code, opener, nok)
+      }
+      if (code === BACKSLASH) {
+        effects.consume(code)
+        prevWasSlash = false
+        return afterBackslash
+      }
+      effects.consume(code)
+      if (code === SLASH) prevWasSlash = true
+      else if (!markdownSpace(code)) prevWasSlash = false
+      return opener
+    }
+
+    /** @param {Code} code — the char after a backslash in the opener's settings: `\\` is one unit, `\|` no long form */
+    function afterBackslash(code) {
+      if (code === BACKSLASH) {
+        effects.consume(code)
+        return opener
+      }
+      return opener(code)
+    }
+
+    /** @param {Code} code — the tag's content, up to its closer on this line */
+    function content(code) {
+      if (code === null || markdownLineEnding(code)) return nok(code)
+      if (code === LT) return effects.attempt({ tokenize: closer, partial: true }, ok, contentChar)(code)
       effects.consume(code)
       return content
     }
-    if (code === DQUOTE || code === SQUOTE) {
-      effects.consume(code)
-      prevWasSlash = false
-      return quotedValue(effects, code, opener, nok)
-    }
-    if (code === BACKSLASH) {
-      effects.consume(code)
-      prevWasSlash = false
-      return afterBackslash
-    }
-    effects.consume(code)
-    if (code === SLASH) prevWasSlash = true
-    else if (!markdownSpace(code)) prevWasSlash = false
-    return opener
-  }
-
-  /** @param {Code} code — the char after a backslash in the opener's settings: `\|` and `\\` are one unit */
-  function afterBackslash(code) {
-    if (code === PIPE || code === BACKSLASH) {
-      effects.consume(code)
-      return opener
-    }
-    return opener(code)
-  }
-
-  /** @param {Code} code — the tag's content, up to its closer on this line */
-  function content(code) {
-    if (code === null || markdownLineEnding(code)) return nok(code)
-    if (code === LT) return effects.attempt({ tokenize: closer, partial: true }, ok, contentChar)(code)
-    effects.consume(code)
-    return content
-  }
-
-  /** @param {Code} code */
-  function contentChar(code) {
-    effects.consume(code)
-    return content
-  }
-
-  /** @type {Tokenizer} — `</name>`, the name exactly */
-  function closer(closeEffects, closeOk, closeNok) {
-    let at = 0
-    return lt
 
     /** @param {Code} code */
-    function lt(code) {
-      if (code !== LT) return closeNok(code)
-      closeEffects.consume(code)
-      return slash
+    function contentChar(code) {
+      effects.consume(code)
+      return content
     }
 
-    /** @param {Code} code */
-    function slash(code) {
-      if (code !== SLASH) return closeNok(code)
-      closeEffects.consume(code)
-      return nameChar
-    }
+    /** @type {Tokenizer} — `</name>`, the name exactly */
+    function closer(closeEffects, closeOk, closeNok) {
+      let at = 0
+      return lt
 
-    /** @param {Code} code */
-    function nameChar(code) {
-      if (at < name.length) {
-        if (code !== name[at]) return closeNok(code)
+      /** @param {Code} code */
+      function lt(code) {
+        if (code !== LT) return closeNok(code)
         closeEffects.consume(code)
-        at++
+        return slash
+      }
+
+      /** @param {Code} code */
+      function slash(code) {
+        if (code !== SLASH) return closeNok(code)
+        closeEffects.consume(code)
         return nameChar
       }
-      if (code !== GT) return closeNok(code)
-      closeEffects.consume(code)
-      return closeOk
+
+      /** @param {Code} code */
+      function nameChar(code) {
+        if (at < name.length) {
+          if (code !== name[at]) return closeNok(code)
+          closeEffects.consume(code)
+          at++
+          return nameChar
+        }
+        if (code !== GT) return closeNok(code)
+        closeEffects.consume(code)
+        return closeOk
+      }
     }
   }
 }
@@ -604,17 +611,23 @@ function tokenizeLongFormInWords(effects, ok, nok) {
  * `BraceContentItem`) no opaque span is recognised.
  *
  * @param {Effects} effects
- * @param {{ close: State, eof: State, closer?: { marker: number, construct: import('micromark-util-types').Construct } }} hooks
+ * @param {{ close: State, eof: State, closer?: { marker: number, construct: import('micromark-util-types').Construct }, context: import('micromark-util-types').TokenizeContext, start: () => import('micromark-util-types').Point }} hooks
  *   close: entered after the tag's closer has been consumed;
  *   eof: at the end of the input inside the content.
+ *   context, start: the tokenizer and where its tag's `<` stands, so the tag's text before a `<` in its words can be
+ *   read for the count of backticks (#812, in-backticks.js), as the grammar reads the tag's own text.
  *   closer: a heading sign's own closer (#796), tried at depth 0 at its `marker`; then a `>` at
  *   depth 0 is a character, not the closer. Without it the closer is a `>` at depth 0.
  *   A line ending is content, in every position.
  * @returns {State}
  */
-function tagContent(effects, { close, eof, closer }) {
+function tagContent(effects, { close, eof, closer, context, start }) {
   let depth = 0
   let braces = 0
+  /** @type {import('micromark-util-types').Point} */ let ltAt
+  // The tag's text from its own `<` to the `<` just read (#812): asked only once a tag that keeps its words as written
+  // has been named, so a tag's words are not read again for every tag in them.
+  const LONG_FORM = longFormInWords(() => standsInBackticks(context.sliceSerialize({ start: start(), end: ltAt }).slice(0, -1)))
   return content
 
   /** @param {Code} code */
@@ -626,8 +639,8 @@ function tagContent(effects, { close, eof, closer }) {
       return escaped
     }
     if ((code === DOLLAR || code === GRAVE) && !(depth === 0 && braces > 0)) {
-      if (code === DOLLAR) return effects.attempt(SPAN_DOLLAR_2, content, effects.attempt(SPAN_DOLLAR_1, content, literal))(code)
-      return effects.attempt(SPAN_GRAVE_2, content, effects.attempt(SPAN_GRAVE_1, content, literalGrave))(code)
+      const [two, one] = code === DOLLAR ? [SPAN_DOLLAR_2, SPAN_DOLLAR_1] : [SPAN_GRAVE_2, SPAN_GRAVE_1]
+      return effects.attempt(two, content, effects.attempt(one, content, literal))(code)
     }
     if (SHORTCUT_CHARS.has(code) && depth === 0) {
       effects.consume(code)
@@ -661,23 +674,6 @@ function tagContent(effects, { close, eof, closer }) {
     return content
   }
 
-  /**
-   * A backtick that opens no span (#812): a character, and it quotes the tag right after it, whose `<` then opens a
-   * nested construct, never a long form read whole (`` `<code>` ``; the grammar's `QuotedTag`).
-   * @param {Code} code
-   */
-  function literalGrave(code) {
-    effects.consume(code)
-    return afterLiteralGrave
-  }
-
-  /** @param {Code} code — the char after a backtick that opens no span */
-  function afterLiteralGrave(code) {
-    if (code !== LT) return content(code)
-    effects.consume(code)
-    return afterQuotedLt
-  }
-
   /** @param {Code} code — the char after a backslash: one unit with it */
   function escaped(code) {
     if (code === null || markdownLineEnding(code)) return content(code)
@@ -697,12 +693,10 @@ function tagContent(effects, { close, eof, closer }) {
 
   /** @param {Code} code — the char after a `<` in content */
   function afterLt(code) {
-    if (isAsciiAlphaCode(code)) return effects.attempt(LONG_FORM_IN_WORDS, content, nestedConstruct)(code)
-    return afterQuotedLt(code)
-  }
-
-  /** @param {Code} code — the char after a `<` in content, where no long form is read whole (a quoted tag) */
-  function afterQuotedLt(code) {
+    if (isAsciiAlphaCode(code)) {
+      ltAt = context.now()
+      return effects.attempt(LONG_FORM, content, nestedConstruct)(code)
+    }
     if (code === DOLLAR) return effects.attempt(NESTED_DOLLAR_2, content, effects.attempt(NESTED_DOLLAR_1, content, nestedConstruct))(code)
     if (code === GRAVE) return effects.attempt(NESTED_GRAVE_3, content, effects.attempt(NESTED_GRAVE_1, content, nestedConstruct))(code)
     if (
@@ -809,6 +803,8 @@ function makeSigilTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
           close: afterClose,
           eof: unclosed,
           closer: { marker: sigilChar, construct: { tokenize: tokenizeClose, partial: true } },
+          context: self,
+          start: () => tagToken.start,
         })
         // The body begins after the sign's settings when the words before a `|` read as settings, else at the sign.
         return effects.attempt(SIGN_SETTINGS, title, title)(code)
@@ -918,7 +914,7 @@ function makeNamedTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
   return function tokenizeNamedTag(effects, ok, nok) {
     const self = this
     /** @type {any} */ let tagToken
-    const content = tagContent(effects, { close: afterGt, eof: atEof })
+    const content = tagContent(effects, { close: afterGt, eof: atEof, context: self, start: () => tagToken.start })
     /** @type {number[]} */ const nameCodes = []
 
     return start
@@ -1035,7 +1031,7 @@ function makeCaretTagTokenizer({ multiLine, inlineTags = NO_TAGS }) {
     /** @type {any} */ let tagToken
     // The named tag's content rule (tagContent), the same in every position (#562): a line
     // ending is content, as it is for `<note | …>`.
-    const content = tagContent(effects, { close: afterGt, eof: atEof })
+    const content = tagContent(effects, { close: afterGt, eof: atEof, context: self, start: () => tagToken.start })
 
     return start
 
