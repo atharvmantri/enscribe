@@ -1,6 +1,7 @@
 ---
 semantic_role: note
 html_name: emd-note
+html_words: note
 category: block-prose
 id_prefix: note
 source_position: inline
