@@ -47,8 +47,8 @@ const CASES = [];
 const test = (name, fn) => CASES.push([name, fn]);
 const ADDRESSES = whatWorksAddresses(WHAT_WORKS);
 
-test('the addresses of "What Works Today" are read from the empty links that start its rows', () => {
-  assert.deepEqual([...ADDRESSES].sort(), ['ww-pdf', 'ww-source-file']);
+test('the addresses of "What Works Today" are read from the empty links that start its rows, with each row\'s words', () => {
+  assert.deepEqual([...ADDRESSES].sort(), [['ww-pdf', 'PDF'], ['ww-source-file', 'A source file and one command']]);
 });
 
 test('a complete file has no problems', () => {
@@ -57,7 +57,7 @@ test('a complete file has no problems', () => {
 
 test('each problem is named: a missing cell, a grade that is none of the three, a cell with no reason, source or date', () => {
   const bad = GOOD
-    .replace('pdf: { grade: no, reason: "Its docs show no way.", source: "https://alpha.example/docs/out", read: "2026-12-22" }\n', '')
+    .replace('      pdf: { grade: no, reason: "Its docs show no way.", source: "https://alpha.example/docs/out", read: "2026-12-22" }\n', '')
     .replace('grade: partly, reason: "Its text format is marked beta."', 'grade: maybe, reason: "Its text format is marked beta."')
     .replace('grade: yes, reason: "It runs LaTeX itself.", source: "https://beta.example/pdf", read: "2026-12-20"', 'grade: yes, source: "beta.example/pdf"');
   const problems = problemsOf(readComparison(bad), ADDRESSES);
@@ -101,7 +101,8 @@ test('the dates the documentation was read: the earliest and the latest of the c
 });
 
 test('under the table, each need has a heading with its address and a table of the tools, grades and reasons', () => {
-  const region = regionOf(readComparison(GOOD));
+  // An Enscribe reason names its row of "What Works Today" in that page's words, which only the page holds.
+  const region = regionOf(readComparison(GOOD), ADDRESSES);
   assert.match(region, /<## #cmp-plain-text \| Write in plain text ##>/);
   assert.match(region, /\| Tool \| Grade \| Why, and where we read it \|/);
   assert.match(region, /\| Alpha \| Yes \| You write \.alpha files\. <a https:\/\/alpha\.example\/docs\/text \\\| Its documentation>, read 18 December 2026\. \|/);
