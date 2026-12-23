@@ -150,3 +150,27 @@ reference and correct it. It also shows a warning in the terminal where you run 
 A reference works across the files of a document, and across the chapters of a book. When Enscribe
 makes a book with one page for each chapter, it links each reference to the right page. The chapter
 <a multi-file-documents.html | Multi-file documents> shows how to split a document into files.
+
+<# A link to a place #>
+
+A cross-reference shows a number. To take the reader to a place and show your own words instead,
+write a link to the place:
+
+<``` #code:xr-place enscribe |
+See <a href=#sec:method | how we measured>.
+```>
+
+The place is what follows <`#`>. It is a label you gave, such as <`sec:method`>, or the address
+Enscribe gives a heading that has no label. Enscribe makes that address from the heading's title:
+<`sec:results`> for the heading "Results". The link shows your words, "how we measured", and no number.
+
+In a book with one page for each chapter, the link goes to the chapter that holds the place. On a
+website, it goes to the page that holds the place. When this page holds it too, the link stays here,
+unless here it is only a heading's address and on the other page it is a label someone wrote.
+
+On a website, you can also name the page, then the place:
+<`<a install#sec:windows | the Windows steps>`> goes to the page <`install`>, at the place
+<`sec:windows`>.
+
+If no page holds the place, the link still goes to its page, and Enscribe shows a warning in the
+terminal where you run it.

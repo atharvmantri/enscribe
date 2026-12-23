@@ -76,7 +76,7 @@ const DOC = [
 //                        list lowering of 4.5 and the cell parse of 5.5 and before numbering,
 //                        so no existing walk sits where it must run. It reports its one entry
 //                        through the same tally hook, so the budget sees it.
-//   headingAddresses (1): each heading's address (#643, step 5.7): a deliberate new walk of its own. It needs every id
+//   headingAddresses (1): each heading's address (#643, step 5.8): a deliberate new walk of its own. It needs every id
 //                        of the document, those in parsed table cells included (so after 5.5), and whether a heading
 //                        stands in a box. discover knows no box, and the content model's walk is a check.
 const BUDGET = { discover: 3, walkNormalize: 2, walkReplace: 3, walkWithScope: 0, contentModel: 1, headingAddresses: 1 };

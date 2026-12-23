@@ -12,6 +12,9 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
+  the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
+  the later page. A link from a third page still goes to the later page.
 - A cross-reference is written `<xref @fig:cup>`, and in HTML `<emd-xref>`. `<ref>`, `<emd-ref>` and the setting
   `ref-prefix-<kind>` stop working: `<ref @fig:cup>` gets the warning for a tag Enscribe does not know, and
   `ref-prefix-fig` the warning for a setting it does not know. Write `<xref @fig:cup>` and `xref-prefix-fig` instead;
@@ -133,6 +136,12 @@ and the date. The commit log is the record of every change.
   of `<img>` and `<h1>` to `<h3>`, for which Enscribe has tags of its own, and of a code block opened
   ```` ```{r} ````. In a strict document, the mark on such a form gives the same words. Before, the page showed the
   characters, and nothing said why.
+- A link can go to a place on another page of a website: `<a install#sec:windows | the Windows steps>` goes to the
+  page `install`, at its heading or element `sec:windows`. A link written `<a href=#sec:windows>` goes there too when
+  another page holds the place, and in a book cut into pages it goes to the chapter that holds it, as it does in the
+  book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
+  too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
+  not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 
 ### Changed
 
@@ -224,6 +233,8 @@ and the date. The commit log is the record of every change.
   reaches it. Before, it came in as plain words, and each reference to it showed as missing. Where the document's
   `\newtheorem` lines number the statements otherwise than Enscribe does (again in each section, with another kind, or
   in other series), the import says so once, naming the lines.
+- A link inside a minipage to an id of the box (`<a href=#section-2>` beside `<section #section-2>`) leads to it.
+  Before, the box renamed the id for the page, as it does every id in it, and the link led nowhere.
 - When a library file that a document names is not there, the run and the page say
   `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.

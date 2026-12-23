@@ -4,7 +4,7 @@
 <author | The Enscribe Project>
 </meta>
 
-What the home page names, what <a compare | the comparison with other tools> asks about, and what is planned that a reader may ask about, and where each stands today. Each row has an address, <`#ww-`> and a word or two, so that another page can point to it. Something that is planned links the issue that plans it. For each format's detail, see <a interchange | What translates>; for the rest, <a https://github.com/enscribejs/enscribe/blob/main/STATUS.md | the project's status>.
+What the home page names, what <a compare | the comparison with other tools> asks about, and what is planned that a reader may ask about, and where each stands today. Something that is planned links the issue that plans it. For each format's detail, see <a interchange | What translates>; for the rest, <a https://github.com/enscribejs/enscribe/blob/main/STATUS.md | the project's status>.
 
 <table md -numbered>
 | What | Today |
