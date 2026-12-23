@@ -12,14 +12,14 @@
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { run } from '../src/cli.js';
 import { CliError } from '../src/lib/cli-error.js';
 import { ExportRefusal } from '../src/pandoc-export.js';
-import { PandocError, PandocMissingError, PandocVersionError } from '../src/pandoc-import.js';
+import { PandocError, PandocMissingError, PandocVersionError, hasPandoc } from '../src/pandoc-import.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BIN = join(__dirname, '..', 'bin', 'enscribe.js');
@@ -95,7 +95,7 @@ export async function run_tests() {
 
     // ── Every throw an author reaches is a refusal: one line, and no fault line ──
     {
-      const at = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
+      const at = (name, text) => { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); return join(dir, name); };
       const cases = [
         ['import-jats: a file that is not XML', ['import-jats', at('broken.xml', 'Tea leaves, not XML <\n')], /^enscribe: JATS parse error: /],
         ['import-jats: XML with no article or book', ['import-jats', at('note.xml', '<?xml version="1.0"?>\n<note>Tea</note>\n')],
@@ -110,6 +110,14 @@ export async function run_tests() {
         ['build --separate-pages: a book with no chapters', ['build', at('empty-shelf.emd', '<meta type=book title="Shelf" />\n\nThe shelf holds no chapters yet.\n'),
           '--separate-pages', '-o', join(dir, 'shelf-pages')],
           /^enscribe: could not build the separate-pages book: publishBookPages: the book has no chapters$/],
+        // The command's own reader reads the document every build reads, so a name that is not there is said as it is
+        // for every other command (review of #918).
+        ['build --single-file: a document that is not there', ['build', join(dir, 'kettel.emd'), '--single-file'], /^enscribe: input file not found: /],
+        ['build --single-file: no document', ['build', '--single-file'], /^enscribe: no input file given/],
+        ['build --live: a document that is not there', ['build', join(dir, 'kettel.emd'), '--live', '-o', join(dir, 'kettle-live')], /^enscribe: input file not found: /],
+        // A folder the command makes is made through the guarded writer: here a file stands where the pictures' folder goes.
+        ['export-jats --package: a file where the pictures\' folder goes', ['export-jats', at('pot.emd', '<meta title="Pot" />\n\nThe pot.\n\n![A teapot](pot.png)\n'),
+          '--package', '-o', join(at('package/assets', 'not a folder'), '..', 'pot.xml')], /^enscribe: (cannot|could not) create directory .*assets/],
       ];
       for (const [label, argv, said] of cases) {
         const r = invoke([...argv, '--quiet']);
@@ -118,7 +126,23 @@ export async function run_tests() {
         assert.equal(lines.length, 1, `${label}: one line (got ${JSON.stringify(r.err)})`);
         assert.match(lines[0], said, `${label}: says what it will not do`);
       }
+      assert.ok(!existsSync(join(dir, 'kettle-live')), 'build --live of a document that is not there makes no folder');
       console.log(`PASS: #918 — ${cases.length} refusals an author reaches are one line each, with no fault line`);
+    }
+
+    // ── The temporary folder of a call to Pandoc is made through the guarded writer: a TMPDIR that is not there is a refusal ──
+    if (hasPandoc()) {
+      const tea = join(dir, 'tea.md');
+      writeFileSync(tea, '# Tea\n\nGreen tea steeps for two minutes.\n');
+      const r = spawnSync(process.execPath, [BIN, 'import', tea, '-o', join(dir, 'tea.html')],
+        { encoding: 'utf8', timeout: 120000, env: { ...process.env, TMPDIR: join(dir, 'no-such-folder'), ENSCRIBE_STACK: '' } });
+      const lines = r.stderr.split('\n').filter((l) => l !== '');
+      assert.equal(r.status, 1, 'import with a TMPDIR that is not there: exits 1');
+      assert.equal(lines.length, 1, `import with a TMPDIR that is not there: one line (got ${JSON.stringify(r.stderr)})`);
+      assert.match(lines[0], /^enscribe: cannot create directory .*no-such-folder.*enscribe-pandoc-/, 'it names the folder it could not make');
+      console.log('PASS: #918 — a temporary folder for Pandoc that cannot be made is a refusal, one line');
+    } else {
+      console.log('SKIP: #918 — the temporary folder for Pandoc (no Pandoc on PATH)');
     }
 
     // ── The command itself reads ENSCRIBE_STACK from its environment ──

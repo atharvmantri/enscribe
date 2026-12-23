@@ -78,6 +78,10 @@ import { run_tests as runCodeBoxColoursTests } from './code-box-colours.test.js'
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 import { run_tests as runXrefNameTests } from './xref-name.test.js';
 
+// ENSCRIBE_STACK=1 makes every failure print its stack (#918): a developer's own setting would change what the
+// tests read on standard error, here and in every command they start, so the suite runs without it.
+delete process.env.ENSCRIBE_STACK;
+
 try {
   runCliTests();
   runLiftTests();
