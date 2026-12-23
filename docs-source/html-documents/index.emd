@@ -113,6 +113,7 @@ A tag carries what the shorthand writes inside the tag's angle brackets, as attr
 <li> its classes: <`<emd-fig class="wide">`>;
 <li> its flags, present or with <`="false"`>: <`<emd-section listed="false">`>;
 <li> its settings: <`<emd-fig src="cup.png">`>;
+<li> a bare word, as the attribute Enscribe's vocabulary names for it: <`<code-block js>`> is <`<emd-code-block language="js">`>;
 <li> a reference's target: <`<emd-xref target="fig:cup"></emd-xref>`>.
 </list>
 
