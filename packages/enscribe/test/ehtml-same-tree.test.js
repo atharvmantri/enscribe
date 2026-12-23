@@ -1,7 +1,7 @@
 // A document read from HTML is the tree the shorthand makes (notes/specs/ehtml-spelling.md, "Reading a document
 // written in HTML"; first eHTML slice, test 6).
 //
-// Each example pair in fixtures/ehtml is one document written twice, by hand: `tea.html` and `tea.emd`, and
+// Each example pair in ehtml-examples/ is one document written twice, by hand: `tea.html` and `tea.emd`, and
 // `settings.html` and `settings.emd` (a setting whose value is quoted, and a code block: reply 5, condition e, the
 // input that would catch a step reading the file's text by its line and column). The reader's tree, through the
 // gate's steps (canonicalizeTree), must equal the shorthand's (liftToCanonicalMdast).

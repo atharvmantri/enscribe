@@ -3,7 +3,7 @@
 // its page with the rendering stage alone, as the command line does for an `.html` file.
 //
 // No test types a tag's HTML name: each asks the vocabulary (`enscribeNames`, below). Only the example files in
-// fixtures/ehtml spell names out.
+// ehtml-examples/ spell names out.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,7 +12,7 @@ import { VFile } from 'vfile';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { readHtmlDocument, buildRenderingPipeline, ENSCRIBE_PAGE_TREE } from '../src/interpreter/index.js';
 
-export const EHTML = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'ehtml');
+export const EHTML = join(dirname(fileURLToPath(import.meta.url)), 'ehtml-examples');
 
 export const readFixture = (name) => readFileSync(join(EHTML, name), 'utf8');
 

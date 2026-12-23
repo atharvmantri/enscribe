@@ -6,7 +6,7 @@
 // - tea.html and tea.emd, the same document written twice by hand, build to the same page, byte for byte: the
 //   command line reads the HTML into the shorthand's tree, and every step after the reading is the same.
 //
-// The example files are the engine's, in packages/enscribe/test/fixtures/ehtml.
+// The example files are the engine's, in packages/enscribe/test/ehtml-examples.
 
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/cli.js';
 
-const EHTML = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'enscribe', 'test', 'fixtures', 'ehtml');
+const EHTML = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'enscribe', 'test', 'ehtml-examples');
 
 function invoke(argv) {
   const chunks = { out: [], err: [] };

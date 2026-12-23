@@ -5,7 +5,7 @@
 // and says for each Enscribe tag what goes in its compartment and which of its children each slot shows. The
 // library calls it in a browser; a built file will write its result into the file. Here it runs in Node:
 //
-//   - its whole result for tea.html is a stored tree, fixtures/ehtml/tea.compartments.json, written as HTML and
+//   - its whole result for tea.html is a stored tree, ehtml-examples/tea.compartments.json, written as HTML and
 //     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
 //   - the facts the spec states are checked one by one: every compartment can be written in a built file; the
 //     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
