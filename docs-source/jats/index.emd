@@ -141,7 +141,7 @@ Read the two side by side. <`<meta>`> became the <`<front>`>. The <`<#>`> sectio
 a <`<sec>`> with a <`<title>`>. The inline math became an <`<inline-formula>`> carrying
 the TeX verbatim. The <`<note>`> split into two pieces the way JATS expects — an
 <`<xref ref-type="fn">`> marker where it was written, and the note body collected
-into a <`<fn-group>`> in the <`<back>`>. The <`<ref>`> resolved to an <`<xref>`> that
+into a <`<fn-group>`> in the <`<back>`>. The <`<xref>`> resolved to JATS's own <`<xref>`> that
 points at the figure and renders as "figure 1"; the figure itself became a <`<fig>`>
 with a <`<label>`>, a <`<caption>`>, and a <`<graphic>`>. Nothing in the source had to
 know it would become JATS, and nothing in the JATS had to be written by hand.

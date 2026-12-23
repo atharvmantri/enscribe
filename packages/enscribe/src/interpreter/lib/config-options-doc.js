@@ -73,7 +73,7 @@ export const CONFIG_OPTIONS_DOC = [
     description: 'Whether to number minipages (their own "Minipage N" count): true numbers every minipage, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label.' },
   { key: 'number-sections', family: 'Numbering', type: 'boolean', values: null, default: 'off', scope: 'all',
     gear: { label: 'Sections' },
-    description: 'Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with <config number-sections>. A <xref> to an unnumbered heading shows its title.' },
+    description: 'Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with <config number-sections>. An <xref> to an unnumbered heading shows its title.' },
   { key: 'number-depth', family: 'Numbering', type: 'valued', values: 'a non-negative integer (heading level)', default: 'all levels', scope: 'all',
     gear: { label: 'Depth limit', options: ['1', '2', '3', '4', '5', '6'] },
     description: 'Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa.' },

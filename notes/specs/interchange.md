@@ -1940,7 +1940,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   when-format="pdf"` (line 12)."
 - **References.** A citation each of whose keys is a label (its prefix is one of the
   map's; a key written with a capital, `@Fig-x`, is read with a small letter, as Quarto
-  looks it up) is a reference: one row (`ref`), one `<xref>` for each key, separated by
+  looks it up) is a reference: one row (`xref`), one `<xref>` for each key, separated by
   commas, as Quarto prints several. Each reference is built from its key as Quarto builds
   it (its filter `resolveRefs`), one key at a time, whatever form the others have: a key
   written `-@x` prints the number alone (`format=number`); words written before a key are
@@ -1952,7 +1952,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   (`cite-mixed`) are said in the Quarto table of a citation of works only, which loses
   them; a reference keeps them. A citation that mixes labels and works (#638) is both,
   in the order written: one row (`xref-and-cite`). Each run of labels written next to each
-  other is a reference, as the row `ref` builds one (several separated by commas), and
+  other is a reference, as the row `xref` builds one (several separated by commas), and
   each run of works is one citation, taking the rows a citation takes (its form, and
   `cite-markup` and `cite-mixed` said of that run). `;` and a space stand between the
   runs, as typed (`[@fig-a; @smith2020]` is "Figure 1; (Smith 2020)"). Nothing else is

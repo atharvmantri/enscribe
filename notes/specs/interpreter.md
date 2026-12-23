@@ -2266,7 +2266,7 @@ returns `true` and `hoverPreviewMode !== 'skip'`.
 
 Detection:
 - `hasNoteMarkers`: walks for `tagName === 'sup'` with `properties.dataNoteId`.
-- `hasXrefLinks`: walks for `tagName === 'a'` with `className.includes('ref')`.
+- `hasXrefLinks`: walks for `tagName === 'a'` with `className.includes('xref')`.
 - `hasCiteLinks`: walks for `tagName === 'cite'` with `className.includes('cite')`.
 
 | mode | what is injected |

@@ -148,7 +148,7 @@ The author engages material and targets beyond their own assertions. Two sub-act
 - **Quotation** — bring external *words* in and attribute them (a content act, near prose): `q` (inline)
   / `blockquote` (block). One act, length picks the form. (`blockquote` is *frameable* in processing — a
   named bridge.)
-- **Reference / link** — point *at* an addressed target: `cite`, `ref`, `doi`, `a` (the link). This is
+- **Reference / link** — point *at* an addressed target: `cite`, `xref`, `doi`, `a` (the link). This is
   the **pointer side of set/identity addressing at element scale** (document taxonomy): a citation points
   at a bibliography key, a cross-reference at an `@id`, a link at a URL — one act, one primitive, three
   targets. Its held counterpart is family 7 (stores). Its **resolved end** is `bibliography` (the

@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **Behavior cells:** 373  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
+- **Behavior cells:** 377  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
 - **Covered:** 57 (15%)
-- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 286 · `needs-review` 3 · `pass` 57
-- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 3 · `no-output` 8 · `specified` 323
+- **By status:** `deferred` 18 · `divergent:?` 9 · `gap` 291 · `needs-review` 2 · `pass` 57
+- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 328
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
@@ -402,9 +402,14 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `cite` | kwarg:suffix | specified | — | 🔴 gap |
 | `cite` | kwarg:style | specified | — | 🔴 gap |
 | `cite` | form:slash | specified | — | 🔴 gap |
-| `ref` | base | specified | — | 🔴 gap |
-| `ref` | id | specified | — | 🔴 gap |
-| `ref` | class | specified | — | 🔴 gap |
+| `xref` | base | specified | — | 🔴 gap |
+| `xref` | id | specified | — | 🔴 gap |
+| `xref` | class | specified | — | 🔴 gap |
+| `xref` | kwarg:target | specified | — | 🔴 gap |
+| `xref` | kwarg:type | specified | — | 🔴 gap |
+| `xref` | kwarg:format | specified | — | 🔴 gap |
+| `xref` | form:pipe | specified | — | 🔴 gap |
+| `xref` | form:slash | specified | — | 🔴 gap |
 
 ## RQ-NOTE — Footnotes
 
@@ -474,7 +479,6 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 |---|---|---|
 | `dataset` | base | 🔵 needs-review |
 | `lost` | base | 🔵 needs-review |
-| `xref` | base | 🔵 needs-review |
 
 ## Annex — generated / not-authored-directly elements
 

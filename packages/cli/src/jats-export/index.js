@@ -1324,7 +1324,7 @@ function emitTableInner(node, indent) {
 
   // #21: opted-in cells. The table-cell-parse plugin (shared pipeline, so the
   // export path's runSync ran it too) parsed the data and the opted-in cells,
-  // and the resolution plugins resolved any <ref>/<cite> in them. Emit straight
+  // and the resolution plugins resolved any <xref>/<cite> in them. Emit straight
   // from the stamped structure so a parsed column parses in JATS as well as HTML:
   // literal cells stay escaped text, parsed cells emit inline JATS (<xref>,
   // <ext-link>, <inline-formula>, …) via the shared emitInlines. Works for every

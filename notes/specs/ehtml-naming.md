@@ -128,13 +128,16 @@ These names hold `ref` and stay, because each is another format's name or anothe
 
 | Name | Why it stays |
 |---|---|
-| JATS's `<ref>`, `ref-type`, `<ref-list>`, and the JATS DTD files | JATS's own names: `<ref>` is a work in JATS's list of references |
-| LaTeX's `\ref` and `\eqref` | LaTeX's own commands |
+| JATS's `<ref>`, `ref-type`, `<ref-list>`, the JATS DTD files and the script that fetches them | JATS's own names: `<ref>` is a work in JATS's list of references |
+| LaTeX's `\ref` and `\eqref`, and the test files named for them (`ref.tex`) | LaTeX's own commands |
 | bookdown's `\@ref(fig:x)` and `(ref:label)` | bookdown's own forms |
 | Pandoc's `refs` block, its `reference-type=ref`, Quarto's `resolveRefs` | Pandoc's and Quarto's own names |
 | the bibliography's ids, `ref-smith2020` | a work in the list of references, as Pandoc's citeproc names it |
 | the `@` sign's names, such as `atRefs` | `<cite @smith2023>` fills them as `<xref @fig:x>` does |
-| `REF_KWARG_BY_TAG`, and a note marker's `refId` | they serve notes as well |
+| `REF_KWARG_BY_TAG`, a note marker's `refId` and its id `noteref-1` | they serve notes as well |
+| a dataset's or a picture's reference: `ref` in an asset's error, its page attribute `data-ref` | a reference to data, not to a numbered element |
+| Markdown's reference link, `[ref]: https://…` | Markdown's own form |
+| Word's relationship ids, `r:embed` | Word's own names |
 | the English word "reference" | a word, not a name |
 | `notes/archive` and `CHANGELOG.md` | records of past releases, under the names those releases had |
 

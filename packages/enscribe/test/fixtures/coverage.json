@@ -1,23 +1,23 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 373,
+    "cells": 377,
     "fixtures": 113,
     "annexed": 19
   },
   "byStatus": {
-    "gap": 286,
+    "gap": 291,
     "pass": 57,
     "deferred": 18,
     "divergent:?": 9,
-    "needs-review": 3
+    "needs-review": 2
   },
   "byDisposition": {
-    "specified": 323,
+    "specified": 328,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
-    "needs-review": 3,
+    "needs-review": 2,
     "alias": 2
   },
   "cells": [
@@ -5487,57 +5487,6 @@
       "status": "pass"
     },
     {
-      "key": "ref/base",
-      "element": "ref",
-      "behavior": "base",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/id",
-      "element": "ref",
-      "behavior": "id",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/class",
-      "element": "ref",
-      "behavior": "class",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
       "key": "remark/base",
       "element": "remark",
       "behavior": "base",
@@ -7792,11 +7741,137 @@
       "key": "xref/base",
       "element": "xref",
       "behavior": "base",
-      "area": "?",
-      "disposition": "needs-review",
-      "predicates": [],
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
       "coveredBy": [],
-      "status": "needs-review"
+      "status": "gap"
+    },
+    {
+      "key": "xref/id",
+      "element": "xref",
+      "behavior": "id",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/class",
+      "element": "xref",
+      "behavior": "class",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/kwarg:target",
+      "element": "xref",
+      "behavior": "kwarg:target",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/kwarg:type",
+      "element": "xref",
+      "behavior": "kwarg:type",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/kwarg:format",
+      "element": "xref",
+      "behavior": "kwarg:format",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/form:pipe",
+      "element": "xref",
+      "behavior": "form:pipe",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "xref/form:slash",
+      "element": "xref",
+      "behavior": "form:slash",
+      "area": "RQ-XREF",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-XREF-M1",
+        "RQ-XREF-M2",
+        "RQ-XREF-M3",
+        "RQ-XREF-M4",
+        "RQ-XREF-S1",
+        "RQ-XREF-S2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
     }
   ],
   "annex": [

@@ -13,7 +13,7 @@
 // re-numbers — `number` is formatted exactly as a cross-reference renders it (via
 // formatScopedNumber), so a harvested number equals the cross-ref text.
 
-import { ENSCRIBE_REGISTRY, ENSCRIBE_CROSSREF_REGISTRY } from '../../core/file-data-keys.js';
+import { ENSCRIBE_REGISTRY, ENSCRIBE_XREF_REGISTRY } from '../../core/file-data-keys.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { isEnscribeTag } from './ast-helpers.js';
 import { TITLE_TAGNAME_MAP, addressOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
@@ -50,7 +50,7 @@ function titleOf(node) {
  * @param {object} tree - the numbered mdast tree
  * @param {object} file - the VFile carrying file.data[ENSCRIBE_REGISTRY]
  * @returns {Map<string, {number: string|null, title: string, type: string, chapter: string|null}>}
- *   also stored on file.data[ENSCRIBE_CROSSREF_REGISTRY]
+ *   also stored on file.data[ENSCRIBE_XREF_REGISTRY]
  */
 export function harvestXrefRegistry(tree, file) {
   const registry = file?.data?.[ENSCRIBE_REGISTRY] ?? null;
@@ -83,6 +83,6 @@ export function harvestXrefRegistry(tree, file) {
     visit(tree, null);
   }
 
-  if (file?.data) file.data[ENSCRIBE_CROSSREF_REGISTRY] = out;
+  if (file?.data) file.data[ENSCRIBE_XREF_REGISTRY] = out;
   return out;
 }

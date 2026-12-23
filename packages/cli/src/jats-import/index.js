@@ -25,7 +25,7 @@
 //             colon-prefix so they resolve and number.
 //   Slice 5 — the theorem family (<statement content-type="X"> → <theorem> /
 //             <lemma> / <definition> / <proof> / …, <xref ref-type="statement"> →
-//             <ref>), DSL blocks (a DSL <fig> with a <preformat> source →
+//             <xref>), DSL blocks (a DSL <fig> with a <preformat> source →
 //             <mermaid> / <abc> with the source preserved opaquely), and bare
 //             <preformat> → a code block.
 //   Slice 6 — the reduction policy: every element is accounted for. Reader-facing
@@ -929,7 +929,7 @@ function convertTableWrap(tw) {
 // like body content. `buildHtmlGrid` walks the inner <table> into
 // `{ rows: [{ section: 'head'|'body', cells: [{ header, colspan, rowspan, align,
 // inline }] }] }`, each cell's `inline` produced by the SAME `convertInline` used
-// in the body (formula → math, <xref> → ref/cite, <xref fn> → note, formatting).
+// in the body (formula → math, <xref> → xref/cite, <xref fn> → note, formatting).
 
 /** Walk one `<tr>` into a grid row of converted cells. */
 function buildGridRow(tr, section) {

@@ -1626,7 +1626,7 @@ export { readNamedFile, recordAssemblyRead, missedReads, filesReadRecord } from 
 // live lazy path, L2, drives).
 export { harvestXrefRegistry } from './lib/xref-registry.js';
 export { renderChapter, extractBookPart } from '../master-document/render-chapter.js';
-export { ENSCRIBE_CROSSREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
+export { ENSCRIBE_XREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 // #300 slice 2: the static website composition builder pre-seeds each page's numbering registry with
 // a read-through over the merged SITE registry, so a cross-page <xref> resolves to its target's NATIVE
 // number (the page numbered itself) — the minipage outbound-ref mechanism, reused site-wide.

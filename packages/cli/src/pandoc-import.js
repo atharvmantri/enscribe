@@ -2474,7 +2474,7 @@ const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) =
 
 /**
  * A labelled block's float as Quarto's filter reads it (`parse_float_div`, Quarto 1.11.9): its caption, its last block
- * when that is a paragraph and the block holds more; else its attribute `<xref>-cap=` (`fig-cap=`, …), whose text is the
+ * when that is a paragraph and the block holds more; else its attribute `<kind>-cap=` (`fig-cap=`, …), whose text is the
  * caption, read as Markdown ("Markdown written in an attribute"); else, for a listing, the attribute `lst-cap=` of a code
  * block it holds, read the same way. What remains is the
  * float. The block's other classes and attributes are the float's. `caption` is null where none is given apart.

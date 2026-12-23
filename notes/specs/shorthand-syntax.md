@@ -917,7 +917,7 @@ For every prime $p$, there are infinitely many primes congruent to $1 \pmod{p}$.
 
 ```
 {
-  tagname: "ref",
+  tagname: "xref",
   id: null,
   atRefs: ["fig:body-cross-section"],
   booleans: { link: true, preview: true, title: true }

@@ -73,7 +73,7 @@ jats_counterpart:
     JATS doesn't have an opaque-source equivalent. Library entries
     are parsed at processing time and merged into the citation registry.
     At JATS export, the registered entries appear in <ref-list> as
-    <xref> elements (whether they came from <library>, <bib-entry>, or
+    <ref> elements (whether they came from <library>, <bib-entry>, or
     external file). The <library> element itself doesn't appear in
     JATS output.
 shorthand_examples:

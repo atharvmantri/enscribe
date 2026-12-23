@@ -725,7 +725,7 @@ export:
     to: Cite
     back: xref
     round-trip: degrades
-    note: "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`ref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link."
+    note: "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`xref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link."
   - id: xref-unresolved-quarto
     from: xref
     variant: "to an id that does not exist"
@@ -877,7 +877,7 @@ import:
   # ── A float framed by a labelled block (#820, ruled 2026-12-17) ───────────────────────────────────────
   # Quarto reads a `:::` block by its label's prefix (its filter `parse_float_div`, Quarto 1.11.9): the block of a
   # figure, a table or a listing frames that float, whose caption is the block's last paragraph, where it holds more,
-  # or its `<xref>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
+  # or its `<kind>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
   # of its own kind, as Pandoc's tree gives it when it is written the other way. These rows and the callouts' are decided
   # together, by one decider, Quarto's reading of its blocks.
   - id: quarto-fig
@@ -1137,7 +1137,7 @@ import:
     example: See [@fig-probe; @probe2024] here.
     disposition: maps
     to: xref
-    note: 'Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.'
+    note: 'Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.'
   # Pandoc's `cite-markup`, said of a citation of works only: a citation of labels is a reference, built from
   # its keys, and the words before a key keep their markup (notes/specs/interchange.md, "The Quarto table").
   - id: cite-markup-of-works

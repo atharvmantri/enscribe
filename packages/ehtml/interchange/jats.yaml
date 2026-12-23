@@ -2535,7 +2535,7 @@ export:
     to: ref-list
     back: bibliography[type=full]
     round-trip: degrades
-    note: 'A list that asks for every work: a `<xref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.'
+    note: 'A list that asks for every work: a `<ref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.'
   - id: bibliography-auto
     from: bibliography
     variant: "no marker: generated at the end"
@@ -3865,7 +3865,7 @@ import:
     disposition: degrades
     to: library
     message: The author of a `<mixed-citation>`, which is untagged text, is not imported.
-  - id: xref-note
+  - id: ref-note
     from: ref
     variant: holding a note, not a citation
     frame: back

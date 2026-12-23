@@ -162,7 +162,7 @@ accounted for as one of three dispositions.
 | Specified — external DSLs | `mermaid`, `abc` | §9 |
 | Specified — math | `inline-math`, `display-math` (and its authoring forms: `math`, the environment shorthands `align`, `cases`, `matrix`, `eqnarray`) | §10 |
 | Specified — theorem family | `theorem`, `lemma`, `corollary`, `proposition`, `definition`, `example`, `remark`, `proof` | §11 |
-| Specified — refs & cites | `ref`, `cite`, `a` | §12 |
+| Specified — refs & cites | `xref`, `cite`, `a` | §12 |
 | Specified — footnotes | `note`, `note-list` | §13 |
 | Specified — bibliography | `bibliography`, `bib-entry` | §14 |
 | Specified — book | `book`, `book-front/body/back`, `book-part`, `book-title`, `book-subtitle`, `book-part-title`, `book-part-subtitle` | §15 |
@@ -185,7 +185,7 @@ explicit deferrals.
 > no `figure.md` vocabulary file; `fig.md` is canonical). Several elements
 > render to a tag other than their own name — `inline-code`→`<code>`,
 > `code-block`→`<pre><code>`, `csv`/`tsv`→`<table>`, `mermaid`→`<pre>`,
-> `abc`→`<pre>`, `frame`→`<figure>`, `ref`→`<a>` — so the predicates below key
+> `abc`→`<pre>`, `frame`→`<figure>`, `xref`→`<a>` — so the predicates below key
 > off the *rendered* tag, not the authored element name.
 
 ---

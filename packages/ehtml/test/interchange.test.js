@@ -151,14 +151,14 @@ provoke('a selector with an attribute operator outside the six forms', 1, (f) =>
 provoke('a `>=` test whose value is not a whole number', 1, (f) => { row(f, 'import', 'xref-fig').from = 'xref[level>=four]'; }, { row: 'xref-fig' });
 provoke('a comparison other than `>=` (`<=`)', 1, (f) => { row(f, 'import', 'xref-fig').from = 'xref[level<=4]'; }, { row: 'xref-fig' });
 // What is written tests with a class, a presence test, `=` or `^=`: `>=` says nothing a written value needs.
-provoke('a `to` that tests with `>=`', 1, (f) => { row(f, 'import', 'xref-fig').to = 'ref[level>=2]'; }, { row: 'xref-fig' });
+provoke('a `to` that tests with `>=`', 1, (f) => { row(f, 'import', 'xref-fig').to = 'xref[level>=2]'; }, { row: 'xref-fig' });
 provoke('a `back` that tests with `>=`', 1, (f) => { row(f, 'export', 'b').back = 'b[level>=2]'; }, { row: 'b' });
 provoke('an option\'s `writes` that tests with `>=`', 1, (f) => { f.alpha.choices.notes.options.box.writes = 'boxed-text[level>=1]'; });
 {
   // A presence test and a prefix test in what is written stay: the node's own value, and how a written
   // value begins (an internal link's `#`).
   const files = valid();
-  row(files, 'import', 'xref-fig').to = 'ref[type]';
+  row(files, 'import', 'xref-fig').to = 'xref[type]';
   row(files, 'import', 'xref').to = 'a[href^=#]';
   const errors = errorsOf(files);
   check('a `to` with a presence test, and one with a prefix test, compile', !errors.some((e) => e.check === 1), errors.map((e) => e.message).join(' | '));

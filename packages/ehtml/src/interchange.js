@@ -6109,7 +6109,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "ref-list",
           "back": "bibliography[type=full]",
           "round-trip": "degrades",
-          "note": "A list that asks for every work: a `<xref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.",
+          "note": "A list that asks for every work: a `<ref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9798,7 +9798,7 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "xref-note",
+          "id": "ref-note",
           "from": "ref",
           "variant": "holding a note, not a citation",
           "frame": "back",
@@ -41196,7 +41196,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "Cite",
           "back": "xref",
           "round-trip": "degrades",
-          "note": "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`ref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link.",
+          "note": "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`xref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45416,7 +45416,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "See [@fig-probe; @probe2024] here.",
           "disposition": "maps",
           "to": "xref",
-          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
+          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
           "selectors": {
             "from": {
               "name": "Cite",
@@ -50669,7 +50669,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "See [@fig-probe; @probe2024] here.",
           "disposition": "maps",
           "to": "xref",
-          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
+          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
           "selectors": {
             "from": {
               "name": "Cite",

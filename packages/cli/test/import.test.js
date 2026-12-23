@@ -832,7 +832,7 @@ graph TD
     console.log('PASS: import #113 — figures emitted from <p>/<floats-group>/<fig-group>; cross-refs resolve');
   }
 
-  // ── #114: <xref><citation-alternatives> descends to the structured citation ───
+  // ── #114: <ref><citation-alternatives> descends to the structured citation ───
   {
     const xml =
       '<article><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front>' +
@@ -851,7 +851,7 @@ graph TD
     assert.ok(!/\?\?cite/.test(html), 'doc114: citation-alternatives cite resolves (no ??cite)');
     assert.ok(/<cite class="cite"[^>]*data-keys="CR1"/.test(html), 'doc114: cite resolved to the reference key');
     assert.ok(/Smith/.test(html), 'doc114: the structured element-citation fields feed the bibliography');
-    console.log('PASS: import #114 — <xref><citation-alternatives> descends to the structured citation');
+    console.log('PASS: import #114 — <ref><citation-alternatives> descends to the structured citation');
   }
 
   console.log('All JATS import tests passed.');

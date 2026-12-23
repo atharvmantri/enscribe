@@ -991,10 +991,6 @@
       "area": "RQ-INL",
       "disposition": "generic-implicit"
     },
-    "ref": {
-      "area": "RQ-XREF",
-      "disposition": "specified"
-    },
     "remark": {
       "area": "RQ-THM",
       "disposition": "specified"
@@ -1102,6 +1098,10 @@
     "version": {
       "area": "RQ-META",
       "disposition": "deferred-presentation"
+    },
+    "xref": {
+      "area": "RQ-XREF",
+      "disposition": "specified"
     }
   },
   "forms": {

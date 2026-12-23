@@ -963,7 +963,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
 
   validateWithXmllint('doc77', jats);
 
-  // On import, each <xref> comes back as a <ref> to the same target. The importer does not read
+  // On import, each <xref> comes back as an Enscribe <xref> to the same target. The importer does not read
   // an <xref>'s text, so `format` does not come back: that loss is recorded on #513, and is not
   // pinned here.
   const exported = [...jats.matchAll(/<xref ref-type="[^"]*" rid="([^"]+)">/g)].map((m) => m[1]);
@@ -974,7 +974,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
     for (const c of n.children ?? []) walk(c);
     for (const c of Array.isArray(n.content) ? n.content : []) walk(c);
   })(importJats(jats));
-  check('doc77 import: every <xref> comes back as a <ref> to the same target, in order',
+  check('doc77 import: every <xref> comes back as an Enscribe <xref> to the same target, in order',
     exported.length === 14 && JSON.stringify(imported) === JSON.stringify(exported));
 }
 
@@ -1327,7 +1327,7 @@ ${dateXml}
     (jats.match(/\bid="fig:photo"/g) || []).length === 1);   // \b excludes <xref rid="…">; DTD-valid confirms no duplicate ID
   check('doc58: re-placed asset → its data: URI appears twice (both placements export)',
     (jats.match(/data:image\/png;base64,iVBORw0KGgo/g) || []).length === 2);
-  // The <ref>s resolve to <xref> against the placed figures (id present → DTD-valid IDREFS).
+  // Enscribe's <xref>s resolve to JATS's <xref> against the placed figures (id present → DTD-valid IDREFS).
   check('doc58: <xref @fig:photo> → <xref rid="fig:photo">', /<xref [^>]*rid="fig:photo"/.test(jats));
   // An unresolved @id does not leak a broken <graphic> or an error element into the export.
   check('doc58: unresolved @undeclared does not leak into JATS',

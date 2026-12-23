@@ -49,7 +49,7 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `ref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Two things read it:
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Two things read it:
 
 - the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text"), through the set the interpreter derives from it (`interpreter/lib/content-model.js`);
 - the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form").
@@ -120,7 +120,7 @@ consumes this directly; the goldens are re-baselined to match.
 
 **phrasing → unwrap** (`content.shape.contains: [inline]`):
 - *inline-formatting:* `a`, `abbr`, `b`, `em`, `i`, `kbd`, `output`, `q`, `s`, `samp`, `strong`, `sub`, `sup`, `term`, `u`, `var`
-- *citations (render inline):* `cite`, `ref`
+- *citations (render inline):* `cite`, `xref`
 - *metadata leaf values:* `date`, `name`, `affiliation`, `email`, `orcid`, `doi`, `lang`, `license`, `keywords`, `editor`, `subject`, `title`, `subtitle`, `version`, `publication-date`
 - *titles/subtitles (already carried `[inline]`):* `article-title`, `article-subtitle`, `section-title`, `section-subtitle`, `sub-section-title`, `sub-section-subtitle`, `sub-sub-section-title`, `sub-sub-section-subtitle`, `book-title`, `book-subtitle`, `book-part-title`, `book-part-subtitle`
 - `p` — a `<p>` cannot contain a `<p>` (phrasing content); `<p | x>` renders `<p>x</p>`.

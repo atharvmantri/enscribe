@@ -1104,9 +1104,9 @@ See <xref @eqn:newton>.
 
 **Stage 1:**
 - `enscribeTag { tagname: '$$', id: 'eqn:newton', content: ' F = ma ', isOpaqueContent: true }`
-- `enscribeTag { tagname: 'ref', atRefs: ['eqn:newton'], id: null }`
+- `enscribeTag { tagname: 'xref', atRefs: ['eqn:newton'], id: null }`
 
-**Stage 2:** `$$` is opaque; skipped. `ref` has no default content to parse.
+**Stage 2:** `$$` is opaque; skipped. `xref` has no default content to parse.
 
 **Stage 3 — enscribeNumbering:**
 - `$$` node: `registryType = 'equation'`, `registry.assign('equation', 'eqn:newton', { numbered: true })` → `entry.number = 1`

@@ -7,9 +7,9 @@
 // __xref-marker kwargs (post-2026-05-25 apparatus-tag reconciliation):
 //   targetId    — id of the referenced element
 //   text        — pre-computed display text ("equation 3", "figure 1", etc.)
-//   xrefType     — author-supplied type= kwarg (or null); flows to data-xref-type
-//   xrefFormat   — the checked format= value (number or default), or null when absent or not accepted (#540); flows to data-xref-format
-//   linkFlag    — true (default) emits <a>; false (-link) emits <span>
+//   xrefType    — author-supplied type= kwarg (or null); flows to data-xref-type
+//   xrefFormat  — the checked format= value (number or default), or null when absent or not accepted (#540); flows to data-xref-format
+//   linkFlag    — true (default) emits <a>; false (-link) emits the entry's element, XREF_ELEMENT
 //   previewFlag — true (default) allows hover-preview; false (-preview) adds
 //                 data-no-preview="true" so hover-preview.js skips attachment
 //

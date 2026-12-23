@@ -108,7 +108,7 @@ cannot hold a tag, so a caption, a title or a name, which may hold mathematics o
 written as a child in HTML.
 
 A cross-reference is `<emd-xref>`, JATS's name. `ehtml-naming.md`, "A cross-reference is `xref`", lists every name
-of Enscribe's own that says `xref` and the names with `ref` that stay.
+of Enscribe's own that says `xref` and the names that stay.
 
 In an attribute's value, `&` is written `&amp;` and `"` is written `&quot;`. Every element is closed with
 its closing tag; in HTML, `/>` closes nothing. HTML's empty elements (`<hr>`, `<br>`, `<img>`) have no
