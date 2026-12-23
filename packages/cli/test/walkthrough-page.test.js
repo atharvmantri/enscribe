@@ -171,32 +171,8 @@ function difference(listing, output, { excerpt, said }) {
   return null;
 }
 
-/** Where a newcomer reads which Node.js the command needs; each must name the packages' stated minimum. */
-const NODE_STATED_IN = ['docs-source/bring-your-document/index.emd', 'README.md'];
-/** The workflows that run the tests and build the site: on that same Node, so the promise is what is tried. */
-const NODE_RUN_BY = ['.github/workflows/test.yml', '.github/workflows/static.yml'];
-
-/** The Node.js the page and the README ask for is the minimum the three packages state (`engines`). */
-function checkNodeMinimum() {
-  const packages = ['ehtml', 'enscribe', 'cli'].map((name) => {
-    const { name: pkg, engines } = JSON.parse(readFileSync(join(ROOT, 'packages', name, 'package.json'), 'utf8'));
-    return [pkg, engines?.node];
-  });
-  const [[, minimum]] = packages;
-  assert.match(String(minimum), /^>=\d+(?:\.\d+)*$/, `node minimum: "engines": { "node": … } of ${packages[0][0]} is not of the form ">=N" (got ${minimum})`);
-  for (const [pkg, node] of packages) assert.equal(node, minimum, `node minimum: ${pkg} states ${node}, ${packages[0][0]} ${minimum}; the three packages state one minimum`);
-  const wanted = minimum.slice('>='.length);
-  for (const file of NODE_STATED_IN) {
-    const said = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/Node\.js (\d+(?:\.\d+)*) or later/g)].map((m) => m[1]);
-    assert.ok(said.length > 0, `node minimum: ${file} no longer says which Node.js the command needs ("Node.js ${wanted} or later")`);
-    for (const n of said) assert.equal(n, wanted, `node minimum: ${file} says "Node.js ${n} or later"; the packages state ${minimum}`);
-  }
-  for (const file of NODE_RUN_BY) {
-    const runs = [...readFileSync(join(ROOT, file), 'utf8').matchAll(/^\s*node-version: *(\S+)/gm)].map((m) => m[1]);
-    assert.deepEqual(runs, [wanted], `node minimum: ${file} runs on Node ${runs.join(', ') || '(none named)'}; it must run on ${wanted}, the lowest Node the packages promise (#709)`);
-  }
-  console.log(`PASS: walk-through: the page and the README ask for Node.js ${wanted} or later, the minimum the packages state, and the workflows run on it`);
-}
+// The Node.js the page and the README ask for, and the Node the workflows run on, follow the one floor, `engines.node` in
+// the root package.json: scripts/follow-version.mjs writes them, and `npm run check:versions` holds them (#709, #738).
 
 /** #718: the page names the buttons of the page it has the reader build. Those names are the engine's own. */
 function checkButtonNames() {
@@ -227,7 +203,6 @@ function checkPandocRun(made) {
 }
 
 export function run_tests() {
-  checkNodeMinimum();
   checkButtonNames();
   const docs = [...new Set(Object.values(LISTINGS).flatMap((l) => Object.values(l).map((x) => x.doc)))];
   const imported = Object.fromEntries(docs.map((d) => [d, importStored(d)]));

@@ -12,8 +12,9 @@
 //   - the lock file, by npm itself.
 // And it writes the Node floor (#738) into:
 //   - `engines.node` in each package under packages/;
-//   - the README's install line and the sentence of the page "Bring your own document" that names the Node to install,
-//     as words: `>=22.12` is "Node.js 22.12 or later".
+//   - each "Node.js <floor> or later" of the README and of the page "Bring your own document", as words: `>=22.12` is
+//     "Node.js 22.12 or later";
+//   - `node-version` of the two workflows that test and build the site, so that what is promised is what is tried.
 //
 // Usage:
 //   npm version <x.y.z>                        # set a version everywhere
@@ -57,8 +58,8 @@ for (const path of packages) {
 }
 follow('packages/enscribe/src/shell/emit-shell.js', /(\/npm\/@enscribejs\/enscribe@)([^/']*)(\/')/g, "the engine's web address");
 follow('CITATION.cff', /^(version: )(.*)()$/gm, 'the version to cite');
-follow('README.md', /(# the enscribe command \(Node\.js )([0-9.]+)( or later\))/g, 'the Node its install line names', floorInWords);
-follow('docs-source/bring-your-document/index.emd', /(needs Node\.js )([0-9.]+)( or later)/g, 'the Node the page names', floorInWords);
+for (const path of ['README.md', 'docs-source/bring-your-document/index.emd']) follow(path, /(Node\.js )(\d+(?:\.\d+)*)( or later)/g, 'the Node it asks for', floorInWords);
+for (const path of ['.github/workflows/test.yml', '.github/workflows/static.yml']) follow(path, /^(\s*node-version: *')([^'\s]*)(')$/gm, 'the Node it runs on, quoted (YAML would read 22.10 as 22.1)', floorInWords);
 
 // The lock file repeats each package's version and what it asks for. npm writes it, from the files above.
 if (!CHECK) {
@@ -77,4 +78,4 @@ if (CHECK && behind.length > 0) {
   console.error('\n  `npm run version` makes them follow. To set a new version: `npm version <x.y.z>` at the repository root.\n');
   process.exit(1);
 }
-if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, CITATION.cff and the lock file follow. Node floor ${floor}: the packages, the README and the page "Bring your own document" follow.`);
+if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, CITATION.cff and the lock file follow. Node floor ${floor}: the packages, the README, the page "Bring your own document" and the two workflows follow.`);

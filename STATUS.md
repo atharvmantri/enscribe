@@ -176,7 +176,7 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] Fixture corpus of `.emd` documents exercising the system end to end
 - [x] Bundled JATS/BITS DTDs for offline `xmllint` validation
 - [x] Published to npm
-- [x] The Node floor in one place ([#738](https://github.com/enscribejs/enscribe/issues/738)) — `engines.node` in the root `package.json`; `scripts/follow-version.mjs` writes it into the packages, the README's install line and the page "Bring your own document", and `check:versions` guards it. No package Enscribe loads asks for Node's own `punycode`, so no command prints Node's warning about it: citation-js is loaded as its core and the BibTeX, RIS and CSL plugins (`lib/citation-js.js`), and `jsdom` is 28
+- [x] The Node floor in one place ([#738](https://github.com/enscribejs/enscribe/issues/738)) — `engines.node` in the root `package.json`; `scripts/follow-version.mjs` writes it into the packages, the README, the page "Bring your own document" and the two workflows' Node, and `check:versions` guards it. No package Enscribe loads asks for Node's own `punycode`, so no command prints Node's warning about it: citation-js is loaded as its core and the BibTeX, RIS and CSL plugins (`lib/citation-js.js`), and `jsdom` is 28
 - [ ] Generated `.d.ts` types for the browser library
 
 ## Current position

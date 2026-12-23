@@ -248,9 +248,9 @@ engine and of the vocabulary, and the engine for its own version of the vocabula
 They are published in that order reversed: the vocabulary, the engine, the command.
 
 **The Node floor is set in one place too:** `engines.node` in the root `package.json`. The same script writes it into
-each package's `engines`, into the README's install line, and into the sentence of the page "Bring your own
-document" that names the Node to install. `npm run check:versions` fails, naming the place, when one does not
-follow; `npm run version` makes them follow.
+each package's `engines`, into each "Node.js … or later" of the README and of the page "Bring your own document",
+and into `node-version` of the two workflows, so that CI tries the Node that is promised. `npm run check:versions`
+fails, naming the place, when one does not follow; `npm run version` makes them follow.
 
 **The changelog is written with each change and named at the release.** A branch that changes something a person who
 installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person, and
