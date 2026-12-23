@@ -91,3 +91,8 @@ export const ENSCRIBE_MINIPAGE_DEPTH     = 'enscribeMinipageDepth';
 // output difference per website.md). Absent → the marker is left for a (non-website) caller, byte-
 // identical to a document with no website resolver.
 export const ENSCRIBE_PAGE_LINK_RESOLVER = 'enscribePageLinkResolver';
+
+// #817: the tips the run has said in this file (core/markdown-forms.js, sayTipOnce): each kind's first message and
+// its count, and the forms already counted, so that a tip is said once for each kind in a file and a form the gate
+// reads twice is counted once (notes/specs/idioms.md, "What the run says where a form is not read").
+export const ENSCRIBE_TIPS_SAID = 'enscribeTipsSaid';

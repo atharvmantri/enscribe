@@ -919,8 +919,10 @@ conventional theorem-environment look from mathematical typesetting.
 
 - **`RQ-THM-M1`** — each statement renders as its own element (`<theorem>`,
   `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`,
-  `<remark>`, `<proof>`), whose first child is a `<span class="{kind}-label">`
-  (e.g. `theorem-label`, `proof-label`), followed by a space, then the body.
+  `<remark>`, `<proof>`), whose first child is its label element,
+  `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), followed by a
+  space, then the body. The label is an element of its own, not a `<span>` with
+  a class (`ehtml-naming.md`, "Theorem-family elements").
 - **`RQ-THM-M2`** — the label text is `Kind N.` when numbered, `Kind N (Name).`
   when a `name` kwarg is present, and `Kind.` (or `Kind (Name).`) when unnumbered,
   for every kind alike: a statement prints its word, with its number when it has
@@ -1307,6 +1309,16 @@ conformance is checked against `default.css` directly.
 Gaps between this standard and current output are tracked as render-quality bugs
 in GitHub Issues, each referencing the predicate id it fails. This document is
 the target; the Issues track the distance to it.
+
+The predicate harness (`packages/enscribe/test/coverage/predicate-harness.mjs`)
+runs a check for each predicate that has one: an `S` check against
+`default.css`, an `M` check against the fixtures marked with cells. Its test
+fails when a check fails and the predicate is not listed with the issue that
+records the gap (`FILED_BUGS`). It also fails when a listed predicate's check
+passes, so the list holds only open gaps. The harness's results are stored in
+`test/coverage/results.json`, which the coverage manifest reads. The test fails
+when the stored results are not what the harness gives now, and names the
+command that writes them again (#909).
 
 ---
 

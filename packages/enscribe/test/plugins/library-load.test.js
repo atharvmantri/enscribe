@@ -109,7 +109,7 @@ export function run() {
     const { cite, order, style } = file.data.enscribeCitations;
     assert.ok(cite, 'cite instance present');
     assert.equal(order.length, 0, 'order starts empty');
-    assert.equal(style, 'chicago-author-date', 'default style is chicago-author-date');
+    assert.equal(style, 'apa', 'default style is apa, the style citation-js shows with none named (#492)');
 
     const ids = cite.data.map(e => e.id);
     assert.ok(ids.includes('Smith2020'), 'Smith2020 loaded');
@@ -286,16 +286,18 @@ export function run() {
     enscribeLibraryLoad({ assetsDir: null })(makeDataTree([makeLibraryTag({ content: INLINE_BIBTEX })]), file);
     assert.ok(file._warnings.some((w) => /citation-style="chicagoo".*not a recognized citation style/.test(w)),
       'C1: an unknown citation-style typo warns, naming the value');
-    assert.ok(file._warnings.some((w) => /expected one of:.*apa.*author-year/.test(w)),
-      'C1: the warning names the accepted set');
-    assert.equal(file.data.enscribeCitations.style, 'chicago-author-date',
+    // #492: the styles named are citation-js's own (apa, vancouver, harvard1), read from its register.
+    assert.ok(file._warnings.some((w) => /apa, vancouver, harvard1/.test(w)),
+      'C1: the warning names the styles citation-js has');
+    assert.equal(file.data.enscribeCitations.style, 'apa',
       'C1: an unknown style falls to the default (warned-default)');
     console.log('PASS: library-load: C1 (#436) unknown citation-style warns + defaults');
   }
 
   // --- C1 (#436): documented styles and an unset style do NOT warn ---
   {
-    for (const s of ['apa', 'author-year', 'chicago-author-date', 'vancouver', 'ieee']) {
+    // #492: the styles citation-js has; names such as author-year or ieee are no styles of citation-js's, and warn.
+    for (const s of ['apa', 'vancouver', 'harvard1']) {
       const file = makeFile();
       file.data[ENSCRIBE_CONFIG] = new Map([['citation-style', s]]);
       enscribeLibraryLoad({ assetsDir: null })(makeDataTree([makeLibraryTag({ content: INLINE_BIBTEX })]), file);

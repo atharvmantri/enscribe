@@ -11,7 +11,7 @@
 //
 // Provenance per field: dispositions + area ← render-quality.md §2 coverage map;
 // predicates (id/area/kind/asserts) ← render-quality.md §§3–15.5 bullets; forms
-// ← tag-forms-reference.md; idioms ← idioms.md normalization table. Element list,
+// ← tag-forms-reference.md; idioms ← the rows of Markdown forms (src/core/markdown-forms.js). Element list,
 // kwargs, content type, strategy are NOT here — read live from VOCABULARY; the
 // sigil register is read live from core/tagname-sigil-map.js.
 
@@ -51,14 +51,14 @@ const ALIAS_OVERRIDES = {
 /** element → { area, disposition } (render-quality §2 coverage map + alias overrides). */
 export const DISPOSITION = { ...data.dispositions, ...ALIAS_OVERRIDES };
 
-/** [ { bare, tagname }, … ] — the idioms.md normalization table. */
+/** [ { bare, tagname }, … ] — a row of the Markdown forms that works, and the tag the gate makes of it (core/markdown-forms.js). */
 export const IDIOMS = data.idioms;
 
 /** Generated / not-authored-directly: every element with an all-`—` tag-forms row. */
 export const GENERATED = Object.entries(FORMS).filter(([, m]) => m.every((c) => c === '—')).map(([k]) => k);
 
-/** Markdown-expressible lift targets (idiom tagnames + autolink → a). */
-export const MARKDOWN_ELEMENTS = [...new Set(IDIOMS.map((i) => i.tagname)), 'a'];
+/** Markdown-expressible lift targets: the tags the gate makes of a Markdown form that works (an address in text among them → a). */
+export const MARKDOWN_ELEMENTS = [...new Set(IDIOMS.map((i) => i.tagname))];
 
 /** Canonical-only by decision (a coverage FACT, not a gap): em/strong semantic; u has no idiom. */
 export const CANONICAL_ONLY_BY_DECISION = ['em', 'strong', 'u'];

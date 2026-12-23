@@ -1026,7 +1026,7 @@ These are processed by `enscribeConfigDiscovery` and stored in
 
 | key | type | consumed by | effect |
 |-----|------|-------------|--------|
-| `citation-style` | CSL style name | `buildCitationIndex` | Citation format (default: `chicago-author-date`) |
+| `citation-style` | CSL style name, a style citation-js has | `buildCitationIndex` | Citation format (default: `apa`) |
 | `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` | `enscribeNumbering` | Which elements of that kind are numbered: every one, or none; with no setting, those with a label (`interpreter.md` §3.7, the one rule) |
 | `bibliography-heading` | string | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
 | `xref-prefix-eqn` | string | `enscribeXrefResolution` | Override "equation" word in cross-reference labels |
@@ -1142,13 +1142,13 @@ See <cite @Smith2020>.
 **Stage 1:** `enscribeTag { tagname: 'cite', atRefs: ['Smith2020'], positional: [] }`
 
 **Stage 3 — buildCitationIndex:**
-- `file.data.enscribeCitations = { cite: Cite([Smith2020]), order: [], style: 'chicago-author-date' }`
+- `file.data.enscribeCitations = { cite: Cite([Smith2020]), order: [], style: 'apa' }`
 
 **Stage 3 — enscribeCiteResolution:**
 - `extractCiteKeys(node)` → `['Smith2020']` from `node.atRefs`
 - `cite.data.find(e => e.id === 'Smith2020')` → found
 - `order.push('Smith2020')` → `citations.order = ['Smith2020']`
-- `cite.format('citation', { entry: ['Smith2020'], template: 'chicago-author-date', format: 'html', lang: 'en-US' })` → `'(Smith, 2020)'`
+- `cite.format('citation', { entry: ['Smith2020'], template: 'apa', format: 'html', lang: 'en-US' })` → `'(Smith, 2020)'`
 - `<cite>` replaced with `__cite-marker { keys: 'Smith2020', html: '(Smith, 2020)' }`
 
 **Stage 3 — enscribeBibliography:**

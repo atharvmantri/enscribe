@@ -1808,12 +1808,10 @@ The choice <`citation-style`> (for <`cite`>, <`bibliography[type=full]`>) follow
 <table md>
 | The document's `citation-style` | What Enscribe writes |
 |---|---|
-| `apa` | biblatex-apa's style (`apa`) |
-| `ieee` | biblatex-ieee's style (`ieee`) |
+| `apa` (the default) | biblatex-apa's style (`apa`) |
 | `vancouver` | biblatex-vancouver's style (`vancouver`) |
-| `chicago-author-date`, `chicago`, `author-year`, `inline-author-year` (the default) | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load |
-| `numbered` | biblatex's own numeric style (`numeric`) |
-| any other | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
+| a value the page does not take | as the page's default, biblatex-apa's style (`apa`); the render says so, and the export does not |
+| any other the page takes | biblatex's own author-year style (`authoryear`), written for a style biblatex has none of, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
 </table>
 
 The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-section`>, <`book-part`>) follows the document's <`number-sections`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
@@ -1823,7 +1821,8 @@ The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-se
 |---|---|
 | `false` (the default) | the sections unnumbered (`numbersections: false`) |
 | `true` | the sections numbered, as the page numbers them (`numbersections: true`) |
-| any other | the sections unnumbered (`numbersections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
+| a value the page does not take | as the page's default, the sections unnumbered (`numbersections: false`); the render says so, and the export does not |
+| any other the page takes | the sections unnumbered (`numbersections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
 </table>
 
 <# Quarto #>
@@ -2178,7 +2177,8 @@ The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-se
 |---|---|
 | `false` (the default) | the sections unnumbered (`number-sections: false`) |
 | `true` | the sections numbered, as the page numbers them (`number-sections: true`) |
-| any other | the sections unnumbered (`number-sections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
+| a value the page does not take | as the page's default, the sections unnumbered (`number-sections: false`); the render says so, and the export does not |
+| any other the page takes | the sections unnumbered (`number-sections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
 </table>
 
 The choice <`chapter-numbers`> (for <`book-body`>) follows the document's <`book-numbering`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.
@@ -2188,7 +2188,8 @@ The choice <`chapter-numbers`> (for <`book-body`>) follows the document's <`book
 |---|---|
 | `false` (the default) | numbered on through the document (`crossref: chapters: false`) |
 | `true` | numbered within each chapter, as the page numbers a book's (`crossref: chapters: true`) |
-| any other | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |
+| a value the page does not take | as the page's default, numbered on through the document (`crossref: chapters: false`); the render says so, and the export does not |
+| any other the page takes | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |
 </table>
 
 <# R Markdown #>
