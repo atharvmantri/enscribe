@@ -891,6 +891,17 @@ these nodes use `.content`.
 
 **Purpose:** Parse BibTeX, CSL-JSON or RIS citation data from `<data>/<library>`
 nodes, and store a citation-js `Cite` instance in `file.data.enscribeCitations`.
+
+**Which citation-js.** One module loads it, `lib/citation-js.js`: citation-js's core and the
+three plugins Enscribe reads and writes with, BibTeX, RIS and CSL. Every part of Enscribe that
+asks citation-js imports it from there: the library's reading, the styles' register
+(`lib/citation-styles.js`, which asks the register `styles`), the formatting of citations and
+lists, and the tests. Its auto-detect therefore knows BibTeX and CSL-JSON, and RIS when the
+format word forces it. A DOI or a Wikidata id written as a library's text is not fetched from
+the web: no reader for it is loaded, so citation-js does not recognize it, and the library is
+said as one that could not be read (`parse failed: This format is not supported or
+recognized`; reply 36 to session 39, question 2). Every call is synchronous, so citation-js
+fetches nothing; a library's `src` is read by Enscribe's own reader (`lib/named-files.js`).
 In `enscribeInterpreter`, `buildCitationIndex` is called directly at step 5 by the
 anonymous `enscribeDataIndexes` plugin, which also runs `buildAssetIndex` from the same
 `<data>` harvest — not through `this.use(enscribeLibraryLoad)`. The exported

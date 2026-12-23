@@ -125,6 +125,12 @@ Enscribe does not re-implement what existing parsers already do well. Wherever a
 
 See `notes/specs/idioms.md` for the full statement of this principle including its two-layer form.
 
+**What Enscribe takes, it takes in part.** A package Enscribe delegates to is loaded only for the work Enscribe gives
+it. A command prints only Enscribe's lines: when a package makes Node print a warning, the fix is where that package
+is asked for, never a switch that silences Node (#738; Ariel, 15 December). citation-js is loaded as its core and the
+three plugins Enscribe reads and writes with (`interpreter.md` §3.5). Its readers of DOIs and Wikidata ids, which
+fetch from the web, are not, and nor is the old fetching program that made Node warn on every command.
+
 ## The spec-first principle
 
 When implementation reveals a question that the existing specs don't answer, the spec is updated before coding. Ambiguity buried in code is expensive. Ambiguity surfaced in specs is cheap.
