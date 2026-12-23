@@ -2398,11 +2398,13 @@ stay as typed, as Quarto shows them.
      the statement, its `name=` the name, and a case of each says what else the block
      carries that is not kept, as the Quarto table's statements do; conjecture, exercise
      and hypothesis, which Enscribe has no element for, keep their text, headed by their
-     word, and the line for a statement of a kind with no element says it. proof, remark
-     and solution are read by the Quarto table's rows, by their class, and bookdown numbers
-     none of them. bookdown numbers theorems by chapter or section; the page numbers them
-     in Enscribe's one series (#528). Whether bookdown numbers a theorem with no label was
-     not measured (bookdown cannot be run here); the import numbers what is labelled.
+     word, and the line for a statement of a kind with no element says it (#655). proof,
+     remark and solution are read by the Quarto table's rows, by their class, and bookdown
+     numbers none of them; solution, which Enscribe has no element for either, keeps its
+     text headed by its word and is said in the same way. bookdown numbers theorems by
+     chapter or section; the page numbers them in Enscribe's one series (#528). Whether
+     bookdown numbers a theorem with no label was not measured (bookdown cannot be run
+     here); the import numbers what is labelled.
   3. **A table's label in its caption,** `Table: (\#tab:rates) Rates of cooling.`: the label
      at the start of the caption is the table's id and leaves the caption, unless the table
      has an id already. A caption that held only the label is none.
@@ -2417,7 +2419,12 @@ stay as typed, as Quarto shows them.
      chapters after this header are appendices". The heading is read as LaTeX's
      `\appendix`, which an `.Rmd` may hold and the LaTeX table reads ("LaTeX written in
      Markdown"): it shows nothing, and each first-level heading after it is an appendix.
-     (bookdown's page does not say whether its HTML shows the heading's words.)
+     That the heading's words are not shown follows `\appendix`, not bookdown: the page
+     read, "Markdown extensions by bookdown"
+     (<https://pkg.yihui.org/bookdown/markdown-extensions-by-bookdown.html>), says what
+     the heading starts, and not whether bookdown's HTML shows its words. bookdown could
+     not be run here to see; whoever can run it settles the question by building a book
+     with such a heading.
 
   Not read: an aligned display with a label on each row (#700, which needs a ruling on
   the tie rule); a book's `# (PART) …`; and the forms in a file `--from rmarkdown` reads
