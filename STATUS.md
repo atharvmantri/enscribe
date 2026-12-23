@@ -179,8 +179,8 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 
 ## Current position
 
-**v0.5.1 is the published release** (15 December 2026; `CHANGELOG.md` says what each
-version changed, and what `main` holds beyond it). Since v0.4.0 it gained a substantial arc —
+**The published release is the newest dated section of `CHANGELOG.md`**, and its "Unreleased"
+section says what `main` holds beyond it. Since v0.4.0 the releases gained a substantial arc —
 **book navigation** ([#221](https://github.com/enscribejs/enscribe/issues/221)),
 the **live app-shell render** + the **live book/article edit loop** (preview-only;
 [#203](https://github.com/enscribejs/enscribe/issues/203) / #215 / #216), the

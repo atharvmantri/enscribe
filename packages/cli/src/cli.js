@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -26,6 +26,7 @@ import { VFile } from 'vfile';
 import { renderArticleFile, runArticleFile, assembleAndNumber, readAndNumberHtml } from './render-document.js';
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
+import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
@@ -465,7 +466,7 @@ function readInput(input) {
   } catch (e) {
     if (e.code === 'ENOENT') throw new CliError(`input file not found: ${input}`);
     if (e.code === 'EISDIR') throw new CliError(`expected a file but got a directory: ${input}`);
-    throw new CliError(`could not read ${input}: ${e.message}`);
+    throw new CliError(`could not read ${input}: ${readFailureReason(e)}`);
   }
 }
 
@@ -873,12 +874,11 @@ function doImport(opts, diag) {
     if (opts.emd) {
       // Nothing is rendered: a library the .emd names that cannot be read is said here, once, in the
       // engine's own words, as rendering the .emd would say it (reply 21-6). The HTML path renders,
-      // and the engine says it there.
+      // and the engine says it there. The engine's one reader reads it, so the reason is the same plain one (#713).
       for (const src of librarySources(tree)) {
         if (URL_SCHEME.test(src)) continue; // fetched, and reported, when the .emd is rendered
-        try { readFileSync(resolve(target, src)); } catch (err) {
-          file.message(`library-load: ${libraryErrorText(src, err.message)}`, undefined, 'library:load-failed');
-        }
+        const got = readNamedFile(src, { assetsDir: target });
+        if (got.error != null) file.message(`library-load: ${libraryErrorText(src, got.error)}`, undefined, 'library:load-failed');
       }
       return writeImported(tree, file, diag);
     }
@@ -1211,7 +1211,7 @@ function doExportJatsPackage(opts, diag) {
             copied++;
           } catch (e) {
             missing.push(src);
-            file.message(`could not copy asset "${src}" (${e.code ?? e.message}); <graphic xlink:href="assets/${name}"> will dangle`,
+            file.message(`could not copy asset "${src}" (${readFailureReason(e)}); <graphic xlink:href="assets/${name}"> will dangle`,
               undefined, 'jats-export:asset-not-copied');
           }
         }
@@ -1298,7 +1298,7 @@ function emit(result, opts, out) {
   if (opts.output) {
     // #413 C1: map fs write failures to a clean CliError (one line, no raw stack) that names the
     // path AND the remedy — the same shape readInput() uses for the read side. Without this the raw
-    // ENOENT/EACCES/EISDIR error escapes to the top-level catch's else-branch and dumps a Node stack.
+    // ENOENT/EACCES/EISDIR error would reach the top-level catch with Node's own words.
     writeFileGuarded(opts.output, result);   // #413: the shared guarded writer (was C1's inline map)
   } else {
     out.write(result.endsWith('\n') ? result : result + '\n');

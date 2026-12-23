@@ -9,8 +9,9 @@
 // carry no path and pass as they are.
 //
 // One function for every reader: the reader of named files (interpreter/lib/named-files.js), the
-// assembler (master-document/assemble.js) and the website's published sources (the CLI's
-// static-website.js).
+// assembler (master-document/assemble.js), and in the command line the website's published sources
+// (static-website.js), the input's read and the JATS package's copies (cli.js), the guarded writes and
+// copies (lib/safe-write.js), and a failure to write the output (bin/enscribe.js).
 
 /**
  * @param {unknown} err - what the read threw
@@ -18,9 +19,13 @@
  */
 export function readFailureReason(err) {
   const message = String(err?.message ?? err);
-  if (typeof err?.path === 'string' && err.path !== '') {
-    const plain = /^[A-Z][A-Z0-9_]*: ([^,]+)/.exec(message);
-    return plain ? plain[1] : message.split(err.path).join('…');
+  // Node's own error: `<code>: <description>, <syscall> <paths>`. The code and the syscall with its paths go, whether
+  // or not the error names a path (`EISDIR: illegal operation on a directory, read` names none).
+  if (typeof err?.code === 'string' && message.startsWith(`${err.code}: `)) {
+    const rest = message.slice(err.code.length + 2);
+    const tail = typeof err.syscall === 'string' ? rest.lastIndexOf(`, ${err.syscall}`) : -1;
+    return tail >= 0 ? rest.slice(0, tail) : rest;
   }
+  if (typeof err?.path === 'string' && err.path !== '') return message.split(err.path).join('…');
   return message;
 }

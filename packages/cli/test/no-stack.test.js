@@ -2,7 +2,7 @@
 //
 // Two complementary nets:
 //   (1) SOURCE-GREP (regression net): the swept CLI files never reintroduce a bare `throw new Error(`
-//       (must be CliError → one clean line) or a bare writeFileSync/cpSync (must route through the
+//       (the command's own failures are CliErrors, which name the remedy) or a bare writeFileSync/cpSync (must route through the
 //       shared guarded writer in lib/safe-write.js). Cheap, and it fires the moment a new write site
 //       is added ungarded.
 //   (2) BEHAVIORAL: every command that writes with `-o` is driven at an UNWRITABLE destination and must
@@ -99,8 +99,12 @@ export function run_tests() {
       const doc = join(dir, 'tea.emd');
       writeFileSync(doc, '<meta title="Tea" />\n\n' + Array.from({ length: 4000 }, (_, i) => `Cup ${i} of green tea steeps for two minutes.`).join('\n\n') + '\n');
       const bin = join(__dirname, '..', 'bin', 'enscribe.js');
-      const cut = spawnSync('bash', ['-c', `set -o pipefail; "${process.execPath}" "${bin}" render "${doc}" | head -c 10 > /dev/null`],
-        { encoding: 'utf8' });
+      // The page is far longer than a pipe holds (64 KB), so the reader's leaving makes a write fail with EPIPE.
+      const whole = spawnSync(process.execPath, [bin, 'render', doc], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+      assert.ok(whole.status === 0 && whole.stdout.length > 4 * 65536, `the whole page is longer than four pipe buffers (got ${whole.stdout.length} bytes)`);
+      // The paths go in as the script's own arguments, so no character of a folder's name can change the command.
+      const cut = spawnSync('bash', ['-c', 'set -o pipefail; "$1" "$2" render "$3" | head -c 10 > /dev/null', 'cut', process.execPath, bin, doc],
+        { encoding: 'utf8', timeout: 120000 });
       assert.ok(noStack(cut.stderr) && !/EPIPE/.test(cut.stderr), `render | head: no stack and no EPIPE (got: ${JSON.stringify(cut.stderr.slice(0, 200))})`);
       assert.equal(cut.status, 0, `render | head: the command exits 0 (got ${cut.status})`);
       console.log('PASS: #579 no-stack — an importer\'s error is one line; output cut short by its reader ends quietly');
