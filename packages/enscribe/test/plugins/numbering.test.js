@@ -258,14 +258,14 @@ export function run() {
 
   // --- <xref @sec:intro> resolves after section registration (AUD-09 end-to-end) ---
   {
-    const ref = {
+    const xref = {
       type: 'enscribeTag', tagname: 'xref',
       id: null, atRefs: ['sec:intro'], classes: [], kwargs: {}, booleans: {},
       content: null, contentHandler: 'default', isOpaqueContent: false,
       positional: [],
     };
     const section = makeTag('section', [], { id: 'sec:intro' });
-    const body = makeTag('article-body', [section, { type: 'paragraph', children: [ref] }]);
+    const body = makeTag('article-body', [section, { type: 'paragraph', children: [xref] }]);
     const front = makeTag('article-front', []);
     const article = makeTag('article', [front, body]);
     const tree = { type: 'root', children: [article] };
@@ -405,7 +405,7 @@ export function run() {
 
   // --- <xref @code:snippet> resolves after code-block registration (PG-6 end-to-end) ---
   {
-    const ref = {
+    const xref = {
       type: 'enscribeTag', tagname: 'xref',
       id: null, atRefs: ['code:snippet'], classes: [], kwargs: {}, booleans: {},
       content: null, contentHandler: 'default', isOpaqueContent: false,
@@ -423,7 +423,7 @@ export function run() {
       isOpaqueContent: true,
       positional: ['python'],
     };
-    const body = makeTag('article-body', [codeNode, { type: 'paragraph', children: [ref] }]);
+    const body = makeTag('article-body', [codeNode, { type: 'paragraph', children: [xref] }]);
     const front = makeTag('article-front', []);
     const article = makeTag('article', [front, body]);
     const tree = { type: 'root', children: [article] };

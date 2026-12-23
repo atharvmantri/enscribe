@@ -220,10 +220,10 @@ function aValueThatIsNotAccepted() {
       const registry = ensureRegistry(file);
       registry.assign('equation', 'eqn:x', { numbered: true, data: {} });
       registry.numberRegistry();
-      const ref = { ...makeTag('xref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
-      const tree = { type: 'root', children: [{ type: 'paragraph', children: [ref] }] };
+      const xref = { ...makeTag('xref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
+      const tree = { type: 'root', children: [{ type: 'paragraph', children: [xref] }] };
       enscribeXrefResolution()(tree, file);
-      assert.deepEqual(ref.kwargs, { format: 'numbr' }, 'the authored node keeps format=numbr');
+      assert.deepEqual(xref.kwargs, { format: 'numbr' }, 'the authored node keeps format=numbr');
       const marker = tree.children[0].children[0];
       assert.equal(marker.tagname, '__xref-marker');
       assert.equal(marker.kwargs.xrefFormat, null, 'the marker carries no format for a value that is not accepted');
@@ -272,10 +272,10 @@ function theWordsAnExportWrites() {
   const html = String(file);
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
-  const refs = [];
-  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'xref') refs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
-  assert.equal(refs.length, 4, 'the canonical tree holds the four references');
-  const words = refs.map((r) => referenceText(r, registry, config));
+  const xrefs = [];
+  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'xref') xrefs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
+  assert.equal(xrefs.length, 4, 'the canonical tree holds the four references');
+  const words = xrefs.map((r) => referenceText(r, registry, config));
   assert.deepEqual(words.slice(0, 2), [linkText(html, 'eqn:x', 'plain'), linkText(html, 'fig:a', 'number')],
     'the words of a reference are the words on the page, with the word <config> sets and with format=number');
   assert.equal(words[0], 'Eq. 1', 'xref-prefix-eqn sets the word');

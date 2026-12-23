@@ -928,15 +928,15 @@ function labelMarked(kind, at) {
  * own forms"): Quarto's number for it (quartoNumbering), against the number in the page's words for the
  * reference, what stands between the words before it and after it.
  */
-function quartoNumbersAsThePage(ref, target, at) {
+function quartoNumbersAsThePage(xref, target, at) {
   const quarto = at.doc.quartoNumbers.get(target);
   if (quarto === undefined) return false;
   // Its label must be one Quarto reads as its kind's (`sec-`, `eq-`): an id written as typed is none,
   // which Quarto would read as a key of the library.
   const prefix = at.doc.quartoPrefixOf(target.tagname);
   if (!prefix || !at.doc.labelOf(String(target.id)).startsWith(prefix)) return false;
-  const words = at.doc.xrefWords(ref);
-  const parts = at.doc.xrefParts(ref);
+  const words = at.doc.xrefWords(xref);
+  const parts = at.doc.xrefParts(xref);
   if (words === null || !parts) return false;
   return words.slice(parts.before.length, words.length - parts.after.length) === quarto;
 }

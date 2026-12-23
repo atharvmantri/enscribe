@@ -89,17 +89,17 @@ const stripCode = (html) => html
 // Every NAVIGATION ref anchor: an <a …> whose class word-set includes `xref` but NOT `xref-error` (the
 // latter is the intentional visible-degrade), carrying an href. Returns [{ href }]. Attribute order is
 // arbitrary, so parse the open tag's attributes rather than assuming a fixed layout.
-function navRefs(html) {
-  const refs = [];
+function navXrefs(html) {
+  const xrefs = [];
   for (const m of stripCode(html).matchAll(/<a\s([^>]*)>/g)) {
     const attrs = m[1];
     const cls = /\bclass="([^"]*)"/.exec(attrs)?.[1] ?? '';
     const classes = cls.split(/\s+/);
     if (!classes.includes('xref') || classes.includes('xref-error')) continue;
     const href = /\bhref="([^"]*)"/.exec(attrs)?.[1];
-    if (href != null) refs.push({ href });
+    if (href != null) xrefs.push({ href });
   }
-  return refs;
+  return xrefs;
 }
 
 const isExternal = (href) => /^(https?:|mailto:|\?|\/\/)/.test(href);
@@ -138,7 +138,7 @@ function checkBuild(dir, kind) {
   // Clause 2 (all): every emitted navigation ref href resolves to an existing anchor on its target page,
   // or routes to the not-found view.
   for (const [rel, ids] of idsByRel) {
-    for (const { href } of navRefs(readFileSync(join(dir, rel), 'utf8'))) {
+    for (const { href } of navXrefs(readFileSync(join(dir, rel), 'utf8'))) {
       if (isExternal(href) || routesToNotFound(href)) continue;
       const [path, anchor] = href.split('#');
       if (!anchor) continue; // a bare page link (no anchor) — the slug-link layer's concern, not a ref

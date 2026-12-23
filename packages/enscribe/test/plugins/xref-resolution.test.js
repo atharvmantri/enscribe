@@ -47,8 +47,8 @@ export function run() {
     registry.assign('equation', 'eqn:newton', { numbered: true, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('eqn:newton');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('eqn:newton');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const body = getBodyChildren(tree);
@@ -88,8 +88,8 @@ export function run() {
     registry.assign('equation', 'eqn:energy', { numbered: false, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('eqn:energy');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('eqn:energy');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const marker = getBodyChildren(tree)[0].children[0];
@@ -108,8 +108,8 @@ export function run() {
     file.data.enscribeConfig = new Map([['xref-prefix-eqn', 'Eq.']]);
     registry.numberRegistry();
 
-    const ref = makeXref('eqn:newton');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('eqn:newton');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const marker = getBodyChildren(tree)[0].children[0];
@@ -121,8 +121,8 @@ export function run() {
   {
     const messages = [];
     const file = { data: {}, message: (msg) => messages.push(msg) };
-    const ref = makeXref('eqn:missing');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('eqn:missing');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const paraNode = getBodyChildren(tree)[0];
@@ -136,8 +136,8 @@ export function run() {
   // --- ref with no target id becomes __xref-error ---
   {
     const file = { data: {} };
-    const ref = makeXref(null, null);  // id=null, no target kwarg
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref(null, null);  // id=null, no target kwarg
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const paraNode = getBodyChildren(tree)[0];
@@ -154,8 +154,8 @@ export function run() {
     registry.assign('equation', 'eqn:newton', { numbered: true, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref(null, 'eqn:newton');  // id=null, target kwarg set
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref(null, 'eqn:newton');  // id=null, target kwarg set
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const paraNode = getBodyChildren(tree)[0];
@@ -173,8 +173,8 @@ export function run() {
     registry.assign('figure', 'fig:scatter', { numbered: true, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('fig:scatter');
-    const section = makeTag('section', [para(ref)]);
+    const xref = makeXref('fig:scatter');
+    const section = makeTag('section', [para(xref)]);
     const tree = makeArticleTree(section);
     enscribeXrefResolution()(tree, file);
 
@@ -195,8 +195,8 @@ export function run() {
     registry.assign('equation', null, { numbered: true, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('equation-1');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('equation-1');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const paraNode = getBodyChildren(tree)[0];
@@ -214,11 +214,11 @@ export function run() {
     registry.numberRegistry();
 
     // Both atRefs and target kwarg set — atRefs wins
-    const ref = {
+    const xref = {
       ...makeXref('eqn:primary'),
       kwargs: { target: 'eqn:secondary' },
     };
-    const tree = makeArticleTree(para(ref));
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const paraNode = getBodyChildren(tree)[0];
@@ -234,8 +234,8 @@ export function run() {
     registry.assign('custom', 'custom:thing', { numbered: true, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('custom:thing');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('custom:thing');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const marker = getBodyChildren(tree)[0].children[0];
@@ -253,8 +253,8 @@ export function run() {
     registry.assign('code', 'code:snippet', { numbered: false, data: {} });
     registry.numberRegistry();
 
-    const ref = makeXref('code:snippet');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('code:snippet');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const marker = getBodyChildren(tree)[0].children[0];
@@ -270,8 +270,8 @@ export function run() {
     const file = { data: {} };
     ensureRegistry(file);  // empty registry
 
-    const ref = makeXref('code:missing');
-    const tree = makeArticleTree(para(ref));
+    const xref = makeXref('code:missing');
+    const tree = makeArticleTree(para(xref));
     enscribeXrefResolution()(tree, file);
 
     const marker = getBodyChildren(tree)[0].children[0];
