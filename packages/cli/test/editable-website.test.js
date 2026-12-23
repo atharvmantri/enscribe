@@ -78,8 +78,6 @@ const EDITABLE = {
   'lacks/index.html': 'lacks.emd',
 };
 const NOT_EDITABLE = ['group/guide/index.html', 'group/guide/inline.html', 'imprint/index.html', 'ghost/index.html', 'inbook/index.html', 'inbook/all-here.html'];
-// What the page says of a file that was not there names a folder of the author's computer (#574), and only there.
-const READING_ERROR = /could not load library source “gone\.bib”: [^<]*/g;
 
 /** The page in jsdom, at its address in the site. */
 async function inPage(html, path, body) {
@@ -108,7 +106,7 @@ function asRead(document) {
   for (const el of copy.querySelectorAll('script, style, link')) el.remove();
   for (const a of copy.querySelectorAll('[href]')) a.setAttribute('href', new URL(a.getAttribute('href'), document.location.href).href.replace(/index\.html(?=$|#)/, ''));
   for (const b of copy.querySelectorAll('[data-enscribe-bound]')) { b.removeAttribute('data-enscribe-bound'); b.setAttribute('hidden', ''); }
-  return copy.innerHTML.replace(READING_ERROR, 'GONE').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+  return copy.innerHTML.replace(/\s+/g, ' ').replace(/> </g, '><').trim();
 }
 
 /** What the page's own script is told, as it stands in the page. */

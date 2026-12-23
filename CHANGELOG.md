@@ -218,6 +218,14 @@ and the date. The commit log is the record of every change.
   reaches it. Before, it came in as plain words, and each reference to it showed as missing. Where the document's
   `\newtheorem` lines number the statements otherwise than Enscribe does (again in each section, with another kind, or
   in other series), the import says so once, naming the lines.
+- When a library file that a document names is not there, the run and the page say
+  `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
+  file's full path on the author's computer, and a published page showed that path.
+- An error inside Enscribe that the command did not expect is said in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
+  (a stack trace) followed it.
+- When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
+  quietly. Before, it ended with a page of program detail about a broken pipe.
 
 ## 0.5.1 — 2026-12-15
 
