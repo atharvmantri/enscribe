@@ -25,6 +25,10 @@ export const CLASSES = {
     root: 'Pandoc 3.10 — its LaTeX writer writes a strikeout inside a strikeout as `\\st` inside `\\st`, which the soul package cannot set',
     owner: 'upstream, on the list of #654; or the export, writing a strike inside a strike as its content',
   },
+  K1: {
+    root: 'Quarto\'s knitr — it runs a chunk header (a line such as ```{r}) wherever the line stands, inside a longer fence too, so a code box that only shows a chunk is run when the exported .qmd is rendered',
+    owner: 'the Quarto export, writing such a line so that knitr leaves it (#911)',
+  },
 };
 
 // KNOWN_FAILURES: document (repo-relative) → format → the classes that block it.
@@ -73,6 +77,7 @@ export const KNOWN_FAILURES = {
   'docs-source/home/index.emd': { latex: ['I1'] },
   'docs-source/import-export/index.emd': { latex: ['Q1'] },
   'docs-source/index.emd': { latex: ['N1'], quarto: ['N1'] },
+  'docs-source/sample-longevity/index.emd': { latex: ['Q1'], quarto: ['K1'] },
   'docs-source/theming/index.emd': { latex: ['Q1'] },
   'docs-source/try-it/index.emd': { latex: ['I1', 'Q1'] },
   'examples/savanna-live/book.emd': { latex: ['N1'], quarto: ['N1'] },

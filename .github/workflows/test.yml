@@ -106,6 +106,10 @@ jobs:
       # The one rule for every exhibit's label, its selector made from the code's words (frameable.md).
       - name: Exhibit labels' rule freshness guard
         run: npm run check:labels
+      # The rules for a document written in HTML: the tags in a line of text and the tags hidden until the library
+      # defines them, made from the vocabulary (ehtml-spelling.md, "One stylesheet for every compartment").
+      - name: Compartment rules freshness guard
+        run: npm run check:compartments
       # The comparison page's generated part: made from docs-gen/comparison.yaml, and every Enscribe cell names a row of
       # What Works Today that exists (notes/specs/documentation.md, "The comparison page").
       - name: Comparison page freshness and shape guard

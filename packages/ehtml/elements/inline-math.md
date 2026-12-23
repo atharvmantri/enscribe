@@ -1,6 +1,7 @@
 ---
 semantic_role: inline-math
 html_name: emd-inline-math
+html_words: source
 category: math
 source_position: inline
 semantic_family: notation
