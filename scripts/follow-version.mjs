@@ -9,6 +9,7 @@
 //   - the engine's web address (SINGLE_FILE_CDN_ROOT, packages/enscribe/src/shell/emit-shell.js): a one-file
 //     page built without its engine inside loads the engine from there;
 //   - CITATION.cff (`version` only: the release date is the day's, set by hand);
+//   - the library's web address on the docs page "Writing in HTML" (docs-source/html-documents/index.emd);
 //   - the lock file, by npm itself.
 //
 // Usage:
@@ -49,6 +50,9 @@ for (const path of packages) {
 }
 follow('packages/enscribe/src/shell/emit-shell.js', /(\/npm\/@enscribejs\/enscribe@)([^/']*)(\/')/g, "the engine's web address");
 follow('CITATION.cff', /^(version: )(.*)()$/gm, 'the version to cite');
+// The library's web address on the docs page for a document written in HTML: an author pastes its two lines
+// (ehtml-spelling.md, "Loading the library"), so no one types the version there by hand.
+follow('docs-source/html-documents/index.emd', /(\/npm\/@enscribejs\/enscribe@)([^/]*)(\/dist\/)/g, "the library's web address on the docs page Writing in HTML");
 
 // The lock file repeats each package's version and what it asks for. npm writes it, from the files above.
 if (!CHECK) {
