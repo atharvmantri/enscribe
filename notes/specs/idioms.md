@@ -36,25 +36,9 @@ These are different rules at different stages and must not be conflated. The par
 
 ## Bare idioms enscribe accepts
 
-The following markdown idioms are accepted in casual mode. Each is shorthand for the corresponding tagged form: remark's tokenizer finds it, and the normalization pass rewrites it to the canonical enscribe node, so the two columns below converge on *one* node, not two equivalent ones. The rows are the forms the gate lifts to a tag; the notes under the table give the forms that print as typed, the ones not lifted yet, and the one kept on purpose.
+The following markdown idioms are accepted in casual mode. Each is shorthand for the corresponding tagged form: remark's tokenizer finds it, and the normalization pass rewrites it to the canonical enscribe node, so the bare and the tagged form converge on *one* node, not two equivalent ones. Which forms these are, and the tag the gate makes of each, is stated once, in the rows ("The rows", below): a row that works names the nodes the gate makes of its examples (`becomes`), and the guard holds it. The notes below give the rules behind the rows: the forms that print as typed, the ones not lifted yet, and the one kept on purpose.
 
-| Bare idiom            | Canonical tagged form    | Canonical enscribe node (after normalization)        |
-|-----------------------|--------------------------|------------------------------------------------------|
-| `# Heading`           | `<# Heading #>`          | `enscribeTag` tagname `section`                      |
-| `## Heading`          | `<## Heading ##>`        | `enscribeTag` tagname `sub-section`                  |
-| `### Heading`         | `<### Heading ###>`      | `enscribeTag` tagname `sub-sub-section`              |
-| `*emphasis*`          | `<i \| emphasis>`        | `enscribeTag` tagname `i`                            |
-| `**strong**`          | `<b \| strong>`          | `enscribeTag` tagname `b`                            |
-| `~~struck~~`          | `<s \| struck>`          | `enscribeTag` tagname `s`                            |
-| `` `code` ``          | `` <`code`> ``           | `enscribeTag` tagname `inline-code` (opaque content) |
-| `$x$`                 | `<$ x $>`                | `enscribeTag` tagname `inline-math` (opaque content) |
-| `$$` … `$$` (each on its own line) | `<$$ x $$>` | `enscribeTag` tagname `display-math` (opaque content)|
-| `$$x$$` (on one line) | `<$ x $>`                | `enscribeTag` tagname `inline-math` (opaque content) |
-| ```` ```lang ```` … ```` ``` ```` (each fence on its own line) | `` <``` lang \| … ```> `` | `enscribeTag` tagname `code-block` (opaque content) |
-| `\| h \| h \|` (GFM)  | `<table md>...</table>`  | `enscribeTag` tagname `table`, positional `md` (its rows as content, its cells as read)|
-| `https://x`, `www.x`, `name@host`, in text | `<a https://x \| https://x>` | `enscribeTag` tagname `a`, its words the address as typed (`href` takes `http://` before `www.`, `mailto:` before an email) |
-
-The third column is what the document contains after normalization: a real `enscribeTag`, not a markdown node that happens to render the same. Two points the code makes precise:
+What the document contains after normalization is a real `enscribeTag`, not a markdown node that happens to render the same. Two points the code makes precise:
 
 - **An address in text is a link.** A web address (beginning `http://`, `https://` or `www.`) or an email address standing in text is a link that shows what was typed: in a paragraph, a heading, a table cell, a note, inside emphasis, in any tag's words. Where an address starts and ends is GitHub's reading of it (the GFM autolink literal, delegated): it follows the start of a line, a space or a punctuation mark (`www.` follows only a space or one of `(`, `*`, `_`, `[`, `]`, `~`; an email address follows neither a `/` nor a character an email address can hold, a letter, a digit, `_`, `+`, `-` or `.`, so `_jg@gombe.example_` is italic words), a square bracket included (Markdown's link syntax is not read, `shorthand-syntax.md`), and it ends before a space, its trailing punctuation (a full stop, a closing bracket with no opener inside it) left out.
   - **It is read once, as the text is read, never from text already read.** So a backslash before the character that makes it an address keeps it as words: the `:` of `://`, the `.` after `www`, the `@` of an email address (`escape-rules-spec.md`). That is also how `lift`, `lower` and `import --emd` write an address that is words, so it reads back as words. Text that never passes the reader is never made a link: an attribute's value, an importer's words, the words the gate writes. In code and math an address is the code's characters.

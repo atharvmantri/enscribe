@@ -27,8 +27,9 @@
 // and writeFile() writes it through `enscribe lower`'s own step (rewriteSource) as its last step, so a
 // generated page is what `enscribe lower` writes for it. No template writes a sign itself.
 //
-// Source of record for markdown idioms is notes/specs/idioms.md (NOT the element prose,
-// which drifted — audit D1/D2): `**`→<b>, `*`/`_`→<i>, `~~`→<s>.
+// What Enscribe does with each Markdown form is stated in the rows of packages/enscribe/src/core/markdown-forms.js
+// (notes/specs/idioms.md, "The rows"; NOT the element prose, which drifted — audit D1/D2): the chapter "What Markdown
+// works" reads them. MARKDOWN_IDIOMS below is still a copy of three of them, for the Registers lists.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
@@ -77,7 +78,8 @@ const FAMILY_ORDER = [
   ['structural-scaffolding',   'Structural scaffolding',   'structural-scaffolding'],
 ];
 
-// Markdown idioms — source of record notes/specs/idioms.md §"the visual tags".
+// Markdown idioms for the Registers lists: a copy of three of the rows of Markdown forms (core/markdown-forms.js:
+// bold, italic, strikethrough), kept by hand until the lists read the rows (found in markdown-works, #817).
 const MARKDOWN_IDIOMS = { b: '`**…**`', i: '`*…*` (or `_…_`)', s: '`~~…~~`' };
 
 // A one-line family intro for each surface's chapter opener.
@@ -263,7 +265,7 @@ const DOCS_EXAMPLE_LIBRARY = `<data>
 </library>
 </data>`;
 
-// The Registers list: canonical tag, markdown idiom (source: idioms.md), aliases.
+// The Registers list: canonical tag, markdown idiom (MARKDOWN_IDIOMS, above), aliases.
 function registersLines(name) {
   const lines = ['- Canonical: ' + code('<' + name + '>')];
   if (MARKDOWN_IDIOMS[name]) lines.push('- Markdown: ' + MARKDOWN_IDIOMS[name]);
