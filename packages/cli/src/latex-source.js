@@ -437,14 +437,15 @@ export function latexSourceFacts(text, files = [], skipped = []) {
 }
 
 /**
- * The `\newtheorem` lines of a source (#905): those of the main file, then those of each file it reads in, with that
- * file's `source`; and aliascnt's aliases (`\newaliascnt{lemma}{theorem}`: `lemma` counts as `theorem`), as `aliases`, a
- * map. A package of the author's own (`\usepackage{mymacros}`) is not read, as no package is.
+ * The `\newtheorem` lines of a source (#905), as `{ lines, aliases }`: `lines`, those of the main file, then those of each
+ * file it reads in, with that file's `source` (theoremsOf); `aliases`, aliascnt's (`\newaliascnt{lemma}{theorem}`: `lemma`
+ * counts as `theorem`), a map. A package of the author's own (`\usepackage{mymacros}`) is not read, as no package is.
  */
 export function theoremLines(text, files = []) {
-  const lines = [...theoremsOf(text), ...files.flatMap((f) => theoremsOf(f.text).map((d) => ({ source: f.name, ...d })))];
-  lines.aliases = new Map([text, ...files.map((f) => f.text)].flatMap((t) => aliasesOf(t)));
-  return lines;
+  return {
+    lines: [...theoremsOf(text), ...files.flatMap((f) => theoremsOf(f.text).map((d) => ({ source: f.name, ...d })))],
+    aliases: new Map([text, ...files.map((f) => f.text)].flatMap((t) => aliasesOf(t))),
+  };
 }
 
 /** aliascnt's `\newaliascnt{a}{b}` lines of a text, read by the parser: each as `[a, b]`, the alias and the counter it counts as. */

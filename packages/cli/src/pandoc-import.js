@@ -894,7 +894,7 @@ const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.e
 function declaredStatements() {
   if (_declared === undefined) {
     _declared = new Map();
-    const lines = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : [];
+    const { lines } = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : { lines: [] };
     for (const d of lines) {
       const kind = STATEMENT_KINDS.has(d.env) ? null : STATEMENT_WORDS.get(d.word) ?? null;
       if (kind) _declared.set(d.env, { kind, starred: d.starred });
@@ -3689,8 +3689,7 @@ function outsideLine({ row, names, entries }, main) {
  * a kind of it shares Enscribe's series with a kind of another. Each line of a series that differs and holds a kind is
  * returned, in the source's order.
  */
-function countedOtherwise(lines) {
-  const aliases = lines.aliases ?? new Map();
+function countedOtherwise({ lines, aliases }) {
   const counting = lines.filter((d) => !d.starred);
   const byEnv = new Map(counting.map((d) => [d.env, d]));
   // The counter a line names, through aliascnt's aliases.
