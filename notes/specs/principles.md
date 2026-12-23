@@ -99,8 +99,20 @@ The rules that follow from it:
 
 - **No CLI path leaks a stack.** At the CLI boundary a filesystem failure or an internal invariant
   surfaces as one clean, named line, never a raw Node stack — every write routes through the shared
-  guarded writer (`packages/cli/src/lib/safe-write.js`) and every throw is a `CliError`. A standing
-  guard (`packages/cli/test/no-stack.test.js`) keeps this true.
+  guarded writer (`packages/cli/src/lib/safe-write.js`) and every throw is a `CliError`. An error the
+  command did not make itself, thrown by the engine, an importer or a fault, is said the same way:
+  `enscribe: <its message>`, one line, and the command exits 1 (#579). When whoever reads the
+  command's output stops reading, as `enscribe render paper.emd | head -1` does, the command stops
+  writing and ends with no line of its own, and exits 0: what was read is what was asked for. A
+  standing guard (`packages/cli/test/no-stack.test.js`) keeps this true.
+
+- **A file that cannot be read is said in plain words.** Every reader of a file that a document
+  names gives the reason without Node's error code and without the path Node tried: `no such file
+  or directory`, not `ENOENT: no such file or directory, open '/home/…/refs.bib'` (#713, #574).
+  One function makes the reason, `readFailureReason` in `packages/enscribe/src/core/read-failure.js`;
+  the one reader of named files (`lib/named-files.js`), the assembler and the website's published
+  sources all use it. The message names the file as the author wrote it, and stands at the line
+  where they wrote it.
 
 **Where the shared machinery lives** (so a new failure joins the family instead of inventing its own):
 
