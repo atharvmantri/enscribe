@@ -1,0 +1,163 @@
+<meta type=article slug=html-documents>
+<title | Writing a document in HTML>
+
+<subtitle | Enscribe's tags in an HTML file, shown by a browser with or without JavaScript>
+
+<author | The Enscribe Project>
+</meta>
+
+<config toc-location=right toc=true />
+
+You can write an Enscribe document in HTML instead of the shorthand. You put Enscribe's tags in an ordinary HTML file, beside HTML's own tags. Enscribe then numbers the figures, sets the formulas, places the notes and lists the references, as it does for a document written in the shorthand. This page shows a small document, then how to see it in a browser.
+
+<# A first document #>
+
+This file is a short article. Every tag that starts with <`emd-`> is one of Enscribe's tags. Every other tag, such as <`p`>, <`i`> and <`table`>, is HTML's own, and stays as you wrote it.
+
+<``` html |
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tea and temperature</title>
+</head>
+<body>
+<emd-article>
+  <emd-meta><emd-title>Tea and temperature</emd-title></emd-meta>
+  <emd-section id="sec:method">
+    <emd-title>Method</emd-title>
+    <p>We kept the water below <emd-inline-math>T &lt; 90</emd-inline-math> degrees.<emd-note>Measured with a probe thermometer.</emd-note>
+    The cup is shown in <emd-xref target="fig:cup"></emd-xref>, as <emd-cite>@lee2020</emd-cite> suggests.</p>
+    <emd-fig id="fig:cup" src="cup.png">
+      <emd-caption>A cup of <i>green</i> tea.</emd-caption>
+    </emd-fig>
+    <emd-table id="tab:steep">
+      <emd-caption>Steeping times.</emd-caption>
+      <table>
+        <tr><th>Tea</th><th>Minutes</th></tr>
+        <tr><td>Green</td><td>2</td></tr>
+        <tr><td>Black</td><td>4</td></tr>
+      </table>
+    </emd-table>
+    <emd-theorem id="thm:cool">
+      <emd-name>Cooling</emd-name>
+      <p>A cup at <emd-inline-math>T_0</emd-inline-math> cools as <emd-inline-math>T(t) = T_a + (T_0 - T_a)\,e^{-kt}</emd-inline-math>.</p>
+    </emd-theorem>
+  </emd-section>
+  <emd-data>
+    <emd-library format="bibtex">
+@article{lee2020, author={Lee, Ana}, title={Steeping and heat}, journal={Journal of Tea}, year={2020}}
+</emd-library>
+  </emd-data>
+</emd-article>
+</body>
+</html>
+```>
+
+The document stands inside one root tag, <`emd-article`>. A book stands inside <`emd-book`>. Enscribe reads only what stands inside the root.
+
+<# Seeing it in a browser #>
+
+There are two ways. You can build the file once, or you can load Enscribe's library in the page.
+
+<b | Build it.> The command <`enscribe build`> writes the built file: your file as you wrote it, with Enscribe's parts written into its tags. A browser shows a built file whole, with no JavaScript. Make a folder for it first:
+
+<``` bash |
+mkdir site
+enscribe build tea.html -o site/tea.html
+```>
+
+The command prints:
+
+<``` text |
+Copied the file the page shows beside it: cup.png.
+```>
+
+The folder <`site`> then holds the built file <`tea.html`>, the picture, and Enscribe's stylesheet, <`default.css`>, which the built file links. Open <`site/tea.html`> in a browser. Building a built file again gives the same file.
+
+<b | Load the library.> Your file can also show itself, with no build. Copy two files from the package <`@enscribejs/enscribe`> beside it: <`dist/enscribe.browser.global.js`> and <`src/interpreter/assets/default.css`>. Then link the stylesheet in the head, and load the library at the end of the body:
+
+<``` html |
+<head>
+<meta charset="utf-8">
+<title>Tea and temperature</title>
+<link rel="stylesheet" href="default.css">
+</head>
+<body>
+<emd-article>
+  …
+</emd-article>
+<script src="enscribe.browser.global.js"></script>
+<script>enscribe.defineElements();</script>
+</body>
+```>
+
+The library looks for <`default.css`> beside its own file. Until it has run, the stylesheet hides the tags whose words a reader never sees as written: a formula's TeX, a citation's keys, a note's words, and data such as a bibliography's entries. So they do not flash on the page while the library loads. With JavaScript turned off, the page shows your other words, and not these. A built file shows everything.
+
+When the library runs on a built file, it keeps the parts the build wrote: it writes nothing again, and nothing on the page moves.
+
+<b | Browsers.> A browser shows a built file's parts with no JavaScript from these versions on: Chrome and Edge 111, Firefox 123, Safari 16.4. A built file is tested in Chrome, by Enscribe's tests, and in Firefox, opened by hand. Safari is expected to show it from version 16.4, by WebKit's documentation, and is not tested.
+
+<# Names #>
+
+Enscribe acts on a tag whose name starts with <`emd-`>. A tag Enscribe does not know, such as <`emd-photo`>, shows its words as they stand, and Enscribe says so. HTML's own tags stay HTML's: <`<p>`> is a paragraph, and <`<i>`> is italics.
+
+Each tag's HTML name is on its page in the <a ehtml | eHTML Vocabulary>: the shorthand's <`<fig>`> is <`<emd-fig>`> in HTML, and <`<xref>`> is <`<emd-xref>`>. A chapter of a book is <`<emd-chapter>`>; <`<emd-book-part type="chapter">`> means the same.
+
+<# What a tag carries #>
+
+A tag carries what the shorthand writes inside the tag's angle brackets, as attributes:
+
+<list>
+<li> its id: <`<emd-fig id="fig:cup">`>;
+<li> its classes: <`<emd-fig class="wide">`>;
+<li> its flags, present or with <`="false"`>: <`<emd-section listed="false">`>;
+<li> its settings: <`<emd-fig src="cup.png">`>;
+<li> a reference's target: <`<emd-xref target="fig:cup"></emd-xref>`>.
+</list>
+
+A caption, a title or a name is a child tag, written first: <`<emd-caption>`> in a figure or a table, <`<emd-title>`> in a section, <`<emd-name>`> in a theorem. A citation's keys are its words: <`<emd-cite>see @lee2020, p. 4</emd-cite>`>.
+
+<# Words that are not prose #>
+
+A formula, code and data keep their words exactly. Inside them, write <`<`> as <`&lt;`> and <`&`> as <`&amp;`>, as HTML always asks: <`<emd-inline-math>T &lt; 90</emd-inline-math>`> is the formula <`T < 90`>.
+
+A table's rows are HTML's own table, inside <`<emd-table>`>, after its caption.
+
+<# Sections #>
+
+A section is <`<emd-section>`>, with its title first. A part of a section is <`<emd-sub-section>`>. Enscribe ends a section where the next one starts, so write the next section after the end tag of the one before. Words written after a section's end tag, and before the next section, join the section before them, and Enscribe says so.
+
+<# Plain HTML, loose and strict #>
+
+A document is loose unless its root says otherwise. In a loose document, HTML's own tags stand anywhere, and Enscribe keeps them as written. A <`<div>`> with its own class, holding a reference, stays a <`<div>`>, and the reference still reads "figure 1".
+
+A strict document is written <`<emd-article strict>`>. It holds only the tags of Enscribe's vocabulary: its <`emd-`> tags, and the HTML tags the vocabulary holds, such as <`<p>`> and <`<i>`>. Enscribe names each other tag where it stands.
+
+<# Messages #>
+
+When something is wrong, Enscribe says where. In the command line, a message names the line of the file. A reference to a figure that is not there gives:
+
+<``` text |
+tea-typo.html
+13:25-13:63 warning Reference target not found: fig:cpu target-not-found xref
+```>
+
+In a browser, the library writes the message to the browser's console, with the tag as you wrote it, and hands the element itself to the console, where a click shows it on the page:
+
+<``` text |
+<emd-xref target="fig:cpu">: Reference target not found: fig:cpu
+```>
+
+<# What is not read yet #>
+
+Some things a document in the shorthand can hold are not read from HTML yet:
+
+<list>
+<li> a minipage: Enscribe shows its words as you typed them, and says so;
+<li> a list, which Enscribe keeps as HTML's own list;
+<li> an Enscribe tag inside a table's cell;
+<li> a paragraph that holds a block, such as a long note.
+</list>
+
+A book written in HTML builds as a book written in the shorthand does: <`enscribe build`> writes its pages, not a built file. <a what-works | What Works Today> lists what works now.

@@ -1610,6 +1610,8 @@ export { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE } from '../core/file-data-k
 export { readElements, readHtmlDocument } from '../elements/read-elements.js';
 // Each tag's compartment, worked out with no browser (ehtml-spelling.md, "How Enscribe finds each tag's parts").
 export { compartmentsOf } from '../elements/compartments.js';
+// The built file of a document written in HTML (ehtml-spelling.md, "A built file").
+export { writeBuiltFile } from '../elements/built-file.js';
 
 // #194: the multi-file master-document assembler. It lives in core (not the CLI)
 // so both the CLI `build` command and the browser child-loader (#194) can import

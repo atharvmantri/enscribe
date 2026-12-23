@@ -4,8 +4,9 @@
 // compartmentsOf reads the page Enscribe makes for a document written in HTML, whose HTML carries the links of the
 // file's elements and texts (core/emd-from.js), together with the file's numbered nodes (elements/read-elements.js).
 // For each Enscribe tag of the file it says what goes in the tag's compartment, and which of the tag's children each
-// slot shows. The library calls it in a browser and puts the result into the page; a built file will write the same
-// result into the file as `<template shadowrootmode="open">`, which is why each slot gets the name a built file uses.
+// slot shows. The library calls it in a browser and puts the result into the page; a built file writes the same
+// result into the file as `<template shadowrootmode="open">` (built-file.js), which is why each slot gets the name a
+// built file uses.
 //
 // It changes neither tree. Its result is plain data: hast for the compartments and the lists, numbers for the
 // children (the file's links), so a test can store it.
@@ -168,6 +169,23 @@ function plain(node) {
 function plainShell(node) {
   const { data, position, children, ...rest } = node;
   return node.type === 'element' ? { ...rest, properties: { ...node.properties } } : rest;
+}
+
+/** Whether some HTML holds mathematics: KaTeX's output, which KaTeX's stylesheet styles. */
+function holdsMath(nodes) {
+  return nodes.some((n) => (n.properties?.className ?? []).includes('katex') || holdsMath(n.children ?? []));
+}
+
+/**
+ * The stylesheets a compartment links: Enscribe's, and KaTeX's when the compartment holds mathematics (ehtml-spelling.md,
+ * "One stylesheet for every compartment"). The library and a built file link the same ones.
+ *
+ * @param {object[]} compartment - the compartment's HTML nodes (compartmentsOf)
+ * @param {{ stylesheet: string, katexCss?: string }} links - their addresses
+ * @returns {string[]}
+ */
+export function compartmentStylesheets(compartment, { stylesheet, katexCss }) {
+  return [stylesheet, ...(katexCss && holdsMath(compartment) ? [katexCss] : [])];
 }
 
 /** A copy of a list, each element at its top marked as Enscribe's (`data-emd-added`), so a second reading skips it. */
