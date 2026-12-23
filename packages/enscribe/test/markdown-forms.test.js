@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
-import { MARKDOWN_FORMS } from '../src/core/markdown-forms.js';
+import { MARKDOWN_FORMS, plainWords } from '../src/core/markdown-forms.js';
 import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
 const HAPPENS = new Set(['works', 'differs', 'as-typed']);
@@ -31,7 +31,8 @@ function render(text) {
     .replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const html = article.replace(/\n\s*/g, ' ');
   const words = decode(article.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-  return { html, words, warns: file.messages.map((m) => m.ruleId).sort() };
+  const tips = file.messages.filter((m) => m.tip).map((m) => ({ tip: m.tip, markdown: m.markdown, reason: m.reason }));
+  return { html, words, warns: file.messages.map((m) => m.ruleId).sort(), tips };
 }
 
 /** The names of the nodes the gate makes of an example: a tag's name, else the name the page writes it with, else its kind. */
@@ -66,7 +67,7 @@ export function faultsOf(row) {
   const nodes = new Set();
   const htmls = [];
   row.type.forEach((example, i) => {
-    const { html, words, warns } = render(example);
+    const { html, words, warns, tips } = render(example);
     for (const name of nodesOf(example)) nodes.add(name);
     const expected = [...(row.warns ?? [])].sort();
     if (warns.join() !== expected.join()) faults.push(`example ${i + 1}: the run says [${warns}], the row [${expected}]`);
@@ -76,6 +77,14 @@ export function faultsOf(row) {
       faults.push(`example ${i + 1}: the page shows "${words}", not the characters typed`);
     }
     htmls.push(html);
+    // The tip: the first example's run says the row's tip, its plain words the Markdown words without their
+    // backticks; and an example of a row that names no tip gets none.
+    if (row.tip && i === 0) {
+      const said = tips.filter((t) => t.tip === row.tip);
+      if (said.length !== 1) faults.push(`example 1: the run says the tip "${row.tip}" ${said.length} times, not once`);
+      else if (plainWords(said[0].markdown) !== said[0].reason) faults.push(`example 1: the tip's plain words are not its Markdown words: ${said[0].reason}`);
+    }
+    if (!row.tip && tips.length) faults.push(`example ${i + 1}: the run says the tip "${tips[0].tip}", and the row names none`);
   });
   for (const name of row.becomes ?? []) if (!nodes.has(name)) faults.push(`no example becomes ${name}: the gate makes ${[...nodes].join(', ')}`);
   for (const piece of row.html ?? []) {
@@ -104,7 +113,8 @@ export async function run() {
   });
 
   // The guard fails on a false row: a wrong node, a wrong warning, a wrong page, a form said to be shown as typed
-  // that is read, a code in "shown" that no example holds, and a word for "happens" it does not know.
+  // that is read, a code in "shown" that no example holds, a word for "happens" it does not know, a tip the run does
+  // not say, and a tip the run says that the row does not name.
   check('a false row fails the guard, for each thing a row says', () => {
     const base = { id: 'x', from: 'CommonMark', says: 'bold', shown: '`**bold**`', type: ['Some **bold** words.'] };
     const falseRows = {
@@ -115,6 +125,9 @@ export async function run() {
       'shown as typed, but read': { ...base, happens: 'as-typed' },
       'a code no example holds': { ...base, happens: 'works', shown: '`__bold__`' },
       'a word for "happens" it does not know': { ...base, happens: 'sometimes' },
+      'a tip the run does not say': { ...base, happens: 'works', becomes: ['b'], tip: 'link' },
+      'no tip, where the run says one': { id: 'y', from: 'CommonMark', says: 'shown as typed', shown: '`[a](https://x.example)`',
+        type: ['See [a](https://x.example).'], happens: 'as-typed', warns: ['markdown-as-typed'] },
     };
     for (const [what, falseRow] of Object.entries(falseRows)) {
       assert.ok(faultsOf(falseRow).length > 0, `the guard passes a row with ${what}`);

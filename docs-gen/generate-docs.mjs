@@ -815,8 +815,18 @@ const MARKDOWN_WORKS_GROUPS = [
   { id: 'differs', title: 'Works differently', has: (row) => row.happens === 'differs' },
   { id: 'as-typed', title: 'Shown as typed', has: (row) => row.happens === 'as-typed' },
 ];
+// A row's tip, as the run says it for the row's first example: its words in Markdown, from the message itself, so the
+// page shows exactly what the run says (the guard holds the run to the row).
+function tipOfRow(row) {
+  const proc = buildDocumentPipeline({ assetsDir: DOCS });
+  const file = proc.processSync(new VFile({ value: row.type[0].endsWith('\n') ? row.type[0] : `${row.type[0]}\n` }));
+  const said = file.messages.find((m) => m.tip === row.tip);
+  if (!said) throw new Error(`generate-docs: "What Markdown works": the run says no tip "${row.tip}" for the row "${row.id}"`);
+  return said.markdown;
+}
 function buildMarkdownWorksEmd() {
-  const happens = (row) => esc(row.says) + (row.ruled ? `. A ruling will change it (#${row.ruled}).` : '');
+  const happens = (row) => esc(row.says) + (row.ruled ? `. A ruling will change it (#${row.ruled}).` : '')
+    + (row.tip ? `. The run says: ${esc(tipOfRow(row))}` : '');
   let out = '<section #sec:markdown-works | What Markdown works>\n\n' + MARKDOWN_WORKS_PARAGRAPH + '\n\n';
   for (const group of MARKDOWN_WORKS_GROUPS) {
     const rows = MARKDOWN_FORMS.filter(group.has);

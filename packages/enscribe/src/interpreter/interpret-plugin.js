@@ -26,7 +26,7 @@ import { mapAttributes } from '../core/map-attributes.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { htmlEmit, aggregateHtmlProps } from './lib/html-emit.js';
 import { warnUnknownTag, warnHandlerError } from './lib/errors.js';
-import { counterpartTip, tipText } from '../core/markdown-forms.js';
+import { counterpartTip, tipText, sayTip } from '../core/markdown-forms.js';
 // Suppressed apparatus — derived from the apparatus set (the single source — F13).
 import { SUPPRESSED_APPARATUS } from './lib/apparatus-allowlists.js';
 // HANDLER_REGISTRY (the host/role dispatch table) is derived from its registration
@@ -126,9 +126,13 @@ export function createEnscribeTagHandler(opts = {}) {
     if (!vocab) {
       // #817: an HTML tag Enscribe has a tag of its own for ends its warning with the tip (the vocabulary's
       // `html_counterparts`); any other keeps today's words.
-      const counterpart = counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) });
-      const warning = counterpart ? tipText('html-tag', { tag: node.tagname, counterpart }) : `unknown tag <${node.tagname}>`;
-      if (!say(warning, node, 'unknown-tag')) warnUnknownTag(node.tagname);
+      const tag = { tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) };
+      const counterpart = counterpartTip(tag, { plain: false });
+      if (counterpart && opts.file?.message) {
+        sayTip(opts.file, 'html-tag', tipText('html-tag', { tag: node.tagname, counterpart }, { plain: false }), node, 'enscribe:unknown-tag');
+      } else if (!say(counterpart ? tipText('html-tag', { tag: node.tagname, counterpart: counterpartTip(tag) }) : `unknown tag <${node.tagname}>`, node, 'unknown-tag')) {
+        warnUnknownTag(node.tagname);
+      }
       return makeUnknownElement(state, node);
     }
 

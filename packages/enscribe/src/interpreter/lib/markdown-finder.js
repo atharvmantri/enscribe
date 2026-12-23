@@ -12,7 +12,7 @@
 // made a link as the address typed; they then find the form in the source, from where the run begins, so a tip
 // quotes what the author typed.
 
-import { tipText } from '../../core/markdown-forms.js';
+import { tipText, sayTip } from '../../core/markdown-forms.js';
 
 // Inline forms: emphasis, a code, a link or a picture, a footnote's reference. A link needs a bracket followed at once
 // by `(…)`, and a footnote `[^…]`, so `[1]`, `[sic]` and `[see p. 3]` are no form. The `!` is taken only before a
@@ -180,17 +180,18 @@ export function sayMarkdownTips(hast, file) {
       again.lastIndex = form.begins;
       for (let m; (m = again.exec(source)); ) if (m.groups.link) { at = m.index; typed = m[0]; break; }
     }
+    const markdown = { plain: false };
     let words;
     if (kind === 'footnote') {
       const label = typed.slice(1, -1);
       const line = notes.get(label);
-      words = line ? tipText('footnote', { typed, line: line.line, note: line.note }) : tipText('footnote-alone', { typed });
+      words = line ? tipText('footnote', { typed, line: line.line, note: line.note }, markdown) : tipText('footnote-alone', { typed }, markdown);
     } else {
-      words = tipText(kind, { typed, ...(linkParts(typed) ?? form.fields) });
+      words = tipText(kind, { typed, ...(linkParts(typed) ?? form.fields) }, markdown);
     }
     const more = count.get(kind) - 1;
     if (more > 0) words += ` (and ${more} more in this file)`;
     const place = at === -1 ? undefined : pointAt(source, at);
-    file.message(words, place, 'enscribe:markdown-as-typed');
+    sayTip(file, kind, words, place, 'enscribe:markdown-as-typed');
   }
 }

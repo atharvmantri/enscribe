@@ -91,7 +91,9 @@ commit changes the row, so the rows keep no list of known failures. Each row nam
 - **`says`**: the page's words for what happens;
 - **`ruled`**: the issue of a ruling that will change the form (the rulings of 2026-12-08, #480 and #481). The page
   says so beside the row; the guard does not read it;
-- **`tip`**: for a form that is not read, the kind of its tip.
+- **`tip`**: for a form that is not read, the kind of its tip. The run's message carries the kind and the tip's
+  words in Markdown beside its plain words. The chapter shows the words the run says for the row's first example,
+  and the guard holds that the run says that tip, and no tip for a row that names none.
 
 ## What the run says where a form is not read (#817)
 

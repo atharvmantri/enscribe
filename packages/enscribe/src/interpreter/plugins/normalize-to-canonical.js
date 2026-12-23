@@ -80,7 +80,7 @@ import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.j
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
-import { tipText } from '../../core/markdown-forms.js';
+import { tipText, sayTip } from '../../core/markdown-forms.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
@@ -358,8 +358,8 @@ function sayFenceBraces(node, attributes, file) {
   const typed = '```' + (node.meta ? `${node.lang} ${node.meta}` : node.lang);
   const id = attributes.id ? String(attributes.id) : null;
   const write = '```' + bare(language).replace(/,$/, '') + (id ? ` #${bare(id)}` : '');
-  file.message(id ? tipText('braces-id', { typed, language, id, write }) : tipText('braces', { typed, language, write }),
-    node, 'code-block:fence-braces');
+  const words = id ? tipText('braces-id', { typed, language, id, write }, { plain: false }) : tipText('braces', { typed, language, write }, { plain: false });
+  sayTip(file, 'braces', words, node, 'code-block:fence-braces');
 }
 
 /**
@@ -1521,7 +1521,7 @@ function sayLabelInMath(node, file) {
   if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
   for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
     const sign = node.tagname === 'display-math' ? '$$' : '$';
-    file.message(tipText('math-label', { label, sign }), node, 'math:label-inside');
+    sayTip(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }), node, 'math:label-inside');
   }
 }
 

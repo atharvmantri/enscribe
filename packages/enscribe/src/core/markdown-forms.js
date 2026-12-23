@@ -20,6 +20,8 @@
 //   html      words the page's HTML holds, for a difference only the HTML shows
 //   ruled     the issue of a ruling that will change the form (2026-12-08): the chapter says so; the guard does not
 //             read it
+//   tip       the kind of tip the run says for the first example (MARKDOWN_TIPS): the chapter shows its words as the
+//             run says them, and the guard holds that the run says it, and no tip for a row that names none
 //
 // Every example below was written for this table.
 
@@ -133,10 +135,10 @@ export const MARKDOWN_FORMS = Object.freeze([
     says: 'a section whose title holds `{#sec-methods}`. Enscribe\'s form is `<# #sec:methods | Methods #>`.' }),
   row({ id: 'code-braces', from: 'Pandoc', type: ['```{r}\nx <- 1\n```', '```{.python #b}\nx = 1\n```'],
     shown: '```` ```{r} ```` or ```` ```{.python #b} ````', happens: 'differs', becomes: ['code-block'],
-    warns: ['fence-braces'], html: ['class="language-{r}"', 'class="language-{.python" id="b}"'],
+    warns: ['fence-braces'], tip: 'braces', html: ['class="language-{r}"', 'class="language-{.python" id="b}"'],
     says: 'a code block whose language is `{r}`, or `{.python` with the id `b}`' }),
   row({ id: 'math-label', from: 'Pandoc', type: '$$\nE = mc^2 \\label{eq:e}\n$$', shown: '`\\label{eq:e}` in the mathematics',
-    happens: 'differs', becomes: ['display-math'], warns: ['label-inside'], says: 'the formula, with no number and no label' }),
+    happens: 'differs', becomes: ['display-math'], warns: ['label-inside'], tip: 'math-label', says: 'the formula, with no number and no label' }),
   row({ id: 'math-backslash', from: 'Pandoc', type: 'Energy \\(E = mc^2\\) here.', shown: '`\\(E = mc^2\\)`',
     happens: 'differs', shows: ['Energy (E = mc^2) here.'],
     says: 'the words `(E = mc^2)`: each backslash is an escape, as in CommonMark' }),
@@ -151,19 +153,20 @@ export const MARKDOWN_FORMS = Object.freeze([
     warns: ['raw-html-passthrough', 'unknown-tag', 'unknown-tag'], html: ['list-item'],
     says: 'the tags as text, with `<li>` shown under another name (#896)' }),
   row({ id: 'html-picture-alone', from: 'HTML', type: '<img src="cup.png" alt="A cup">', shown: '`<img src="cup.png" alt="A cup">` alone on a line',
-    happens: 'differs', html: ['<tag-error>'], says: 'an error on the page: the tag has no closing tag' }),
+    happens: 'differs', html: ['<tag-error>', 'Enscribe\'s tag for a picture is'],
+    says: 'an error on the page: the tag has no closing tag, and the error ends with the tip for `<img>`' }),
 
   // ── Shown as typed ───────────────────────────────────────────────────────────────────────────────────
   row({ id: 'link', from: 'CommonMark', type: ['See [my site](https://example.com).', 'See [my site](https://example.com "The title").'],
-    shown: '`[my site](https://example.com)`, with or without a title', happens: 'as-typed', warns: ['markdown-as-typed'],
+    shown: '`[my site](https://example.com)`, with or without a title', happens: 'as-typed', warns: ['markdown-as-typed'], tip: 'link',
     says: 'shown as typed, the address inside a link' }),
   row({ id: 'named-link', from: 'CommonMark', type: ['See [my site][site].\n\n[site]: https://example.com', 'See [site].\n\n[site]: https://example.com'],
-    shown: '`[my site][site]` or `[site]`, and the line `[site]: https://example.com`', happens: 'as-typed', warns: ['markdown-as-typed'],
+    shown: '`[my site][site]` or `[site]`, and the line `[site]: https://example.com`', happens: 'as-typed', warns: ['markdown-as-typed'], tip: 'named-link',
     says: 'shown as typed, the address in the line a link' }),
-  row({ id: 'picture', from: 'CommonMark', type: '![A cup](cup.png)', shown: '`![A cup](cup.png)`', happens: 'as-typed', warns: ['markdown-as-typed'],
+  row({ id: 'picture', from: 'CommonMark', type: '![A cup](cup.png)', shown: '`![A cup](cup.png)`', happens: 'as-typed', warns: ['markdown-as-typed'], tip: 'picture',
     says: 'shown as typed' }),
   row({ id: 'footnote', from: 'GitHub', type: 'A claim.[^1]\n\n[^1]: The note.', shown: '`[^1]`, and the line `[^1]: The note.`',
-    happens: 'as-typed', warns: ['markdown-as-typed'], says: 'shown as typed' }),
+    happens: 'as-typed', warns: ['markdown-as-typed'], tip: 'footnote', says: 'shown as typed' }),
   row({ id: 'note-inline', from: 'Pandoc', type: 'A claim.^[The note.]', shown: '`^[The note.]`', happens: 'as-typed',
     says: 'shown as typed. Enscribe\'s note is `<^ The note.>`.' }),
   row({ id: 'superscript', from: 'Pandoc', type: 'It is 2^10^.', shown: '`2^10^`', happens: 'as-typed',
@@ -182,9 +185,9 @@ export const MARKDOWN_FORMS = Object.freeze([
     says: 'shown as typed' }),
   row({ id: 'emoji', from: 'GitHub', type: 'Well done :tada:', shown: '`:tada:`', happens: 'as-typed', says: 'shown as typed' }),
   row({ id: 'html-picture', from: 'HTML', type: 'A cup: <img src="cup.png" alt="A cup"> here.', shown: '`<img src="cup.png" alt="A cup">` in a sentence',
-    happens: 'as-typed', warns: ['unknown-tag'], says: 'shown as typed, with the warning that `img` is no tag' }),
+    happens: 'as-typed', warns: ['unknown-tag'], tip: 'html-tag', says: 'shown as typed' }),
   row({ id: 'html-heading', from: 'HTML', type: '<h1>A heading</h1>', shown: '`<h1>A heading</h1>`', happens: 'as-typed',
-    warns: ['unknown-tag'], says: 'shown as typed, with the warning that `h1` is no tag' }),
+    warns: ['unknown-tag'], tip: 'html-tag', says: 'shown as typed' }),
   row({ id: 'html-tags-enscribe-lacks', from: 'HTML', type: ['<div class="note">\nA div.\n</div>', 'Some <span class="x">spanned</span> words.'],
     shown: '`<div class="note">`, `<span class="x">`', happens: 'as-typed', warns: ['unknown-tag'], says: 'shown as typed, with the warning that the tag is no tag of Enscribe\'s' }),
   row({ id: 'html-break', from: 'HTML', type: ['One<br>two.', 'One<br />two.'], shown: '`<br>` or `<br />`', happens: 'as-typed',
@@ -243,14 +246,32 @@ for (const [element, spec] of Object.entries(VOCABULARY)) {
 
 /**
  * The tip for an HTML tag Enscribe has a tag of its own for, built from the tag as written: its `src` and its words.
- * Null for any other tag. Plain text, with no full stop, for a message to end with.
+ * Null for any other tag. With no full stop, for a message to end with: plain text, or Markdown (`plain: false`).
  *
  * @param {{ tagname: string, kwargs?: object, words?: string }} tag
+ * @param {{ plain?: boolean }} [o]
  * @returns {string|null}
  */
-export function counterpartTip({ tagname, kwargs, words }) {
+export function counterpartTip({ tagname, kwargs, words }, { plain = true } = {}) {
   const entry = COUNTERPARTS.get(String(tagname).toLowerCase());
   if (!entry) return null;
   const write = entry.write.replace('{src}', kwargs?.src ?? '…').replace('{words}', words?.trim() || '…');
-  return tipText('html-counterpart', { what: entry.what, element: entry.element, write });
+  return tipText('html-counterpart', { what: entry.what, element: entry.element, write }, { plain });
+}
+
+/**
+ * Say a tip on the run's one channel for warnings: its words in plain text, and on the message, for the chapter "What
+ * Markdown works", its kind (`tip`) and its words in Markdown (`markdown`), so the page shows what the run says.
+ *
+ * @param {import('vfile').VFile} file
+ * @param {string} kind - the row's name for the tip (`tip` in MARKDOWN_FORMS)
+ * @param {string} markdown - the tip's words in Markdown
+ * @param {object} [place] - the node or the point it is about
+ * @param {string} origin - the message's `source:rule`
+ */
+export function sayTip(file, kind, markdown, place, origin) {
+  const message = file.message(plainWords(markdown), place, origin);
+  message.tip = kind;
+  message.markdown = markdown;
+  return message;
 }
