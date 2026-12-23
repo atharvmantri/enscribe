@@ -103,7 +103,7 @@
 //   mermaidMode / abcMode: same value space (mermaidMode excludes 'static'),
 //     overriding dslMode for that one DSL; resolved as ‹dsl›Mode ?? dslMode ??
 //     'skip'. Assets are only emitted when the document contains that DSL's
-//     elements. See src/dsl/registry.js and notes/specs/render-quality.md §9.
+//     elements. See src/interpreter/dsl/registry.js and notes/specs/render-quality.md §9.
 
 import { plainWords } from './lib/plain-words.js';
 import { readFileSync } from 'fs';
@@ -475,7 +475,7 @@ function buildHoverPreviewAssets(mode) {
  * the bundled library source followed by its init (the bundle is read lazily,
  * only here, via the registration's bundleLoader).
  *
- * @param {object} dsl  a DSL registration record (src/dsl/registry.js)
+ * @param {object} dsl  a DSL registration record (src/core/dsl-registrations.js)
  * @param {'live-inline'|'live-link'} mode
  * @returns {import('hast').Element[]}
  */
