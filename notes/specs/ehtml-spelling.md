@@ -130,8 +130,9 @@ Spaces, line breaks and indentation are kept exactly.
 ```
 
 Inline code is HTML's own `<code>`. The shorthand's `$a<b$` is written `<emd-inline-math>a&lt;b</emd-inline-math>`.
-`<pre>` is not used for code: it drops a first line break, and reads its text as HTML. The vocabulary does
-not yet name a code block's language word; `language` is the name this spec uses.
+`<pre>` is not used for code: it drops a first line break, and reads its text as HTML. A code block's
+language is a bare word, which HTML writes as the attribute its entry names for it (`code-block.md`,
+`language`): the shorthand's `<code-block js | …>` is `<emd-code-block language="js">`.
 
 ## A paragraph that holds a block
 
