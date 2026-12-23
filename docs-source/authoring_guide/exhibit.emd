@@ -4,7 +4,7 @@ Supporting material showcased in isolation — figures, tables, diagrams, and fr
 
 Compiles to eHTML <`<caption>`>.
 
-<code #code:ag-caption-1>
+<code #code:ag-caption-1 language=enscribe>
 <svg #fig:dot viewBox="0 0 10 10" | <caption | A dot, drawn in SVG><circle cx="5" cy="5" r="4" />>
 </code>
 

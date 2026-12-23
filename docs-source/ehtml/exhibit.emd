@@ -12,7 +12,7 @@ Produced by: canonical <`<caption>`>.
 
 <## Examples ##>
 
-<code #code:eh-caption-1>
+<code #code:eh-caption-1 language=enscribe>
 <svg #fig:dot viewBox="0 0 10 10" | <caption | A dot, drawn in SVG><circle cx="5" cy="5" r="4" />>
 </code>
 
@@ -85,7 +85,7 @@ CDEFGABc
 
 <i | The <`abc`> format word selects the abcjs engine.>
 
-<``` #code:eh-diagram-3 |
+<``` #code:eh-diagram-3 enscribe |
 <diagram mermaid #fig:flow>
 <caption | The decision, step by step>
 graph LR
@@ -368,7 +368,7 @@ not reach the contents of a box; a <`<config>`> written inside the box sets
 them for its contents alone. Here the figure in the box is numbered, by the
 box's own setting, though it has no label.>
 
-<``` #code:eh-minipage-4 |
+<``` #code:eh-minipage-4 enscribe |
 <minipage #mp:panel |
 <caption | One panel, its caption first>
 The words of the box.
@@ -444,7 +444,7 @@ sibling inside the wrapper (figcaption is not a valid child of \<svg\>).
 Shares the figure counter with \<fig\>; <`<ref @fig:diagram>`> resolves
 to "Figure N".>
 
-<``` #code:eh-svg-3 |
+<``` #code:eh-svg-3 enscribe |
 <svg #fig:circle viewBox="0 0 100 100" |
 <caption | A circle drawn in SVG>
 <circle cx="50" cy="50" r="40" />
