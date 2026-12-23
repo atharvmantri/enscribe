@@ -3,7 +3,8 @@
 //
 // Each example pair in ehtml-examples/ is one document written twice, by hand: `tea.html` and `tea.emd`, and
 // `settings.html` and `settings.emd` (a setting whose value is quoted, and a code block: reply 5, condition e, the
-// input that would catch a step reading the file's text by its line and column). The reader's tree, through the
+// input that would catch a step reading the file's text by its line and column; the code block's language, a bare
+// word in the shorthand, `<code-block js>`, and the attribute its entry names in HTML, `language="js"`). The reader's tree, through the
 // gate's steps (canonicalizeTree), must equal the shorthand's (liftToCanonicalMdast).
 //
 // The comparison leaves out what records a place in a file (`position`, the parser's `contentPlaces`,
