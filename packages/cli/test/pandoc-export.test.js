@@ -938,10 +938,11 @@ function stepTwoB() {
     };
     const choice = INTERCHANGE.latex.choices?.['citation-style'];
     assert.equal(choice?.follows, 'citation-style', 'LaTeX\'s table declares the choice, following the document\'s setting');
-    // Chicago's author-date is biblatex's author-year: biblatex-chicago's style needs its own package.
-    for (const [config, want] of [['', 'authoryear'], ['<config citation-style=chicago />\n\n', 'authoryear'], ['<config citation-style=apa />\n\n', 'apa'],
-      ['<config citation-style=ieee />\n\n', 'ieee'], ['<config citation-style=vancouver />\n\n', 'vancouver'], ['<config citation-style=author-year />\n\n', 'authoryear'],
-      ['<config citation-style=numbered />\n\n', 'numeric']]) {
+    // #492: the styles are citation-js's (apa, the default, vancouver, harvard1). A name citation-js does not have is no
+    // style: the page shows apa, and the export, following the page, writes apa too; the render says so, not the export.
+    for (const [config, want] of [['', 'apa'], ['<config citation-style=chicago />\n\n', 'apa'], ['<config citation-style=apa />\n\n', 'apa'],
+      ['<config citation-style=ieee />\n\n', 'apa'], ['<config citation-style=vancouver />\n\n', 'vancouver'], ['<config citation-style=author-year />\n\n', 'apa'],
+      ['<config citation-style=numbered />\n\n', 'apa']]) {
       const got = style(config);
       assert.deepEqual(got.value, { t: 'MetaString', c: want }, `${config || 'no setting'}: ${JSON.stringify(got.value)}`);
       assert.deepEqual(got.reports, [], `${config || 'no setting'} is not said: ${JSON.stringify(got.reports)}`);
