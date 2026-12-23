@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VOCABULARY } from '../packages/ehtml/src/data.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 import { INLINE_TAGNAMES } from '../packages/enscribe/src/interpreter/lib/content-model.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
