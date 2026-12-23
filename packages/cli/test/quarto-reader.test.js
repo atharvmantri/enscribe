@@ -443,9 +443,29 @@ export function run_tests() {
     assert.deepEqual(options, ['cupfig, fig.cap="A cup that holds *hot* coffee."', 'echo-me'], 'in a chunk\'s caption');
     assert.ok(codeBlocks(tree).some((b) => b.text.includes('(ref:cupcap)')), 'a chunk\'s lines are left as they are');
   });
-  check('bookdown, in an .Rmd: after a heading `(APPENDIX)`, each first-level heading is an appendix, and that heading is not kept', true, () => {
-    const heads = nodes(read('bookdown/forms.Rmd'), 'Header').map((h) => [h.c[0], textOf(h.c[2]), h.c[1][1].includes('appendix')]);
-    assert.deepEqual(heads, [[1, 'Results', false], [1, 'Notation', true], [1, 'More', true]]);
+  check('bookdown, in an .Rmd: a heading `(APPENDIX)` is read as LaTeX\'s \\appendix, which the LaTeX table reads', true, () => {
+    const tree = read('bookdown/forms.Rmd');
+    assert.deepEqual(nodes(tree, 'Header').map((h) => textOf(h.c[2])), ['Results', 'Notation', 'More'], 'the heading is not kept');
+    assert.ok(nodes(tree, 'Span').some((s) => s.c[0][0] === 'enscribe:appendix'), 'in its place, the mark LaTeX\'s \\appendix leaves');
+  });
+  // The review of bookdown-forms: each form read on Pandoc's tree, as bookdown reads it, so tables and code stay as read.
+  check('bookdown, in an .Rmd: a text reference reaches the metadata, a table\'s cells (one laid out by its columns too) and a `#|` caption, and leaves a code span; a definition may end in spaces', true, () => {
+    const tree = read('bookdown/review.Rmd');
+    assert.equal(textOf(tree.meta.title.c), 'Notes on cooling', 'the title');
+    assert.ok(!nodes(tree, 'Para').some((p) => textOf(p.c).startsWith('(ref:')), 'no defining paragraph is kept, one that ends in spaces included');
+    const tables = nodes(tree, 'Table');
+    assert.equal(tables.length, 2, 'both tables are tables');
+    assert.deepEqual(tables.map((t) => textOf(nodes(t.c[4], 'Plain').at(-1).c)), ['cooling', 'cooling'], 'each cell holds the text');
+    assert.deepEqual(nodes(tree, 'Code').map((c) => c.c[1]), ['(ref:short)'], 'the code span stays as typed');
+    const chart = codeBlocks(tree).find((b) => b.text.startsWith('#| fig.cap'));
+    assert.equal(chart.text.split('\n')[0], '#| fig.cap: "A cup that holds \\"hot\\" coffee."', `the #| caption, its quotation marks escaped: ${JSON.stringify(chart.text)}`);
+  });
+  check('bookdown, in an .Rmd: a theorem chunk inside a list item stays in it; a block in Quarto\'s form keeps its id; one with another class keeps it', true, () => {
+    const tree = read('bookdown/review.Rmd');
+    const list = nodes(tree, 'BulletList')[0];
+    assert.ok(list && nodes(list, 'Div').some((d) => d.c[0][0] === 'lem:inlist'), 'the lemma stands in the list item');
+    assert.deepEqual(divs(tree).map(({ id, classes }) => ({ id, classes })), [
+      { id: 'lem:inlist', classes: ['lemma'] }, { id: 'thm-quarto', classes: ['theorem'] }, { id: 'thm:margin', classes: ['theorem', 'column-margin'] }]);
   });
   check('bookdown\'s forms in a .qmd are kept as typed, as Quarto keeps them', true, () => {
     const tree = read('bookdown/forms.qmd');
