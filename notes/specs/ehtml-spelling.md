@@ -224,7 +224,9 @@ rows. Written back as shorthand, it comes back as a table of rows, not as a pipe
 `lift-lower-round-trip.md`).
 
 A drawing, a diagram and a minipage take a caption as a child in HTML, as every tag does. In the
-shorthand they take it only as `caption="…"` until #676 is decided for them.
+shorthand they take it as a table does: as `caption="…"`, or as a `<caption>` written first in the body,
+the SVG, the diagram's source or the minipage's document after it (#676; `frameable.md`, "What a
+frameable holds beside its caption").
 
 ## Where Enscribe's added parts go
 

@@ -34,9 +34,10 @@ enscribe_attributes:
       notes: |
         The drawing's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference
         (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given
-        as caption= only: the drawing's content is kept as written, so the caption is
-        carried beside it, and a <caption> written inside it is not its caption, and is
-        flagged where the caption shows, with a warning (#668).
+        as caption= or as a <caption> written first in its body, the SVG after it
+        (ruled 2026-12-22, #676). The SVG is kept as written, and the caption is
+        carried beside it. A drawing has one caption: with caption= written too, a
+        <caption> that opens the body is not shown, and is flagged.
     title:
       role: content
       lifts_to_child: title
@@ -105,6 +106,17 @@ shorthand_examples:
       sibling inside the wrapper (figcaption is not a valid child of <svg>).
       Shares the figure counter with <fig>; `<ref @fig:diagram>` resolves
       to "Figure N".
+  - source: |
+      <svg #fig:circle viewBox="0 0 100 100" |
+      <caption | A circle drawn in SVG>
+      <circle cx="50" cy="50" r="40" />
+      >
+    ehtml: '<figure><svg id="fig:circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></svg><figcaption><figure-label>Figure 1.</figure-label> A circle drawn in SVG</figcaption></figure>'
+    notes: |
+      The caption written first in the body, the SVG after it (ruled
+      2026-12-22, #676): the same drawing as `caption="A circle drawn in
+      SVG"`. Only the first thing in the body is the caption; a <caption>
+      further down is a part of the SVG, kept as written.
 interpreter_strategy: handler
 handler_module: ./handlers/svg.js
 handler_responsibilities:
@@ -160,10 +172,19 @@ The handler is needed because:
 
 The id enables `<ref @fig:phase-diagram>` cross-references resolving to "Figure N".
 
+**The caption first in the body.** A `<caption>` written first in the body, on lines of its own, is the drawing's caption, and the SVG follows it. It gives the same drawing as `caption=`.
+
+```
+<svg #fig:phase-diagram |
+<caption | Water's phase diagram>
+  <!-- ... SVG source ... -->
+>
+```
+
 ## Attributes
 
 - `width`, `height`, `viewBox` — standard SVG attributes; pass through to the rendered element.
-- `caption` — optional caption text. Frames the SVG: the `<svg>` is wrapped in a `<figure>` with the caption in a `<figcaption>` inside.
+- `caption` — optional caption text, or a `<caption>` written first in the body. Frames the SVG: the `<svg>` is wrapped in a `<figure>` with the caption in a `<figcaption>` inside.
 - `+border` — the frameable surface; adds `frameable-border` class.
 - `+numbered` / `-numbered` — whether it is numbered in the figure count; with neither, it is numbered when it has a label (`notes/specs/interpreter.md` §3.7).
 

@@ -38,9 +38,10 @@ enscribe_attributes:
       notes: |
         The diagram's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference
         (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given
-        as caption= only: the diagram's source is kept as written, so the caption is
-        carried beside it, and a <caption> written inside it is not its caption, and is
-        flagged where the caption shows, with a warning (#668).
+        as caption= or as a <caption> written first in its body, the source after it
+        (ruled 2026-12-22, #676). The source is kept as written, and the caption is
+        carried beside it. A diagram has one caption: with caption= written too, a
+        <caption> that opens the body is not shown, and is flagged.
     title:
       role: content
       lifts_to_child: title
@@ -111,6 +112,21 @@ shorthand_examples:
       CDEFGABc</pre>
     notes: |
       The `abc` format word selects the abcjs engine.
+  - source: |
+      <diagram mermaid #fig:flow>
+      <caption | The decision, step by step>
+      graph LR
+        A[Start] --> B[Stop]
+      </diagram>
+    ehtml: |
+      <pre class="mermaid" data-enscribe-dsl="mermaid" id="fig:flow">graph LR
+        A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption>
+    notes: |
+      The caption written first in the body, the source after it (ruled
+      2026-12-22, #676): the same diagram as `caption="The decision, step
+      by step"`. The engine is given the source alone. Only the first thing
+      in the body is the caption; a <caption> further down is a line of the
+      source.
 handler_responsibilities:
   - Read the format-word positional as the engine (`mermaid`, `abc`).
   - Read the opaque content as the engine's diagram source.
@@ -148,7 +164,7 @@ The content is the engine's source, preserved verbatim — enscribe doesn't pars
 `engine` (positional) — the diagram engine: `mermaid`, `abc`.
 `id` — cross-reference target; preserved on the rendered wrapper.
 `class` — author-supplied classes; added to the wrapper alongside the engine class.
-`caption` — optional caption text; rendered as a sibling `<figcaption>`.
+`caption` — optional caption text; rendered as a sibling `<figcaption>`. A `<caption>` written first in the body, on lines of its own, is the caption too, and the source follows it.
 
 ## See also
 

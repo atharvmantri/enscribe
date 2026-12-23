@@ -340,8 +340,8 @@ row. JSON and YAML write their rows as a list, which does not begin with `<`.
 **One caption.** A table has one caption. With `caption=` written too, the attribute's is its
 caption. The `<caption>` that opens the body is then taken out of the body all the same, so the
 rows stay rows, but it is not shown. It is flagged on both channels: a mark after the caption, and
-a warning, both saying "the <caption> in its body is not shown: caption= already gives the table its
-caption" (`table:two-captions`). `lift` and `lower` keep it, first in the body, as its author wrote it.
+a warning, both saying "the <caption> in its body is not shown: caption= already gives its caption"
+(`frameable:two-captions`), as for every exhibit (`notes/specs/frameable.md`). `lift` and `lower` keep it, first in the body, as its author wrote it.
 A table that holds two captions, one after the other, keeps the first in its body when it is written back, so that
 the second is still a row of data.
 

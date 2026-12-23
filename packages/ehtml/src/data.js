@@ -2659,7 +2659,7 @@ const _diagram = Object.freeze({
         "caption": {
           "role": "content",
           "lifts_to_child": "caption",
-          "notes": "The diagram's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference\n(notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Given\nas caption= only: the diagram's source is kept as written, so the caption is\ncarried beside it, and a <caption> written inside it is not its caption, and is\nflagged where the caption shows, with a warning (#668).\n",
+          "notes": "The diagram's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference\n(notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Given\nas caption= or as a <caption> written first in its body, the source after it\n(ruled 2026-12-22, #676). The source is kept as written, and the caption is\ncarried beside it. A diagram has one caption: with caption= written too, a\n<caption> that opens the body is not shown, and is flagged.\n",
         },
         "title": {
           "role": "content",
@@ -2688,6 +2688,11 @@ const _diagram = Object.freeze({
         "source": "<diagram abc>\nX:1\nT:Scale\nK:C\nCDEFGABc\n</diagram>\n",
         "ehtml": "<pre class=\"abc\" data-enscribe-dsl=\"abc\">X:1\nT:Scale\nK:C\nCDEFGABc</pre>\n",
         "notes": "The `abc` format word selects the abcjs engine.\n",
+      },
+      {
+        "source": "<diagram mermaid #fig:flow>\n<caption | The decision, step by step>\ngraph LR\n  A[Start] --> B[Stop]\n</diagram>\n",
+        "ehtml": "<pre class=\"mermaid\" data-enscribe-dsl=\"mermaid\" id=\"fig:flow\">graph LR\n  A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption>\n",
+        "notes": "The caption written first in the body, the source after it (ruled\n2026-12-22, #676): the same diagram as `caption=\"The decision, step\nby step\"`. The engine is given the source alone. Only the first thing\nin the body is the caption; a <caption> further down is a line of the\nsource.\n",
       },
     ],
     "handler_responsibilities": [
@@ -4609,7 +4614,7 @@ const _minipage = Object.freeze({
         "caption": {
           "role": "content",
           "lifts_to_child": "caption",
-          "notes": "The caption at the bottom of the minipage (the frameable caption-bottom\nconvention), with the \"Minipage N.\" label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference,\nread as content (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Authored as caption=, carried beside the opaque body;\na <caption> written inside the body is flagged, with a warning (#668).\n",
+          "notes": "The caption at the bottom of the minipage (the frameable caption-bottom\nconvention), with the \"Minipage N.\" label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference,\nread as content (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Given as caption= or as a\n<caption> written first in the body, the box's own document after it (ruled 2026-12-22, #676). Either way it is\ncarried beside the body and is not a part of the box's document. A minipage has one caption: with caption=\nwritten too, a <caption> that opens the body is not shown, and is flagged.\n",
         },
       },
       "booleans": {
@@ -4648,6 +4653,11 @@ const _minipage = Object.freeze({
         "source": "<minipage |\n<config number-figures />\n\n<fig src=\"left.png\" | A panel.>\n>\n",
         "ehtml": "<figure class=\"frameable-border\"><figure><img alt=\"A panel.\" src=\"left.png\"><figcaption><figure-label>Figure 1.</figure-label> A panel.</figcaption></figure></figure>",
         "notes": "A minipage numbers its contents by its own numbering settings. The\ndocument's numbering settings (`number-figures`, `number-equations`, …) do\nnot reach the contents of a box; a `<config>` written inside the box sets\nthem for its contents alone. Here the figure in the box is numbered, by the\nbox's own setting, though it has no label.\n",
+      },
+      {
+        "source": "<minipage #mp:panel |\n<caption | One panel, its caption first>\nThe words of the box.\n>\n",
+        "ehtml": "<figure class=\"frameable-border\" id=\"mp:panel\"><p>The words of the box.</p><figcaption><minipage-label>Minipage 1.</minipage-label> One panel, its caption first</figcaption></figure>",
+        "notes": "The caption written first in the body, the box's document after it\n(ruled 2026-12-22, #676): the same box as `caption=\"One panel, its\ncaption first\"`. The caption is not a part of the box's document.\nOnly the first thing in the body is the caption; a <caption> further\ndown is a tag of the box's document.\n",
       },
     ],
     "interpreter_strategy": "handler",
@@ -6648,7 +6658,7 @@ const _svg = Object.freeze({
         "caption": {
           "role": "content",
           "lifts_to_child": "caption",
-          "notes": "The drawing's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference\n(notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Given\nas caption= only: the drawing's content is kept as written, so the caption is\ncarried beside it, and a <caption> written inside it is not its caption, and is\nflagged where the caption shows, with a warning (#668).\n",
+          "notes": "The drawing's caption, rendered in a <figcaption>; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference\n(notes/specs/recursive-content-spec.md, \"Attributes that are content\"). Given\nas caption= or as a <caption> written first in its body, the SVG after it\n(ruled 2026-12-22, #676). The SVG is kept as written, and the caption is\ncarried beside it. A drawing has one caption: with caption= written too, a\n<caption> that opens the body is not shown, and is flagged.\n",
         },
         "title": {
           "role": "content",
@@ -6687,6 +6697,11 @@ const _svg = Object.freeze({
         "source": "<svg #fig:diagram viewBox=\"0 0 100 100\" caption=\"A simple circle\" |\n  <circle cx=\"50\" cy=\"50\" r=\"40\" />\n>\n",
         "ehtml": "<figure><svg id=\"fig:diagram\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label> A simple circle</figcaption></figure>",
         "notes": "Captioned and numbered → framed by the ordinary frameable rule: the\nhandler wraps the <svg> in a <figure> with the <figcaption> as a\nsibling inside the wrapper (figcaption is not a valid child of <svg>).\nShares the figure counter with <fig>; `<ref @fig:diagram>` resolves\nto \"Figure N\".\n",
+      },
+      {
+        "source": "<svg #fig:circle viewBox=\"0 0 100 100\" |\n<caption | A circle drawn in SVG>\n<circle cx=\"50\" cy=\"50\" r=\"40\" />\n>\n",
+        "ehtml": "<figure><svg id=\"fig:circle\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\"></svg><figcaption><figure-label>Figure 1.</figure-label> A circle drawn in SVG</figcaption></figure>",
+        "notes": "The caption written first in the body, the SVG after it (ruled\n2026-12-22, #676): the same drawing as `caption=\"A circle drawn in\nSVG\"`. Only the first thing in the body is the caption; a <caption>\nfurther down is a part of the SVG, kept as written.\n",
       },
     ],
     "interpreter_strategy": "handler",
