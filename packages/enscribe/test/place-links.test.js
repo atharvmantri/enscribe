@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
 import { buildEnscribePipeline, buildLiveBook, renderLiveChapterView, resolveRoute } from '../src/interpreter/index.js';
 import * as keys from '../src/core/file-data-keys.js';
+import { siteOwnerOf, sitePlacesOf } from '../src/master-document/cross-page-links.js';
 
 // Loaded in run(), so that what is not there yet fails its own cases, not the whole suite.
 let pagePlaceOf = () => { throw new Error('handlers/a.js has no pagePlaceOf'); };
@@ -40,7 +41,8 @@ const test = (name, fn) => CASES.push([name, fn]);
 test('a page and a place, written together, are read as the page and the place', () => {
   assert.deepEqual(pagePlaceOf('install#sec:windows'), { slug: 'install', place: 'sec:windows' });
   assert.deepEqual(pagePlaceOf('install'), { slug: 'install', place: null });
-  for (const href of ['#sec:windows', 'https://x.org/a#b', 'a.html#b', 'install#', '#']) assert.equal(pagePlaceOf(href), null, href);
+  assert.deepEqual(pagePlaceOf('install#'), { slug: 'install', place: null }, '`#` alone is the page\'s top: the page');
+  for (const href of ['#sec:windows', 'https://x.org/a#b', 'a.html#b', '#']) assert.equal(pagePlaceOf(href), null, href);
 });
 
 test('the link handler writes the page and the place as its marker, for the website\'s builder', () => {
@@ -89,6 +91,29 @@ test('in a minipage, a link to a place of the box is renamed with it and lands; 
   assert.match(r.main, / id="mp-t-section-2"/, 'the box renamed its id, and the link with it');
   assert.match(r.main, /<a href="#sec:start">the start<\/a>/, 'a link to a place of the page stays as written');
   assert.deepEqual(r.said.map((w) => w.match(/`#([^`]+)`/)[1]), ['sec:gone'], JSON.stringify(r.said));
+});
+
+test('the id a placed asset gives its figure is a place, and a link to it lands with no warning', () => {
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const r = render(`<data>\n   <fig #fig:scatter png>${png}</fig>\n</data>\n\n<fig src="@fig:scatter" | A placed asset.>\n\nSee <a href=#fig:scatter | the plot>.\n`);
+  assert.match(r.main, / id="fig:scatter"/, r.main);
+  assert.equal(allPlaces(r.file).get('fig:scatter'), 'id', JSON.stringify([...allPlaces(r.file)]));
+  assert.deepEqual(r.said, []);
+});
+
+test('a place written with its letters escaped is the same place, as a browser reads it', () => {
+  const r = render('<# Café #>\n\nSee <a href=#sec:caf%C3%A9 | the café>.\n');
+  assert.deepEqual(r.said, [], 'sec:café, escaped');
+});
+
+test('on a website, a page\'s own places are its own run\'s, which an editor keeps fresh; the website\'s are the other pages\'', () => {
+  // Phase 1 learned that page a had no heading "Setup"; an edit has since added it, and the run of a holds it.
+  const pages = new Map([['a', new Map()], ['b', new Map([['sec:setup', { owner: 'b', kind: 'address' }]])]]);
+  const own = new Map([[null, new Map([['sec:setup', 'address']])]]);
+  assert.equal(siteOwnerOf({ idToOwner: new Map(), site: sitePlacesOf(pages, 'a') }, own)('sec:setup'), null, 'the link stays on the page that now holds the place');
+  // Phase 1 learned that page a held "Old"; an edit has since taken it away.
+  const stale = new Map([['a', new Map([['sec:old', { owner: 'a', kind: 'address' }]])], ['b', new Map([['sec:old', { owner: 'b', kind: 'address' }]])]]);
+  assert.equal(siteOwnerOf({ idToOwner: new Map(), site: sitePlacesOf(stale, 'a') }, new Map([[null, new Map()]]))('sec:old'), 'b', 'a place this page no longer holds goes to the page that holds it');
 });
 
 test('a cross-reference keeps its own warning and is not counted here', () => {

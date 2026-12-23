@@ -87,6 +87,38 @@ test('the site\'s references, which a built page\'s editor reads, hold each page
   assert.deepEqual([places?.b?.['row-pdf'], places?.b?.['sec:here']], [{ owner: 'b', kind: 'id' }, { owner: 'b', kind: 'address' }], JSON.stringify(places));
 });
 
+// A website that holds a book: the book is one page of the website, its chapters together (spec-internal-links.md,
+// "Where it lands"; the review's finding 3).
+function siteWithBook() {
+  const d = mkdtempSync(join(tmpdir(), 'enscribe-places-book-'));
+  writeFileSync(join(d, 'index.emd'), master('<item src="a" +homepage | Page A>\n<item src="guide" | Guide>\n<item src="setup" | Setup>'));
+  writeFileSync(join(d, 'a.emd'), art('a', 'Page A', 'See <a guide#sec:deep | the deep part>, <a href=#front-word | the word before the chapters> and <a guide#front-word | it again>.'));
+  writeFileSync(join(d, 'guide.emd'), '<meta type=book slug=guide>\n<title | Guide>\n</meta>\n\nBefore the chapters: <a #front-word />a word.\n\n<chapter | One>\n\nSee <a href=#sec:install | installing>.\n\n<chapter | Two>\n\n<# Install #>\n\nSee <a href=#sec:install | installing here>.\n\n<# #sec:deep | Deep #>\n\nWords.\n');
+  writeFileSync(join(d, 'setup.emd'), art('setup', 'Setup', '<# #sec:install | Installing #>\n\nOn the setup page.'));
+  const messages = [];
+  const built = buildStaticWebsite({
+    masterSource: readFileSync(join(d, 'index.emd'), 'utf8'), masterDir: d, defaultCss: '',
+    diagnostics: { report: (file) => messages.push(...file.messages) },
+  });
+  const linkOf = (page, words) => String(built.pages.get(page) ?? '').match(new RegExp(`<a href="([^"]*)">${words}</a>`))?.[1];
+  return { built, linkOf, said: placeMissing(messages) };
+}
+
+test('a website\'s book: <a page#place> and <a href=#place> reach the chapter page, or the cover, that holds the place', () => {
+  const { built, linkOf, said } = siteWithBook();
+  assert.ok(built.pages.has('guide/two.html') && built.pages.has('guide/index.html'), [...built.pages.keys()].join(' '));
+  assert.equal(linkOf('index.html', 'the deep part'), 'guide/two.html#sec:deep');
+  assert.equal(linkOf('index.html', 'the word before the chapters'), 'guide/index.html#front-word');
+  assert.equal(linkOf('index.html', 'it again'), 'guide/index.html#front-word');
+  assert.deepEqual(said, []);
+});
+
+test('a website\'s book is one page of it: an address the book made gives way to an id another page\'s author wrote, from every chapter alike', () => {
+  const { linkOf } = siteWithBook();
+  assert.equal(linkOf('guide/one.html', 'installing'), '../setup/#sec:install', 'from chapter one');
+  assert.equal(linkOf('guide/two.html', 'installing here'), '../setup/#sec:install', 'from chapter two, which holds the address');
+});
+
 // A book: the same link lands on the same place built as one page and cut into pages (reply 16, condition 4).
 const BOOK = '<meta type=book title=B />\n\n<chapter | One>\n\nSee <a href=#fig:map | the map>, <a href=#row-two | the second row> and <a href=#nowhere | nowhere>.\n\nA note.<note | One\'s note.>\n\n' +
   '<chapter | Two>\n\n<figure #fig:map src=x.png | A map.>\n\n| What | Today |\n|---|---|\n| <a #row-two />Two | Works. |\n\nA note.<note | Two\'s note.>\n';
