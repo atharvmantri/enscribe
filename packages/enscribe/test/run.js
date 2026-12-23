@@ -41,6 +41,7 @@ import { run as runDataTableRead } from './data-table-read.test.js';
 import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
 import { run as runEhtmlBookWords } from './ehtml-book-words.test.js';
 import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
+import { run as runEhtmlCompartments } from './ehtml-compartments.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
 import { run as runMinipageConfig } from './plugins/minipage-config.test.js';
@@ -194,6 +195,7 @@ const suites = [
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)
   ['ehtml-book-words',             runEhtmlBookWords],     // <emd-chapter> is <emd-book-part type="chapter"> (first eHTML slice, test 7)
   ['ehtml-pieces',                 runEhtmlPieces],        // every Enscribe tag of tea has its part of the page, in one place (test 5)
+  ['ehtml-compartments',           runEhtmlCompartments],  // each tag's compartment, worked out with no browser (reply 5, condition b)
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],
