@@ -237,6 +237,9 @@ and the date. The commit log is the record of every change.
   (a stack trace) followed it.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
+- An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
+  notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
+  contents, and the notes were drawn over the contents.
 
 ## 0.5.1 — 2026-12-15
 
