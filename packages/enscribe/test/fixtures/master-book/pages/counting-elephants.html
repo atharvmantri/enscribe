@@ -689,6 +689,10 @@ code {
   background: var(--enscribe-bg-code);
   border-radius: 3px;
   padding: 0.1em 0.35em;
+  /* Code too long for a line of its own breaks at the column's edge (RQ-INL-S3, #705). break-word, not anywhere:
+     it leaves a table column's narrowest width as it is, so a table's code is not broken and the table scrolls.
+     In a code block the lines are kept (white-space: pre), so this adds no break there. */
+  overflow-wrap: break-word;
 }
 
 pre {
