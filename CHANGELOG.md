@@ -10,9 +10,160 @@ gives it the version and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- A cross-reference is written `<xref @fig:cup>`, and in HTML `<emd-xref>`. `<ref>`, `<emd-ref>` and the setting
+  `ref-prefix-<kind>` stop working: `<ref @fig:cup>` gets the warning for a tag Enscribe does not know, and
+  `ref-prefix-fig` the warning for a setting it does not know. Write `<xref @fig:cup>` and `xref-prefix-fig` instead;
+  a search for `<ref` and `ref-prefix-` finds every place. On the page, a cross-reference is a link of the class
+  `xref` (`xref-error` for a missing target), its attributes are `data-xref-type` and `data-xref-format`, a missing
+  target prints `??xref: fig:none??`, and the kinds of message are `xref:target-not-found` and its kin.
+- A figure, table, equation, theorem, box or minipage is numbered when it has a label (`#fig:cup`), when numbering is
+  on for its kind (`<config number-figures />`), or when it carries `+numbered`. `-numbered` always wins. Before,
+  figures, tables, equations and theorems were numbered with nothing asked, even with no label, and a table with no
+  caption showed a bare "Table 1.". `<config number-equations number-figures number-tables number-theorems
+  number-definitions number-examples number-minipages />` gives the old numbering back.
+- The list of references holds only the works the document cites. Before, it listed every work in the bibliography
+  file. `<bibliography type=full>` lists them all; before, that setting did nothing.
+- Some headings have a new address. A title with accents or in another script keeps its letters (`#sec:résumé`,
+  before `#sec:r-sum`), and a numbered page with its contents list at the side drops the number (`#sec:results`,
+  before `#sec:1results`). An id you write yourself never changes. A link from elsewhere to such a heading needs its
+  address changed.
+- A backslash in `<code | …>` and the other tags that keep their words as typed is a plain backslash. Before, most
+  backslashes emptied the tag, and `\\`, `\|` and `\<` lost their backslash. If you doubled a backslash there, it now
+  shows twice.
+- `<config playground=… />` is gone, and a site that has it gets the warning for a setting Enscribe does not know.
+  Before, it drew an "Open in playground" link on each page. `<config editable />` gives every page its own editor
+  (see New).
+- A `<config>` setting given a word it does not take keeps its default, as its warning says. Before, a yes-or-no
+  setting such as `toc=yes` acted as on, `toc-location=Left` was read as `left`, and a wrong word for `strict-mode`
+  kept an earlier mode.
+- In the HTML Enscribe writes, a theorem's name is a `<theorem-name>` element inside its label, and `<theorem>` no
+  longer has `data-name`. A stylesheet or a script that read `data-name` needs changing.
+- For code that uses the library: the path `@enscribejs/enscribe/interpreter/plugins/ref-resolution` is now
+  `…/xref-resolution`, and the export `ENSCRIBE_CROSSREF_REGISTRY` is `ENSCRIBE_XREF_REGISTRY`. `readTableData`,
+  `parseTableData` and `buildTableBodyHast` are gone from `…/interpreter/handlers/table`, and so are
+  `ENSCRIBE_SOURCE_HANDLERS` and the shell writers' `headExtra` option.
+
 ### New
 
+- A page you can edit has three buttons: View, Edit and Side by side, on an article and on a book's chapter. Switching
+  does not load the page again, and the next page opens the same way. A change stays in the browser tab until the tab
+  is closed or the page is loaded again, and the page says "Changed here only". Before, a live page had an Edit/Read
+  button that loaded the page again and dropped a change, Write and Preview tabs, and a layout button.
+- Every page of a website can be edited in the reader's browser when the website's main file has `<config editable
+  />`. The build then publishes each page's source beside it, comments included, with the files it reads, and says so.
+- The editor colours the source as Enscribe reads it, so the colours and the page agree. A tag left open has a wavy
+  red line under it, and a tag Enscribe does not know a dotted one. Enscribe's own marks are one grey, your words keep
+  their strength, and code reads as code. A theme can set the editor's colours, with a light and a dark value each. A
+  code box marked `enscribe` on a page takes the same colours.
+- Every heading has an address, and a `#` beside it links to it. The sign shows when you point at the heading or reach
+  it with the keyboard, and always on a phone. `<config heading-links=false />` turns it off.
+- A picture's `width` sizes it on the page: `width=50%` is half the column, and `5cm` or `300px` is that length, never
+  wider than the column. `align=left`, `right` or `full-width` places it. Before, the page ignored both. A width the
+  page cannot read is named in the run.
+- A caption, title or theorem name written as a setting (`caption="…"`) holds what any text holds: mathematics,
+  emphasis, code, links, references, citations and notes. A `<caption>` written first inside a table, a drawing, a
+  diagram or a minipage is its caption, also on the same line as the rest. Before, Enscribe asked for `caption="…"`.
+- A dataset can be kept in a file: `<dataset #harvest src=harvest.csv />`.
+- `enscribe build` of a website takes `--site-url <address>`, where the site is published, and `--one-file <slug>`,
+  which writes that page a second time as one file whose links lead to the published site.
+- `<a … +download>` makes the browser save the linked file instead of opening it.
+- `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
+  `<emd-article>` or `<emd-book>`) and makes the same page as the same document written in `.emd`. In a browser,
+  `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- The class `.visually-hidden` hides words from the eye only, and a picture marked `.logo` is drawn light on a dark
+  page.
+- Importing a Quarto file reads its blocks as Quarto does. A block labelled `#fig-…`, `#tbl-…` or `#lst-…` becomes
+  the figure, table or listing it frames, and a reference to it shows its number. A callout becomes a box of its kind.
+  A code cell whose `#|` lines give a figure's label and caption becomes a numbered figure. A passage written only for
+  another output (`.content-visible when-format="pdf"`) is left out, and the run names it.
+- Importing a Quarto, R Markdown or Markdown file reads the LaTeX written in it as a LaTeX file is read: tables,
+  references, theorems and equations come in, and a `\label` inside `$$ … $$` labels its equation. Before, each piece
+  showed as a marker, and a reference to such an equation found nothing. A heading marked `{.appendix}` becomes an
+  appendix.
+- Importing an R Markdown file reads Quarto's forms as well (`::: {#fig-cup}`, `@fig-cup`, `@eq-own`), and pastes in
+  its child documents (`child="part.Rmd"`) where their chunk stood. Before, the figure came in unnumbered, the
+  references showed as missing citations, and a child's chunk came in as an empty listing.
+- Importing a Quarto or R Markdown file reads a caption or a title written as a setting (`fig-cap="A *cup*"`) as
+  Markdown, so its emphasis, mathematics and code come through. Before, the marks came in as typed.
+
 ### Changed
+
+- A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
+  label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
+- A theorem, lemma or other statement with no number prints its word: "Theorem." or "Theorem (Pythagoras).". Before,
+  it printed no word. A box, a remark or a proof with a label is numbered.
+- In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list
+  inside a note shows its numbers and its indent; before, it had neither.
+- Notes no longer disappear. Before, on a wide screen a note set in the margin hid all the others, and a chapter that
+  is a page of its own, or a book's cover, lacked the notes listed elsewhere.
+- A footnote, bold or code whose opening tag ends its line in the middle of a sentence holds the words up to its
+  closing tag. Before, it came out empty. Words written right after a block's closing tag on the same line are read as
+  a line is; before, their first character was lost.
+- Code written with opening and closing tags, such as `<code>a > b</code>`, works inside a footnote or any tag
+  written with a bar, when it closes on the same line. Before, the footnote ended at the code's first `>`.
+- Code and mathematics written by name (`<inline-code>`, `<inline-math>`, `<display-math>`) show. Before, they left
+  an empty place on the page and in exports. A tag that runs over three or more lines inside a sentence no longer
+  stops the whole document.
+- A value after `=` can begin with `-`, `+` or `@` without quotes, as in `href=-notes.pdf`. Before, the link or the
+  picture was lost and nothing was said.
+- A heading written `<# … #>` can hold mathematics, code or another tag in its title. Before, it showed a tag error.
+- The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
+  id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
+  named in the run, and the code still shows.
+- A table that loads a file takes its format from the file's ending (`.csv`, `.tsv`, `.json`, `.yaml`). Before,
+  `<table src=yields.csv />` drew an empty table and said nothing. A value in quotes can hold a comma, a line break or
+  a doubled quote; before, a line break started a new row. A row with more or fewer values than the header row is
+  shown as written, with a warning. Each problem with a table's data is said under the table and in the terminal.
+- Every warning about a missing picture, dataset or file is printed in the terminal too. Before, some were marked on
+  the page only. A warning about something inside a tag, a setting, a table row or a library entry names its own line
+  and column in the file. Before, it named the tag's line, or counted from the tag.
+- On a website, a heading opened by its address stands below the top bar in a window 900 pixels wide or more, and in
+  a narrower window the bar scrolls away. Before, the bar could cover the heading. The settings button is a gear that
+  reads clearly at its size.
+- A built website links only the icons its `assets` folder has, copies a link in that folder as the file it points
+  to, and names a link that points to nothing. A page shared elsewhere shows the site's own picture only when the
+  build has `--site-url` and the site has `assets/icon-512.png`. Before, it showed Enscribe's logo. A website that
+  does not ask for the editor no longer carries four files that no page used (4.1 MB).
+- In the editor, printing prints the page with your last change, without the buttons. A book with a missing chapter
+  file can be edited; before, the editor showed only an error. A book opened live draws its diagrams and its music;
+  before, it showed their source.
+- `enscribe lift` and `enscribe lower` write a code block as `` <``` python | `` with its code on the lines after it,
+  write a tag's `|` only where it is needed, and print the warnings a render prints. `enscribe lower` writes a link
+  with its address first (`<a https://example.org | words>`). Before, they wrote a Markdown fence, `href=`, a `|`
+  whenever the words held one, and no warnings.
+- `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
+  pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
+  Before, `render` could overwrite a file outside the folder.
+- `enscribe import --from docx` (or `latex`, `quarto`, `rmarkdown`, in any case) reads the file as its ending would.
+  Before, a Word file read this way lost its citations, and `--from quarto` stopped.
+- Importing a LaTeX file brings in tables and pictures in `\resizebox`, `\scalebox`, `\rotatebox` or `\adjustbox`,
+  `table*`, `sidewaystable`, `wraptable`, `wrapfigure` and `sidewaysfigure`, tables with `\cline` or `\cmidrule`, and
+  `longtable`, with their captions and references. Before, some lost their caption or vanished. A heading across the
+  columns, a year or a cell in brackets after `\addlinespace` or `\hdashline` comes in; before, it was lost. A table whose rows stand in a file of their own (`\input{rows}`) comes in whole; before, only its
+  heading and one row came in. `\input chapter1` without braces is read, a web address with `%`, `&` or between two
+  signs (`\url|…|`) no longer breaks a table or stops the import, and a centred picture comes in once.
+- Importing a LaTeX file writes one `<config>` line that numbers its equations, figures, tables and theorems as LaTeX
+  does, and gives a picture whose width is a share of the line (`.5\linewidth`) that share of the column. A Quarto or
+  R Markdown file's import no longer writes `number-…=labeled`; a document that has them needs no change.
+- An import keeps what a figure holds besides its picture (a table, code, words, panels) inside the figure, keeps every
+  picture of a figure made of several, and keeps the mathematics and emphasis of a table's caption and a theorem's
+  name. Before, these came in after the figure, only the first picture was kept, and only the words of a caption came
+  in.
+- An R Markdown chunk or a Quarto cell with a caption is a figure, whatever its name. A caption written as R code
+  gives the figure its number and no caption, and the run says so. A chunk or a cell whose options hide its picture
+  (`eval=FALSE`, `include: false`, `fig-show: hide` and their kin) stays a listing, so later figures keep their
+  numbers.
+- Importing a file that asks for every work (`nocite: "@*"`, `\nocite{*}`), or a JATS article whose list holds works
+  its text does not cite, gives `<bibliography type=full>`, and exporting gives the same request back.
+- Importing a JATS file numbers an item whose `<label>` holds a number ("Figure 1", "(A.1)"), with an id or without.
+- An import says more about what it leaves out: what a left-out LaTeX command held (up to 80 characters), a
+  `\footnotetext` whose words Pandoc drops, a Word file's heading numbers and the words lost with a text box in a
+  table's cell or a note, a picture in PDF, EPS or PS (with EMF and WMF), with what to do about it, and the files a
+  LaTeX paper reads in when Pandoc stops on it.
+- Exporting to Quarto or LaTeX writes the width the page shows, keeps the language of a one-line code written with the
+  code sign, and writes a theorem's name as the first heading inside its block. Before, a width went into the file as
+  typed, the language was lost, and the name went into `name=` as plain words. Exporting to JATS writes the code of a
+  Markdown fence and the rows of a table that loads a file or is written in JSON or YAML; before, both were missing.
 
 ## 0.5.1 — 2026-12-15
 
