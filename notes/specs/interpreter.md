@@ -891,6 +891,20 @@ these nodes use `.content`.
 
 **Purpose:** Parse BibTeX, CSL-JSON or RIS citation data from `<data>/<library>`
 nodes, and store a citation-js `Cite` instance in `file.data.enscribeCitations`.
+
+**Which citation-js.** One module loads it, `lib/citation-js.js`: citation-js's core and the
+four plugins Enscribe reads and writes with, BibTeX (and BibLaTeX, which the LaTeX export
+writes), RIS, BibJSON and CSL. Every module of Enscribe that asks citation-js imports it from
+there: the library's reading and the styles' register (`lib/citation-styles.js`, which asks the
+register `styles`); the formatting of citations and lists receives the `Cite` instance the
+reading made. A test holds that no other module names `@citation-js/`. Its auto-detect knows
+BibTeX, BibLaTeX, BibTXT, RIS, BibJSON and CSL-JSON. A DOI or a Wikidata id written as a
+library's text is not fetched from the web: no reader for it is loaded, so citation-js does not
+recognize it, and the library is said as one that could not be read (`parse failed: This
+format is not supported or recognized`; a web address written as the text says `No synchronous
+parser found for @else/url`; reply 36 to session 39, question 2). citation-js fetches nothing,
+because no reader that fetches is loaded; a library's `src` is read by Enscribe's own reader
+(`lib/named-files.js`).
 In `enscribeInterpreter`, `buildCitationIndex` is called directly at step 5 by the
 anonymous `enscribeDataIndexes` plugin, which also runs `buildAssetIndex` from the same
 `<data>` harvest — not through `this.use(enscribeLibraryLoad)`. The exported
@@ -1510,7 +1524,7 @@ importer's; tries four sources in order):
 - All keys missing → one `__cite-error` with `kwargs.keys`.
 - Mixed → `[__cite-marker, __cite-error]` (both visible in output).
 
-Citation-js `format('citation', ...)` is called with `template: style`,
+Citation-js `format('citation', ...)` is called with `style`,
 `format: 'html'`, `lang: 'en-US'`, and as `entry` the found keys — or, when an item
 carries a locator, a prefix or a suffix, one citeproc citation item per key
 (`{id, locator, label, prefix, suffix}`). The suffix is passed as the reader returned
@@ -1620,7 +1634,7 @@ keeps it in its book-part, and this plugin fills it with the references that
 chapter cites (`master-document.md` §Citations).
 
 **HTML generation:** citation-js `format('bibliography', ...)` with
-`template: style`, `format: 'html'`, `lang: 'en-US'`. Each `.csl-entry` div
+`style`, `format: 'html'`, `lang: 'en-US'`. Each `.csl-entry` div
 gets `id="ref-{KEY}"` injected alongside its existing `data-csl-entry-id`
 attribute. This gives the hover-preview JavaScript something to look up via
 `document.getElementById('ref-KEY')`.

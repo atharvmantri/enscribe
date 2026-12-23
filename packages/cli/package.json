@@ -24,7 +24,7 @@
   "author": "Ariel Balter <ariel@arielbalter.com>",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "bin": {
     "enscribe": "bin/enscribe.js"

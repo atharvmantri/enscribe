@@ -12,13 +12,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Cite from 'citation-js';
+import { Cite, plugins } from '../src/interpreter/lib/citation-js.js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles } from '../src/interpreter/lib/citation-styles.js';
 import { CONFIG_OPTIONS_DOC } from '../src/interpreter/lib/config-options-doc.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 
-const register = () => Cite.plugins.config.get('@csl').templates;
+const register = () => plugins.config.get('@csl').styles;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
@@ -45,7 +45,7 @@ test('the default style is apa, the style citation-js shows when no style is nam
   assert.equal(DEFAULT_CITATION_STYLE, 'apa');
   const cite = new Cite([{ id: 'w', type: 'book', title: 'T', author: [{ family: 'Ward', given: 'Ann' }], issued: { 'date-parts': [[2021]] } }]);
   const unnamed = cite.format('citation', { entry: ['w'], format: 'html', lang: 'en-US' });
-  assert.equal(cite.format('citation', { entry: ['w'], template: DEFAULT_CITATION_STYLE, format: 'html', lang: 'en-US' }), unnamed);
+  assert.equal(cite.format('citation', { entry: ['w'], style: DEFAULT_CITATION_STYLE, format: 'html', lang: 'en-US' }), unnamed);
 });
 
 test('the styles are asked of citation-js: the list is its register\'s, and a style added to the register is a style', () => {

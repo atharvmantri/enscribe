@@ -284,8 +284,8 @@ and `<!-- END generated: comparison -->`:
   slides sideways, and the words above it say so;
 - under it, for each need, a heading with an address (`cmp-` and the need's id), and a table of three
   columns: the tool, its grade in words, and its reason with its source and the date. Enscribe's
-  reason names its row of "What Works Today" and links that page. A link to a place on another page
-  has no form yet (`spec-internal-links.md`), so the words name the row.
+  reason names its row of "What Works Today" in words, and links the row itself,
+  `<a what-works#ww-… | What Works Today>` (`spec-internal-links.md`, "A link to a place").
 
 **The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
 commit, with no network, it holds that:
@@ -404,8 +404,9 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
     engine holds, the generator reads that list: the `<config>` reference from
     `config-options-doc.js` (rule 9), the math environments from `core/math-environments.js`,
     in the `<xref>` section of both reference surfaces, "The word each kind prints" from
-    `core/xref-prefixes.js` (#559), and the chapter "What Markdown works" from the rows of
-    `core/markdown-forms.js` (#817). A spec points to the page or the module instead of copying
+    `core/xref-prefixes.js` (#559), and the chapter "What Markdown works" and every line that names an element's
+    Markdown form (the Registers lists' "Markdown:", the eHTML vocabulary's "Produced by", the Authoring Guide's
+    "Compiles to") from the rows of `core/markdown-forms.js` (#817; `idioms.md`, "The rows"). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
 
 11. **An element's entry can be referred to from another page.** Each element's section in the

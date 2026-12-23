@@ -17,7 +17,7 @@ kwarg. Browsers show the expansion in a hover tooltip.>
 
 <# #ag-b | <`<b>`> #>
 
-Compiles to eHTML <`<b>`>; markdown <`**…**`>.
+Compiles to eHTML <`<b>`>; markdown <`**bold**`> or <`__bold__`>.
 
 <code #code:ag-b-1 language=enscribe>
 The keyword <b type=keyword | recursion> is fundamental.
@@ -45,7 +45,7 @@ tag. \<em\> is reached only by the explicit form.>
 
 <# #ag-i | <`<i>`> #>
 
-Compiles to eHTML <`<i>`>; markdown <`*…*`> (or <`_…_`>).
+Compiles to eHTML <`<i>`>; markdown <`*slanted*`> or <`_slanted_`>.
 
 <code #code:ag-i-1 language=enscribe>
 The species is <i type=taxonomic | Loxodonta africana>.
@@ -105,7 +105,7 @@ display artifact); \<output\> is the result of a computation
 
 <# #ag-s | <`<s>`> #>
 
-Compiles to eHTML <`<s>`>; markdown <`~~…~~`>.
+Compiles to eHTML <`<s>`>; markdown <`~~struck~~`>.
 
 <code #code:ag-s-1 language=enscribe>
 The price is ~~\$50~~ now \$40.

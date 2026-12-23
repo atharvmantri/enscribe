@@ -4,10 +4,10 @@
 // of CSL styles, the one place that knows. The pipeline's warned-default guard (plugins/library-load.js), the settings
 // gear's picker (lib/config-options-doc.js) and the export's choice of style (cli pandoc-export.js) all ask here.
 
-import Cite from 'citation-js';
+import { plugins } from './citation-js.js';
 
-/** citation-js's register of CSL styles (plugin-csl's `templates`). */
-const styles = () => Cite.plugins.config.get('@csl').templates;
+/** citation-js's register of CSL styles (plugin-csl's `styles`). */
+const styles = () => plugins.config.get('@csl').styles;
 
 /**
  * The style citation-js shows when no style is named, by its true name: every page with no style set shows it

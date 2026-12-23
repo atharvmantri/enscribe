@@ -2,7 +2,8 @@
 // the shape build-coverage.mjs / predicate-harness.mjs consume.
 //
 // THE SOURCE OF TRUTH IS spec-data.generated.json, produced by gen-spec-data.mjs
-// by PARSING notes/specs/{render-quality,tag-forms-reference,idioms}.md. This file
+// by PARSING notes/specs/{render-quality,tag-forms-reference}.md and reading the rows
+// of Markdown forms (src/core/markdown-forms.js). This file
 // used to be a hand-transcription that could silently drift from the specs (the
 // exact failure #5 exists to prevent); it is now a thin loader. The generated JSON
 // is kept honest by the drift check in spec-data.test.js (regenerate + diff). The

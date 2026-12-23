@@ -20,7 +20,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
-import { pageSlugOf } from '@enscribejs/enscribe/interpreter/handlers/a';
+import { pagePlaceOf } from '@enscribejs/enscribe/interpreter/handlers/a';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { gfmToMarkdown } from 'mdast-util-gfm';
 import { pageAddresses } from '../packages/cli/src/static-website.js';
@@ -85,8 +85,9 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
     });
   }
 
-  // A link: to a page of the site, a reference link; to an address with a scheme, as written; to an address
-  // relative to the home page, that address made whole against the home page's on the site. A note in its words
+  // A link: to a page of the site, a reference link; to a place on a page of the site (`<a page#place>`), the page's
+  // address on the site with the place after it, which a reference link cannot carry; to an address with a scheme, as
+  // written; to an address relative to the home page, that address made whole against the home page's on the site. A note in its words
   // stands after it, where the site shows it (idioms.md), since GitHub does not take a footnote inside a link.
   function link(n) {
     const href = n.kwargs?.href;
@@ -96,11 +97,14 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
     const words = all.filter((w) => w.type !== 'footnoteReference');
     const after = all.filter((w) => w.type === 'footnoteReference');
     if (words.length === 0) refuse(`a link with no words (to ${href}): give it its words`);
-    const slug = pageSlugOf(href);
+    const target = pagePlaceOf(href);
+    const slug = target?.slug ?? null;
     if (slug != null && !addressOf.has(slug)) refuse(`a link to "${slug}", which names no page of the site`);
-    const node = slug != null
-      ? { type: 'linkReference', identifier: slug, label: slug, referenceType: 'full', children: words }
-      : { type: 'link', url: HAS_SCHEME.test(href) ? href : new URL(href, homeAddress).href, title: null, children: words };
+    const node = slug == null
+      ? { type: 'link', url: HAS_SCHEME.test(href) ? href : new URL(href, homeAddress).href, title: null, children: words }
+      : target.place == null
+        ? { type: 'linkReference', identifier: slug, label: slug, referenceType: 'full', children: words }
+        : { type: 'link', url: `${addressOf.get(slug)}#${target.place}`, title: null, children: words };
     return [node, ...after];
   }
 

@@ -245,6 +245,19 @@ resolves each marker against the site's slug → page map:
 The `<a {slug}>` form, the slug-source tiers, and the degrade marker are owned by
 `spec-internal-links.md`; this section describes the website path's use of them.
 
+**Places** (`spec-internal-links.md`, "A link to a place"; reply 16 to session 41). Phase 1, which numbers every page,
+also harvests each page's places: the ids and the heading addresses of its numbered tree, which the run that numbers
+the page has learned (compose-site.js reads them; a book's are each on the chapter page that holds them, the cover's
+before the first chapter). The site keeps them by page, each place → the page (or chapter page) it renders on
+(`sitePlacesOf`). Phase 2 gives them to every page it renders, beside the read-through registry. A link
+`<a page#place>` resolves its page as above and keeps `#place`, on the chapter page of a book that holds it. A link
+`<a href=#place>` to a place another page holds is rewritten to that page by the one cross-page resolver
+(`rewriteCrossPageHrefs`), which asks `siteOwnerOf`, in the order `spec-internal-links.md` gives ("Where it
+lands"): an id this page's author wrote, an id another page's author wrote (the cross-reference registry's owner
+first), an address this page made from a heading's words, an address another page made. Both surfaces ask it; the live one, and a built page's editor,
+which reads the places from the site's references file (`enscribe-references.json`, its `places`). A link to a place
+that its page does not hold, or that no page holds, warns once for each link, and still goes to the page (or stays).
+
 ## The routing invariant (all multi-page projections)
 
 *(Decided 2026-07-11 with the transclusion model — `notes/specs/master-document.md` §Transclusion,

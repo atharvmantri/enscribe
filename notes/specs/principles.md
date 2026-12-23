@@ -138,6 +138,13 @@ Enscribe does not re-implement what existing parsers already do well. Wherever a
 
 See `notes/specs/idioms.md` for the full statement of this principle including its two-layer form.
 
+**A command prints only Enscribe's lines.** When a package Enscribe uses makes Node print a warning, the fix is where
+that package is asked for, never a switch that silences Node (#738; Ariel, 15 December). Node's two lines about
+`punycode` came from the old fetching program of citation-js 0.7's core; citation-js 0.9's core has none, and the
+Node floor (`engines.node` in the root `package.json`) is the Node it and jsdom 28 need. citation-js is loaded as its
+core and the plugins Enscribe reads and writes with (`interpreter.md` §3.5): its readers of DOIs and Wikidata ids,
+which fetch from the web, are not, so that nothing is fetched while a page is made (reply 36 to session 39).
+
 ## The spec-first principle
 
 When implementation reveals a question that the existing specs don't answer, the spec is updated before coding. Ambiguity buried in code is expensive. Ambiguity surfaced in specs is cheap.

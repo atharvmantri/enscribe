@@ -166,8 +166,11 @@ The fragment identifier points at an element with the corresponding id.
 
 - An absolute URL (`https://example.com`).
 - A relative URL (`./docs/guide.html`).
-- A fragment identifier (`#section-id`) pointing at an element in the current document.
+- A fragment identifier (`#section-id`) pointing at a place: an element with that id, or a heading's address. On a website, a place that another page holds takes the reader to that page; in a book cut into pages, a place in another chapter takes the reader to that chapter's page.
+- A page of a website, by its name (`<a install | the install page>`), or a place on it (`<a install#sec:windows | the Windows steps>`), which takes the reader to the page and then to the place.
 - A `mailto:` link (`mailto:author@example.com`).
+
+When no page holds the place a link names, the link still goes to its page, and the build says so once for each such link: "the link to `#sec:windows` (on the page `install`) finds no such place" (`notes/specs/spec-internal-links.md`, "A link to a place").
 
 `target` controls how the link opens. `_blank` opens in a new tab. Other values are rare.
 
