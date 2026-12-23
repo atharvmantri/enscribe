@@ -29,8 +29,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { PREDICATES } from './spec-data.mjs';
-import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
-import { STATEMENT_LABELS } from '../../src/interpreter/handlers/theorem.js';
+import { EXHIBIT_LABELS, labelElementOf } from '../../src/interpreter/lib/frameable.js';
+import { STATEMENT_LABELS, THEOREM_PREFIXES } from '../../src/interpreter/handlers/theorem.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -40,6 +40,8 @@ const RESULTS_PATH = join(__dirname, 'results.json');
 const CSS = readFileSync(CSS_PATH, 'utf8');
 // The page's element for the shorthand's <meta>, the title block (#878), as the vocabulary names it.
 const TITLE_BLOCK = VOCABULARY.meta.html_output.element;
+// Each statement kind the theorem handler labels, with the word its label prints and its label element.
+const STATEMENTS = [...THEOREM_PREFIXES].map(([kind, word]) => ({ kind, word, label: labelElementOf(word) }));
 
 // Known divergences: predicate id → bug id. When an S/M checker fails AND the
 // failure has been verified as a genuine spec-vs-output gap (not a bad checker),
@@ -179,8 +181,23 @@ const M_CHECKS = {
   // literal text (no <span> element), so it is no longer a generic-implicit inline tag.
   'RQ-INL-M2': (h) => ['b', 'i', 'u', 's', 'sub', 'sup', 'q', 'kbd', 'var', 'samp', 'output', 'code']
     .every((t) => new RegExp(`<${t}[\\s>]`).test(h)),
-  'RQ-THM-M1': (h) => /<span class="theorem-label">/.test(h) && /<span class="proof-label">/.test(h),
-  'RQ-THM-M2': (h) => /Theorem \d+\./.test(h) && /Theorem \d+ \(Pythagoras\)\./.test(h) && /Remark\./.test(h),
+  // A statement's first child is its label element, <{kind}-label> (#909: not a <span> with a class), in a page that
+  // holds a theorem and a proof.
+  'RQ-THM-M1': (h) => {
+    const opened = ({ kind }) => [...h.matchAll(new RegExp(`<${kind}(?:\\s[^>]*)?>`, 'g'))];
+    const present = STATEMENTS.filter((s) => opened(s).length);
+    return ['theorem', 'proof'].every((kind) => present.some((s) => s.kind === kind)) &&
+      present.every((s) => opened(s).every((m) => h.slice(m.index + m[0].length).match(/^\s*<([a-z-]+)>/)?.[1] === s.label));
+  },
+  // A statement's label prints its word, its number when it has one, and its name in parentheses when it has one:
+  // "Theorem 1.", "Theorem 1 (Name).", "Theorem.", "Theorem (Name)." (#836). The name stands in an element of its own,
+  // so the label's text is read with its tags taken out. The page holds at least one named statement.
+  'RQ-THM-M2': (h) => {
+    const labels = STATEMENTS.flatMap(({ word, label }) => [...h.matchAll(new RegExp(`<${label}>([\\s\\S]*?)</${label}>`, 'g'))]
+      .map((m) => ({ word, text: m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() })));
+    const form = (word) => new RegExp(`^${word}(?: [0-9A-Z]+(?:\\.[0-9A-Z]+)*)?(?: \\(.+\\))?\\.$`);
+    return labels.length > 0 && labels.some(({ text }) => / \(.+\)\.$/.test(text)) && labels.every(({ word, text }) => form(word).test(text));
+  },
   'RQ-MATH-M1': (h) => /<inline-math>/.test(h) && /katex/.test(h),
   // #543: a display renders <display-math> whatever its word or authored form — no element of its own.
   'RQ-MATH-M3': (h) => /<display-math[\s>]/.test(h) && !/<(math|align|cases|matrix|eqnarray)[\s>]/.test(h),
