@@ -141,6 +141,95 @@ import:
     to: fig[id]
     note: "Read as Quarto's row reads it (`quarto-cell-fig`), where `bookdown-figure-chunk` makes the chunk a figure, by its caption and its options that show the picture: that row alone decides whether a chunk is a figure (reply 61, #883). A chunk labelled `fig-…` with no caption stays a listing, as bookdown reads it: bookdown makes no figure of it, and numbers none, so a bookdown paper keeps bookdown's figure numbers. A Quarto-style `@fig-…` to such a chunk shows the missing-reference mark."
 
+  # ── bookdown's theorem blocks (#700; interchange.md, "What bookdown does before Pandoc"), read by their class, as the
+  # LaTeX table reads an environment's. The reader gives each block its id, the label bookdown refers to it by (`thm:pyth`),
+  # and writes the older chunk (```{theorem, pyth}```) as the block. proof, remark and solution are the Quarto table's rows.
+  - id: bookdown-theorem
+    from: Div.theorem
+    example: |-
+      ::: {.theorem #pyth name="Pythagoras"}
+      For a right triangle, the squares of the sides add up.
+      :::
+    disposition: maps
+    to: theorem[id][name]
+    note: "bookdown's block, and its older chunk, which the reader writes as the block (`fence_theorems()`): its id the label bookdown refers to it by (`thm:pyth`, renamed by the element it names), its name `name=`. bookdown numbers theorems by chapter or section; Enscribe counts theorem, lemma, corollary and proposition in one series (#528)."
+  - id: bookdown-lemma
+    from: Div.lemma
+    example: |-
+      ::: {.lemma #helper name="A helper"}
+      Every step is small.
+      :::
+    disposition: maps
+    to: lemma[id][name]
+  - id: bookdown-corollary
+    from: Div.corollary
+    example: |-
+      ::: {.corollary #next name="Next"}
+      The last step is small too.
+      :::
+    disposition: maps
+    to: corollary[id][name]
+  - id: bookdown-proposition
+    from: Div.proposition
+    example: |-
+      ::: {.proposition #half name="Half"}
+      Half of two is one.
+      :::
+    disposition: maps
+    to: proposition[id][name]
+  - id: bookdown-definition
+    from: Div.definition
+    example: |-
+      ::: {.definition #cup name="A cup"}
+      A cup holds coffee.
+      :::
+    disposition: maps
+    to: definition[id][name]
+  - id: bookdown-example
+    from: Div.example
+    example: |-
+      ::: {.example #mug name="A mug"}
+      A mug is a cup.
+      :::
+    disposition: maps
+    to: example[id][name]
+  - id: bookdown-conjecture
+    from: Div.conjecture
+    example: |-
+      ::: {.conjecture #guess}
+      Every cup cools.
+      :::
+    disposition: degrades
+    to: text
+    word: Conjecture
+    message: A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.
+    limit: language
+    note: "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word."
+  - id: bookdown-exercise
+    from: Div.exercise
+    example: |-
+      ::: {.exercise #try}
+      Every cup cools.
+      :::
+    disposition: degrades
+    to: text
+    word: Exercise
+    message: A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.
+    limit: language
+    note: "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word."
+  - id: bookdown-hypothesis
+    from: Div.hypothesis
+    example: |-
+      ::: {.hypothesis #warm}
+      Every cup cools.
+      :::
+    disposition: degrades
+    to: text
+    word: Hypothesis
+    message: A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.
+    limit: language
+    note: "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word."
+
   # ── The output format: whether it numbers the sections (`number_sections`, or the format's default).
   - id: output-number-sections
     from: Meta[key=output]

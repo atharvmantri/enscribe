@@ -2260,6 +2260,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `xref[format=number]` |
 | `CodeBlock.cell` | whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`, `fig.keep='none'`): whether the code draws a picture, or how many, cannot be known without running it | `fig` |
 | `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it | `fig[id]` |
+| `Div.theorem` |  | `theorem[id][name]` |
+| `Div.lemma` |  | `lemma[id][name]` |
+| `Div.corollary` |  | `corollary[id][name]` |
+| `Div.proposition` |  | `proposition[id][name]` |
+| `Div.definition` |  | `definition[id][name]` |
+| `Div.example` |  | `example[id][name]` |
 </table>
 
 <b | Comes across changed (degrades)>
@@ -2268,6 +2274,9 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | R Markdown | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `xref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+| `Div.conjecture` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Conjecture, without a number. (a limit of Enscribe) | each time |
+| `Div.exercise` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Exercise, without a number. (a limit of Enscribe) | each time |
+| `Div.hypothesis` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Hypothesis, without a number. (a limit of Enscribe) | each time |
 </table>
 
 <# Word #>
