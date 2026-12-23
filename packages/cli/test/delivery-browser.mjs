@@ -73,9 +73,11 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
     const chromium = driver.mod.chromium ?? driver.mod.default?.chromium;
     const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}), args, ...without });
     return {
-      // `phone` (#643): a phone's screen, where a finger touches and nothing hovers.
-      async page(offline, { phone = false } = {}) {
-        const context = await browser.newContext(phone ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } } : {});
+      // `phone` (#643): a phone's screen, where a finger touches and nothing hovers. `script: false`: the page's own
+      // scripts do not run, as in a browser with JavaScript turned off (a built file, ehtml-spelling.md); the test's
+      // `eval` still runs.
+      async page(offline, { phone = false, script = true } = {}) {
+        const context = await browser.newContext({ ...(phone ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } } : {}), ...(script ? {} : { javaScriptEnabled: false }) });
         if (offline) await context.setOffline(true);
         const p = await context.newPage();
         return {
@@ -107,9 +109,10 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
   const launch = driver.mod.launch ?? driver.mod.default?.launch;
   const browser = await launch({ headless: 'new', ...(executablePath ? { executablePath } : {}), args, ...without });
   return {
-    async page(offline, { phone = false } = {}) {
+    async page(offline, { phone = false, script = true } = {}) {
       const p = await browser.newPage();
       if (phone) await p.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true });
+      if (!script) await p.setJavaScriptEnabled(false);
       if (offline) await p.setOfflineMode(true);
       return {
         goto: (url) => p.goto(url, { waitUntil: 'load' }),

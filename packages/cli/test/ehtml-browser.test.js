@@ -13,6 +13,17 @@
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
 //      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`.
 //
+// The built file (ehtml-spelling.md, "A built file" and "When the library runs on a built file"; built-file design
+// note 1, sections 4 and 5; reply 7):
+//
+//   e. `enscribe build tea.html` writes the built file: the author's root, with its compartments written in. With
+//      JavaScript off, it shows the words the page built from tea.emd shows;
+//   f. the library on the built file takes it over: after the page has loaded, the library runs, and nothing in the
+//      page or in any compartment is written again, and no element moves;
+//   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
+//      words of a tag whose words a reader never sees as written (each tag whose file declares `html_words`), and
+//      draws the others.
+//
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
 
@@ -46,6 +57,37 @@ function withLibrary(name) {
     '<script>window.emd = enscribe.defineElements({ stylesheet: "default.css", katexCss: "katex/katex.min.css" });</script>',
   ].join('\n');
   return page.replace('</body>', `${load}\n</body>`);
+}
+
+/**
+ * A built file, with a script that waits for the page to load, notes where every element stands (through
+ * compartments) and watches the page and every compartment, then runs the library and says what it changed.
+ */
+function withTakeover(page) {
+  const script = `<script>
+const everyElement = () => { const out = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.localName === 'script') continue; out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document); return out; };
+const where = () => everyElement().map((el) => { const r = el.getBoundingClientRect(); return [el.localName, r.x, r.y, r.width, r.height].join(' '); });
+window.addEventListener('load', () => {
+  const before = where();
+  const s = document.createElement('script');
+  s.src = 'enscribe.browser.global.js';
+  document.body.append(s);
+  // Watched from here on: the library's script is in the page already.
+  const changed = [];
+  const watch = (root) => new MutationObserver((records) => changed.push(...records.map((r) => r.type + ' ' + (r.target.localName ?? '#text')))).observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+  watch(document.documentElement);
+  for (const el of everyElement()) if (el.shadowRoot) watch(el.shadowRoot);
+  const compartments = everyElement().filter((el) => el.shadowRoot).length;
+  s.onload = () => {
+    const emd = enscribe.defineElements({ stylesheet: 'default.css', katexCss: 'katex/katex.min.css' });
+    emd.whenRead().then(() => setTimeout(() => {
+      const after = where();
+      window.taken = { compartments, elements: after.length, moved: after.filter((x, i) => x !== before[i]).length + Math.abs(after.length - before.length), changes: changed.length, changed: changed.slice(0, 8) };
+    }, 50));
+  };
+});
+</script>`;
+  return page.replace('</body>', `${script}\n</body>`);
 }
 
 /** In the page: a root's words as the browser shows them, through compartments and slots. */
@@ -116,6 +158,10 @@ export async function run_tests() {
     writeFileSync(join(dir, 'typo.html'), withLibrary('tea-typo.html'));
     const built = cli(['build', join(EHTML, 'tea.emd'), '-o', join(dir, 'built.html'), '--quiet'], { stdout: { write() {} }, stderr: { write() {} } });
     assert.equal(built, 0, 'enscribe build tea.emd');
+    const builtFile = cli(['build', join(EHTML, 'tea.html'), '-o', join(dir, 'tea.built.html'), '--quiet'], { stdout: { write() {} }, stderr: { write() {} } });
+    assert.equal(builtFile, 0, 'enscribe build tea.html');
+    writeFileSync(join(dir, 'takeover.html'), withTakeover(readFileSync(join(dir, 'tea.built.html'), 'utf8')));
+    writeFileSync(join(dir, 'unread.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8').replace('</head>', '<link rel="stylesheet" href="default.css">\n</head>'));
 
     server = await serve(dir);
     const base = `http://127.0.0.1:${server.address().port}`;
@@ -195,6 +241,47 @@ export async function run_tests() {
     assert.ok(aboutTypo[0].text.startsWith(`<${ref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);
     assert.ok(aboutTypo[0].element?.startsWith(`<${ref} `), `the warning hands the element to the console: ${aboutTypo[0].element}`);
     console.log(`PASS: in a browser, a broken reference's message names the tag as written and hands the element to the console: "${aboutTypo[0].text}"`);
+
+    // e. The built file, with JavaScript off, shows the words the page built from tea.emd shows.
+    const off = await browser.page(false, { script: false });
+    await off.goto(`${base}/tea.built.html`);
+    const written = await off.eval((name) => ({
+      root: Boolean(document.querySelector(name)),
+      compartments: [...document.querySelectorAll('*')].filter((el) => el.shadowRoot).length,
+      scripts: document.querySelectorAll('script').length,
+    }), root);
+    assert.ok(written.root && written.compartments > 0, `enscribe build tea.html writes the author's root with its compartments written in: ${JSON.stringify(written)}`);
+    assert.equal(written.scripts, 0, 'a built file holds no script');
+    const wordsOff = await off.eval(wordsShown, root);
+    if (wordsOff !== wordsB) {
+      const a = wordsOff.split(' ');
+      const b = wordsB.split(' ');
+      const at = a.findIndex((w, i) => w !== b[i]);
+      assert.fail(`the built file with JavaScript off shows other words than the built page, from word ${at}:\n  built file: …${a.slice(Math.max(0, at - 8), at + 12).join(' ')}\n  built page: …${b.slice(Math.max(0, at - 8), at + 12).join(' ')}`);
+    }
+    console.log(`PASS: the built file of tea.html, with JavaScript off, shows the words the page built from tea.emd shows (${wordsOff.split(' ').length} words, ${written.compartments} compartments)`);
+
+    // f. The library takes the built file over: nothing written again, nothing moved.
+    const takeover = await browser.page(false);
+    await takeover.goto(`${base}/takeover.html`);
+    const took = await takeover.eval(() => new Promise((resolve) => { const wait = () => (window.taken ? resolve(window.taken) : setTimeout(wait, 50)); wait(); }));
+    assert.equal(took.changes, 0, `the library wrote nothing again on the built file: ${JSON.stringify(took.changed)}`);
+    assert.equal(took.moved, 0, `no element moved when the library took the built file over (${took.moved} of ${took.elements})`);
+    console.log(`PASS: the library takes the built file over: of ${took.compartments} compartments none is written again, and none of ${took.elements} elements moves`);
+
+    // g. Before the library runs, the tags of html_words are not drawn; the other words are.
+    const hidden = Object.values(VOCABULARY).filter((entry) => entry.html_words && entry.html_name).map((entry) => entry.html_name);
+    const unread = await browser.page(false);
+    await unread.goto(`${base}/unread.html`);
+    const drawn = await unread.eval((names, name) => {
+      const isDrawn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].some((x) => x.width > 0 && x.height > 0); };
+      const tags = [...document.querySelectorAll(names.join(','))];
+      return { tags: tags.length, drawn: tags.filter(isDrawn).map((el) => el.localName), rootDrawn: isDrawn(document.querySelector(name)) };
+    }, [...new Set(hidden)], root);
+    assert.ok(drawn.tags > 0, 'tea.html holds tags whose words a reader never sees as written');
+    assert.deepEqual(drawn.drawn, [], `before the library runs, these tags are drawn: ${drawn.drawn.join(', ')}`);
+    assert.ok(drawn.rootDrawn, 'the other words are drawn');
+    console.log(`PASS: before the library runs, none of the ${drawn.tags} tags of tea.html whose words a reader never sees as written is drawn, and the other words are`);
   } finally {
     await browser?.close();
     server?.close();
