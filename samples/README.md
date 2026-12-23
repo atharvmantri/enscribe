@@ -4,7 +4,7 @@ The papers in this folder were written and published by other authors. Enscribe'
 
 **The MIT licence of this repository does not cover this folder.** Each paper keeps its own licence, named below.
 
-No test reads this folder, and no package published to npm holds it.
+No test reads a paper in this folder as a test input, and no package published to npm holds it. `docs:check` imports each paper again, to check that its docs page is fresh.
 
 ## longevity
 
@@ -14,4 +14,4 @@ No test reads this folder, and no package published to npm holds it.
 - **Made here, each by a command:**
   - `source/RJ-2025-034.Rmd.pandoc.json`, Pandoc's tree of the paper: `node packages/cli/test/make-pandoc-trees.mjs samples/longevity/source/RJ-2025-034.Rmd`.
   - `paper.emd`, what `enscribe import --emd` writes from that tree: `node scripts/gen-samples.mjs`.
-  - `first-page.png`, the published PDF's first page, converted to a picture, and `after.png`, the first screen of Enscribe's page: `node scripts/gen-samples.mjs --pictures`.
+  - The docs page's two pictures, beside it in `docs-source/sample-longevity/`: `first-page.png`, the published PDF's first page, converted to a picture, and `after.png`, the first screen of Enscribe's page: `node scripts/gen-samples.mjs --pictures`.
