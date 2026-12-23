@@ -99,7 +99,8 @@ export function createEnscribeTagHandler(opts = {}) {
   // handler, browser callers that bypass the compiler), the console fallback
   // stands, so no caller loses the signal.
   const say = (text, node, ruleId) => {
-    if (opts.file?.message) opts.file.message(text, node?.position ?? undefined, `enscribe:${ruleId}`);
+    // The node, not only its place: a message names the tree node it is about (ehtml-spelling.md, "Messages").
+    if (opts.file?.message) opts.file.message(text, node ?? undefined, `enscribe:${ruleId}`);
     else return false;
     return true;
   };

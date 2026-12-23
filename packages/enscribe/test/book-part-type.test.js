@@ -69,4 +69,19 @@ export async function run() {
     }
     console.log('PASS: #243 — book-part-type validator accepts exactly the 12 vocab type.values');
   }
+
+  // ── each kind's short name in a book (ehtml-spelling.md, "A book's parts"): the gate reads the names from
+  //    `book-part.md`'s `shorthand_expansions`, so every name there, colophon included, makes a book part of its
+  //    kind. ──
+  {
+    const names = (VOCABULARY['book-part'].shorthand_expansions ?? []).map((e) => e.shorthand);
+    assert.ok(names.includes('colophon'), 'colophon has a short name');
+    for (const name of names) {
+      const src = ['<meta type=book>', '<title | B>', '</meta>', '', `<${name} | A ${name}>`, '', 'Set in Georgia.'].join('\n');
+      const { html, messages } = render(src);
+      assert.ok(html.includes(`book-part-type="${name}"`), `<${name} | …> in a book makes a book part of type ${name}`);
+      assert.ok(!messages.some((m) => /unknown tag/.test(m)), `<${name}> is not an unknown tag in a book`);
+    }
+    console.log(`PASS: each of the ${names.length} short names of a book part's kinds makes a book part of its kind (colophon included)`);
+  }
 }

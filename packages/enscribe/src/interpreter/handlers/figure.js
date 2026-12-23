@@ -94,6 +94,7 @@ export function figureHandler(state, node, vocab) {
   const wrapperProps = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
   return renderFrameable({
+    node,
     kind: 'fig',
     bodyHast,
     wrapperEl: 'figure',  // HTML5-native; the canonical eHTML name is <fig>

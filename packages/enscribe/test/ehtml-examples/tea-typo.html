@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tea and temperature</title>
+</head>
+<body>
+<emd-article>
+  <emd-meta><emd-title>Tea and temperature</emd-title></emd-meta>
+  <emd-section id="sec:method">
+    <emd-title>Method</emd-title>
+    <p>We kept the water below <emd-inline-math>T &lt; 90</emd-inline-math> degrees.<emd-note>Measured with a probe thermometer.</emd-note>
+    The cup is shown in <emd-ref target="fig:cpu"></emd-ref>, as <emd-cite>@lee2020</emd-cite> suggests.</p>
+    <emd-fig id="fig:cup" src="cup.png">
+      <emd-caption>A cup of <i>green</i> tea.</emd-caption>
+    </emd-fig>
+    <emd-table id="tab:steep">
+      <emd-caption>Steeping times.</emd-caption>
+      <table>
+        <tr><th>Tea</th><th>Minutes</th></tr>
+        <tr><td>Green</td><td>2</td></tr>
+        <tr><td>Black</td><td>4</td></tr>
+      </table>
+    </emd-table>
+    <emd-theorem id="thm:cool">
+      <emd-name>Cooling</emd-name>
+      <p>A cup at <emd-inline-math>T_0</emd-inline-math> cools as <emd-inline-math>T(t) = T_a + (T_0 - T_a)\,e^{-kt}</emd-inline-math>.</p>
+    </emd-theorem>
+  </emd-section>
+  <emd-data>
+    <emd-library format="bibtex">
+@article{lee2020, author={Lee, Ana}, title={Steeping and heat}, journal={Journal of Tea}, year={2020}}
+</emd-library>
+  </emd-data>
+</emd-article>
+</body>
+</html>

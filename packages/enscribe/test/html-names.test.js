@@ -44,6 +44,15 @@ export function run() {
       assert.ok(el.querySelector('i'), `<${key}>: the parser moves a tag out of <${name}>`);
     }
   }
+  // A book part's kinds (ehtml-spelling.md, "A book's parts"): each HTML name under `book-part`'s
+  // `shorthand_expansions` is a custom element name a paragraph keeps, as every emd- name is.
+  for (const { shorthand, html_name: name } of VOCABULARY['book-part'].shorthand_expansions ?? []) {
+    if (name === undefined) continue;
+    own++;
+    assert.equal(document.createElement(name).constructor.name, 'HTMLElement', `book part ${shorthand}: "${name}" is not a valid custom element name`);
+    const p = JSDOM.fragment(`<p>one<${name}>two<i>three</i></${name}>four</p>`).firstChild;
+    assert.equal(p.textContent, 'onetwothreefour', `book part ${shorthand}: the parser moves words out of a paragraph holding <${name}>`);
+  }
   assert.ok(plain > 0 && own > 0, 'the vocabulary names tags both ways');
   console.log(`PASS: html_name — ${own} emd- names are custom element names a paragraph keeps; ${plain} plain names are HTML's own elements the parser keeps whole`);
 }

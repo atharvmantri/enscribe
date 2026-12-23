@@ -38,6 +38,7 @@ import { formatScopedNumber } from '../lib/scoped-number.js';
 import { convertChildren } from '../lib/ast-helpers.js';
 import { labelElementOf } from '../lib/frameable.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
+import { markMadeFrom } from '../../core/emd-from.js';
 
 // Tagname → display-prefix mapping. Title-Cased per the amsthm
 // convention ("Theorem 1.", "Lemma 2.", etc.). Exported: the LaTeX export declares each
@@ -80,7 +81,7 @@ function statementLabel(state, node, prefix, number) {
   const nameHast = nameChild ? convertChildren(state, nameChild, Array.isArray(nameChild.content) ? nameChild.content : []) : [];
   const head = number == null ? prefix : `${prefix} ${number}`;
   const children = nameHast.length
-    ? [{ type: 'text', value: `${head} (` }, { type: 'element', tagName: `${node.tagname}-name`, properties: {}, children: nameHast }, { type: 'text', value: ').' }]
+    ? [{ type: 'text', value: `${head} (` }, markMadeFrom({ type: 'element', tagName: `${node.tagname}-name`, properties: {}, children: nameHast }, nameChild), { type: 'text', value: ').' }]
     : [{ type: 'text', value: `${head}.` }];
   return { type: 'element', tagName: labelElementOf(prefix), properties: {}, children };
 }

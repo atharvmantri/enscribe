@@ -1,6 +1,7 @@
 ---
 semantic_role: cite
 html_name: emd-cite
+html_words: arguments
 category: citations-and-references
 source_position: inline
 semantic_family: quotation-and-sourcing

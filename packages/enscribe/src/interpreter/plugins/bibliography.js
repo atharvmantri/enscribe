@@ -31,6 +31,7 @@ import { isBookRegionTag } from '../lib/book-regions.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
 import { descendCarried } from '../../core/walkers/cell-descent.js';
+import { markMadeFrom } from '../../core/emd-from.js';
 
 // The bibliography heading override (#23) is emitted as a raw hast node
 // (cite.js bibliographyHandler), so author-supplied text is HTML-escaped to avoid
@@ -89,7 +90,7 @@ function makeBibliographyNode(headingHtml, { cite, style, cslById }, works, { ch
  */
 function replaceMarker(list, index, node) {
   const id = list[index]?.id;
-  list.splice(index, 1, id ? { ...node, id } : node);
+  list.splice(index, 1, ...markMadeFrom([id ? { ...node, id } : node], list[index]));   // the list carries its tag's link
 }
 
 // ─── Bibliography HTML generation ────────────────────────────────────────────

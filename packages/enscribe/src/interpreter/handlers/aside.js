@@ -46,6 +46,7 @@ export function asideHandler(state, node, vocab) {
   const wrapperProps = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
   return renderFrameable({
+    node,
     kind: 'aside',
     bodyHast,
     wrapperEl: 'aside',

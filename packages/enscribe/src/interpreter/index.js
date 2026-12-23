@@ -118,7 +118,8 @@ import { enscribeParser } from '../parser/index.js';
 import remarkRecursiveContent from '../parser/recursive-content.js';
 import remarkRecoverUnclosedTags, { recoverUnclosed } from './plugins/recover-unclosed-tags.js';
 import { FLOW_TAGNAMES, INLINE_TAGNAMES, languageParser } from './lib/content-model.js';
-import { toHast } from 'mdast-util-to-hast';
+import { toHast, defaultHandlers } from 'mdast-util-to-hast';
+import { marking, linkOf } from '../core/emd-from.js';
 import { toHtml } from 'hast-util-to-html';
 // #117: rehype-format, wrapped to be enscribe-inline-aware (it would otherwise treat custom
 // INLINE elements — inline-math, term — as block and insert render-changing whitespace around
@@ -185,7 +186,7 @@ import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 import { placeIn } from '../core/content-places.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
-import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
 // #318: the render-time `<a {slug}>` page-link resolver — a hast tree-pass run in the compiler (just
 // before serialization) when the website builder has injected a resolver on file.data. Imported for USE
@@ -910,7 +911,7 @@ export function enscribeRendering(options = {}) {
             // rule, not the fallback `message` class — the §8-spirit inventory found this producer
             // unnamed alongside ref-resolution. Latent (it fires only past MAX_MINIPAGE_DEPTH, which
             // the docs build never reaches), but named now so it never lands in the fallback bucket.
-            file.message(`minipage nesting exceeds the maximum depth (${MAX_MINIPAGE_DEPTH})`, node.position, 'minipage:nesting-too-deep');
+            file.message(`minipage nesting exceeds the maximum depth (${MAX_MINIPAGE_DEPTH})`, node, 'minipage:nesting-too-deep');
           }
           return;
         }
@@ -1247,7 +1248,11 @@ export function enscribeRendering(options = {}) {
     const loadedSources = file?.data?.[ENSCRIBE_LOADED_SOURCES] ?? null;
     const tagHandler = createEnscribeTagHandler({ assetsDir, showSource, loadedSources, file }); // #412: file → unknown-tag/handler-error warnings join the message stream
     const hast = toHast(tree, {
-      handlers: {
+      // Every handler, mdast's own included, gives HTML that carries the link of the node it was made from
+      // (core/emd-from.js; ehtml-spelling.md, "The link"). A tree read from the shorthand carries none, and the page
+      // writer never writes `data`, so the page is the same.
+      handlers: markingAll({
+        ...defaultHandlers,
         enscribeTag: tagHandler,
         // Author raw HTML: vocab tags pass through, non-vocab tags are escaped
         // to literal text (no HTML passthrough), and HTML comments are stripped.
@@ -1257,7 +1262,13 @@ export function enscribeRendering(options = {}) {
         // enscribeTagError nodes to render visibly at their source location.
         enscribeParseError: parseErrorHandler,
         enscribeTagError: tagErrorHandler,
-      },
+        // A tag outside the vocabulary in a loose HTML document: the element as the author wrote it, around what
+        // Enscribe made of its children (ehtml-spelling.md, "Strict and loose").
+        enscribeHtmlElement: htmlElementHandler,
+        // Text read inside an HTML element whose spaces HTML keeps (`<pre>`) stands as typed; mdast's own text handler
+        // folds the spaces round a line break.
+        text: keptTextHandler,
+      }),
       allowDangerousHtml: true,
     });
 
@@ -1349,8 +1360,30 @@ export function enscribeRendering(options = {}) {
     // compile-stage producer. Emission-only; the returned HTML is byte-identical.
     suppressMessagesIfQuiet(file);
 
+    // A document read from HTML keeps its page's HTML tree, with the links, for the library (ehtml-spelling.md, "How
+    // Enscribe finds each tag's parts"). One read from the shorthand has no links, and keeps none.
+    if (file && linkOf(tree) !== undefined) file.data[ENSCRIBE_PAGE_TREE] = hast;
+
     return toHtml(hast, { allowDangerousHtml: true });
   };
+}
+
+/** Each handler of a table of handlers, wrapped so that its output carries its node's link (core/emd-from.js). */
+function markingAll(handlers) {
+  return Object.fromEntries(Object.entries(handlers).map(([type, handler]) => [type, marking(handler)]));
+}
+
+/** A text: as mdast writes it, but text the reader marked `keepsSpaces`, which stands as typed. */
+function keptTextHandler(state, node) {
+  if (!node.data?.keepsSpaces) return defaultHandlers.text(state, node);
+  const result = { type: 'text', value: String(node.value) };
+  state.patch(node, result);
+  return state.applyData(node, result);
+}
+
+/** An HTML element node (`enscribeHtmlElement`): the element as written, around what Enscribe made of its children. */
+function htmlElementHandler(state, node) {
+  return { type: 'element', tagName: node.tagName, properties: { ...node.properties }, children: state.all(node) };
 }
 
 /**
@@ -1384,6 +1417,19 @@ export function buildEnscribePipeline(options = {}) {
  */
 export function buildReadingPipeline(options = {}) {
   return unified().use(remarkParse).use(enscribeReading, options);
+}
+
+/**
+ * The rendering stage alone, for a tree read some other way than by the shorthand's reading: a document written in
+ * HTML, read by the reader of elements (ehtml-spelling.md, "Reading a document written in HTML"). Drive it with
+ * `runSync(tree, file)` and `stringify(tree, file)`. The shorthand's reading never runs on such a tree, so no step
+ * reads the document's text by its line and column.
+ *
+ * @param {object} [options] - enscribeInterpreter's
+ * @returns {import('unified').Processor}
+ */
+export function buildRenderingPipeline(options = {}) {
+  return unified().use(enscribeRendering, options);
 }
 
 /**
@@ -1557,7 +1603,11 @@ export function canonicalizeTree(tree, file) {
 // #133: re-exported so the CLI render command can run the same load-then-fill
 // pre-load (the browser uses them directly from this module).
 export { preloadSources } from './lib/preload-library-sources.js';
-export { ENSCRIBE_LOADED_SOURCES } from '../core/file-data-keys.js';
+export { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
+// The reader of HTML documents (ehtml-spelling.md, "Reading a document written in HTML").
+export { readElements, readHtmlDocument } from '../elements/read-elements.js';
+// Each tag's compartment, worked out with no browser (ehtml-spelling.md, "How Enscribe finds each tag's parts").
+export { compartmentsOf } from '../elements/compartments.js';
 
 // #194: the multi-file master-document assembler. It lives in core (not the CLI)
 // so both the CLI `build` command and the browser child-loader (#194) can import

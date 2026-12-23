@@ -51,6 +51,7 @@ export function frameHandler(state, node, vocab) {
   // `type: maps_to: data-frame-type`).
 
   return renderFrameable({
+    node,
     kind: 'frame',
     bodyHast,
     wrapperEl: 'figure',

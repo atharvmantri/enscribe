@@ -46,6 +46,7 @@ import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
 // Apparatus tags (the single source — F13). The suppressed subset is derived there.
 import { APPARATUS_TAGS } from '../lib/apparatus-allowlists.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
+import { markMadeFrom } from '../../core/emd-from.js';
 
 // The structural containers a document is wrapped IN — the region wrappers
 // (article/book -front/-body/-back) and the document containers (article, book,
@@ -291,7 +292,8 @@ export function enscribeArticleStructuring() {
     if (backContent.length  > 0) regions.push(makeTag('article-back',  backContent));
 
     // Build the <article> wrapper.
-    const article = makeTag('article', regions);
+    // The root of a document read from HTML carries its link on the tree's root (ehtml-spelling.md, "The link").
+    const article = markMadeFrom(makeTag('article', regions), tree);
 
     // Replace the root's children: article first, then <data> siblings, then the configuration.
     // <data> nodes live at root level (outside <article>) so the library-load

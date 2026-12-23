@@ -52,13 +52,14 @@ export async function detectDriver() {
 /**
  * The one rule for a browser test that finds no browser (#874): with no driver, or with a driver that needs a browser
  * and none is found, there is nothing to run in, and the test skips, saying so. Otherwise, the driver and the browser
- * to give `openBrowser`.
+ * to give `openBrowser`. A test of the rule gives it finders that say what a computer has.
  *
+ * @param {{ detect?: Function, find?: Function }} [finders] - how to find the driver and the browser
  * @returns {Promise<{ driver: object, executable: string|undefined }|null>}
  */
-export async function browserToUse() {
-  const driver = await detectDriver();
-  const chromium = findChromium();
+export async function browserToUse({ detect = detectDriver, find = findChromium } = {}) {
+  const driver = await detect();
+  const chromium = find();
   if (!driver || (/-core$/.test(driver.name) && !chromium)) return null;
   return { driver, executable: /-core$/.test(driver.name) ? chromium : undefined };
 }
@@ -98,6 +99,7 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
           axRoles: async (sel, i) => [...(await p.locator(sel).nth(i).ariaSnapshot()).matchAll(/^\s*-\s*([a-z]+)/gm)].map((m) => m[1]),
         };
       },
+      version: () => browser.version(),   // the browser's name and version, for a test's report
       close: () => browser.close(),
     };
   }
@@ -137,6 +139,7 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
         },
       };
     },
+    version: () => browser.version(),   // the browser's name and version, for a test's report
     close: () => browser.close(),
   };
 }

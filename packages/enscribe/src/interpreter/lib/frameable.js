@@ -58,6 +58,7 @@
 import { FRAMEABLE_ELEMENTS } from '../../core/frameable-elements.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { convertChildren } from './ast-helpers.js';
+import { markMadeFrom } from '../../core/emd-from.js';
 
 // ─── Internal primitive: label span ────────────────────────────────────────
 
@@ -175,37 +176,20 @@ export const EXHIBIT_LABELS = Object.freeze([...new Set([...KIND_META.values()].
  *   (`captionContent`: the caption's own content, for its plain words; null with no caption given apart)
  */
 export function extractFrameableChildren(state, node) {
-  const content = Array.isArray(node.content) ? node.content : [];
-  // What the element carries beside a body kept as written (a caption, a title read from an attribute; `parts`) is read
-  // first: such a body holds no child of its own.
-  const parts = Array.isArray(node.parts) ? node.parts : [];
+  const { caption, title, parts } = captionAndTitleOf(node);
 
-  let captionHast = null;
-  let titleHast = null;
-  let captionContent = null; // the caption's own content (mdast), for its plain words
-  const bodyContent = [];
-
-  for (const child of [...parts, ...content]) {
-    const tagname = child?.tagname;
-    // #326 caption convergence: do NOT re-decide the single-paragraph wrap here.
-    // The parse-time content-model gate (recursive-content.js) already made it,
-    // per each element's content model — `<caption>` is flow (its single
-    // paragraph KEEPS its <p>, so a child `<caption | cap>` matches the legacy
-    // pipe-content-as-caption form, which routes through the flow `<fig>`), and
-    // `<title>` is phrasing (already unwrapped to inline). Converting AS-IS — no
-    // bespoke unwrapSingleParagraph — is what makes the two authoring forms of a
-    // caption produce IDENTICAL figcaption content (one decision, one path).
-    if (tagname === 'caption' && captionHast == null) {
-      const innerMdast = Array.isArray(child.content) ? child.content : [];
-      captionContent = innerMdast;
-      captionHast = convertChildren(state, child, innerMdast);
-    } else if (tagname === 'title' && titleHast == null) {
-      const innerMdast = Array.isArray(child.content) ? child.content : [];
-      titleHast = convertChildren(state, child, innerMdast);
-    } else if (!parts.includes(child)) {
-      bodyContent.push(child);
-    }
-  }
+  // #326 caption convergence: do NOT re-decide the single-paragraph wrap here.
+  // The parse-time content-model gate (recursive-content.js) already made it,
+  // per each element's content model — `<caption>` is flow (its single
+  // paragraph KEEPS its <p>, so a child `<caption | cap>` matches the legacy
+  // pipe-content-as-caption form, which routes through the flow `<fig>`), and
+  // `<title>` is phrasing (already unwrapped to inline). Converting AS-IS — no
+  // bespoke unwrapSingleParagraph — is what makes the two authoring forms of a
+  // caption produce IDENTICAL figcaption content (one decision, one path).
+  const captionContent = caption ? (Array.isArray(caption.content) ? caption.content : []) : null; // for its plain words
+  let captionHast = caption ? convertChildren(state, caption, captionContent) : null;
+  const titleHast = title ? convertChildren(state, title, Array.isArray(title.content) ? title.content : []) : null;
+  const bodyContent = (Array.isArray(node.content) ? node.content : []).filter((child) => child !== caption && child !== title && !parts.includes(child));
 
   // #668: the gate's flag for a <caption> written inside an opaque body stands where the caption shows,
   // after a caption given as caption= (normalize-to-canonical.js flagCaptionInside).
@@ -215,6 +199,26 @@ export function extractFrameableChildren(state, node) {
   }
 
   return { captionHast, titleHast, bodyContent, captionContent };
+}
+
+/**
+ * An exhibit's caption and title: the first `<caption>` and the first `<title>` among what it carries beside a body
+ * kept as written (`parts`: a caption or a title read from an attribute) and its content, which are read in that
+ * order. The one finder of both steps: extractFrameableChildren converts their words, and renderFrameable gives the
+ * elements it builds for them their links (ehtml-spelling.md, "The link"), so no handler hands a link on.
+ *
+ * @param {object} node - the exhibit
+ * @returns {{ caption: object|null, title: object|null, parts: object[] }}
+ */
+function captionAndTitleOf(node) {
+  const parts = Array.isArray(node.parts) ? node.parts : [];
+  let caption = null;
+  let title = null;
+  for (const child of [...parts, ...(Array.isArray(node.content) ? node.content : [])]) {
+    if (child?.tagname === 'caption' && !caption) caption = child;
+    else if (child?.tagname === 'title' && !title) title = child;
+  }
+  return { caption, title, parts };
 }
 
 // ─── The unified helper ────────────────────────────────────────────────────
@@ -401,6 +405,7 @@ export function buildSourceDisclosure(source) {
  * The unified frameable rendering helper.
  *
  * @param {object} opts
+ * @param {object} opts.node         - the exhibit (its caption and title give the elements built for them their links)
  * @param {string} opts.kind         - canonical tagname: 'fig', 'table',
  *                                     'csv', 'tsv', 'mermaid', 'abc', 'svg',
  *                                     'frame'.
@@ -440,6 +445,7 @@ export function buildSourceDisclosure(source) {
  */
 export function renderFrameable(opts) {
   const {
+    node,
     kind,
     bodyHast = [],
     wrapperEl,
@@ -452,6 +458,8 @@ export function renderFrameable(opts) {
     borderLook = null,
     sourceDisclosureHast = null,
   } = opts;
+  // Every exhibit gives its node, so that its caption and title carry their links: an exhibit cannot leave them out.
+  if (!node) throw new Error(`renderFrameable(${kind}): opts.node, the exhibit, is required`);
 
   const meta = KIND_META.get(kind);
   if (!meta) {
@@ -481,8 +489,10 @@ export function renderFrameable(opts) {
   // (articles), so this is zero-diff for unscoped documents.
   const labelSpan = formatLabel(meta.prefix, formatScopedNumber(computedNumber, scope));
   const captionClass = meta.layout === 'boxed-prose' ? 'caption' : null;
-  const captionEl = buildCaptionEl(meta.captionEl, labelSpan, captionHast, captionClass);
-  const titleEl = buildTitleEl(meta.captionEl, titleHast);
+  // The caption and title elements are made from the exhibit's caption and title, and carry their links (core/emd-from.js).
+  const { caption, title } = captionAndTitleOf(node);
+  const captionEl = markMadeFrom(buildCaptionEl(meta.captionEl, labelSpan, captionHast, captionClass), caption);
+  const titleEl = markMadeFrom(buildTitleEl(meta.captionEl, titleHast), title);
 
   if (meta.layout === 'inside-table') {
     // <table> [<caption class="title">title</caption>] [<caption>label + caption</caption>] body

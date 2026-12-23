@@ -1,0 +1,110 @@
+// Each tag's compartment, worked out with no browser (notes/specs/ehtml-spelling.md, "How Enscribe finds each
+// tag's parts"; reply 5, condition b).
+//
+// One function, compartmentsOf, reads the page Enscribe makes for tea.html together with the file's numbered nodes,
+// and says for each Enscribe tag what goes in its compartment and which of its children each slot shows. The
+// library calls it in a browser; a built file will write its result into the file. Here it runs in Node:
+//
+//   - its whole result for tea.html is a stored tree, ehtml-examples/tea.compartments.json, written as HTML and
+//     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
+//   - the facts the spec states are checked one by one: every compartment can be written in a built file; the
+//     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
+//     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
+//     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
+//     slot.
+//
+// Tags are named by their start tag as the file writes it, so this test types no tag's HTML name.
+
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { toHtml } from 'hast-util-to-html';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { compartmentsOf } from '../src/interpreter/index.js';
+import { renderHtmlFixture, EHTML } from './ehtml-helpers.js';
+
+const STORED = join(EHTML, 'tea.compartments.json');
+
+/** A tag as the file writes it: its start tag, and its place among tags of that name when there are several. */
+function namer(nodes) {
+  const startTag = (el) => `<${el.tagName}${Object.entries(el.properties ?? {}).map(([k, v]) => ` ${k === 'className' ? 'class' : k}="${[].concat(v).join(' ')}"`).join('')}>`;
+  const count = new Map();
+  const names = new Map();
+  for (const [link, el] of nodes.entries()) {
+    if (el?.type !== 'element') continue;
+    const tag = startTag(el);
+    const n = (count.get(tag) ?? 0) + 1;
+    count.set(tag, n);
+    names.set(link, n === 1 ? tag : `${tag} ${n}`);
+  }
+  return (link, nodes) => names.get(link) ?? (nodes[link]?.type === 'text' ? JSON.stringify(nodes[link].value) : `#${link}`);
+}
+
+function describe(result, nodes) {
+  const name = namer(nodes);
+  const added = new Map(result.added.map((a) => [a.link, a]));
+  const shown = (link) => (added.has(link) ? `<${VOCABULARY[added.get(link).tag].html_name} data-emd-added>` : name(link, nodes));
+  const tags = {};
+  for (const [link, c] of [...result.tags].sort(([a], [b]) => a - b)) {
+    tags[name(link, nodes)] = {
+      compartment: toHtml(c.compartment, { allowDangerousHtml: true }),
+      slots: Object.fromEntries(c.slots.map((s) => [s.name || '(no name)', s.shows.map(shown)])),
+    };
+  }
+  return {
+    tags,
+    lists: Object.fromEntries([...result.lists].map(([link, children]) => [name(link, nodes), toHtml(children, { allowDangerousHtml: true })])),
+    added: result.added.map((a) => ({ into: name(a.into, nodes), tag: shown(a.link), children: toHtml(a.children, { allowDangerousHtml: true }) })),
+    twoPlaces: result.twoPlaces.map((link) => name(link, nodes)),
+    unwritable: result.unwritable.map(({ link, why }) => `${name(link, nodes)}: ${why}`),
+  };
+}
+
+export function run() {
+  const { nodes, page } = renderHtmlFixture('tea.html');
+  const result = compartmentsOf(nodes, page);
+  const tagOf = (wanted) => [...result.tags].filter(([link]) => nodes[link]?.tagName === wanted);
+  const childOf = (link) => nodes[link];
+
+  // One compartment cannot be written as text yet: today's page writes the title inside <meta>, which an HTML parser
+  // closes at once (#878), so the title's slot would land outside it. The built file waits for #878
+  // (ehtml-spelling.md, "A built file names the same slots"); the library builds element by element and is not hit.
+  const CANNOT_BE_WRITTEN = new Map([[VOCABULARY.meta.html_name, 'today\'s page writes the title inside <meta> (#878)']]);
+  for (const { link, why } of result.unwritable) {
+    assert.ok(CANNOT_BE_WRITTEN.has(nodes[link]?.tagName), `<${nodes[link]?.tagName}> cannot be written in a built file (${why}), and the test does not list why`);
+  }
+  assert.equal(result.unwritable.length, CANNOT_BE_WRITTEN.size, 'every compartment the test lists as unwritable is unwritable');
+  assert.deepEqual(result.twoPlaces, [], 'no tag of tea.html stands in two places');
+
+  const [[, fig]] = tagOf(VOCABULARY.fig.html_name);
+  assert.equal(fig.slots.length, 1, 'the figure has one slot');
+  assert.equal(fig.slots[0].name, '', 'the figure\'s slot has no name');
+  assert.deepEqual(fig.slots[0].shows.map((l) => childOf(l)?.tagName), [VOCABULARY.caption.html_name], 'the figure\'s slot shows its caption');
+
+  const [[, theorem]] = tagOf(VOCABULARY.theorem.html_name);
+  assert.deepEqual(theorem.slots.map((s) => s.name), ['slot-1', 'slot-2'], 'the theorem has two named slots');
+  assert.deepEqual(theorem.slots.map((s) => s.shows.map((l) => childOf(l)?.tagName)), [[VOCABULARY.name.html_name], [VOCABULARY.p.html_name]],
+    'the theorem\'s first slot shows its name, its second its paragraph');
+
+  for (const key of ['note', 'cite']) {
+    for (const [, c] of tagOf(VOCABULARY[key].html_name)) assert.equal(c.slots.length, 0, `<${VOCABULARY[key].html_name}> shows none of its words`);
+  }
+
+  // tea.html places neither list tag: Enscribe adds both, the notes' and the references', in the page's order.
+  const root = nodes.findIndex((el) => el?.tagName === VOCABULARY.article.html_name);
+  assert.deepEqual(result.added.map((a) => a.tag), ['endnotes', 'bibliography'], 'Enscribe adds a tag for the list of notes and one for the list of references');
+  for (const list of result.added) {
+    assert.equal(list.into, root, `the ${list.tag} tag is added to the root`);
+    assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), `the root shows the added ${list.tag} tag through a slot`);
+  }
+  console.log('PASS: compartmentsOf — tea.html\'s compartments can be written but the listed one (#878); figure, theorem, note, citation and the two lists as the spec says');
+
+  const described = describe(result, nodes);
+  if (process.env.ENSCRIBE_UPDATE_SNAPSHOTS === '1' || !existsSync(STORED)) {
+    if (process.env.ENSCRIBE_UPDATE_SNAPSHOTS !== '1') throw new Error(`no stored compartments at ${STORED}: run with ENSCRIBE_UPDATE_SNAPSHOTS=1 and read the file`);
+    writeFileSync(STORED, `${JSON.stringify(described, null, 2)}\n`);
+    console.log(`WROTE: ${STORED}`);
+  }
+  assert.deepEqual(described, JSON.parse(readFileSync(STORED, 'utf8')), 'tea.html\'s compartments differ from the stored tree');
+  console.log('PASS: compartmentsOf — tea.html\'s compartments are the stored tree');
+}

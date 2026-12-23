@@ -95,18 +95,21 @@ import { placeIn } from '../../core/content-places.js';
 const CONFIGURATION_TAGS = tagnamesInCategory('configuration');
 
 // Phase 4 slice 4a (2026-05-29): book-part shorthand tagnames that
-// expand at the gate to `<book-part book-part-type="...">`. The set
-// matches `book-part.md`'s `shorthand_expansions` block; the
-// build-time vocab generator skips these (they have spaces in their
-// expands_to values) so the expansion has to happen at the gate.
+// expand at the gate to `<book-part book-part-type="...">`. The set is
+// read from `book-part.md`'s `shorthand_expansions` block, the one list of a
+// book part's kinds and their names (ehtml-spelling.md, "A book's parts"; the
+// vocabulary's test holds it to the kinds). The build-time vocab generator
+// skips these (they have spaces in their expands_to values) so the expansion
+// has to happen at the gate.
 //
 // Exported (Slice B / #190): the multi-file assembler resolves a `src` on any
 // of these tags (a book master's `<chapter src>`, `<preface src>`, …) exactly as
 // it resolves `<section src>`, so it keys off THIS list — one authority, no drift.
-export const BOOK_PART_SHORTHANDS = new Set([
-  'chapter', 'part', 'appendix', 'preface', 'foreword',
-  'introduction', 'conclusion', 'glossary', 'dedication', 'afterword',
-]);
+export const BOOK_PART_SHORTHANDS = new Set(
+  (VOCABULARY['book-part']?.shorthand_expansions ?? [])
+    .filter((entry) => entry.expands_to === `book-part type="${entry.shorthand}"`)
+    .map((entry) => entry.shorthand),
+);
 
 // Per-document book-context flag. Set by the gate's transformer at the
 // start of each invocation (single-threaded; unified pipeline is

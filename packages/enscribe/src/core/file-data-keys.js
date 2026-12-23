@@ -38,6 +38,10 @@ export const ENSCRIBE_ASSETS             = 'enscribeAssets';
 //   { [src]: { content: string } | { error: string } }
 // The one reader (interpreter/lib/named-files.js) looks here first, then — under Node — on disk.
 export const ENSCRIBE_LOADED_SOURCES     = 'enscribeLoadedSources';
+// The page's HTML tree, kept when the document was read from HTML (its tree's root carries a link;
+// ehtml-spelling.md, "The link"): the library reads each tag's parts from it (elements/compartments.js).
+// Set by the compiler just before it writes the page; a document read from the shorthand keeps none.
+export const ENSCRIBE_PAGE_TREE          = 'enscribePageTree';
 // #626: the run's record of every file it read — a library, a table's data (the one reader) and the files
 // assembly read (its callers) — keyed by the file's one name:
 //   Map<name, { content: string } | { error: string, from: 'given' | 'disk' } | { missing: true, url: boolean }

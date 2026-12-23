@@ -24,6 +24,9 @@ import { run_tests as runNumberingImportTests } from './numbering-import.test.js
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
 import { run_tests as runDisplayLabelTests } from './display-label.test.js';
 import { run_tests as runCaptionAndNameTests } from './caption-and-name.test.js';
+import { run_tests as runEhtmlBuildTests } from './ehtml-build.test.js';
+import { run_tests as runBrowserRuleTests } from './browser-rule.test.js';
+import { run_tests as runEhtmlBrowserTests } from './ehtml-browser.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -92,6 +95,8 @@ try {
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it
   runDisplayLabelTests(); // #822: a \label in a display's TeX is its label, in every format
   runCaptionAndNameTests(); // #515, #850: a caption, a title and a name are content, in one reading
+  runEhtmlBuildTests(); // first eHTML slice, test 3: enscribe build reads an HTML document; a message names its line
+  await runBrowserRuleTests(); // #874, first eHTML slice test 4: the one rule for a browser test with no browser
   runQuartoReaderTests(); // #187 slice 7: the Quarto reader's pre-pass for cells and shortcodes, through the one call
   runPandocExportTests(); // #536: the Pandoc export — the tree its rows say, nothing vanishes in silence, the command, its refusals
   runJatsImportTests();
@@ -113,6 +118,7 @@ try {
   await runFilesTravelTests(); // #626: what travels with a document — the live folder, the one-file page, the run's words
   await runStaticPageFilesTests(); // #626: a page built into another folder takes the files it shows
   await runDiagnosticsTests(); // #402/#415: the reporting seam (three channels; Tier 2 browser recap)
+  await runEhtmlBrowserTests(); // first eHTML slice, test 1 and conditions c, d: the library on tea.html in a browser
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)

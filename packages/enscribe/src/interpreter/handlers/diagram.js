@@ -45,6 +45,7 @@ function makeEngineHandler(engine) {
     const { captionHast, titleHast } = extractFrameableChildren(state, node);
 
     return renderFrameable({
+      node,
       kind: engine,
       bodyHast: [{ type: 'text', value: source }],
       wrapperEl: 'pre',
