@@ -161,9 +161,9 @@ article-back {
   border-top: 1px solid var(--enscribe-border);
 }
 
-/* Front-matter metadata container. display:contents lets children flow as
- * direct descendants of article-front for styling purposes. */
-meta[data-document-type] {
+/* The title block (RQ-DOC-S4): the shorthand's <meta>, as the page writes it. display:contents lets its
+ * children flow as direct descendants of article-front (or book-front, or a book part) for styling purposes. */
+title-block {
   display: contents;
 }
 
@@ -221,12 +221,11 @@ author + author::before {
 
 /* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
  * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
- * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
- * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
- * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
- * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
-article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
-book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+ * nothing when it holds no element but its <title-block> that the eye sees: no title, subtitle or
+ * author, or only what is hidden from the eye. Every element of the head is looked at, the fields
+ * inside the title block included. Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))) {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
@@ -1880,19 +1879,19 @@ note-list > ol > li {
 </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,700&#x26;family=Source+Code+Pro:wght@400&#x26;display=swap">
 <book>
   <book-front>
-    <meta data-document-type="book">
+    <title-block data-document-type="book">
       <book-title>
         <h1>A Short Monograph on the Mathematics of Music</h1>
       </book-title>
       <book-subtitle>A Cross-Feature Stress Fixture for the Alpha Milestone</book-subtitle>
       <author>The Enscribe Team</author>
-    </meta>
+    </title-block>
     <book-part book-part-type="preface" id="sec:about-this-monograph">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2>About this Monograph</h2><a class="enscribe-heading-link" href="#sec:about-this-monograph" aria-label="Link to this heading: About this Monograph"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         This monograph is a believable miniature: it exercises every alpha feature in
         one document so the alpha integration check has a single cross-feature artifact
@@ -1909,11 +1908,11 @@ note-list > ol > li {
   </book-front>
   <book-body>
     <book-part book-part-type="chapter" id="sec:foundations">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>1</section-number>Foundations</h2><a class="enscribe-heading-link" href="#sec:foundations" aria-label="Link to this heading: Foundations"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         The pitch of a note is its fundamental frequency, measured in hertz. Concert A
         is <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">440</span></span></span></span></inline-math> Hz, and the perfect fifth above it stands in the ratio <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/2</span></span></span></span></inline-math>.
@@ -1946,12 +1945,12 @@ note-list > ol > li {
       </note-list>
     </book-part>
     <book-part book-part-type="chapter" id="sec:consonance-and-ratios">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>2</section-number>Consonance and Ratios</h2><a class="enscribe-heading-link" href="#sec:consonance-and-ratios" aria-label="Link to this heading: Consonance and Ratios"></a>
         </book-part-title>
         <author>Guest Author</author>
-      </meta>
+      </title-block>
       <p>
         This chapter has its own author — the edited-volume case — distinct from the
         book-level author.
@@ -2007,11 +2006,11 @@ note-list > ol > li {
       </note-list>
     </book-part>
     <book-part book-part-type="chapter" id="sec:visual-and-aural-structure">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>3</section-number>Visual and Aural Structure</h2><a class="enscribe-heading-link" href="#sec:visual-and-aural-structure" aria-label="Link to this heading: Visual and Aural Structure"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>Two external notations close the body. A flow of the analysis pipeline:</p>
       
         <pre class="mermaid" data-enscribe-dsl="mermaid" id="fig:circle">graph LR
@@ -2045,11 +2044,11 @@ C C G G | A A G2 | F F E E | D D C2 |</pre>
   </book-body>
   <book-back>
     <book-part book-part-type="appendix" id="sec:notation-and-sources">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>A</section-number>Notation and Sources</h2><a class="enscribe-heading-link" href="#sec:notation-and-sources" aria-label="Link to this heading: Notation and Sources"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         This appendix lives in book-back. The interval names follow the usual Western
         convention; the frequency model is the equal-tempered one of <a href="#eqn:equal" class="xref">equation 1.1</a>.<sup id="noteref-5" data-note-id="note-5"><a href="#note-5">5</a></sup>

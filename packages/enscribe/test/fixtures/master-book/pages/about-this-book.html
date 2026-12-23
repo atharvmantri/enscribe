@@ -163,9 +163,9 @@ article-back {
   border-top: 1px solid var(--enscribe-border);
 }
 
-/* Front-matter metadata container. display:contents lets children flow as
- * direct descendants of article-front for styling purposes. */
-meta[data-document-type] {
+/* The title block (RQ-DOC-S4): the shorthand's <meta>, as the page writes it. display:contents lets its
+ * children flow as direct descendants of article-front (or book-front, or a book part) for styling purposes. */
+title-block {
   display: contents;
 }
 
@@ -223,12 +223,11 @@ author + author::before {
 
 /* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
  * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
- * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
- * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
- * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
- * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
-article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
-book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+ * nothing when it holds no element but its <title-block> that the eye sees: no title, subtitle or
+ * author, or only what is hidden from the eye. Every element of the head is looked at, the fields
+ * inside the title block included. Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))) {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
@@ -1626,11 +1625,11 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
 </head>
 <body>
 <div class="enscribe-layout enscribe-layout--toc enscribe-layout--book"><nav class="enscribe-toc enscribe-chapter-rail" aria-label="Book"><a class="enscribe-book-home" href="index.html"><book-home-title>Field Methods in Savanna Ecology</book-home-title></a><details class="enscribe-toc-details" open><summary class="enscribe-toc-summary">Chapters</summary><ul><li class="enscribe-rail-item enscribe-rail-item--front"><a href="about-this-book.html" class="enscribe-toc-active" aria-current="location">About this Book</a></li><li class="enscribe-rail-item enscribe-rail-item--body"><a href="counting-elephants.html"><toc-num>1</toc-num><toc-title>Counting Elephants</toc-title></a></li><li class="enscribe-rail-item enscribe-rail-item--body"><a href="estimating-browse-pressure.html"><toc-num>2</toc-num><toc-title>Estimating Browse Pressure</toc-title></a></li><li class="enscribe-rail-item enscribe-rail-item--back"><a href="field-data-sheets.html"><toc-num>A</toc-num><toc-title>Field Data Sheets</toc-title></a></li></ul></details></nav><main class="enscribe-body"><book-part book-part-type="preface" id="sec:about-this-book">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2>About this Book</h2><a class="enscribe-heading-link" href="#sec:about-this-book" aria-label="Link to this heading: About this Book"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         This preface sits in the book’s front matter and introduces the multi-file book.
         It is authored in its own child file and assembled into the book by reference.

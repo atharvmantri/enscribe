@@ -63,7 +63,7 @@ function textContent(node) {
 }
 
 /** The `*-title` element of a nav section. Articles keep `<section><section-title>`
- *  as a direct child; books wrap it: `<book-part><meta><book-part-title>`. So check
+ *  as a direct child; books wrap it: `<book-part><title-block><book-part-title>`. So check
  *  direct `*-title` children, then one level deeper through a non-section wrapper
  *  (never descending into a nested section, whose title is its own). Returns the
  *  element (or null), so the caller can read its glued text or split out the number. */

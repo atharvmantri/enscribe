@@ -40,9 +40,9 @@ shorthand_examples:
         <publication-date | 2024-03-15>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <publication-date>2024-03-15</publication-date>
-      </meta>
+      </title-block>
     notes: |
       ISO 8601 publication date — the preferred form.
   - source: |
@@ -50,9 +50,9 @@ shorthand_examples:
         <publication-date | March 15, 2024>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <publication-date>March 15, 2024</publication-date>
-      </meta>
+      </title-block>
     notes: |
       Free-form publication date. Acceptable but ISO 8601 is preferred
       for predictable JATS export and machine readability.

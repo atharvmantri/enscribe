@@ -37,18 +37,18 @@ shorthand_examples:
         <lang | en-US>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <lang>en-US</lang>
-      </meta>
+      </title-block>
     notes: |
       BCP 47 language tag. The eHTML form preserves the value as a
       child element of <meta>; downstream consumers (the JATS exporter,
       the render-mode lowering) project it where each format expects.
   - source: '<meta lang="fr" />'
     ehtml: |
-      <meta>
+      <title-block>
         <lang>fr</lang>
-      </meta>
+      </title-block>
     notes: |
       Kwarg-form authoring lifts to the child-tag form at the gate.
 interpreter_strategy: schema

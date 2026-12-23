@@ -61,11 +61,11 @@ shorthand_examples:
     ehtml: |
       <article>
         <article-front>
-          <meta data-document-type="article">
+          <title-block data-document-type="article">
             <article-title><h1>The Effect of Elephants on Climate</h1></article-title>
             <author>Jane Goodall</author>
             <date>2024-03-15</date>
-          </meta>
+          </title-block>
         </article-front>
         <article-body>
           <section>
@@ -95,10 +95,10 @@ shorthand_examples:
     ehtml: |
       <article>
         <article-front>
-          <meta>
+          <title-block>
             <article-title><h1>The Effect of Elephants on Climate</h1></article-title>
             <author>Jane Goodall</author>
-          </meta>
+          </title-block>
         </article-front>
         <article-body>
           <section>

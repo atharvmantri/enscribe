@@ -13,7 +13,7 @@
           "children": [
             {
               "type": "element",
-              "tagName": "meta",
+              "tagName": "title-block",
               "properties": {
                 "data-document-type": "article"
               },
@@ -949,7 +949,7 @@
                     },
                     {
                       "type": "element",
-                      "tagName": "meta",
+                      "tagName": "title-block",
                       "properties": {},
                       "children": []
                     },
@@ -987,7 +987,7 @@
                     },
                     {
                       "type": "element",
-                      "tagName": "meta",
+                      "tagName": "title-block",
                       "properties": {},
                       "children": []
                     },

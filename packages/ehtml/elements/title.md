@@ -43,7 +43,7 @@ shorthand_examples:
       <meta>
         <title | The Effect of Elephants on Climate>
       </meta>
-    ehtml: '<article><article-front><meta><article-title><h1>The Effect of Elephants on Climate</h1></article-title></meta></article-front></article>'
+    ehtml: '<article><article-front><title-block><article-title><h1>The Effect of Elephants on Climate</h1></article-title></title-block></article-front></article>'
     notes: |
       Inside <article>, <title> in <meta> becomes <article-title>.
   - source: |
@@ -52,14 +52,14 @@ shorthand_examples:
           <title | A Comprehensive Guide>
         </meta>
       </book>
-    ehtml: '<book><meta><title>A Comprehensive Guide</title></meta></book>'
+    ehtml: '<book><title-block><title>A Comprehensive Guide</title></title-block></book>'
     notes: |
       Inside <book>, <title> in <meta> becomes <book-title>.
   - source: |
       <meta>
         <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
       </meta>
-    ehtml: '<article><article-front><meta><article-title><h1>The role of <i data-italic-type="taxonomic">Loxodonta africana</i> in ecosystem dynamics</h1></article-title></meta></article-front></article>'
+    ehtml: '<article><article-front><title-block><article-title><h1>The role of <i data-italic-type="taxonomic">Loxodonta africana</i> in ecosystem dynamics</h1></article-title></title-block></article-front></article>'
     notes: |
       Titles can contain inline elements. The recursive content parsing
       handles nested constructs.

@@ -38,17 +38,17 @@ shorthand_examples:
         <version | 1.0.0>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <version>1.0.0</version>
-      </meta>
+      </title-block>
     notes: |
       Semantic version. Other formats are equally valid as a free-form
       string.
   - source: '<meta version="draft-2" />'
     ehtml: |
-      <meta>
+      <title-block>
         <version>draft-2</version>
-      </meta>
+      </title-block>
     notes: |
       Kwarg-form authoring lifts to the child-tag form at the gate.
 interpreter_strategy: schema

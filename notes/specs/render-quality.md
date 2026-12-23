@@ -205,11 +205,11 @@ page; section titles form a visibly descending heading hierarchy.
 ```html
 <article>
   <article-front>
-    <meta data-document-type="article">
+    <title-block data-document-type="article">
       <article-title>…</article-title>
       <article-subtitle>…</article-subtitle>
       <author>…</author>
-    </meta>
+    </title-block>
   </article-front>
   <article-body>
     <section>
@@ -228,13 +228,15 @@ page; section titles form a visibly descending heading hierarchy.
 **Markup predicates:**
 
 - **`RQ-DOC-M1`** — the document is wrapped in `<article>`; front-matter
-  (`<meta>`) is inside `<article-front>`, body content inside `<article-body>`,
+  (the title block, `<title-block>`) is inside `<article-front>`, body content inside `<article-body>`,
   back-matter (`<note-list>`, `<bibliography>`, `<config>`) inside
   `<article-back>`. Empty regions are suppressed (a document with no
   back-matter has no `<article-back>`).
-- **`RQ-DOC-M2`** — `<meta>` in the front carries `data-document-type="article"`;
-  the document title is an `<article-title>` and the subtitle an
-  `<article-subtitle>`, both inside `<meta>`.
+- **`RQ-DOC-M2`** — the title block, `<title-block>` in the front, carries
+  `data-document-type="article"`; the document title is an `<article-title>` and the
+  subtitle an `<article-subtitle>`, both inside it. The shorthand's `<meta>` is written
+  so on the page: HTML's own `<meta>` holds nothing, and a browser reading the page
+  would move the title out of it (#878).
 - **`RQ-DOC-M3`** — sections render as `<section>` / `<sub-section>` /
   `<sub-sub-section>` (by depth), each with its title as a first-child
   `<section-title>` / `<sub-section-title>` / `<sub-sub-section-title>`.
@@ -285,8 +287,8 @@ page; section titles form a visibly descending heading hierarchy.
   700`, at descending sizes (`section-title` = `--enscribe-h2-size`,
   `sub-section-title` = `--enscribe-h3-size`, `sub-sub-section-title` =
   `--enscribe-h4-size`), forming a visible hierarchy.
-- **`RQ-DOC-S4`** — `<meta data-document-type>` is `display: contents`, so its
-  children flow as direct descendants of `<article-front>` for layout.
+- **`RQ-DOC-S4`** — `<title-block>` is `display: contents`, so its children flow
+  as direct descendants of `<article-front>` for layout.
 - **`RQ-DOC-S5`** (#397) — `default.css` neutralizes browser heading defaults
   inside the outline title elements so the RQ-DOC-M4 wrap is visually inert:
   a rule selecting the native headings as children of the title elements
@@ -318,13 +320,12 @@ page; section titles form a visibly descending heading hierarchy.
   nothing draws no line and takes no room. The rule under `article-front` (and
   under `book-front`, `RQ-BOOK`) parts the head from the body; with nothing seen
   above it, it would stand above nothing. A head shows nothing when it holds no
-  element other than its `<meta>` that the eye sees: no title, subtitle or author,
+  element other than its `<title-block>` that the eye sees: no title, subtitle or author,
   or only fields hidden from the eye (`.visually-hidden`, `RQ-DOC-S9`). Such a head
   has no `border-bottom`, no `padding-bottom` and no `margin-bottom`; it is not
   `display: none`, so what it holds stays in the page's outline and its
-  accessibility tree. The rule is the stylesheet's, for every page, and it holds
-  whether the fields stand inside `<meta>` (as the engine writes them) or beside an
-  empty `<meta>` (as a browser reads HTML, where `<meta>` holds nothing).
+  accessibility tree. The rule is the stylesheet's, for every page; the fields
+  stand inside the `<title-block>`, which a browser keeps as the engine writes it.
 - **`RQ-DOC-S9`** (#829, words hidden from the eye) — `default.css` offers the
   class `visually-hidden`, which hides an element from the eye and from nothing
   else: it takes no room and draws nothing (a one-pixel box that clips what it
@@ -364,12 +365,13 @@ more `<author>` elements, and secondary fields (`affiliation`, `email`,
 `orcid`, `date`, `keywords`, …).
 
 **Intended rendering.** Authors render as a byline — a run of names below the
-title block. The `<meta>` container itself is invisible (it only groups).
+title block. On the page `<meta>` is written `<title-block>` (`RQ-DOC-M2`), and that
+container itself is invisible (it only groups).
 
 **Markup predicates:**
 
 - **`RQ-META-M1`** — each author renders as an `<author>` element; multiple
-  authors are sibling `<author>` elements inside `<meta>`.
+  authors are sibling `<author>` elements inside the `<title-block>`.
 - **`RQ-META-M2`** — a per-author `+corresponding` flag normalises to a bare
   boolean `corresponding` attribute on the `<author>` element
   (`<author corresponding>`), the idiomatic HTML boolean-attribute form.
@@ -386,7 +388,7 @@ fields (`affiliation`, `email`, `orcid`, `date`, `publication-date`, `doi`,
 `license`, `keywords`, `subject`, `version`, `editor`) as their eHTML
 elements, but the default theme provides **no dedicated rule** for them and no
 link behaviour (an `<email>` is not rendered as a `mailto:` anchor; a `<doi>` or
-`<orcid>` is not rendered as a hyperlink). Under `meta { display: contents }`
+`<orcid>` is not rendered as a hyperlink). Under `title-block { display: contents }`
 they flow inline alongside the byline. Dedicated presentation of these fields —
 a structured author block with affiliations, linked identifiers — is theme and
 future work. This boundary is deliberate: it is named here so a fixture that
@@ -396,8 +398,8 @@ styled.
 ### 4.3 No-output apparatus
 
 **`RQ-META-M3`** — `<meta>`, `<config>`, and `<data>`/`<library>` produce no
-rendered body output. `<meta>` is `display: contents` (its styled children show;
-the container does not); `<config>`, `<data>`, and `<library>` are suppressed by
+rendered body output. `<meta>`, written `<title-block>` on the page, is `display: contents`
+(its styled children show; the container does not); `<config>`, `<data>`, and `<library>` are suppressed by
 the handler (render to `null`).
 
 ---
@@ -1116,12 +1118,12 @@ cross-references, and edited-volume (per-chapter) authorship.
 ```html
 <book>
   <book-front>
-    <meta data-document-type="book"><book-title>…</book-title><author>…</author></meta>
-    <book-part book-part-type="preface"><meta><book-part-title>…</book-part-title></meta>…</book-part>
+    <title-block data-document-type="book"><book-title>…</book-title><author>…</author></title-block>
+    <book-part book-part-type="preface"><title-block><book-part-title>…</book-part-title></title-block>…</book-part>
   </book-front>
   <book-body>
     <book-part book-part-type="chapter">
-      <meta><book-part-title>…</book-part-title><author>…</author></meta>
+      <title-block><book-part-title>…</book-part-title><author>…</author></title-block>
       …chapter content…
     </book-part>
   </book-body>
@@ -1139,9 +1141,9 @@ cross-references, and edited-volume (per-chapter) authorship.
   book-part-type="…">`, routed by type (chapter/part/introduction/conclusion →
   body; preface/foreword/dedication → front; appendix/glossary/colophon/afterword → back).
 - **`RQ-BOOK-M2`** — the book title renders `<book-title>`; each book-part's
-  title renders `<book-part-title>` inside a synthesised per-part `<meta>`.
+  title renders `<book-part-title>` inside a synthesised per-part `<title-block>`.
 - **`RQ-BOOK-M3`** (edited-volume authorship) — an `<author>` at the top of a
-  book-part is absorbed into that book-part's synthesised `<meta>`, distinct
+  book-part is absorbed into that book-part's synthesised `<title-block>`, distinct
   from the book-level author — so a chapter can carry its own author.
 - **`RQ-BOOK-M4`** (scoped numbering) — with the book default
   `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per

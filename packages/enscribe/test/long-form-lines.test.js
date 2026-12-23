@@ -12,6 +12,7 @@
 // Each check is recorded and the file fails at the end, so a run shows every check that does not hold.
 
 import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 
 const L = (...lines) => lines.join('\n') + '\n';
 const render = (src) => String(buildEnscribePipeline({ embedResources: false }).processSync(src));
@@ -61,7 +62,9 @@ check('the glossary of #482: text after the opener; it stands in the back matter
   const html = squash(render(src));
   ok(/<book-back><book-part id="gl:terms" book-part-type="glossary">[\s\S]*<glossary-entry id="term:alpha">/.test(html), `the glossary is in the back matter, with its entry: ${html.slice(html.indexOf('<book-body>'))}`);
   ok(!/<\/glossary>/.test(html), 'no closing tag is left as raw HTML');
-  equal(region(src, 'book-body').replace(/<meta>.*?<\/meta>/, ''), '<book-part book-part-type="chapter" id="sec:one"><p>Text.</p></book-part>', 'chapter One holds only its text');
+  // The book part's title block, the element its vocabulary file names for the page (#878), set aside.
+  const block = VOCABULARY.meta.html_output.element;
+  equal(region(src, 'book-body').replace(new RegExp(`<${block}>.*?</${block}>`), ''), '<book-part book-part-type="chapter" id="sec:one"><p>Text.</p></book-part>', 'chapter One holds only its text');
 });
 check('an opener with text after it and no closer: unclosed, flagged, and the rest still renders', () => {
   equal(body(L('<aside>Some words with no closer.', '', 'Next paragraph.')),

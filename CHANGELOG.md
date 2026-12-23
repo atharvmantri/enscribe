@@ -60,6 +60,9 @@ and the date. The commit log is the record of every change.
   longer has `data-name`. A caption of one paragraph has no `<p>` inside its `<figcaption>` or `<caption>`. A note in
   the list of notes is one `<p>` holding its number, its words and its arrow back. A stylesheet or a script that
   relies on the old shapes needs changing.
+- In the HTML Enscribe writes, the title block of a document or a book part is `<title-block>`. Before, it was
+  `<meta>`, which a browser ends at once, so the title stood outside it. A stylesheet that names
+  `meta[data-document-type]` needs `title-block` instead.
 - For code that uses the library:
   - `renderLiveArticleEditView`, `renderLiveChapterEditView` and `renderLiveChapterPreviewBody` are gone from
     `@enscribejs/enscribe`;

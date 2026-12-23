@@ -31,12 +31,15 @@ import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { PREDICATES } from './spec-data.mjs';
 import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
 import { STATEMENT_LABELS } from '../../src/interpreter/handlers/theorem.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CSS_PATH = join(__dirname, '..', '..', 'src', 'interpreter', 'assets', 'default.css');
 const FIXTURES_DIR = join(__dirname, '..', 'fixtures');
 const RESULTS_PATH = join(__dirname, 'results.json');
 const CSS = readFileSync(CSS_PATH, 'utf8');
+// The page's element for the shorthand's <meta>, the title block (#878), as the vocabulary names it.
+const TITLE_BLOCK = VOCABULARY.meta.html_output.element;
 
 // Known divergences: predicate id → bug id. When an S/M checker fails AND the
 // failure has been verified as a genuine spec-vs-output gap (not a bad checker),
@@ -76,7 +79,7 @@ const S_CHECKS = {
   'RQ-DOC-S1': () => cssRuleHas(/article-front/, /border-bottom/) && cssRuleHas(/article-back/, /border-top/),
   'RQ-DOC-S2': () => cssRuleHas(/article-title/, /font-weight\s*:\s*700|var\(--enscribe-h1/) && cssHasSelector(/article-subtitle/),
   'RQ-DOC-S3': () => cssRuleHas(/section-title/, /font-weight\s*:\s*700|--enscribe-h/),
-  'RQ-DOC-S4': () => cssRuleHas(/meta\[data-document-type\]|meta/, /display\s*:\s*contents/),
+  'RQ-DOC-S4': () => /display\s*:\s*contents/.test(cssRuleBody(TITLE_BLOCK)),
   // #397: the heading-wrap reset — native headings inside title elements
   // inherit the title's typography and carry no UA margins (pixel-inert wrap).
   'RQ-DOC-S5': () => cssRuleHas(/section-title[^{]*>\s*:is\(h1|title[^{]*>\s*:is\(h1, h2/, /font\s*:\s*inherit/),
@@ -86,8 +89,8 @@ const S_CHECKS = {
   // #643: the sign is drawn, not written; hidden until pointed at or focused, always there where nothing hovers, never on paper.
   'RQ-DOC-S7': () => /opacity\s*:\s*0\s*;/.test(cssRuleBody('.enscribe-heading-link:any-link')) && /content\s*:\s*"#"/.test(cssRuleBody('.enscribe-heading-link::before')) &&
     /@media \(hover: none\) \{\s*\.enscribe-heading-link:any-link \{\s*opacity: 1;/.test(CSS) && /@media print \{[^@]*\.enscribe-heading-link:any-link \{\s*display: none;/.test(CSS),
-  // #829: a head that shows nothing (no element but its <meta>, or only what is hidden from the eye) draws no line.
-  'RQ-DOC-S8': () => ['article-front', 'book-front'].every((h) => cssRuleHas(`${h}:not(:has(:not(meta, .visually-hidden, .visually-hidden *)))`, /border-bottom\s*:\s*none/)),
+  // #829: a head that shows nothing (no element but its title block, or only what is hidden from the eye) draws no line.
+  'RQ-DOC-S8': () => ['article-front', 'book-front'].every((h) => cssRuleHas(`${h}:not(:has(:not(${TITLE_BLOCK}, .visually-hidden, .visually-hidden *)))`, /border-bottom\s*:\s*none/)),
   // #829: words hidden from the eye only — a clipped one-pixel box, out of the flow; not display:none.
   'RQ-DOC-S9': () => { const b = cssRuleBody('.visually-hidden'); return /position\s*:\s*absolute/.test(b) && /clip-path\s*:\s*inset\(50%\)/.test(b) && /width\s*:\s*1px/.test(b) && !/display\s*:\s*none/.test(b); },
   'RQ-META-S1': () => cssRuleHas(/author/, /display\s*:\s*inline/) && cssHasSelector(/author\s*\+\s*author::before/),

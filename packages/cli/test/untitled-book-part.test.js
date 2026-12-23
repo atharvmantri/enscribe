@@ -17,6 +17,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/cli.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
+
+// The page's element for a book part's <meta>, its title block (#878), as the vocabulary names it.
+const BLOCK = VOCABULARY.meta.html_output.element;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(__dirname, 'fixtures');
@@ -25,7 +29,9 @@ const FIXTURES = join(__dirname, 'fixtures');
 // in BITS), are gone. #496: the JATS of a book part kept as its own file (the `chapterfile-*` inputs and
 // `glossary-file`), which main stored as the empty <article> it wrote, is the <book-part-wrapper> it
 // exports now. #496 GAP-J2: every JATS root declares xmlns:xlink. A fourth since: #643, on the pages alone, each
-// heading's address and its sign. Every other byte is as stored.
+// heading's address and its sign. A fifth: #878, on the pages alone, the title block is <title-block> where it was
+// <meta>, and an empty one, which main wrote as HTML's <meta> with no closing tag, gains </title-block>. Every other
+// byte is as stored.
 const TITLED_GOLDEN = join(FIXTURES, 'untitled-book-part', 'titled-surfaces.json');
 const GLOSSARY_GOLDEN = join(FIXTURES, 'untitled-book-part', 'glossary-main-surfaces.json');
 const WRITTEN_GOLDEN = join(FIXTURES, 'untitled-book-part', 'written-titles-main-surfaces.json');
@@ -204,8 +210,8 @@ export function run_tests() {
       const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";
       const OPEN = '<book-part id="gl:terms" book-part-type="glossary">';
-      const TITLE_OPEN = `${OPEN}<meta><book-part-title><h2>`;
-      const TITLE_CLOSE = '</h2></book-part-title></meta>';
+      const TITLE_OPEN = `${OPEN}<${BLOCK}><book-part-title><h2>`;
+      const TITLE_CLOSE = `</h2></book-part-title></${BLOCK}>`;
       // The glossary from its opening tag up to its first entry: its title, and anything left before its entries.
       const glossaryOf = (html) => { const s = squash(html); const i = s.indexOf(OPEN); return i < 0 ? '' : s.slice(i, s.indexOf('<glossary-entry', i)); };
       const documentAndLifted = (name, phrase) => {
@@ -314,10 +320,10 @@ export function run_tests() {
         "gl-author-then-phrase": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author> Glossary\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n"
       };
       const between = squash(surfacesOf('ch-phrase-author-between', RULED['ch-phrase-author-between']).document);
-      assert.ok(between.includes('<book-part id="ch:a" book-part-type="chapter"><meta><book-part-title><h2><section-number>1</section-number>Origins Revisited</h2></book-part-title><author>Ann Author</author></meta>'),
+      assert.ok(between.includes(`<book-part id="ch:a" book-part-type="chapter"><${BLOCK}><book-part-title><h2><section-number>1</section-number>Origins Revisited</h2></book-part-title><author>Ann Author</author></${BLOCK}>`),
         'ch-phrase-author-between: the text on both sides of the author is the title, one space between, and the author is gathered');
       const authorFirst = squash(surfacesOf('gl-author-then-phrase', RULED['gl-author-then-phrase']).document);
-      assert.ok(authorFirst.includes('<book-part id="gl:terms" book-part-type="glossary"><meta><book-part-title><h2>Glossary</h2></book-part-title><author>Ann Author</author></meta>'),
+      assert.ok(authorFirst.includes(`<book-part id="gl:terms" book-part-type="glossary"><${BLOCK}><book-part-title><h2>Glossary</h2></book-part-title><author>Ann Author</author></${BLOCK}>`),
         'gl-author-then-phrase: the phrase after the author is the glossary\'s title, with no space before it');
       console.log('PASS: #506 — a title, subtitle, author or <meta> written in a long form is gathered as on main (chapters, an appendix, glossaries, a single-file chapter), on its own line or on one line with the title; the space it stood in goes with it');
     });
@@ -342,8 +348,8 @@ export function run_tests() {
       CASES.forEach(([spelling, title], i) => {
         const { code, out } = render(write(`spelling-${i}.emd`, book(spelling)));
         assert.equal(code, 0, `${JSON.stringify(spelling)}: render exits 0`);
-        const want = '<book-part id="ch:a" book-part-type="chapter"><meta><book-part-title>' +
-          `<h2><section-number>1</section-number>${title}</h2></book-part-title></meta>` +
+        const want = `<book-part id="ch:a" book-part-type="chapter"><${BLOCK}><book-part-title>` +
+          `<h2><section-number>1</section-number>${title}</h2></book-part-title></${BLOCK}>` +
           '<p>Opening words of the chapter.</p>';
         assert.ok(decodeNbsp(squash(out)).includes(want),
           `${JSON.stringify(spelling)}: the chapter's one title element holds its number and its title, and nothing of it is left in the body — got:\n${squash(out).slice(squash(out).indexOf('<book-part id="ch:a"'), squash(out).indexOf('<book-part id="ch:a"') + 400)}`);
@@ -429,7 +435,7 @@ export function run_tests() {
         '<chapter | Titled>\n\nThird words.\n\n<appendix />\n\nAt the back.\n');
       const body = render(src);
       assert.equal(body.code, 0, 'render exits 0');
-      assert.ok(squash(body.out).includes('<book-part book-part-type="chapter" id="sec:chapter"><meta><book-part-title><h2></h2></book-part-title></meta><p>First words.</p>'),
+      assert.ok(squash(body.out).includes(`<book-part book-part-type="chapter" id="sec:chapter"><${BLOCK}><book-part-title><h2></h2></book-part-title></${BLOCK}><p>First words.</p>`),
         'an untitled, unnumbered chapter has an empty title element, as an untitled section does');
       const toc = render(src, '--toc');
       const rail = squash(navs(toc.out).find((n) => n.includes('enscribe-chapter-rail')) ?? '');
@@ -525,7 +531,7 @@ export function run_tests() {
         const p = write(`empty-${i}.emd`, src);
         const r = render(p);
         assert.equal(r.code, 0, `${what}: render exits 0 — stderr:\n${r.err}`);
-        assert.ok(squash(r.out).includes('<book-part id="ch:a" book-part-type="chapter"><meta><book-part-title><h2></h2></book-part-title></meta>'), `${what}: the chapter renders`);
+        assert.ok(squash(r.out).includes(`<book-part id="ch:a" book-part-type="chapter"><${BLOCK}><book-part-title><h2></h2></book-part-title></${BLOCK}>`), `${what}: the chapter renders`);
         const b = build(p, `empty-${i}`);
         assert.equal(b.code, 0, `${what}: build exits 0 — stderr:\n${b.err}`);
         const j = invoke(['export-jats', p]);
@@ -536,7 +542,7 @@ export function run_tests() {
       const art = write('article-appendix.emd', '<config number-sections />\n\n# Body\n\nText.\n\n<appendix #app:a />\n');
       const r = render(art);
       assert.equal(r.code, 0, `an article ending in <appendix />: render exits 0 — stderr:\n${r.err}`);
-      assert.ok(squash(r.out).includes('<book-part id="app:a" book-part-type="appendix"><meta><book-part-title><h2><section-number>A</section-number></h2></book-part-title></meta></book-part>'),
+      assert.ok(squash(r.out).includes(`<book-part id="app:a" book-part-type="appendix"><${BLOCK}><book-part-title><h2><section-number>A</section-number></h2></book-part-title></${BLOCK}></book-part>`),
         'the untitled appendix shows its letter');
       const j = invoke(['export-jats', art]);
       assert.equal(j.code, 0, 'an article ending in <appendix />: export-jats exits 0');
