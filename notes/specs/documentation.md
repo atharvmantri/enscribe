@@ -163,6 +163,46 @@ mechanism is deliberately narrow:
 This is the *only* exception to "generated, never hand-edited," reserved for genuinely conceptual
 material — a mental model, a worked cross-cutting example — that has no per-element home.
 
+## Every code box names its language
+
+Every code box on a docs page names the language of what it holds, by its language word:
+`` <``` enscribe | … ```> ``, `<code-block latex>`, and in Try It!'s Markdown section a fence's
+first word (` ```python `). A reader of the source then sees what each box holds. The page gives
+the box the class `language-<word>`, and an export hands the word to Pandoc as the code's language
+(Ariel, 2026-12-22).
+
+- **An example of Enscribe says `enscribe`.** The page draws it in the editor's colours
+  (`source-constructs.md`, "Enscribe's source on a page"). An example of Enscribe is what an author
+  could write in a `.emd` file, Markdown's forms included: a Markdown table in a `.emd` file is
+  Enscribe. The generator marks its examples so (rule 5, below).
+- **A box that holds no language says `text`.** Such a box holds what a command prints in a
+  terminal, or a pattern of the notation whose names stand for any name (Design's
+  `<tagname #id … | content>`). `text` is a word like any other: no handler reads it, so the box
+  stays plain on the page and in every export, because Pandoc highlights no language it does not
+  know. Highlighters use the same word for plain text.
+- **Any other language says its usual name.** Where Pandoc's highlighter knows the language, the
+  word is Pandoc's name for it (`pandoc --list-highlight-languages`), because an export hands the
+  word to Pandoc: `bash` for commands typed in a terminal, `latex`, `markdown` for a Quarto or R
+  Markdown file, `css`, `html`, `xml`, `yaml`, `python`. Pandoc knows no name for CSV, so rows of
+  CSV say `csv`, the format word a table takes.
+
+**Which boxes.** Every code box the page holds counts: `<code-block>`, the code sign, a Markdown
+fence, and an indented code block, which the gate reads as the same code block (#480). A box
+inside an example's box (`<minipage #mp:…>`) does not count. That box shows what the example's
+source makes, so it holds the source's text again, and its boxes are the example's. A one-line
+code in a sentence (`` <`…`> ``, `<code>`) does not count either: no rule says yet whether it names
+a language.
+
+`DESIGN.md`, which the Design page copies, names the same languages on its fences.
+
+**The check.** `docs-gen/check-code-languages.mjs`, in `docs:check`, reads each page with the
+gate's own lift (`liftToCanonicalMdast`), as the check of example pairs does. In the lift, every
+spelling of a box is one `code-block` node. The check asks each box's language as the gate reads
+it (`languageOf`: the argument the vocabulary marks `role: language`), and fails on a box that has
+none. Its message names the page, the line and the box's first line. The check keeps no list of
+languages: whether a word names the right language is for the person who writes or reviews the
+page.
+
 ---
 
 ## Generation rules (correct by construction)
@@ -190,7 +230,9 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
 5. **Multi-line code examples are code blocks.** The generator writes `<code-block>`, and its last
    step writes it as `lower` does, mostly as the code sign `` <```…```> `` ("Every page in signs").
    Never inline `<code>` for multi-line content (inline `<code>` reflows to one line). Single-value
-   inline examples may use inline `<code>`.
+   inline examples may use inline `<code>`. Each example is marked as Enscribe: the box by its
+   language word, the one-line `<code>` by `language=enscribe` ("Every code box names its
+   language").
 6. **Examples show source and rendered result** (the source in a code block + a rendered
    companion), so the reader sees both what to type and what it produces. The rendered
    companion is a sealed `<minipage>` preview: a frame for the example, with a label so that it can be found and no
