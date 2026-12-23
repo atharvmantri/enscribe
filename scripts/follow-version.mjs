@@ -9,6 +9,7 @@
 //   - the engine's web address (SINGLE_FILE_CDN_ROOT, packages/enscribe/src/shell/emit-shell.js): a one-file
 //     page built without its engine inside loads the engine from there;
 //   - CITATION.cff (`version` only: the release date is the day's, set by hand);
+//   - the library's web address on the docs page "Writing in HTML" (docs-source/html-documents/index.emd);
 //   - the lock file, by npm itself.
 // And it writes the Node floor (#738) into:
 //   - `engines.node` in each package under packages/;
@@ -58,6 +59,9 @@ for (const path of packages) {
 }
 follow('packages/enscribe/src/shell/emit-shell.js', /(\/npm\/@enscribejs\/enscribe@)([^/']*)(\/')/g, "the engine's web address");
 follow('CITATION.cff', /^(version: )(.*)()$/gm, 'the version to cite');
+// The library's web address on the docs page for a document written in HTML: an author pastes its two lines
+// (ehtml-spelling.md, "Loading the library"), so no one types the version there by hand.
+follow('docs-source/html-documents/index.emd', /(\/npm\/@enscribejs\/enscribe@)([^/]*)(\/dist\/)/g, "the library's web address on the docs page Writing in HTML");
 for (const path of ['README.md', 'docs-source/bring-your-document/index.emd']) follow(path, /(Node\.js )(\d+(?:\.\d+)*)( or later)/g, 'the Node it asks for', floorInWords);
 for (const path of ['.github/workflows/test.yml', '.github/workflows/static.yml']) follow(path, /^(\s*node-version:\s*)(\S+)()$/gm, 'the Node it runs on, quoted (YAML would read 22.10 as 22.1)', `'${floorInWords}'`);
 
@@ -78,4 +82,4 @@ if (CHECK && behind.length > 0) {
   console.error('\n  `npm run version` makes them follow. To set a new version: `npm version <x.y.z>` at the repository root.\n');
   process.exit(1);
 }
-if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, CITATION.cff and the lock file follow. Node floor ${floor}: the packages, the README, the page "Bring your own document" and the two workflows follow.`);
+if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, the library's web address on the docs page, CITATION.cff and the lock file follow. Node floor ${floor}: the packages, the README, the page "Bring your own document" and the two workflows follow.`);
