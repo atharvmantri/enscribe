@@ -61,6 +61,7 @@ cue to pin it with `<meta slug=…>`.
 - `<a {slug} | {label}>` — a link to the page with that slug; the pipe is the visible text.
 - `<a {slug}>` — no pipe; the visible text defaults to the target page's title. (Any other link with no words shows its address: `packages/ehtml/elements/a.md`.)
 - External links keep the explicit-href form `<a href="https://…" | label>`, unchanged.
+- A link to a place on another page has no form yet: the slug is taken whole, so `<a what-works#ww-pdf>` names a page that does not exist, and is flagged as broken (`resolvePageSlugLinksInTree`). A page that points to a row of another page links the page and names the row in words (`documentation.md`, "The comparison page").
 
 ## Output URLs — path-style, from nav position
 The source tree stays **flat** (one directory per page); the *output* mirrors the nav
