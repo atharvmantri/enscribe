@@ -3,6 +3,9 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
  "source-sha256": "2ab5170bcc898854172bf474fe2b70b8c9d8f0d56a54f4ac3ae66bbbcb096281",
+ "included-sha256": {
+  "_quarto.yml": "85e73685b76552c6555184057275307df6aea587921b2746919d7f776b29b8d5"
+ },
  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
  "tree": {
   "pandoc-api-version": [
@@ -245,6 +248,15 @@
      }
     ]
    },
+   "bibliography": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "refs.bib"
+     }
+    ]
+   },
    "crossref": {
     "t": "MetaMap",
     "c": {
@@ -382,6 +394,64 @@
      {
       "t": "Str",
       "c": "SUBQ1"
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Thermal"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "decay"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "coffee"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "insulated"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "TIPQ1"
      }
     ]
    },

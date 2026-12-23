@@ -19,6 +19,7 @@ import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import yaml from 'js-yaml';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
@@ -502,6 +503,8 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
     let tree = JSON.parse(run.stdout);
     tree.log = log;
+    // A document of a Quarto project takes the project's metadata, as Quarto merges it ("A project's metadata"; #906).
+    if (readsQuarto(fromFormat)) withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage });
     // The options the Quarto reader was given for the file, which it hands on ("Markdown written in an attribute").
     const readerOptions = takeReaderOptions(tree);
     // The LaTeX written in a file of another format, read as LaTeX, and the Markdown written in an attribute, read as
@@ -1921,6 +1924,103 @@ function withTable(name, map) {
   [_rows, _table, _marks] = [_tables[name], name, macroFileText(name) !== ''];
   try { return map(); } finally { [_rows, _table, _marks] = was; }
 }
+// ─── A Quarto project's metadata (#906; "The Quarto table", "A project's metadata") ─────────────────
+
+/** The names a Quarto project's own file may have, in the order Quarto looks for them. */
+const PROJECT_FILES = ['_quarto.yml', '_quarto.yaml'];
+/** The metadata entries whose values are paths, read from the folder of the file that names them. */
+const PATH_ENTRIES = ['bibliography', 'csl'];
+const isPlainFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Two values merged as Quarto merges its files' metadata: a map key by key, a list joined without repeats, else the later. */
+function quartoMerge(a, b) {
+  if (isMapValue(a) && isMapValue(b)) return Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
+    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? quartoMerge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
+  if (Array.isArray(a) && Array.isArray(b)) return [...a, ...b.filter((x) => !a.some((y) => sameValue(x, y)))];
+  return b;
+}
+
+/**
+ * The Quarto project a document belongs to: the nearest folder, from the document's own up, that holds the project's
+ * file (PROJECT_FILES); null where none does. `metadata`: that file without `project:`, then each folder's
+ * `_metadata.yml` from the project's down to the document's own, merged as Quarto merges them (quartoMerge), a path
+ * (PATH_ENTRIES) read from the folder of the file that names it and written from the document's; `files`, the files
+ * merged, in that order; `unread`, the project's files the import does not read, from the document's folder: a
+ * `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a `metadata-files:` entry names,
+ * and a file that is no YAML map.
+ */
+export function quartoProject(inputPath) {
+  const docFolder = dirname(resolve(inputPath));
+  const folders = [];
+  let projectFile = null;
+  for (let at = docFolder; ; at = dirname(at)) {
+    folders.unshift(at);
+    projectFile = PROJECT_FILES.map((name) => join(at, name)).find(isPlainFile) ?? null;
+    if (projectFile || dirname(at) === at) break;
+  }
+  if (!projectFile) return null;
+  const fromDocument = (path) => relative(docFolder, path).split(sep).join('/');
+  const root = folders[0];
+  const unread = new Set(readdirSync(root).filter((name) => /^_quarto(-[^.]+)?\.ya?ml(\.local)?$/.test(name) && !PROJECT_FILES.includes(name)
+    || name === '_variables.yml' || name === '_variables.yaml').map((name) => fromDocument(join(root, name))));
+  const files = [projectFile, ...folders.map((f) => join(f, '_metadata.yml')).filter(isPlainFile)];
+  let metadata = {};
+  for (const file of files) {
+    let data;
+    // The core schema, which reads a date as the text it is, as Pandoc reads it (the default makes a timestamp of it).
+    try { data = yaml.load(readFileSync(file, 'utf8'), { schema: yaml.CORE_SCHEMA }); } catch { data = undefined; }
+    if (!isMapValue(data)) { if (data !== undefined && data !== null) unread.add(fromDocument(file)); continue; }
+    const { project, 'metadata-files': more, ...own } = data;
+    for (const name of Array.isArray(more) ? more : more ? [more] : []) unread.add(fromDocument(resolve(dirname(file), String(name))));
+    for (const key of PATH_ENTRIES) {
+      const toDocument = (v) => (typeof v === 'string' && !isAbsolute(v) && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? fromDocument(resolve(dirname(file), v)) : v);
+      if (Object.hasOwn(own, key)) own[key] = Array.isArray(own[key]) ? own[key].map(toDocument) : toDocument(own[key]);
+    }
+    metadata = quartoMerge(metadata, own);
+  }
+  return { files, metadata, unread: [...unread].sort() };
+}
+
+/** Pandoc's metadata of a project merged with a document's, as Quarto merges them: a map key by key, a list joined without repeats, else the document's. */
+export function mergeQuartoMeta(project, doc) {
+  const merge = (a, b) => {
+    if (a?.t === 'MetaMap' && b?.t === 'MetaMap') return { t: 'MetaMap', c: maps(a.c, b.c) };
+    if (a?.t === 'MetaList' && b?.t === 'MetaList') return { t: 'MetaList', c: [...a.c, ...b.c.filter((x) => !a.c.some((y) => sameValue(x, y)))] };
+    return b;
+  };
+  const maps = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
+    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? merge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
+  return maps(project ?? {}, doc ?? {});
+}
+
+/**
+ * A Quarto document's tree with its project's metadata merged in (quartoProject, mergeQuartoMeta). Pandoc reads the
+ * merged files, written as a document of front matter alone into the call's own folder (`own`; never the author's),
+ * with the same reader, so each value is read as a value of the document's own front matter is. Its `--metadata-file`
+ * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10). The run
+ * says once which of the project's files it does not read; a reading that fails is said, and the document stands as read.
+ */
+function withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage }) {
+  const project = quartoProject(inputPath);
+  if (!project) return;
+  if (project.unread.length) {
+    onMessage({ level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}; the document takes the metadata of the project's file and of each folder's \`_metadata.yml\` only`, count: 1 });
+  }
+  if (Object.keys(project.metadata).length === 0) return;
+  const file = join(own, 'project-metadata.qmd');
+  writeFileSync(file, `---\n${yaml.dump(project.metadata)}---\n`);
+  const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', '--', file], { cwd: folder, limits });
+  if (run.error?.code === 'ENOENT') throw new PandocMissingError();
+  const end = endingOf(run);
+  const { error } = readStderr(run.stderr, end);
+  if (end) {
+    onMessage({ level: 'WARNING', text: `The Quarto project's metadata was not read: ${reasonOf(run, error)}; the document is imported with its own alone`, count: 1 });
+    return;
+  }
+  tree.meta = mergeQuartoMeta(JSON.parse(run.stdout).meta, tree.meta);
+}
+
 /**
  * A piece of LaTeX of a document of another format, mapped where it stands ("LaTeX written in Markdown"): what its
  * root holds, by the LaTeX table; each element it builds is marked as the LaTeX table's, so its label is renamed as

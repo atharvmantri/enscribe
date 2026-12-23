@@ -2209,8 +2209,8 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   shortcodes it already says), and the files a `metadata-files:` entry names. It says
   nothing of the files it merges: they lose nothing. A stored tree (the read-back guard's)
   of such a document holds the hash of each file merged into it, as of an included file,
-  so an edit to the project's file makes it stale, and the acceptance set reads its
-  markers there.
+  so an edit to the project's file makes it stale, and so does a file of the project
+  added since; the acceptance set reads the markers of each such file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
