@@ -33,7 +33,8 @@ This chapter shows what Enscribe does with each Markdown form an author is likel
 | `**bold**`, `` `code` ``, or a bar written with a backslash before it, in a cell | a table whose cells hold bold, code, or a bar |
 | `~~struck~~` | struck through |
 | `https://example.com`, `www.example.com` or `me@example.com` in a sentence | a link |
-| `$E = mc^2$`, and `$$` on lines of their own | mathematics, in the line and on its own |
+| `$E = mc^2$` | mathematics in the line |
+| `$$` on lines of their own, the formula between | mathematics on a line of its own |
 | `"Quoted"`, `--`, `---`, `...` | curly quotes, an en dash, an em dash, an ellipsis |
 | `<sub>`, `<sup>`, `<kbd>`, `<details>` | the same, as Enscribe has these tags |
 </table>

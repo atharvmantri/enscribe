@@ -664,7 +664,7 @@
       "disposition": "specified"
     },
     "abstract": {
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation"
     },
     "affiliation": {
@@ -724,39 +724,39 @@
       "disposition": "specified"
     },
     "book": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-back": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-body": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-front": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part-subtitle": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part-title": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-subtitle": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-title": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "caption": {
@@ -776,7 +776,7 @@
       "disposition": "generic-implicit"
     },
     "code-block": {
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation"
     },
     "config": {
@@ -864,11 +864,11 @@
       "disposition": "specified"
     },
     "glossary": {
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation"
     },
     "glossary-entry": {
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation"
     },
     "hr": {
@@ -884,7 +884,7 @@
       "disposition": "specified"
     },
     "inline-code": {
-      "area": "RQ-META",
+      "area": "RQ-INL",
       "disposition": "deferred-presentation"
     },
     "inline-math": {
@@ -1072,7 +1072,7 @@
       "disposition": "specified"
     },
     "term": {
-      "area": "RQ-META",
+      "area": "RQ-INL",
       "disposition": "deferred-presentation"
     },
     "theorem": {
@@ -1704,12 +1704,12 @@
       "tagname": "a"
     },
     {
-      "bare": "math",
-      "tagname": "display-math"
+      "bare": "math-inline",
+      "tagname": "inline-math"
     },
     {
-      "bare": "math",
-      "tagname": "inline-math"
+      "bare": "math-display",
+      "tagname": "display-math"
     }
   ]
 }

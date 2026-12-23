@@ -118,7 +118,7 @@ attributes pass through to the rendered \<svg\> element.>
 
 <# #ag-table | <`<table>`> #>
 
-Compiles to eHTML <`<table>`>.
+Compiles to eHTML <`<table>`>; markdown rows between bars, with a line of dashes under the first.
 
 <``` #code:ag-table-1 enscribe |
 | Name | Price |

@@ -69,6 +69,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<code-block>`>
+<li> Markdown: <inline-code>```</inline-code> or <`~~~`> on lines of their own, with or without a language
 </list>
 
 <code #code:sh-code-block-1 language=enscribe>
@@ -161,6 +162,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<display-math>`>
+<li> Markdown: <`$$`> on lines of their own, the formula between
 <li> Alias: <`<math>`>
 </list>
 
@@ -329,6 +331,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<inline-code>`>
+<li> Markdown: <inline-code>`code`</inline-code>, or <inline-code>``a ` b``</inline-code> for code that holds a backtick
 </list>
 
 <code #code:sh-inline-code-1 language=enscribe>
@@ -388,6 +391,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<inline-math>`>
+<li> Markdown: <`$E = mc^2$`>
 </list>
 
 <code #code:sh-inline-math-1 language=enscribe>
