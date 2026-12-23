@@ -193,6 +193,72 @@ import:
       :::
     disposition: maps
     to: example[id][name]
+  - id: bookdown-theorem-attributes
+    from: Div.theorem
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.theorem #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: theorem
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
+  - id: bookdown-lemma-attributes
+    from: Div.lemma
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.lemma #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: lemma
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
+  - id: bookdown-corollary-attributes
+    from: Div.corollary
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.corollary #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: corollary
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
+  - id: bookdown-proposition-attributes
+    from: Div.proposition
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.proposition #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: proposition
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
+  - id: bookdown-definition-attributes
+    from: Div.definition
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.definition #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: definition
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
+  - id: bookdown-example-attributes
+    from: Div.example
+    variant: with classes or attributes other than its own and `name=`
+    example: |-
+      ::: {.example #a .column-margin}
+      A statement in the margin.
+      :::
+    disposition: degrades
+    to: example
+    message: A statement's classes and attributes other than its title are not kept.
+    limit: language
   - id: bookdown-conjecture
     from: Div.conjecture
     example: |-

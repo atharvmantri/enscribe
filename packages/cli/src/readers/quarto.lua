@@ -16,6 +16,10 @@
 -- the child documents knitr's chunks name (`child="part.Rmd"`), as knitr pastes them.
 -- After Pandoc has read the text, a passage written for one output (`.content-visible`, `.content-hidden`)
 -- is kept or left out as Quarto's web page keeps it, and each passage left out is written as an entry.
+-- In an R Markdown file, bookdown's forms are read as bookdown reads them (interchange.md, "The R Markdown
+-- table", "bookdown's own forms"; #700): a theorem chunk is written as its block before the pre-pass, and on
+-- Pandoc's tree a theorem block takes the label bookdown names it by, a table its caption's label, a text
+-- reference its text, and an `(APPENDIX)` heading is read as LaTeX's `\appendix`.
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
 -- under its limits; it reads the files it pastes, and writes only the entries, into the file the call names.
 
@@ -859,23 +863,20 @@ local function inside_fences(lines)
   return inside
 end
 
--- An .Rmd's text as bookdown hands it to Pandoc, each line in its place: a theorem written as a chunk is written as its
--- block, as bookdown's `fence_theorems()` writes it; a text reference's own paragraph is left blank, and its text is
--- written where the reference is used, a chunk's header included, but not a code block's or a chunk's lines.
+-- An .Rmd's text as knitr hands it to Pandoc, each line in its place: a theorem written as a chunk is written as its block,
+-- at the chunk's own indentation, as bookdown's `fence_theorems()` writes it, so that its lines are read as Markdown.
 local function bookdown_text(text)
-  if not text:find('```', 1, true) and not text:find('(ref:', 1, true) then return text end
+  if not text:find('```', 1, true) then return text end
   local ends = text:sub(-1) == '\n'
   local lines = {}
   for line in (ends and text or text .. '\n'):gmatch('(.-)\n') do lines[#lines + 1] = line end
   local inside = inside_fences(lines)
-  -- A chunk of a theorem kind: its header the block's, its label the block's id, its `name=` the name; its closing fence
-  -- the block's.
   local n = 0
   while n < #lines do
     n = n + 1
     local before, _, _, lang, rest = cell_opener(lines[n])
     if before and not inside[n] and BOOKDOWN_KINDS[lang] ~= nil then
-      local ticks = #before:match('`+')
+      local indent, ticks = before:match('^[ \t]*'), #before:match('`+')
       local close
       for j = n + 1, #lines do
         local mark = lines[j]:match('^%s*(```+)%s*$')
@@ -885,35 +886,13 @@ local function bookdown_text(text)
         local options = header_options(rest)
         local label = rest:match('^%s*([^,=%s]+)%s*,') or rest:match('^%s*([^,=%s]+)%s*$')
         if options.label then label = r_string(options.label) or label end
+        -- A name on one line, so that the block's line is one line too.
         local name = options.name and r_string(options.name)
         local attrs = '.' .. lang .. (label and (' #' .. label) or '')
-        if name then attrs = attrs .. ' name="' .. (name:gsub('\\', '\\\\'):gsub('"', '\\"')) .. '"' end
-        lines[n] = '::: {' .. attrs .. '}'
-        lines[close] = ':::'
+        if name then attrs = attrs .. ' name="' .. (name:gsub('%s+', ' '):gsub('\\', '\\\\'):gsub('"', '\\"')) .. '"' end
+        lines[n] = indent .. '::: {' .. attrs .. '}'
+        lines[close] = indent .. ':::'
         n = close
-      end
-    end
-  end
-  inside = inside_fences(lines)
-  -- A text reference's own paragraph: one line, with a blank line, or the text's start or end, on either side.
-  local defined = {}
-  for i, line in ipairs(lines) do
-    local label, words = line:match('^' .. TEXT_REF .. ' (.*%S)$')
-    if label and not inside[i] and (i == 1 or lines[i - 1]:match('^%s*$')) and (i == #lines or lines[i + 1]:match('^%s*$')) then
-      defined[label] = words
-      lines[i] = ''
-    end
-  end
-  if next(defined) then
-    for i, line in ipairs(lines) do
-      if not inside[i] then
-        -- In a chunk's header the text stands in an R string: its quotation marks are escaped.
-        local header = cell_opener(line) ~= nil
-        lines[i] = line:gsub(TEXT_REF, function(label)
-          local words = defined[label]
-          if not words then return nil end
-          return header and (words:gsub('\\', '\\\\'):gsub('"', '\\"')) or words
-        end)
       end
     end
   end
@@ -921,40 +900,104 @@ local function bookdown_text(text)
   return ends and joined .. '\n' or joined
 end
 
--- An .Rmd's tree as bookdown gives it: a block of a theorem kind takes the label a reference names it by, its kind's
--- prefix and its own (`thm:pyth`); a table's label at the start of its caption, `(\#tab:x)`, is its id and leaves the
--- caption; after a first-level heading whose title starts `(APPENDIX)`, which is not kept, each first-level heading is
--- marked as an appendix.
+-- The text references of a tree, as bookdown reads them on what Pandoc made: each defined by a paragraph of one line,
+-- `(ref:label) text`, which is not kept; each used anywhere else in the words, the metadata and a table's cells
+-- included, as that text, its markup kept; in a chunk's caption (its header's options, its `#|` lines) as that text in
+-- Markdown, which the caption is read as. A code span's and a code block's text stay as they are.
+local function text_references(doc)
+  local defined = {}
+  local function definition(para)
+    local first = para.content[1]
+    local label = first and first.t == 'Str' and first.text:match('^' .. TEXT_REF .. '$')
+    if not label or not para.content[2] or para.content[2].t ~= 'Space' then return nil end
+    for _, x in ipairs(para.content) do if x.t == 'SoftBreak' or x.t == 'LineBreak' then return nil end end
+    return label, pandoc.Inlines({ table.unpack(para.content, 3) })
+  end
+  doc = doc:walk({ Para = function(para)
+    local label, inlines = definition(para)
+    if not label then return nil end
+    defined[label] = inlines
+    return {}
+  end })
+  if not next(defined) then return doc end
+  local markdown = {}
+  for label, inlines in pairs(defined) do
+    markdown[label] = (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'markdown-smart'):gsub('%s+$', ''))
+  end
+  local function in_string(text)
+    return (text:gsub(TEXT_REF, function(label)
+      local words = markdown[label]
+      return words and (words:gsub('\\', '\\\\'):gsub('"', '\\"')) or nil
+    end))
+  end
+  return doc:walk({
+    Str = function(str)
+      if not str.text:find('(ref:', 1, true) then return nil end
+      local out, at = pandoc.Inlines({}), 1
+      for s, label, e in str.text:gmatch('()' .. TEXT_REF .. '()') do
+        if defined[label] then
+          if s > at then out:insert(pandoc.Str(str.text:sub(at, s - 1))) end
+          out:extend(defined[label]:clone())
+          at = e
+        end
+      end
+      if at == 1 then return nil end
+      if at <= #str.text then out:insert(pandoc.Str(str.text:sub(at))) end
+      return out
+    end,
+    CodeBlock = function(block)
+      local options = block.attributes.options
+      local changed = false
+      if options and options:find('(ref:', 1, true) then block.attributes.options = in_string(options); changed = true end
+      if block.classes:includes('cell') and block.text:find('(ref:', 1, true) then
+        local lines = {}
+        for line in (block.text .. '\n'):gmatch('(.-)\n') do
+          lines[#lines + 1] = line:match('^#%s*|') and in_string(line) or line
+        end
+        block.text = table.concat(lines, '\n')
+        changed = true
+      end
+      return changed and block or nil
+    end,
+  })
+end
+
+-- An .Rmd's tree as bookdown reads it, on what Pandoc made: a block of a theorem kind takes the label a reference names it
+-- by, its kind's prefix and its own (`thm:pyth`), but one in Quarto's form (`#thm-pyth`) keeps its id; a table with no id
+-- takes the label at the start of its caption, `(\#tab:x)`, which leaves the caption; text references are written where
+-- they are used (text_references); a first-level heading whose title starts `(APPENDIX)` is read as LaTeX's `\appendix`,
+-- which the LaTeX table reads ("LaTeX written in Markdown").
 local function bookdown_tree(doc)
   doc = doc:walk({
     Div = function(div)
       local prefix = div.classes[1] and BOOKDOWN_KINDS[div.classes[1]]
-      if prefix and div.identifier ~= '' and div.identifier:sub(1, #prefix + 1) ~= prefix .. ':' then
-        div.identifier = prefix .. ':' .. div.identifier
+      local id = div.identifier
+      if prefix and id ~= '' and id:sub(1, #prefix + 1) ~= prefix .. ':' and id:sub(1, #prefix + 1) ~= prefix .. '-' then
+        div.identifier = prefix .. ':' .. id
         return div
       end
     end,
     Table = function(tbl)
       local first = tbl.caption.long[1]
       local head = first and (first.t == 'Plain' or first.t == 'Para') and first.content[1]
-      local label = head and head.t == 'Str' and head.text:match('^%(#([^%)]+)%)$')
+      local label = tbl.identifier == '' and head and head.t == 'Str' and head.text:match('^%(#([^%)]+)%)$')
       if not label then return nil end
       first.content:remove(1)
       if first.content[1] and first.content[1].t == 'Space' then first.content:remove(1) end
-      if tbl.identifier == '' then tbl.identifier = label end
+      if #first.content == 0 then tbl.caption.long:remove(1) end
+      tbl.identifier = label
       return tbl
     end,
   })
-  local blocks, after = pandoc.Blocks({}), false
-  for _, block in ipairs(doc.blocks) do
-    if not after and block.t == 'Header' and block.level == 1 and pandoc.utils.stringify(block.content):match('^%(APPENDIX%)') then
-      after = true
-    else
-      if after and block.t == 'Header' and block.level == 1 and not block.classes:includes('appendix') then block.classes:insert('appendix') end
-      blocks:insert(block)
+  doc = text_references(doc)
+  local done = false
+  doc.blocks = doc.blocks:map(function(block)
+    if not done and block.t == 'Header' and block.level == 1 and pandoc.utils.stringify(block.content):match('^%(APPENDIX%)') then
+      done = true
+      return pandoc.RawBlock('latex', '\\appendix')
     end
-  end
-  doc.blocks = blocks
+    return block
+  end)
   return doc
 end
 

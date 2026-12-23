@@ -2274,6 +2274,12 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | R Markdown | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `xref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+| `Div.theorem` | with classes or attributes other than its own and `name=` | `theorem` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+| `Div.lemma` | with classes or attributes other than its own and `name=` | `lemma` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+| `Div.corollary` | with classes or attributes other than its own and `name=` | `corollary` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+| `Div.proposition` | with classes or attributes other than its own and `name=` | `proposition` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+| `Div.definition` | with classes or attributes other than its own and `name=` | `definition` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
+| `Div.example` | with classes or attributes other than its own and `name=` | `example` | A statement's classes and attributes other than its title are not kept. (a limit of Enscribe) | each time |
 | `Div.conjecture` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Conjecture, without a number. (a limit of Enscribe) | each time |
 | `Div.exercise` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Exercise, without a number. (a limit of Enscribe) | each time |
 | `Div.hypothesis` |  | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. It comes in as a paragraph headed Hypothesis, without a number. (a limit of Enscribe) | each time |

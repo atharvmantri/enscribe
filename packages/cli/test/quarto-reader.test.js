@@ -417,7 +417,8 @@ export function run_tests() {
   const divs = (tree) => nodes(tree, 'Div').map((d) => ({ id: d.c[0][0], classes: d.c[0][1], attrs: d.c[0][2], text: d.c[1].map((b) => textOf(b.c ?? [])).join(' ') }));
   check('bookdown, in an .Rmd: a theorem written as a chunk is its block, and each block of a kind takes the label bookdown refers to it by', true, () => {
     const tree = read('bookdown/forms.Rmd');
-    const blocks = divs(tree).filter((d) => d.classes.length);
+    // bookdown's blocks (the LaTeX pieces' own block, round the appendix's mark, is not one).
+    const blocks = divs(tree).filter((d) => d.classes.length && !d.classes.includes('enscribe-latex'));
     assert.deepEqual(blocks.map(({ id, classes, attrs }) => ({ id, classes, attrs })), [
       { id: 'thm:pyth', classes: ['theorem'], attrs: [['name', 'Pythagoras']] },
       { id: 'prp:half', classes: ['proposition'], attrs: [] },

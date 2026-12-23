@@ -52017,6 +52017,156 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "bookdown-theorem-attributes",
+          "from": "Div.theorem",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.theorem #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "theorem",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "theorem",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-lemma-attributes",
+          "from": "Div.lemma",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.lemma #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "lemma",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "lemma",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-corollary-attributes",
+          "from": "Div.corollary",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.corollary #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "corollary",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "corollary",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-proposition-attributes",
+          "from": "Div.proposition",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.proposition #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "proposition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proposition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-definition-attributes",
+          "from": "Div.definition",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.definition #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "definition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "definition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-example-attributes",
+          "from": "Div.example",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.example #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "example",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "example",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "bookdown-conjecture",
           "from": "Div.conjecture",
           "example": "::: {.conjecture #guess}\nEvery cup cools.\n:::",

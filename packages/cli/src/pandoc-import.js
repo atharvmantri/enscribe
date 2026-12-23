@@ -1638,15 +1638,18 @@ const someLabels = (n) => n.c[0].some(isLabelItem) && !n.c[0].every(isLabelItem)
  * line is said, NAMED_IN_LINE).
  */
 const QUARTO_OWN_ROWS = (INTERCHANGE.quarto?.import ?? []).filter((r) => !(INTERCHANGE.pandoc?.import ?? []).some((p) => p.id === r.id));
+/** The R Markdown table's own rows: bookdown's blocks, read by their class, and their cases, built as the Quarto table's are (#700). */
+const RMARKDOWN_OWN_ROWS = (INTERCHANGE.rmarkdown?.import ?? []).filter((r) => !(INTERCHANGE.quarto?.import ?? []).some((q) => q.id === r.id));
+const STATEMENT_OWN_ROWS = [...QUARTO_OWN_ROWS, ...RMARKDOWN_OWN_ROWS];
 const isStatementRow = (r) => VOCABULARY[r.selectors?.to?.name]?.category === 'theorem-family';
-const QUARTO_ATTRIBUTE_ROWS = QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined);
+const QUARTO_ATTRIBUTE_ROWS = STATEMENT_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant !== undefined);
 /**
  * The Quarto table's callouts (#820), read from its own rows by their shape, as its statements are: a row whose `to` names
  * `aside`, one that maps and one that says the settings for the callout's looks, for each kind.
  */
 const QUARTO_CALLOUT_ROWS = QUARTO_OWN_ROWS.filter((r) => r.selectors?.to?.name === 'aside' && r.variant !== undefined);
 /** A statement's own class: the class of the row that makes its element by a class (`Div.proof`, `proof`), if any. */
-const OWN_CLASS = Object.fromEntries(QUARTO_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant === undefined && r.selectors.from.classes.length === 1)
+const OWN_CLASS = Object.fromEntries(STATEMENT_OWN_ROWS.filter((r) => isStatementRow(r) && r.variant === undefined && r.selectors.from.classes.length === 1)
   .map((r) => [r.selectors.to.name, r.selectors.from.classes[0]]));
 
 const CASES = {
@@ -2982,8 +2985,8 @@ export function quartoStatementParts(n) {
 
 /** How each format gives a statement's parts, by the name of the table that reads the file. */
 const STATEMENT_PARTS = { latex: latexStatementParts, quarto: quartoStatementParts };
-/** A table's step for a statement's parts: its own, or else that of the table it extends (R Markdown's is Quarto's). */
-const statementParts = (table) => STATEMENT_PARTS[table] ?? (INTERCHANGE[table]?.extends ? statementParts(INTERCHANGE[table].extends) : undefined);
+/** A table's step for a statement's parts: its own, or else that of the nearest table up its chain (R Markdown's is Quarto's). */
+const statementParts = (table) => (INTERCHANGE[table]?.chain ?? [table]).map((name) => STATEMENT_PARTS[name]).find(Boolean);
 
 /**
  * The blocks of a statement of a kind Enscribe has no element for, as the Quarto table keeps them: its text,
