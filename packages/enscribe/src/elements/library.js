@@ -1,16 +1,18 @@
 // The library of HTML documents in a browser (notes/specs/ehtml-spelling.md, "Where Enscribe's added parts go").
 //
-// A page written in eHTML loads the engine's bundle and calls `enscribe.defineElements()`. The library then makes each
-// Enscribe tag a custom element. Once the page is read, and again whenever the author's tags change, it:
+// A page written in eHTML loads dist/enscribe-elements.js, which loads the engine's bundle and calls
+// `enscribe.defineElements()` (ehtml-spelling.md, "Loading the library"); a page that gives options loads the bundle and
+// calls it itself. The library then makes each Enscribe tag a custom element. Once the page is read, and again whenever the author's tags change, it:
 //
 //   1. reads the root's elements into the tree (hast-util-from-dom, then the reader of elements), keeping, for each
 //      element and text it read, the node of the page it came from;
 //   2. makes the page Enscribe makes today from that tree, with the links (the rendering stage alone);
 //   3. asks compartmentsOf what goes in each tag's compartment and which children each slot shows;
 //   4. puts that into the page: each compartment in the tag's shadow root, each child into its slot by hand, the lists
-//      as children marked `data-emd-added`. What the page already holds, a built file's written compartments and
-//      lists or an earlier reading's, is kept when it is what this reading makes, so nothing is written again and
-//      nothing moves (ehtml-spelling.md, "When the library runs on a built file");
+//      and a note's marker as children marked `data-emd-added`, where a link reaches them. What the page already
+//      holds, a built file's written compartments and marked children or an earlier reading's, is kept when it is what
+//      this reading makes, so nothing is written again and nothing moves (ehtml-spelling.md, "When the library runs
+//      on a built file");
 //   5. hands each message to the console with the tag as the author wrote it, and the element itself.
 //
 // The author's tags, attributes and words are never changed. The library reads no file a second time: a message in a
@@ -19,7 +21,6 @@
 import { fromDom } from 'hast-util-from-dom';
 import { find, html as htmlSchema, svg as svgSchema } from 'property-information';
 import { VFile } from 'vfile';
-import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildRenderingPipeline, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../interpreter/index.js';
 import { ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { readElements, enscribeNames, rootNames } from './read-elements.js';
@@ -136,21 +137,17 @@ class Library {
     proc.stringify(proc.runSync(tree, file), file);
     // 3. Each tag's compartment.
     const result = compartmentsOf(nodes, file.data[ENSCRIBE_PAGE_TREE]);
-    // 4. Into the page. The marked children each host should hold: the list tags Enscribe adds, and the lists.
+    // 4. Into the page. The marked children each host should hold: what Enscribe adds there because a link leads to it
+    // (the list tags, a note's marker), and the lists.
     const added = new Map();
     const element = (link) => (link < nodes.length ? pageNode.get(nodes[link]) : added.get(link));
-    for (const list of result.added) {
-      const tag = this.doc.createElement(VOCABULARY[list.tag].html_name);
-      tag.setAttribute('data-emd-added', '');
-      tag.append(...list.children.map((n) => this.build(n)));
-      added.set(list.link, tag);
-    }
+    for (const part of result.added) added.set(part.link, this.build(part.node));
     const wanted = new Map();
     const want = (host, els) => wanted.set(host, [...(wanted.get(host) ?? []), ...els]);
-    for (const list of result.added) want(element(list.into), [added.get(list.link)]);
+    for (const part of result.added) want(element(part.into), [added.get(part.link)]);
     for (const [link, children] of result.lists) want(element(link), children.map((n) => this.build(n)));
     // A host keeps the marked children it holds when they are the ones wanted (a built file's, or an earlier
-    // reading's); else they go, and the wanted ones take their place. A kept list tag stands for the one made.
+    // reading's); else they go, and the wanted ones take their place. A kept child stands for the one made.
     const holding = new Set([...root.querySelectorAll('[data-emd-added]')].map((el) => el.parentElement).filter((p) => !this.isOwn(p)));
     for (const host of new Set([...holding, ...wanted.keys()])) {
       const held = [...host.children].filter((c) => c.hasAttribute('data-emd-added'));

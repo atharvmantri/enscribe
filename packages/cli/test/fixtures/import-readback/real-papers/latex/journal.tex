@@ -1,6 +1,9 @@
 \documentclass[preprint,12pt]{elsarticle}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{amsthm}
+\newtheorem{prop}{Proposition}
+\newtheorem{thm}[prop]{Theorem}
 \journal{Journal of Warm Drinks}
 
 \begin{document}
@@ -23,6 +26,17 @@ cooling KWJ1 \sep insulation KWJ2
 
 \section{Introduction}
 Words of the introduction INJ1, after \citet{newton1701}.
+
+\section{Results}
+\begin{prop}\label{p:warm}
+A warm cup loses heat to the air PRJ1.
+\end{prop}
+
+\begin{thm}[Cooling THJ1]\label{t:cool}
+A cup cools at a rate set by how much warmer it is than the air THJ2.
+\end{thm}
+
+By Theorem~\ref{t:cool} the cup cools REFJ1, and Proposition~\ref{p:warm} says where the heat goes REFJ2.
 
 \begin{thebibliography}{9}
 \bibitem{newton1701} I. Newton, Scala graduum caloris, 1701 BIBJ1.

@@ -5,7 +5,8 @@
 //   - each compartment written into its tag as <template shadowrootmode="open">, the tag's first child, linking
 //     Enscribe's stylesheet, and KaTeX's when the compartment holds mathematics;
 //   - each child a named slot shows carrying slot="slot-1" and so on (compartments.js names the slots);
-//   - the two lists as children marked data-emd-added, inside the list tags Enscribe adds, which are marked too;
+//   - the two lists as children marked data-emd-added, inside the list tags Enscribe adds, which are marked too, and a
+//     note's marker as a marked child of the note (ehtml-spelling.md, "In the page, what a link leads to");
 //   - in the head, the stylesheets the library links there (Enscribe's, KaTeX's, the document fonts'), marked
 //     data-emd-added, so the library adds none to a built file.
 // It holds no script. A browser builds the compartments while it reads the file, with no JavaScript.
@@ -15,7 +16,6 @@
 
 import { find, html as htmlSchema } from 'property-information';
 import { toHtml } from 'hast-util-to-html';
-import { VOCABULARY } from '@enscribejs/ehtml';
 import { compartmentsOf, compartmentStylesheets } from './compartments.js';
 import { enscribeNames } from './read-elements.js';
 
@@ -73,9 +73,9 @@ export function writeBuiltFile({ hast, nodes, page }, links, { unwritable } = {}
   }
   for (const [link, children] of result.lists) element(link).children.push(...children);
   for (const added of result.added) {
-    const tag = { type: 'element', tagName: VOCABULARY[added.tag].html_name, properties: { [ADDED]: '' }, children: added.children };
-    for (const slot of result.tags.get(added.into)?.slots ?? []) if (slot.name && slot.shows.includes(added.link)) tag.properties[SLOT] = slot.name;
-    element(added.into).children.push(tag);
+    const child = { ...added.node, properties: { ...added.node.properties } };
+    for (const slot of result.tags.get(added.into)?.slots ?? []) if (slot.name && slot.shows.includes(added.link)) child.properties[SLOT] = slot.name;
+    element(added.into).children.push(child);
   }
 
   // The head links what the library links there (library.js, linkInHead): Enscribe's stylesheet, whose tokens reach

@@ -132,7 +132,7 @@ export function buildNoteRegistration(file) {
           );
         }
         const placement = notePlacement(node);
-        const entry = registry.assign('note', node.id || null, { numbered: true, data: { placement }, position: node.position ?? null });
+        const entry = registry.assign('note', node.id || null, { numbered: true, data: { placement }, node });
         pending.push({ node, entry });
       }],
   ]);

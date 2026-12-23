@@ -7,35 +7,42 @@
 //   1. the words shown are the same: each page's words as the browser shows them, through every compartment and
 //      slot, hidden parts left out, compared word by word;
 //   2. each link of the library's page reaches an element of the page, and the two pages hold the same links. A
-//      note's link back to its marker is the one exception, said below with its reason;
+//      note's link back to its marker reaches it too, because the marker stands in the page (ehtml-spelling.md, "In
+//      the page, what a link leads to");
 //   c. the page's own tags are the file's: the root, as the library leaves it, with the children Enscribe marked
 //      `data-emd-added` taken out, is the root the browser reads from the file;
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
-//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`.
+//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`; and tea.html with its
+//      table given the figure's id gives one warning about the id, whose second argument is the table.
 //
 // The built file (ehtml-spelling.md, "A built file" and "When the library runs on a built file"; built-file design
 // note 1, sections 4 and 5; reply 7):
 //
 //   e. `enscribe build tea.html` writes the built file: the author's root, with its compartments written in. With
-//      JavaScript off, it shows the words the page built from tea.emd shows;
+//      JavaScript off, it shows the words the page built from tea.emd shows, and each of its links reaches an element
+//      with a box, a note's link back to its marker included;
 //   f. the library on the built file takes it over: after the page has loaded, the library runs, and nothing in the
 //      page or in any compartment is written again, and no element moves;
 //   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
 //      words of a tag whose words a reader never sees as written (each tag whose file declares `html_words`), and
 //      draws the others;
 //   h. after the library has taken a page over, a change of the author's tags shows: a paragraph added to the section,
-//      and a note's new words in the list of notes, on the built file and on the page the library made.
+//      and a note's new words in the list of notes, on the built file and on the page the library made;
+//   i. two lines load the library (ehtml-spelling.md, "Loading the library"): tea.html with Enscribe's stylesheet in its
+//      head and the small file at the end of its body, in a folder that holds only a copy of the built dist/, opened
+//      from the server and from disk, shows the words the page of tea.emd shows, numbers included; its head links the
+//      stylesheet once, the engine comes from that dist/, and no hidden tag is drawn before it has its compartment.
 //
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
 
 import assert from 'node:assert/strict';
-import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { browserToUse, openBrowser } from './delivery-browser.mjs';
 import { buildEngineFromTree, ENGINE_BUNDLE } from '../../enscribe/test/engine-bundle.mjs';
@@ -46,9 +53,6 @@ const EHTML = join(HERE, '..', '..', 'enscribe', 'test', 'ehtml-examples');
 const DEFAULT_CSS = join(HERE, '..', '..', 'enscribe', 'src', 'interpreter', 'assets', 'default.css');
 const KATEX_DIST = dirname(createRequire(join(HERE, '..', '..', 'enscribe', 'package.json')).resolve('katex/dist/katex.min.css'));
 
-// A note's link back to its marker: the marker is in the note's compartment, and a link reaches no element inside a
-// compartment (ehtml-spelling.md, "In two list tags"), so on the library's page the link reaches nothing.
-const UNREACHED = [[/^#noteref-/, 'a note\'s link back to its marker, which stands in the note\'s compartment']];
 
 /** tea.html, or another example, with the engine and the library loaded after its document. */
 function withLibrary(name) {
@@ -94,6 +98,24 @@ window.addEventListener('load', () => {
   return page.replace('</body>', `${script}\n</body>`);
 }
 
+/**
+ * A script for the head of a page: at each frame, until the test stops it, whether the library has read the page (its
+ * root has a compartment), and which of the tags the stylesheet hides are drawn with no compartment of their own.
+ */
+function frameRecorder(names) {
+  return `<script>
+window.frames_ = [];
+const hiddenNames = ${JSON.stringify(names)};
+const isDrawn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].some((x) => x.width > 0 && x.height > 0); };
+const frame = () => {
+  const tags = document.body ? [...document.querySelectorAll(hiddenNames.join(','))] : [];
+  window.frames_.push({ read: Boolean(document.querySelector(${JSON.stringify(VOCABULARY.article.html_name)})?.shadowRoot), drawn: tags.filter((el) => !el.shadowRoot && isDrawn(el)).map((el) => el.localName) });
+  if (!window.stopFrames) requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+</script>`;
+}
+
 /** In the page: a root's words as the browser shows them, through compartments and slots. */
 function wordsShown(selector) {
   const shown = (node) => {
@@ -110,14 +132,18 @@ function wordsShown(selector) {
   return shown(document.querySelector(selector)).replace(/\s+/g, ' ').trim();
 }
 
-/** In the page: every link to a place in the page, through compartments, and whether it reaches an element. */
+/**
+ * In the page: every link to a place in the page, through compartments, whether it reaches an element, and whether that
+ * element has a box.
+ */
 function linksShown(selector) {
   const links = [];
   const walk = (node) => {
     if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
     if (node.localName === 'a' && node.getAttribute('href')?.startsWith('#')) {
       const href = node.getAttribute('href');
-      links.push({ href, reaches: Boolean(document.getElementById(decodeURIComponent(href.slice(1)))) });
+      const target = document.getElementById(decodeURIComponent(href.slice(1)));
+      links.push({ href, reaches: Boolean(target), boxed: Boolean(target?.getClientRects().length) });
     }
     if (node.localName === 'slot') { node.assignedNodes({ flatten: true }).forEach(walk); return; }
     [...(node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes)].forEach(walk);
@@ -166,6 +192,16 @@ export async function run_tests() {
     assert.equal(builtFile, 0, 'enscribe build tea.html');
     writeFileSync(join(dir, 'takeover.html'), withTakeover(readFileSync(join(dir, 'tea.built.html'), 'utf8')));
     writeFileSync(join(dir, 'unread.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8').replace('</head>', '<link rel="stylesheet" href="default.css">\n</head>'));
+    // The two lines, in a folder of their own beside a copy of dist/ as a build leaves it (so no file at the folder's
+    // top can stand in for one in dist/); before them, the test's own recorder of frames.
+    mkdirSync(join(dir, 'two'));
+    cpSync(dirname(ENGINE_BUNDLE), join(dir, 'two', 'dist'), { recursive: true });
+    copyFileSync(join(EHTML, 'cup.png'), join(dir, 'two', 'cup.png'));
+    const hiddenNames = [...new Set(Object.values(VOCABULARY).filter((entry) => entry.html_words && entry.html_name).map((entry) => entry.html_name))];
+    writeFileSync(join(dir, 'two', 'two-lines.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8')
+      .replace('<head>', `<head>\n${frameRecorder(hiddenNames)}`)
+      .replace('</head>', '<link rel="stylesheet" href="dist/default.css">\n</head>')
+      .replace('</body>', '<script src="dist/enscribe-elements.js"></script>\n</body>'));
 
     server = await serve(dir);
     const base = `http://127.0.0.1:${server.address().port}`;
@@ -195,11 +231,25 @@ export async function run_tests() {
     const linksA = await library.eval(linksShown, root);
     const linksB = await builtPage.eval(linksShown, article);
     assert.deepEqual(linksA.map((l) => l.href).sort(), linksB.map((l) => l.href).sort(), 'the two pages hold the same links');
-    const listed = (href) => UNREACHED.find(([pattern]) => pattern.test(href));
-    const unreached = linksA.filter((l) => !l.reaches && !listed(l.href)).map((l) => l.href);
+    // The marker stands in the page, so a theme's ordinary rule reaches it, as on a page made from the shorthand.
+    const back = linksA.find((l) => /^#noteref-/.test(l.href))?.href;
+    assert.ok(back, 'the library\'s page holds a note\'s link back to its marker');
+    const themed = await library.eval((href) => {
+      const rule = document.createElement('style');
+      rule.textContent = 'sup[data-note-id] { color: rgb(1, 2, 3); }';
+      document.head.append(rule);
+      const marker = document.getElementById(decodeURIComponent(href.slice(1)));
+      const color = marker ? getComputedStyle(marker).color : 'no element in the page';
+      rule.remove();
+      return color;
+    }, back);
+    assert.equal(themed, 'rgb(1, 2, 3)', 'a rule in the page\'s own stylesheet reaches a note\'s marker');
+    console.log('PASS: a rule in the page\'s own stylesheet, sup[data-note-id], reaches a note\'s marker');
+    const unreached = linksA.filter((l) => !l.reaches).map((l) => l.href);
     assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
-    const excused = linksA.filter((l) => !l.reaches).map((l) => `${l.href} (${listed(l.href)[1]})`);
-    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, but ${excused.length}: ${excused.join('; ') || 'none'}`);
+    const backLinks = linksA.filter((l) => /^#noteref-/.test(l.href)).length;
+    assert.ok(backLinks > 0, 'the library\'s page holds a note\'s link back to its marker');
+    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, a note's link back to its marker included (${backLinks})`);
     // Following a link scrolls to its target: the target's box comes to the top of the window, or the page scrolls as
     // far as it goes. A tag with no box of its own is scrolled to by no browser.
     await library.setViewport({ width: 760, height: 300 });
@@ -245,6 +295,21 @@ export async function run_tests() {
     assert.ok(aboutTypo[0].text.startsWith(`<${xref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);
     assert.ok(aboutTypo[0].element?.startsWith(`<${xref} `), `the warning hands the element to the console: ${aboutTypo[0].element}`);
     console.log(`PASS: in a browser, a broken reference's message names the tag as written and hands the element to the console: "${aboutTypo[0].text}"`);
+    // Two tags with one id: the message names the second, which the id now stands for, and hands it to the console.
+    const fig = VOCABULARY.fig.html_name;
+    const table = VOCABULARY.table.html_name;
+    const twice = withLibrary('tea.html').replace(new RegExp(`(<${table}) id="[^"]*"`), '$1 id="fig:cup"');
+    assert.ok(twice.includes(`<${fig} id="fig:cup"`) && twice.includes(`<${table} id="fig:cup"`), 'the figure and the table share an id');
+    writeFileSync(join(dir, 'twice.html'), twice);
+    const twicePage = await browser.page(false);
+    await twicePage.goto(`${base}/twice.html`);
+    await twicePage.eval(() => window.emd.whenRead());
+    const saidTwice = await twicePage.eval(() => window.warned.map(([text, el]) => ({ text: String(text), element: el instanceof Element ? el.outerHTML.slice(0, el.outerHTML.indexOf('>') + 1) : null })));
+    const aboutId = saidTwice.filter((m) => m.text.includes('duplicate id "#fig:cup"'));
+    assert.equal(aboutId.length, 1, `one warning about the id fig:cup (${JSON.stringify(saidTwice)})`);
+    assert.ok(aboutId[0].text.startsWith(`<${table} `), `the warning names the second tag as written: ${aboutId[0].text}`);
+    assert.ok(aboutId[0].element?.startsWith(`<${table} `), `the warning hands the second tag to the console: ${aboutId[0].element}`);
+    console.log(`PASS: in a browser, the message about two tags with one id names the second tag and hands it to the console: "${aboutId[0].text}"`);
 
     // e. The built file, with JavaScript off, shows the words the page built from tea.emd shows.
     const off = await browser.page(false, { script: false });
@@ -264,6 +329,12 @@ export async function run_tests() {
       assert.fail(`the built file with JavaScript off shows other words than the built page, from word ${at}:\n  built file: …${a.slice(Math.max(0, at - 8), at + 12).join(' ')}\n  built page: …${b.slice(Math.max(0, at - 8), at + 12).join(' ')}`);
     }
     console.log(`PASS: the built file of tea.html, with JavaScript off, shows the words the page built from tea.emd shows (${wordsOff.split(' ').length} words, ${written.compartments} compartments)`);
+    // Its links, with JavaScript off: each reaches an element of the page that has a box, so a browser scrolls to it.
+    const linksOff = await off.eval(linksShown, root);
+    const unboxed = linksOff.filter((l) => !l.boxed).map((l) => l.href);
+    assert.deepEqual(unboxed, [], `links of the built file, with JavaScript off, that reach no element with a box: ${unboxed.join(', ')}`);
+    assert.ok(linksOff.some((l) => /^#noteref-/.test(l.href)), 'the built file holds a note\'s link back to its marker');
+    console.log(`PASS: with JavaScript off, each of the ${linksOff.length} links of the built file reaches an element with a box, a note's link back to its marker included`);
 
     // f. The library takes the built file over: nothing written again, nothing moved.
     const takeover = await browser.page(false);
@@ -302,8 +373,38 @@ export async function run_tests() {
       const shown = await page.eval(wordsShown, root);
       assert.ok(shown.includes('Added later.'), `${what}: the paragraph added after the takeover is shown`);
       assert.ok(shown.includes('Measured twice.') && !shown.includes('Measured with a probe'), `${what}: the note's new words are shown in the list of notes, and the old ones are gone`);
+      // Setting the note's words took its marker out with them; the library adds it again, and the link back reaches it.
+      const after = await page.eval(linksShown, root);
+      const dead = after.filter((l) => !l.reaches || !l.boxed).map((l) => l.href);
+      assert.deepEqual(dead, [], `${what}: after the change, links that reach no element with a box`);
+      assert.ok(after.some((l) => /^#noteref-/.test(l.href)), `${what}: after the change, the note's link back to its marker is there`);
     }
-    console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page');
+    console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page, and the note\'s link back still reaches its marker');
+
+    // i. Two lines load the library, from the server and from disk.
+    for (const [how, url] of [['from the server', `${base}/two/two-lines.html`], ['from disk', pathToFileURL(join(dir, 'two', 'two-lines.html')).href]]) {
+      const two = await browser.page(false);
+      await two.goto(url);
+      let wordsTwo = '';
+      for (let tries = 0; tries < 160 && wordsTwo !== wordsB; tries++) {
+        wordsTwo = await two.eval(wordsShown, root);
+        if (wordsTwo !== wordsB) await two.eval(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      }
+      assert.equal(wordsTwo, wordsB, `${how}: a file that loads the library with the two lines shows the words the page of tea.emd shows`);
+      const loaded = await two.eval(() => ({
+        sheets: [...document.head.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href).filter((h) => h.endsWith('/default.css')),
+        engine: [...document.querySelectorAll('script[src]')].map((sc) => sc.src).filter((src) => src.endsWith('/enscribe.browser.global.js')),
+      }));
+      assert.equal(loaded.sheets.length, 1, `${how}: the head links Enscribe's stylesheet once: ${loaded.sheets.join(', ')}`);
+      assert.ok(loaded.sheets[0].endsWith('/two/dist/default.css'), `${how}: the stylesheet is the one in the page's dist/: ${loaded.sheets[0]}`);
+      assert.deepEqual(loaded.engine.map((src) => src.endsWith('/two/dist/enscribe.browser.global.js')), [true], `${how}: the engine comes from the page's dist/: ${loaded.engine.join(', ')}`);
+      const frames = await two.eval(() => { window.stopFrames = true; return window.frames_; });
+      const before = frames.filter((f) => !f.read);
+      assert.ok(before.length > 0, `${how}: the recorder saw frames before the library had read the page`);
+      const early = frames.filter((f) => f.drawn.length);
+      assert.deepEqual(early.map((f) => f.drawn.join(' ')), [], `${how}: no hidden tag is drawn before it has its compartment`);
+      console.log(`PASS: two lines load the library ${how}, from the page's own dist/: tea.html shows the ${wordsTwo.split(' ').length} words of the page of tea.emd, the head links the stylesheet once, and of ${before.length} frames before the library read the page, none draws a hidden tag`);
+    }
   } finally {
     await browser?.close();
     server?.close();
