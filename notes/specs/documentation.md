@@ -226,8 +226,9 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
 - **The tools.** Each tool has its name, the version that was read, and one cell for each need. A cell
   holds:
   - its grade: `yes`, `partly` or `no`;
-  - its reason, in one sentence;
-  - its source: the address of the page of the tool's own documentation that shows it;
+  - its reason, in a sentence or two, written in signs as a docs page's words are: a tag in it is a tag;
+  - its source: the address of the page of the tool's own documentation that shows it, or, where the tool works
+    through another program (an export through Pandoc), that program's documentation;
   - the date someone read that page.
 - **Enscribe's cells.** An Enscribe cell holds a grade and a reason. In place of a source and a date, it
   names the row of "What Works Today" that shows it (`works:`, the row's address). Every Enscribe cell
@@ -235,7 +236,7 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
 
 **The grades.** The page states each rule in one sentence (reply 14 to session 41).
 - `yes`: the tool does it itself, as its own documentation shows.
-- `partly`: it needs an add-on, an account, a paid plan, or another program that the reader runs. Or
+- `partly`: it needs an add-on, an account, or another program that the reader runs. Or
   the tool's makers call the feature beta, alpha or experimental. Or it has a limit that a reader would
   care about.
 - `no`: the tool's documentation shows no way.
@@ -259,18 +260,24 @@ and `<!-- END generated: comparison -->`:
 
 **The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
 commit, with no network, it holds that:
-- every need has an id, its words and its heading, and every tool has a cell for every need;
+- the file lists needs, and a tool beside Enscribe;
+- every need has an id (small letters, digits and hyphens), and no two needs share one; its row words and its
+  heading hold no `|`, `<` or `>`, which would end the tag they stand in;
+- every tool has a name, no two tools share one, and a tool beside Enscribe has the version that was read;
+- every tool has a cell for every need, and no cell for a need the file does not list;
 - every grade is `yes`, `partly` or `no`;
-- every tool's cell has a reason, a source that is a web address, and a date;
-- every Enscribe cell has a reason and names a row of "What Works Today" that exists: an address the
-  check finds on that page (`docs-source/what-works/index.emd`);
+- every tool's cell has a reason, a source that is a web address, and a date that is a day of the calendar;
+- every Enscribe cell has a reason and names a row of "What Works Today" that exists: an address the check
+  finds on that page (`docs-source/what-works/index.emd`), at the start of a row the page shows, as the engine
+  renders it (a row inside a comment is no row); no two rows hold one address;
 - the page between the marked lines is what the script writes from the file.
 
-It fails with each problem named, and with the difference when the page is stale.
+It fails with each problem named, and, when the page is stale, with the first line where it differs.
 
 **What no check holds.** Whether a cell is still true: only a person who reads the tool's documentation
-can tell. At release, `node scripts/gen-comparison.mjs --stale` lists each cell read more than 90 days
-ago, and each source address that no longer loads (it fetches each one, so it needs the network). A
+can tell. At release, `node scripts/gen-comparison.mjs --stale --links` lists each cell read more than 90
+days ago, and each source address that no longer loads (it fetches each one, so it needs the network; without
+`--links` it lists the old cells alone). A
 cell's age never fails a test (reply 14 to session 41): a branch that changes nothing never turns red
 because time passed. The release audit's documentation step runs it (`notes/audits/release-audits.md`).
 

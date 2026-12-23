@@ -2,12 +2,8 @@
 # notes/specs/documentation.md, "The comparison page": the page's table, its count of ✓ marks, its dates and the
 # reasons for each mark are made from this file by scripts/gen-comparison.mjs; nothing on the page is typed by hand.
 #
-# A tool's cell: grade (yes, partly or no), reason (one sentence or two), source (the page of the tool's own
-# documentation that shows it) and read (the date someone read that page). Enscribe's cell names the row of
-# "What Works Today" that shows it (works: the row's address) in place of a source and a date.
-# The grades: yes, the tool does it itself; partly, it needs an add-on, an account, a paid plan or another program
-# you run, or its makers call it beta, alpha or experimental, or it has a limit a reader would care about; no, its
-# documentation shows no way. A tool that runs another program itself gets yes.
+# What a cell holds, the grades and their rules: notes/specs/documentation.md, "The comparison page". The page states
+# the rules for its readers (docs-source/compare/index.emd); this file holds only the cells.
 
 needs:
   - id: plain-text
@@ -58,16 +54,16 @@ tools:
     cells:
       plain-text: { grade: yes, reason: "You write a `.emd` text file, and `enscribe build` makes the page.", works: ww-source-file }
       cross-references: { grade: yes, reason: "You label a figure, a table, an equation, a section or a theorem, and refer to it. Enscribe writes “figure 1” and links it.", works: ww-basics }
-      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file. Only three citation styles change the page, and in `vancouver` every citation reads (1).", works: ww-citations }
+      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file. Only two citation styles change the page: `vancouver` and `harvard1`. Every other style shows APA, and in `vancouver` every citation reads (1).", works: ww-citations }
       equation-numbers: { grade: yes, reason: "You write TeX, in a line or displayed. A labelled equation shows its number, such as (1).", works: ww-basics }
       theorems: { grade: yes, reason: "Theorems, definitions and proofs are built in. Enscribe numbers them, and you refer to one by its label.", works: ww-theorems }
-      books-websites: { grade: yes, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites }
+      books-websites: { grade: partly, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites }
       web-page: { grade: yes, reason: "A web page is its main output.", works: ww-source-file }
       pdf: { grade: partly, reason: "Enscribe makes no PDF itself. You export to LaTeX or Quarto, and run that tool to make the PDF.", works: ww-pdf }
-      edit-in-browser: { grade: yes, reason: "The page opens in a browser, and you edit it there, with nothing installed and no account.", works: ww-one-file }
+      edit-in-browser: { grade: yes, reason: "The page opens in a browser, and you edit it there, with nothing installed and no account. In Firefox and Safari, Save downloads a copy.", works: ww-one-file }
       one-file: { grade: yes, reason: "One HTML file that you open in a browser, read, edit and save. Built with `--assets inlined`, it needs no network.", works: ww-one-file }
-      jats-export: { grade: yes, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export }
-      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install. Import in the browser is planned.", works: ww-import }
+      jats-export: { grade: partly, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export }
+      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import }
       run-code: { grade: no, reason: "Planned, not built yet.", works: ww-running-code }
       open-source: { grade: yes, reason: "Free and open source, under the MIT licence.", works: ww-licence }
 
@@ -180,14 +176,14 @@ tools:
       open-source: { grade: yes, reason: "LPPL, approved as open source.", source: "https://www.latex-project.org/about/", read: "2026-12-22" }
 
   - name: Word
-    version: "Word in Microsoft 365, version 2611"
+    version: "Word in Microsoft 365, version 2611 (paid)"
     cells:
       plain-text: { grade: no, reason: "A `.docx` is a zipped file; you edit it in Word.", source: "https://support.microsoft.com/en-US/Office/vba/open-xml-formats-and-file-name-extensions", read: "2026-12-22" }
       cross-references: { grade: yes, reason: "In the desktop app, captions and cross-reference fields; not in Word for the web.", source: "https://support.microsoft.com/en-us/word/create-a-cross-reference", read: "2026-12-22" }
       citation-styles: { grade: partly, reason: "Its own list of sources, in a few styles such as APA, Chicago, IEEE and MLA. Microsoft documents no BibTeX or CSL.", source: "https://support.microsoft.com/en-us/word/add-citations-in-a-word-document", read: "2026-12-22" }
       equation-numbers: { grade: yes, reason: "In the desktop app, you type an equation in UnicodeMath, or in LaTeX with Microsoft 365. A number comes from a caption.", source: "https://support.microsoft.com/en-us/office/linear-format-equations-using-unicodemath-and-latex-in-word-2e00618d-b1fd-49d8-8cb4-8d17f25754f8", read: "2026-12-22" }
       theorems: { grade: no, reason: "None.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.captionlabels", read: "2026-12-22" }
-      books-websites: { grade: partly, reason: "Master documents in the desktop app, with no current how-to page; no website.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.subdocuments.addfromfile", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "In the desktop app, a master document gathers many documents into one. Word makes no website.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.subdocuments.addfromfile", read: "2026-12-22" }
       web-page: { grade: yes, reason: "In the desktop app (the how-to page is retired); not in Word for the web.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.wdsaveformat", read: "2026-12-22" }
       pdf: { grade: yes, reason: "Word saves a document as a PDF.", source: "https://support.microsoft.com/en-us/office/save-or-convert-to-pdf-d85416c5-7d77-4fd6-a216-6f4bf7c7c110", read: "2026-12-22" }
       edit-in-browser: { grade: partly, reason: "Word for the web, with a Microsoft account; people with an edit link need none.", source: "https://support.microsoft.com/en-us/office/share-access-to-a-file-with-no-sign-in-necessary-8d0dc009-4207-4a91-b051-356948579732", read: "2026-12-22" }
@@ -208,9 +204,9 @@ tools:
       books-websites: { grade: yes, reason: "Websites; no book.", source: "https://stencila.io/docs/sites/configuration/", read: "2026-12-22" }
       web-page: { grade: partly, reason: "Websites are a main output, but its documentation calls the HTML format alpha.", source: "https://stencila.io/docs/formats/html/", read: "2026-12-22" }
       pdf: { grade: partly, reason: "Its documentation calls PDF beta. It needs a headless browser or LaTeX.", source: "https://stencila.io/docs/formats/pdf/", read: "2026-12-22" }
-      edit-in-browser: { grade: partly, reason: "Readers of a site on Stencila Cloud can comment or suggest changes, by default after they connect a GitHub account. There is no editor in the browser.", source: "https://stencila.io/docs/config/site/reviews/", read: "2026-12-22" }
+      edit-in-browser: { grade: no, reason: "There is no editor in the browser. Readers of a site on Stencila Cloud can comment or suggest changes, by default after they connect a GitHub account.", source: "https://stencila.io/docs/config/site/reviews/", read: "2026-12-22" }
       one-file: { grade: partly, reason: "A PDF or Word file to read; you edit the `.smd`.", source: "https://stencila.io/docs/formats/pdf/", read: "2026-12-22" }
       jats-export: { grade: yes, reason: "Converts both ways; drops runnable code.", source: "https://stencila.io/docs/formats/jats/", read: "2026-12-22" }
-      import: { grade: yes, reason: "Markdown, MyST, notebooks and JATS; Quarto and Word (through Pandoc) are beta, and LaTeX is limited.", source: "https://stencila.io/docs/formats/", read: "2026-12-22" }
+      import: { grade: partly, reason: "Markdown, MyST, notebooks and JATS. Its documentation calls Quarto and Word import beta; Word goes through Pandoc, and LaTeX is limited.", source: "https://stencila.io/docs/formats/", read: "2026-12-22" }
       run-code: { grade: yes, reason: "You add `exec` to a code block, and Stencila runs it.", source: "https://stencila.io/docs/documents/execution/", read: "2026-12-22" }
       open-source: { grade: yes, reason: "Apache-2.0. You can host a site yourself; publishing to Stencila Cloud and reader comments need an account.", source: "https://raw.githubusercontent.com/stencila/stencila/main/LICENSE", read: "2026-12-22" }

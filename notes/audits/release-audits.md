@@ -60,7 +60,7 @@ with the code deleted, the spec must still describe what the subsystem does.
 Every shipped feature is documented; every documented feature still exists (no pages for
 retired behavior); examples render and match current output.
 
-The comparison page is read again where it is old: `node scripts/gen-comparison.mjs --stale` lists each
+The comparison page is read again where it is old: `node scripts/gen-comparison.mjs --stale --links` lists each
 cell read more than 90 days ago and each source that no longer loads, and someone reads each one again in
 the tool's own documentation (`notes/specs/documentation.md`, "The comparison page").
 

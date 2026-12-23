@@ -87,8 +87,9 @@ test('a need with no row words or no heading is named', () => {
 test('the main table: a mark in each cell, linked to its need\'s reasons, Enscribe first, and the ✓ marks counted', () => {
   const region = regionOf(readComparison(GOOD));
   assert.match(region, /\| What you need \| Enscribe \| Alpha \| Beta \|/);
-  assert.match(region, /\| <a href=#cmp-plain-text \\\| Plain text> \| <a href=#cmp-plain-text \\\| ✓> \| <a href=#cmp-plain-text \\\| ✓> \| <a href=#cmp-plain-text \\\| ◐> \|/);
-  assert.match(region, /\| <a href=#cmp-pdf \\\| PDF> \| <a href=#cmp-pdf \\\| ◐> \| <a href=#cmp-pdf \\\| ✗> \| <a href=#cmp-pdf \\\| ✓> \|/);
+  // Each mark carries its title (review E5): whose mark it is, and what it means.
+  assert.match(region, /\| <a href=#cmp-plain-text \\\| Plain text> \| <a href=#cmp-plain-text title="Enscribe: yes" \\\| ✓> \| <a href=#cmp-plain-text title="Alpha: yes" \\\| ✓> \| <a href=#cmp-plain-text title="Beta: partly" \\\| ◐> \|/);
+  assert.match(region, /\| <a href=#cmp-pdf \\\| PDF> \| <a href=#cmp-pdf title="Enscribe: partly" \\\| ◐> \| <a href=#cmp-pdf title="Alpha: no" \\\| ✗> \| <a href=#cmp-pdf title="Beta: yes" \\\| ✓> \|/);
   assert.match(region, /\| Number of ✓ \| 1 \| 1 \| 1 \|/, 'counted, not typed');
   assert.doesNotMatch(region, /<note\b/, 'no cell holds a note');
 });
