@@ -106,14 +106,16 @@ as text. It ends a `<p>` at a block, and moves a table's misplaced children out
 of the table. A page whose tree a browser repairs shows otherwise than Enscribe
 made it, so no page may need a repair.
 
-A test holds the rule (`packages/enscribe/test/page-reads-back.test.js`). It
-reads each page twice: once nesting the elements exactly as their tags are
-written, where a void element with no closing tag of its own holds nothing, and
-once as a browser reads it (`hast-util-from-html`). It compares the two by the
-elements' names and nesting. It reads the page of each example in the vocabulary
-and each stored page of the fixtures. A difference names the page and the place.
-It needs no list of HTML's elements: the parser knows which it repairs, and the
-pages show what Enscribe writes (#909).
+The HTML-validity gate holds the rule (`packages/enscribe/test/validity-html.test.js`).
+It reads each page twice: once nesting the elements exactly as their tags are
+written, where an element whose own closing tag does not come before its
+parent's holds nothing, and once as a browser reads it (`hast-util-from-html`).
+It compares the two by the elements' nesting. It reads the page of each fixture,
+rendered afresh, and the page of each example in the vocabulary, each in a
+document of its own. It keeps no list of HTML's void or text-only elements: the
+parser knows which it repairs, and the pages show what Enscribe writes (#909).
+The pages the command line builds around a document (a website's, a book's
+chapters) are not read by it.
 
 ---
 

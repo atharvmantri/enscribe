@@ -20,23 +20,35 @@
 // GENERATE-AND-CHECK: the gate re-renders each fixture through the shared
 // renderAllFixtures() core (render-fixtures.js) and validates the fresh bytes — no
 // staleness gap against the committed .html, and it promotes the render path into
-// `test` (render-fixtures.js itself runs only under `verify`).
+// `test` (render-fixtures.js itself runs only under `verify`). It also renders the page
+// of each example in the vocabulary, inside a document of its own (render-quality.md §0.5,
+// "A page reads back as it was written").
 //
-// Proven on this corpus: 0 false-positives, 0 false-negatives (see the slice report's
-// stress matrix — tables ±tbody, lists, nested frameables, svg/math foreign content,
-// code/script/comments, entities all pass; every block-in-<p> shape incl. #442 is
-// caught; phrasing voids (br/img) pass, block voids (hr) are flagged).
+// THE AS-WRITTEN TREE KEEPS NO LIST OF HTML'S ELEMENTS (#909). An element is closed by its
+// own closing tag; one whose closing tag does not come before its parent's holds nothing,
+// so a void element the writer leaves open holds nothing, and one it closed holds what it
+// wrote inside it. Before #909 the tree took HTML's void list and its text-only elements
+// (title, textarea) from WHATWG, so it repeated the parser's own repair and could not see
+// #878 (the title written inside a void <meta>) nor an element written inside a <title>.
+// Shown in the #909 branch: the page of a fixture with its title block written <meta>
+// fails the gate; a <title> or <textarea> that holds an element fails it.
+//
+// Proven on this corpus: 0 false-positives (see the slice report's stress matrix —
+// tables ±tbody, lists, nested frameables, svg/math foreign content, code/script/comments,
+// entities all pass; every block-in-<p> shape incl. #442 is caught; phrasing voids
+// (br/img) pass, block voids (hr) are flagged).
 
 import assert from 'node:assert/strict';
 import { renderAllFixtures } from './render-fixtures.js';
 import { fromHtml } from 'hast-util-from-html';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { buildEnscribePipeline } from '../src/interpreter/index.js';
 
-// ── HTML tokenization facts (WHATWG) ──
-// Void elements never have children or an end tag.
-const VOID = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
-// Raw-text / RCDATA elements: their content is text, not markup (a `<` inside is not a tag).
+// ── What the writer writes as text ──
+// <script> and <style> hold code the writer writes as it stands: a `<` inside is not a tag.
+// (Text elsewhere, a <title>'s and a <textarea>'s included, has its `<` escaped, so a tag there
+// is an element the writer wrote, which a parser would read as words: a repair the gate shows.)
 const RAWTEXT = new Set(['script','style']);
-const RCDATA = new Set(['textarea','title']);
 // Foreign content: SVG/MathML have their own parsing rules where a naive tokenizer and
 // parse5 legitimately differ (self-close, case, integration points). The #442 class
 // (block-in-<p>) never occurs INSIDE a foreign-content island, so we treat these as
@@ -89,7 +101,12 @@ function asWrittenTree(html) {
       const e = html.indexOf('>', i);
       const name = html.slice(i + 2, e < 0 ? n : e).trim().toLowerCase();
       i = e < 0 ? n : e + 1;
-      for (let k = stack.length - 1; k >= 1; k--) if (stack[k].tag === name) { stack.length = k; break; }
+      for (let k = stack.length - 1; k >= 1; k--) {
+        if (stack[k].tag !== name) continue;
+        while (stack.length - 1 > k) unclosed(stack.pop(), stack[stack.length - 1]);
+        stack.pop();
+        break;
+      }
       continue;
     }
     let j = i + 1;
@@ -115,9 +132,9 @@ function asWrittenTree(html) {
     }
     const node = { tag: name, children: [], pos: i };
     stack[stack.length - 1].children.push(node);
-    if (!VOID.has(name) && !selfClose) {
+    if (!selfClose) {
       stack.push(node);
-      if (RAWTEXT.has(name) || RCDATA.has(name) || OPAQUE.has(name)) {  // skip content to the matching close
+      if (RAWTEXT.has(name) || OPAQUE.has(name)) {  // skip content to the matching close
         const rest = html.slice(tagEnd);
         // Require a tag-name terminator after `</name` (space / `/` / `>`), so `</scriptx>` inside a
         // <script> body is not mistaken for the close (parse5 requires the same terminator).
@@ -127,7 +144,14 @@ function asWrittenTree(html) {
     }
     i = tagEnd;
   }
+  while (stack.length > 1) unclosed(stack.pop(), stack[stack.length - 1]);
   return root;
+}
+
+/** An element whose own closing tag did not come: it holds nothing, and what stood after it is its parent's. */
+function unclosed(node, parent) {
+  parent.children.splice(parent.children.indexOf(node) + 1, 0, ...node.children);
+  node.children = [];
 }
 
 /** The PARSE5 element tree (via hast-util-from-html), svg/math collapsed to opaque leaves. */
@@ -220,8 +244,23 @@ export function validateHtml(html) {
 // fixture is valid HTML at zero exclusions. Add an entry only alongside a render change + issue.
 const KNOWN_INVALID = new Map([]);
 
+/** The page of each example in the vocabulary, inside a document of its own, as a browser would read it. */
+function examplePages() {
+  const proc = buildEnscribePipeline({ embedResources: false });
+  const pages = [];
+  for (const [key, entry] of Object.entries(VOCABULARY)) {
+    if (entry._sourceFile !== `${key}.md`) continue;
+    for (const [i, example] of (entry.shorthand_examples ?? []).entries()) {
+      if (!example?.source) continue;
+      const body = String(proc.processSync(example.source));
+      pages.push({ relPath: `the vocabulary: ${key}.md, example ${i + 1}`, html: `<!DOCTYPE html><html><head></head><body>${body}</body></html>` });
+    }
+  }
+  return pages;
+}
+
 export async function run() {
-  const docs = renderAllFixtures();
+  const docs = [...renderAllFixtures(), ...examplePages()];
   const newlyInvalid = [];    // a fixture NOT in KNOWN_INVALID that is invalid → a regression
   const changedKnown = [];    // a KNOWN_INVALID fixture whose invalidity count changed → update needed
   const fixedKnown = [];      // a KNOWN_INVALID fixture that is now VALID → remove the exclusion (anti-rot)

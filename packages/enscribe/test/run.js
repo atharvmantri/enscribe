@@ -47,7 +47,6 @@ import { run as runEhtmlLinkNeutral } from './ehtml-link-neutral.test.js';
 import { run as runEhtmlReaderEdges } from './ehtml-reader-edges.test.js';
 import { run as runMessagesNameNodes } from './messages-name-nodes.test.js';
 import { run as runTitleBlock } from './title-block.test.js';
-import { run as runPageReadsBack } from './page-reads-back.test.js';
 import { run as runDataTableCaption } from './data-table-caption.test.js';
 import { run as runCitationStyleNames } from './citation-style-names.test.js';
 import { run as runExhibitCaptionFirst } from './exhibit-caption-first.test.js';
@@ -218,7 +217,6 @@ const suites = [
   ['ehtml-reader-edges',           runEhtmlReaderEdges],   // what the review of the reader found: kept words, plain HTML, sections, the root
   ['messages-name-nodes',          runMessagesNameNodes],  // a step's message names its tree node (ehtml-spelling.md, "Messages")
   ['title-block',                  runTitleBlock],         // #878: read back as a browser reads it, the page's title stands inside its block
-  ['page-reads-back',              runPageReadsBack],      // #909: every page reads back in a browser as it was written (render-quality.md §0.5)
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],

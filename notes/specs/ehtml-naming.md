@@ -42,7 +42,7 @@ Custom elements added:
 **Corollary — a page element holds what HTML lets it hold (#878, #909).** An element's page name (its `html_output`)
 must be one a browser keeps as it is written, with what Enscribe writes inside it: not a void element that holds
 content (HTML's `<meta>` closed at once, #878), and not one whose words HTML reads as text. The test is on the pages,
-not on the names: `render-quality.md` §0.5 reads every example's page back as a browser does.
+not on the names: the HTML-validity gate (`render-quality.md` §0.5) reads every fixture's and every example's page back as a browser does.
 
 ### Rule 3: Named section depth ladder
 
