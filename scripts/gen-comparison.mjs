@@ -202,7 +202,7 @@ export function regionOf(data, rows = new Map()) {
     for (const tool of tools) {
       const cell = tool.cells[need.id] ?? {};
       const where = tool.name === ENSCRIBE
-        ? `See <a what-works \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
+        ? `See <a what-works#${cell.works} \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
         : `<a ${cell.source} \\| Its documentation>, read ${inWords(cell.read)}.`;
       lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${where} |`);
     }

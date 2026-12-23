@@ -11,6 +11,9 @@ change.
 
 ### Breaking changes
 
+- On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
+  the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
+  the later page. A link from a third page still goes to the later page.
 - A cross-reference is written `<xref @fig:cup>`, and in HTML `<emd-xref>`. `<ref>`, `<emd-ref>` and the setting
   `ref-prefix-<kind>` stop working: `<ref @fig:cup>` gets the warning for a tag Enscribe does not know, and
   `ref-prefix-fig` the warning for a setting it does not know. Write `<xref @fig:cup>` and `xref-prefix-fig` instead;
@@ -118,6 +121,12 @@ change.
   such a chunk came in as an empty listing.
 - Importing a Quarto or R Markdown file reads a caption or a title written as a setting (`fig-cap="A *cup*"`) as
   Markdown, so its emphasis, mathematics and code come through. Before, the marks came in as typed.
+- A link can go to a place on another page of a website: `<a install#sec:windows | the Windows steps>` goes to the
+  page `install`, at its heading or element `sec:windows`. A link written `<a href=#sec:windows>` goes there too when
+  another page holds the place, and in a book cut into pages it goes to the chapter that holds it, as it does in the
+  book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
+  too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
+  not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 
 ### Changed
 
