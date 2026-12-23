@@ -9,12 +9,17 @@
 // Every input here is written for this test.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Cite from 'citation-js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles } from '../src/interpreter/lib/citation-styles.js';
 import { CONFIG_OPTIONS_DOC } from '../src/interpreter/lib/config-options-doc.js';
 
 const register = () => Cite.plugins.config.get('@csl').templates;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 const LIB = `<data>
 <library bibtex>
@@ -51,6 +56,10 @@ test('the styles are asked of citation-js: the list is its register\'s, and a st
   try {
     assert.equal(isCitationStyle('test-only-style'), true, 'a style citation-js has is a style, with no list in Enscribe to update');
     assert.ok(citationStyles().includes('test-only-style'));
+    // Review F5: the settings gear asks when it is asked, as the render does, not once when the module loads.
+    const option = CONFIG_OPTIONS_DOC.find((o) => o.key === 'citation-style');
+    assert.ok(option.gear.options.includes('test-only-style'), 'the gear offers it');
+    assert.match(option.values, /test-only-style/, 'and the settings page names it');
   } finally {
     register().remove('test-only-style');
   }
@@ -85,6 +94,40 @@ test('the settings gear offers the styles citation-js has', () => {
   const option = CONFIG_OPTIONS_DOC.find((o) => o.key === 'citation-style');
   assert.deepEqual(option.gear.options, register().list());
   assert.equal(option.default, 'apa');
+});
+
+// Review F4: the docs name the styles for a reader, and they are citation-js's own: a citation-js that gains or loses a
+// style fails here, so the words cannot go stale unseen.
+test('every docs passage that names the styles names citation-js\'s own, and no other', () => {
+  const names = (text) => [...new Set([...text.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]))].sort();
+  const want = [...register().list()].sort();
+  const cite = read('packages/ehtml/elements/cite.md');
+  const table = cite.slice(cite.indexOf('## Citation styles'), cite.indexOf('**Per-citation form'));
+  assert.deepEqual([...table.matchAll(/^\| `([a-z0-9-]+)`/gm)].map((m) => m[1]).sort(), want, 'cite.md, "Citation styles"');
+  const chapter = read('docs-source/authoring_guide/citations.emd');
+  const sentence = chapter.slice(chapter.indexOf('Enscribe uses the citation styles'), chapter.indexOf('If you name another style'));
+  assert.deepEqual(names(sentence), want, 'the Citations chapter');
+  const row = read('docs-source/what-works/index.emd').split('\n').find((l) => l.includes('#ww-citations'));
+  assert.deepEqual(names(row.slice(0, row.indexOf('Any other name'))), want, 'What Works Today');
+  const cell = read('docs-gen/comparison.yaml').split('\n').find((l) => l.trim().startsWith('citation-styles:') && l.includes('ww-citations'));
+  assert.deepEqual(names(cell.slice(0, cell.indexOf('Another name'))), want, 'the comparison page');
+});
+
+// Review F1: What translates says what the export does for a name the page does not take: the page's default, apa.
+test('What translates says that a name the page does not take is exported as the page\'s default', () => {
+  const page = read('docs-source/interchange/index.emd');
+  const at = page.indexOf("| a value the page does not take | as the page's default, biblatex-apa's style");
+  assert.ok(at > 0, 'the row of a value the page does not take');
+  assert.ok(page.includes('| any other the page takes | biblatex\'s own author-year style'), 'and the row of a style with no form of biblatex\'s');
+});
+
+// Review F2, F3: the element pages teach only styles citation-js has.
+test('the config and bibliography pages name no style that citation-js does not have', () => {
+  for (const rel of ['packages/ehtml/elements/config.md', 'packages/ehtml/elements/bibliography.md']) {
+    const text = read(rel);
+    for (const m of text.matchAll(/citation-style=([a-z0-9-]+)/g)) assert.ok(isCitationStyle(m[1]), `${rel}: citation-style=${m[1]}`);
+    assert.doesNotMatch(text, /`(author-year|numbered|footnote)` document style/, rel);
+  }
 });
 
 export function run() {
