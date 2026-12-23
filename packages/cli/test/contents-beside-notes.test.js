@@ -3,7 +3,8 @@
 // to it, and the contents stand at the edge the author chose: left gives contents, text, notes; right gives text,
 // notes, contents. In a real browser, for both sides, in a wide window (1600 px) and a narrower one (1000 px). Just above
 // the breakpoint (900 px) the three columns do not all fit, and the text is narrower than the notes: that is the spacing
-// sidenotes.md leaves for later ("Deferred", the combined layout's pixel-tuning), on either side.
+// sidenotes.md leaves for later ("Deferred", the combined layout's pixel-tuning), on either side. Skipped, by the one
+// rule for a test with no browser (#874; delivery-browser.mjs, browserToUse).
 
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
+import { browserToUse, openBrowser } from './delivery-browser.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 const article = (side) => `<meta type=article>
@@ -41,13 +42,13 @@ export async function run_tests() {
       const r = spawnSync(process.execPath, [CLI, 'build', `${side}.emd`, '-o', `${side}.html`], { encoding: 'utf8', cwd: dir });
       assert.equal(r.status, 0, r.stderr);
     }
-    const driver = await detectDriver();
-    if (!driver) {
-      console.log('SKIP: contents-beside-notes in a real browser — no playwright/puppeteer driver importable.');
+    const use = await browserToUse();
+    if (!use) {
+      console.log('SKIP: contents-beside-notes in a real browser — no browser to run in (#874).');
       console.log('      Human check: an article with toc-location=right and note-position=margin shows its text, its notes and its contents side by side, in that order.');
       return;
     }
-    browser = await openBrowser(driver, /-core$/.test(driver.name) ? findChromium() : undefined);
+    browser = await openBrowser(use.driver, use.executable);
     const p = await browser.page(false);
     const faults = [];
     for (const side of Object.keys(ORDER)) {
