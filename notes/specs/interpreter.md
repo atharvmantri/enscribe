@@ -501,9 +501,11 @@ Free-valued keys (`toc-title`, `bibliography-heading`, the reserved keys) and th
 `xref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
 checked at a different layer** (#436), so a wrong style does enter the map: its readers
 (the bibliography's build, the export's choice of style) each check it against the styles
-the render knows (`KNOWN_CITATION_STYLES`, a fixed list since #445, which this gate could
-now check too: a follow-up). An unrecognized style is caught there, emitting one `cite:unknown-style` warning
-(mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`) while the built-in
+citation-js has. Enscribe keeps no list of styles of its own (Ariel, 2026-12-23: "that should
+simply be a matter of tapping into the citation.js capability"; #492): whether a name is a style
+is asked of citation-js's register of styles (`lib/citation-styles.js`). A name it does not have
+is caught there, emitting one `cite:unknown-style` warning that names the styles citation-js has,
+read from that register (mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`), while the
 default style still applies. The warned-default guarantee holds; only the layer
 differs, so no `<config>` value silently becomes a wrong default.
 
@@ -511,7 +513,7 @@ differs, so no `<config>` value silently becomes a wrong default.
 
 | Key | Consumed by | Effect |
 |-----|-------------|--------|
-| `citation-style` | `buildCitationIndex` | CSL style for citation formatting (default: `chicago-author-date`) |
+| `citation-style` | `buildCitationIndex` | CSL style for citation formatting: a style citation-js has (default: `apa`, the style citation-js shows when no style is named) |
 | `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, every one; `false`, none; with no setting, those with a label (§3.7, the one rule) |
 | `number-sections` | `numberSections` | Turn section numbering on/off (#57; its default: `toc-and-numbering.md`, "Defaults") |
 | `bibliography-heading` | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
@@ -994,7 +996,7 @@ is last-wins, with a visible flag per collided key.
 {
   cite: Cite,          // citation-js instance with all entries (possibly none)
   order: [],           // first-cited key order (filled by cite-resolution)
-  style: string,       // CSL style from config, default 'chicago-author-date'
+  style: string,       // CSL style from config, a style citation-js has; default 'apa'
   incomplete: boolean, // a declared source, or an entry of one, was not read (#539)
 }
 ```
