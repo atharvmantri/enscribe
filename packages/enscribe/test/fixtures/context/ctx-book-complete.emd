@@ -11,7 +11,7 @@ This preface sits in the book's front matter and introduces the handbook.
 
 <!-- cell: book-part/kwarg:type -->
 <chapter | Counting Elephants>
-Aerial transects remain the standard method. See <ref @fig:transect> for the
+Aerial transects remain the standard method. See <xref @fig:transect> for the
 grid layout; in a book it resolves to a chapter-scoped number.
 
 <fig #fig:transect src="transect.png" | A standard aerial-transect grid.>

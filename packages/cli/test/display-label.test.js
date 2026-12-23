@@ -52,7 +52,7 @@ export function run_tests() {
     assert.match(emd, /<\$\$ #eqn:line \|/, `\\label{eq:line} is eqn:line:\n${emd}`);
     assert.match(emd, /<\$\$ #eqn:eq-other \|/, `a label with no colon keeps it whole after the prefix:\n${emd}`);
     assert.match(emd, /\na = b\n\$\$>/, `a \\label that ends a line takes the spaces before it:\n${JSON.stringify(emd)}`);
-    assert.match(emd, /<ref @eqn:line format=number>/, `\\ref reaches the display:\n${emd}`);
+    assert.match(emd, /<xref @eqn:line format=number>/, `\\ref reaches the display:\n${emd}`);
     assert.deepEqual(numbers(html), ['(1)', '(2)'], 'each display is numbered by its label');
     assert.ok(!/label/i.test(said), `nothing is lost, and nothing is said: ${said}`);
   });
@@ -66,7 +66,7 @@ export function run_tests() {
     assert.ok(!emd.includes('\\label'), `the \\label leaves the TeX:\n${emd}`);
     assert.match(emd, /<\$\$ #eqn:line \|/, emd);
     assert.match(emd, /<\$\$ #eqn:quarto \|/, emd);
-    assert.match(emd, /<ref @eqn:line format=number>, <ref @eqn:quarto> and <ref @eqn:quarto format=number>/, emd);
+    assert.match(emd, /<xref @eqn:line format=number>, <xref @eqn:quarto> and <xref @eqn:quarto format=number>/, emd);
     assert.deepEqual(numbers(html), ['(1)', '(2)']);
     assert.ok(!/label/i.test(said), said);
   });
@@ -77,7 +77,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
     assert.match(emd, /<\$\$ #eqn:own \|/, emd);
-    assert.match(emd, /See <ref @eqn:own format=number> and <ref @eqn:own>\./, `both references reach the one display:\n${emd}`);
+    assert.match(emd, /See <xref @eqn:own format=number> and <xref @eqn:own>\./, `both references reach the one display:\n${emd}`);
     assert.deepEqual(numbers(html), ['(1)']);
     assert.ok(!/label/i.test(said), `nothing is lost, and nothing is said: ${said}`);
   });
@@ -87,7 +87,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
     assert.match(emd, /<\$\$ #eqn:line \|/, emd);
-    assert.match(emd, /See \(<ref @eqn:line format=number>\)\./, emd);
+    assert.match(emd, /See \(<xref @eqn:line format=number>\)\./, emd);
   });
 
   check('a \\label leaves no trace: the line it stands alone on goes, and where the line goes on no two commands are joined', () => {
@@ -103,7 +103,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
     assert.match(emd, /<\$\$ #eqn:a /, emd);
-    assert.match(emd, /See <ref @eqn:a format=number>\./, emd);
+    assert.match(emd, /See <xref @eqn:a format=number>\./, emd);
     assert.deepEqual(numbers(html), ['(1)']);
     const loss = message('pandoc', 'math-display-tex-labels');
     assert.ok(loss, 'the table of Pandoc\'s tree has the row for several labels');
@@ -123,7 +123,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
     assert.match(emd, /#eqn:one/, emd);
-    assert.match(emd, /<ref @eqn:one format=number>/, emd);
+    assert.match(emd, /<xref @eqn:one format=number>/, emd);
     assert.ok(!/document's own markup/.test(said), said);
     for (const id of ['math-display-tex-label', 'math-display-tex-labels']) {
       assert.ok(INTERCHANGE.pandoc.import.some((r) => r.id === id), `the table of Pandoc's tree has ${id}`);
@@ -160,7 +160,7 @@ export function run_tests() {
     assert.equal(md.code, 0, md.said);
     assert.match(md.emd, /<\$\$\na = b % \\label\{eq:old\}\n\$\$>/, `the commented label stays, and gives no id:\n${md.emd}`);
     assert.match(md.emd, /<\$\$ #eqn:c \|\nc = 50\\%\n\$\$>/, `an escaped % is no comment:\n${md.emd}`);
-    assert.match(md.emd, /See <ref @eqn:c format=number>\./, md.emd);
+    assert.match(md.emd, /See <xref @eqn:c format=number>\./, md.emd);
     assert.deepEqual(numbers(md.html), ['(1)'], 'one number, the labelled display\'s');
     const tex = imported({ 'c.tex': ['\\documentclass{article}', '\\begin{document}', '\\begin{equation}', 'a = b % \\label{eq:old}',
       '\\label{eq:new}', '\\end{equation}', 'See \\ref{eq:new}.', '\\end{document}', ''].join('\n') }, 'c.tex');
@@ -180,14 +180,14 @@ export function run_tests() {
       '$$\\begin{gather}', 'a \\label{results}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '', 'See \\ref{eq:b}.') }, 'h.qmd');
     assert.equal(heading.code, 0, heading.said);
     assert.match(heading.emd, /<\$\$ #eqn:results /, heading.emd);
-    assert.match(heading.emd, /See <ref @eqn:results format=number>\./, heading.emd);
+    assert.match(heading.emd, /See <xref @eqn:results format=number>\./, heading.emd);
     const twice = imported({ 'd.md': doc(
       '$$\\begin{gather}', 'a \\label{eq:a}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '',
       '$$\\begin{gather}', 'c \\label{eq:a}\\\\', 'd \\label{eq:c}', '\\end{gather}$$', '', 'See \\ref{eq:b} and \\ref{eq:c}.') }, 'd.md');
     assert.equal(twice.code, 0, twice.said);
     assert.match(twice.emd, /<\$\$ #eqn:a /, twice.emd);
     assert.match(twice.emd, /<\$\$ #eqn:eq:a /, twice.emd);
-    assert.match(twice.emd, /See <ref @eqn:a format=number> and <ref @eqn:eq:a format=number>\./, twice.emd);
+    assert.match(twice.emd, /See <xref @eqn:a format=number> and <xref @eqn:eq:a format=number>\./, twice.emd);
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);

@@ -93,7 +93,7 @@ The eHTML specification (see `notes/`) defines:
 
 - **Structural elements.** Standard HTML5 (`article`, `section`, `figure`, `aside`, `nav`) wherever it suffices. Custom elements (`<sub-section>`, `<theorem>`, `<proof>`, etc.) where HTML5 is insufficient, using the native custom-elements mechanism. (Figures use HTML5's native `<figure>`; `<fig>` is retained as its JATS export name and an authoring alias — see "Frameable elements" below.)
 
-- **Semantic attributes.** A defined vocabulary of `data-*` attributes for academic metadata: `data-cite-key`, `data-figure-number`, `data-ref-target`, `data-numbering-style`, etc. Standard `id` and `class` retain their normal meanings.
+- **Semantic attributes.** A defined vocabulary of `data-*` attributes for academic metadata: `data-cite-key`, `data-figure-number`, `data-xref-target`, `data-numbering-style`, etc. Standard `id` and `class` retain their normal meanings.
 
 - **Embedded DSLs.** A convention for embedding domain-specific text (LaTeX math, ABC music notation, Mermaid diagrams, CSV tables) using fenced code blocks tagged with a language identifier, dispatched to appropriate renderers.
 
@@ -237,7 +237,7 @@ Conventions:
 - `.text` becomes a class (multiple permitted).
 - `attribute=value` is self-explanatory.
 - `+flag` and `-flag` set boolean attributes (`flag="true"`, `flag="false"`). A boolean option is a **flag**, always named for its positive (on) sense: `+name` turns it on, `-name` turns it off (`+numbered`/`-numbered`, `+listed`/`-listed`) — there is never a negative spelling to guess, and each element sets its own default independent of the name.
-- `@key` is a reference: `<ref @fig:elephant>`, `<cite @smith2023>`. The `@` always means "refers to an id"; `#` always means "assigns an id."
+- `@key` is a reference: `<xref @fig:elephant>`, `<cite @smith2023>`. The `@` always means "refers to an id"; `#` always means "assigns an id."
 - Everything after `|` is the element's content, which may contain nested shorthand.
 
 ### Tag forms
@@ -245,12 +245,12 @@ Conventions:
 Enscribe tags appear in three syntactic forms:
 
 1. **Pipe form** — `<tag attrs | content>` — short-form with body content. The pipe marks the start of body content; the closing `>` terminates the tag.
-2. **Slash form** — `<tag attrs />` — short-form with no body content. Covers void tags (`<hr />`, `<br />`) and attribute-only tags (`<cite @ref />`, `<ref @key />`). The `/` before `>` marks the tag as self-closing.
+2. **Slash form** — `<tag attrs />` — short-form with no body content. Covers void tags (`<hr />`, `<br />`) and attribute-only tags (`<cite @ref />`, `<xref @key />`). The `/` before `>` marks the tag as self-closing.
 3. **Long form** — `<tag attrs>content</tag>` — content bounded by an explicit closing tag.
 
 The parser disambiguates short-form from long-form by the presence of `|` or `/` before the closing `>`. No registry consultation, no vocabulary lookup, no lookahead. A tag with neither `|` nor `/` is unambiguously a long-form opener.
 
-All three forms work for every tag where they make sense. Void tags (`<hr />`, `<br />`) are typically authored in slash form only — long form has no useful content to put inside. Attribute-only tags like `<cite>` and `<ref>` are typically slash form when no body content is needed. Container tags like `<aside>`, `<theorem>`, `<dl>` are typically long form when their body is multiple paragraphs or nested children, and pipe form when the body is short inline content. The choice is the author's; the parser accepts all three for any tag.
+All three forms work for every tag where they make sense. Void tags (`<hr />`, `<br />`) are typically authored in slash form only — long form has no useful content to put inside. Attribute-only tags like `<cite>` and `<xref>` are typically slash form when no body content is needed. Container tags like `<aside>`, `<theorem>`, `<dl>` are typically long form when their body is multiple paragraphs or nested children, and pipe form when the body is short inline content. The choice is the author's; the parser accepts all three for any tag.
 
 ### Implicit closing
 
@@ -558,7 +558,7 @@ The project is organized as an npm workspace of three packages: **`enscribe`** (
 
 ## Design tensions and accepted tradeoffs
 
-**What an imported LaTeX reference cannot keep.** Pandoc hands over each LaTeX reference's command and label, and the LaTeX table makes it a `<ref>` that resolves (`notes/specs/interchange.md`, "The LaTeX table"). What stays out is what Enscribe's `<ref>` has no form for, or what Pandoc does not hand over: `\pageref` (an HTML page has no page numbers) and `\nameref`, which Pandoc skips (#647); the capital of `\Cref` (#558); a reference with the author's own words (#502); and the number of one row of an aligned display, which has one number (#541). Each of these is reported: `\pageref` and `\nameref` from Pandoc's log, one line for each command with its lines (#647).
+**What an imported LaTeX reference cannot keep.** Pandoc hands over each LaTeX reference's command and label, and the LaTeX table makes it a `<xref>` that resolves (`notes/specs/interchange.md`, "The LaTeX table"). What stays out is what Enscribe's `<xref>` has no form for, or what Pandoc does not hand over: `\pageref` (an HTML page has no page numbers) and `\nameref`, which Pandoc skips (#647); the capital of `\Cref` (#558); a reference with the author's own words (#502); and the number of one row of an aligned display, which has one number (#541). Each of these is reported: `\pageref` and `\nameref` from Pandoc's log, one line for each command with its lines (#647).
 
 **Shorthand is less readable than plain markdown.** Acknowledged. The shorthand is more readable than HTML and more readable than markdown plus the trailing-attribute extensions that academic markdown flavors require. Where plain markdown suffices, enscribe uses it. The shorthand is reached for only when needed.
 
@@ -570,7 +570,7 @@ The project is organized as an npm workspace of three packages: **`enscribe`** (
 
 **The interpreter does not call `customElements.define()`.** eHTML elements (`<note-list>`, `<article-body>`, `<article-front>`, …) are emitted as raw custom HTML elements; browsers treat them as instances of `HTMLElement` with no built-in behavior. CSS targeting works; ARIA semantics and JavaScript behavior do not exist by default. This is intentional: registering custom elements is an application-layer concern, and the host application or theme is the right place to do it. The interpreter's job is to emit semantically explicit HTML; turning a `<note-list>` into a behaviorally rich element is a downstream choice that depends on the host context.
 
-**Cross-references resolve only to colon-ids.** The cross-reference registry indexes targets by colon-id (`fig:scatter`, `eqn:model`, `sec:methods`) — the `type:name` convention — not by every id in the document. A `<ref @figure-3>` against a non-colon id produces a `ref-error` even if `figure-3` is a valid id elsewhere. This is intentional and is the reason the colon convention exists: colon-ids unambiguously identify a referenceable target across types, and the labelled-target/free-id distinction lets authors use ordinary ids for non-referenceable hooks (URL anchors, CSS targets) without crowding the cross-reference namespace. The convention is the price authors pay for unambiguous cross-references.
+**Cross-references resolve only to colon-ids.** The cross-reference registry indexes targets by colon-id (`fig:scatter`, `eqn:model`, `sec:methods`) — the `type:name` convention — not by every id in the document. A `<xref @figure-3>` against a non-colon id produces a `xref-error` even if `figure-3` is a valid id elsewhere. This is intentional and is the reason the colon convention exists: colon-ids unambiguously identify a referenceable target across types, and the labelled-target/free-id distinction lets authors use ordinary ids for non-referenceable hooks (URL anchors, CSS targets) without crowding the cross-reference namespace. The convention is the price authors pay for unambiguous cross-references.
 
 **The pipe (short) form cannot carry opaque content with a bare `>`.** An opaque-content tag whose body contains a bare `>` — a mermaid arrow `-->`, a math comparison `a > b` — must be written in the long form `<tag …>…</tag>` (or a sigil form), not the pipe form `<tag | … >`. The short form closes at the first depth-0 `>`, which an opaque body cannot distinguish from a content `>`; redefining the closer would only trade one breakage for another. The long form's `</tag>` closer and the sigil forms' mirrored closers are distinct tokens, so they are unambiguous. The mechanics are in `notes/specs/shorthand-syntax.md` (short-form closing rules); this entry records the accepted boundary (#269).
 

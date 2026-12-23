@@ -21,7 +21,7 @@ changes whether a line is a paragraph: only a blank line starts a new one (#483)
 
 <$ x^2 + y^2 $>
 
-<ref @sec:alone />
+<xref @sec:alone />
 
 <cite @knuth84 />
 

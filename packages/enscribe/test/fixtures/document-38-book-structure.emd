@@ -17,10 +17,10 @@ and footnotes that should collect at the chapter's end.
 
 <$$ #eqn:intro | E = mc^2 $$>
 
-A reference to <ref @fig:intro> should resolve to "figure 1.1"
+A reference to <xref @fig:intro> should resolve to "figure 1.1"
 (chapter 1, figure 1).<note | An introduction footnote.>
 
-A second reference to <ref @eqn:intro> should resolve to
+A second reference to <xref @eqn:intro> should resolve to
 "equation 1.1".<note | Another intro footnote.>
 
 <chapter | Methods>
@@ -33,10 +33,10 @@ numbered starting from 1 in this chapter.
 
 <$$ #eqn:method | F = ma $$>
 
-Cross-reference <ref @fig:method> resolves to "figure 2.1"
+Cross-reference <xref @fig:method> resolves to "figure 2.1"
 (chapter 2, figure 1).<note | A methods footnote.>
 
-A cross-chapter reference: <ref @fig:intro> should still resolve
+A cross-chapter reference: <xref @fig:intro> should still resolve
 correctly to "figure 1.1" from this chapter (the prefix path
 identifies the target's chapter, not the reference's location).
 

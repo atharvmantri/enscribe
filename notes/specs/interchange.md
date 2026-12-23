@@ -144,8 +144,8 @@ paper.emd
   parsed document (`canonicalizeTree`), so the rows' `from` selectors see the tree the
   guard reads them in. The render's own run of the same document (the route `render`
   takes, as `export-jats` reads its document, #576) gives what only the pipeline
-  computes: the words each `<ref>` prints, from the one function that makes them
-  (`computeRefText`); whether it numbered each construct (`computedNumber`, the one
+  computes: the words each `<xref>` prints, from the one function that makes them
+  (`computeXrefText`); whether it numbered each construct (`computedNumber`, the one
   decision of numbering.js, read by the node's place in the source, which both trees
   are parsed from, and where a node at any depth stands in the file
   (`recursive-content-spec.md`, "Where a node stands"); an error node the run
@@ -198,7 +198,7 @@ paper.emd
   (`languageOf`): the argument a code's entry marks `role: language`, which is a code
   box's first word, the code sign's first word, or `<code>`'s `language=`. A diagram's
   is its engine's word.
-- **A reference.** Pandoc's tree has no cross-reference. A `<ref>` becomes a link to
+- **A reference.** Pandoc's tree has no cross-reference. A `<xref>` becomes a link to
   its target's id, holding the words the render prints for it, and its row says that
   the format does not keep it up to date. A format with references of its own states
   them in its table.
@@ -525,7 +525,7 @@ paper.emd
     the target, an appendix's section, which the page letters), and for any other
     target, the reference is its words linked to the renamed id, as in Pandoc's table,
     which the run says. A reference the page shows with no link (`-link`) is its words
-    alone, as there (`ref-unlinked`), since Quarto's citation is a link.
+    alone, as there (`xref-unlinked`), since Quarto's citation is a link.
   - **The list of references** under a heading is that heading, `.unnumbered`, with the
     list's id, then the empty block Quarto fills, `::: {#refs}`, where the marker stands
     (`# Works cited {#references .unnumbered}`); an id `refs` is the block's alone, and
@@ -1088,7 +1088,7 @@ The value used comes from three places, in this order:
 
 1. a command-line flag, generated from the table (`--margin-notes=fn`);
 2. a pin in the document's `<config>`, `<format>-<key>` (`<config jats-margin-notes=fn />`);
-   the family `<format>-*` is admitted as `ref-prefix-*` is, and a key in it that no
+   the family `<format>-*` is admitted as `xref-prefix-*` is, and a key in it that no
    table declares is rejected;
 3. for a choice that follows a setting of the document (`follows`, the setting's
    name), the option whose `for` lists the setting's value in the document, or, where
@@ -1257,7 +1257,7 @@ an id that begins with one of the format's prefixes is written with Enscribe's i
 place and the rest kept (`tbl-otters` becomes `tab:otters`); writing the format, an id
 that begins with one of Enscribe's prefixes is written with the format's
 (`tab:otters` becomes `tbl-otters`). Only the prefix is renamed, whatever element
-carries the id: an `<appendix>` whose id is `sec:x` is reached by `<ref @sec:x>`, which
+carries the id: an `<appendix>` whose id is `sec:x` is reached by `<xref @sec:x>`, which
 prints "Section A", as Quarto's PDF prints a reference to an appendix. The renaming holds for every id a converter
 writes, every reference's target and the address of every link to an id (`#sec-x`), so
 that a reference and a link still reach their target. An id that begins with no prefix
@@ -1284,7 +1284,7 @@ prefix is written as the last of them the map lists (`fig:` as `fig-`, `box:` as
 the export has always read the map.
 So Enscribe's ids read back as themselves, and a label of the format's second kind reads
 back as the first's (`lst-a` as `fig-a`), its reference with it. The guard holds each of Enscribe's prefixes to the
-prefixes a `<ref>` knows (`ref.md`), since the compiler does not read the engine.
+prefixes a `<xref>` knows (`xref.md`), since the compiler does not read the engine.
 
 A format's prefix may map to nothing (`'cnj-': ~`): a kind the format names and Enscribe
 has no element for. A key with that prefix is a reference whose id is written as it
@@ -1753,9 +1753,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   when it carries a label, which is Enscribe's own rule ("Numbering on import"), so the
   import sets no numbering. A reference prints Quarto's word, with its capital
   ("Figure 1"): the row keyed by the document, `Pandoc`, sets in the document's
-  `<config>` `ref-prefix-fig=Figure` and the same for tables, equations and sections, and for the
-  theorems and proofs Enscribe has an element for (`ref-prefix-thm=Theorem`, …, `Remark`), and
-  `ref-prefix-box=Box` for a callout, which Enscribe numbers among its boxes. The words are
+  `<config>` `xref-prefix-fig=Figure` and the same for tables, equations and sections, and for the
+  theorems and proofs Enscribe has an element for (`xref-prefix-thm=Theorem`, …, `Remark`), and
+  `xref-prefix-box=Box` for a callout, which Enscribe numbers among its boxes. The words are
   the default of the choice of reference words (ruled on #187, 2026-12-10; its value
   `source` since 2026-12-11), which the `quarto-choices` slice turns into a flag and a pin.
 - **Labels.** `labels` renames Quarto's prefixes `fig-`, `tbl-`, `eq-` and `sec-`, those
@@ -1940,7 +1940,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   when-format="pdf"` (line 12)."
 - **References.** A citation each of whose keys is a label (its prefix is one of the
   map's; a key written with a capital, `@Fig-x`, is read with a small letter, as Quarto
-  looks it up) is a reference: one row (`ref`), one `<ref>` for each key, separated by
+  looks it up) is a reference: one row (`ref`), one `<xref>` for each key, separated by
   commas, as Quarto prints several. Each reference is built from its key as Quarto builds
   it (its filter `resolveRefs`), one key at a time, whatever form the others have: a key
   written `-@x` prints the number alone (`format=number`); words written before a key are
@@ -1951,7 +1951,7 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   citation loses its words' markup (`cite-markup`) or its keys' different forms
   (`cite-mixed`) are said in the Quarto table of a citation of works only, which loses
   them; a reference keeps them. A citation that mixes labels and works (#638) is both,
-  in the order written: one row (`ref-and-cite`). Each run of labels written next to each
+  in the order written: one row (`xref-and-cite`). Each run of labels written next to each
   other is a reference, as the row `ref` builds one (several separated by commas), and
   each run of works is one citation, taking the rows a citation takes (its form, and
   `cite-markup` and `cite-mixed` said of that run). `;` and a space stand between the
@@ -2269,7 +2269,7 @@ stay as typed, as Quarto shows them.
   whose id is neither (`{#heron}`) is not numbered, as the Quarto table's `figure-other-id`
   and `table-other-id` say, and as bookdown and Quarto leave it.
 - **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
-  backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
+  backslash keeps it from being a citation. It becomes `<xref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
   the word before it. What the same word holds before or after it (a closing
   parenthesis, a full stop) stays beside the reference. A word is Pandoc's text, which
@@ -2398,14 +2398,14 @@ entry of Pandoc's log (below).
   row by row (`align`, `gather`), with more than one numbered row, has one number
   (#541). These degrade.
 - **References.** Pandoc gives each reference link its command (`reference-type`) and
-  its label (`reference`). `\ref` (and `\vref`) is `<ref format=number>`, after the
+  its label (`reference`). `\ref` (and `\vref`) is `<xref format=number>`, after the
   word the author typed; `\eqref` is the same in parentheses, as it prints; `\autoref`
-  and `\cref` are `<ref>`, which prints Enscribe's word; `\cref{a,b}` is one `<ref>`
+  and `\cref` are `<xref>`, which prints Enscribe's word; `\cref{a,b}` is one `<xref>`
   for each label, "and" before the last, as cleveref joins them. These map. `\Cref`'s
   capital is not kept (#558): it degrades. `link-attributes` does not count Pandoc's two
   reference attributes as lost. A reference the export writes (the word Enscribe
   prints, then `\ref`: `equation \ref{eqn:sum}`) comes back as that word, as text, and
-  `<ref format=number>`: the page reads the same, but the link holds only the number, so
+  `<xref format=number>`: the page reads the same, but the link holds only the number, so
   the export row's round trip degrades. The reader does not take a word back into the
   reference (ruled 2026-12-13): an author's own `Equation~\ref{…}` keeps the word typed.
 - **Theorems and proofs.** Pandoc gives a theorem environment as a block whose class is
@@ -3003,7 +3003,7 @@ translates". As designed on #187 (2026-12-10), and built where the table has the
 
 - **Prose** — Pandoc's reading of it, mapped by the rows of Pandoc's tree; not
   Enscribe's Markdown register.
-- **Cross-references** — `@fig-x` and its kin become `<ref @fig:x>`, the prefixes
+- **Cross-references** — `@fig-x` and its kin become `<xref @fig:x>`, the prefixes
   renamed by `labels`. `#fig-x` is a label, not a reference.
 - **Callouts** (`::: {.callout-note}` …) → `<aside type=note>`, with two choices
   (`callout-important`, `callout-collapse`).

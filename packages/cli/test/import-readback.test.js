@@ -237,13 +237,13 @@ export function run_tests() {
   // its loss mark is not one.
   const marked = String(render([
     '<meta type=article>', '<title | Marks>', '</meta>', '',
-    'See <ref @sec:nowhere> and <cite @nokey>.', '',
+    'See <xref @sec:nowhere> and <cite @nokey>.', '',
     'A formula KaTeX cannot read: $\\frac{1}{$.', '',
     '<table json | {not json>', '',
     'Lost: <lost what=raw | words>.', ''].join('\n'), join(FIXTURES_DIR, 'marks.emd')));
   const found = errorMarks(marked);
   // A table whose data cannot be read keeps its place and shows a flag row (table.md, "Reading a data table", #861).
-  for (const kind of [/^\?\?ref: sec:nowhere\?\?$/, /^\?\?cite: nokey\?\?$/, /^katex-error/, /^<td class="enscribe-table-error" role="alert"/]) {
+  for (const kind of [/^\?\?xref: sec:nowhere\?\?$/, /^\?\?cite: nokey\?\?$/, /^katex-error/, /^<td class="enscribe-table-error" role="alert"/]) {
     assert.ok(found.some((m) => kind.test(m)), `import read-back: the error marks hold ${kind}: ${JSON.stringify(found)}`);
   }
   assert.ok(!found.some((m) => /import/.test(m)), `import read-back: the loss mark is not an error mark: ${JSON.stringify(found)}`);

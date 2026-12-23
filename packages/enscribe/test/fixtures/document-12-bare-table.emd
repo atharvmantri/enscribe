@@ -33,7 +33,7 @@ resolves like any other (the carried cell mdast is reached by the resolution pas
 | Emphasis    | *stressed* and **strong**   |
 | Inline code | `f(x)`                      |
 | Inline math | $E = mc^2$                  |
-| Reference   | see <ref @sec:markup-cells> |
+| Reference   | see <xref @sec:markup-cells> |
 
 A header cell is an ordinary cell, so header markup is kept as well (#478):
 

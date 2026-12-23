@@ -224,7 +224,7 @@ export function run_tests() {
   }
 
   // ── slice 2: cross-file numbering + cross-references (#190) ──────────────────
-  // The existing tree-based numbering and ref-resolution plugins run over the
+  // The existing tree-based numbering and xref-resolution plugins run over the
   // ONE assembled tree (the assembler stitches all children into it before the
   // pipeline runs), so numbers run continuously across files and refs resolve to
   // targets wherever they live. This fixture proves that across three children.
@@ -255,19 +255,19 @@ export function run_tests() {
 
     // Cross-file cross-REFERENCES resolve to the target's number wherever the
     // target lives: backward, forward (target in a LATER file), and to a section.
-    assert.ok(xref.includes('<a href="#fig:alpha" class="ref">figure 1</a>'),
-      'cross-file: a <ref> in beta.emd resolves BACKWARD to the figure in alpha.emd');
-    assert.ok(xref.includes('<a href="#fig:gamma" class="ref">figure 3</a>'),
-      'cross-file: a <ref> in alpha.emd resolves FORWARD to the figure in gamma.emd');
-    assert.ok(xref.includes('<a href="#fig:beta" class="ref">figure 2</a>'),
-      'cross-file: a <ref> in gamma.emd resolves backward to the figure in beta.emd');
-    assert.ok(xref.includes('<a href="#sec:alpha" class="ref">section 1</a>'),
-      'cross-file: a <ref> resolves to a SECTION that lives in another file');
+    assert.ok(xref.includes('<a href="#fig:alpha" class="xref">figure 1</a>'),
+      'cross-file: a <xref> in beta.emd resolves BACKWARD to the figure in alpha.emd');
+    assert.ok(xref.includes('<a href="#fig:gamma" class="xref">figure 3</a>'),
+      'cross-file: a <xref> in alpha.emd resolves FORWARD to the figure in gamma.emd');
+    assert.ok(xref.includes('<a href="#fig:beta" class="xref">figure 2</a>'),
+      'cross-file: a <xref> in gamma.emd resolves backward to the figure in beta.emd');
+    assert.ok(xref.includes('<a href="#sec:alpha" class="xref">section 1</a>'),
+      'cross-file: a <xref> resolves to a SECTION that lives in another file');
     console.log('PASS: #190 slice 2 — cross-references resolve across file boundaries (backward, forward, section)');
 
     // Unresolved cross-ref still renders (always-renders) as a visible marker.
-    assert.ok(xref.includes('class="ref-error"') && xref.includes('??ref: fig:missing??'),
-      'cross-file: an unresolved <ref> renders a visible error marker, not a crash');
+    assert.ok(xref.includes('class="xref-error"') && xref.includes('??xref: fig:missing??'),
+      'cross-file: an unresolved <xref> renders a visible error marker, not a crash');
     // The well-formed master assembles with no assembler diagnostics.
     assert.equal(warnings.length, 0,
       `cross-file: no assembler warnings for the well-formed master (got: ${warnings.join('; ')})`);
@@ -315,13 +315,13 @@ export function run_tests() {
     // Chapter 2's first figure is 2.1 (renumbered from one per chapter), NOT 2.
     assert.ok(/Figure 1\.1\./.test(book) && /Figure 2\.1\./.test(book),
       'figures number per-chapter: chapter 1 → 1.1, chapter 2 → 2.1');
-    assert.ok(book.includes('<a href="#fig:browse" class="ref">figure 2.1</a>'),
-      'a same-chapter <ref> in chapter 2 resolves to figure 2.1');
-    assert.ok(book.includes('<a href="#fig:transect" class="ref">figure 1.1</a>'),
-      'a cross-CHAPTER <ref> in chapter 2 resolves to chapter 1\'s figure 1.1');
+    assert.ok(book.includes('<a href="#fig:browse" class="xref">figure 2.1</a>'),
+      'a same-chapter <xref> in chapter 2 resolves to figure 2.1');
+    assert.ok(book.includes('<a href="#fig:transect" class="xref">figure 1.1</a>'),
+      'a cross-CHAPTER <xref> in chapter 2 resolves to chapter 1\'s figure 1.1');
     assert.equal(warnings.length, 0,
       `book master assembles with no assembler warnings (got: ${warnings.join('; ')})`);
-    console.log('PASS: Slice B — per-chapter numbering + cross-chapter <ref> resolve; clean assembly');
+    console.log('PASS: Slice B — per-chapter numbering + cross-chapter <xref> resolve; clean assembly');
   }
 
   // ── Slice 3 (#190): cross-file CITATION registry merge ──────────────────────
@@ -495,7 +495,7 @@ export function run_tests() {
     assert.deepEqual(figureIds, ['fig:scatter', 'fig:dup'], 'both placed figures adopt their asset ids');
     assert.deepEqual(labels, ['1.', '2.'], 'placed figures number flat (unnumbered book → "Figure 1", "Figure 2")');
     assert.ok(/<a [^>]*href="#fig:scatter"[^>]*>figure 1<\/a>/.test(book),
-      'the cross-chapter <ref @fig:scatter> resolves to "figure 1"');
+      'the cross-chapter <xref @fig:scatter> resolves to "figure 1"');
 
     // No stray figure from either <data> declaration (all stripped); <data> absent; no leak.
     assert.ok(!/<data\b/.test(book), '<data> blocks are not in the rendered output');
@@ -530,12 +530,12 @@ export function run_tests() {
     assert.deepEqual(figureIds, ['fig:diagram'], 'the placed external figure adopts the asset id');
     assert.ok(!/<data\b/.test(book) && !/<img\b[^>]*\bsrc="@/.test(book),
       'no <data> in output and no raw @-src <img> leaked');
-    // The cross-chapter <ref @fig:diagram> resolves to the placed figure (unnumbered book → flat "figure 1").
+    // The cross-chapter <xref @fig:diagram> resolves to the placed figure (unnumbered book → flat "figure 1").
     assert.ok(/<a [^>]*href="#fig:diagram"[^>]*>figure 1<\/a>/.test(book),
-      'the cross-chapter <ref @fig:diagram> resolves to "figure 1"');
+      'the cross-chapter <xref @fig:diagram> resolves to "figure 1"');
     assert.equal(warnings.length, 0, `the external-asset book assembles with no warnings (got: ${warnings.join('; ')})`);
 
-    console.log('PASS: #190 slice 3 — cross-file external asset resolves to its rebased path; cross-chapter <ref> resolves');
+    console.log('PASS: #190 slice 3 — cross-file external asset resolves to its rebased path; cross-chapter <xref> resolves');
   }
 
   // ── #620 / #574: a named file that cannot be read, through the real file system ──────────────────

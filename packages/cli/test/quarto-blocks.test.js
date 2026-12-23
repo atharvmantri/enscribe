@@ -37,8 +37,8 @@ function imported(files, name) {
 
 /** The ids a document gives, and the targets of its references; a reference that reaches no id. */
 const idsOf = (emd) => new Set([...emd.matchAll(/(?:<[\w$-]+|\|) ?#([^\s|>]+)/g)].map((m) => m[1]));
-const refsOf = (emd) => [...emd.matchAll(/<ref @([^\s>|]+)/g)].map((m) => m[1]);
-const unreached = (emd) => { const ids = idsOf(emd); return refsOf(emd).filter((r) => !ids.has(r)); };
+const xrefsOf = (emd) => [...emd.matchAll(/<xref @([^\s>|]+)/g)].map((m) => m[1]);
+const unreached = (emd) => { const ids = idsOf(emd); return xrefsOf(emd).filter((r) => !ids.has(r)); };
 /** The line of a file's text at which `words` first stand, counted from 1. */
 const lineOf = (lines, words) => lines.findIndex((l) => l.includes(words)) + 1;
 const PNG = 'not a picture, only a file that is there';

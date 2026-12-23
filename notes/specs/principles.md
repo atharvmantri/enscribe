@@ -8,7 +8,7 @@ The product-shape decision behind this principle — *why* Enscribe never blocks
 
 **The parser always produces a tree. The document always renders to something. Nothing an author writes silently vanishes — every authored construct either renders as itself, resolves to a sensible placement (loose or out-of-order structure is interpreted the way a reasonable reader would read it), or leaves a visible marker where it stood; content is never dropped without a trace. Every error in the content is reported visibly at the location in the rendered output where it occurred. The author never sees a "compilation failed, no output" state with raw error messages, and the author never has to hunt for where an error happened.**
 
-This is the hard requirement, and it is one requirement with two inseparable halves: **everything the author wrote reaches the output** — as itself, a sensible placement, or a visible marker, never a silent drop — *and* **the rendered output is where the author finds out about errors**. The two are distinct: a construct can be *preserved* (its content survives) yet its *failure* still be reported (a marker names what could not resolve), and a failure that renders a marker must still not swallow the content around it. Neither half implies the other; the guarantee owes both. A bad setting is the one exception to the second half (see "Always both channels", below). Errors are represented as `enscribeTagError` or `enscribeParseError` nodes inline in the AST. These nodes render visibly — as error markers in the document at their source location, in the same house style the interpreter uses for the other "the author wrote a reference the system couldn't resolve" cases (`??ref: id??` for an unresolved cross-reference, `??cite: key??` for an unresolved citation, an inline table-parse-error marker for a malformed table body). Surrounding content continues to render normally; the error marker localizes the problem to where it occurred.
+This is the hard requirement, and it is one requirement with two inseparable halves: **everything the author wrote reaches the output** — as itself, a sensible placement, or a visible marker, never a silent drop — *and* **the rendered output is where the author finds out about errors**. The two are distinct: a construct can be *preserved* (its content survives) yet its *failure* still be reported (a marker names what could not resolve), and a failure that renders a marker must still not swallow the content around it. Neither half implies the other; the guarantee owes both. A bad setting is the one exception to the second half (see "Always both channels", below). Errors are represented as `enscribeTagError` or `enscribeParseError` nodes inline in the AST. These nodes render visibly — as error markers in the document at their source location, in the same house style the interpreter uses for the other "the author wrote a reference the system couldn't resolve" cases (`??xref: id??` for an unresolved cross-reference, `??cite: key??` for an unresolved citation, an inline table-parse-error marker for a malformed table body). Surrounding content continues to render normally; the error marker localizes the problem to where it occurred.
 
 The principle holds throughout the pipeline: parse errors, grammar errors, and semantic errors all produce AST nodes, never exceptions that halt output, and every such node has a visible rendering in the document at its location.
 
@@ -80,7 +80,7 @@ The rules that follow from it:
   citation keys / asset ids keep the appropriate one and flag the collision.
 
 - **Missing information → a flag.** A reference to something that isn't there (a missing format on a
-  dataset→table, an unresolved `@id` / `<ref>` / `<cite>`, an unsupported format word) leaves a visible
+  dataset→table, an unresolved `@id` / `<xref>` / `<cite>`, an unsupported format word) leaves a visible
   flag naming the miss + the warning — never a silent fallthrough or a misleading auto-detect.
 
 - **A placement element that produces nothing → a visible placeholder.** A deferred master-scope
@@ -104,7 +104,7 @@ The rules that follow from it:
 
 **Where the shared machinery lives** (so a new failure joins the family instead of inventing its own):
 
-- **The error/placeholder CSS family.** Inline markers (`parse-error`, `tag-error`, `ref-error`,
+- **The error/placeholder CSS family.** Inline markers (`parse-error`, `tag-error`, `xref-error`,
   `cite-error`, `import-error`) and one **name-agnostic block selector**
   `[role="alert"][class*="enscribe-"][class*="-error"]` (`default.css`) style the whole family. A new
   block marker inherits the look *for free* by rendering `<div class="enscribe-<x>-error" role="alert">⚠

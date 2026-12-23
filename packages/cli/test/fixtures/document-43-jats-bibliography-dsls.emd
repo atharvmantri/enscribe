@@ -46,7 +46,7 @@ to the diagram-layout paper <cite @Brown2021>.
 
 <section | Diagrams>
 
-A Mermaid flowchart with a caption (cross-referenced as <ref @fig:flow>):
+A Mermaid flowchart with a caption (cross-referenced as <xref @fig:flow>):
 
 <mermaid #fig:flow caption="A simple Mermaid flowchart.">
 graph TD;
@@ -56,7 +56,7 @@ graph TD;
 </mermaid>
 
 An ABC music notation snippet with a caption (cross-referenced as
-<ref @fig:tune>):
+<xref @fig:tune>):
 
 <abc #fig:tune caption="A short ABC tune.">
 X:1

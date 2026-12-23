@@ -90,7 +90,7 @@ The eHTML specification (see <`notes/`>) defines:
 
 <list>
 <li> <b | Structural elements.> Standard HTML5 (<`article`>, <`section`>, <`figure`>, <`aside`>, <`nav`>) wherever it suffices. Custom elements (<`<sub-section>`>, <`<theorem>`>, <`<proof>`>, etc.) where HTML5 is insufficient, using the native custom-elements mechanism. (Figures use HTML5's native <`<figure>`>; <`<fig>`> is retained as its JATS export name and an authoring alias — see "Frameable elements" below.)
-<li> <b | Semantic attributes.> A defined vocabulary of <`data-*`> attributes for academic metadata: <`data-cite-key`>, <`data-figure-number`>, <`data-ref-target`>, <`data-numbering-style`>, etc. Standard <`id`> and <`class`> retain their normal meanings.
+<li> <b | Semantic attributes.> A defined vocabulary of <`data-*`> attributes for academic metadata: <`data-cite-key`>, <`data-figure-number`>, <`data-xref-target`>, <`data-numbering-style`>, etc. Standard <`id`> and <`class`> retain their normal meanings.
 <li> <b | Embedded DSLs.> A convention for embedding domain-specific text (LaTeX math, ABC music notation, Mermaid diagrams, CSV tables) using fenced code blocks tagged with a language identifier, dispatched to appropriate renderers.
 <li> <b | Citation and reference semantics.> Citation keys and reference lists expressed as HTML elements with defined attributes, allowing any CSL-compliant processor to format them.
 <li> <b | Numbering and cross-reference semantics.> Numbered elements declare their numbering domain; references resolve against those domains in a post-parse pass.
@@ -212,7 +212,7 @@ Conventions:
 <li> <`.text`> becomes a class (multiple permitted).
 <li> <`attribute=value`> is self-explanatory.
 <li> <`+flag`> and <`-flag`> set boolean attributes (<`flag="true"`>, <`flag="false"`>). A boolean option is a <b | flag>, always named for its positive (on) sense: <`+name`> turns it on, <`-name`> turns it off (<`+numbered`>/<`-numbered`>, <`+listed`>/<`-listed`>) — there is never a negative spelling to guess, and each element sets its own default independent of the name.
-<li> <`@key`> is a reference: <`<ref @fig:elephant>`>, <`<cite @smith2023>`>. The <`@`> always means "refers to an id"; <`#`> always means "assigns an id."
+<li> <`@key`> is a reference: <`<xref @fig:elephant>`>, <`<cite @smith2023>`>. The <`@`> always means "refers to an id"; <`#`> always means "assigns an id."
 <li> Everything after <` ||`> is the element's content, which may contain nested shorthand.
 </list>
 
@@ -222,13 +222,13 @@ Enscribe tags appear in three syntactic forms:
 
 <list ordered>
 <li> <b | Pipe form> — <`<tag attrs | content>`> — short-form with body content. The pipe marks the start of body content; the closing <`>`> terminates the tag.
-<li> <b | Slash form> — <`<tag attrs />`> — short-form with no body content. Covers void tags (<`<hr />`>, <`<br />`>) and attribute-only tags (<`<cite @ref />`>, <`<ref @key />`>). The <`/`> before <`>`> marks the tag as self-closing.
+<li> <b | Slash form> — <`<tag attrs />`> — short-form with no body content. Covers void tags (<`<hr />`>, <`<br />`>) and attribute-only tags (<`<cite @ref />`>, <`<xref @key />`>). The <`/`> before <`>`> marks the tag as self-closing.
 <li> <b | Long form> — <`<tag attrs>content</tag>`> — content bounded by an explicit closing tag.
 </list>
 
 The parser disambiguates short-form from long-form by the presence of <` ||`> or <`/`> before the closing <`>`>. No registry consultation, no vocabulary lookup, no lookahead. A tag with neither <` ||`> nor <`/`> is unambiguously a long-form opener.
 
-All three forms work for every tag where they make sense. Void tags (<`<hr />`>, <`<br />`>) are typically authored in slash form only — long form has no useful content to put inside. Attribute-only tags like <`<cite>`> and <`<ref>`> are typically slash form when no body content is needed. Container tags like <`<aside>`>, <`<theorem>`>, <`<dl>`> are typically long form when their body is multiple paragraphs or nested children, and pipe form when the body is short inline content. The choice is the author's; the parser accepts all three for any tag.
+All three forms work for every tag where they make sense. Void tags (<`<hr />`>, <`<br />`>) are typically authored in slash form only — long form has no useful content to put inside. Attribute-only tags like <`<cite>`> and <`<xref>`> are typically slash form when no body content is needed. Container tags like <`<aside>`>, <`<theorem>`>, <`<dl>`> are typically long form when their body is multiple paragraphs or nested children, and pipe form when the body is short inline content. The choice is the author's; the parser accepts all three for any tag.
 
 <## Implicit closing ##>
 
@@ -543,7 +543,7 @@ The project is organized as an npm workspace of three packages: <b | <`enscribe`
 
 <b | The interpreter does not call <`customElements.define()`>.> eHTML elements (<`<note-list>`>, <`<article-body>`>, <`<article-front>`>, …) are emitted as raw custom HTML elements; browsers treat them as instances of <`HTMLElement`> with no built-in behavior. CSS targeting works; ARIA semantics and JavaScript behavior do not exist by default. This is intentional: registering custom elements is an application-layer concern, and the host application or theme is the right place to do it. The interpreter's job is to emit semantically explicit HTML; turning a <`<note-list>`> into a behaviorally rich element is a downstream choice that depends on the host context.
 
-<b | Cross-references resolve only to colon-ids.> The cross-reference registry indexes targets by colon-id (<`fig:scatter`>, <`eqn:model`>, <`sec:methods`>) — the <`type:name`> convention — not by every id in the document. A <`<ref @figure-3>`> against a non-colon id produces a <`ref-error`> even if <`figure-3`> is a valid id elsewhere. This is intentional and is the reason the colon convention exists: colon-ids unambiguously identify a referenceable target across types, and the labelled-target/free-id distinction lets authors use ordinary ids for non-referenceable hooks (URL anchors, CSS targets) without crowding the cross-reference namespace. The convention is the price authors pay for unambiguous cross-references.
+<b | Cross-references resolve only to colon-ids.> The cross-reference registry indexes targets by colon-id (<`fig:scatter`>, <`eqn:model`>, <`sec:methods`>) — the <`type:name`> convention — not by every id in the document. A <`<xref @figure-3>`> against a non-colon id produces a <`xref-error`> even if <`figure-3`> is a valid id elsewhere. This is intentional and is the reason the colon convention exists: colon-ids unambiguously identify a referenceable target across types, and the labelled-target/free-id distinction lets authors use ordinary ids for non-referenceable hooks (URL anchors, CSS targets) without crowding the cross-reference namespace. The convention is the price authors pay for unambiguous cross-references.
 
 <# Design directions (discovered through implementation) #>
 

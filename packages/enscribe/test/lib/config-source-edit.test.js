@@ -11,9 +11,9 @@ const proc = buildEnscribePipeline({});
 export function run() {
   // set a kwarg the config does not yet carry → inserted INTO the existing <config> (not a new one).
   {
-    const src = '<meta type=article>\n<title|T>\n</meta>\n\n<config ref-prefix-eqn="Eq." />\n\n# H\n';
+    const src = '<meta type=article>\n<title|T>\n</meta>\n\n<config xref-prefix-eqn="Eq." />\n\n# H\n';
     const out = editConfigKwarg(proc, src, 'theme-variant', 'dark');
-    assert.ok(out.includes('<config ref-prefix-eqn="Eq." theme-variant=dark />'), 'inserts into the existing config');
+    assert.ok(out.includes('<config xref-prefix-eqn="Eq." theme-variant=dark />'), 'inserts into the existing config');
     assert.equal(out.match(/<config/g).length, 1, 'does not add a second <config>');
   }
   // replace an existing value; the rest of the span is untouched.

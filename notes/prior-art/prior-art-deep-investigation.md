@@ -209,7 +209,7 @@ This is the richest comparison and where the "patterns" idea pays off.
   typed pointers.
 - **Verdict: Enscribe wins** (margin notes, multi-para notes, lighter authoring). *Borrow:*
   RASH's **automatic comma-separation of adjacent note pointers** is a nice rendering detail —
-  `<ref>` x, y, z collapsing cleanly. Confirm Enscribe does adjacent-reference grouping.
+  `<xref>` x, y, z collapsing cleanly. Confirm Enscribe does adjacent-reference grouping.
 
 ### Cross-references (in-text pointers)
 
@@ -218,13 +218,13 @@ This is the richest comparison and where the "patterns" idea pays off.
   writes only the link; **all numbering and label text generated at view time.** Multiple
   adjacent refs auto-separated.
 - **Scholarly HTML:** `rel`-flavored links + `href`; less automatic.
-- **Enscribe:** **typed colon-ids** (`#fig:elephant`, `#sec:intro`) so a `<ref>` names *both the
+- **Enscribe:** **typed colon-ids** (`#fig:elephant`, `#sec:intro`) so a `<xref>` names *both the
   kind and the target*; cross-chapter references; auto-numbered.
 - **Verdict: Enscribe wins — and the typed-id design is better than RASH's.** RASH infers the
   target type from the target element; Enscribe encodes it in the id (`fig:`, `sec:`, `thm:`).
   Enscribe's is more robust (the reference is self-describing; you know what `#fig:x` is without
   resolving it) and supports cross-chapter. **RASH's view-time-only numbering is the right model
-  and Enscribe matches it.** One RASH detail to confirm Enscribe has: **a bare `<ref #id>` with
+  and Enscribe matches it.** One RASH detail to confirm Enscribe has: **a bare `<xref #id>` with
   no link text auto-generates the full "Figure 3" label** (RASH's empty-`<a>` → generated label).
 
 ### Numbering generally

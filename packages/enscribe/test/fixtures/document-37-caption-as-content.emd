@@ -34,7 +34,7 @@ search.
 <caption | A summary of our **methods** section.>
 </frame>
 
-Cross-reference resolves: <ref @fig:zebra> → figure 1, <ref @fig:method>
+Cross-reference resolves: <xref @fig:zebra> → figure 1, <xref @fig:method>
 → figure 2 (the frame opted in via +numbered).
 
 <section | Frame numbering>

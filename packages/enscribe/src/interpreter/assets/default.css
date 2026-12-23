@@ -489,18 +489,18 @@ a:visited {
 }
 
 /* Resolved cross-reference: styled as a link. */
-a.ref {
+a.xref {
   color: var(--enscribe-link);
   text-decoration: none;
   font-style: normal;
 }
 
-a.ref:hover {
+a.xref:hover {
   text-decoration: underline;
 }
 
 /* Unresolved cross-reference: error color, wavy underline. */
-a.ref-error {
+a.xref-error {
   color: var(--enscribe-error);
   text-decoration: underline;
   text-decoration-style: wavy;
@@ -530,7 +530,7 @@ cite.cite-error {
  * The always-render contract's visible residue, styled as a DELIBERATE diagnostic (not broken text):
  * the inline ??…?? recovery markers and the block ⚠ [role=alert] errors. Every color derives from the
  * dark-aware --enscribe-error / --enscribe-bg-subtle / --enscribe-border tokens, so both the light and
- * dark variants read correctly with NO new token. (ref-error / cite-error / import-error above already
+ * dark variants read correctly with NO new token. (xref-error / cite-error / import-error above already
  * carry the error color; these rules bring the rest of the family up to the same legible standard.) */
 
 /* Inline recovery markers (??parse: …??, ??tag: …??): a faint boxed, monospaced diagnostic token so

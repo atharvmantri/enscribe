@@ -1,6 +1,6 @@
 <section #sec:b1 | Beta One>
 
-The first section on the Beta page. It refers across pages to <ref @sec:a1> and to <ref @fig:alpha>.
+The first section on the Beta page. It refers across pages to <xref @sec:a1> and to <xref @fig:alpha>.
 
 <section #sec:b2 | Beta Two>
 

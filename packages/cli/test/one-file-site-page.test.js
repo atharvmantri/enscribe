@@ -14,7 +14,7 @@ import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs'
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 const SITE = 'https://example.org/site/';
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-const PAPER = '<meta type=article slug=paper>\n<title | Paper>\n</meta>\n\nTake <a paper.html +download | this page as one file>.\n\nSee <a about | the about page>, <a about> and <a notes.txt | the notes>, <a download | the page named download>, the team in <ref @sec:team>, or <a href="#fig:p" | the picture>.\n\n<fig #fig:p src=pic.png | A picture.>\n';
+const PAPER = '<meta type=article slug=paper>\n<title | Paper>\n</meta>\n\nTake <a paper.html +download | this page as one file>.\n\nSee <a about | the about page>, <a about> and <a notes.txt | the notes>, <a download | the page named download>, the team in <xref @sec:team>, or <a href="#fig:p" | the picture>.\n\n<fig #fig:p src=pic.png | A picture.>\n';
 const FILES = {
   'index.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<config theme=tufte theme-variant=dark />\n\n<nav>\n<item src="home" +homepage | Home>\n<item src="paper" | Paper>\n<item src="about" | About>\n<item src="download" | Download>\n</nav>\n',
   'download/index.emd': '<meta type=article slug=download>\n<title | Downloads>\n</meta>\n\nWords.\n',
@@ -108,7 +108,7 @@ async function inBrowser(dir, copy) {
       'the notes': `${SITE}paper/notes.txt`, 'the page named download': `${SITE}download/`, 'the picture': '#fig:p',
     };
     const look = (p) => p.eval(() => ({ variant: document.documentElement.getAttribute('data-theme-variant'), theme: !!document.getElementById('enscribe-doc-theme') }));
-    const team = (p) => p.eval(() => { const a = [...document.querySelectorAll('article a')].find((x) => x.getAttribute('href')?.includes('sec:team')); return a && `${a.getAttribute('href')}${a.classList.contains('ref-error') ? ' (missing)' : ''}`; });
+    const team = (p) => p.eval(() => { const a = [...document.querySelectorAll('article a')].find((x) => x.getAttribute('href')?.includes('sec:team')); return a && `${a.getAttribute('href')}${a.classList.contains('xref-error') ? ' (missing)' : ''}`; });
     const p = await browser.page(/* offline */ true);
     await p.goto(pathToFileURL(copy).href);
     await p.waitFor('article', 8000);

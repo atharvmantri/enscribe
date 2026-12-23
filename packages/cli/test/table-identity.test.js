@@ -47,7 +47,7 @@ export const SAMPLES = {
   'emphasis, strong, strike':    H + '| **b** *i* | ~~s~~ and [t](https://e.x/) |',
   'inline code':                 H + '| `code` | ``a`b`` |',
   'math':                        H + '| $x^2$ | $a_{i}+b$ |',
-  'ref and cite':                H + '| see <ref @tab:t> | <cite @k1 @k2> |',
+  'ref and cite':                H + '| see <xref @tab:t> | <cite @k1 @k2> |',
   'a note, long form':           H + '| x<note>a footnote</note> | y |',
   'a note, escaped pipe':        H + '| x<note \\| a footnote> | y |',
   'a tag, long form':            H + '| <b>x</b> | c |',
@@ -65,7 +65,7 @@ export const SAMPLES = {
   // Headers.
   'header markup of every kind': '| *h* | **b** `c` $m$ <b>t</b> |\n|---|---|\n| 1 | 2 |',
   'header cells that are tags':  '| <b>H</b> | <i \\| J> |\n|---|---|\n| 1 | 2 |',
-  'header ref and cite':         '| see <ref @tab:t> | <cite @k1 @k2> |\n|---|---|\n| 1 | 2 |',
+  'header ref and cite':         '| see <xref @tab:t> | <cite @k1 @k2> |\n|---|---|\n| 1 | 2 |',
   'a note in a header cell':     '| H<note>in the header</note> | J |\n|---|---|\n| b<note>in the body</note> | c |',
   // Characters the one-tag form's own rules reach first (see PIPE_FORM_DIFFERS).
   'a sup and a sub shortcut':    H + '| x^{2} | H_{2}O |',

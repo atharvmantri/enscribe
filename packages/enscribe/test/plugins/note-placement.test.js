@@ -2,16 +2,16 @@
 // R3a Phase 0 §6.2.
 //
 // Tests:
-//   1. <ref> inside <note> content resolves to __ref-marker (not __ref-error)
+//   1. <xref> inside <note> content resolves to __xref-marker (not __xref-error)
 //   2. <cite> inside <note> content resolves in document order: a note that
 //      appears before an inline citation claims the earlier first-cited slot
 //   3. Deferred placement produces correct __note-list structure for all three
 //      placement modes (end, foot, side) — integration correctness test for R3a
-//   4. <ref> inside <note> targeting another note resolves correctly
+//   4. <xref> inside <note> targeting another note resolves correctly
 //
 // All tests run the full mid-pipeline sequence:
 //   enscribeNotes → enscribeNumbering → numberRegistry → fillNumbering
-//   → enscribeRefResolution (or enscribeCiteResolution) → enscribeNotePlacement
+//   → enscribeXrefResolution (or enscribeCiteResolution) → enscribeNotePlacement
 //
 // This is the sequence the index.js pipeline uses. The tests prove that
 // notes staying in the tree through resolution is correct.
@@ -21,7 +21,7 @@ import Cite from 'citation-js';
 import { enscribeNotes } from '../../src/interpreter/plugins/notes.js';
 import { enscribeNotePlacement } from '../../src/interpreter/plugins/note-placement.js';
 import { enscribeNumbering, fillNumbering } from '../../src/interpreter/plugins/numbering.js';
-import { enscribeRefResolution } from '../../src/interpreter/plugins/ref-resolution.js';
+import { enscribeXrefResolution } from '../../src/interpreter/plugins/xref-resolution.js';
 import { enscribeCiteResolution } from '../../src/interpreter/plugins/cite-resolution.js';
 import { ensureRegistry } from '../../src/core/registry.js';
 import { makeTag } from '../../src/core/tag.js';
@@ -50,10 +50,10 @@ function makeNote(content, { id = null, placement = null } = {}) {
   };
 }
 
-function makeRef(targetId) {
+function makeXref(targetId) {
   return {
     type: 'enscribeTag',
-    tagname: 'ref',
+    tagname: 'xref',
     id: null,
     atRefs: targetId ? [targetId] : [],
     classes: [],
@@ -129,7 +129,7 @@ function runPipeline(tree, file) {
   enscribeNumbering()(tree, file);
   ensureRegistry(file).numberRegistry();
   fillNumbering(file);
-  enscribeRefResolution()(tree, file);
+  enscribeXrefResolution()(tree, file);
   enscribeNotePlacement()(tree, file);
 }
 
@@ -137,14 +137,14 @@ function runPipeline(tree, file) {
 
 export function run() {
 
-  // ─── Test 1: <ref> inside <note> content resolves to __ref-marker ─────────
+  // ─── Test 1: <xref> inside <note> content resolves to __xref-marker ─────────
 
   {
-    // Build: equation <$$ #eqn:newton>, then note whose content has <ref #eqn:newton>.
-    const refNode = makeRef('eqn:newton');
+    // Build: equation <$$ #eqn:newton>, then note whose content has <xref #eqn:newton>.
+    const xrefNode = makeXref('eqn:newton');
     const noteContent = [{
       type: 'paragraph',
-      children: [{ type: 'text', value: 'See ' }, refNode, { type: 'text', value: '.' }],
+      children: [{ type: 'text', value: 'See ' }, xrefNode, { type: 'text', value: '.' }],
     }];
     const note = makeNote(noteContent);
     const eq = makeEquation('eqn:newton');
@@ -159,20 +159,20 @@ export function run() {
     const items = findAllTags(back.content, '__note-list-item');
     assert.equal(items.length, 1, 'one list item');
 
-    const refMarkers = findAllTags(items[0].content, '__ref-marker');
-    assert.equal(refMarkers.length, 1, '<ref> inside note resolved to __ref-marker');
-    assert.equal(refMarkers[0].kwargs.targetId, 'eqn:newton');
+    const xrefMarkers = findAllTags(items[0].content, '__xref-marker');
+    assert.equal(xrefMarkers.length, 1, '<xref> inside note resolved to __xref-marker');
+    assert.equal(xrefMarkers[0].kwargs.targetId, 'eqn:newton');
     // text should be "equation 1" (DEFAULT_PREFIXES['eqn'] = 'equation')
-    assert.equal(refMarkers[0].kwargs.text, 'equation 1');
+    assert.equal(xrefMarkers[0].kwargs.text, 'equation 1');
 
-    const refErrors = findAllTags(items[0].content, '__ref-error');
-    assert.equal(refErrors.length, 0, 'no __ref-error in note content');
+    const xrefErrors = findAllTags(items[0].content, '__xref-error');
+    assert.equal(xrefErrors.length, 0, 'no __xref-error in note content');
 
-    // Confirm no raw <ref> nodes remain anywhere in the tree.
-    const rawRefs = findAllTags(tree.children, 'ref');
-    assert.equal(rawRefs.length, 0, 'no raw <ref> nodes remain');
+    // Confirm no raw <xref> nodes remain anywhere in the tree.
+    const rawXrefs = findAllTags(tree.children, 'xref');
+    assert.equal(rawXrefs.length, 0, 'no raw <xref> nodes remain');
 
-    console.log('PASS: note-placement: <ref> inside note content resolves to __ref-marker');
+    console.log('PASS: note-placement: <xref> inside note content resolves to __xref-marker');
   }
 
   // ─── Test 2: <cite> inside note resolves in document order ───────────────
@@ -224,7 +224,7 @@ export function run() {
     const file = { data: {}, message: () => {} };
     file.data.enscribeCitations = { cite: citeInstance, order: [], style: 'apa' };
 
-    // Run without ref-resolution (no refs here); run cite-resolution before placement.
+    // Run without xref-resolution (no refs here); run cite-resolution before placement.
     enscribeNotes()(tree, file);
     ensureRegistry(file).numberRegistry();
     enscribeCiteResolution()(tree, file);
@@ -309,19 +309,19 @@ export function run() {
     console.log('PASS: note-placement: deferred placement produces correct structure (all 3 modes)');
   }
 
-  // ─── Test 4: <ref> inside note targeting another note resolves ────────────
+  // ─── Test 4: <xref> inside note targeting another note resolves ────────────
 
   {
     // Two notes: the first has id 'note:galton' (labeled); the second's content
-    // includes <ref #note:galton>. The ref should resolve to __ref-marker with
+    // includes <xref #note:galton>. The ref should resolve to __xref-marker with
     // text 'note 1' (DEFAULT_PREFIXES['note'] = 'note'; note:galton is number 1).
 
     const note1 = makeNote('The Galton board observation.', { id: 'note:galton' });
-    const refNode = makeRef('note:galton');
+    const xrefNode = makeXref('note:galton');
     const note2Content = [{
       type: 'paragraph',
       children: [
-        { type: 'text', value: 'See ' }, refNode, { type: 'text', value: ' above.' },
+        { type: 'text', value: 'See ' }, xrefNode, { type: 'text', value: ' above.' },
       ],
     }];
     const note2 = makeNote(note2Content);
@@ -329,10 +329,10 @@ export function run() {
     const tree = makeArticleTree(para('Body.'), note1, para('Later.'), note2);
     const file = { data: {}, message: () => {} };
 
-    // Run: notes registration → numberRegistry → ref-resolution → placement.
+    // Run: notes registration → numberRegistry → xref-resolution → placement.
     enscribeNotes()(tree, file);
     ensureRegistry(file).numberRegistry();
-    enscribeRefResolution()(tree, file);
+    enscribeXrefResolution()(tree, file);
     enscribeNotePlacement()(tree, file);
 
     const back = getBack(tree);
@@ -343,14 +343,14 @@ export function run() {
     assert.equal(items[0].id, 'note:galton', 'first item id is note:galton');
 
     // The ref inside note2 should be resolved.
-    const refMarkers = findAllTags(items[1].content, '__ref-marker');
-    assert.equal(refMarkers.length, 1, '<ref #note:galton> inside note2 resolved');
-    assert.equal(refMarkers[0].kwargs.targetId, 'note:galton');
-    assert.equal(refMarkers[0].kwargs.text, 'note 1', 'text is "note 1"');
+    const xrefMarkers = findAllTags(items[1].content, '__xref-marker');
+    assert.equal(xrefMarkers.length, 1, '<xref #note:galton> inside note2 resolved');
+    assert.equal(xrefMarkers[0].kwargs.targetId, 'note:galton');
+    assert.equal(xrefMarkers[0].kwargs.text, 'note 1', 'text is "note 1"');
 
-    const refErrors = findAllTags(items[1].content, '__ref-error');
-    assert.equal(refErrors.length, 0, 'no __ref-error in note2 content');
+    const xrefErrors = findAllTags(items[1].content, '__xref-error');
+    assert.equal(xrefErrors.length, 0, 'no __xref-error in note2 content');
 
-    console.log('PASS: note-placement: <ref> inside note targeting another note resolves');
+    console.log('PASS: note-placement: <xref> inside note targeting another note resolves');
   }
 }

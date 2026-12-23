@@ -3,7 +3,7 @@
 ## What it is
 A LaTeX-style minipage: a box holding self-contained, recursively-processed content that returns
 eHTML. Outwardly it is an ordinary **frameable** (caption, title, numbering — on by default since #272,
-its own `minipage` counter — label, ref-prefix, the `<figure>` wrapper) — so it is itself
+its own `minipage` counter — label, xref-prefix, the `<figure>` wrapper) — so it is itself
 cross-referenceable like any float. Inwardly its content is a
 **sealed sub-document**: processed in its own pipeline run with its own registry.
 
@@ -11,7 +11,7 @@ The seal is the design. Everything Ariel wants from a minipage falls out of "pro
 sealed sub-interpret" rather than inline:
 
 - **inbound refs to content forbidden** — the body's labels stay in the child registry, never enter the
-  parent, so an outside `<ref>` can't reach them (a normal ref-error, no blocking code);
+  parent, so an outside `<xref>` can't reach them (a normal xref-error, no blocking code);
 - **private internal numbering** — the body numbers in its own context, doesn't touch document counters;
 - **LaTeX-local footnotes** — `note-placement` running inside the sub-tree collects the body's notes at
   the minipage's own boundary, which is exactly the LaTeX bottom-of-minipage behavior.
@@ -45,7 +45,7 @@ settings" row).
 | Mechanism | Seal behavior | LaTeX fidelity |
 |---|---|---|
 | **Notes** (`<note>`, `<^ …>`) | **Sealed** — box-local counter, collected at the box's own bottom boundary | Exactly LaTeX (`mpfootnote`, letter marks at box bottom). Deliberate; no change ever intended |
-| **Cross-references** (`<ref>`) | **Read through, outbound** — a box `<ref>` resolves against the document registry; the box's own labels stay private (inbound forbidden) | LaTeX is two-way; enscribe is deliberately **one-way outbound** because box numbering is private (**decided 2026-07-12, #411**). Pointing *at* a box is not done by targeting a label inside it; the box is referenced as a whole through its own outward `<ref @mp:…>` label (the minipage's frameable number) — the box-target escape hatch |
+| **Cross-references** (`<xref>`) | **Read through, outbound** — a box `<xref>` resolves against the document registry; the box's own labels stay private (inbound forbidden) | LaTeX is two-way; enscribe is deliberately **one-way outbound** because box numbering is private (**decided 2026-07-12, #411**). Pointing *at* a box is not done by targeting a label inside it; the box is referenced as a whole through its own outward `<xref @mp:…>` label (the minipage's frameable number) — the box-target escape hatch |
 | **Citations** (`<cite>`) | **Read through** — a box `<cite>` resolves against the DOCUMENT's library (the parent citation index is seeded by reference into the sub-run); boxed cites join the document's first-cited `order`, so they feed the document References (its empty-case gate and any future cited-only rendering read `order` — the contract comment lives at the deferred-phase seeding site in `interpreter/index.js`) | Exactly LaTeX (`\cite` in a minipage resolves globally and its entry joins the bibliography) |
 | **Numbering settings** (`number-equations`, `number-figures`, … in a `<config>`) | **Sealed** — the document's numbering settings do not reach the box's body; a `<config>` written inside the box sets them for the box and reaches nothing outside it. A top-level box's own number is outside its body, so the document's `number-minipages` applies to it. The document's other settings are meant to reach the box; most do not yet (the citation style does, through the document's library): #585 | Not taken from LaTeX: it follows from the box's private numbering (Ariel, 2026-12-11, #530) |
 | **Libraries** (`<data>`/`<library>` in the box) | **Prohibited** — never loaded, visibly flagged through the #410 misplacement family with a cite-count hint; one document, one library. A `<bibliography>` marker in a box is removed with a warning (one document, one References) | LaTeX has no box-local bibliography concept — one global cite-key namespace; the prohibition is the honest enscribe rendering of that fact |
@@ -59,12 +59,12 @@ numbering, eroding the very seal that makes the rest free. (LaTeX's label read-t
 can afford to be, because its numbering is globally scoped; under enscribe's private box numbering, two-way
 targeting would collide, so **one-way outbound is the decided rule** — #411, resolved 2026-07-12, not an open
 question. An author who needs to point at boxed material references the **box as a whole** via its own
-outward `<ref @mp:…>` label, not a label buried inside it — the box-target escape hatch, and the honest
+outward `<xref @mp:…>` label, not a label buried inside it — the box-target escape hatch, and the honest
 consequence of box-private numbering.) The **citation index**
 rides the same seam in the same direction (#411): the parent's `enscribeCitations` is seeded by reference
 into the sub-run, read for resolution, with `order` shared so boxed cites feed the document bibliography.
 
-The minipage resolves its own refs *inside* the sub-run before splicing, so the parent's ref-resolution
+The minipage resolves its own refs *inside* the sub-run before splicing, so the parent's xref-resolution
 treats the finished minipage as an opaque black box carrying exactly one outward-facing label.
 
 ## Ordering
@@ -74,10 +74,10 @@ treats the finished minipage as an opaque black box carrying exactly one outward
    at parse time, so every main-pass walk skips it for free.
 2. **Deferred phase** (after the parent registry is complete): for each minipage, run the sealed sub-interpret
    on its body with read-through access to the parent registry; it does its own structure / numbering / notes
-   / ref-resolution internally; produces resolved eHTML (resolved mdast).
+   / xref-resolution internally; produces resolved eHTML (resolved mdast).
 3. **Splice** the resolved eHTML onto the frameable node (a side-channel field), and the compile-time
    handler renders it inside the `<figure>` shell.
-4. Parent ref-resolution runs over the main tree, seeing each minipage as a resolved black box.
+4. Parent xref-resolution runs over the main tree, seeing each minipage as a resolved black box.
 
 Because the parent registry is complete before any minipage runs, forward and backward outbound refs both
 work, and a minipage-in-a-minipage just recurses within the deferred phase.
@@ -110,7 +110,7 @@ pre-fetched-content map, not a loop guard. The fresh-VFile-per-run idiom the sea
 into the fragment — the parent compiler renders the spliced body once, so its assets inject once.
 
 The deferred phase runs as a pipeline pass between **apply-numbers** (step 8 — the parent registry is complete
-and numbered) and **ref-resolution** (step 9). It stamps the resolved body on `node.minipageResolved`, a
+and numbered) and **xref-resolution** (step 9). It stamps the resolved body on `node.minipageResolved`, a
 side-channel field the mdast walks do not traverse; `node.content` stays the opaque raw string, so no later parent
 pass re-enters the body. The handler reads `node.minipageResolved` at toHast time and splices it as the figure
 body. Because the sub-run runs the full pipeline (including this same deferred pass), a nested minipage recurses;
@@ -119,7 +119,7 @@ carries its own `ENSCRIBE_MINIPAGE_DEPTH` (bound 10) — this is the "loop guard
 
 ## Outward identity (Ariel's ruling)
 A numbered minipage counts in its **own "Minipage N" series** — the `minipage` registry counter, the
-`number-minipages` config suppress key, the `mp` ref-prefix (`<ref @mp:x>` → "minipage N") — **not** the figure
+`number-minipages` config suppress key, the `mp` xref-prefix (`<xref @mp:x>` → "minipage N") — **not** the figure
 counter. A sealed sub-document is distinct from a figure and must never consume a document figure number. Like
 `<aside>`'s "Box N", the counter is global (flat), not chapter-scoped. border defaults **true**; whether it is
 numbered is the one rule of the counted kinds (`interpreter.md` §3.7): its flag, `number-minipages`, its label. Caption / title are **kwarg-only** (`caption=` / `title=`), not child tags —
@@ -164,7 +164,7 @@ advice would mislead inside a box.
 read-through) cover, with HTML assertions + hast snapshots:
 - private numbering — a `<fig>` inside the minipage is "Figure 1" in the box's private registry and does not
   advance the document figure counter;
-- inbound ref (document → body label) produces a normal `??ref:…??` not-found ref-error;
+- inbound ref (document → body label) produces a normal `??xref:…??` not-found xref-error;
 - the minipage's own frameable label is referenceable, and two minipages each resolve (the "Minipage N" series
   advances);
 - footnote inside the minipage renders at the box's bottom boundary (LaTeX);
@@ -179,8 +179,8 @@ read-through) cover, with HTML assertions + hast snapshots:
   tail (index.js's deferred phase) on the box's **resolved body mdast**, before the handler converts it to hast.
   Every id a box emits — auto `note-N` / `noteref-N`, author colon-ids — is prefixed with the box's
   document-unique slug (`minipageScopeSlug`: the box's own id, else its source position for a bare box), and
-  every in-box reference to one (a resolved `<ref>`'s `targetId`, the note marker↔list `noteId` / `refId`) is
-  rewritten in lockstep, so the marker↔list and any in-box `<ref>` still resolve. Acting on the structured mdast
+  every in-box reference to one (a resolved `<xref>`'s `targetId`, the note marker↔list `noteId` / `refId`) is
+  rewritten in lockstep, so the marker↔list and any in-box `<xref>` still resolve. Acting on the structured mdast
   (not the serialized hast) means a `<table>`/`<csv>` colon-id is qualified on `node.id` **before** the handler
   bakes it into a raw-HTML (`type:'raw'`) string — no regex over the literal. Outbound references — targets NOT
   defined in the box (the document labels the sub-run resolves read-through) — are left untouched, so the one-way

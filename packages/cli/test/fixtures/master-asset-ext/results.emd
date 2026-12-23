@@ -3,6 +3,6 @@
 # Results
 
 The external diagram declared in the methods chapter is placed here and resolves
-to its master-relative path: see <ref @fig:diagram>.
+to its master-relative path: see <xref @fig:diagram>.
 
 <fig src="@fig:diagram" | The external diagram, declared in a subdirectory chapter.>

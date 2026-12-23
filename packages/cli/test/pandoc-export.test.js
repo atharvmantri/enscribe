@@ -117,7 +117,7 @@ function treeOfTheRegressionExample() {
   const count = (m) => reports.filter((r) => r === m).length;
   assert.equal(count(message('config')), 1, 'the setting, once in the run');
   assert.equal(count(message('display-math-numbered')), 2, 'each numbered equation\'s number');
-  assert.equal(count(message('ref')), 5, 'each reference');
+  assert.equal(count(message('xref')), 5, 'each reference');
   assert.equal(reports.length, 8, `nothing else is reported: ${JSON.stringify(reports)}`);
   console.log('PASS: pandoc-export — the regression example becomes the tree its rows say, and the run reports their messages');
 }
@@ -150,7 +150,7 @@ function nothingVanishesInSilence() {
       '<dl>', '<dt | india>', '<dd | juliet.>', '</dl>', '',
       '> kilo lima', '', '<!-- mike november -->', '', '---', '',
       '```python', 'oscar = 1', '```', '',
-      'See <ref @sec:kilo> and <ref @thm:one>.',
+      'See <xref @sec:kilo> and <xref @thm:one>.',
     ].join('\n')],
   ];
   for (const [path, source] of inputs) {
@@ -182,7 +182,7 @@ function theCommand() {
     // Its words read with their spaces as one, since where Pandoc breaks a line is Pandoc's (#602).
     const words = text.replace(/\s+/g, ' ');
     for (const w of ['Ordinary Least Squares in One Page', 'The model', '{#eq-rss}', 'Eq. @eq-rss', 'Eq. @eq-slope']) assert.ok(words.includes(w), `the .qmd holds "${w}"`);
-    assert.ok(!q.err.includes(message('ref')), `a reference Quarto numbers as the page does loses nothing:\n${q.err}`);
+    assert.ok(!q.err.includes(message('xref')), `a reference Quarto numbers as the page does loses nothing:\n${q.err}`);
     const t = invoke(['export', REGRESSION, '--to', 'latex']);
     assert.equal(t.code, 0, `export --to latex exits 0: ${t.err}`);
     assert.equal(t.out.trimEnd(), written('latex').trimEnd(), 'with no -o, the LaTeX file goes to standard output: what Pandoc\'s LaTeX writer writes for the tree');
@@ -377,7 +377,7 @@ function stepTwoA() {
   });
   check('a picture the document holds is a file beside the output; its first placement carries its id; the asset is said once', () => {
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-    const body = `<meta type=article>\n<title | Probe>\n</meta>\n\n<data>\n<fig #fig:dot png>${png}</fig>\n<fig #fig:bad bmp>QUJD</fig>\n</data>\n\nSee <ref @fig:dot>.\n\n<fig src="@fig:dot" | A dot.>\n\n<fig src="@fig:bad" | A bitmap.>\n`;
+    const body = `<meta type=article>\n<title | Probe>\n</meta>\n\n<data>\n<fig #fig:dot png>${png}</fig>\n<fig #fig:bad bmp>QUJD</fig>\n</data>\n\nSee <xref @fig:dot>.\n\n<fig src="@fig:dot" | A dot.>\n\n<fig src="@fig:bad" | A bitmap.>\n`;
     const { tree, reports, said } = inFolder(body);
     const [dot, bad] = nodesNamed(tree, 'Figure');
     assert.equal(dot.c[0][0], 'fig:dot', 'the first placement carries the asset\'s id');
@@ -919,14 +919,14 @@ function stepTwoB() {
       '<theorem #thm:one | A statement.>',
       '<svg #fig:two viewBox="0 0 9 9" caption="Two" |\n  <rect width="5" height="5" />\n>',
       '<$$ -numbered #eqn:free | c = d $$>',
-      'See <ref @eqn:one>, <ref @thm:one>, <ref @fig:two>, <ref @sec:intro>, <ref @eqn:free>, <ref @eqn:one -link>, <ref @sec:intro -link> and <ref format=number @eqn:one>.',
+      'See <xref @eqn:one>, <xref @thm:one>, <xref @fig:two>, <xref @sec:intro>, <xref @eqn:free>, <xref @eqn:one -link>, <xref @sec:intro -link> and <xref format=number @eqn:one>.',
     ].join('\n\n');
     const { tree, reports } = exportOf(ARTICLE(body), 'probe.emd', 'latex');
     const see = tree.blocks.flatMap((b) => [...nodesOf([b])]).find((b) => b.t === 'Para' && b.c[0]?.t === 'Str' && b.c[0].c === 'See');
     const text = see.c.map((x) => (x.t === 'RawInline' ? x.c[1] : x.t === 'Str' ? x.c : x.t === 'Space' || x.t === 'SoftBreak' ? ' ' : `<${x.t}>`)).join('');
     assert.equal(text, 'See equation \\ref{eqn:one}, theorem \\ref{thm:one}, figure \\ref{fig:two}, \\hyperref[sec:intro]{Introduction}, \\hyperref[eqn:free]{free}, equation \\ref*{eqn:one}, Introduction and \\ref{eqn:one}.');
-    assert.deepEqual(reports.filter((r) => /reference/i.test(r)), [latexMessage('ref-words'), latexMessage('ref-words'), latexMessage('ref-words')], JSON.stringify(reports));
-    assert.ok(/does not keep/.test(latexMessage('ref-words')), latexMessage('ref-words'));
+    assert.deepEqual(reports.filter((r) => /reference/i.test(r)), [latexMessage('xref-words'), latexMessage('xref-words'), latexMessage('xref-words')], JSON.stringify(reports));
+    assert.ok(/does not keep/.test(latexMessage('xref-words')), latexMessage('xref-words'));
   });
 
   check('the citation style in LaTeX is biblatex\'s, as the choice of LaTeX\'s table maps the document\'s; a style with none is said', () => {
@@ -1001,17 +1001,17 @@ function theReviewOfStepTwoB() {
       ['\\begin{align}\nx &= 1 \\nonumber \\\\\ny &= 2 \\label{eq:s} \\\\\n% z &= 3\n\\nonumber\n\\end{align}']);
   });
   check('4. a target in a table\'s cell is found; a target that is not is its words, said', () => {
-    const { tree, reports } = latex('| A | B |\n|---|---|\n| <$$ #eqn:cell \\| x = 1 $$> | b |\n\nSee <ref @eqn:cell>.');
+    const { tree, reports } = latex('| A | B |\n|---|---|\n| <$$ #eqn:cell \\| x = 1 $$> | b |\n\nSee <xref @eqn:cell>.');
     assert.ok(latexIn(tree).includes('\\ref{eqn:cell}'), JSON.stringify(latexIn(tree)));
     void reports;
   });
   check('5. a reference to a table the render could not read is its words, said', () => {
-    const { tree, reports } = latex('<table csv src=missing.csv caption="Results" #tab:res />\n\nSee <ref @tab:res>.');
+    const { tree, reports } = latex('<table csv src=missing.csv caption="Results" #tab:res />\n\nSee <xref @tab:res>.');
     assert.ok(!latexIn(tree).some((t) => /\\ref\{tab:res\}/.test(t)), JSON.stringify(latexIn(tree)));
-    assert.ok(reports.includes(INTERCHANGE.latex.export.find((r) => r.id === 'ref-words').message), JSON.stringify(reports));
+    assert.ok(reports.includes(INTERCHANGE.latex.export.find((r) => r.id === 'xref-words').message), JSON.stringify(reports));
   });
   check('8. the message of a reference written as its words says it may link nothing', () => {
-    assert.ok(/links nothing/.test(INTERCHANGE.latex.export.find((r) => r.id === 'ref-words').message));
+    assert.ok(/links nothing/.test(INTERCHANGE.latex.export.find((r) => r.id === 'xref-words').message));
   });
   check('7 (reply 28-9). a display whose environment Enscribe does not hold is said in one line of the export\'s run', () => {
     if (!pandocFor('7 (reply 28-9). a display whose environment Enscribe does not hold is said in one line of the export\'s run')) return;
@@ -1051,7 +1051,7 @@ function stepTwoC() {
   const check = (what, body) => { try { body(); } catch (e) { failures.push(`${what}: ${e.message}`); } };
 
   check('an article\'s appendices: LaTeX\'s \\appendix once, then a first-level heading each, in both tables', () => {
-    const body = '# Intro\n\nSee <ref @app:data>.\n\n<appendix #app:data | Data tables>\n\nMore.\n\n<appendix | Proofs>\n\nEven more.';
+    const body = '# Intro\n\nSee <xref @app:data>.\n\n<appendix #app:data | Data tables>\n\nMore.\n\n<appendix | Proofs>\n\nEven more.';
     for (const table of ['quarto', 'latex']) {
       const { tree } = exportOf(ARTICLE(body), 'probe.emd', table);
       const shape = tree.blocks.map((b) => (b.t === 'Header' ? `H${b.c[0]}:${b.c[1][0]}:${textOf(b.c[2]).trim()}` : b.t === 'RawBlock' ? `R:${b.c[0]}:${b.c[1]}` : b.t));
@@ -1103,7 +1103,7 @@ function quartoForms() {
     assert.deepEqual(quarto('# Intro\n\nText.').tree.meta['number-sections'], { t: 'MetaBool', c: false }, 'the render\'s default');
   });
   check('labels: ids, link targets and references renamed by `labels`, the other way', () => {
-    const { tree } = quarto('<section #sec:intro | Intro>\n\nSee <ref @sec:intro> and <a href=#sec:intro | there>.\n\n<table #tab:otters csv caption="Otters">\nx,y\n1,2\n</table>');
+    const { tree } = quarto('<section #sec:intro | Intro>\n\nSee <xref @sec:intro> and <a href=#sec:intro | there>.\n\n<table #tab:otters csv caption="Otters">\nx,y\n1,2\n</table>');
     assert.ok(nodesNamed(tree, 'Header').some((h) => h.c[1][0] === 'sec-intro'), JSON.stringify(nodesNamed(tree, 'Header').map((h) => h.c[1][0])));
     assert.deepEqual(nodesNamed(tree, 'Link').map((l) => l.c[2][0]), ['#sec-intro', '#sec-intro']);
     assert.ok(nodesNamed(tree, 'Table').some((t) => t.c[0][0] === 'tbl-otters'));
@@ -1127,7 +1127,7 @@ function quartoForms() {
     for (const id of ['theorem-unlabelled', 'theorem-unnumbered']) assert.ok(said(id) && reports.includes(said(id)), `${id}: ${JSON.stringify(reports)}`);
   });
   check('a reference to a statement: the render\'s words before its label; the number alone; other targets linked', () => {
-    const { tree } = quarto('<theorem #thm:main | A.>\n\n<lemma #lem:half | B.>\n\n<section #sec:intro | Intro>\n\nSee <ref @thm:main>, <ref @lem:half>, <ref format=number @thm:main> and <ref @sec:intro>.');
+    const { tree } = quarto('<theorem #thm:main | A.>\n\n<lemma #lem:half | B.>\n\n<section #sec:intro | Intro>\n\nSee <xref @thm:main>, <xref @lem:half>, <xref format=number @thm:main> and <xref @sec:intro>.');
     const cites = nodesNamed(tree, 'Cite').map((c) => c.c[0].map((x) => `${x.citationMode.t}:${textOf(x.citationPrefix).trim()}:${x.citationId}`).join(';'));
     assert.deepEqual(cites, ['NormalCitation:theorem:thm-main', 'NormalCitation:lemma:lem-half', 'SuppressAuthor::thm-main']);
     assert.deepEqual(nodesNamed(tree, 'Link').map((l) => l.c[2][0]), ['#sec-intro']);
@@ -1174,7 +1174,7 @@ function theReviewOfQuartoForms() {
     assert.deepEqual(shape(tree), ['Para', 'H1:Afterword', 'Para', '\\appendix', 'H1:Data', 'Para', 'H1:Works cited', 'Div:refs']);
   });
   check('3. a reference with no link to a statement Quarto numbers: its words, no citation, no link', () => {
-    const { tree } = quarto('<theorem #thm:main | A.>\n\nSee <ref @thm:main -link>.');
+    const { tree } = quarto('<theorem #thm:main | A.>\n\nSee <xref @thm:main -link>.');
     assert.equal(nodesNamed(tree, 'Cite').length, 0, JSON.stringify(nodesNamed(tree, 'Cite')));
     assert.equal(nodesNamed(tree, 'Link').length, 0);
     assert.match(textOf(tree.blocks[tree.blocks.length - 1].c), /See theorem 1/i);
@@ -1228,7 +1228,7 @@ function quartoNumbering() {
     assert.equal(reports.filter((r) => r === quartoMessage('fig-unlabelled')).length, 1, JSON.stringify(reports));
   });
   check('a table the page numbers carries Quarto\'s label where it has a caption; one with none carries none, and a reference past it is the page\'s words', () => {
-    const { tree, reports } = quarto('<table csv +numbered caption="One">\nx\n1\n</table>\n\n<table #tab:bare csv>\nx\n2\n</table>\n\n<table #tab:three csv caption="Three">\nx\n3\n</table>\n\nSee <ref @tab:three>.');
+    const { tree, reports } = quarto('<table csv +numbered caption="One">\nx\n1\n</table>\n\n<table #tab:bare csv>\nx\n2\n</table>\n\n<table #tab:three csv caption="Three">\nx\n3\n</table>\n\nSee <xref @tab:three>.');
     assert.deepEqual(nodesNamed(tree, 'Table').map((t) => t.c[0][0]), ['tbl-1', 'tab:bare', 'tbl-three']);
     assert.equal(reports.filter((r) => r === quartoMessage('table-unlabelled')).length, 1, JSON.stringify(reports));
     // Quarto counts two tables where the page counts three: its number is not the page's.
@@ -1236,12 +1236,12 @@ function quartoNumbering() {
     assert.deepEqual(links(tree), ['#tbl-three|table 3']);
   });
   check('a reference to an equation, a figure or a table Quarto numbers as the page does is Quarto\'s citation with the page\'s word; the number alone, the label alone', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<fig #fig:a src=elephant.png | One.>\n\n<table #tab:a csv caption="One">\nx\n1\n</table>\n\nSee <ref @eqn:one>, <ref @fig:a>, <ref @tab:a> and <ref format=number @eqn:one>.');
+    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<fig #fig:a src=elephant.png | One.>\n\n<table #tab:a csv caption="One">\nx\n1\n</table>\n\nSee <xref @eqn:one>, <xref @fig:a>, <xref @tab:a> and <xref format=number @eqn:one>.');
     assert.deepEqual(cites(tree), ['NormalCitation:equation:eq-one', 'NormalCitation:figure:fig-a', 'NormalCitation:table:tbl-a', 'SuppressAuthor::eq-one']);
-    assert.ok(!reports.includes(message('ref')), JSON.stringify(reports));
+    assert.ok(!reports.includes(message('xref')), JSON.stringify(reports));
   });
   check('a reference to a section is Quarto\'s only where the document numbers its sections, the id is a section\'s, and Quarto\'s number is the page\'s', () => {
-    const body = '<section #sec:intro | Intro>\n\n<sub-section #sec:sub | Sub>\n\n<section #plain | Plain>\n\n<appendix | Data>\n\n<section #sec:inside | Inside>\n\nSee <ref @sec:intro>, <ref @sec:sub> and <ref @sec:inside>.';
+    const body = '<section #sec:intro | Intro>\n\n<sub-section #sec:sub | Sub>\n\n<section #plain | Plain>\n\n<appendix | Data>\n\n<section #sec:inside | Inside>\n\nSee <xref @sec:intro>, <xref @sec:sub> and <xref @sec:inside>.';
     const numbered = quarto(`<config number-sections=true />\n\n${body}`).tree;
     assert.deepEqual(cites(numbered), ['NormalCitation:section:sec-intro', 'NormalCitation:section:sec-sub']);
     // The appendix's section is A.1 on the page, 3.1 in Quarto (the appendix is a third first-level heading).
@@ -1250,7 +1250,7 @@ function quartoNumbering() {
     assert.deepEqual(cites(unnumbered), []);
   });
   check('a reference the page shows with no link to an equation Quarto numbers: its words, no citation, no link', () => {
-    const { tree } = quarto('<$$ #eqn:one | a = b $$>\n\nSee <ref @eqn:one -link>.');
+    const { tree } = quarto('<$$ #eqn:one | a = b $$>\n\nSee <xref @eqn:one -link>.');
     assert.deepEqual(cites(tree), []);
     assert.deepEqual(links(tree), []);
     assert.match(textOf(tree.blocks[tree.blocks.length - 1].c), /See equation 1/);
@@ -1279,7 +1279,7 @@ function theReviewOfQuartoNumbers() {
   const headers = (tree) => nodesNamed(tree, 'Header').map((h) => `${textOf(h.c[2]).trim()}|${h.c[1][1].join('.')}`);
 
   check('1. a reference to a section whose id is no section\'s label of Quarto\'s is never Quarto\'s citation', () => {
-    const { tree } = quarto('<config number-sections=true />\n\n<section #intro | Intro>\n\nSee <ref @intro>.');
+    const { tree } = quarto('<config number-sections=true />\n\n<section #intro | Intro>\n\nSee <xref @intro>.');
     assert.deepEqual(cites(tree).filter((c) => c.includes('intro')), []);
   });
   check('2. a frame and a diagram, whose prefix is a figure\'s, are no kind Quarto numbers: no label is given, and an id keeps its spelling', () => {
@@ -1289,7 +1289,7 @@ function theReviewOfQuartoNumbers() {
     assert.ok(!reports.some((r) => /given a label/.test(r)), JSON.stringify(reports));
   });
   check('3. a heading the page does not number, in a document that numbers its sections, is written unnumbered: inside another construct, below number-depth', () => {
-    const nested = quarto('<config number-sections=true />\n\n<section #sec:a | Alpha>\n\n<aside>\n<section | Inside>\n\nText.\n</aside>\n\n<section #sec:b | Bravo>\n\nSee <ref @sec:b>.').tree;
+    const nested = quarto('<config number-sections=true />\n\n<section #sec:a | Alpha>\n\n<aside>\n<section | Inside>\n\nText.\n</aside>\n\n<section #sec:b | Bravo>\n\nSee <xref @sec:b>.').tree;
     assert.deepEqual(headers(nested), ['Alpha|', 'Inside|unnumbered', 'Bravo|']);
     assert.deepEqual(cites(nested), ['NormalCitation:section:sec-b']);
     const deep = quarto('<config number-sections=true number-depth=1 />\n\n<section | Alpha>\n\n<sub-section | Beta>\n\nText.').tree;
@@ -1302,10 +1302,10 @@ function theReviewOfQuartoNumbers() {
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-unlabelled-classes')).length, 1, JSON.stringify(reports));
   });
   check('5. a section the page does not number is not counted, so the next one\'s reference is Quarto\'s; an asset of the data takes no label', () => {
-    const { tree } = quarto('<config number-sections=true />\n\n<section -numbered | Preface>\n\n<section #sec:intro | Intro>\n\nSee <ref @sec:intro>.');
+    const { tree } = quarto('<config number-sections=true />\n\n<section -numbered | Preface>\n\n<section #sec:intro | Intro>\n\nSee <xref @sec:intro>.');
     assert.deepEqual(cites(tree), ['NormalCitation:section:sec-intro']);
     assert.deepEqual(headers(tree), ['Preface|unnumbered', 'Intro|']);
-    const asset = quarto('<data>\n<fig #fig:dot png>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==</fig>\n</data>\n\n<fig #fig:a src="@fig:dot" | A dot.>\n\nSee <ref @fig:a>.').tree;
+    const asset = quarto('<data>\n<fig #fig:dot png>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==</fig>\n</data>\n\n<fig #fig:a src="@fig:dot" | A dot.>\n\nSee <xref @fig:a>.').tree;
     assert.deepEqual(cites(asset), ['NormalCitation:figure:fig-a']);
   });
 
@@ -1388,7 +1388,7 @@ function booksInOneFile() {
     assert.throws(() => exportOf(BOOK('<chapter | One>\n\nC.\n\n<glossary>\nTerm one is the first.\n\nTerm two is the second.\n</glossary>'), 'probe.emd', 'latex'), (e) => e.name === 'ExportRefusal' && /written round its body/.test(e.message) && !e.message.includes('\n'));
   });
   check('Quarto: a reference to a figure in a chapter is Quarto\'s, numbered within the chapter; one in the preface stays the page\'s words', () => {
-    const body = '<config number-sections=true />\n\n<preface | About>\n\n<fig #fig:p src=elephant.png | In the preface.>\n\n<chapter | One>\n\n<fig #fig:a src=elephant.png | In chapter one.>\n\nSee <ref @fig:a> and <ref @fig:p>.';
+    const body = '<config number-sections=true />\n\n<preface | About>\n\n<fig #fig:p src=elephant.png | In the preface.>\n\n<chapter | One>\n\n<fig #fig:a src=elephant.png | In chapter one.>\n\nSee <xref @fig:a> and <xref @fig:p>.';
     const { tree } = exportOf(BOOK(body), 'probe.emd', 'quarto');
     assert.deepEqual(nodesNamed(tree, 'Cite').map((c) => c.c[0].map((x) => x.citationId).join(';')), ['fig-a']);
     // The preface's figure is numbered on the page, so it carries its label; Quarto's number for it is not known.
@@ -1428,7 +1428,7 @@ function theReviewOfBooks() {
     for (const table of ['latex', 'quarto']) {
       assert.deepEqual(headers(exportOf(BOOK('<config number-sections=true number-depth=0 />\n\n<chapter | One>\n\nC.'), 'probe.emd', table).tree), ['One|unnumbered'], table);
     }
-    const nested = exportOf(BOOK('<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<aside>\n<chapter | Inner>\n\nI.\n</aside>\n\n<chapter | Two>\n\n<fig #fig:x src=elephant.png | X.>\n\nSee <ref @fig:x>.'), 'probe.emd', 'quarto').tree;
+    const nested = exportOf(BOOK('<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<aside>\n<chapter | Inner>\n\nI.\n</aside>\n\n<chapter | Two>\n\n<fig #fig:x src=elephant.png | X.>\n\nSee <xref @fig:x>.'), 'probe.emd', 'quarto').tree;
     assert.ok(headers(nested).includes('Inner|unnumbered'), JSON.stringify(headers(nested)));
     assert.deepEqual(nodesNamed(nested, 'Cite').map((c) => c.c[0][0].citationId), ['fig-x']);
   });
@@ -1514,36 +1514,36 @@ function sectionReferences() {
   const WORDS = /A cross-reference to a target LaTeX does not number as the page does/;
 
   check('1. a section the page numbers: its words round LaTeX\'s \\ref; one that links nothing, \\ref*; the run says nothing of it', () => {
-    const { tree, reports } = latex(ARTICLE(`${ON}<section #sec:a | Alpha>\n\nR1 <ref @sec:b>.\n\nR2 <ref @sec:b -link>.\n\n<section #sec:b | Bravo>\n\nW.`));
+    const { tree, reports } = latex(ARTICLE(`${ON}<section #sec:a | Alpha>\n\nR1 <xref @sec:b>.\n\nR2 <xref @sec:b -link>.\n\n<section #sec:b | Bravo>\n\nW.`));
     assert.equal(para(tree, 'R1'), 'R1 section \\ref{sec:b}.');
     assert.equal(para(tree, 'R2'), 'R2 section \\ref*{sec:b}.');
     assert.ok(!reports.some((m) => WORDS.test(m)), reports.join(' | '));
   });
   check('2. a sub-section and a sub-sub-section the page numbers; an appendix and its section', () => {
-    const { tree } = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <ref @sec:a1>.\n\nR2 <ref @sec:a1x>.\n\nR3 <ref @app:a>.\n\nR4 <ref @app:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.\n\n<sub-sub-section #sec:a1x | A one one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.\n\n<section #app:a1 | Data one>\n\nW.`));
+    const { tree } = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <xref @sec:a1>.\n\nR2 <xref @sec:a1x>.\n\nR3 <xref @app:a>.\n\nR4 <xref @app:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.\n\n<sub-sub-section #sec:a1x | A one one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.\n\n<section #app:a1 | Data one>\n\nW.`));
     assert.equal(para(tree, 'R1'), 'R1 section \\ref{sec:a1}.');
     assert.equal(para(tree, 'R2'), 'R2 section \\ref{sec:a1x}.');
     assert.equal(para(tree, 'R3'), 'R3 appendix \\ref{app:a}.');
     assert.equal(para(tree, 'R4'), 'R4 appendix \\ref{app:a1}.');
   });
   check('3. a book: a chapter, a section in it, an appendix, with an unnumbered chapter between', () => {
-    const { tree } = latex(BOOK('<preface #ch:pre | Preface>\n\nR1 <ref @ch:1>.\n\nR2 <ref @sec:2-1>.\n\nR3 <ref @app:a>.\n\nR4 <ref @ch:pre>.\n\n<chapter #ch:1 | One>\n\nW.\n\n<chapter -numbered | Interlude>\n\nW.\n\n<chapter #ch:2 | Two>\n\nW.\n\n<section #sec:2-1 | Two one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.'));
+    const { tree } = latex(BOOK('<preface #ch:pre | Preface>\n\nR1 <xref @ch:1>.\n\nR2 <xref @sec:2-1>.\n\nR3 <xref @app:a>.\n\nR4 <xref @ch:pre>.\n\n<chapter #ch:1 | One>\n\nW.\n\n<chapter -numbered | Interlude>\n\nW.\n\n<chapter #ch:2 | Two>\n\nW.\n\n<section #sec:2-1 | Two one>\n\nW.\n\n<appendix #app:a | Data>\n\nW.'));
     assert.equal(para(tree, 'R1'), 'R1 \\ref{ch:1}.');
     assert.equal(para(tree, 'R2'), 'R2 section \\ref{sec:2-1}.');
     assert.equal(para(tree, 'R3'), 'R3 appendix \\ref{app:a}.');
     assert.equal(para(tree, 'R4'), 'R4 \\hyperref[ch:pre]{Preface}.');
   });
   check('4. a heading the page does not number keeps its words: -numbered, below number-depth, in a box, in a document that numbers no section', () => {
-    const numbered = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <ref @sec:u>.\n\nR2 <ref @sec:boxed>.\n\n<section #sec:u -numbered | U>\n\nW.\n\n<aside>\n<section #sec:boxed | Boxed>\n\nW.\n</aside>`)).tree;
+    const numbered = latex(ARTICLE(`${ON}<section #sec:a | A>\n\nR1 <xref @sec:u>.\n\nR2 <xref @sec:boxed>.\n\n<section #sec:u -numbered | U>\n\nW.\n\n<aside>\n<section #sec:boxed | Boxed>\n\nW.\n</aside>`)).tree;
     assert.equal(para(numbered, 'R1'), 'R1 \\hyperref[sec:u]{U}.');
     assert.equal(para(numbered, 'R2'), 'R2 \\hyperref[sec:boxed]{Boxed}.');
-    const deep = latex(ARTICLE('<config number-sections=true number-depth=1 />\n\n<section #sec:a | A>\n\nR1 <ref @sec:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.')).tree;
+    const deep = latex(ARTICLE('<config number-sections=true number-depth=1 />\n\n<section #sec:a | A>\n\nR1 <xref @sec:a1>.\n\n<sub-section #sec:a1 | A one>\n\nW.')).tree;
     assert.equal(para(deep, 'R1'), 'R1 \\hyperref[sec:a1]{A one}.');
-    const off = latex(ARTICLE('<section #sec:a | A>\n\nR1 <ref @sec:a>.')).tree;
+    const off = latex(ARTICLE('<section #sec:a | A>\n\nR1 <xref @sec:a>.')).tree;
     assert.equal(para(off, 'R1'), 'R1 \\hyperref[sec:a]{A}.');
   });
   check('5. a book with a part the page numbers: a reference to a part or a chapter keeps its words (LaTeX numbers them otherwise)', () => {
-    const { tree, reports } = latex(BOOK('<chapter #ch:0 | Opening>\n\nR1 <ref @ch:0>.\n\nR2 <ref @part:1>.\n\nR3 <ref @ch:1>.\n\n<part #part:1 | Part one>\n\n<chapter #ch:1 | First>\n\nW.'));
+    const { tree, reports } = latex(BOOK('<chapter #ch:0 | Opening>\n\nR1 <xref @ch:0>.\n\nR2 <xref @part:1>.\n\nR3 <xref @ch:1>.\n\n<part #part:1 | Part one>\n\n<chapter #ch:1 | First>\n\nW.'));
     assert.equal(para(tree, 'R1'), 'R1 \\hyperref[ch:0]{1}.');
     assert.equal(para(tree, 'R2'), 'R2 \\hyperref[part:1]{part 2}.');
     assert.equal(para(tree, 'R3'), 'R3 \\hyperref[ch:1]{3}.');

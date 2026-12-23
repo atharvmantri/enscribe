@@ -43,7 +43,7 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 // CONFIG_KWARGS by config-options-doc.test.js; this consumes it and check-docs-fresh guards the page.
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
-import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
+import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/xref-prefixes';
 // The word that marks an example as Enscribe, for the page's colours (#17).
 import { ENSCRIBE_LANGUAGE } from '@enscribejs/enscribe/core/dsl-registry';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
@@ -148,6 +148,10 @@ const canonicalNames = Object.keys(VOCABULARY)
   .filter((k) => basename(VOCABULARY[k]._sourceFile ?? '', '.md') === k)
   .sort();
 const canonicalSet = new Set(canonicalNames);
+// The entry whose pages print "The word each kind prints" (DEFAULT_PREFIXES): the cross-reference. A name that is no
+// entry stops the generator, so the section cannot leave the pages in silence (reply 31, condition 6).
+const PREFIX_WORDS_ENTRY = 'xref';
+if (!canonicalSet.has(PREFIX_WORDS_ENTRY)) throw new Error(`[docs-gen] "${PREFIX_WORDS_ENTRY}", the entry that prints the prefix words, is not in the vocabulary`);
 const aliasesByCanonical = {};                 // canonical tag → [alias tag, …] (e.g. fig → [figure])
 for (const key of Object.keys(VOCABULARY)) {
   if (canonicalSet.has(key)) continue;
@@ -313,18 +317,18 @@ function elementExamples(name, prefix) {
 // ── per-element section renderers (one per surface) ──────────────────────────
 
 // SHORTHAND vocabulary section: General Usage (role, compiles-to, Registers) + Examples + Arguments.
-// #559: the word a cross-reference prints for each id prefix, on the <ref> section of both
-// reference pages. Read from the one dictionary of them (core/ref-prefixes.js), so the page lists
+// #559: the word a cross-reference prints for each id prefix, on the <xref> section of both
+// reference pages. Read from the one dictionary of them (core/xref-prefixes.js), so the page lists
 // exactly the words the engine prints; specs point here instead of keeping a copy.
-function refWordsSection() {
+function xrefWordsSection() {
   let out = `<sub-section | The word each kind prints>\n\n`;
-  out += `A reference prints the word for its target's id prefix, then the number: ${code('<ref @fig:scatter />')} prints "figure 1". ${code('<config ref-prefix-fig="Fig." />')} changes the word for one prefix in a document. The words:\n\n`;
+  out += `A reference prints the word for its target's id prefix, then the number: ${code('<xref @fig:scatter />')} prints "figure 1". ${code('<config xref-prefix-fig="Fig." />')} changes the word for one prefix in a document. The words:\n\n`;
   out += mdTable(['id prefix', 'word'], Object.entries(DEFAULT_PREFIXES).map(([prefix, word]) => [code(prefix + ':'), word])) + '\n';
   return out;
 }
 
 // An element's entry in the Enscribe Shorthand Vocabulary, by an id another page can refer to: a colon id,
-// the form a cross-page <ref> resolves (documentation.md, generation rule 11). The one statement of it: the
+// the form a cross-page <xref> resolves (documentation.md, generation rule 11). The one statement of it: the
 // entry is written with it, and "What translates" links to it.
 const entryId = (name) => `sec:sh-${name}`;
 function shorthandSection(name) {
@@ -340,7 +344,7 @@ function shorthandSection(name) {
     out += `<sub-section | Arguments>\n\n`;
     out += mdTable(['attribute', 'kind', 'values / default', 'notes'], rows) + '\n';
   }
-  if (name === 'ref') out += refWordsSection();
+  if (name === PREFIX_WORDS_ENTRY) out += xrefWordsSection();
   return out;
 }
 
@@ -505,9 +509,9 @@ function glanceTable(format, compiled) {
   const linked = (name) => {
     const element = basename(VOCABULARY[name]._sourceFile, '.md');
     if (!entries.has(element)) throw new Error(`[docs-gen] What translates: the construct ${name} of the ${format} table has no entry in the Enscribe Shorthand Vocabulary to link to (its element, ${element}, has no section there)`);
-    // No words of its own: a reference prints its target's title where the target has no number (ref.md), so
+    // No words of its own: a reference prints its target's title where the target has no number (xref.md), so
     // the link shows the entry's title, the element as an author writes it.
-    return `<ref @${entryId(element)}>`;
+    return `<xref @${entryId(element)}>`;
   };
   const rows = names.map((name) => {
     const e = exp.filter((r) => elementOf(r.selectors.from) === name);
@@ -733,7 +737,7 @@ function ehtmlSection(name) {
   out += `Produced by: ${produced.join(', ')}.\n\n`;
   const ex = elementExamples(name, 'eh');
   if (ex) out += `<sub-section | Examples>\n\n` + ex;
-  if (name === 'ref') out += refWordsSection();
+  if (name === PREFIX_WORDS_ENTRY) out += xrefWordsSection();
   return out;
 }
 
@@ -747,9 +751,9 @@ function guideSection(name) {
   const exs = el.shorthand_examples ?? [];
   if (exs.length) out += exampleBlock(`ag-${name}-1`, exs[0].source, exs[0].notes);
   // #447: the <config> teaching entry links the full options reference (its own generated chapter —
-  // GENERATED_CHAPTERS). A <ref>, not a raw href: the registry realizes the link to the owning
+  // GENERATED_CHAPTERS). A <xref>, not a raw href: the registry realizes the link to the owning
   // chapter's page under each surface's URL scheme, so the one authored link works on both.
-  if (name === 'config') out += 'The complete option reference: <ref @sec:config-options>.\n\n';
+  if (name === 'config') out += 'The complete option reference: <xref @sec:config-options>.\n\n';
   return out;
 }
 
@@ -766,11 +770,11 @@ function guideSection(name) {
 // unfindable (#447). It is now its OWN Authoring Guide chapter (GENERATED_CHAPTERS below), placed right
 // after Declarations & metadata — grouped by CONFIG_FAMILIES, one table per family. The wrapping
 // section carries the colon-id `sec:config-options` so the #ag-config teaching entry points here with a
-// `<ref>`: the cross-reference registry realizes the link to the owning chapter's page under EACH
+// `<xref>`: the cross-reference registry realizes the link to the owning chapter's page under EACH
 // surface's URL scheme (static `<stem>.html#anchor`, live `?chapter=<stem>#anchor`), where a raw href
 // could serve only one. RESERVED keys (accepted by the gate but with no consumer yet) are OMITTED from
 // the tables — a reader should not be told about keys that do nothing — and listed once in a trailing
-// note so the option count reconciles. The ref-prefix-* wildcard rides its declared family. Generated,
+// note so the option count reconciles. The xref-prefix-* wildcard rides its declared family. Generated,
 // so check-docs-fresh guards it against drift from the source.
 function buildConfigOptionsEmd() {
   const cell = (s) => esc(String(s ?? '—'));   // esc <> for prose (mdTable escapes a value's pipes)
@@ -1003,4 +1007,4 @@ for (const s of surfaces) {
 // (notes/specs/documentation.md, "The README's words").
 writeFileSync(join(ROOT, 'README.md'), readmeOfRepository(ROOT));
 
-console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, the What translates page (${interchange.linked} issue numbers linked) and the README's words; ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), 2 aliases (quote→blockquote, figure→fig).`);
+console.log(`[docs-gen] generated ${pageCount} pages across ${surfaces.length} surfaces, the What translates page (${interchange.linked} issue numbers linked) and the README's words; ${canonicalNames.length} canonical elements (${elementCount / surfaces.length} per surface), ${Object.values(aliasesByCanonical).flat().length} aliases (${Object.entries(aliasesByCanonical).flatMap(([c, as]) => as.map((a) => `${a}→${c}`)).join(', ')}).`);

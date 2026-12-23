@@ -65,7 +65,7 @@ function valid() {
       import: [
         { id: 'strong', from: 'strong', example: '<strong>y</strong>', disposition: 'maps', to: 'b' },
         { id: 'meta-journal', from: 'journal-meta', example: '<journal-meta/>', disposition: 'none', message: 'The journal is not imported.', report: 'summary' },
-        { id: 'xref-fig', from: 'xref[ref-type^=fig]', example: '<xref ref-type="fig"/>', disposition: 'maps', to: 'ref' },
+        { id: 'xref-fig', from: 'xref[ref-type^=fig]', example: '<xref ref-type="fig"/>', disposition: 'maps', to: 'xref' },
         { id: 'xref', from: 'xref', example: '<xref/>', disposition: 'degrades', to: 'text', message: 'The link is lost.' },
       ],
     },

@@ -43,7 +43,7 @@ console.log(String(result)); // HTML string
 Internally, `enscribeInterpreter` registers — on the unified processor — the
 recursive-content plugin, the normalization pass, the discovery and structural
 plugins, the semantic-processing plugins (notes, numbering, apply-numbers,
-ref-resolution, cite-resolution, note-placement, bibliography), and a custom
+xref-resolution, cite-resolution, note-placement, bibliography), and a custom
 compiler. (It also registers the parser's registers on the outer processor
 itself — `enscribeParser()`: remark-math, remark-gfm, then `remarkEnscribe`, in
 that one order — so bare `$x$` math and bare GFM pipe tables are tokenized;
@@ -498,7 +498,7 @@ as for every bad setting (`principles.md`, "Always both channels"), and the buil
 stops. (Before #529, the warned value stayed in the map, and the shared boolean read
 took any word but `false` as `true`, against the warning.)
 Free-valued keys (`toc-title`, `bibliography-heading`, the reserved keys) and the
-`ref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
+`xref-prefix-*` wildcards are not value-checked at this gate. **`citation-style` is
 checked at a different layer** (#436), so a wrong style does enter the map: its readers
 (the bibliography's build, the export's choice of style) each check it against the styles
 the render knows (`KNOWN_CITATION_STYLES`, a fixed list since #445, which this gate could
@@ -515,7 +515,7 @@ differs, so no `<config>` value silently becomes a wrong default.
 | `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, every one; `false`, none; with no setting, those with a label (§3.7, the one rule) |
 | `number-sections` | `numberSections` | Turn section numbering on/off (#57; its default: `toc-and-numbering.md`, "Defaults") |
 | `bibliography-heading` | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
-| `ref-prefix-{prefix}` | `enscribeRefResolution` | Custom display word for cross-reference labels (e.g., `ref-prefix-eqn=Eq.`) |
+| `xref-prefix-{prefix}` | `enscribeXrefResolution` | Custom display word for cross-reference labels (e.g., `xref-prefix-eqn=Eq.`) |
 
 Deeply-nested `<config>` blocks (e.g., a `<config>` inside a
 `<section>`) **are** read: `visitConfigs` recurses through both mdast
@@ -729,8 +729,8 @@ downstream plugins; documented under each consumer):
 
 **Cross-reference rendering with chapter prefix:** numbered entries
 in a book document carry an `entry.data.scope = { chapter, section }`
-field stamped by the scope-tracking visitor. `ref-resolution.js`'s
-`computeRefText` consumes the scope to render "Figure 1.3" (chapter-
+field stamped by the scope-tracking visitor. `xref-resolution.js`'s
+`computeXrefText` consumes the scope to render "Figure 1.3" (chapter-
 prefix) or "Figure 1.2.3" (chapter.section.figure) per the resolved
 scope. Articles render "Figure 3" (no prefix) — current behavior
 preserved.
@@ -738,7 +738,7 @@ preserved.
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
 runs in `enscribeApplyNumbers` after `fillNumbering` (so section registry
-entries exist) and before ref-resolution. A hierarchical counter-stack
+entries exist) and before xref-resolution. A hierarchical counter-stack
 walk over the **body** section tree computes each section's **canonical
 dotted number** — `1` / `1.1` / `2` for articles, chapter-prefixed
 (`3.1` / `3.1.2`) for books. **All book-part headings are numbered**:
@@ -1044,7 +1044,7 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >
    literal). Header cells are always `{ text }` (#516). Opted-in cells are parsed here, before the
-   resolution passes, so a `<note>`, `<ref>` or `<cite>` in a cell resolves as in the body.
+   resolution passes, so a `<note>`, `<xref>` or `<cite>` in a cell resolves as in the body.
 4. **The checks**, each said twice by one function (`reportTableProblem`): a flag in
    `_parsedCells.flags`, which the handler draws as a row across the table, and a `file.message` at
    the table's tag. A row whose length differs from the first row's is the rule a Markdown table
@@ -1228,7 +1228,7 @@ setting: the element's flag and its label decide them.
 **Section registration (AUD-09 fix):** `section`, `sub-section`, and
 `sub-sub-section` nodes are registered with `numbered: false`. This makes them
 findable by label via `registry.findByLabel()` for cross-references (e.g.,
-`<ref @sec:intro>`), without assigning sequential numbers.
+`<xref @sec:intro>`), without assigning sequential numbers.
 
 **Duplicate authored ids (#403):** an authored id that registers twice — a colon
 id colliding across types (the label index is cross-type), a plain id within its
@@ -1249,7 +1249,7 @@ assembly layer.
 **Code-block sigil registration (G4 / AUD-09 closure):** `` ``` `` nodes
 are registered under registry type `code` with `numbered: false`. A
 colon-label id (e.g. `<``` python #code:newton | ... ```>`) lands in the
-label index, so `<ref @code:newton>` resolves via the same
+label index, so `<xref @code:newton>` resolves via the same
 `registry.findByLabel()` path that sections use. A Markdown fence is the same node
 (§"Fenced code: one node in three spellings", #480), so a fence whose first
 line carries a colon-label id (```` ```python #code:newton ````) lands in the
@@ -1328,7 +1328,7 @@ not number one heading alone, since a heading's number is its place in the outli
 label does not number a heading**: `<section #sec:methods | Methods>` in an unnumbered
 document is "Methods", and a reference to it prints "Methods". What the two machines
 share: the one list of labels (a reference resolves either), the words a reference prints
-(`ref-prefix-…`), and the chapter and section boundaries at which the counted kinds'
+(`xref-prefix-…`), and the chapter and section boundaries at which the counted kinds'
 counts start again (`counter-reset-scope`). What each keeps: headings nest and number by
 their place in the outline, for the whole document; the counted kinds count flat within
 their chapter or section, each element deciding by the rule above.
@@ -1393,33 +1393,33 @@ registration is complete so that numbers are assigned in a single ordered pass.
 **Must run after:** Steps 6 (`enscribeNotes`) and 7 (`enscribeNumbering`) — all
 registration must be complete before numbering is computed.
 
-**Must run before:** `enscribeRefResolution` (step 9) — ref resolution reads
+**Must run before:** `enscribeXrefResolution` (step 9) — ref resolution reads
 `entry.number` when computing reference display text; nodes must have `computedNumber`
 set before ref text is built.
 
 ---
 
-### 3.9 enscribeRefResolution
+### 3.9 enscribeXrefResolution
 
-**Source:** `packages/enscribe/src/interpreter/plugins/ref-resolution.js`
+**Source:** `packages/enscribe/src/interpreter/plugins/xref-resolution.js`
 
-**Purpose:** Replace each `<ref>` node with either a `__ref-marker` (resolved)
-or `__ref-error` (unresolved) internal node.
+**Purpose:** Replace each `<xref>` node with either a `__xref-marker` (resolved)
+or `__xref-error` (unresolved) internal node.
 
 **When it runs:** After `enscribeApplyNumbers` (step 8). At this point all numbered
 elements have `computedNumber` set and their colon-ids are in the label index.
 
 **Target id extraction:**
 
-- `node.atRefs[0]` (canonical: `<ref @eqn:newton>`)
-- `node.kwargs.target` (legacy fallback: `<ref target=eqn:newton>`)
-- Neither → `__ref-error` with `targetId: '(none)'` and a `file.message()` warning.
+- `node.atRefs[0]` (canonical: `<xref @eqn:newton>`)
+- `node.kwargs.target` (legacy fallback: `<xref target=eqn:newton>`)
+- Neither → `__xref-error` with `targetId: '(none)'` and a `file.message()` warning.
 
 **Resolution:** Calls `registry.findByLabel(targetId)`. Only colon-ids (ids
 containing `:`) are in the label index — the design intentionally uses the
 colon-id convention as the cross-reference namespace (see DESIGN.md, "Design
-tensions and accepted tradeoffs"). A `<ref>` targeting a non-colon id always
-produces `__ref-error`.
+tensions and accepted tradeoffs"). A `<xref>` targeting a non-colon id always
+produces `__xref-error`.
 
 **Reference text computation:**
 
@@ -1431,32 +1431,32 @@ the entry's number:
 | Known prefix + numbered | `"equation 3"`, `"figure 1"`, etc. |
 | Unknown prefix + numbered | just `"3"` |
 | `format=number` + numbered | just the number, whatever the prefix: `"3"`, `"2.1"`, `"A"` |
-| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `ref:no-number` |
+| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` |
 
 The built-in words are one dictionary, `DEFAULT_PREFIXES` in
-`core/ref-prefixes.js` (id prefix → word); the reference pages publish it
-under `<ref>`, generated from it.
+`core/xref-prefixes.js` (id prefix → word); the reference pages publish it
+under `<xref>`, generated from it.
 
-Config key `ref-prefix-{prefix}` overrides a prefix word per-document.
+Config key `xref-prefix-{prefix}` overrides a prefix word per-document.
 
-**`format`** (#540) is read and checked in `processRef`, where the file is at
+**`format`** (#540) is read and checked in `processXref`, where the file is at
 hand, as `cite-resolution` checks `style=`, before the target is looked up, so
-a value that is not accepted is reported whether or not the target resolves. The accepted values are `ref.md`'s
+a value that is not accepted is reported whether or not the target resolves. The accepted values are `xref.md`'s
 declared `format` values, read from `VOCABULARY`; a load-time equality
-assertion binds them to the values `computeRefText` gives a meaning, so a value
+assertion binds them to the values `computeXrefText` gives a meaning, so a value
 declared and not built fails at load. An accepted value reaches
-`computeRefText` and the marker's `refFormat` (written as `data-ref-format`).
-Any other value gets one `ref:invalid-format` warning (the kwarg, the value,
+`computeXrefText` and the marker's `xrefFormat` (written as `data-xref-format`).
+Any other value gets one `xref:invalid-format` warning (the kwarg, the value,
 the accepted values, "the default applies"), the default text and no
-`refFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
-back. `format=number` on an unnumbered target gets one `ref:no-number`
+`xrefFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
+back. `format=number` on an unnumbered target gets one `xref:no-number`
 warning. Neither is flagged in the document (`principles.md`, "Always both
 channels"). What each value prints is
-stated in `ref.md`. The `type` kwarg flows through to `data-ref-type` and does
+stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-Author-supplied pipe content in `<ref>` (custom link text override) is
+Author-supplied pipe content in `<xref>` (custom link text override) is
 still deferred.
 
 ---
@@ -1536,7 +1536,7 @@ from `enscribeNotes` in the R3a refactor.
 **When it runs:** After `enscribeCiteResolution` (step 10). At this point:
 - `<note>` nodes are still in the tree (they stayed through steps 9–10 so their
   content arrays were resolved — refs/cites inside note bodies are now
-  `__ref-marker`/`__cite-marker` nodes).
+  `__xref-marker`/`__cite-marker` nodes).
 - `entry.number` is set for each note (from step 8).
 - `file.data.enscribeNotesPending` holds `{ node, entry }` pairs in document order.
 
@@ -1563,7 +1563,7 @@ from `enscribeNotes` in the R3a refactor.
 
 The `content` of each `__note-list-item` is the original `<note>` content
 (the mdast array from `remarkRecursiveContent`, now containing resolved
-`__ref-marker` / `__cite-marker` nodes).
+`__xref-marker` / `__cite-marker` nodes).
 
 **Note list injection:** A single `__note-list` is prepended (`unshift`) to
 `article-back.content`. If no `<article-back>` exists, one is created.
@@ -2065,16 +2065,16 @@ reposition these items.
 
 ### 7.7 Ref handlers
 
-**Source:** `packages/enscribe/src/interpreter/handlers/ref.js`
+**Source:** `packages/enscribe/src/interpreter/handlers/xref.js`
 
-**`refMarkerHandler`** (`__ref-marker` → resolved cross-reference):
+**`xrefMarkerHandler`** (`__xref-marker` → resolved cross-reference):
 ```html
-<a href="#targetId" class="ref">TEXT</a>
+<a href="#targetId" class="xref">TEXT</a>
 ```
 
-**`refErrorHandler`** (`__ref-error` → unresolved cross-reference):
+**`xrefErrorHandler`** (`__xref-error` → unresolved cross-reference):
 ```html
-<a href="#targetId" class="ref-error">??ref: targetId??</a>
+<a href="#targetId" class="xref-error">??xref: targetId??</a>
 ```
 Visible in the rendered output. Authors see unresolved refs immediately.
 
@@ -2154,9 +2154,9 @@ Auto-generated ids take the form `${type}-${sequence}` (e.g., `note-1`,
 
 ### 8.4 Cross-reference resolution
 
-`refResolution` calls `findByLabel(targetId)`. This returns the entry for any
-colon-id regardless of type. This is why `<ref @eqn:newton>` works even though
-ref-resolution does not know the target is an equation — the label index is
+`xrefResolution` calls `findByLabel(targetId)`. This returns the entry for any
+colon-id regardless of type. This is why `<xref @eqn:newton>` works even though
+xref-resolution does not know the target is an equation — the label index is
 type-agnostic.
 
 ---
@@ -2261,12 +2261,12 @@ The CDN URL is pinned to the installed KaTeX version and exported as
 
 ### 10.2 Hover preview assets
 
-**Injected when:** `hasNoteMarkers(hast) || hasRefLinks(hast) || hasCiteLinks(hast)`
+**Injected when:** `hasNoteMarkers(hast) || hasXrefLinks(hast) || hasCiteLinks(hast)`
 returns `true` and `hoverPreviewMode !== 'skip'`.
 
 Detection:
 - `hasNoteMarkers`: walks for `tagName === 'sup'` with `properties.dataNoteId`.
-- `hasRefLinks`: walks for `tagName === 'a'` with `className.includes('ref')`.
+- `hasXrefLinks`: walks for `tagName === 'a'` with `className.includes('ref')`.
 - `hasCiteLinks`: walks for `tagName === 'cite'` with `className.includes('cite')`.
 
 | mode | what is injected |
@@ -2336,7 +2336,7 @@ nodes, which are also rendered as visible markers.
 
 | condition | visible marker |
 |-----------|---------------|
-| Unresolved `<ref>` | `<a class="ref-error" href="#id">??ref: id??</a>` |
+| Unresolved `<xref>` | `<a class="xref-error" href="#id">??xref: id??</a>` |
 | Missing citation key | `<cite class="cite-error" data-keys="k">??cite: k??</cite>` |
 | Table parse failure | `<table class="table-parse-error">??table-error: msg??</table>` |
 | `<library src>` load failure (#133) | `<div class="enscribe-library-error" role="alert">⚠ could not load library source "src": msg</div>` |
@@ -2352,7 +2352,7 @@ recognized tag nested inside it still renders; everything else shows literally.
 Some plugins use `file.message()` to attach diagnostics to the unified VFile:
 
 - `buildCitationIndex` (step 5): file read failures, empty library, parse errors.
-- `enscribeRefResolution`: missing id, target not found.
+- `enscribeXrefResolution`: missing id, target not found.
 - `enscribeCiteResolution`: empty `<cite>`, missing keys.
 - `enscribeContentModel` (§3.5.7): a tag holding a kind its declaration does
   not allow (`content-model:not-allowed`), located at the tag's range.
@@ -2371,7 +2371,7 @@ They do not appear in the HTML output.
 above has attached its diagnostics. The scope is the single document: a quiet page does
 not silence a sibling's messages. The clear is **emission-gating only** — the rendered
 tree and HTML are byte-identical with or without it — and it removes the *vfile*
-diagnostic stream, **not** the inline always-renders markers (`__ref-error`,
+diagnostic stream, **not** the inline always-renders markers (`__xref-error`,
 `__asset-error`, the tag-error node, …), which are tree content and still render.
 
 ### 11.4 Recovery behavior
@@ -2404,7 +2404,7 @@ They render as house-style visible markers —
 position.
 
 These markers are the same family as the §11.2 markers above
-(`??ref: id??`, `??cite: key??`, the inline table-parse-error marker), so
+(`??xref: id??`, `??cite: key??`, the inline table-parse-error marker), so
 an authoring mistake the parser caught is visible in the rendered output
 at its source position — honoring the core always-renders guarantee in
 `notes/specs/principles.md`.
@@ -2505,7 +2505,7 @@ packages/enscribe/src/interpreter/
     notes.js                    enscribeNotes (register-only)
     note-placement.js           enscribeNotePlacement
     numbering.js                enscribeNumbering
-    ref-resolution.js           enscribeRefResolution
+    xref-resolution.js           enscribeXrefResolution
     cite-resolution.js          enscribeCiteResolution
     bibliography.js             enscribeBibliography
   handlers/
@@ -2521,7 +2521,7 @@ packages/enscribe/src/interpreter/
     theorem.js                  theoremFamilyHandler (theorem/lemma/…/proof)
     aside.js                    asideHandler (frameable boxed-prose member; #31)
     notes.js                    noteMarkerHandler, noteListHandler, noteListItemHandler
-    ref.js                      refMarkerHandler, refErrorHandler
+    xref.js                      xrefMarkerHandler, xrefErrorHandler
     cite.js                     citeMarkerHandler, citeErrorHandler, bibliographyHandler, libraryErrorHandler
   lib/
     host-accept-sets.js         HOST_ACCEPT_SETS; hostAcceptsLanguage(host, lang) — consulted by the gate as format-word validation (#85)

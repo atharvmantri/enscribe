@@ -54,11 +54,11 @@ export const ENSCRIBE_NUMBERING_PENDING  = 'enscribeNumberingPending';
 export const ENSCRIBE_COUNTER_RESET_SCOPE = 'enscribeCounterResetScope';
 // Lazy live book rendering, L1 (#204): the harvested cross-reference registry —
 // a Map(anchor -> { number, title, type }) read off the numbered tree + the
-// numbering registry (ENSCRIBE_REGISTRY) by harvestCrossRefRegistry(). It is a
+// numbering registry (ENSCRIBE_REGISTRY) by harvestXrefRegistry(). It is a
 // READ-ONLY product of the global pass for the per-chapter render / L3 preview
 // layer (a cross-chapter ref whose target chapter was never rendered still has its
 // number+title here). Built from numbering's output — never re-numbered.
-export const ENSCRIBE_CROSSREF_REGISTRY  = 'enscribeCrossRefRegistry';
+export const ENSCRIBE_CROSSREF_REGISTRY  = 'enscribeXrefRegistry';
 // S1 (#246): the website navigation model — the ordered page/group tree built by
 // enscribeWebsiteStructuring from the master's <nav> (the Quarto-style tree that is
 // BOTH the site's page set and its menu). Shape: { entries: [...] } where each entry is

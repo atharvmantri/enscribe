@@ -89,8 +89,8 @@ export async function run_tests() {
     const src = [
       '<meta title="Sweep" />',
       '',
-      '<ref />',                        // ref:no-id
-      'See <ref @fig:ghost>.',          // ref:target-not-found
+      '<xref />',                        // xref:no-id
+      'See <xref @fig:ghost>.',          // xref:target-not-found
       '<cite />',                       // cite-resolution (no keys)
       'Cited <cite @unknownkey>.',      // cite-resolution (no library)
       '<config><library bibtex | @book{a,title={x}}></library></config>',  // misplaced <library>
@@ -104,9 +104,9 @@ export async function run_tests() {
       'no producer falls to the fallback `message` bucket — every message names its class (#427 §8-spirit)');
     // and the two ref classes are now specifically named
     const kinds = file.messages.map((m) => messageKind(m));
-    assert.ok(kinds.includes('ref:no-id'), 'a ref with no id buckets as ref:no-id');
-    assert.ok(kinds.includes('ref:target-not-found'), 'a ref to a missing target buckets as ref:target-not-found');
-    console.log('PASS: #427 — the sweep: no message falls to the fallback bucket; ref classes named (ref:no-id / ref:target-not-found)');
+    assert.ok(kinds.includes('xref:no-id'), 'a ref with no id buckets as xref:no-id');
+    assert.ok(kinds.includes('xref:target-not-found'), 'a ref to a missing target buckets as xref:target-not-found');
+    console.log('PASS: #427 — the sweep: no message falls to the fallback bucket; ref classes named (xref:no-id / xref:target-not-found)');
   }
 
   // ── unit: createDiagnostics (channels 1+2, quiet, silence-when-clean) ───────

@@ -6,7 +6,7 @@
 //   2. a fence leaves the gate as the `code-block` node, wherever an author puts it, and no Markdown code
 //      node is left (a list item, a quotation, an indented fence, tildes, a note, an aside, indented code);
 //   3. its first line is read as the sign's opener: language, id, classes, attributes, words the page does
-//      not show; an id makes it a target for <ref>;
+//      not show; an id makes it a target for <xref>;
 //   4. a first line that reader cannot read loses nothing: the first word stays the language, the code shows,
 //      and the run names the words not read (code-block:fence-words);
 //   5. where Markdown is off (strict-mode=sigil, strict-mode=canonical) a fence is not read, as before.
@@ -93,9 +93,9 @@ export function run() {
     const words = one('```python title="demo.py" linenos\nx = 1\n```\n');
     assert.deepEqual(words.positional, ['python', 'linenos'], 'words the page does not show are kept as the sign keeps them');
     assert.equal(words.kwargs.title, 'demo.py', 'an attribute the page does not show is kept');
-    const { html } = render('```python #code:a\nx = 1\n```\n\nSee <ref @code:a>.\n');
-    assert.ok(!/ref-error|\?\?ref/.test(html), 'a fence with an id is a target for <ref>');
-    console.log('PASS: fenced-code — a fence\'s first line is read as the sign\'s opener: language, id, classes, attributes and words kept; an id is a <ref> target');
+    const { html } = render('```python #code:a\nx = 1\n```\n\nSee <xref @code:a>.\n');
+    assert.ok(!/xref-error|\?\?ref/.test(html), 'a fence with an id is a target for <xref>');
+    console.log('PASS: fenced-code — a fence\'s first line is read as the sign\'s opener: language, id, classes, attributes and words kept; an id is a <xref> target');
   }
 
   // ── 4. A first line the reader cannot read loses nothing ─────────────────────

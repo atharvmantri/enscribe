@@ -11,7 +11,7 @@ display equation:
 <!-- cell: display-math/register:sigil -->
 <$$ #eq:gauss | \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} $$>
 
-is cross-referenced as <ref @eq:gauss>.
+is cross-referenced as <xref @eq:gauss>.
 
 <section | Environments>
 The long-form environments each render their own wrapper around the KaTeX block.

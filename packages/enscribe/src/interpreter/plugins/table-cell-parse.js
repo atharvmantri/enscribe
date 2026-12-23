@@ -26,8 +26,8 @@
 // or a doc-wide <config parse-data-tables=true /> default (per-table wins); the precedence falls out of
 // readBoolKwarg's (booleans > kwargs > config > default). Header cells are always literal (#516).
 //
-// WHY here, at step 5.5 (not in the render handler): an opted-in cell may contain a <note>, <ref>, or <cite>, which
-// only resolve if they are tree-resident when the resolution passes (notes / numbering / ref-resolution /
+// WHY here, at step 5.5 (not in the render handler): an opted-in cell may contain a <note>, <xref>, or <cite>, which
+// only resolve if they are tree-resident when the resolution passes (notes / numbering / xref-resolution /
 // cite-resolution) run; the shared walkers (discover / walkReplace) descend the carried cells. And the exports need
 // the rows the page has, so the read is done once, before any of them.
 //

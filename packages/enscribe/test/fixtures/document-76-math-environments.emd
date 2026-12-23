@@ -20,7 +20,7 @@ d = e
 
 <$$ eqnarray | f &=& g \\ h &=& k $$>
 
-See <ref @eqn:al>, <ref @eqn:ga> and <ref @eqn:at>.
+See <xref @eqn:al>, <xref @eqn:ga> and <xref @eqn:at>.
 
 <section | The cases and matrix families>
 
@@ -52,13 +52,13 @@ See <ref @eqn:al>, <ref @eqn:ga> and <ref @eqn:at>.
 
 <$$ #eqn:st align* +numbered | p &= q $$>
 
-See <ref @eqn:st>.
+See <xref @eqn:st>.
 
 <section | A word outside the set>
 
 <$$ #eqn:bogus bogus | x = y $$>
 
-See <ref @eqn:bogus>.
+See <xref @eqn:bogus>.
 
 <section | Mathematics that holds a bar>
 

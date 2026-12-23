@@ -177,13 +177,13 @@ The fragment identifier points at an element with the corresponding id.
 
 ## Internal vs external links
 
-For external URLs, `<a>` is the natural element. For internal references to numbered elements (figures, equations, sections), `<ref>` is more appropriate because:
+For external URLs, `<a>` is the natural element. For internal references to numbered elements (figures, equations, sections), `<xref>` is more appropriate because:
 
-- `<ref>` carries semantic meaning ("this is a cross-reference").
-- `<ref>` resolves through the cross-reference plugin, generating appropriate link text and number.
+- `<xref>` carries semantic meaning ("this is a cross-reference").
+- `<xref>` resolves through the cross-reference plugin, generating appropriate link text and number.
 - `<ref>` exports to JATS as `<xref>`, which has cross-reference semantics.
 
-Use `<a href=#id>` when you want a generic link that doesn't participate in the numbering or cross-reference system. Use `<ref id>` when the link is a scholarly cross-reference to a numbered element.
+Use `<a href=#id>` when you want a generic link that doesn't participate in the numbering or cross-reference system. Use `<xref id>` when the link is a scholarly cross-reference to a numbered element.
 
 ## JATS mapping
 
@@ -201,5 +201,5 @@ The JATS exporter dispatches based on the href value.
 
 ## See also
 
-- [`<ref>`](ref.md) — for scholarly cross-references to numbered elements.
+- [`<xref>`](xref.md) — for scholarly cross-references to numbered elements.
 - [`<cite>`](cite.md) — for citations to bibliography entries.

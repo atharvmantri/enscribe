@@ -1,7 +1,7 @@
-// #540 — `<ref @id format=number>` prints the target's number alone, for a sentence where the
-// author writes the word ("Equation <ref @eqn:x format=number>" reads "Equation 1").
+// #540 — `<xref @id format=number>` prints the target's number alone, for a sentence where the
+// author writes the word ("Equation <xref @eqn:x format=number>" reads "Equation 1").
 //
-// The text is made in one place, `computeRefText` (ref-resolution.js). These tests render whole
+// The text is made in one place, `computeXrefText` (xref-resolution.js). These tests render whole
 // documents through the real pipeline, so whatever path a reference's text takes to the page is
 // the one under test:
 //
@@ -10,9 +10,9 @@
 //      default text with its word removed. The kinds are the counters of NUMBERED_TAGNAMES plus
 //      the targets registered beside it (notes, sections, book parts); a counter added to that
 //      table fails here until it has a case;
-//   3. a target with no number: what <ref> prints today, and one `ref:no-number` warning;
-//   4. a value that is not accepted (the reserved ones included): one `ref:invalid-format`
-//      warning, the default text, no `data-ref-format` in the page, and the node keeps the
+//   3. a target with no number: what <xref> prints today, and one `xref:no-number` warning;
+//   4. a value that is not accepted (the reserved ones included): one `xref:invalid-format`
+//      warning, the default text, no `data-xref-format` in the page, and the node keeps the
 //      authored kwarg (so lift / lower write it back — their half is in the cli package's
 //      serialize-canonical.test.js);
 //   5. `-link`, and a missing target.
@@ -21,13 +21,13 @@ import assert from 'node:assert/strict';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { NUMBERED_TAGNAMES } from '../src/interpreter/plugins/numbering.js';
-import { enscribeRefResolution, referenceText } from '../src/interpreter/plugins/ref-resolution.js';
+import { enscribeXrefResolution, referenceText } from '../src/interpreter/plugins/xref-resolution.js';
 import { liftToCanonicalMdast } from '../src/interpreter/index.js';
 import { ENSCRIBE_CONFIG } from '../src/core/file-data-keys.js';
 import { ensureRegistry } from '../src/core/registry.js';
 import { makeTag } from '../src/core/tag.js';
 
-const ACCEPTED = VOCABULARY.ref.enscribe_attributes.kwargs.format.values;
+const ACCEPTED = VOCABULARY.xref.enscribe_attributes.kwargs.format.values;
 
 const render = (src) => {
   const file = buildEnscribePipeline({}).processSync(src);
@@ -35,11 +35,11 @@ const render = (src) => {
 };
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The text of the link to `id`: the one written without `data-ref-format` (`plain`), or the one
- *  with `data-ref-format="number"` (`number`). Exactly one of each is expected. */
+/** The text of the link to `id`: the one written without `data-xref-format` (`plain`), or the one
+ *  with `data-xref-format="number"` (`number`). Exactly one of each is expected. */
 function linkText(html, id, which) {
-  const attrs = which === 'number' ? ' data-ref-format="number"' : '';
-  const all = [...html.matchAll(new RegExp(`<a href="#${escapeRe(id)}" class="ref"${escapeRe(attrs)}>([^<]*)</a>`, 'g'))];
+  const attrs = which === 'number' ? ' data-xref-format="number"' : '';
+  const all = [...html.matchAll(new RegExp(`<a href="#${escapeRe(id)}" class="xref"${escapeRe(attrs)}>([^<]*)</a>`, 'g'))];
   assert.equal(all.length, 1, `exactly one ${which} link to #${id} (found ${all.length})`);
   return all[0][1];
 }
@@ -50,11 +50,11 @@ function checkKinds(html, cases, where) {
   for (const { id, word, num } of cases) {
     const plain = linkText(html, id, 'plain');
     const bare = linkText(html, id, 'number');
-    assert.equal(plain, `${word} ${num}`, `${where}: <ref @${id}> reads "${word} ${num}" (unchanged)`);
-    assert.equal(bare, num, `${where}: <ref @${id} format=number> reads "${num}", the default text without its word`);
+    assert.equal(plain, `${word} ${num}`, `${where}: <xref @${id}> reads "${word} ${num}" (unchanged)`);
+    assert.equal(bare, num, `${where}: <xref @${id} format=number> reads "${num}", the default text without its word`);
   }
 }
-const refLines = (cases) => cases.map(({ id }) => `R <ref @${id}> / <ref @${id} format=number>.`).join('\n\n');
+const xrefLines = (cases) => cases.map(({ id }) => `R <xref @${id}> / <xref @${id} format=number>.`).join('\n\n');
 
 function theSentenceOf540() {
   // ── 1. The sentence of #540 ─────────────────────────────────────────────────────────────
@@ -63,15 +63,15 @@ function theSentenceOf540() {
       '<$$ #eqn:x | a = b $$>', '',
       '<fig #fig:f src=x.png | A figure.>', '',
       '<section #sec:m | Methods>', '',
-      'See <ref @eqn:x>, Equation <ref @eqn:x format=number>, <ref @fig:f>, and Section <ref @sec:m>.', '',
+      'See <xref @eqn:x>, Equation <xref @eqn:x format=number>, <xref @fig:f>, and Section <xref @sec:m>.', '',
     ].join('\n'));
-    assert.ok(html.includes('Equation <a href="#eqn:x" class="ref" data-ref-format="number">1</a>'),
-      '#540: "Equation <ref @eqn:x format=number>" reads "Equation 1"');
-    assert.ok(html.includes('See <a href="#eqn:x" class="ref">equation 1</a>'), 'a reference without format is unchanged');
-    assert.ok(html.includes('<a href="#fig:f" class="ref">figure 1</a>'), 'a figure reference without format is unchanged');
-    assert.ok(html.includes('Section <a href="#sec:m" class="ref">Methods</a>'), 'a section reference without format is unchanged');
-    assert.deepEqual(messages.filter((m) => m.source === 'ref').map(String), [], 'no ref warning');
-    console.log('PASS: #540 — "Equation <ref @eqn:x format=number>" reads "Equation 1"; references without format are unchanged');
+    assert.ok(html.includes('Equation <a href="#eqn:x" class="xref" data-xref-format="number">1</a>'),
+      '#540: "Equation <xref @eqn:x format=number>" reads "Equation 1"');
+    assert.ok(html.includes('See <a href="#eqn:x" class="xref">equation 1</a>'), 'a reference without format is unchanged');
+    assert.ok(html.includes('<a href="#fig:f" class="xref">figure 1</a>'), 'a figure reference without format is unchanged');
+    assert.ok(html.includes('Section <a href="#sec:m" class="xref">Methods</a>'), 'a section reference without format is unchanged');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'no ref warning');
+    console.log('PASS: #540 — "Equation <xref @eqn:x format=number>" reads "Equation 1"; references without format are unchanged');
   }
 }
 
@@ -99,10 +99,10 @@ function everyKindPrintsItsNumberAlone() {
       '<section #sec:s | Targets>', '',
       ...cases.filter((c) => c.src).flatMap((c) => [c.src, '']),
       '<section | References>', '',
-      refLines(cases), '',
+      xrefLines(cases), '',
     ].join('\n'));
     checkKinds(html, cases, 'article');
-    assert.deepEqual(messages.filter((m) => m.source === 'ref').map(String), [], 'article: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'article: no ref warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in an article, every kind (${cases.length} targets): the default text without its word`);
   }
@@ -130,12 +130,12 @@ function everyKindPrintsItsNumberAlone() {
       '<$$ #eqn:x | a = b $$>', '',
       '<theorem #thm:t | A theorem.>', '',
       'Text.<note #note:n | The second note.>', '',
-      refLines(cases), '',
+      xrefLines(cases), '',
       '<appendix #app:a | Notation>', '',
       '<section #sec:app | Symbols>', '',
     ].join('\n'));
     checkKinds(html, cases, 'book');
-    assert.deepEqual(messages.filter((m) => m.source === 'ref').map(String), [], 'book: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'book: no ref warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in a book (${cases.length} targets): 2.1, A, A.1 and the book-wide note count`);
   }
@@ -146,7 +146,7 @@ function everyKindPrintsItsNumberAlone() {
       '<config number-sections />', '',
       '<part #part:one | Part One>', '',
       '<chapter #chapter:one | First>', '',
-      'R <ref @part:one> / <ref @part:one format=number>.', '',
+      'R <xref @part:one> / <xref @part:one format=number>.', '',
     ].join('\n'));
     const plain = linkText(html, 'part:one', 'plain');
     assert.match(plain, /^part \S+$/, 'a part reads "part N"');
@@ -168,120 +168,120 @@ function aTargetWithNoNumber() {
       '<section #sec:m | Methods>', '',
       '<fig #fig:un -numbered src=x.png | An unnumbered figure.>', '',
       '<``` python #code:hello | print(1) ```>', '',
-      'A <ref @sec:m> / Section <ref @sec:m format=number>.', '',
-      'B <ref @fig:un> / <ref @fig:un format=number>.', '',
-      'C <ref @code:hello> / Listing <ref @code:hello format=number>.', '',
-      'D <ref @sec:m format=number> again.', '',
+      'A <xref @sec:m> / Section <xref @sec:m format=number>.', '',
+      'B <xref @fig:un> / <xref @fig:un format=number>.', '',
+      'C <xref @code:hello> / Listing <xref @code:hello format=number>.', '',
+      'D <xref @sec:m format=number> again.', '',
     ].join('\n'));
-    // What <ref> prints today: the section's title, the label's tail. format=number changes nothing.
+    // What <xref> prints today: the section's title, the label's tail. format=number changes nothing.
     assert.equal(linkText(html, 'sec:m', 'plain'), 'Methods');
     assert.equal(linkText(html, 'fig:un', 'plain'), 'un');
     assert.equal(linkText(html, 'code:hello', 'plain'), 'hello');
     assert.equal(linkText(html, 'fig:un', 'number'), 'un', 'an unnumbered float prints its label tail under format=number');
     assert.equal(linkText(html, 'code:hello', 'number'), 'hello', 'a code listing prints its label tail under format=number');
-    assert.equal((html.match(/<a href="#sec:m" class="ref" data-ref-format="number">Methods<\/a>/g) ?? []).length, 2,
+    assert.equal((html.match(/<a href="#sec:m" class="xref" data-xref-format="number">Methods<\/a>/g) ?? []).length, 2,
       'an unnumbered section prints its title under format=number (twice written, twice printed)');
-    const noNumber = rule(messages, 'ref:no-number');
-    assert.equal(noNumber.length, 4, 'one ref:no-number per reference that asks a number of a target with none (the plain ones do not warn)');
+    const noNumber = rule(messages, 'xref:no-number');
+    assert.equal(noNumber.length, 4, 'one xref:no-number per reference that asks a number of a target with none (the plain ones do not warn)');
     for (const id of ['sec:m', 'fig:un', 'code:hello']) {
       assert.ok(noNumber.some((m) => m.reason.includes(id)), `the warning names ${id}`);
     }
     assert.ok(noNumber.every((m) => m.line != null), 'each warning carries the reference\'s position');
-    assert.ok(!html.includes('ref-error'), 'no flag in the document: the link works and points at the right target');
-    console.log('PASS: #540 — an unnumbered target prints what <ref> prints today; one ref:no-number per reference, on the stream only');
+    assert.ok(!html.includes('xref-error'), 'no flag in the document: the link works and points at the right target');
+    console.log('PASS: #540 — an unnumbered target prints what <xref> prints today; one xref:no-number per reference, on the stream only');
   }
 }
 
 function aValueThatIsNotAccepted() {
   // ── 4. A value that is not accepted ─────────────────────────────────────────────────────
   {
-    assert.deepEqual(ACCEPTED, ['number', 'default'], 'ref.md declares the built values, number and default (premise)');
+    assert.deepEqual(ACCEPTED, ['number', 'default'], 'xref.md declares the built values, number and default (premise)');
     for (const bad of ['numbr', 'Number', 'name', 'full', 'label-only', '""']) {
-      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <ref @eqn:x format=${bad}>.\n`);
+      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${bad}>.\n`);
       const shown = bad === '""' ? '' : bad;
-      assert.ok(html.includes('Equation <a href="#eqn:x" class="ref">equation 1</a>'),
-        `format=${bad}: the default text, and no data-ref-format in the page, as if no format were written`);
-      const invalid = rule(messages, 'ref:invalid-format');
-      assert.equal(invalid.length, 1, `format=${bad}: exactly one ref:invalid-format`);
+      assert.ok(html.includes('Equation <a href="#eqn:x" class="xref">equation 1</a>'),
+        `format=${bad}: the default text, and no data-xref-format in the page, as if no format were written`);
+      const invalid = rule(messages, 'xref:invalid-format');
+      assert.equal(invalid.length, 1, `format=${bad}: exactly one xref:invalid-format`);
       assert.ok(invalid[0].reason.includes(`format="${shown}"`), `format=${bad}: the warning names the kwarg and the value`);
       assert.ok(invalid[0].reason.includes(`expected ${ACCEPTED.join(', ')}`), `format=${bad}: the warning names the accepted values, read from the vocabulary`);
       assert.ok(invalid[0].reason.includes('the default applies'), `format=${bad}: the warning says the default applies`);
       assert.ok(invalid[0].line != null, `format=${bad}: the warning carries the reference's position`);
     }
     for (const good of ACCEPTED) {
-      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <ref @eqn:x format=${good}>.\n`);
-      assert.equal(rule(messages, 'ref:invalid-format').length, 0, `format=${good} is accepted: no warning`);
-      assert.ok(html.includes(`data-ref-format="${good}"`), `format=${good} is written as data-ref-format`);
+      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${good}>.\n`);
+      assert.equal(rule(messages, 'xref:invalid-format').length, 0, `format=${good} is accepted: no warning`);
+      assert.ok(html.includes(`data-xref-format="${good}"`), `format=${good} is written as data-xref-format`);
     }
-    // The node keeps the authored kwarg: the resolver replaces the <ref> with a marker and does not
+    // The node keeps the authored kwarg: the resolver replaces the <xref> with a marker and does not
     // rewrite the author's node (the serializers write the author's source back from it).
     {
       const file = { data: {}, message() {} };
       const registry = ensureRegistry(file);
       registry.assign('equation', 'eqn:x', { numbered: true, data: {} });
       registry.numberRegistry();
-      const ref = { ...makeTag('ref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
+      const ref = { ...makeTag('xref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
       const tree = { type: 'root', children: [{ type: 'paragraph', children: [ref] }] };
-      enscribeRefResolution()(tree, file);
+      enscribeXrefResolution()(tree, file);
       assert.deepEqual(ref.kwargs, { format: 'numbr' }, 'the authored node keeps format=numbr');
       const marker = tree.children[0].children[0];
-      assert.equal(marker.tagname, '__ref-marker');
-      assert.equal(marker.kwargs.refFormat, null, 'the marker carries no format for a value that is not accepted');
+      assert.equal(marker.tagname, '__xref-marker');
+      assert.equal(marker.kwargs.xrefFormat, null, 'the marker carries no format for a value that is not accepted');
       assert.equal(marker.kwargs.text, 'equation 1', 'the marker carries the default text');
     }
-    console.log(`PASS: #540 — a value that is not accepted (the reserved name / full / label-only included): one ref:invalid-format, the default text, no data-ref-format; the node keeps the kwarg`);
+    console.log(`PASS: #540 — a value that is not accepted (the reserved name / full / label-only included): one xref:invalid-format, the default text, no data-xref-format; the node keeps the kwarg`);
   }
 }
 
 function linkOffAndAMissingTarget() {
   // ── 5. -link, and a missing target ──────────────────────────────────────────────────────
   {
-    const { html, messages } = render('<$$ #eqn:x | a = b $$>\n\nEquation <ref @eqn:x format=number -link>.\n');
-    assert.ok(html.includes('Equation <ref data-ref-format="number">1</ref>'), '-link with format=number: the number alone, in a <ref> with no href');
-    assert.deepEqual(messages.filter((m) => m.source === 'ref').map(String), [], '-link: no ref warning');
+    const { html, messages } = render('<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=number -link>.\n');
+    assert.ok(html.includes('Equation <xref data-xref-format="number">1</xref>'), '-link with format=number: the number alone, in a <xref> with no href');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no ref warning');
   }
   {
-    const { html, messages } = render('Equation <ref @eqn:missing format=number>.\n');
-    assert.ok(html.includes('<a href="#eqn:missing" class="ref-error">??ref: eqn:missing??</a>'), 'a missing target keeps its error marker');
-    assert.equal(rule(messages, 'ref:target-not-found').length, 1, 'a missing target keeps its warning');
-    assert.equal(rule(messages, 'ref:no-number').length + rule(messages, 'ref:invalid-format').length, 0, 'and gets no format warning');
+    const { html, messages } = render('Equation <xref @eqn:missing format=number>.\n');
+    assert.ok(html.includes('<a href="#eqn:missing" class="xref-error">??xref: eqn:missing??</a>'), 'a missing target keeps its error marker');
+    assert.equal(rule(messages, 'xref:target-not-found').length, 1, 'a missing target keeps its warning');
+    assert.equal(rule(messages, 'xref:no-number').length + rule(messages, 'xref:invalid-format').length, 0, 'and gets no format warning');
   }
   {
     // The value is checked before the target is looked up: two mistakes, two warnings.
-    const { messages } = render('Equation <ref @eqn:missing format=numbr>.\n');
-    assert.equal(rule(messages, 'ref:invalid-format').length, 1, 'a value that is not accepted is reported even when the target is missing');
-    assert.equal(rule(messages, 'ref:target-not-found').length, 1, 'and the missing target is reported too');
+    const { messages } = render('Equation <xref @eqn:missing format=numbr>.\n');
+    assert.equal(rule(messages, 'xref:invalid-format').length, 1, 'a value that is not accepted is reported even when the target is missing');
+    assert.equal(rule(messages, 'xref:target-not-found').length, 1, 'and the missing target is reported too');
   }
-  console.log('PASS: #540 — format=number with -link prints the number in a <ref>; a missing target is unchanged');
+  console.log('PASS: #540 — format=number with -link prints the number in a <xref>; a missing target is unchanged');
 }
 
 function theWordsAnExportWrites() {
-  // ── 6. the words of a <ref>, outside the render (#536) ──────────────────────────────────
+  // ── 6. the words of a <xref>, outside the render (#536) ──────────────────────────────────
   // The Pandoc export writes a reference as a link holding the words the render prints for it. It
   // reads them from the one place they are made, given the render's registry and settings, for the
-  // <ref> nodes of the canonical tree: they are the words on the page, whatever the format and the
+  // <xref> nodes of the canonical tree: they are the words on the page, whatever the format and the
   // word set in <config>, and nothing for a target that does not exist.
   const src = [
-    '<config ref-prefix-eqn="Eq." />', '',
+    '<config xref-prefix-eqn="Eq." />', '',
     '<section #sec:intro | Intro>', '',
     '<$$ #eqn:x | a = b $$>', '',
     '<fig #fig:a src=a.png | A figure.>', '',
-    'See <ref @eqn:x>, <ref @fig:a format=number>, <ref @sec:intro> and <ref @eqn:missing>.', '',
+    'See <xref @eqn:x>, <xref @fig:a format=number>, <xref @sec:intro> and <xref @eqn:missing>.', '',
   ].join('\n');
   const file = buildEnscribePipeline({}).processSync(src);
   const html = String(file);
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
   const refs = [];
-  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'ref') refs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
+  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'xref') refs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
   assert.equal(refs.length, 4, 'the canonical tree holds the four references');
   const words = refs.map((r) => referenceText(r, registry, config));
   assert.deepEqual(words.slice(0, 2), [linkText(html, 'eqn:x', 'plain'), linkText(html, 'fig:a', 'number')],
     'the words of a reference are the words on the page, with the word <config> sets and with format=number');
-  assert.equal(words[0], 'Eq. 1', 'ref-prefix-eqn sets the word');
+  assert.equal(words[0], 'Eq. 1', 'xref-prefix-eqn sets the word');
   assert.equal(words[2], 'Intro', 'a section with no number prints its title, as on the page');
   assert.equal(words[3], null, 'a reference to an id that does not exist has no words');
-  console.log('PASS: #536 — referenceText gives the words the render prints for a <ref> of the canonical tree, and nothing for a missing target');
+  console.log('PASS: #536 — referenceText gives the words the render prints for a <xref> of the canonical tree, and nothing for a missing target');
 }
 
 // Each behaviour is its own function, so a red run can name each one that fails.

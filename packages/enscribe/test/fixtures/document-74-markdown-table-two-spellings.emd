@@ -14,7 +14,7 @@ every cell reads the same way in both tables.
 | Emphasis            | *stressed* and **strong**              |
 | Inline code         | `f(x)`                                 |
 | Inline math         | $E = mc^2$                             |
-| Reference           | see <ref @sec:two-spellings>           |
+| Reference           | see <xref @sec:two-spellings>           |
 | A tag, long form    | <b>bold</b>                            |
 | A tag, escaped pipe | <i \| italic>                          |
 | A literal pipe      | a \| b                                 |
@@ -26,7 +26,7 @@ every cell reads the same way in both tables.
 | Emphasis            | *stressed* and **strong**              |
 | Inline code         | `f(x)`                                 |
 | Inline math         | $E = mc^2$                             |
-| Reference           | see <ref @sec:two-spellings>           |
+| Reference           | see <xref @sec:two-spellings>           |
 | A tag, long form    | <b>bold</b>                            |
 | A tag, escaped pipe | <i \| italic>                          |
 | A literal pipe      | a \| b                                 |

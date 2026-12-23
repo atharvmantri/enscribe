@@ -770,7 +770,7 @@ function bindRouteNav(root, route, onNav) {
  * same chapter (the parity gate). Routing (#209): an empty/root hash lands on the COVER
  * (book-title hero + lede, the live counterpart of P1's `index.html`); a `#stem` hash is a
  * chapter route; a `#anchor` hash routes to the chapter that owns the anchor and scrolls to
- * it. A cross-chapter `<ref>` carries its owning chapter's address. Every view carries a
+ * it. A cross-chapter `<xref>` carries its owning chapter's address. Every view carries a
  * return-to-cover masthead (the book title) → the cover route, so a chapter round-trips to
  * the cover exactly as a P1 chapter page round-trips to `index.html`.
  *
@@ -1328,7 +1328,7 @@ function masterType(proc, source) {
  *   of the page `slug` starts with; `finish`: its rendered HTML with the references to other pages resolved
  */
 function siteLinks({ seedRegistry, idToOwner, pageOf }) {
-  // A `<ref>` whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an intra-page or
+  // A `<xref>` whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an intra-page or
   // same-book-chapter ref stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book chapter
   // switches). Reuses rewriteCrossPageHrefs, the browser-safe string rewriter the static build uses.
   const pageSlugOfOwner = (owner) => String(owner).split('::')[0];
@@ -1338,7 +1338,7 @@ function siteLinks({ seedRegistry, idToOwner, pageOf }) {
   };
   // The authored `<a {slug}>` LINK (#318): the engine resolves the `<a data-page-slug>` markers IN-TREE at render time
   // (resolvePageSlugLinksInTree), the SAME mechanism the static build uses. A missing slug DEGRADES (the engine
-  // drops the href + flags `ref-error`, the label stays) with a console warning; a derived (un-pinned) slug warns.
+  // drops the href + flags `xref-error`, the label stays) with a console warning; a derived (un-pinned) slug warns.
   const warn = (m) => { if (typeof console !== 'undefined' && console.warn) console.warn(`enscribe website: ${m}`); };
   const linkFrom = (currentSlug) => (slug, { empty }) => {
     const page = pageOf(slug);
@@ -1486,7 +1486,7 @@ function resolveWebsitePageAssets(container, pageSrcDir) {
   // authored. Covers EVERY page-relative content reference the copy side (pageDirAssets) moves per-folder —
   // a figure `<img src>`, a `<source src>`, a local `<a href>` download, an inline-SVG `<image>/<use href>`
   // — so the live content matches the static per-page-dir layout (#352). `?`/`#` are skipped so a content
-  // cross-page `<ref>` (`?page=owner#x`) and an in-page anchor stay base-agnostic (never a document `<base>`).
+  // cross-page `<xref>` (`?page=owner#x`) and an in-page anchor stay base-agnostic (never a document `<base>`).
   const NON_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|[#?]|@)/i;
   for (const el of container.querySelectorAll('[src], [href]')) {
     for (const attr of ['src', 'href']) {
@@ -1653,7 +1653,7 @@ function pageMasterName(pageSrc) {
  * Composition is the SHARED browser-pure core composeSiteRegistry (#300/#320 — the SAME core the static
  * build calls): Pass 1 harvests the S1 nav model (the page list), then each external page is fetched FRESH
  * (base-relative) and numbered in its OWN native scope, merged into ONE site cross-ref registry — a book
- * page keeps BOOK numbering ("figure 2.1"), an article its own — so a cross-page `<ref>` resolves to the
+ * page keeps BOOK numbering ("figure 2.1"), an article its own — so a cross-page `<xref>` resolves to the
  * target's native number, its href rewritten to `?page=owner#anchor`. (The page-scope flatten that once
  * assembled every page under a synthetic `<book>` was DELETED by #320; there is no flatten.)
  *
@@ -1957,7 +1957,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     currentBook = null;
     if (!pd.isBook) return renderArticleInto(pd);
     // A book page is the same live book that stands alone, with what a site adds: the numbers of its other pages
-    // (the read-through SEED, so an OUTBOUND cross-page `<ref>` resolves to the target's native number), its authored
+    // (the read-through SEED, so an OUTBOUND cross-page `<xref>` resolves to the target's native number), its authored
     // `<a {slug}>` links (#318), and the interstitial (#433) that joins the last chapter. It is assembled and
     // numbered here on a FRESH tree, not Phase 1's. Its links are fully qualified, `?page=<slug>&chapter=…`.
     const src = pd.resolved.sourcePath;

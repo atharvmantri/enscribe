@@ -71,23 +71,23 @@ export function run() {
   }
   assert.ok(gearCount > 0, 'at least one gear control exists (the #445 tier is not empty).');
 
-  // The ref-prefix-* wildcard is documented once, as a pattern (it is not a fixed key).
+  // The xref-prefix-* wildcard is documented once, as a pattern (it is not a fixed key).
   assert.ok(
-    CONFIG_WILDCARD_DOC && /^ref-prefix-/.test(CONFIG_WILDCARD_DOC.pattern),
-    'CONFIG_WILDCARD_DOC must document the ref-prefix-* wildcard pattern.',
+    CONFIG_WILDCARD_DOC && /^xref-prefix-/.test(CONFIG_WILDCARD_DOC.pattern),
+    'CONFIG_WILDCARD_DOC must document the xref-prefix-* wildcard pattern.',
   );
   assert.ok(
     !docByKey.has(CONFIG_WILDCARD_DOC.pattern),
-    'the ref-prefix-* wildcard must be documented as a pattern, not a fixed CONFIG_OPTIONS_DOC key.',
+    'the xref-prefix-* wildcard must be documented as a pattern, not a fixed CONFIG_OPTIONS_DOC key.',
   );
   // The wildcard's family must be a real family — buildConfigOptionsEmd only emits the wildcard row when
   // its family matches a CONFIG_FAMILIES entry, so an unknown family drops it silently from the grid.
   assert.ok(
     CONFIG_FAMILIES.includes(CONFIG_WILDCARD_DOC.family),
-    `the ref-prefix-* wildcard has unknown family '${CONFIG_WILDCARD_DOC.family}' — it would be dropped from the grid.`,
+    `the xref-prefix-* wildcard has unknown family '${CONFIG_WILDCARD_DOC.family}' — it would be dropped from the grid.`,
   );
 
-  console.log(`PASS: config-options-doc — ${CONFIG_OPTIONS_DOC.length} options in lockstep with CONFIG_KWARGS + the ref-prefix-* pattern`);
+  console.log(`PASS: config-options-doc — ${CONFIG_OPTIONS_DOC.length} options in lockstep with CONFIG_KWARGS + the xref-prefix-* pattern`);
 
   // ── #836: a boolean key takes true or false, on the docs page and in the gear ──────────────────
   // The numbering keys' `labeled` (#499) is retired: accepted and no setting, so neither surface

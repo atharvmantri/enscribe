@@ -19,7 +19,7 @@ export function run() {
 
   // --- config node → known settings extracted ---
   // Uses kwargs that are actually consumed by downstream plugins
-  // (citation-style, number-equations, ref-prefix-*) so the
+  // (citation-style, number-equations, xref-prefix-*) so the
   // AUD-13 validation pass (post-2026-05-25) accepts them.
   {
     const tree = {
@@ -28,7 +28,7 @@ export function run() {
         {
           type: 'enscribeTag',
           tagname: 'config',
-          kwargs: { 'citation-style': 'apa', 'ref-prefix-eqn': 'Eq.' },
+          kwargs: { 'citation-style': 'apa', 'xref-prefix-eqn': 'Eq.' },
           content: null,
         },
       ],
@@ -36,7 +36,7 @@ export function run() {
     const file = { data: {} };
     enscribeConfigDiscovery()(tree, file);
     assert.equal(file.data.enscribeConfig.get('citation-style'), 'apa');
-    assert.equal(file.data.enscribeConfig.get('ref-prefix-eqn'), 'Eq.');
+    assert.equal(file.data.enscribeConfig.get('xref-prefix-eqn'), 'Eq.');
     console.log('PASS: config-discovery extracts known kwargs from config node');
   }
 
@@ -76,7 +76,7 @@ export function run() {
             {
               type: 'enscribeTag',
               tagname: 'config',
-              kwargs: { 'ref-prefix-fig': 'Fig.' },
+              kwargs: { 'xref-prefix-fig': 'Fig.' },
               content: null,
             },
           ],
@@ -85,7 +85,7 @@ export function run() {
     };
     const file = { data: {} };
     enscribeConfigDiscovery()(tree, file);
-    assert.equal(file.data.enscribeConfig.get('ref-prefix-fig'), 'Fig.',
+    assert.equal(file.data.enscribeConfig.get('xref-prefix-fig'), 'Fig.',
       'nested <config> inside <section>.content is now discovered (PG-9 fix)');
     console.log('PASS: config-discovery recursively finds nested <config> blocks (PG-9)');
   }
@@ -161,7 +161,7 @@ export function run() {
     const good = runOn({
       'strict-mode': 'sigil', 'toc-depth': '2', 'number-sections': 'true',
       'citation-style': 'apa', 'toc-title': 'Table of Contents',
-      'toc-expand': 'all', 'note-position': 'margin', 'ref-prefix-eqn': 'Eq.',
+      'toc-expand': 'all', 'note-position': 'margin', 'xref-prefix-eqn': 'Eq.',
       'theme-variant': 'dark', // #398: the document-tier variant default
     });
     assert.equal(good.messages.length, 0, 'acceptable values warn nothing');

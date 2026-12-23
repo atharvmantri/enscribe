@@ -12,14 +12,14 @@ in the box's PRIVATE figure registry, so it is "Figure 1" even though a
 document figure already exists — the document counter is untouched:
 
 <minipage #mp:numbering +numbered caption="A sealed box with a private figure" |
-The inner figure resolves within the box: <ref @fig:inner>.
+The inner figure resolves within the box: <xref @fig:inner>.
 
 <fig #fig:inner src=inner.png | An inner figure, numbered privately.>
 >
 
-The document figure is <ref @fig:doc>. An inbound reference to the box's
+The document figure is <xref @fig:doc>. An inbound reference to the box's
 inner figure does not resolve — the body's labels never entered the
-document registry, so it is a normal not-found ref-error: <ref @fig:inner>.
+document registry, so it is a normal not-found xref-error: <xref @fig:inner>.
 
 <section | Cross-referencing minipages>
 
@@ -31,7 +31,7 @@ alongside another's:
 
 <minipage #mp:b +numbered caption="The second box" | Second sealed box.>
 
-The boxes are <ref @mp:a> and <ref @mp:b>.
+The boxes are <xref @mp:a> and <xref @mp:b>.
 
 <section | Box-local footnotes>
 

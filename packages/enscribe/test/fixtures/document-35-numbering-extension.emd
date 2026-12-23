@@ -30,13 +30,13 @@ element itself ("Theorem 1.") is deferred to slice 3b (frameable build).
 
 <section | Cross-references>
 
-Cross-referencing the shared theorem counter: <ref @thm:pyth> is the
-first (Theorem 1), <ref @lem:zorn> is the second (Lemma 2),
-<ref @cor:odd> is the third (Corollary 3), <ref @prop:cs> is the fourth
+Cross-referencing the shared theorem counter: <xref @thm:pyth> is the
+first (Theorem 1), <xref @lem:zorn> is the second (Lemma 2),
+<xref @cor:odd> is the third (Corollary 3), <xref @prop:cs> is the fourth
 (Proposition 4). The shared counter runs across all four propositional
 types.
 
-<ref @def:group> and <ref @ex:integers> each start their own counters
+<xref @def:group> and <xref @ex:integers> each start their own counters
 (Definition 1, Example 1 — independent of the theorem counter).
 
 <section | Math environments — equation counter>
@@ -56,5 +56,5 @@ f(x) &=& x^2 \\
 g(x) &=& 2x
 </eqnarray>
 
-The above are equations 1 and 2. Reference to <ref @eqn:pyth> resolves
+The above are equations 1 and 2. Reference to <xref @eqn:pyth> resolves
 to "equation 1".

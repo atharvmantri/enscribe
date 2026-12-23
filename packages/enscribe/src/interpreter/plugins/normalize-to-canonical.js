@@ -1107,7 +1107,7 @@ function liftConfigKwargs(node, file) {
       const liveKeys = [...CONFIG_KWARGS.keys()];
       file?.message?.(
         `<config> received unknown kwarg '${key}'. Accepted <config> kwargs: ` +
-        `${liveKeys.join(', ')}, or any starting with ref-prefix-.`,
+        `${liveKeys.join(', ')}, or any starting with xref-prefix-.`,
         node,
         'normalize-to-canonical:unknown-config-kwarg',
       );
@@ -1227,7 +1227,7 @@ const NORMALIZATIONS = [
   //
   // Rewrite an authored alias tagname (TAGNAME_ALIASES, defined above) to its canonical
   // eHTML name at the gate, so all downstream tagname-keyed lookups (NUMBERED_TAGNAMES, the
-  // handler dispatch, ref-resolution prefixes, JATS export, lift) see the single canonical
+  // handler dispatch, xref-resolution prefixes, JATS export, lift) see the single canonical
   // name. Two families today: `figure → fig` (Phase 3 slice 3b, 2026-05-28; DESIGN.md
   // §"Frameable elements") and `math → display-math` (#466 — the canonical element cannot be
   // named `math`, the reserved MathML tag). Each also has a defensive `shorthand_expansions`

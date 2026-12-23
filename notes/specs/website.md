@@ -48,7 +48,7 @@ harvested number with no scope re-prefixing, so a book target keeps `2.1` and an
 a page's own lists and the signs beside its headings are not: they stay on their page, also when another page's author
 gave a heading the same id.
 
-> **The effect (the rebuild check).** A cross-page `<ref>` resolves to its target's **native**
+> **The effect (the rebuild check).** A cross-page `<xref>` resolves to its target's **native**
 > number and links to the page (or book chapter-page) that owns it, in **all four directions**:
 >
 > - article → article: the target renders `figure 1` (article-native); the ref shows `figure 1`.
@@ -65,7 +65,7 @@ regardless of which page it sits on.
 > read-through seed, so its *outbound* cross-page refs resolve) — and the engine's `runSync`
 > **mutates the tree in place**. So each phase MUST assemble a **fresh** tree from the page's (cached)
 > children; the two phases must never share one tree. Sharing it bakes Phase 1's results — including
-> its *unresolved* cross-page refs (Phase 1 runs with no seed) — into Phase 2, so a cross-page `<ref>`
+> its *unresolved* cross-page refs (Phase 1 runs with no seed) — into Phase 2, so a cross-page `<xref>`
 > renders as an unresolved marker even though the seed would have resolved it. A re-implementation must
 > not "optimize away" the double assembly. A page rendered from **source** gets this for free (each
 > phase re-parses it — the static build from disk, the live path from the cached source); a **book**
@@ -88,7 +88,7 @@ both load-bearing — a re-implementation must not reintroduce flattening:
    page's native scope precisely because each page is numbered on its own, before merging.
 2. **A page-isolated render cannot resolve cross-page references.** The failure mode that motivates the
    merged registry: rendering each page as a wholly separate pass (no shared registry) leaves a
-   cross-page `<ref>` with nothing to resolve against — it renders as an unresolved-reference marker.
+   cross-page `<xref>` with nothing to resolve against — it renders as an unresolved-reference marker.
    The merged site registry + the read-through is what gives every page a view of every other page's
    anchors.
 
@@ -238,8 +238,8 @@ resolves each marker against the site's slug → page map:
 - a link to a **derived** (un-pinned) slug also resolves, but **warns** — a derived slug is
   title-coupled, so a title rename would silently break the link;
 - a **broken** slug (no page has it) **degrades, text-preserving**: the authored label text stays, the
-  live href is dropped, and the link is flagged with the unresolved-link marker (the `ref-error`
-  styling shared with an unresolved `<ref>`). A warning naming the slug is emitted; the **build
+  live href is dropped, and the link is flagged with the unresolved-link marker (the `xref-error`
+  styling shared with an unresolved `<xref>`). A warning naming the slug is emitted; the **build
   completes** — a broken authored link never throws.
 
 The `<a {slug}>` form, the slug-source tiers, and the degrade marker are owned by
@@ -320,7 +320,7 @@ and never halt rendering. The one boundary is structural rather than content: a 
 - **The composition fork is now CLOSED.** The live SPA composes through the *same* engine as the static
   build — `composeSiteRegistry` (the live #300, step 2 — #314/#324): it fetches each page's source (and
   a book page's chapter children), numbers every page in its **native** scope, and resolves cross-page
-  `<ref>`s off the one merged registry. Nothing flattens; a book page keeps **book** numbering
+  `<xref>`s off the one merged registry. Nothing flattens; a book page keeps **book** numbering
   (`figure 2.1`), the composition's observable signature. Page **identity** converged too — the live
   path now loads page sources, so it resolves the pinned/derived slug (tiers 1–2), not just the nav-tier
   slug. The old page-scope `buildWebsiteTree` / `isWebsiteAssembly` assembly is **gone**: the
@@ -333,8 +333,8 @@ and never halt rendering. The one boundary is structural rather than content: a 
   (`resolvePageSlugLinksInTree`) the compiler runs over the in-memory tree just before stringify, when the
   website builder injects a resolver on `file.data` (`ENSCRIBE_PAGE_LINK_RESOLVER`). So ONE mechanism serves
   static and live — the URL scheme (`.html` path vs `?page=` route) is the injected resolver's, the same
-  scheme-hook seam as the cross-page `<ref>` rewriter. This removed the HTML re-parser the old string-pass
-  needed (parse5 was a browser-bundle hazard, #25) from the slug-link path entirely; cross-page `<ref>`s — a
+  scheme-hook seam as the cross-page `<xref>` rewriter. This removed the HTML re-parser the old string-pass
+  needed (parse5 was a browser-bundle hazard, #25) from the slug-link path entirely; cross-page `<xref>`s — a
   *different*, string-only resolver (`rewriteCrossPageHrefs`) — already resolve live, in every direction.
 - **The live edit surface is uniform across page types.** A page is rendered while editing as it is for reading:
   with the site's numbers, references and links, and its included files (#718). An article page is edited as one

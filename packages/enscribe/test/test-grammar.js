@@ -249,8 +249,8 @@ function p(src) {
 
 {
   // : is allowed mid-identifier (atRef values, per spec)
-  const n = p('<ref @fig:body-cross-section>')
-  assert.equal(n.tagname, 'ref')
+  const n = p('<xref @fig:body-cross-section>')
+  assert.equal(n.tagname, 'xref')
   assert.deepEqual(n.atRefs, ['fig:body-cross-section'])
   assert.equal(n.id, null)
   console.log('PASS grammar: colon in atRef value @fig:body-cross-section')
@@ -258,7 +258,7 @@ function p(src) {
 
 {
   // : and - together in an atRef
-  const n = p('<ref @sec:intro-background>')
+  const n = p('<xref @sec:intro-background>')
   assert.deepEqual(n.atRefs, ['sec:intro-background'])
   console.log('PASS grammar: colon and hyphen together in atRef')
 }

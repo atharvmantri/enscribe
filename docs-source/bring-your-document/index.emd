@@ -109,7 +109,7 @@ It prints the same lines, and writes:
 <author | Rae Ostrander>
 </meta>
 
-<config ref-prefix-fig=Figure ref-prefix-tab=Table ref-prefix-eqn=Equation ref-prefix-sec=Section ref-prefix-thm=Theorem ref-prefix-lem=Lemma ref-prefix-cor=Corollary ref-prefix-prop=Proposition ref-prefix-def=Definition ref-prefix-ex=Example ref-prefix-prf=Proof ref-prefix-rem=Remark ref-prefix-box=Box />
+<config xref-prefix-fig=Figure xref-prefix-tab=Table xref-prefix-eqn=Equation xref-prefix-sec=Section xref-prefix-thm=Theorem xref-prefix-lem=Lemma xref-prefix-cor=Corollary xref-prefix-prop=Proposition xref-prefix-def=Definition xref-prefix-ex=Example xref-prefix-prf=Proof xref-prefix-rem=Remark xref-prefix-box=Box />
 
 <sub-section #introduction | Introduction>
 
@@ -119,7 +119,7 @@ A small cup loses heat to the room at a rate set by how much hotter it is than t
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 $$>
 
-where <$k$> depends on the cup. <ref @eqn:cooling> has one free constant, and <ref @fig:curve> shows the curve it gives <cite see also @marsh2021>.
+where <$k$> depends on the cup. <xref @eqn:cooling> has one free constant, and <xref @fig:curve> shows the curve it gives <cite see also @marsh2021>.
 
 <fig #fig:curve src=cooling.png alt="The temperature of one cup over twenty minutes." | The temperature of one cup over twenty minutes.>
 
@@ -158,7 +158,7 @@ In what the import writes, the label is the equation's id, the references point 
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 $$>
 
-where <$k$> depends on the cup. Equation (<ref @eqn:cooling format=number>) has one free constant, and Figure <ref @fig:curve format=number> shows the curve it gives.
+where <$k$> depends on the cup. Equation (<xref @eqn:cooling format=number>) has one free constant, and Figure <xref @fig:curve format=number> shows the curve it gives.
 
 <fig #fig:curve>
 <``` .cell r options='curve, echo=FALSE, fig.cap="The temperature of one cup over twenty minutes."' |

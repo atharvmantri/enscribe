@@ -46,7 +46,7 @@ numbered does not.
 Every frameable element carries the identical attribute set:
 
 - **`id`** — cross-reference target. Optional; always carried through.
-  A `<ref @id>` elsewhere resolves to the element's number (or, for a
+  A `<xref @id>` elsewhere resolves to the element's number (or, for a
   target that is not numbered, its label tail).
 - **`title`** — optional title rendered at the top of the element.
 - **`caption`** — optional caption rendered at the foot of the element,
@@ -208,7 +208,7 @@ caption is a figure that holds its code, `<fig caption="…" | <code-block …>>
 caption, a border) *and* its numbered "Listing N." (a `listing` counter,
 cross-referenceable) are **future work** — the runnable-/numbered-listing design
 that also resolves #158's numbering question. The code handler registers code
-`numbered: false`, so `<ref @code:...>` resolves by label, not a number;
+`numbered: false`, so `<xref @code:...>` resolves by label, not a number;
 `interpreter.md` §3.7 records the exact change that would turn numbering on. Code
 is listed here because it is the frameable family's natural next member, not
 because the surface ships today.
@@ -371,7 +371,7 @@ counter):
 
 ```
 <frame #fig:setup | <caption | Experimental setup.>>
-… see <ref @fig:setup> …
+… see <xref @fig:setup> …
 ```
 
 ## Rendering and the build
@@ -433,7 +433,7 @@ These were the genuinely-undecided points; the #31 build resolved them:
   rich, two-form content: a `<title>` child tag, or a `title=` kwarg lifted to
   that child at the normalize-to-canonical gate. Same treatment the caption gets.
 - **A numbered `<aside>` gets its OWN counter** — the **`box`** series
-  ("Box N"), with config key `number-boxes` and ref-prefix `box`. It does *not*
+  ("Box N"), with config key `number-boxes` and xref-prefix `box`. It does *not*
   share the `figure` counter. An `<aside>` is numbered by the one rule
   (`interpreter.md` §3.7): a label, `+numbered`, or `number-boxes`. (Per-type callout numbering —
   "Note 1" / "Tip 1" — is deferred; a numbered aside counts in the single `box`

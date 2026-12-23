@@ -103,7 +103,7 @@ Compiles to eHTML <`<config>`>.
 discovery pass into the configuration registry; the element itself
 produces no output: it renders nothing, on the page or in an export.>
 
-The complete option reference: <ref @sec:config-options>.
+The complete option reference: <xref @sec:config-options>.
 
 <# #ag-date | <`<date>`> #>
 

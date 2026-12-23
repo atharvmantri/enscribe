@@ -15,10 +15,10 @@ The complete set of document-level <`<config>`> settings, grouped by concern —
 | `number-examples` | true \| false | those with a label | all | Whether to number examples: true numbers every example, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
 | `number-boxes` | true \| false | those with a label | all | Whether to number boxes (&lt;aside&gt;, the "Box N" count): true numbers every box, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
 | `number-minipages` | true \| false | those with a label | all | Whether to number minipages (their own "Minipage N" count): true numbers every minipage, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label. |
-| `number-sections` | true \| false | off | all | Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with &lt;config number-sections&gt;. A &lt;ref&gt; to an unnumbered heading shows its title. |
+| `number-sections` | true \| false | off | all | Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with &lt;config number-sections&gt;. A &lt;xref&gt; to an unnumbered heading shows its title. |
 | `number-depth` | a non-negative integer (heading level) | all levels | all | Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa. |
 | `counter-reset-scope` | none \| chapter \| section | chapter in a book whose chapters are numbered; none otherwise | all | Where float / equation / theorem counters reset. none = global; chapter = at each &lt;book-part&gt;; section = also at each outermost &lt;section&gt;. |
-| `ref-prefix-<type>` | any text (e.g. ref-prefix-fig = "Fig.") | the type’s built-in prefix | all | Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. ref-prefix-eqn, ref-prefix-tab), not a fixed key. |
+| `xref-prefix-<type>` | any text (e.g. xref-prefix-fig = "Fig.") | the type’s built-in prefix | all | Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. xref-prefix-eqn, xref-prefix-tab), not a fixed key. |
 </table>
 
 <b | Table of contents>

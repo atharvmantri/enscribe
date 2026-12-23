@@ -12,7 +12,7 @@ import { readFixture, renderHtmlFixture } from './ehtml-helpers.js';
 const lineOf = (name, text) => readFixture(name).split('\n').findIndex((line) => line.includes(text)) + 1;
 
 export function run() {
-  const box = /<div class="box">\s*<p>See <a href="#fig:cup" class="ref">figure 1<\/a>\.<\/p>\s*<\/div>/;
+  const box = /<div class="box">\s*<p>See <a href="#fig:cup" class="xref">figure 1<\/a>\.<\/p>\s*<\/div>/;
 
   const loose = renderHtmlFixture('loose.html');
   assert.match(loose.html, box, 'the box stays as written, and the reference inside it shows "figure 1"');

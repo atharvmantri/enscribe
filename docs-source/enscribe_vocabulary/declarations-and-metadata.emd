@@ -334,7 +334,7 @@ produces no output: it renders nothing, on the page or in an export.>
 
 <i | More operational options, all from the live kwarg allowlist
 (citation-style, number-sections, number-figures, number-tables,
-number-equations, show-source, parse-data-tables, ref-prefix->).\*
+number-equations, show-source, parse-data-tables, xref-prefix->).\*
 
 <code #code:sh-config-3 language=enscribe>
 <config number-theorems number-figures=false />

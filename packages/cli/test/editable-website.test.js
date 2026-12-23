@@ -34,12 +34,12 @@ const REFERENCES = 'enscribe-references.json';
 const ENGINE = ['editor-codemirror.js', 'enscribe-shell.css', 'enscribe.browser.global.js'];
 
 const FILES = {
-  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <ref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Imprint>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
-  'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <ref @sec:about-part>, <ref @sec:second-part>, <a guide> and <ref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n</bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
+  'index.emd': (config) => `<meta type=website>\n<title | Site>\n</meta>\n\n<config repo="https://example.org/r" ${config} />\n\n<nav>\n<item src="home" +homepage | Home>\n\nAdded by the main file, with <a about | a link> and <xref @sec:deep>.\n\n<fig #fig:added | src=pic.png caption="An added figure.">\n\n<section #sec:added | Added section>\n\nIts words. <note | An added note.>\n\n<nav-group title="Group">\n<item src="about" | About>\n<item src="guide" | Guide>\n\nAdded to the book.\n\n</nav-group>\n<item | Imprint>\n\nWritten in the main file.\n\n<item src="ghost" | Ghost>\n<item src="strict" | Strict>\n<item src="strict-parts" | Strict Parts>\n<item src="strict-book" | Strict Book>\n<item src="own" | Own>\n<item src="lacks" | Lacks>\n<item src="inbook" | In Book>\n</nav>\n`,
+  'home/index.emd': '<meta type=article slug=home>\n<title | Home>\n</meta>\n\n<config toc toc-location=right />\n\n<!-- a private remark -->\n\nSee <xref @sec:about-part>, <xref @sec:second-part>, <a guide> and <xref @fig:one>. Work: <cite @doe>.\n\n<include src="parts/more.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<section #sec:home-part numbered | A part>\n\nChange me.\n\n<bibliography>\n</bibliography>\n\n<data>\n<library src="refs.bib" />\n</data>\n',
   'home/parts/more.emd': 'Words of an included file. <a home | Home itself>.\n',
   'home/data.csv': 'a,b\n1,2\n',
   'home/refs.bib': '@book{doe, title={A Work}, author={Doe, Jane}, year={2001}, publisher={P}}\n',
-  'about.emd': '<meta type=article slug=about>\n<title | About>\n</meta>\n\n<section #sec:about-part numbered | About part>\n\nChange me. Back to <a home>, and <ref @sec:home-part>. By route: <a href="?page=guide&chapter=first" | the first chapter>. <note | A note.>\n',
+  'about.emd': '<meta type=article slug=about>\n<title | About>\n</meta>\n\n<section #sec:about-part numbered | About part>\n\nChange me. Back to <a home>, and <xref @sec:home-part>. By route: <a href="?page=guide&chapter=first" | the first chapter>. <note | A note.>\n',
   'strict.emd': '<meta type=article slug=strict>\n<title | Strict>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n- not a list\n',
   'strict-parts/index.emd': '<meta type=article slug=strict-parts>\n<title | Strict Parts>\n</meta>\n\n<config strict-mode=sigil />\n\nChange me. *not emphasis*\n\n<include src="part.emd" />\n',
   'strict-parts/part.emd': 'Included, *not emphasis* either.\n',
@@ -49,8 +49,8 @@ const FILES = {
   'lacks.emd': '<meta type=article slug=lacks>\n<title | Lacks>\n</meta>\n\nChange me.\n\n<include src="gone.emd" />\n\n<data>\n<library src="gone.bib" />\n</data>\n\n<bibliography>\n</bibliography>\n',
   'inbook/index.emd': '<meta type=book slug=inbook>\n<title | In Book>\n</meta>\n\n<!-- kept private -->\n\n<chapter | All here>\n\nWords.\n',
   'guide/index.emd': '<meta type=book slug=guide>\n<title | The Guide>\n</meta>\n\n<config back-to-top />\n\n<chapter src=first.emd />\n\n<chapter src=second.emd />\n\n<chapter | Inline>\n\nWritten in the book\'s main file.\n',
-  'guide/first.emd': '<meta title="First" />\n\nSee <ref @sec:second-part>, <ref @sec:about-part> and <a about | about us>.\n\n<section #sec:first-part | Alpha>\n\nChange me.\n\n<fig #fig:one | src=pic.png caption="One.">\n\n<chapter #ch:extra | Extra>\n\nChange me. Written in the first chapter\'s file.\n',
-  'guide/second.emd': '<meta title="Second" />\n\n<section #sec:second-part | Beta>\n\nChange me. <ref @fig:one>.\n\n<section #sec:deep | Deep>\n\nText.\n',
+  'guide/first.emd': '<meta title="First" />\n\nSee <xref @sec:second-part>, <xref @sec:about-part> and <a about | about us>.\n\n<section #sec:first-part | Alpha>\n\nChange me.\n\n<fig #fig:one | src=pic.png caption="One.">\n\n<chapter #ch:extra | Extra>\n\nChange me. Written in the first chapter\'s file.\n',
+  'guide/second.emd': '<meta title="Second" />\n\n<section #sec:second-part | Beta>\n\nChange me. <xref @fig:one>.\n\n<section #sec:deep | Deep>\n\nText.\n',
 };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -177,7 +177,7 @@ export async function run_tests() {
         assert.equal(asRead(document), asBuilt, `${path}: the change undone gives back the page as it was built`);
         assert.equal(keptAs(), null, `${path}: and nothing of it is kept`);
         assert.equal(mounts, 1, `${path}: one editor, opened once`);
-        assert.equal(document.querySelectorAll('[class*="ref-error"]').length, 0, `${path}: no reference is missing`);
+        assert.equal(document.querySelectorAll('[class*="xref-error"]').length, 0, `${path}: no reference is missing`);
       });
     }
     console.log(`PASS: editable website — THE LAW: on each of ${Object.keys(EDITABLE).length} kinds of page, a change undone gives back the page as it was built`);

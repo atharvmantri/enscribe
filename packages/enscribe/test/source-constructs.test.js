@@ -116,7 +116,7 @@ export async function run() {
   for (const [what, text, want] of [
     ['every kind of argument', 'A <fig #fig:cup .wide -numbered src=a.png width=50% | A cup.> here',
       ['bracket:<', 'tag-name:fig', 'id:#fig:cup', 'class:.wide', 'flag:-numbered', 'setting-name:src', 'setting-value:=a.png', 'setting-name:width', 'setting-value:=50%', 'bar:|', 'bracket:>']],
-    ['a reference key', 'See <ref @fig:cup>.', ['bracket:<', 'tag-name:ref', 'reference-key:@fig:cup', 'bracket:>']],
+    ['a reference key', 'See <xref @fig:cup>.', ['bracket:<', 'tag-name:xref', 'reference-key:@fig:cup', 'bracket:>']],
     ['a format word, by the vocabulary', '<table csv | a,b>', ['bracket:<', 'tag-name:table', 'format-word:csv', 'bar:|', 'bracket:>']],
     ['an address, by the vocabulary', 'A <a https://x.org | link>.', ['bracket:<', 'tag-name:a', 'address:https://x.org', 'bar:|', 'bracket:>']],
     ['a positional word the vocabulary does not describe is a format word', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'format-word:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
@@ -211,14 +211,14 @@ export async function run() {
   // ── Inside a setting that is content: a tag's words (reply 34) ──
   {
     const kinds = new Set(['setting-name', 'setting-value', 'tag-words', 'md-mark', 'md-emphasis', 'md-math', 'tag', 'bracket', 'tag-name', 'reference-key', 'bar']);
-    const fig = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <ref @tab:b>" />';
+    const fig = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <xref @tab:b>" />';
     assert.deepEqual(parts(fig, kinds), [
       'tag:' + fig, 'bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:=a.png', 'setting-name:caption', 'setting-value:="',
-      'tag-words:Cost in $\\alpha$ *units*, see <ref @tab:b>', 'md-mark:$', 'md-math:\\alpha', 'md-mark:$', 'md-mark:*', 'md-emphasis:units', 'md-mark:*',
-      'tag:<ref @tab:b>', 'bracket:<', 'tag-name:ref', 'reference-key:@tab:b', 'bracket:>', 'setting-value:"', 'bracket:/>',
+      'tag-words:Cost in $\\alpha$ *units*, see <xref @tab:b>', 'md-mark:$', 'md-math:\\alpha', 'md-mark:$', 'md-mark:*', 'md-emphasis:units', 'md-mark:*',
+      'tag:<xref @tab:b>', 'bracket:<', 'tag-name:xref', 'reference-key:@tab:b', 'bracket:>', 'setting-value:"', 'bracket:/>',
     ], 'a caption setting: its = and quotes as the setting, its words as a tag\'s, a mark a mark, a tag a tag');
     // The same caption written after the bar: the same parts inside.
-    const after = '<fig src=a.png | Cost in $\\alpha$ *units*, see <ref @tab:b>>';
+    const after = '<fig src=a.png | Cost in $\\alpha$ *units*, see <xref @tab:b>>';
     const md = (text) => parts(text, new Set(['md-mark', 'md-emphasis', 'md-math', 'reference-key']));
     assert.deepEqual(md(after), md(fig), 'the same caption after the bar has the same marks inside');
     assert.deepEqual(parts('<theorem name="Bound on $x$" | Text.>', new Set(['setting-value', 'tag-words', 'md-mark', 'md-math'])),

@@ -17,7 +17,7 @@ A Markdown fence says the same with the file's extension:
 A <b | bold> word in a paragraph, and a [link](https://example.org).
 ```
 
-A one-line example: <code language=enscribe><ref @fig:one></code>.
+A one-line example: <code language=enscribe><xref @fig:one></code>.
 
 A mistake shown on purpose is marked as the editor marks it:
 

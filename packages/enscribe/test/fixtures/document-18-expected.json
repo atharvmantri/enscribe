@@ -104,12 +104,12 @@
                             "start": {
                               "line": 8,
                               "column": 12,
-                              "offset": 135
+                              "offset": 136
                             },
                             "end": {
                               "line": 8,
                               "column": 51,
-                              "offset": 174
+                              "offset": 175
                             }
                           }
                         }
@@ -141,12 +141,12 @@
                         "start": {
                           "line": 10,
                           "column": 1,
-                          "offset": 177
+                          "offset": 178
                         },
                         "end": {
                           "line": 10,
                           "column": 52,
-                          "offset": 228
+                          "offset": 229
                         }
                       }
                     },
@@ -168,12 +168,12 @@
                         "start": {
                           "line": 10,
                           "column": 56,
-                          "offset": 232
+                          "offset": 233
                         },
                         "end": {
                           "line": 13,
                           "column": 42,
-                          "offset": 431
+                          "offset": 432
                         }
                       }
                     },
@@ -195,12 +195,12 @@
                         "start": {
                           "line": 13,
                           "column": 57,
-                          "offset": 446
+                          "offset": 447
                         },
                         "end": {
                           "line": 13,
                           "column": 58,
-                          "offset": 447
+                          "offset": 448
                         }
                       }
                     }
@@ -209,12 +209,12 @@
                     "start": {
                       "line": 10,
                       "column": 1,
-                      "offset": 177
+                      "offset": 178
                     },
                     "end": {
                       "line": 13,
                       "column": 58,
-                      "offset": 447
+                      "offset": 448
                     }
                   }
                 },
@@ -242,12 +242,12 @@
                                 "start": {
                                   "line": 15,
                                   "column": 5,
-                                  "offset": 453
+                                  "offset": 454
                                 },
                                 "end": {
                                   "line": 15,
                                   "column": 37,
-                                  "offset": 485
+                                  "offset": 486
                                 }
                               }
                             }
@@ -279,12 +279,12 @@
                             "start": {
                               "line": 17,
                               "column": 1,
-                              "offset": 491
+                              "offset": 492
                             },
                             "end": {
                               "line": 17,
                               "column": 72,
-                              "offset": 562
+                              "offset": 563
                             }
                           }
                         }
@@ -293,12 +293,12 @@
                         "start": {
                           "line": 17,
                           "column": 1,
-                          "offset": 491
+                          "offset": 492
                         },
                         "end": {
                           "line": 17,
                           "column": 72,
-                          "offset": 562
+                          "offset": 563
                         }
                       }
                     }
@@ -316,7 +316,7 @@
               "type": "element",
               "tagName": "section",
               "properties": {
-                "id": "sec:cross-reference-using-the-ref-prefix-override"
+                "id": "sec:cross-reference-using-the-xref-prefix-override"
               },
               "children": [
                 {
@@ -331,17 +331,17 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "Cross-reference using the ref-prefix override",
+                          "value": "Cross-reference using the xref-prefix override",
                           "position": {
                             "start": {
                               "line": 19,
                               "column": 12,
-                              "offset": 575
+                              "offset": 576
                             },
                             "end": {
                               "line": 19,
-                              "column": 57,
-                              "offset": 620
+                              "column": 58,
+                              "offset": 622
                             }
                           }
                         }
@@ -354,8 +354,8 @@
                         "className": [
                           "enscribe-heading-link"
                         ],
-                        "href": "#sec:cross-reference-using-the-ref-prefix-override",
-                        "ariaLabel": "Link to this heading: Cross-reference using the ref-prefix override"
+                        "href": "#sec:cross-reference-using-the-xref-prefix-override",
+                        "ariaLabel": "Link to this heading: Cross-reference using the xref-prefix override"
                       },
                       "children": []
                     }
@@ -373,12 +373,12 @@
                         "start": {
                           "line": 21,
                           "column": 1,
-                          "offset": 623
+                          "offset": 625
                         },
                         "end": {
                           "line": 21,
                           "column": 5,
-                          "offset": 627
+                          "offset": 629
                         }
                       }
                     },
@@ -389,7 +389,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "<config ref-prefix-eqn=\"Eq.\">"
+                          "value": "<config xref-prefix-eqn=\"Eq.\">"
                         }
                       ]
                     },
@@ -399,13 +399,13 @@
                       "position": {
                         "start": {
                           "line": 21,
-                          "column": 36,
-                          "offset": 658
+                          "column": 37,
+                          "offset": 661
                         },
                         "end": {
                           "line": 23,
                           "column": 11,
-                          "offset": 777
+                          "offset": 780
                         }
                       }
                     },
@@ -427,12 +427,12 @@
                         "start": {
                           "line": 23,
                           "column": 21,
-                          "offset": 787
+                          "offset": 790
                         },
                         "end": {
                           "line": 24,
                           "column": 56,
-                          "offset": 898
+                          "offset": 901
                         }
                       }
                     }
@@ -441,12 +441,12 @@
                     "start": {
                       "line": 21,
                       "column": 1,
-                      "offset": 623
+                      "offset": 625
                     },
                     "end": {
                       "line": 24,
                       "column": 56,
-                      "offset": 898
+                      "offset": 901
                     }
                   }
                 },
@@ -630,12 +630,12 @@
                         "start": {
                           "line": 28,
                           "column": 1,
-                          "offset": 930
+                          "offset": 933
                         },
                         "end": {
                           "line": 28,
                           "column": 33,
-                          "offset": 962
+                          "offset": 965
                         }
                       }
                     },
@@ -645,7 +645,7 @@
                       "properties": {
                         "href": "#eqn:newton",
                         "className": [
-                          "ref"
+                          "xref"
                         ]
                       },
                       "children": [
@@ -657,17 +657,17 @@
                     },
                     {
                       "type": "text",
-                      "value": " — this should render as\n\"Eq. 1\" (not \"equation 1\") because of the ref-prefix override above.",
+                      "value": " — this should render as\n\"Eq. 1\" (not \"equation 1\") because of the xref-prefix override above.",
                       "position": {
                         "start": {
                           "line": 28,
-                          "column": 50,
-                          "offset": 979
+                          "column": 51,
+                          "offset": 983
                         },
                         "end": {
                           "line": 29,
-                          "column": 69,
-                          "offset": 1072
+                          "column": 70,
+                          "offset": 1077
                         }
                       }
                     }
@@ -676,12 +676,12 @@
                     "start": {
                       "line": 28,
                       "column": 1,
-                      "offset": 930
+                      "offset": 933
                     },
                     "end": {
                       "line": 29,
-                      "column": 69,
-                      "offset": 1072
+                      "column": 70,
+                      "offset": 1077
                     }
                   }
                 }
@@ -714,12 +714,12 @@
                             "start": {
                               "line": 31,
                               "column": 12,
-                              "offset": 1085
+                              "offset": 1090
                             },
                             "end": {
                               "line": 31,
                               "column": 43,
-                              "offset": 1116
+                              "offset": 1121
                             }
                           }
                         }
@@ -751,12 +751,12 @@
                         "start": {
                           "line": 33,
                           "column": 1,
-                          "offset": 1119
+                          "offset": 1124
                         },
                         "end": {
                           "line": 33,
                           "column": 10,
-                          "offset": 1128
+                          "offset": 1133
                         }
                       }
                     },
@@ -778,12 +778,12 @@
                         "start": {
                           "line": 33,
                           "column": 20,
-                          "offset": 1138
+                          "offset": 1143
                         },
                         "end": {
                           "line": 33,
                           "column": 58,
-                          "offset": 1176
+                          "offset": 1181
                         }
                       }
                     },
@@ -805,12 +805,12 @@
                         "start": {
                           "line": 33,
                           "column": 68,
-                          "offset": 1186
+                          "offset": 1191
                         },
                         "end": {
                           "line": 35,
                           "column": 54,
-                          "offset": 1313
+                          "offset": 1318
                         }
                       }
                     },
@@ -821,7 +821,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "ref-prefix-fig"
+                          "value": "xref-prefix-fig"
                         }
                       ]
                     },
@@ -831,13 +831,13 @@
                       "position": {
                         "start": {
                           "line": 35,
-                          "column": 70,
-                          "offset": 1329
+                          "column": 71,
+                          "offset": 1335
                         },
                         "end": {
                           "line": 37,
                           "column": 50,
-                          "offset": 1452
+                          "offset": 1458
                         }
                       }
                     }
@@ -846,12 +846,12 @@
                     "start": {
                       "line": 33,
                       "column": 1,
-                      "offset": 1119
+                      "offset": 1124
                     },
                     "end": {
                       "line": 37,
                       "column": 50,
-                      "offset": 1452
+                      "offset": 1458
                     }
                   }
                 }
@@ -874,7 +874,7 @@
     "end": {
       "line": 40,
       "column": 1,
-      "offset": 1487
+      "offset": 1494
     }
   }
 }

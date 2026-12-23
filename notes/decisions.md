@@ -247,9 +247,9 @@ warnings are logged to the console / CLI but never halt rendering. Full model:
 **static** build only — the live SPA's `data-page-slug` markers are still inert there (bundle-safe live
 resolution needs a render-time `<a>`-handler resolver, its own slice — [#318](https://github.com/enscribejs/enscribe/issues/318)).
 Live page **identity** has since converged (the live #300, step 2): the live path now loads each page's source and
-keys on the pinned/derived slug (tiers 1–2), no longer the nav-title slug; and cross-page `<ref>`s resolve live in
+keys on the pinned/derived slug (tiers 1–2), no longer the nav-title slug; and cross-page `<xref>`s resolve live in
 every direction. (The static build's earlier cross-page
-**`<ref>`** regression — the per-page-isolated render that could not resolve a reference across pages — was
+**`<xref>`** regression — the per-page-isolated render that could not resolve a reference across pages — was
 #300; it is **fixed** by the composition builder above, and the served `site/dist` is rebuilt on it.) The
 decision stands; the live path has caught up to it (composition + identity), bar the `<a {slug}>` link slice.*
 
@@ -261,12 +261,12 @@ keeps its chapter prefix); nothing is collapsed to a page scope. The website lay
 phases. **Phase 1** numbers every page in its OWN native scope and harvests each page's cross-ref registry,
 **merging** them into ONE site registry: `anchor → { native number, the page/chapter-page that owns it }`.
 **Phase 2** renders each page natively with its numbering registry pre-seeded to a *read-through* over that
-site registry, so a cross-page `<ref>` resolves to its target's **native** number and links to the page (or
+site registry, so a cross-page `<xref>` resolves to its target's **native** number and links to the page (or
 book chapter-page) it renders on; the result is then wrapped in chrome. There is deliberately no parallel
 website pipeline: anything that renders standalone (citations, math, diagrams, numbering) renders
 identically as a website page, by construction, and cross-page references resolve in **every** direction
 (article↔article, article↔book). This **replaces** the earlier per-page-**isolated** static render, under
-which each page was a separate pass and a cross-page `<ref>` could not resolve — the #300 regression. *(This
+which each page was a separate pass and a cross-page `<xref>` could not resolve — the #300 regression. *(This
 composition is now shared by **both** render surfaces — see the next paragraph.)*
 
 **One engine, browser-pure, two adapters (the live #300 — [#314](https://github.com/enscribejs/enscribe/issues/314)
@@ -384,7 +384,7 @@ structured contributors) remains deferred for BOTH author and editor** — autho
 current issue batch) to determine what it takes; this records the target and the shape.
 
 **The point of the framework.** eHTML's reason to exist is that it *resolves its own dynamic elements* — a
-`<cite>` becomes a formatted citation, a `<note>` numbers and places itself, a `<ref>` finds its target, a
+`<cite>` becomes a formatted citation, a `<note>` numbers and places itself, a `<xref>` finds its target, a
 `<library>` builds a bibliography — via the framework's JavaScript + custom tags. Without that, eHTML is just a
 handful of HTML tags. Resolution is the framework.
 
@@ -395,9 +395,9 @@ no build step in the loop. The `.html` file *is* the document. This must work fo
 route**: hand-authored, imported from JATS/another format, or emitted by another system.
 
 **Current state (as coded).** Resolution runs at **shorthand-compile / build time**: the interpreter plugins
-(library-load → build-citation-index → notes → note-placement → numbering → ref-resolution → cite-resolution →
+(library-load → build-citation-index → notes → note-placement → numbering → xref-resolution → cite-resolution →
 bibliography) resolve over an intermediate tree and bake **resolved** HTML. There is already a marker stage
-(`__cite-marker`/`__ref-marker` internal nodes) and a browser path that defers *cross-page* refs to navigation
+(`__cite-marker`/`__xref-marker` internal nodes) and a browser path that defers *cross-page* refs to navigation
 time — so partial live resolution already exists. But single-document resolution is eager/build-time, and the
 resolution logic is bound to the compile, so **eHTML not produced by the shorthand compiler does not currently
 self-resolve.**

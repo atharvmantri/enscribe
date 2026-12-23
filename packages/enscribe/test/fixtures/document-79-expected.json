@@ -2823,7 +2823,7 @@
                       "properties": {
                         "href": "#eqn:named",
                         "className": [
-                          "ref"
+                          "xref"
                         ]
                       },
                       "children": [
@@ -2839,13 +2839,13 @@
                       "position": {
                         "start": {
                           "line": 49,
-                          "column": 30,
-                          "offset": 1418
+                          "column": 31,
+                          "offset": 1419
                         },
                         "end": {
                           "line": 49,
-                          "column": 31,
-                          "offset": 1419
+                          "column": 32,
+                          "offset": 1420
                         }
                       }
                     }
@@ -2858,8 +2858,8 @@
                     },
                     "end": {
                       "line": 49,
-                      "column": 31,
-                      "offset": 1419
+                      "column": 32,
+                      "offset": 1420
                     }
                   }
                 }
@@ -3263,7 +3263,7 @@
     "end": {
       "line": 50,
       "column": 1,
-      "offset": 1420
+      "offset": 1421
     }
   }
 }

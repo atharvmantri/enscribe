@@ -1,3 +1,3 @@
 <section | Chapter One>
 
-Article ref: <ref @fig:artp>. Other book: <ref @fig:atlasp>. Same book: <ref @fig:bookp>.
+Article ref: <xref @fig:artp>. Other book: <xref @fig:atlasp>. Same book: <xref @fig:bookp>.

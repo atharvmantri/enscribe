@@ -46,7 +46,7 @@ Three unifications fall out of filling that grid honestly:
   element and collection scale respectively. The store is "set-addressed content"; the website is
   "set-addressed pages."
 - **The store and the reference are two faces of the same element-scale set primitive.** A store *holds*
-  content addressed by `@id`; a reference (`<cite>`/`<ref>`/`<a>`) *points at* an addressed target. Held
+  content addressed by `@id`; a reference (`<cite>`/`<xref>`/`<a>`) *points at* an addressed target. Held
   side and pointer side of one primitive — which is why, in the semantic taxonomy, stores (family 8) and
   the reference sub-act (family 4) share this addressing property while remaining distinct *acts*.
 

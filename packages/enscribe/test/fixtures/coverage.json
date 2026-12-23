@@ -1,23 +1,23 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 377,
+    "cells": 373,
     "fixtures": 113,
     "annexed": 19
   },
   "byStatus": {
-    "gap": 291,
+    "gap": 286,
     "pass": 57,
     "deferred": 18,
     "divergent:?": 9,
-    "needs-review": 2
+    "needs-review": 3
   },
   "byDisposition": {
-    "specified": 328,
+    "specified": 323,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
-    "needs-review": 2,
+    "needs-review": 3,
     "alias": 2
   },
   "cells": [
@@ -5538,91 +5538,6 @@
       "status": "gap"
     },
     {
-      "key": "ref/kwarg:target",
-      "element": "ref",
-      "behavior": "kwarg:target",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/kwarg:type",
-      "element": "ref",
-      "behavior": "kwarg:type",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/kwarg:format",
-      "element": "ref",
-      "behavior": "kwarg:format",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/form:pipe",
-      "element": "ref",
-      "behavior": "form:pipe",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
-      "key": "ref/form:slash",
-      "element": "ref",
-      "behavior": "form:slash",
-      "area": "RQ-XREF",
-      "disposition": "specified",
-      "predicates": [
-        "RQ-XREF-M1",
-        "RQ-XREF-M2",
-        "RQ-XREF-M3",
-        "RQ-XREF-M4",
-        "RQ-XREF-S1",
-        "RQ-XREF-S2"
-      ],
-      "coveredBy": [],
-      "status": "gap"
-    },
-    {
       "key": "remark/base",
       "element": "remark",
       "behavior": "base",
@@ -7872,6 +7787,16 @@
         "sweep/swp-meta.emd"
       ],
       "status": "deferred"
+    },
+    {
+      "key": "xref/base",
+      "element": "xref",
+      "behavior": "base",
+      "area": "?",
+      "disposition": "needs-review",
+      "predicates": [],
+      "coveredBy": [],
+      "status": "needs-review"
     }
   ],
   "annex": [
@@ -7978,7 +7903,7 @@
     "document-10-shortcuts.emd",
     "document-11-bare-math.emd",
     "document-12-bare-table.emd",
-    "document-13-code-refs.emd",
+    "document-13-code-xrefs.emd",
     "document-14-hash-sigil-headings.emd",
     "document-15-bare-headings.emd",
     "document-16-section-form-convergence.emd",
@@ -8035,7 +7960,7 @@
     "document-74-markdown-table-two-spellings.emd",
     "document-75-number-labeled.emd",
     "document-76-math-environments.emd",
-    "document-77-ref-format-number.emd",
+    "document-77-xref-format-number.emd",
     "document-78-content-model.emd",
     "document-79-code-and-math-names.emd",
     "document-8-citations.emd",

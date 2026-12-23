@@ -293,7 +293,7 @@ captures it as the entry's body; each surface splices it as the page's trailing 
 For an **article** page the interstitial is trailing content of the one page tree; for a **book**
 page it splices into the book's **last chapter** — the deepest-open-container, as if typed at the
 end of that chapter (#433), so an interstitial figure numbers in that chapter's scope and its ids
-are owned by that chapter's page (a cross-page `<ref>` into it resolves and routes there; the
+are owned by that chapter's page (a cross-page `<xref>` into it resolves and routes there; the
 routing invariant holds). Both surfaces — static and live — apply the identical splice. The *site*
 remains a composition of native page-documents — pages are not spliced into one another, and
 `notes/specs/website.md`'s composition model (number natively, merge registries, never flatten) is
@@ -389,7 +389,7 @@ Site chrome is minimal and mostly metadata:
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections
 restart at 1 per page (no chapter prefix), float counters reset per page, and the page itself carries no
-number (its title is a title, not a numbered chapter). Cross-page `<ref>`s still resolve globally with the
+number (its title is a title, not a numbered chapter). Cross-page `<xref>`s still resolve globally with the
 target's per-page label — numbering is per page, but the cross-reference registry spans the whole site.
 
 **Composition is independent of rendering.** The master *assembles* the pages (inline or external) into the
@@ -408,7 +408,7 @@ type-agnostic over article/book); the static per-page projection and `enscribe s
 </data>
 ```
 
-An asset may be embedded or external — `<fig #fig:scatter png>{base64}</fig>` or `<fig #fig:scatter src="data/scatter.png" />` — and the body pulls it in the same way either way: `<fig src="@fig:scatter" />`. Embedded-vs-external is only about where the bytes live. Assets are **declared** with the `#` id sigil (as everywhere in shorthand) and **referenced** by setting `src` to that id behind the `@` sigil: a `src` whose value begins with `@` resolves from the local `<data>` store — rewritten to a `data:` URI for an embedded asset, or to the asset's external path, before the HTML projection. `@` is the one universal id-reference sigil: the same form names a source in a citation (`@key`) and a target in a cross-reference (`<ref @id>`). `<library>` is the citation half of the same idea: load sources into a registry, reference by `@key`.
+An asset may be embedded or external — `<fig #fig:scatter png>{base64}</fig>` or `<fig #fig:scatter src="data/scatter.png" />` — and the body pulls it in the same way either way: `<fig src="@fig:scatter" />`. Embedded-vs-external is only about where the bytes live. Assets are **declared** with the `#` id sigil (as everywhere in shorthand) and **referenced** by setting `src` to that id behind the `@` sigil: a `src` whose value begins with `@` resolves from the local `<data>` store — rewritten to a `data:` URI for an embedded asset, or to the asset's external path, before the HTML projection. `@` is the one universal id-reference sigil: the same form names a source in a citation (`@key`) and a target in a cross-reference (`<xref @id>`). `<library>` is the citation half of the same idea: load sources into a registry, reference by `@key`.
 
 ## Citations and bibliographies
 
@@ -424,7 +424,7 @@ When the same `@key` is defined in more than one merged source, the last definit
 
 Two deliberately distinct mechanisms:
 
-- **Cross-references are page-implicit.** `<ref @fig:elephant>` resolves to wherever the target lives across the project, with project numbering ("Figure 3.2") — matching enscribe's existing colon-id resolution and Quarto's `@`-reference behavior. The author never names the page, so references survive a page being renamed or moved. This requires ids to be unique project-wide. *(Realized by the static separate-pages book build (publishing, P1): the cross-reference registry records which chapter owns each anchor, and a cross-chapter ref is emitted as `owner-chapter-page#anchor` at publish time — the author still names only the target, never the page. The live app-shell book render (the editing-surface track's read-only foundation, L2) realizes the same resolution at **navigate** time rather than publish time: under one mount a bare `#anchor` routes to its owning chapter via the same registry, so no per-file href rewrite is needed — the static and live paths share one ownership model, projected to a page URL or a hash route respectively.)*
+- **Cross-references are page-implicit.** `<xref @fig:elephant>` resolves to wherever the target lives across the project, with project numbering ("Figure 3.2") — matching enscribe's existing colon-id resolution and Quarto's `@`-reference behavior. The author never names the page, so references survive a page being renamed or moved. This requires ids to be unique project-wide. *(Realized by the static separate-pages book build (publishing, P1): the cross-reference registry records which chapter owns each anchor, and a cross-chapter ref is emitted as `owner-chapter-page#anchor` at publish time — the author still names only the target, never the page. The live app-shell book render (the editing-surface track's read-only foundation, L2) realizes the same resolution at **navigate** time rather than publish time: under one mount a bare `#anchor` routes to its owning chapter via the same registry, so no per-file href rewrite is needed — the static and live paths share one ownership model, projected to a page URL or a hash route respectively.)*
 - **Raw links are page-explicit.** The `#/page-title/anchor` form is the escape hatch for arbitrary links, parallel to Quarto's `[text](page#anchor)`. *(Not yet implemented.)*
 
 ## `<config>`
@@ -462,7 +462,7 @@ A website is assembled by **composition over one merged site cross-reference reg
 flattening its pages into a single page-scope tree. Each page (an external `<item src>`, read from the nav
 model) is numbered and rendered in its **own native scope** — an article as an article, a book as a book —
 and every page's anchors merge into one site registry that each page renders over via a read-through, so
-books keep book numbering and a cross-page `<ref>` resolves to its target's **native** number (a book figure
+books keep book numbering and a cross-page `<xref>` resolves to its target's **native** number (a book figure
 stays `2.1`, not a flattened `figure 1`) and links to the page that owns it, in every direction. The first
 cut renders external `<item src>` pages (the docs-site dogfood is entirely external); inline-page rendering
 (`<item | Title>` + body) is a fast-follow.

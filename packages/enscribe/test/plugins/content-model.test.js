@@ -128,13 +128,13 @@ export function run() {
   }
   {
     const file = buildEnscribePipeline({ embedResources: false }).processSync(
-      'Text<note | x\n\n<sub-section #sec:x | Head>\n\ny>. See <ref @sec:x>.\n');
+      'Text<note | x\n\n<sub-section #sec:x | Head>\n\ny>. See <xref @sec:x>.\n');
     const html = String(file);
     assert.ok(/<p id="sec:x"><tag-error>[^<]*<\/tag-error>Head<\/p>/.test(html), `the line keeps the heading's id — ${html}`);
-    assert.ok(html.includes('??ref: sec:x??'), 'a <ref> to it prints the unresolved marker, never a number');
-    assert.ok(file.messages.some((m) => m.source === 'ref' && m.ruleId === 'target-not-found' && /sec:x/.test(m.reason)), 'and the reference warns');
+    assert.ok(html.includes('??xref: sec:x??'), 'a <xref> to it prints the unresolved marker, never a number');
+    assert.ok(file.messages.some((m) => m.source === 'xref' && m.ruleId === 'target-not-found' && /sec:x/.test(m.reason)), 'and the reference warns');
     assert.ok(!/section 1/.test(html), 'no section number is printed');
-    console.log('PASS: content-model — the line keeps its id; a <ref> to it prints ??ref: id?? and warns');
+    console.log('PASS: content-model — the line keeps its id; a <xref> to it prints ??xref: id?? and warns');
   }
   {
     const r = flagsOnce('<blockquote>\nQuote.\n\n## H\n\nMore.\n</blockquote>\n', 'quotation holding a heading');
@@ -192,14 +192,14 @@ export function run() {
 
   // ── A paragraph holds words; among words a heading's words stand in its place (review) ─────
   {
-    const r = flagsOnce('<config toc=true toc-location=body />\n\n# One\n\nA claim.<note | The note says <sub-section #sec:inl | Head h> in a sentence.> More.\n\nSee <ref @sec:inl>.\n',
+    const r = flagsOnce('<config toc=true toc-location=body />\n\n# One\n\nA claim.<note | The note says <sub-section #sec:inl | Head h> in a sentence.> More.\n\nSee <xref @sec:inl>.\n',
       'a heading inside a note\'s sentence');
     assert.ok(r.html.includes(`<p><sup>1</sup> The note says ${mark('sub-section', 'a heading inside a paragraph; its words stay in the paragraph')}Head h in a sentence. <a href="#noteref-1"`), r.html);   // the note's number and arrow stand in its paragraph (#816)
     assert.ok(!/<sub-section/.test(r.html), 'no section is built inside the sentence');
     assert.equal(r.warnings[0].reason, 'A paragraph may not hold a heading. "Head h" stays as words of the paragraph, with no number and no entry in the contents.');
     const toc = (r.html.match(/<nav[\s\S]*?<\/nav>/) ?? [''])[0];
     assert.ok(!/Untitled|Head h/.test(toc), `no contents entry — ${toc}`);
-    assert.ok(r.html.includes('??ref: sec:inl??'), 'a <ref> to it is unresolved, not a number');
+    assert.ok(r.html.includes('??xref: sec:inl??'), 'a <xref> to it is unresolved, not a number');
     flagsOnce('<theorem | Every bounded sequence <## Head in theorem ##> has a convergent subsequence.>\n', 'a heading in a theorem\'s sentence');
     const top = flagsOnce('Line one.\n\nThe paragraph says <sub-section | Head h> in a sentence.\n', 'a heading inside a paragraph at the top level');
     assert.equal(`${top.warnings[0].place.start.line}:${top.warnings[0].place.start.column}`, '3:20', 'located at the heading, not the paragraph');

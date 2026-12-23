@@ -21,7 +21,7 @@ Enscribe has done its work. `DESIGN.md` and some older specs still use "eHTML" f
   <emd-section id="sec:method">
     <emd-title>Method</emd-title>
     <p>We kept the water below <emd-inline-math>T &lt; 90</emd-inline-math> degrees.<emd-note>Measured
-    with a probe.</emd-note> The cup is in <emd-ref target="fig:cup"></emd-ref>, as
+    with a probe.</emd-note> The cup is in <emd-xref target="fig:cup"></emd-xref>, as
     <emd-cite>@lee2020</emd-cite> suggests.</p>
     <emd-fig id="fig:cup" src="cup.png"><emd-caption>A cup of <i>green</i> tea.</emd-caption></emd-fig>
   </emd-section>
@@ -42,7 +42,7 @@ own, and Enscribe does not read it.
 **Rule 3.** A tag Enscribe acts on is written `emd-` followed by its name in the vocabulary. A tag that is
 plain HTML is written with HTML's own name.
 
-- `<emd-fig>`, `<emd-theorem>`, `<emd-note>`, `<emd-ref>`: Enscribe numbers them, links to them, moves
+- `<emd-fig>`, `<emd-theorem>`, `<emd-note>`, `<emd-xref>`: Enscribe numbers them, links to them, moves
   them or typesets them.
 - `<p>`, `<i>`, `<a>`, `<blockquote>`, `<code>`: Enscribe leaves them as HTML on the page.
 
@@ -97,7 +97,7 @@ Two of Enscribe's constructs hold HTML's own structures, and these are written a
 | a flag, `+numbered` / `-numbered` | `numbered` / `numbered="false"`, written only where it differs from the tag's default (`ehtml-naming.md`, the boolean rule) |
 | a setting, `src=cup.png` | `src="cup.png"` |
 | a bare word, `<table csv>` | the attribute the vocabulary names for the word: `<emd-table format="csv">` |
-| a reference's key, `<ref @fig:cup>` | `<emd-ref target="fig:cup">` (`ref.md` names the setting) |
+| a reference's key, `<xref @fig:cup>` | `<emd-xref target="fig:cup">` (`xref.md` names the setting) |
 | a citation's items, `<cite see @lee2020, p. 4; @kim2021>` | the tag's words: `<emd-cite>see @lee2020, p. 4; @kim2021</emd-cite>` |
 | the words after the bar | the tag's content |
 | a caption, a title, a name (`caption="…"` or a child) | always a child: `<emd-caption>`, `<emd-title>`, `<emd-name>` |
@@ -371,7 +371,7 @@ still read.
 
 ```html
 <emd-article>
-  <div class="box"><p>See <emd-ref target="fig:cup"></emd-ref>.</p></div>
+  <div class="box"><p>See <emd-xref target="fig:cup"></emd-xref>.</p></div>
   <emd-fig id="fig:cup" src="cup.png"><emd-caption>A cup.</emd-caption></emd-fig>
 </emd-article>
 ```
@@ -408,7 +408,7 @@ document, and every step after the reading is the same for both forms.
 - **A tag in the vocabulary** becomes the node the shorthand makes for it. Its attributes become its id,
   classes, flags, settings and bare words, as "What a tag carries" says, by what the tag's file in the
   vocabulary says of each. A reference's key comes from the setting its file names (`html_key` in
-  `ref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
+  `xref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
   them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
   `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots: a book part or a chapter on its

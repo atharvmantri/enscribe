@@ -352,7 +352,7 @@ Registers:
 </minipage>
 
 <i | A single glossary entry. The id uses the "term:" colon-prefix
-convention so cross-references like \<ref @term:enscribe\> can
+convention so cross-references like \<xref @term:enscribe\> can
 resolve into the entry.>
 
 <# #sec:sh-lemma | <`<lemma>`> #>

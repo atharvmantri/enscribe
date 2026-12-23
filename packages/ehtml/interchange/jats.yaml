@@ -1034,7 +1034,7 @@ export:
     example: |-
       <section | Main>
 
-      See <ref @app:a>.
+      See <xref @app:a>.
 
       <appendix #app:a | Extra>
 
@@ -1355,7 +1355,7 @@ export:
     example: |-
       <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
 
-      As shown in <ref @eqn:model>.
+      As shown in <xref @eqn:model>.
     disposition: choice
     choice: math
     to: disp-formula[id]
@@ -1564,7 +1564,7 @@ export:
     example: |-
       <aside #box:one +numbered caption="A boxed remark" | The body of the box.>
 
-      See <ref @box:one>.
+      See <xref @box:one>.
     disposition: maps
     to: boxed-text[id]
     back: aside[numbered=true]
@@ -2256,7 +2256,7 @@ export:
     example: |-
       <theorem #thm:even | The sum of two even integers is even.>
 
-      By <ref @thm:even> we are done.
+      By <xref @thm:even> we are done.
     disposition: maps
     to: statement[id]
     back: theorem[id]
@@ -2535,7 +2535,7 @@ export:
     to: ref-list
     back: bibliography[type=full]
     round-trip: degrades
-    note: 'A list that asks for every work: a `<ref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.'
+    note: 'A list that asks for every work: a `<xref>` for each, the cited ones first. It comes back as the same setting, since the list holds a work no citation names; the works have new keys.'
   - id: bibliography-auto
     from: bibliography
     variant: "no marker: generated at the end"
@@ -2661,18 +2661,18 @@ export:
     round-trip: degrades
 
   # ── Cross-references ──────────────────────────────────────────────────────
-  - id: ref
-    from: ref
+  - id: xref
+    from: xref
     example: |-
       <fig #fig:scatter src=elephant.png | A scatter plot.>
 
-      See <ref @fig:scatter> for details.
+      See <xref @fig:scatter> for details.
     disposition: maps
     to: xref[ref-type=fig]
-    back: ref
+    back: xref
     round-trip: maps
-  - id: ref-section
-    from: ref
+  - id: xref-section
+    from: xref
     variant: to a section
     example: |-
       <section #sec:intro | Introduction>
@@ -2681,13 +2681,13 @@ export:
 
       <section | Next>
 
-      As said in <ref @sec:intro>.
+      As said in <xref @sec:intro>.
     disposition: maps
     to: xref[ref-type=sec]
-    back: ref
+    back: xref
     round-trip: maps
-  - id: ref-table
-    from: ref
+  - id: xref-table
+    from: xref
     variant: to a table whose id has the `tab:` prefix
     example: |-
       <table #tab:prices csv caption="Prices">
@@ -2695,13 +2695,13 @@ export:
       foo,1
       </table>
 
-      See <ref @tab:prices>.
+      See <xref @tab:prices>.
     disposition: maps
     to: xref[ref-type=table]
-    back: ref
+    back: xref
     round-trip: maps
-  - id: ref-table-other-prefix
-    from: ref
+  - id: xref-table-other-prefix
+    from: xref
     variant: to a table whose id has another prefix
     example: |-
       <table #tbl:prices csv caption="Prices">
@@ -2709,80 +2709,80 @@ export:
       foo,1
       </table>
 
-      See <ref @tbl:prices>.
+      See <xref @tbl:prices>.
     disposition: maps
     to: xref[ref-type=table]
-    back: ref
+    back: xref
     round-trip: maps
     note: JATS has `ref-type="table"`.
-  - id: ref-remark
-    from: ref
+  - id: xref-remark
+    from: xref
     variant: to a remark (`rem:`)
     example: |-
       <remark #rem:one | The converse does not hold.>
 
-      By <ref @rem:one> we stop.
+      By <xref @rem:one> we stop.
     disposition: maps
     to: xref[ref-type=statement]
-    back: ref
+    back: xref
     round-trip: maps
     note: JATS has `ref-type="statement"`.
-  - id: ref-box
-    from: ref
+  - id: xref-box
+    from: xref
     variant: to a numbered aside (`box:`)
     example: |-
       <aside #box:one +numbered | The body of the box.>
 
-      See <ref @box:one>.
+      See <xref @box:one>.
     disposition: maps
     to: xref[ref-type=boxed-text]
-    back: ref
+    back: xref
     round-trip: maps
     note: JATS has `ref-type="boxed-text"`.
-  - id: ref-code
-    from: ref
+  - id: xref-code
+    from: xref
     variant: to a code block (`code:`)
     example: |-
       <code-block #code:hello python caption="Hello">
       print("hello")
       </code-block>
 
-      See <ref @code:hello>.
+      See <xref @code:hello>.
     disposition: maps
     to: xref
-    back: ref
+    back: xref
     round-trip: maps
     note: JATS's `<code>` has the id a reference points at.
-  - id: ref-note
-    from: ref
+  - id: xref-note
+    from: xref
     variant: to a note (`note:`)
     example: |-
       A claim<note #note:one | A note.> and more.
 
-      See <ref @note:one>.
+      See <xref @note:one>.
     disposition: maps
     to: xref[ref-type=fn]
-    back: ref
+    back: xref
     round-trip: maps
-  - id: ref-unresolved
-    from: ref
+  - id: xref-unresolved
+    from: xref
     variant: to an id that does not exist
-    example: See <ref @eqn:missing> for details.
+    example: See <xref @eqn:missing> for details.
     disposition: degrades
-    to: italic[specific-use=ref-error]
+    to: italic[specific-use=xref-error]
     message: A reference that does not resolve is written as its error marker, in italics.
     back: text
     round-trip: degrades
-  - id: ref-format-number
-    from: ref[format=number]
+  - id: xref-format-number
+    from: xref[format=number]
     variant: the number alone (`format=number`)
     example: |-
       <fig #fig:scatter src=elephant.png | A scatter plot.>
 
-      Figure <ref @fig:scatter format=number> shows the trend.
+      Figure <xref @fig:scatter format=number> shows the trend.
     disposition: maps
     to: xref[ref-type=fig]
-    back: ref
+    back: xref
     round-trip: degrades
     note: 'The `<xref>` holds the number alone. JATS''s `<xref>` has no attribute for the form of a reference, only its text, so `format` does not come back, and the reference reads "Figure figure 1".'
 
@@ -3795,38 +3795,38 @@ import:
           <p>See <xref ref-type="fig" rid="f1">Figure 1</xref>.</p>
           <fig id="f1"><caption><p>Cap.</p></caption><graphic xlink:href="elephant.png"/></fig>
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-table
     from: xref[ref-type=table]
     example: |2-
           <p>See <xref ref-type="table" rid="t1">Table 1</xref>.</p>
           <table-wrap id="t1"><table><tbody><tr><td>a</td></tr></tbody></table></table-wrap>
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-sec
     from: xref[ref-type=sec]
     example: "    <sec id=\"s1\"><title>One</title><p>See <xref ref-type=\"sec\" rid=\"s1\">Section 1</xref>.</p></sec>"
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-disp-formula
     from: xref[ref-type=disp-formula]
     example: |2-
           <disp-formula id="e1"><tex-math><![CDATA[a=b]]></tex-math></disp-formula>
           <p>See <xref ref-type="disp-formula" rid="e1">(1)</xref>.</p>
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-statement
     from: xref[ref-type=statement]
     example: |2-
           <statement content-type="lemma" id="l1"><p>A lemma.</p></statement>
           <p>By <xref ref-type="statement" rid="l1">Lemma 1</xref>.</p>
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-app
     from: xref[ref-type=app]
     example: "    <p>See <xref ref-type=\"app\" rid=\"a1\">Appendix A</xref>.</p>"
     disposition: maps
-    to: ref
+    to: xref
   - id: xref-supplementary-material
     from: xref[ref-type=supplementary-material]
     example: "    <p>See <xref ref-type=\"supplementary-material\" rid=\"sm1\">Data S1</xref>.</p>"
@@ -3865,7 +3865,7 @@ import:
     disposition: degrades
     to: library
     message: The author of a `<mixed-citation>`, which is untagged text, is not imported.
-  - id: ref-note
+  - id: xref-note
     from: ref
     variant: holding a note, not a citation
     frame: back

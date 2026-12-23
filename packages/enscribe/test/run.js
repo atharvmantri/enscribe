@@ -12,12 +12,12 @@ import { run as runHeadingLevels } from './plugins/heading-levels.test.js';
 import { run as runContentModel } from './plugins/content-model.test.js';
 import { run as runListStructuring } from './plugins/list-structuring.test.js';
 import { run as runNumbering } from './plugins/numbering.test.js';
-import { run as runRefResolution } from './plugins/ref-resolution.test.js';
-import { run as runRefFormatNumber } from './ref-format-number.test.js';
+import { run as runXrefResolution } from './plugins/xref-resolution.test.js';
+import { run as runXrefFormatNumber } from './xref-format-number.test.js';
 import { run as runFigureHandler } from './handlers/figure.test.js';
 import { run as runDiagramError } from './handlers/diagram-error.test.js';
 import { run as runMathHandler } from './handlers/math.test.js';
-import { run as runRefHandler } from './handlers/ref.test.js';
+import { run as runXrefHandler } from './handlers/xref.test.js';
 import { run as runCodeBlockHandler } from './handlers/code-block.test.js';
 import { run as runInlineCodeHandler } from './handlers/inline-code.test.js';
 import { run as runTableHandler } from './handlers/table.test.js';
@@ -165,11 +165,11 @@ const suites = [
   ['plugins/content-model',        runContentModel],
   ['plugins/list-structuring',     runListStructuring],
   ['plugins/numbering',            runNumbering],
-  ['plugins/ref-resolution',       runRefResolution],
-  ['ref-format-number',            runRefFormatNumber],
+  ['plugins/xref-resolution',       runXrefResolution],
+  ['xref-format-number',            runXrefFormatNumber],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
-  ['handlers/ref',                 runRefHandler],
+  ['handlers/ref',                 runXrefHandler],
   ['handlers/code-block',          runCodeBlockHandler],
   ['always-render-recovery',       runAlwaysRenderRecovery],
   ['code-block-fence-parity',      runCodeBlockFenceParity],

@@ -14,7 +14,7 @@ figure below, and cites — all parsed; `sample` and `value` stay literal.
 <table #tab:results csv parse-columns="notes" caption="Results — only the notes column parses.">
 sample,value,notes
 A,3.14,see *the docs* at <a https://example.org | the site>
-B,2.72,compare with <ref @fig:plot> and <cite @smith2020>
+B,2.72,compare with <xref @fig:plot> and <cite @smith2020>
 C,1.41,uses `inline code` and inline math $x^2$
 </table>
 

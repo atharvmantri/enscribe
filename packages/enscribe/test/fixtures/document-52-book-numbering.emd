@@ -5,11 +5,11 @@
 
 <chapter #chapter:one | First Chapter>
 
-Body text. The notation is in <ref @app:notation>.
+Body text. The notation is in <xref @app:notation>.
 
 <section #sec:approach | Approach>
 
-The approach. See the detail in <ref @sec:detail>.
+The approach. See the detail in <xref @sec:detail>.
 
 <sub-section #sec:detail | Detail>
 
@@ -17,7 +17,7 @@ Deeper detail.
 
 <appendix #app:notation | Notation>
 
-This appendix is referenced from <ref @chapter:one>.
+This appendix is referenced from <xref @chapter:one>.
 
 <section #sec:symbols | Symbols>
 

@@ -36,7 +36,7 @@ export function run() {
       '<table>',
       '<thead><tr><th>sample</th><th>notes</th></tr></thead>',
       '<tbody>',
-      '<tr><td>A</td><td>see <cite @smith2020> and <ref @fig:plot>, a note<note | inline note> and math <$x^2$></td></tr>',
+      '<tr><td>A</td><td>see <cite @smith2020> and <xref @fig:plot>, a note<note | inline note> and math <$x^2$></td></tr>',
       '</tbody>',
       '</table>',
       LIBRARY,
@@ -45,10 +45,10 @@ export function run() {
     const cell = (html.match(/<td>see[\s\S]*?<\/td>/) || [''])[0];
 
     assert.ok(/<cite class="cite"[^>]*>\(Smith, 2020\)<\/cite>/.test(cell), '#108: cell cite resolves');
-    assert.ok(/href="#fig:plot"/.test(cell) && /class="ref"/.test(cell), '#108: cell cross-ref resolves');
+    assert.ok(/href="#fig:plot"/.test(cell) && /class="xref"/.test(cell), '#108: cell cross-ref resolves');
     assert.ok(/<sup[^>]*data-note-id="note-1"[^>]*><a href="#note-1">/.test(cell), '#108: cell footnote hoists to a marker');
     assert.ok(cell.includes('class="katex"'), '#108: cell math renders (KaTeX)');
-    assert.ok(!/&lt;cite|&lt;ref|&lt;\$|<cite @|<note \|/.test(cell), '#108: no literal Enscribe source leaks into the cell');
+    assert.ok(!/&lt;cite|&lt;xref|&lt;\$|<cite @|<note \|/.test(cell), '#108: no literal Enscribe source leaks into the cell');
     // header + grid structure preserved
     assert.ok(/<thead>[\s\S]*<th>sample<\/th>[\s\S]*<th>notes<\/th>/.test(html), '#108: thead header preserved');
     console.log('PASS: #108 — hand-authored raw-HTML table resolves cell cite/ref/note/math');

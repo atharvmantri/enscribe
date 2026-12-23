@@ -64,7 +64,7 @@ re-invented as meaning.
 
 Two faces of that one addressing primitive appear in this taxonomy as *distinct acts* that merely share
 the property:
-- **the pointer side** — pointing *at* an addressed target: `<cite>`, `<ref>`, `<a>` (family 4).
+- **the pointer side** — pointing *at* an addressed target: `<cite>`, `<xref>`, `<a>` (family 4).
 - **the held side** — holding addressed content *for* a consumer: `<data>`, `<library>`, `<dataset>`
   (family 7).
 They are the same document-taxonomy primitive (set/identity), split by act. That they are the same

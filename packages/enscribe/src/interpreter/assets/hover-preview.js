@@ -3,7 +3,7 @@
  *
  * Attaches Tippy.js tooltips to:
  *   - <sup data-note-id="..."> note markers (showing note content)
- *   - <a class="ref" href="#..."> cross-reference links (showing the target element)
+ *   - <a class="xref" href="#..."> cross-reference links (showing the target element)
  *   - <cite class="cite" data-keys="..."> citation markers (showing bib entries)
  *
  * Each preview reads its target when it is shown, not when the page starts: a diagram is drawn later
@@ -84,7 +84,7 @@
    * @param {Element} targetEl  The element pointed to by a ref link.
    * @returns {string}  HTML string to use as tooltip content.
    */
-  function getRefTargetContent(targetEl) {
+  function getXrefTargetContent(targetEl) {
     var tagName = targetEl.tagName.toLowerCase();
     if (tagName === 'display-math') return getEquationContent(targetEl);
     if (tagName === 'figure') return getFigureContent(targetEl);
@@ -118,22 +118,22 @@
   }
 
   /**
-   * Attach a Tippy tooltip to an <a class="ref"> cross-reference link.
+   * Attach a Tippy tooltip to an <a class="xref"> cross-reference link.
    * The tooltip shows the content of the element the ref points to.
    * Refs pointing to missing targets are silently skipped.
    *
-   * @param {Element} linkEl  The <a class="ref" href="#..."> element.
+   * @param {Element} linkEl  The <a class="xref" href="#..."> element.
    */
-  function attachRefTooltip(linkEl) {
-    // -preview opt-out: ref-resolution.js / handlers/ref.js stamp
-    // data-no-preview="true" when the author wrote -preview on the <ref>.
+  function attachXrefTooltip(linkEl) {
+    // -preview opt-out: xref-resolution.js / handlers/xref.js stamp
+    // data-no-preview="true" when the author wrote -preview on the <xref>.
     if (linkEl.getAttribute('data-no-preview') === 'true') return;
     var href = linkEl.getAttribute('href');
     if (!href || href.charAt(0) !== '#') return;
     var targetId = href.slice(1);
     var targetEl = document.getElementById(targetId);
     if (!targetEl) return;
-    var content = getRefTargetContent(targetEl);
+    var content = getXrefTargetContent(targetEl);
     if (!content) return;
     var maxWidth = (function() {
       var t = targetEl.tagName.toLowerCase();
@@ -143,7 +143,7 @@
     })();
     tippy(linkEl, {
       content: content,
-      onShow: function (tip) { tip.setContent(getRefTargetContent(targetEl)); },
+      onShow: function (tip) { tip.setContent(getXrefTargetContent(targetEl)); },
       allowHTML: true,
       interactive: false,
       placement: 'top',
@@ -169,9 +169,9 @@
     if (keys.length === 0) return '';
 
     var items = keys.map(function(key) {
-      var refEl = document.getElementById('ref-' + key);
-      if (refEl) {
-        return '<li>' + refEl.innerHTML + '</li>';
+      var xrefEl = document.getElementById('ref-' + key);
+      if (xrefEl) {
+        return '<li>' + xrefEl.innerHTML + '</li>';
       }
       return '<li class="cite-missing"><em>' + key + '</em> (not in bibliography)</li>';
     });
@@ -202,7 +202,7 @@
 
   function init() {
     document.querySelectorAll('sup[data-note-id]').forEach(attachNoteTooltip);
-    document.querySelectorAll('a.ref[href^="#"]').forEach(attachRefTooltip);
+    document.querySelectorAll('a.xref[href^="#"]').forEach(attachXrefTooltip);
     document.querySelectorAll('cite.cite').forEach(attachCiteTooltip);
   }
 

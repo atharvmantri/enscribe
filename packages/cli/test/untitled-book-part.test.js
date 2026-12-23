@@ -55,7 +55,7 @@ const NUMBERED = '<config number-sections />\n\n';
 const book = (spelling, { numbered = true } = {}) =>
   HEAD + (numbered ? NUMBERED : '') + spelling +
   '\n\nOpening words of the chapter.\n\n<section />\n\nWords under the section.\n\n' +
-  '<chapter #ch:b | Second Chapter>\n\nSee <ref @ch:a> for the start.\n';
+  '<chapter #ch:b | Second Chapter>\n\nSee <xref @ch:a> for the start.\n';
 
 export function run_tests() {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-506-'));
@@ -93,9 +93,9 @@ export function run_tests() {
     block('A chapter with a plain-text title does not move by a byte, on any surface', () => {
       const TITLED = {
         numbered: HEAD + NUMBERED + '<chapter #ch:a | First Chapter>\n\nOpening words.\n\n<section | A Named Section>\n\nWords under it.\n\n' +
-          '<chapter | Second Chapter>\n\nSee <ref @ch:a>.\n\n<appendix #app:a | Notation>\n\nAt the back.\n',
+          '<chapter | Second Chapter>\n\nSee <xref @ch:a>.\n\n<appendix #app:a | Notation>\n\nAt the back.\n',
         unnumbered: HEAD + '<preface | Preface>\n\nBefore.\n\n<chapter #ch:a | First Chapter>\n\nOpening words.\n\n' +
-          '<section | A Named Section>\n\nWords under it.\n\n<chapter | Second Chapter>\n\nSee <ref @ch:a>.\n',
+          '<section | A Named Section>\n\nWords under it.\n\n<chapter | Second Chapter>\n\nSee <xref @ch:a>.\n',
       };
       const surfaces = {};
       for (const [name, src] of Object.entries(TITLED)) {
@@ -140,16 +140,16 @@ export function run_tests() {
     // And the glossary that holds a figure: since `caption-line` a caption of one paragraph stands on its label's line
     // (reply 55), so its document and tocDocument surfaces were stored again, the caption's <p> taken off.
     block('A glossary holds its entries: unchanged from main', () => {
-      const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @term:alpha> and <ref @gl:terms>.\n\n";
+      const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";
-      const ART = "<meta type=article>\n<title | Glossed Article>\n</meta>\n\n# Body\n\nText about <ref @term:alpha>.\n\n";
+      const ART = "<meta type=article>\n<title | Glossed Article>\n</meta>\n\n# Body\n\nText about <xref @term:alpha>.\n\n";
       const INPUTS = {
         'article-long': ART + '<glossary #gl:terms>\n' + ENTRIES + '</glossary>\n',
         'article-pipe': ART + '<glossary #gl:terms | Glossary of Terms>\n\n' + ENTRIES,
         'book-long': BOOK + '<glossary #gl:terms>\n' + ENTRIES + '</glossary>\n',
         'book-long-titletag': BOOK + '<glossary #gl:terms>\n<title | Terms Used>\n' + ENTRIES + '</glossary>\n',
         'book-pipe': BOOK + '<glossary #gl:terms | Glossary of Terms>\n\n' + ENTRIES,
-        'chapterfile-long': '<meta type=book-part title="A Chapter File" />\n\n<config number-sections />\n\nText about <ref @term:alpha>.\n\n<glossary #gl:terms>\n' + ENTRIES + '</glossary>\n',
+        'chapterfile-long': '<meta type=book-part title="A Chapter File" />\n\n<config number-sections />\n\nText about <xref @term:alpha>.\n\n<glossary #gl:terms>\n' + ENTRIES + '</glossary>\n',
         // A glossary has a title element only when one is written — in every form (the review's finding 5).
         'book-slash': BOOK + '<glossary #gl:terms />\n\n' + ENTRIES,
         'book-emptypipe': BOOK + '<glossary #gl:terms | >\n\n' + ENTRIES,
@@ -159,7 +159,7 @@ export function run_tests() {
         // second review's findings 1 and 2): in a book, in its canonical spelling, and in a single-file chapter.
         'book-phrase': BOOK + '<glossary #gl:terms>Glossary</glossary>\n\n' + ENTRIES,
         'book-canonical-phrase': BOOK + '<book-part #gl:terms type=glossary>Glossary</book-part>\n\n' + ENTRIES,
-        'chapterfile-phrase': '<meta type=book-part title="A Chapter File" />\n\n<config number-sections />\n\nText about <ref @term:alpha>.\n\n<glossary #gl:terms>Glossary</glossary>\n\n' + ENTRIES,
+        'chapterfile-phrase': '<meta type=book-part title="A Chapter File" />\n\n<config number-sections />\n\nText about <xref @term:alpha>.\n\n<glossary #gl:terms>Glossary</glossary>\n\n' + ENTRIES,
         // A long form that holds anything but a phrase — blocks, and none of them an entry — is the glossary's
         // body, as on main (Ariel's ruling 19-8, the third review's finding 3): a definition list, a figure,
         // two paragraphs, a code block, a note list, a comment alone.
@@ -201,7 +201,7 @@ export function run_tests() {
     // included: lift writes it as a lone tag on a line of its own, and since #483 such a line is a paragraph
     // (a tag that sits in a line of text never changes whether a line is a paragraph).
     block('A phrase alone between a glossary\'s tags is its whole title; lift keeps it', () => {
-      const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @term:alpha> and <ref @gl:terms>.\n\n";
+      const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";
       const OPEN = '<book-part id="gl:terms" book-part-type="glossary">';
       const TITLE_OPEN = `${OPEN}<meta><book-part-title><h2>`;
@@ -261,11 +261,11 @@ export function run_tests() {
     // (fixtures/untitled-book-part/written-titles-main-surfaces.json, main at be41ee5f).
     block('A title or author written in a long form is gathered as on main', () => {
       const INPUTS = {
-        "gl-title": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-meta": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<meta>\n<title | Terms>\n</meta>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-author": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-subtitle": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<subtitle | A Subtitle>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-title-subtitle": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms>\n<subtitle | Sub>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-title": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-meta": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<meta>\n<title | Terms>\n</meta>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-author": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-subtitle": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<subtitle | A Subtitle>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-title-subtitle": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms>\n<subtitle | Sub>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
         "ch-title": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a>\n<title | Origins>\n</chapter>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
         "ch-meta": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a>\n<meta>\n<title | Origins>\n<author | Ann Author>\n</meta>\n</chapter>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
         "article-appendix-title": "<config number-sections />\n\n# Body\n\nText.\n\n<appendix #app:a>\n<title | Notation>\n</appendix>\n\nAppendix words.\n",
@@ -276,9 +276,9 @@ export function run_tests() {
         "ch-phrase-author": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a>\nOrigins <author | Ann Author>\n</chapter>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
         "ch-pipe-author": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a | Origins <author | Ann Author>>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
         "ch-phrase-comment": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a>\nOrigins <!-- a note to self -->\n</chapter>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
-        "gl-title-author-one-line": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms> <author | Ann Author>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-author-subtitle-one-line": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author> <subtitle | Of Terms>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
-        "gl-phrase-comment": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\nGlossary <!-- a note to self -->\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-title-author-one-line": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<title | Terms> <author | Ann Author>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-author-subtitle-one-line": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author> <subtitle | Of Terms>\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
+        "gl-phrase-comment": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\nGlossary <!-- a note to self -->\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n",
         "article-appendix-title-author-one-line": "<config number-sections />\n\n# Body\n\nText.\n\n<appendix #app:a>\n<title | Notation> <author | Ann Author>\n</appendix>\n\nAppendix words.\n"
       };
       // main turned the space between two metadata tags on one line into an empty paragraph of the JATS body;
@@ -311,7 +311,7 @@ export function run_tests() {
       // set aside, is the title by the ordinary rule, with one space where the tag stood.
       const RULED = {
         "ch-phrase-author-between": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:a>\nOrigins <author | Ann Author> Revisited\n</chapter>\n\nChapter words.\n\n<chapter #ch:b | Next>\n\nMore.\n",
-        "gl-author-then-phrase": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <ref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author> Glossary\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n"
+        "gl-author-then-phrase": "<meta type=book title=\"Written Titles\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @gl:terms>.\n\n<glossary #gl:terms>\n<author | Ann Author> Glossary\n</glossary>\n\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n"
       };
       const between = squash(surfacesOf('ch-phrase-author-between', RULED['ch-phrase-author-between']).document);
       assert.ok(between.includes('<book-part id="ch:a" book-part-type="chapter"><meta><book-part-title><h2><section-number>1</section-number>Origins Revisited</h2></book-part-title><author>Ann Author</author></meta>'),
@@ -386,7 +386,7 @@ export function run_tests() {
     block('Every surface, for a numbered chapter with no title', () => {
       const src = write('surfaces.emd', book('<chapter #ch:a />'));
       const body = render(src);
-      assert.ok(squash(body.out).includes('See <a href="#ch:a" class="ref">1</a> for the start.'), 'a <ref> to it reads its number');
+      assert.ok(squash(body.out).includes('See <a href="#ch:a" class="xref">1</a> for the start.'), 'a <xref> to it reads its number');
 
       const toc = render(src, '--toc');
       assert.equal(toc.code, 0, 'render --toc exits 0');

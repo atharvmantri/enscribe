@@ -970,27 +970,27 @@ function markdownIdiomsOnlyWhereTheyForm() {
   return Object.keys(sources).length;
 }
 
-// #540: `format` on a <ref> is the author's, written back as written, whether the resolver
+// #540: `format` on a <xref> is the author's, written back as written, whether the resolver
 // accepts the value (number) or warns and prints the default text (numbr, a reserved name).
 // The resolver never rewrites the authored node; the render half is in the enscribe package's
-// ref-format-number.test.js.
-function refFormatIsWrittenBack() {
+// xref-format-number.test.js.
+function xrefFormatIsWrittenBack() {
   const values = ['number', 'default', 'numbr', 'name'];
   for (const value of values) {
-    const source = `<$$ #eqn:x | a = b $$>\n\nEquation <ref @eqn:x format=${value}>.\n`;
-    assert.strictEqual(findTag(liftToCanonicalMdast(source), 'ref')?.kwargs.format, value, `format=${value} parses into the <ref>'s kwargs (the premise of this test)`);
+    const source = `<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${value}>.\n`;
+    assert.strictEqual(findTag(liftToCanonicalMdast(source), 'xref')?.kwargs.format, value, `format=${value} parses into the <xref>'s kwargs (the premise of this test)`);
     for (const target of TARGETS) {
       const written = serializeCanonical(liftToCanonicalMdast(source), { target });
-      assert.ok(written.includes(`<ref @eqn:x format=${value}>`), `<ref @eqn:x format=${value}> is written back as written by ${target}: ${JSON.stringify(written)}`);
-      assert.strictEqual(findTag(liftToCanonicalMdast(written), 'ref')?.kwargs.format, value, `format=${value} reads back after serializing to ${target}`);
+      assert.ok(written.includes(`<xref @eqn:x format=${value}>`), `<xref @eqn:x format=${value}> is written back as written by ${target}: ${JSON.stringify(written)}`);
+      assert.strictEqual(findTag(liftToCanonicalMdast(written), 'xref')?.kwargs.format, value, `format=${value} reads back after serializing to ${target}`);
     }
   }
   return values.length;
 }
 
 export function run_tests() {
-  const refFormats = refFormatIsWrittenBack();
-  console.log(`PASS: #540 — <ref format=…> is written back as written, accepted or not (${refFormats} values × 3 targets)`);
+  const xrefFormats = xrefFormatIsWrittenBack();
+  console.log(`PASS: #540 — <xref format=…> is written back as written, accepted or not (${xrefFormats} values × 3 targets)`);
   const checks = attributeFieldsSurviveEveryForm();
   console.log(`PASS: every tag-node attribute field survives every tag form (${checks} sample × form × target checks)`);
   flagKeptInKwargsSurvives();

@@ -34,7 +34,7 @@ The same heading written as a tag.<note | The note begins.
 
 <sub-section #sec:in-note | A heading in a note>
 
-The note ends.> A reference to it: <ref @sec:in-note>.
+The note ends.> A reference to it: <xref @sec:in-note>.
 
 ## The next section keeps its number
 

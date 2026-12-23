@@ -496,18 +496,18 @@ a:visited {
 }
 
 /* Resolved cross-reference: styled as a link. */
-a.ref {
+a.xref {
   color: var(--enscribe-link);
   text-decoration: none;
   font-style: normal;
 }
 
-a.ref:hover {
+a.xref:hover {
   text-decoration: underline;
 }
 
 /* Unresolved cross-reference: error color, wavy underline. */
-a.ref-error {
+a.xref-error {
   color: var(--enscribe-error);
   text-decoration: underline;
   text-decoration-style: wavy;
@@ -537,7 +537,7 @@ cite.cite-error {
  * The always-render contract's visible residue, styled as a DELIBERATE diagnostic (not broken text):
  * the inline ??…?? recovery markers and the block ⚠ [role=alert] errors. Every color derives from the
  * dark-aware --enscribe-error / --enscribe-bg-subtle / --enscribe-border tokens, so both the light and
- * dark variants read correctly with NO new token. (ref-error / cite-error / import-error above already
+ * dark variants read correctly with NO new token. (xref-error / cite-error / import-error above already
  * carry the error color; these rules bring the rest of the family up to the same legible standard.) */
 
 /* Inline recovery markers (??parse: …??, ??tag: …??): a faint boxed, monospaced diagnostic token so
@@ -1615,7 +1615,7 @@ note-list > ol > li {
 
 /* ── #438: dark-variant hover-preview tooltip ────────────────────────────────────────────────────
  * The Tippy `light-border` theme hardcodes a light box (#fff / #333 / a light border + a white arrow),
- * so a dark-mode reader who hovers a <ref>/<cite> gets a light tooltip on a dark page. We follow the
+ * so a dark-mode reader who hovers a <xref>/<cite> gets a light tooltip on a dark page. We follow the
  * page variant WITHOUT re-implementing Tippy's per-placement arrow geometry: four tooltip-local custom
  * properties default to light-border's own values (so light mode is unchanged), and the two dark scopes
  * — mirroring default.css's `@media (prefers-color-scheme: dark) :root:not([data-theme-variant="light"])`
@@ -1668,7 +1668,7 @@ note-list > ol > li {
  *
  * Attaches Tippy.js tooltips to:
  *   - <sup data-note-id="..."> note markers (showing note content)
- *   - <a class="ref" href="#..."> cross-reference links (showing the target element)
+ *   - <a class="xref" href="#..."> cross-reference links (showing the target element)
  *   - <cite class="cite" data-keys="..."> citation markers (showing bib entries)
  *
  * Each preview reads its target when it is shown, not when the page starts: a diagram is drawn later
@@ -1749,7 +1749,7 @@ note-list > ol > li {
    * @param {Element} targetEl  The element pointed to by a ref link.
    * @returns {string}  HTML string to use as tooltip content.
    */
-  function getRefTargetContent(targetEl) {
+  function getXrefTargetContent(targetEl) {
     var tagName = targetEl.tagName.toLowerCase();
     if (tagName === 'display-math') return getEquationContent(targetEl);
     if (tagName === 'figure') return getFigureContent(targetEl);
@@ -1783,22 +1783,22 @@ note-list > ol > li {
   }
 
   /**
-   * Attach a Tippy tooltip to an <a class="ref"> cross-reference link.
+   * Attach a Tippy tooltip to an <a class="xref"> cross-reference link.
    * The tooltip shows the content of the element the ref points to.
    * Refs pointing to missing targets are silently skipped.
    *
-   * @param {Element} linkEl  The <a class="ref" href="#..."> element.
+   * @param {Element} linkEl  The <a class="xref" href="#..."> element.
    */
-  function attachRefTooltip(linkEl) {
-    // -preview opt-out: ref-resolution.js / handlers/ref.js stamp
-    // data-no-preview="true" when the author wrote -preview on the <ref>.
+  function attachXrefTooltip(linkEl) {
+    // -preview opt-out: xref-resolution.js / handlers/xref.js stamp
+    // data-no-preview="true" when the author wrote -preview on the <xref>.
     if (linkEl.getAttribute('data-no-preview') === 'true') return;
     var href = linkEl.getAttribute('href');
     if (!href || href.charAt(0) !== '#') return;
     var targetId = href.slice(1);
     var targetEl = document.getElementById(targetId);
     if (!targetEl) return;
-    var content = getRefTargetContent(targetEl);
+    var content = getXrefTargetContent(targetEl);
     if (!content) return;
     var maxWidth = (function() {
       var t = targetEl.tagName.toLowerCase();
@@ -1808,7 +1808,7 @@ note-list > ol > li {
     })();
     tippy(linkEl, {
       content: content,
-      onShow: function (tip) { tip.setContent(getRefTargetContent(targetEl)); },
+      onShow: function (tip) { tip.setContent(getXrefTargetContent(targetEl)); },
       allowHTML: true,
       interactive: false,
       placement: 'top',
@@ -1834,9 +1834,9 @@ note-list > ol > li {
     if (keys.length === 0) return '';
 
     var items = keys.map(function(key) {
-      var refEl = document.getElementById('ref-' + key);
-      if (refEl) {
-        return '<li>' + refEl.innerHTML + '</li>';
+      var xrefEl = document.getElementById('ref-' + key);
+      if (xrefEl) {
+        return '<li>' + xrefEl.innerHTML + '</li>';
       }
       return '<li class="cite-missing"><em>' + key + '</em> (not in bibliography)</li>';
     });
@@ -1867,7 +1867,7 @@ note-list > ol > li {
 
   function init() {
     document.querySelectorAll('sup[data-note-id]').forEach(attachNoteTooltip);
-    document.querySelectorAll('a.ref[href^="#"]').forEach(attachRefTooltip);
+    document.querySelectorAll('a.xref[href^="#"]').forEach(attachXrefTooltip);
     document.querySelectorAll('cite.cite').forEach(attachCiteTooltip);
   }
 
@@ -1931,7 +1931,7 @@ note-list > ol > li {
       <display-math id="eqn:equal"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mtight">/12</span></span></span></span></span></span></span></span></span></span></span></span></span><equation-number>(1.1)</equation-number></display-math>
       <p>
         Benson’s treatment <cite class="cite" data-keys="Benson2007">(Benson, 2007)</cite> develops this from first principles. A
-        reference to <a href="#thm:octave" class="ref">theorem 1.1</a> resolves to the theorem above.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup>
+        reference to <a href="#thm:octave" class="xref">theorem 1.1</a> resolves to the theorem above.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup>
       </p>
       <figure id="fig:keyboard">
         <img src="keyboard.png" alt="One octave of a piano keyboard.">
@@ -1958,7 +1958,7 @@ note-list > ol > li {
       </p>
       <p>
         Small whole-number ratios sound consonant. The just-intonation intervals are
-        collected in <a href="#tab:ratios" class="ref">table 2.1</a>.
+        collected in <a href="#tab:ratios" class="xref">table 2.1</a>.
       </p>
       <table id="tab:ratios">
         <caption><table-label>Table 2.1.</table-label> Just-intonation interval ratios.</caption>
@@ -2031,7 +2031,7 @@ C C G G | A A G2 | F F E E | D D C2 |</pre>
         <figcaption><figure-label>Figure 3.2.</figure-label> Twinkle, Twinkle, Little Star.</figcaption>
       
       <p>
-        Cross-references <a href="#fig:circle" class="ref">figure 3.1</a> and <a href="#fig:tune" class="ref">figure 3.2</a> resolve to the two
+        Cross-references <a href="#fig:circle" class="xref">figure 3.1</a> and <a href="#fig:tune" class="xref">figure 3.2</a> resolve to the two
         figures in this chapter.<sup id="noteref-4" data-note-id="note-4"><a href="#note-4">4</a></sup>
       </p>
       <note-list class="endnotes">
@@ -2052,7 +2052,7 @@ C C G G | A A G2 | F F E E | D D C2 |</pre>
       </meta>
       <p>
         This appendix lives in book-back. The interval names follow the usual Western
-        convention; the frequency model is the equal-tempered one of <a href="#eqn:equal" class="ref">equation 1.1</a>.<sup id="noteref-5" data-note-id="note-5"><a href="#note-5">5</a></sup>
+        convention; the frequency model is the equal-tempered one of <a href="#eqn:equal" class="xref">equation 1.1</a>.<sup id="noteref-5" data-note-id="note-5"><a href="#note-5">5</a></sup>
       </p>
       <note-list class="endnotes">
         <ol>

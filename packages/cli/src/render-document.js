@@ -150,7 +150,7 @@ export function renderArticleTreeFile(tree, pipeOpts = {}, data = {}) {
  * @param {object}   [o.pipeOpts] - pipeline options, passed through to buildDocumentPipeline.
  * @param {object}   [o.fileData] - seed values for the VFile's `data` BEFORE the run (#300 slice 2: the
  *   static website seeds `enscribeRegistry` with a read-through over the merged SITE registry so a book
- *   chapter's outbound cross-page `<ref>` resolves to the target page's native number). Default: none.
+ *   chapter's outbound cross-page `<xref>` resolves to the target page's native number). Default: none.
  */
 export function assembleAndNumber({ source, sourcePath, masterDir, warn, pipeOpts = {}, fileData, trailingBody }) {
   const proc = buildDocumentPipeline(pipeOpts);

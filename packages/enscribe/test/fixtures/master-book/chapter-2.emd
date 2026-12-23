@@ -6,7 +6,7 @@ renumbers its figures from one.
 
 ## Browse Scoring
 
-Its own figure is <ref @fig:browse>; a cross-chapter reference to <ref @fig:transect>
+Its own figure is <xref @fig:browse>; a cross-chapter reference to <xref @fig:transect>
 still resolves to chapter 1 (figure 1.1).
 
 <fig #fig:browse src=browse.png | A browse-damage scoring rubric.>

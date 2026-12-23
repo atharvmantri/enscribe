@@ -57,4 +57,4 @@ A box with an id is numbered and a box without one is not, as for every counted 
 
 <section | References>
 
-The energy equation is <ref @eqn:energy>. The chart is <ref @fig:chart>, and the unnumbered sketch is <ref @fig:sketch>. The data are in <ref @tab:data>. The main result is <ref @thm:main>, and the key point is in <ref @box:key>.
+The energy equation is <xref @eqn:energy>. The chart is <xref @fig:chart>, and the unnumbered sketch is <xref @fig:sketch>. The data are in <xref @tab:data>. The main result is <xref @thm:main>, and the key point is in <xref @box:key>.

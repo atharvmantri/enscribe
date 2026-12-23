@@ -4,7 +4,7 @@
 
 <section #sec:intro | Introduction>
 
-The methods are described in <ref @sec:methods>.
+The methods are described in <xref @sec:methods>.
 
 <sub-section | Background>
 

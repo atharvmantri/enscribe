@@ -11,7 +11,7 @@
 //   c. the page's own tags are the file's: the root, as the library leaves it, with the children Enscribe marked
 //      `data-emd-added` taken out, is the root the browser reads from the file;
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
-//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-ref>`.
+//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`.
 //
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
@@ -189,7 +189,7 @@ export async function run_tests() {
     await typo.goto(`${base}/typo.html`);
     await typo.eval(() => window.emd.whenRead());
     const said = await typo.eval(() => window.warned.map(([text, el]) => ({ text: String(text), element: el instanceof Element ? el.outerHTML.slice(0, el.outerHTML.indexOf('>') + 1) : null })));
-    const ref = VOCABULARY.ref.html_name;
+    const ref = VOCABULARY.xref.html_name;
     const aboutTypo = said.filter((m) => m.text.includes('fig:cpu'));
     assert.equal(aboutTypo.length, 1, `one warning about fig:cpu (${JSON.stringify(said)})`);
     assert.ok(aboutTypo[0].text.startsWith(`<${ref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);

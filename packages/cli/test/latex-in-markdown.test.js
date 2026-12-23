@@ -53,15 +53,15 @@ export function run_tests() {
     assert.equal(code, 0, said);
     const displays = [...emd.matchAll(/<\$\$([^|]*)\|([^]*?)\$\$>/g)].map((m) => [m[1].trim(), m[2].trim()]);
     assert.deepEqual(displays, [['#eqn:cooling', 'T(t) = T_0 e^{-kt}'], ['#eqn:mid', 'a = b']], emd);
-    assert.match(emd, /By Equation \(<ref @eqn:cooling format=number>\), and \(\(<ref @eqn:mid format=number>\)\)\./);
+    assert.match(emd, /By Equation \(<xref @eqn:cooling format=number>\), and \(\(<xref @eqn:mid format=number>\)\)\./);
     assert.ok(!/\?\?import|\(\\#eq/.test(emd), `no mark and no label left as typed:\n${emd}`);
     assert.ok(!/[Rr]aw|LaTeX/.test(said), `the run says nothing of the LaTeX: ${said}`);
   });
 
   /** The ids a document gives, and the targets of its references. */
   const idsOf = (emd) => new Set([...emd.matchAll(/(?:<[\w$-]+|\|) ?#([^\s|>]+)/g)].map((m) => m[1]));
-  const refsOf = (emd) => [...emd.matchAll(/<ref @([^\s>|]+)/g)].map((m) => m[1]);
-  const reached = (emd) => { const ids = idsOf(emd); return refsOf(emd).filter((r) => !ids.has(r)); };
+  const xrefsOf = (emd) => [...emd.matchAll(/<xref @([^\s>|]+)/g)].map((m) => m[1]);
+  const reached = (emd) => { const ids = idsOf(emd); return xrefsOf(emd).filter((r) => !ids.has(r)); };
 
   check('Quarto: what LaTeX pieces hold comes in, with their labels, and the run names the author\'s lines', true, () => {
     const { code, emd, said } = imported({
@@ -85,7 +85,7 @@ export function run_tests() {
     assert.match(emd, /<table #tab:raw[^>]*caption=Raw\./);
     assert.match(emd, /<table #tab:md[^>]*caption=Markdown\./);
     assert.deepEqual(reached(emd), [], `every reference reaches its target:\n${emd}`);
-    assert.equal(refsOf(emd).length, 5);
+    assert.equal(xrefsOf(emd).length, 5);
     assert.match(emd, /<book-part #notes type=appendix \| Notes>\n\nAppendix words\./);
     assert.match(said, /left out, with all it holds: `\\foo\{x\}` \(line 5\)/);
     assert.match(said, /`\\vspace\{1em\}` \(line 5\)/);
@@ -109,7 +109,7 @@ export function run_tests() {
     assert.equal(code, 0, said);
     assert.ok(!/<lost|\?\?import|\(\\#eq/.test(emd), `no marker and no label as typed:\n${emd}`);
     assert.deepEqual(reached(emd), [], `every reference reaches its target:\n${emd}`);
-    assert.equal(refsOf(emd).length, 3);
+    assert.equal(xrefsOf(emd).length, 3);
     assert.match(emd, /<theorem #thm:sum[^]*All is well\./);
     assert.ok((said.match(/booktabs/g) ?? []).length <= 1, `the header is said once: ${said}`);
   });

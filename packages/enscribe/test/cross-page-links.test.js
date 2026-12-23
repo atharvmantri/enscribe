@@ -1,4 +1,4 @@
-// The cross-page LINK LAYER (cross-page-links.js): the ONE cross-page <ref> resolver (1-B) and the
+// The cross-page LINK LAYER (cross-page-links.js): the ONE cross-page <xref> resolver (1-B) and the
 // structural <a {slug}> page-link resolver (1-G / 2-C, degrade-not-throw).
 
 import assert from 'node:assert';
@@ -22,30 +22,30 @@ export function run() {
 
   // WEBSITE / live-SPA mode: every same-document href is a candidate; the owner comes from a slug map.
   {
-    const html = '<a class="ref" href="#fig:x">Fig X</a> <a class="ref" href="#fig:self">self</a> <a href="#fn1">note</a>';
+    const html = '<a class="xref" href="#fig:x">Fig X</a> <a class="xref" href="#fig:self">self</a> <a href="#fn1">note</a>';
     const out = rewriteCrossPageHrefs(html, 'page-a', {
       ownerOf: (a) => ({ 'fig:x': 'page-b' })[a] ?? null,
       hrefFor: (owner, anchor) => `../${owner}/#${anchor}`,
     });
-    assert.match(out, /<a class="ref" href="\.\.\/page-b\/#fig:x">Fig X<\/a>/, 'website: a cross-page ref → the depth-relative URL');
-    assert.match(out, /<a class="ref" href="#fig:self">self<\/a>/, 'website: an OWN-page anchor (no owner) stays in-page');
+    assert.match(out, /<a class="xref" href="\.\.\/page-b\/#fig:x">Fig X<\/a>/, 'website: a cross-page ref → the depth-relative URL');
+    assert.match(out, /<a class="xref" href="#fig:self">self<\/a>/, 'website: an OWN-page anchor (no owner) stays in-page');
     assert.match(out, /<a href="#fn1">note<\/a>/, 'website: a non-owned anchor stays in-page');
   }
 
-  // BOOK separate-pages mode (refsOnly): ONLY a `class="ref"` anchor is a candidate (footnote/section
+  // BOOK separate-pages mode (xrefsOnly): ONLY a `class="xref"` anchor is a candidate (footnote/section
   // anchors stay in-page); the owner is the registry's chapter, mapped to its `.html`.
   {
-    const html = '<a href="#fn1">note</a> <a href="#fig:2" class="ref">Fig 2</a> <a href="#fig:here" class="ref">here</a>';
+    const html = '<a href="#fn1">note</a> <a href="#fig:2" class="xref">Fig 2</a> <a href="#fig:here" class="xref">here</a>';
     const registry = new Map([['fig:2', { chapter: 'ch2' }], ['fig:here', { chapter: 'ch1' }]]);
     const idToUrl = new Map([['ch2', 'ch2.html']]);
     const out = rewriteCrossPageHrefs(html, 'ch1', {
-      refsOnly: true,
+      xrefsOnly: true,
       ownerOf: (a) => registry.get(a)?.chapter ?? null,
       hrefFor: (owner, anchor) => { const u = idToUrl.get(owner); return u ? `${u}#${anchor}` : null; },
     });
-    assert.match(out, /<a href="ch2.html#fig:2" class="ref">Fig 2<\/a>/, 'book: a cross-chapter ref → the chapter page');
-    assert.match(out, /<a href="#fn1">note<\/a>/, 'book: refsOnly leaves a NON-ref anchor in-page (the precision difference 1-B removed)');
-    assert.match(out, /<a href="#fig:here" class="ref">here<\/a>/, 'book: an IN-chapter ref (owner === current) stays in-page');
+    assert.match(out, /<a href="ch2.html#fig:2" class="xref">Fig 2<\/a>/, 'book: a cross-chapter ref → the chapter page');
+    assert.match(out, /<a href="#fn1">note<\/a>/, 'book: xrefsOnly leaves a NON-ref anchor in-page (the precision difference 1-B removed)');
+    assert.match(out, /<a href="#fig:here" class="xref">here<\/a>/, 'book: an IN-chapter ref (owner === current) stays in-page');
   }
 
   // ── 1-G / 2-C / #318: render-time <a {slug}> resolver — resolve, auto-label, degrade; IN-TREE, no re-parse ──
@@ -84,11 +84,11 @@ export function run() {
     resolvePageSlugLinksInTree(a, resolve);
     assert.strictEqual(toHtml(a), '<a href="../design/">see <i>this</i> page</a>', 'a nested-element label is preserved');
   }
-  // BROKEN slug → DEGRADE (always-renders): label kept, no href, ref-error marker, NO throw.
+  // BROKEN slug → DEGRADE (always-renders): label kept, no href, xref-error marker, NO throw.
   {
     const a = slugLink('gone', [text('dead')]);
     resolvePageSlugLinksInTree(a, resolve);
-    assert.strictEqual(toHtml(a), '<a class="ref-error">dead</a>', 'a broken slug degrades to an inert ref-error marker (label kept, no href)');
+    assert.strictEqual(toHtml(a), '<a class="xref-error">dead</a>', 'a broken slug degrades to an inert xref-error marker (label kept, no href)');
     assert.ok(a.properties['data-page-slug'] === undefined && a.properties.href === undefined, 'the degraded link has no marker and no live href');
   }
   // a tree with NO slug markers is left exactly as-is (an ordinary external anchor is untouched).

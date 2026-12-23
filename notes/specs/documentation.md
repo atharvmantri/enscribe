@@ -290,7 +290,7 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
    the teaching titles don't fit. (b) the exhaustive **document `<config>` options
    reference** is generated from `config-options-doc.js` (held in lockstep with
    `CONFIG_KWARGS` by `config-options-doc.test.js`) as its **own guide chapter** — placed in
-   the nav right after *Declarations & metadata* and `<ref>`-linked from that chapter's
+   the nav right after *Declarations & metadata* and `<xref>`-linked from that chapter's
    `<config>` teaching entry (#447; as an unlinked chapter tail it was effectively
    unfindable): the live set grouped by `CONFIG_FAMILIES`, reserved keys omitted and named
    once, one home — the chapter-tail copy is gone, so there is no drift twin.
@@ -298,14 +298,14 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
 10. **A fact the engine decides is read from the engine.** Where a page prints a list the
     engine holds, the generator reads that list: the `<config>` reference from
     `config-options-doc.js` (rule 9), the math environments from `core/math-environments.js`,
-    and, in the `<ref>` section of both reference surfaces, "The word each kind prints" from
-    `core/ref-prefixes.js` (#559). A spec points to the page or the module instead of copying
+    and, in the `<xref>` section of both reference surfaces, "The word each kind prints" from
+    `core/xref-prefixes.js` (#559). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
 
 11. **An element's entry can be referred to from another page.** Each element's section in the
     Enscribe Shorthand Vocabulary carries the colon id `sec:sh-<element>`, the form a cross-page
-    `<ref>` resolves (only colon ids are in the reference index), so a generated page links to an
-    element's entry with `<ref @sec:sh-<element>>`, which shows the entry's title (the element as an
+    `<xref>` resolves (only colon ids are in the reference index), so a generated page links to an
+    element's entry with `<xref @sec:sh-<element>>`, which shows the entry's title (the element as an
     author writes it), and the site realizes the link to the
     chapter page that owns the entry on both surfaces (`website.md`, "URL schemes"). "What translates"
     links its "At a glance" constructs this way. The eHTML Vocabulary and the Authoring Guide keep

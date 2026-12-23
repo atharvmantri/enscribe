@@ -406,79 +406,79 @@ The phrase <q cite=https://example.com | to be or not to be> is iconic.
 The phrase <q cite=https://example.com | to be or not to be> is iconic.
 </minipage>
 
-<# #eh-ref | <`<ref>`> #>
+<# #eh-xref | <`<xref>`> #>
 
 <## Specification ##>
 
-<`category`> <`citations-and-references`> · eHTML <`<ref>`> · JATS <`xref[ref-type=fig]`> (maps) · <`content`> <`prose`> → <`<children>`>
+<`category`> <`citations-and-references`> · eHTML <`<xref>`> · JATS <`xref[ref-type=fig]`> (maps) · <`content`> <`prose`> → <`<children>`>
 
 <table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `target` | kwarg |  | The id of the element being referenced. |
-| `type` | kwarg | `auto` `figure` `table` `equation` `section` `sub-section` `note` `listing` `theorem` `other` (default `auto`) | Writes a `data-ref-type` attribute on the rendered link, for a stylesheet or script, and does not change the text the reference prints. |
+| `type` | kwarg | `auto` `figure` `table` `equation` `section` `sub-section` `note` `listing` `theorem` `other` (default `auto`) | Writes a `data-xref-type` attribute on the rendered link, for a stylesheet or script, and does not change the text the reference prints. |
 | `format` | kwarg | `number` `default` (default `default`) | `number` prints the target's number alone (`1`, `2.3`, `A`) for a sentence where the author writes the word, and `default` prints the word and the number (`equation 1`). |
 | `+link` / `-link` | flag | default on | Controls whether the rendered ref is a navigable hyperlink. |
 | `+preview` / `-preview` | flag | default on | Controls the hover preview that attaches to the rendered ref by default. |
 | `+title` / `-title` | flag | default on | Reserved / unimplemented. |
 </table>
 
-Produced by: canonical <`<ref>`>.
+Produced by: canonical <`<xref>`>.
 
 <## Examples ##>
 
-<``` #code:eh-ref-1 enscribe |
+<``` #code:eh-xref-1 enscribe |
 <fig #fig:scatter | A scatter plot of the results.>
-See <ref @fig:scatter> for details.
+See <xref @fig:scatter> for details.
 ```>
 
-<minipage #mp:eh-ref-1 -numbered>
+<minipage #mp:eh-xref-1 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
-See <ref @fig:scatter> for details.
+See <xref @fig:scatter> for details.
 </minipage>
 
 <i | Canonical form: @id prefix (@ references; # would declare an id on the
-\<ref\> itself). A \<ref\> resolves only against a target in scope, so the
-demo declares \<fig #fig:scatter\> first; the ref-resolution plugin then
-replaces the \<ref\> node with a \_\_ref-marker before hast conversion, and
+\<xref\> itself). A \<xref\> resolves only against a target in scope, so the
+demo declares \<fig #fig:scatter\> first; the xref-resolution plugin then
+replaces the \<xref\> node with a \_\_xref-marker before hast conversion, and
 the handler renders an \<a\> whose text ("figure 1") is computed from the
 target's kind and number. Prefix word is lowercase, from the
 DEFAULT\_PREFIXES dictionary keyed by id prefix.>
 
-<``` #code:eh-ref-2 enscribe |
+<``` #code:eh-xref-2 enscribe |
 <fig #fig:scatter | A scatter plot of the results.>
-Figure <ref @fig:scatter format=number> shows the trend.
+Figure <xref @fig:scatter format=number> shows the trend.
 ```>
 
-<minipage #mp:eh-ref-2 -numbered>
+<minipage #mp:eh-xref-2 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
-Figure <ref @fig:scatter format=number> shows the trend.
+Figure <xref @fig:scatter format=number> shows the trend.
 </minipage>
 
 <i | format=number prints the target's number alone, for a sentence where
 the author writes the word. The number is the one the figure's own
 label prints.>
 
-<``` #code:eh-ref-3 enscribe |
+<``` #code:eh-xref-3 enscribe |
 <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
-As shown in <ref @eqn:model>.
+As shown in <xref @eqn:model>.
 ```>
 
-<minipage #mp:eh-ref-3 -numbered>
+<minipage #mp:eh-xref-3 -numbered>
 <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
-As shown in <ref @eqn:model>.
+As shown in <xref @eqn:model>.
 </minipage>
 
 <i | Equation references use the "equation" prefix word by default; the
 display equation \<<$#eqn:model …$>\> supplies the in-scope target.
-Config override: \<config ref-prefix-eqn="Eq."\> changes this to "Eq.".>
+Config override: \<config xref-prefix-eqn="Eq."\> changes this to "Eq.".>
 
-<code #code:eh-ref-4 language=enscribe>
-<ref @eqn:missing />
+<code #code:eh-xref-4 language=enscribe>
+<xref @eqn:missing />
 </code>
 
-<minipage #mp:eh-ref-4 -numbered>
-<ref @eqn:missing />
+<minipage #mp:eh-xref-4 -numbered>
+<xref @eqn:missing />
 </minipage>
 
 <i | Unresolved target renders a visible error anchor. This example is the
@@ -486,7 +486,7 @@ deliberate exception — it teaches the error form on purpose.>
 
 <## The word each kind prints ##>
 
-A reference prints the word for its target's id prefix, then the number: <`<ref @fig:scatter />`> prints "figure 1". <`<config ref-prefix-fig="Fig." />`> changes the word for one prefix in a document. The words:
+A reference prints the word for its target's id prefix, then the number: <`<xref @fig:scatter />`> prints "figure 1". <`<config xref-prefix-fig="Fig." />`> changes the word for one prefix in a document. The words:
 
 <table md>
 | id prefix | word |

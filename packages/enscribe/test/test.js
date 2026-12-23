@@ -253,15 +253,15 @@ console.log('\nAll Slice 2 integration tests passed.')
 // ─── Slice 3: identifier rules ─────────────────────────────────────────────
 
 {
-  const node = parseTag('<ref @fig:body-cross-section>')
-  assert.equal(node.tagname, 'ref')
+  const node = parseTag('<xref @fig:body-cross-section>')
+  assert.equal(node.tagname, 'xref')
   assert.deepEqual(node.atRefs, ['fig:body-cross-section'])
   assert.equal(node.id, null)
   console.log('PASS: colon in atRef value @fig:body-cross-section')
 }
 
 {
-  const node = parseTag('<ref @sec:intro-background>')
+  const node = parseTag('<xref @sec:intro-background>')
   assert.deepEqual(node.atRefs, ['sec:intro-background'])
   console.log('PASS: colon and hyphen together in atRef')
 }
@@ -1175,12 +1175,12 @@ console.log('\n--- F1 ordering pin ---')
 
 // @-prefixed attr must produce atRefs, not positional
 {
-  const node = parseTag('<ref @fig:priority>')
-  assert.equal(node.tagname, 'ref')
+  const node = parseTag('<xref @fig:priority>')
+  assert.equal(node.tagname, 'xref')
   assert.deepEqual(node.atRefs, ['fig:priority'], '@fig:priority must land in atRefs')
   assert.deepEqual(node.positional, [], 'positional must be empty when @ is used')
   assert.equal(node.id, null, 'id must be null')
-  console.log('PASS F1-ORDER: <ref @fig:priority> → atRefs=[\'fig:priority\'], positional=[]')
+  console.log('PASS F1-ORDER: <xref @fig:priority> → atRefs=[\'fig:priority\'], positional=[]')
 }
 
 // Multi-key @-prefixed attrs

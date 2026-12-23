@@ -12,11 +12,11 @@
 // every build, coupling the invariant to the build path and firing on partial/aborted builds; a
 // post-build guard checks the finished artifact once, the same shape the house guards use.
 //
-// SCOPE: the check targets NAVIGATION references — `<a class="ref" …>` cross-reference links (what the
+// SCOPE: the check targets NAVIGATION references — `<a class="xref" …>` cross-reference links (what the
 // #404 dead-link class is about) and their in-page/cross-page hrefs — NOT every href. Authored demo
 // content and code examples in the docs (e.g. a minipage that renders `<a href="#section-2">` to
 // illustrate a link, or a `href="#…"` inside a code block) are deliberately excluded: they are content,
-// not routing output, and a `ref-error`-marked anchor is the visible-degrade the always-render policy
+// not routing output, and a `xref-error`-marked anchor is the visible-degrade the always-render policy
 // already ships (exempt here). Requires the CLI + built engine; fails LOUD if a build fails — never
 // skip-and-stay-green.
 
@@ -37,7 +37,7 @@ const NOT_FOUND_SLUG = 'not-found'; // kept in sync with live-website.js NOT_FOU
 // href-resolution clause applies site-wide.
 const CORPUS = [
   { master: 'docs-source/index.emd', label: 'docs site (website)', kind: 'website' },
-  { master: 'test/routing-invariant/book-front-ref/master.emd', label: 'front-ref book (front-region cross-ref → cover)', kind: 'book' },
+  { master: 'test/routing-invariant/book-front-xref/master.emd', label: 'front-ref book (front-region cross-ref → cover)', kind: 'book' },
   { master: 'packages/cli/test/fixtures/book.emd', label: 'book fixture', kind: 'book' },
   // #424: a separate-pages book whose interlude arrives via <include> — ownership flows
   // through splices (the interlude's anchors are the preceding chapter's), so the invariant
@@ -50,7 +50,7 @@ const CORPUS = [
   { master: 'test/routing-invariant/degraded-website/index.emd', label: 'degraded website (one failed page)', kind: 'website' },
   // #433: a website whose book <item src> carries a TRAILING interstitial (a figure), cross-referenced
   // from another page. The interstitial splices into the book's last chapter (deepest-open-container); its
-  // id must be OWNED by that chapter's emitted page so the inbound cross-page <ref> resolves — which makes
+  // id must be OWNED by that chapter's emitted page so the inbound cross-page <xref> resolves — which makes
   // this corpus BITE on ownership (a stranded interstitial anchor would dangle the ref and fail the gate).
   { master: 'test/routing-invariant/website-book-interstitial/index.emd', label: 'website book-item interstitial (→ last chapter, cross-page ref)', kind: 'website' },
 ];
@@ -74,19 +74,19 @@ function idsOf(html) {
   return new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 }
 
-// Code blocks/spans render literal HTML examples (a docs page showing `<a class="ref" href="#…">` to
+// Code blocks/spans render literal HTML examples (a docs page showing `<a class="xref" href="#…">` to
 // illustrate the ref element, or a JSDoc comment in a `<pre>` sample). Those are CONTENT, not routing
 // output, so strip `<pre>` and inline `<code>` regions before scanning for navigation refs — otherwise
 // the gate false-positives on documentation that demonstrates the very syntax it checks.
 // `<script>` regions are the same class (#405): an inlined asset's JSDoc comments — the
-// hover-preview asset documents `<a class="ref" href="#...">` literally — and the embedded
+// hover-preview asset documents `<a class="xref" href="#...">` literally — and the embedded
 // diagnostics recap both carry ref-shaped TEXT that is not routing output.
 const stripCode = (html) => html
   .replace(/<pre\b[\s\S]*?<\/pre>/gi, '')
   .replace(/<code\b[\s\S]*?<\/code>/gi, '')
   .replace(/<script\b[\s\S]*?<\/script>/gi, '');
 
-// Every NAVIGATION ref anchor: an <a …> whose class word-set includes `ref` but NOT `ref-error` (the
+// Every NAVIGATION ref anchor: an <a …> whose class word-set includes `xref` but NOT `xref-error` (the
 // latter is the intentional visible-degrade), carrying an href. Returns [{ href }]. Attribute order is
 // arbitrary, so parse the open tag's attributes rather than assuming a fixed layout.
 function navRefs(html) {
@@ -95,7 +95,7 @@ function navRefs(html) {
     const attrs = m[1];
     const cls = /\bclass="([^"]*)"/.exec(attrs)?.[1] ?? '';
     const classes = cls.split(/\s+/);
-    if (!classes.includes('ref') || classes.includes('ref-error')) continue;
+    if (!classes.includes('xref') || classes.includes('xref-error')) continue;
     const href = /\bhref="([^"]*)"/.exec(attrs)?.[1];
     if (href != null) refs.push({ href });
   }

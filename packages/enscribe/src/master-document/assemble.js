@@ -14,9 +14,9 @@
 // book produces — verified tree/HTML/BITS byte-identical (Slice B Phase-0, #190).
 //
 // Cross-file numbering + cross-references need NO assembler change: because the
-// assembler emits ONE tree, the existing tree-based numbering and ref-resolution
+// assembler emits ONE tree, the existing tree-based numbering and xref-resolution
 // plugins — run by the pipeline over the assembled tree — number figures/sections
-// (per-chapter in a book) and resolve <ref> to targets wherever they live (an
+// (per-chapter in a book) and resolve <xref> to targets wherever they live (an
 // unresolved ref renders a visible marker).
 //
 // Cross-file citation registry merge IS done here (#190): a child's <data><library>

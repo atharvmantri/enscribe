@@ -107,7 +107,7 @@ export async function run() {
     clickRouteLink(dom, root, '?chapter=estimating-browse-pressure');
     assert.ok(root.querySelector('book-part') && root.innerHTML.includes('id="fig:browse"'),
       'clicking the chapter-2 rail link lazily renders chapter 2 (its own fig:browse)');
-    assert.ok(root.innerHTML.includes('<a href="?chapter=counting-elephants#fig:transect" class="ref">figure 1.1</a>'),
+    assert.ok(root.innerHTML.includes('<a href="?chapter=counting-elephants#fig:transect" class="xref">figure 1.1</a>'),
       'chapter 2\'s cross-chapter ref is the owning chapter route + section anchor (?chapter=<owner>#<id>)');
     assert.ok(root.innerHTML.includes('enscribe-toc-active'),
       'the rail marks the current chapter active');

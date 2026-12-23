@@ -97,14 +97,14 @@ tokens, which record what an element *holds*. `test/data.test.js` holds every
 
 An element that a cross-reference can reach declares `id_prefix`: the prefix an id of
 it is written with (`eqn` for `display-math`, `fig` for `fig`, `sec` for each section
-kind, `thm` for `theorem`). `<ref>` resolves by an id's prefix, and the prefix picks the
-word it prints (`ref.md`), so an author labels a display `#eqn:newton`. This field is
+kind, `thm` for `theorem`). `<xref>` resolves by an id's prefix, and the prefix picks the
+word it prints (`xref.md`), so an author labels a display `#eqn:newton`. This field is
 the one statement of which prefix goes with which element: a converter that has to give
 an element an id the engine resolves (an importer renaming a format's labels,
 `notes/specs/interchange.md`, "`labels: target`") reads it here. Elements that share a
 counter with another kind share its prefix (`svg`, a diagram and a frame are figures:
 `fig`). The words are the engine's (`DEFAULT_PREFIXES`, in
-`packages/enscribe/src/core/ref-prefixes.js`); the engine's tests hold every value of
+`packages/enscribe/src/core/xref-prefixes.js`); the engine's tests hold every value of
 this field to a key of that dictionary, every key to some element's field, and every
 element the engine numbers to having the field.
 
@@ -293,7 +293,7 @@ Citations, cross-references, and notes are first-class elements with their own s
 | Element | JATS counterpart | Purpose |
 |---------|------------------|---------|
 | `<bibliography>` | `<ref-list>` | Bibliography. |
-| `<bib-entry>` | `<ref>` | Single bibliography entry. |
+| `<bib-entry>` | `<xref>` | Single bibliography entry. |
 | `<note-list>` | `<fn-group>` | Footnote/endnote block. |
 | `<glossary>` | `<glossary>` | Glossary. *(Deferred — to be specified when the relevant slice arrives.)* |
 | `<glossary-entry>` | `<glossary>/<def-item>` | Single glossary entry. *(Deferred — to be specified when the relevant slice arrives.)* |
@@ -360,7 +360,7 @@ For future readers and contributors, the load-bearing decisions:
 
 6. **Simple `<author>`.** Content is a single name string. Rich author metadata is a future extension.
 
-7. **`<bib-entry>` for bibliography entries.** Verbose but avoids collision with `<ref>`.
+7. **`<bib-entry>` for bibliography entries.** Verbose but avoids collision with `<xref>`.
 
 8. **Section depth as named ladder, not recursive nesting.** `<section>` / `<sub-section>` / `<sub-sub-section>` is the depth ladder. Per `notes/specs/ehtml-naming.md` Rule 3.
 

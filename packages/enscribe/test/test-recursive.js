@@ -61,14 +61,14 @@ function parseTag(src) {
 
 // ─── Test RC-2: Nested enscribe tag in content ──────────────────────────────
 {
-  const node = parseTag('<aside | text with <ref fig:elephant>.>')
+  const node = parseTag('<aside | text with <xref fig:elephant>.>')
   assert.ok(Array.isArray(node.content), 'content is Node[]')
   const types = node.content.map((n) => n.type)
   assert.ok(types.includes('text'), 'surrounding text present')
-  const refTag = node.content.find((n) => n.type === 'enscribeTag')
-  assert.ok(refTag, 'nested enscribeTag present')
-  assert.equal(refTag.tagname, 'ref')
-  assert.deepEqual(refTag.positional, ['fig:elephant'])
+  const xrefTag = node.content.find((n) => n.type === 'enscribeTag')
+  assert.ok(xrefTag, 'nested enscribeTag present')
+  assert.equal(xrefTag.tagname, 'xref')
+  assert.deepEqual(xrefTag.positional, ['fig:elephant'])
   console.log('PASS RC-2: nested enscribe tag in content')
 }
 

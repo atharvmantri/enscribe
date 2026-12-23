@@ -17,8 +17,8 @@
 // stringify — the book-part content is region-independent, so a fixed book-body
 // wrapper reproduces the in-context indentation for any chapter.
 //
-// The `registry` (harvestCrossRefRegistry's output) is threaded for the L3 cross-
-// chapter preview overlay: a cross-chapter <ref> whose rich target was never
+// The `registry` (harvestXrefRegistry's output) is threaded for the L3 cross-
+// chapter preview overlay: a cross-chapter <xref> whose rich target was never
 // rendered falls back to the registry's number+title. The rendered fragment itself
 // does NOT need it under L1 (the ref's number is already baked from the global pass)
 // — it is plumbed here so L2/L3 have it at the per-chapter boundary.

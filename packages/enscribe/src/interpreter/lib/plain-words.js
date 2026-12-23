@@ -9,7 +9,7 @@
 // so a published address never changes); a citation as the words it prints; what a link or emphasis holds; and
 // mathematics, and code, as typed (mathematics as its TeX). An error's mark is left out: it is no word of the author's.
 
-const LEFT_OUT = new Set(['note', '__note-marker', '__ref-error', '__cite-error']);
+const LEFT_OUT = new Set(['note', '__note-marker', '__xref-error', '__cite-error']);
 const VALUE_HOLDERS = new Set(['inlineCode', 'inlineMath', 'math', 'code']);
 // A block's words are a run of their own: two paragraphs are two runs, a space between them.
 const BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'list', 'listItem', 'table', 'tableRow', 'tableCell']);
@@ -25,7 +25,7 @@ function wordsOf(node) {
   if (node.type === 'break') return ' ';
   if (node.type === 'enscribeTag') {
     if (LEFT_OUT.has(node.tagname)) return '';
-    if (node.tagname === '__ref-marker') return String(node.kwargs?.text ?? '');
+    if (node.tagname === '__xref-marker') return String(node.kwargs?.text ?? '');
     if (node.tagname === '__cite-marker') return htmlText(node.kwargs?.html ?? '');
     // As typed, without the spaces a sign's delimiters hold (`<$ y $>` is `y`): they are no part of its TeX.
     if (typeof node.content === 'string') return node.content.trim();

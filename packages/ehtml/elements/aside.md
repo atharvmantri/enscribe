@@ -45,7 +45,7 @@ enscribe_attributes:
         document's setting for its kind (`<config number-boxes />`, or
         `number-boxes=false`), then its label: the one rule of every counted
         kind (notes/specs/interpreter.md §3.7). A numbered aside counts in its
-        OWN "Box N" series (the `box` counter, ref-prefix `box`), not the figure
+        OWN "Box N" series (the `box` counter, xref-prefix `box`), not the figure
         counter.
     border:
       handled_by: handler

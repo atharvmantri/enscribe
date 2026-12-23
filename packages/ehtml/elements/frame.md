@@ -149,7 +149,7 @@ The title renders at the top of the frame; the `type` is preserved as a data att
 >
 ```
 
-A labelled frame is numbered and shares the figure counter; `<ref @fig:setup>` resolves to "Figure N". A frame with no label is not numbered.
+A labelled frame is numbered and shares the figure counter; `<xref @fig:setup>` resolves to "Figure N". A frame with no label is not numbered.
 
 ## Attributes
 

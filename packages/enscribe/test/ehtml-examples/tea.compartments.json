@@ -59,8 +59,8 @@
       "compartment": "<sup id=\"noteref-1\" data-note-id=\"note-1\"><a href=\"#note-1\">1</a></sup>",
       "slots": {}
     },
-    "<emd-ref target=\"fig:cup\">": {
-      "compartment": "<a href=\"#fig:cup\" class=\"ref\">figure 1</a>",
+    "<emd-xref target=\"fig:cup\">": {
+      "compartment": "<a href=\"#fig:cup\" class=\"xref\">figure 1</a>",
       "slots": {}
     },
     "<emd-cite>": {

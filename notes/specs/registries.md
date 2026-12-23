@@ -96,7 +96,7 @@ a separate table.
 
 Today it has the same co-edit drift: adding a handler means hand-editing (a) the vocab file's `handler_module`,
 (b) a `HANDLER_REGISTRY` entry, and (c) the handler file — three lists that must agree, unguarded. **They
-already disagree:** `ref.md` / `cite.md` declare `handler_module: ./handlers/{ref,cite}.js` with no matching
+already disagree:** `xref.md` / `cite.md` declare `handler_module: ./handlers/{ref,cite}.js` with no matching
 `HANDLER_REGISTRY` entry (their real handling is plugin → internal-node via `INTERNAL_REGISTRY`), producing a
 silent runtime "unknown handler" warn-and-fallthrough. (Filed separately; the guard below catches it.)
 

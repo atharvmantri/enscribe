@@ -53,11 +53,11 @@ export function run() {
     assertNoDuplicateIds(html, 'two identical minipage examples');
   }
 
-  // 4) The one-way seal is preserved: an in-box <ref> to a box-local id resolves
-  //    (qualified in lockstep with the id); an OUTBOUND <ref> to a document label is left
+  // 4) The one-way seal is preserved: an in-box <xref> to a box-local id resolves
+  //    (qualified in lockstep with the id); an OUTBOUND <xref> to a document label is left
   //    as the document anchor, NOT qualified.
   {
-    const html = render('<section #sec:m | Methods>\nBody.\n\n<minipage #mp:r |\n<fig #fig:y src=x.png | Local.>\nSee <ref @fig:y> and <ref @sec:m>.\n>');
+    const html = render('<section #sec:m | Methods>\nBody.\n\n<minipage #mp:r |\n<fig #fig:y src=x.png | Local.>\nSee <xref @fig:y> and <xref @sec:m>.\n>');
     assertNoDuplicateIds(html, 'minipage in-box + outbound refs');
     assert.ok(html.includes('href="#mp-r-fig:y"'), 'in-box ref is qualified to the box-local id');
     assert.ok(html.includes('href="#sec:m"'), 'outbound ref keeps the document anchor (seal preserved)');
@@ -71,14 +71,14 @@ export function run() {
 
   // 6) Unit: qualifyScopeIds acts on the RESOLVED MDAST. A colon-id'd element is qualified on
   //    node.id (so a <table>/<csv> handler later bakes the qualified id straight into its raw
-  //    HTML — no regex over the serialized string); an in-box reference (here a __ref-marker's
+  //    HTML — no regex over the serialized string); an in-box reference (here a __xref-marker's
   //    kwargs.targetId) is rewritten in lockstep; and a node's STRING content (an <svg> body,
   //    opaque DSL) is NOT descended, so an SVG-internal id is left intact — the documented
   //    boundary (SVG marker/clip ids are referenced by url(#id) we don't track).
   {
     const body = [
       { type: 'enscribeTag', tagname: 'table', id: 'tbl:x', kwargs: {}, content: '' },
-      { type: 'enscribeTag', tagname: '__ref-marker', kwargs: { targetId: 'tbl:x', text: 'Table 1' } },
+      { type: 'enscribeTag', tagname: '__xref-marker', kwargs: { targetId: 'tbl:x', text: 'Table 1' } },
       { type: 'enscribeTag', tagname: 'svg', id: 'fig:s', content: '<marker id="arrow"></marker>' },
     ];
     qualifyScopeIds(body, 'box');
@@ -92,7 +92,7 @@ export function run() {
   //    same nested example repeated down an assembled book stays unique. The inner box's own id
   //    also gets the outer prefix (two outer boxes each holding an <minipage #mp:i> won't collide).
   {
-    const html = render('<minipage #mp:o |\nOuter<note | o.>.\n\n<minipage #mp:i |\n<fig #fig:z src=x.png | inner.>\nInner<note | i.>.\nSee <ref @fig:z>.\n>\n>');
+    const html = render('<minipage #mp:o |\nOuter<note | o.>.\n\n<minipage #mp:i |\n<fig #fig:z src=x.png | inner.>\nInner<note | i.>.\nSee <xref @fig:z>.\n>\n>');
     assertNoDuplicateIds(html, 'nested minipages');
     assert.ok(html.includes('id="mp-o-mp-i-note-1"'), 'an inner-box id is double-prefixed (outer-inner)');
     assert.ok(html.includes('id="mp-o-mp:i"'), "the inner box's own id gets the outer prefix");
@@ -101,9 +101,9 @@ export function run() {
 
   // 8) End-to-end raw-HTML path: a colon-id'd data table inside a box emits its id INSIDE the
   //    <table>/<csv> raw-HTML escape hatch. Qualifying node.id before conversion (case 6) lands
-  //    the box-unique id in that raw string, and an in-box <ref> to it resolves to the same id.
+  //    the box-unique id in that raw string, and an in-box <xref> to it resolves to the same id.
   {
-    const html = render('<minipage #mp:t |\n<table #tab:x csv | a,b\n1,2>\nSee <ref @tab:x>.\n>');
+    const html = render('<minipage #mp:t |\n<table #tab:x csv | a,b\n1,2>\nSee <xref @tab:x>.\n>');
     assertNoDuplicateIds(html, 'colon-id table inside a box');
     assert.ok(/\sid="mp-t-tab:x"/.test(html), "the raw-HTML table id is scope-qualified");
     assert.ok(html.includes('href="#mp-t-tab:x"'), 'an in-box ref into the raw table id is rewritten in lockstep');

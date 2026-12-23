@@ -43,12 +43,12 @@ export function run_tests() {
   assert.equal((html.match(/iVBORw0KGgo/g) || []).length, 1,
     'base64 payload appears exactly once (declaration stripped, not duplicated)');
 
-  // 3. The placed figure adopts the asset id, is numbered, and the <ref> resolves
+  // 3. The placed figure adopts the asset id, is numbered, and the <xref> resolves
   //    to that number (the declaration did not consume the figure counter).
   assert.deepEqual(figureIds, ['fig:scatter'], 'placed figure adopts the asset id');
   assert.deepEqual(labels, ['1.'], 'one figure, numbered 1 (no number consumed by the declaration)');
   assert.ok(/<a [^>]*href="#fig:scatter"[^>]*>figure 1<\/a>/.test(html),
-    'the <ref @fig:scatter> resolves to "figure 1" linking the placed figure');
+    'the <xref @fig:scatter> resolves to "figure 1" linking the placed figure');
 
   // 4. An unresolved @id renders a visible __asset-error, never a raw @-src <img>.
   assert.ok(/class="enscribe-asset-error"/.test(html), 'unresolved @id renders an __asset-error block');
@@ -95,7 +95,7 @@ export function run_tests() {
     assert.equal((pbody.match(/data:image\/png;base64,iVBORw0KGgo/g) || []).length, 2,
       'both logo placements render the image');
     assert.ok(/<a [^>]*href="#fig:logo"[^>]*>figure \d+<\/a>/.test(pbody),
-      'the <ref @fig:logo> resolves to the first placement (the adopted anchor)');
+      'the <xref @fig:logo> resolves to the first placement (the adopted anchor)');
     assert.ok(!/<img\b[^>]*\bsrc="@/.test(pbody), 'no raw @-src <img> leaked');
 
     // The run says the page's one asset warning (#862), and nothing else.

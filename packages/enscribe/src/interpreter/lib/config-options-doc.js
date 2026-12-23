@@ -73,7 +73,7 @@ export const CONFIG_OPTIONS_DOC = [
     description: 'Whether to number minipages (their own "Minipage N" count): true numbers every minipage, false none. With no setting, those with a label are numbered: an element is numbered by its own flag (+numbered / -numbered), then by this setting, then by its label.' },
   { key: 'number-sections', family: 'Numbering', type: 'boolean', values: null, default: 'off', scope: 'all',
     gear: { label: 'Sections' },
-    description: 'Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with <config number-sections>. A <ref> to an unnumbered heading shows its title.' },
+    description: 'Hierarchical heading numbering (1, 1.1, 1.1.1). Off by default for ALL document types (#246/core) — opt in with <config number-sections>. A <xref> to an unnumbered heading shows its title.' },
   { key: 'number-depth', family: 'Numbering', type: 'valued', values: 'a non-negative integer (heading level)', default: 'all levels', scope: 'all',
     gear: { label: 'Depth limit', options: ['1', '2', '3', '4', '5', '6'] },
     description: 'Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa.' },
@@ -173,16 +173,16 @@ export const CONFIG_OPTIONS_DOC = [
 ].filter((e) => !e.skip);
 
 /** The wildcard <config> kwarg prefix, documented once as a pattern (it is not a fixed key —
- *  any `ref-prefix-<type>` is accepted). */
+ *  any `xref-prefix-<type>` is accepted). */
 export const CONFIG_WILDCARD_DOC = {
-  pattern: 'ref-prefix-<type>',
-  // Numbering, not Citations: ref-prefix-* overrides the CROSS-reference label word for a
-  // numbered float (ref-prefix-eqn = "Eq."), consumed by ref-resolution.js — it is unrelated
+  pattern: 'xref-prefix-<type>',
+  // Numbering, not Citations: xref-prefix-* overrides the CROSS-reference label word for a
+  // numbered float (xref-prefix-eqn = "Eq."), consumed by xref-resolution.js — it is unrelated
   // to <cite>/bibliography. It sits beside the float counters it labels.
   family: 'Numbering',
   type: 'valued',
-  values: 'any text (e.g. ref-prefix-fig = "Fig.")',
+  values: 'any text (e.g. xref-prefix-fig = "Fig.")',
   default: 'the type’s built-in prefix',
   scope: 'all',
-  description: 'Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. ref-prefix-eqn, ref-prefix-tab), not a fixed key.',
+  description: 'Override the cross-reference label prefix for a float type — a wildcard pattern (e.g. xref-prefix-eqn, xref-prefix-tab), not a fixed key.',
 };

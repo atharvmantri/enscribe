@@ -138,7 +138,7 @@ export function run_tests() {
 
   // ── #433: a website book `<item src>` carries a TRAILING interstitial → it renders on the book's LAST
   //    chapter page (the deepest-open-container, "as if typed at the end of that chapter"), no longer
-  //    dropped/warned; a cross-page <ref> into it resolves to that page. (Reuses the routing-invariant
+  //    dropped/warned; a cross-page <xref> into it resolves to that page. (Reuses the routing-invariant
   //    corpus as the on-disk book + pages; the routing gate itself proves the id-ownership half.)
   {
     const dir = join(REPO_ROOT, 'test', 'routing-invariant', 'website-book-interstitial');
@@ -153,7 +153,7 @@ export function run_tests() {
       '#433: the book-interstitial warn-and-drop is gone (the content is placed, not flagged)');
     const other = [...pages.entries()].find(([k]) => /other/.test(k))?.[1] || '';
     assert.ok(/href="[^"]*#fig:websiteinter"/.test(other),
-      '#433: a cross-page <ref> into the interstitial resolves to a real href on the owning chapter page (not not-found)');
+      '#433: a cross-page <xref> into the interstitial resolves to a real href on the owning chapter page (not not-found)');
     console.log('PASS: #433 — a website book-item interstitial renders on the last chapter; cross-page ref resolves');
   }
 

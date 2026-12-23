@@ -18,13 +18,13 @@ const SERVED = {
   // A website: an article that points at another page and includes a file, the page it points at, and a page
   // written inside the main file.
   'site.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item | Notes>\n\nWritten in the main file.\n\n<item src="bk" | Book>\n\n</nav>\n',
-  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\nSee <ref @sec:far> and <a two | the other page>.\n\n<include src="part.emd" />\n\nChange me.\n',
+  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\nSee <xref @sec:far> and <a two | the other page>.\n\n<include src="part.emd" />\n\nChange me.\n',
   'one/part.emd': 'Words of an included file.\n',
   'two/index.emd': '<meta type=article slug=two>\n<title | Two>\n</meta>\n\n<section #sec:far numbered | Far away>\n\nText.\n',
   // A book, alone and as a page of the site: its first chapter points at the second, at another page, and has a
   // section of its own. One chapter's file is missing.
   'bk/index.emd': '<meta type=book slug=bk>\n<title | The Book>\n</meta>\n\n<config back-to-top />\n\n<chapter src=c1.emd />\n\n<chapter src=c2.emd />\n',
-  'bk/c1.emd': '<meta title="First" />\n\nSee <ref @sec:second>, <ref @sec:far> and <a one | page one>.\n\n<section #sec:first | Alpha>\n\nChange me.\n',
+  'bk/c1.emd': '<meta title="First" />\n\nSee <xref @sec:second>, <xref @sec:far> and <a one | page one>.\n\n<section #sec:first | Alpha>\n\nChange me.\n',
   'bk/c2.emd': '<meta title="Second" />\n\n<section #sec:second | Beta>\n\nText.\n',
   // A book with no lists beside the text but the one of a chapter's sections, which its first chapter lacks.
   'bare.emd': '<meta type=book>\n<title | Bare>\n</meta>\n\n<config chapter-nav=false />\n\n<chapter src=b1.emd />\n\n<chapter src=b2.emd />\n',
@@ -452,7 +452,7 @@ export async function run() {
     assert.ok(preview.textContent.includes('It is changed.'));
     assert.deepEqual(links().sort(), before.sort(), '#718: after a change, references and links to other pages are what reading shows');
     assert.ok(preview.textContent.includes('Words of an included file.'), 'and so is an included file (#694)');
-    assert.ok(!preview.querySelector('[class*="ref-error"]'), 'with nothing flagged as missing');
+    assert.ok(!preview.querySelector('[class*="xref-error"]'), 'with nothing flagged as missing');
     const go = async (slug) => { root.querySelector(`a[href^="?page=${slug}"]`).click(); await settle(); };
     await go('two');
     assert.deepEqual([inForce(), s.text === SERVED['two/index.emd'], status().textContent, s.destroys], ['side', true, '', 1], 'another page opens in the same state, with its own source and no word of the last page\'s change');

@@ -226,7 +226,7 @@ const SEMANTIC_FAMILIES = new Set([
   }
   check(`every html_key names a setting of its entry (bad: ${badKey.join(', ') || 'none'})`, badKey.length === 0);
   check(`html_words has the one value "arguments" (bad: ${badWords.join(', ') || 'none'})`, badWords.length === 0);
-  check('the reference names its key in HTML, and the citation its words', VOCABULARY.ref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
+  check('the reference names its key in HTML, and the citation its words', VOCABULARY.xref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
 }
 
 // list_element (SPEC.md, "Where a list tag's list stands on today's page"): the two list tags name an element of

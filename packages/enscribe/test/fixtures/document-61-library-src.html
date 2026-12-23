@@ -496,18 +496,18 @@ a:visited {
 }
 
 /* Resolved cross-reference: styled as a link. */
-a.ref {
+a.xref {
   color: var(--enscribe-link);
   text-decoration: none;
   font-style: normal;
 }
 
-a.ref:hover {
+a.xref:hover {
   text-decoration: underline;
 }
 
 /* Unresolved cross-reference: error color, wavy underline. */
-a.ref-error {
+a.xref-error {
   color: var(--enscribe-error);
   text-decoration: underline;
   text-decoration-style: wavy;
@@ -537,7 +537,7 @@ cite.cite-error {
  * The always-render contract's visible residue, styled as a DELIBERATE diagnostic (not broken text):
  * the inline ??…?? recovery markers and the block ⚠ [role=alert] errors. Every color derives from the
  * dark-aware --enscribe-error / --enscribe-bg-subtle / --enscribe-border tokens, so both the light and
- * dark variants read correctly with NO new token. (ref-error / cite-error / import-error above already
+ * dark variants read correctly with NO new token. (xref-error / cite-error / import-error above already
  * carry the error color; these rules bring the rest of the family up to the same legible standard.) */
 
 /* Inline recovery markers (??parse: …??, ??tag: …??): a faint boxed, monospaced diagnostic token so
@@ -1598,7 +1598,7 @@ note-list > ol > li {
 
 /* ── #438: dark-variant hover-preview tooltip ────────────────────────────────────────────────────
  * The Tippy `light-border` theme hardcodes a light box (#fff / #333 / a light border + a white arrow),
- * so a dark-mode reader who hovers a <ref>/<cite> gets a light tooltip on a dark page. We follow the
+ * so a dark-mode reader who hovers a <xref>/<cite> gets a light tooltip on a dark page. We follow the
  * page variant WITHOUT re-implementing Tippy's per-placement arrow geometry: four tooltip-local custom
  * properties default to light-border's own values (so light mode is unchanged), and the two dark scopes
  * — mirroring default.css's `@media (prefers-color-scheme: dark) :root:not([data-theme-variant="light"])`
@@ -1651,7 +1651,7 @@ note-list > ol > li {
  *
  * Attaches Tippy.js tooltips to:
  *   - <sup data-note-id="..."> note markers (showing note content)
- *   - <a class="ref" href="#..."> cross-reference links (showing the target element)
+ *   - <a class="xref" href="#..."> cross-reference links (showing the target element)
  *   - <cite class="cite" data-keys="..."> citation markers (showing bib entries)
  *
  * Each preview reads its target when it is shown, not when the page starts: a diagram is drawn later
@@ -1732,7 +1732,7 @@ note-list > ol > li {
    * @param {Element} targetEl  The element pointed to by a ref link.
    * @returns {string}  HTML string to use as tooltip content.
    */
-  function getRefTargetContent(targetEl) {
+  function getXrefTargetContent(targetEl) {
     var tagName = targetEl.tagName.toLowerCase();
     if (tagName === 'display-math') return getEquationContent(targetEl);
     if (tagName === 'figure') return getFigureContent(targetEl);
@@ -1766,22 +1766,22 @@ note-list > ol > li {
   }
 
   /**
-   * Attach a Tippy tooltip to an <a class="ref"> cross-reference link.
+   * Attach a Tippy tooltip to an <a class="xref"> cross-reference link.
    * The tooltip shows the content of the element the ref points to.
    * Refs pointing to missing targets are silently skipped.
    *
-   * @param {Element} linkEl  The <a class="ref" href="#..."> element.
+   * @param {Element} linkEl  The <a class="xref" href="#..."> element.
    */
-  function attachRefTooltip(linkEl) {
-    // -preview opt-out: ref-resolution.js / handlers/ref.js stamp
-    // data-no-preview="true" when the author wrote -preview on the <ref>.
+  function attachXrefTooltip(linkEl) {
+    // -preview opt-out: xref-resolution.js / handlers/xref.js stamp
+    // data-no-preview="true" when the author wrote -preview on the <xref>.
     if (linkEl.getAttribute('data-no-preview') === 'true') return;
     var href = linkEl.getAttribute('href');
     if (!href || href.charAt(0) !== '#') return;
     var targetId = href.slice(1);
     var targetEl = document.getElementById(targetId);
     if (!targetEl) return;
-    var content = getRefTargetContent(targetEl);
+    var content = getXrefTargetContent(targetEl);
     if (!content) return;
     var maxWidth = (function() {
       var t = targetEl.tagName.toLowerCase();
@@ -1791,7 +1791,7 @@ note-list > ol > li {
     })();
     tippy(linkEl, {
       content: content,
-      onShow: function (tip) { tip.setContent(getRefTargetContent(targetEl)); },
+      onShow: function (tip) { tip.setContent(getXrefTargetContent(targetEl)); },
       allowHTML: true,
       interactive: false,
       placement: 'top',
@@ -1817,9 +1817,9 @@ note-list > ol > li {
     if (keys.length === 0) return '';
 
     var items = keys.map(function(key) {
-      var refEl = document.getElementById('ref-' + key);
-      if (refEl) {
-        return '<li>' + refEl.innerHTML + '</li>';
+      var xrefEl = document.getElementById('ref-' + key);
+      if (xrefEl) {
+        return '<li>' + xrefEl.innerHTML + '</li>';
       }
       return '<li class="cite-missing"><em>' + key + '</em> (not in bibliography)</li>';
     });
@@ -1850,7 +1850,7 @@ note-list > ol > li {
 
   function init() {
     document.querySelectorAll('sup[data-note-id]').forEach(attachNoteTooltip);
-    document.querySelectorAll('a.ref[href^="#"]').forEach(attachRefTooltip);
+    document.querySelectorAll('a.xref[href^="#"]').forEach(attachXrefTooltip);
     document.querySelectorAll('cite.cite').forEach(attachCiteTooltip);
   }
 

@@ -20,7 +20,7 @@
 //             converted via `mathml-to-latex`.
 //   Slice 4 — figures (<fig> → <fig>), tables (<table-wrap> → <table>, CSV),
 //             cross-references (<xref ref-type="fig|table|disp-formula|sec"> →
-//             <ref @prefix:id>), and footnotes (<fn> inlined into <note> at its
+//             <xref @prefix:id>), and footnotes (<fn> inlined into <note> at its
 //             <xref ref-type="fn"> marker). Referenceable ids gain the Enscribe
 //             colon-prefix so they resolve and number.
 //   Slice 5 — the theorem family (<statement content-type="X"> → <theorem> /
@@ -817,9 +817,9 @@ const XREF_TYPE_TO_PREFIX = {
   sec: idPrefixOf('section'),
 };
 
-/** A `<ref @target>` node (parser shape: atRefs holds the target, content null). */
-function refNode(target) {
-  return { ...makeTag('ref'), atRefs: [target], content: null };
+/** A `<xref @target>` node (parser shape: atRefs holds the target, content null). */
+function xrefNode(target) {
+  return { ...makeTag('xref'), atRefs: [target], content: null };
 }
 
 /**
@@ -966,7 +966,7 @@ function buildHtmlGrid(table) {
  * Serialize a grid back to escape-hatch HTML for `node.content` (the `.emd`
  * payload): real `<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>` layout tags with span /
  * align attributes, and each cell's converted inline as Enscribe *source*
- * (`<$…$>`, `<cite @k>`, `<ref @id>`, `<note | …>`) escaped as HTML text — so the
+ * (`<$…$>`, `<cite @k>`, `<xref @id>`, `<note | …>`) escaped as HTML text — so the
  * `.emd` carries the full table with no raw JATS. (#108: the stampHtmlTable
  * pipeline plugin re-parses exactly this content on render and re-resolves the
  * cells — the escaped inline source is entity-decoded and re-parsed to mdast.)
@@ -1409,17 +1409,17 @@ function convertInline(children) {
       }
       // Footnote marker → an inline <note> carrying the <fn> body.
       if (refType === 'fn') { out.push(...inlineFootnote(c)); continue; }
-      // Theorem-family cross-reference → <ref @prefix:id> (prefix recovered from
+      // Theorem-family cross-reference → <xref @prefix:id> (prefix recovered from
       // the pre-collected statement-id map, since ref-type="statement" is shared).
       if (refType === 'statement') {
         const target = resolveStatementTarget((c.attributes.rid || '').trim());
-        if (target) { out.push(refNode(target)); continue; }
+        if (target) { out.push(xrefNode(target)); continue; }
       }
-      // Figure / table / equation / section cross-reference → <ref @prefix:id>.
+      // Figure / table / equation / section cross-reference → <xref @prefix:id>.
       const prefix = XREF_TYPE_TO_PREFIX[refType];
       if (prefix) {
         const target = prefixId((c.attributes.rid || '').trim(), prefix);
-        if (target) { out.push(refNode(target)); continue; }
+        if (target) { out.push(xrefNode(target)); continue; }
       }
       // Unknown ref-type. Keep the visible link text, drop the marker.
       noteDropped(`xref(${refType || '?'})`, c);

@@ -945,30 +945,30 @@ required to).
 
 ## 12. Cross-references and citations — `RQ-XREF`
 
-**What it is.** `<ref @id>` resolves to a clickable link to a numbered element;
+**What it is.** `<xref @id>` resolves to a clickable link to a numbered element;
 `<cite @key>` resolves to a citation marker tied to the bibliography.
 
 **Expected markup:**
 
 ```html
-<a href="#fig:priority" class="ref">figure 3</a>
-<a href="#eqn:bogus" class="ref-error">??ref: eqn:bogus??</a>
+<a href="#fig:priority" class="xref">figure 3</a>
+<a href="#eqn:bogus" class="xref-error">??xref: eqn:bogus??</a>
 <cite class="cite" data-keys="Smith2020">(Smith 2020)</cite>
 <cite class="cite-error" data-keys="bogus">??cite: bogus??</cite>
 ```
 
 **Markup predicates:**
 
-- **`RQ-XREF-M1`** — a resolved ref renders `<a href="#id" class="ref">TEXT</a>`.
-  The `-link` flag renders `<ref>TEXT</ref>` instead (no anchor).
+- **`RQ-XREF-M1`** — a resolved ref renders `<a href="#id" class="xref">TEXT</a>`.
+  The `-link` flag renders `<xref>TEXT</xref>` instead (no anchor).
 - **`RQ-XREF-M2`** — resolved ref text is `{prefix-word} {number}` for a known
   id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`,
   `listing 1` for code), the bare number for an unknown prefix, and the id's
   label-tail for an unnumbered target. The prefix word is config-overridable per
-  document (`ref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is
+  document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is
   chapter-prefixed (§15).
 - **`RQ-XREF-M3`** — an unresolved ref renders
-  `<a href="#id" class="ref-error">??ref: id??</a>` — visible in output, so
+  `<a href="#id" class="xref-error">??xref: id??</a>` — visible in output, so
   authors see broken references immediately.
 - **`RQ-XREF-M4`** — a resolved citation renders `<cite class="cite"
   data-keys="…">` wrapping the CSL-formatted marker; an unresolved citation
@@ -976,8 +976,8 @@ required to).
 
 **Stylesheet predicates:**
 
-- **`RQ-XREF-S1`** — `a.ref` renders as a link (link colour, no wavy underline);
-  `a.ref-error` renders in the error colour with a wavy underline and
+- **`RQ-XREF-S1`** — `a.xref` renders as a link (link colour, no wavy underline);
+  `a.xref-error` renders in the error colour with a wavy underline and
   `cursor: help`.
 - **`RQ-XREF-S2`** — `cite.cite` renders `cursor: pointer` (signalling the
   hover-preview affordance); `cite.cite-error` renders in the error colour.
@@ -1151,7 +1151,7 @@ cross-references, and edited-volume (per-chapter) authorship.
   cross-reference resolving to it — a caption reading `Figure 1.3.` is referred
   to as `figure 1.3`, never as a bare `Figure 3.` — so captions and references
   agree. This agreement is output-target-independent: it holds both in the HTML
-  rendering (the caption/label and the `<a class="ref">` cross-reference both
+  rendering (the caption/label and the `<a class="xref">` cross-reference both
   carry the chapter-prefixed number) and in the JATS export (the `<label>` on
   the `<fig>` / `<table-wrap>` / `<disp-formula>` / `<statement>` and the
   `<xref>` resolving to it both carry it). In no output target does a target's

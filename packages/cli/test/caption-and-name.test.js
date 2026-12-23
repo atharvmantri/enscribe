@@ -224,7 +224,7 @@ export function run_tests() {
     assert.match(cap, /<a href="https:\/\/example.org">a link<\/a>/);
   });
   check('reading', 'a reference in a table\'s caption from an attribute reaches its target', () => {
-    const { html } = render(`${tableWith('See <ref @fig:b>.')}\n<fig #fig:b src=b.png | B.>\n`);
+    const { html } = render(`${tableWith('See <xref @fig:b>.')}\n<fig #fig:b src=b.png | B.>\n`);
     assert.match(inner(html, ['caption']), /<a [^>]*href="#fig:b"[^>]*>[^<]*1/);
   });
   check('reading', 'a citation in a table\'s caption from an attribute reaches the list of references', () => {
@@ -315,7 +315,7 @@ export function run_tests() {
     assert.strictEqual(alt(render('<fig #fig:x src=x.png | A caption that runs\nacross two lines.>\n').html), 'A caption that runs across two lines.');
   });
   check('plain', 'an image\'s description from its caption: a reference gives the words it prints, a note none', () => {
-    const { html } = render('<fig #fig:a src=a.png | Beside <ref @fig:b> here.<note | n>>\n\n<fig #fig:b src=b.png | B.>\n');
+    const { html } = render('<fig #fig:a src=a.png | Beside <xref @fig:b> here.<note | n>>\n\n<fig #fig:b src=b.png | B.>\n');
     const printed = /<a [^>]*href="#fig:b"[^>]*>([^<]*)<\/a>/.exec(html)?.[1];
     assert.ok(printed, html);
     assert.strictEqual(alt(html), `Beside ${printed} here.`);

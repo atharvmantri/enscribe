@@ -98,7 +98,7 @@ Concrete beats abstract. Here is a short Enscribe fragment:
 
 We minimise the loss $\mathcal{L}(\theta)$ on a held-out
 split.<note | The split is stratified by class.> The procedure
-is summarised in <ref @fig:flow>.
+is summarised in <xref @fig:flow>.
 
 <fig #fig:flow src="flow.svg" | The calibration workflow.>
 ```>

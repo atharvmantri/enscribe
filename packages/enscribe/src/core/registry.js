@@ -17,7 +17,7 @@
 //   data     — caller-supplied payload
 //
 // Entries whose id contains ":" are also indexed in the cross-type label index
-// so that ref-resolution can look them up without knowing the type.
+// so that xref-resolution can look them up without knowing the type.
 //
 // The registry is created fresh per document via createRegistry(). It is not a
 // module-level singleton — callers own the lifecycle.
@@ -166,12 +166,12 @@ export function createRegistry({ onCollision } = {}) {
  * Build a ONE-WAY read-through registry over a parent registry. Two consumers: #115,
  * minipage outbound refs (the parent is the enclosing document's registry); and #300,
  * the static-website composition's per-page numbering, where the parent is a hand-rolled
- * findByLabel-only stub over the merged SITE registry (so a cross-page `<ref>` reads its
+ * findByLabel-only stub over the merged SITE registry (so a cross-page `<xref>` reads its
  * target's native number). It wraps a FRESH child registry: every WRITE (assign / number /
  * reset) and every enumeration (entries / lookup) is child-local, so the child's
  * labels and counters never touch the parent — the seal (private numbering,
  * inbound-forbidden) is preserved. Only `findByLabel` reads through: the child's
- * own labels shadow, then the parent is consulted on a miss, so a body `<ref>` to
+ * own labels shadow, then the parent is consulted on a miss, so a body `<xref>` to
  * a DOCUMENT label resolves (outbound) while the parent is never mutated. The
  * parent may itself be a read-through registry (nested minipages), so the
  * fall-through chains up through every enclosing scope.
@@ -180,7 +180,7 @@ export function createRegistry({ onCollision } = {}) {
  * closure with no enumerate/seed API, so the parent's labels cannot be copied in;
  * delegating findByLabel to the live parent object is the only way to read them
  * without ever writing to it (registry.js findByLabel is the single method
- * ref-resolution calls).
+ * xref-resolution calls).
  *
  * @param {object} parent - the parent. `findByLabel` is the ONLY method called on it (read on a
  *   child miss), so the parent may be a full registry OR a duck-typed `{ findByLabel }` stub (the

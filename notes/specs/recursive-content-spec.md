@@ -11,7 +11,7 @@ Before recursive parsing, a named-tag node looks like:
   type: "enscribeTag",
   tagname: "aside",
   contentHandler: "default",
-  content: "Text with <ref fig:elephant> and *emphasis*."
+  content: "Text with <xref fig:elephant> and *emphasis*."
   // ... attributes
 }
 ```

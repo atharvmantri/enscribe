@@ -29,6 +29,7 @@
 import rehypeFormat from 'rehype-format';
 import { EXHIBIT_LABELS } from './frameable.js';
 import { STATEMENT_LABELS } from '../handlers/theorem.js';
+import { XREF_ELEMENT } from '../handlers/xref.js';
 
 /**
  * Enscribe custom elements that render INLINE in prose. These — and ONLY these — are presented
@@ -57,8 +58,8 @@ export const ENSCRIBE_INLINE_ELEMENTS = new Set([
   ...STATEMENT_LABELS,
   // ToC / nav chrome (lib/toc.js), the margin sidenote (lib/sidenotes.js)
   'toc-num', 'toc-title', 'nav-label', 'book-home-title', 'chapter-arrow', 'sidenote',
-  // diagnostics (parser-errors.js, strict-mode.js) and the unlinked cross-ref (ref.js)
-  'parse-error', 'tag-error', 'md-flag', 'ref',
+  // diagnostics (parser-errors.js, strict-mode.js) and the unlinked cross-ref (xref.js)
+  'parse-error', 'tag-error', 'md-flag', XREF_ELEMENT,
 ]);
 
 /**

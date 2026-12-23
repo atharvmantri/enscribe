@@ -27,7 +27,7 @@
 //                            <data> is render-suppressed (storage-hosts → null at
 //                            toHast) but numbering still WALKS it, so an un-stripped
 //                            declaration would consume a figure number and a
-//                            <ref @id> would resolve to that suppressed declaration
+//                            <xref @id> would resolve to that suppressed declaration
 //                            instead of the placed figure (#190 Phase 0).
 //
 //   enscribeAssetResolution — a body <fig> whose src begins with @ resolves from the
