@@ -94,10 +94,12 @@ export function rootNames() {
  *
  * @param {string} text - the file
  * @param {{ file?: import('vfile').VFile }} [options] - the run's file, which the messages go on
- * @returns {{ tree: import('mdast').Root, nodes: object[] }}
+ * @returns {{ tree: import('mdast').Root, nodes: object[], hast: import('hast').Root }} the tree, the numbered elements
+ *   and texts, and the file as HTML, which the numbered nodes are part of (a built file is written from it)
  */
 export function readHtmlDocument(text, options = {}) {
-  return readElements(fromHtml(text), options);
+  const hast = fromHtml(text);
+  return { ...readElements(hast, options), hast };
 }
 
 /**
@@ -150,6 +152,8 @@ function findRoot(node) {
 }
 
 /** What the reader leaves out: a comment, and the parts Enscribe adds to a built file (written compartments, marked children). */
+// Left out: comments, and the parts Enscribe adds to a built file — every <template> (its written compartments, and an
+// author's own, whose content a browser does not show either) and each child marked data-emd-added.
 function isLeftOut(node) {
   if (node.type === 'comment' || node.type === 'doctype') return true;
   if (node.type !== 'element') return false;
@@ -373,7 +377,10 @@ function htmlElement(el, reader) {
   const children = readWords(el.children, reader);
   if (keeps) reader.keepSpaces--;
   if (forbidden) reader.forbidden--;
-  const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties: { ...el.properties }, children }, el, reader);
+  // HTML's `slot` attribute is not the author's: a built file writes it, and reading drops it (ehtml-spelling.md,
+  // "Reading a built file").
+  const { slot, ...properties } = el.properties ?? {};
+  const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties, children }, el, reader);
   if (unknown) say(reader, `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, 'unknown-tag');
   if (forbidden) say(reader, `<${el.tagName}> is not in Enscribe's vocabulary, and this document is strict: write it with a tag of the vocabulary, or take the strict flag off the root.`, node, el, 'not-in-vocabulary');
   return node;
@@ -394,6 +401,7 @@ function settingsOf(el, named, reader) {
   for (const [property, value] of Object.entries(el.properties ?? {})) {
     const name = find(htmlSchema, property).attribute;
     const text = Array.isArray(value) ? value.join(' ') : value === true ? '' : String(value);
+    if (name === 'slot') continue;   // HTML's own, written by a built file to place a child in a slot: not a setting
     if (name === 'id') out.id = text;
     else if (name === 'class') out.classes = text.split(/\s+/).filter(Boolean);
     else if (Object.hasOwn(flags, name)) out.booleans[name] = text !== 'false';
