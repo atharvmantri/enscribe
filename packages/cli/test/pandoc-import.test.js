@@ -2459,7 +2459,21 @@ export function run_tests() {
     assert.ok(figs[0].caption.includes('The flow in one pipe.') && figs[1].caption.includes('A cup, cooling.'), `each with its caption: ${JSON.stringify(figs)}`);
     const refs = tagged(tree, 'ref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
     assert.deepEqual(refs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ refs, figs })}`);
-    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures (reply 59, #838)');
+    // A chunk named fig-… with no caption is no figure to bookdown ("By default, figures have no captions"; with fig.cap a
+    // plot is "automatically labeled and numbered": bookdown's own book, "Figures"), so the figures after it keep the
+    // numbers bookdown prints (ruled 2026-12-22, reply 60). It holds on `main` before #838, and after.
+    const paper = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Flows')] } }, blocks: [
+      cellNode('fig-setup, echo=FALSE', 'library(flows)'),
+      cellNode('fig-main, fig.cap="The main plot."', 'plot(main)'),
+      cellNode('other, fig.cap="Another plot."', 'plot(other)'),
+      { t: 'Para', c: [S('See'), SP, S('Figures'), SP, S('@ref(fig:fig-main)'), SP, S('and'), SP, S('@ref(fig:other).')] },
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.equal(tagged(paper, 'fig').length, 2, `the chunk with no caption is no figure: ${JSON.stringify(tagged(paper, 'fig').map((f) => f.id))}`);
+    const page = String(renderArticleTreeFile(structuredClone(paper), { assetsDir: FIXTURES }));
+    assert.ok(/Figure 1\.\s*(?:<\/[^>]+>\s*)*The main plot\./.test(page) && /Figure 2\.\s*(?:<\/[^>]+>\s*)*Another plot\./.test(page),
+      `the page prints Figure 1 and Figure 2, as bookdown does: ${(page.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
+    assert.deepEqual([...page.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2'], 'and the references print 1 and 2');
+    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers (replies 59 and 60, #838)');
   }
 
   // Quarto's forms in an `.Rmd` are read as Quarto reads them, beside bookdown's (ruled 2026-12-22, #838; interchange.md,
@@ -2471,7 +2485,7 @@ export function run_tests() {
       { t: 'Para', c: [S('See'), SP, cite('fig-cup', 1), S('.')] },
       { t: 'Para', c: [{ t: 'Math', c: [{ t: 'DisplayMath' }, ' e = f '] }, SP, S('{#eq-own}')] },
       { t: 'Para', c: [S('See'), SP, cite('eq-own', 2), S('.')] },
-      { t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-x\nplot(1)'] },
+      { t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-x\n#| fig-cap: "A plot."\nplot(1)'] },
     ];
     const bookdownForms = () => [
       { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'cars, fig.cap="Cars."']]], 'plot(cars)'] },
@@ -2497,6 +2511,10 @@ export function run_tests() {
     const both = read('rmarkdown', [...quartoForms(), ...bookdownForms()]);
     assert.deepEqual(both, { figs: [['fig:cup', null], ['fig:x', null], ['fig:cars', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own', 'fig:cars', 'sec:methods'], cites: 0, sections: ['sec:methods'] },
       `bookdown's forms in the same file: ${JSON.stringify(both)}`);
+    // A chunk labelled fig-… with no caption: a figure in a .qmd, as Quarto renders it; a listing in an .Rmd, as bookdown
+    // reads it, so a bookdown paper keeps bookdown's figure numbers (reply 60).
+    const uncaptioned = [{ t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-y\nplot(2)'] }];
+    assert.deepEqual([read('quarto', uncaptioned).figs, read('rmarkdown', uncaptioned).figs], [[['fig:y', null]], []], 'with no caption: a figure in a .qmd, none in an .Rmd');
     // A citation whose key has none of Quarto's prefixes stays a citation, as in bookdown.
     assert.equal(read('rmarkdown', [{ t: 'Para', c: [cite('knuth1984', 1)] }]).cites, 1, 'a citation of a work stays a citation');
     // A chunk whose caption is R code makes Quarto's figure, and bookdown's reference to it reaches it, as bookdown labels

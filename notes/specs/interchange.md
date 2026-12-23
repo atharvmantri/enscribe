@@ -1348,7 +1348,8 @@ Pandoc's tree"):
   by the chunk's name, and an equation only when it has `(\#eq:…)`: labels both, so the
   rule gives bookdown's numbers (and numbers a display by a `\label` in its TeX, the one
   number added above), and the import writes no numbering setting. What an `.Rmd` writes
-  in Quarto's forms is numbered as Quarto numbers it, by its label (#838).
+  in Quarto's forms is numbered as Quarto numbers it, by its label (#838), but for a chunk
+  labelled `fig-…` with no caption, which stays a listing, as bookdown reads it (reply 60).
 - **JATS** states an element's number in its `<label>` ("Figure 1", "(1)", "Table S1"). A
   label holds a number when one of its words is a number, and every word before it begins
   with a capital ("Extended Data Fig. 1"). A number is a word that holds a digit ("1",
@@ -1849,8 +1850,13 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   the figure's now, as a chunk's header is not shown; every other option of the cell
   stays in it as written. A cell's options are its header's and its option lines'
   ("Code cells"). The row reads an `.Rmd` too, as Quarto renders one (ruled 2026-12-22,
-  #838): a `fig-` label makes a chunk a figure there, with or without bookdown's `fig.cap`;
-  a chunk with `fig.cap` and no such label is bookdown's figure ("The R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
+  #838), with one more condition, a caption (ruled 2026-12-22, reply 60): a `fig-` label
+  makes a chunk a figure there where its options give a caption (`fig-cap`, or bookdown's
+  `fig.cap`, as words or as R code); one with no caption stays a listing, as bookdown reads
+  it. bookdown numbers a chunk's figure only when it has a caption ("By default, figures have
+  no captions"; with `fig.cap` they are "automatically labeled and numbered": bookdown's own
+  book, "Figures"), so a bookdown paper keeps bookdown's figure numbers. A chunk with
+  `fig.cap` and no such label is bookdown's figure ("The R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -2253,7 +2259,11 @@ stay as typed, as Quarto shows them.
   make one figure, and are taken together. The figure is Quarto's, `fig:flow` by Quarto's
   map, and bookdown's label for it, `fig:fig-flow`, is its other label, so that
   `\@ref(fig:fig-flow)` and `@fig-flow` reach the one figure (ruled 2026-12-22, reply 59:
-  a bookdown paper that names its chunks `fig-…` keeps its references). So is every
+  a bookdown paper that names its chunks `fig-…` keeps its references). The R Markdown table
+  states Quarto's row in its own words (`rmarkdown-cell-fig`, which overrides
+  `quarto-cell-fig`): a chunk labelled `fig-…` is a figure there only where it has a caption,
+  so a chunk with none stays a listing and takes no number bookdown does not print (ruled
+  2026-12-22, reply 60). bookdown's label is the other label of every
   figure a chunk makes in an `.Rmd`, whichever row makes it: bookdown labels each so,
   whatever its caption is written as (a `fig.cap` that is R code, which bookdown's row does
   not read, too; found by the review). A reference to it is to a label the document gives,

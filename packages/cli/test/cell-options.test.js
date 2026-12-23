@@ -113,12 +113,13 @@ export function run_tests() {
       '```{r fig-nocap}', 'plot(5)', '```', '',
       'See \\@ref(fig:fig-y) and \\@ref(fig:four).', ''].join('\n') }, 'g.Rmd');
     assert.equal(rmd.code, 0, rmd.said);
-    // A fig- label makes a figure in an .Rmd too, as Quarto renders one (#838): one figure each, none inside another.
-    assert.equal([...rmd.emd.matchAll(/<fig\b/g)].length, 3, `one figure each, none inside another, a fig- label alone too:\n${rmd.emd}`);
+    // A fig- label with a caption makes a figure in an .Rmd too, as Quarto renders one (#838); one with no caption stays a
+    // listing, as bookdown reads it (reply 60): one figure each, none inside another.
+    assert.equal([...rmd.emd.matchAll(/<fig\b/g)].length, 2, `one figure each, none inside another, none for a fig- label alone:\n${rmd.emd}`);
     // The caption after the listing, as every figure with a body has it (#828: the chunk's caption read as Markdown). A
     // chunk named fig-y with bookdown's caption is Quarto's figure, fig:y, and bookdown's \@ref(fig:fig-y) reaches it.
     assert.match(rmd.emd, /<fig #fig:y>[^]*?```>\s*<caption \| Header words\.>\s*<\/fig>/, rmd.emd);
-    assert.match(rmd.emd, /<fig #fig:nocap>\s*<``` \.cell r\b[^]*?plot\(5\)/, rmd.emd);
+    assert.match(rmd.emd, /<``` \.cell r options=fig-nocap \|\s*plot\(5\)/, rmd.emd);
     assert.match(rmd.emd, /<ref @fig:y\b/, `bookdown's reference reaches the figure: ${rmd.emd}`);
     assert.match(rmd.emd, /<fig #fig:four>[^]*?```>\s*<caption \| Dash only\.>\s*<\/fig>/, rmd.emd);
     assert.ok(!/-numbered/.test(rmd.emd), rmd.emd);
