@@ -7,7 +7,8 @@
 //   1. the words shown are the same: each page's words as the browser shows them, through every compartment and
 //      slot, hidden parts left out, compared word by word;
 //   2. each link of the library's page reaches an element of the page, and the two pages hold the same links. A
-//      note's link back to its marker is the one exception, said below with its reason;
+//      note's link back to its marker reaches it too, because the marker stands in the page (ehtml-spelling.md, "In
+//      the page, what a link leads to");
 //   c. the page's own tags are the file's: the root, as the library leaves it, with the children Enscribe marked
 //      `data-emd-added` taken out, is the root the browser reads from the file;
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
@@ -17,7 +18,8 @@
 // note 1, sections 4 and 5; reply 7):
 //
 //   e. `enscribe build tea.html` writes the built file: the author's root, with its compartments written in. With
-//      JavaScript off, it shows the words the page built from tea.emd shows;
+//      JavaScript off, it shows the words the page built from tea.emd shows, and each of its links reaches an element
+//      with a box, a note's link back to its marker included;
 //   f. the library on the built file takes it over: after the page has loaded, the library runs, and nothing in the
 //      page or in any compartment is written again, and no element moves;
 //   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
@@ -46,9 +48,6 @@ const EHTML = join(HERE, '..', '..', 'enscribe', 'test', 'ehtml-examples');
 const DEFAULT_CSS = join(HERE, '..', '..', 'enscribe', 'src', 'interpreter', 'assets', 'default.css');
 const KATEX_DIST = dirname(createRequire(join(HERE, '..', '..', 'enscribe', 'package.json')).resolve('katex/dist/katex.min.css'));
 
-// A note's link back to its marker: the marker is in the note's compartment, and a link reaches no element inside a
-// compartment (ehtml-spelling.md, "In two list tags"), so on the library's page the link reaches nothing.
-const UNREACHED = [[/^#noteref-/, 'a note\'s link back to its marker, which stands in the note\'s compartment']];
 
 /** tea.html, or another example, with the engine and the library loaded after its document. */
 function withLibrary(name) {
@@ -110,14 +109,18 @@ function wordsShown(selector) {
   return shown(document.querySelector(selector)).replace(/\s+/g, ' ').trim();
 }
 
-/** In the page: every link to a place in the page, through compartments, and whether it reaches an element. */
+/**
+ * In the page: every link to a place in the page, through compartments, whether it reaches an element, and whether that
+ * element has a box.
+ */
 function linksShown(selector) {
   const links = [];
   const walk = (node) => {
     if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
     if (node.localName === 'a' && node.getAttribute('href')?.startsWith('#')) {
       const href = node.getAttribute('href');
-      links.push({ href, reaches: Boolean(document.getElementById(decodeURIComponent(href.slice(1)))) });
+      const target = document.getElementById(decodeURIComponent(href.slice(1)));
+      links.push({ href, reaches: Boolean(target), boxed: Boolean(target?.getClientRects().length) });
     }
     if (node.localName === 'slot') { node.assignedNodes({ flatten: true }).forEach(walk); return; }
     [...(node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes)].forEach(walk);
@@ -195,11 +198,11 @@ export async function run_tests() {
     const linksA = await library.eval(linksShown, root);
     const linksB = await builtPage.eval(linksShown, article);
     assert.deepEqual(linksA.map((l) => l.href).sort(), linksB.map((l) => l.href).sort(), 'the two pages hold the same links');
-    const listed = (href) => UNREACHED.find(([pattern]) => pattern.test(href));
-    const unreached = linksA.filter((l) => !l.reaches && !listed(l.href)).map((l) => l.href);
+    const unreached = linksA.filter((l) => !l.reaches).map((l) => l.href);
     assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
-    const excused = linksA.filter((l) => !l.reaches).map((l) => `${l.href} (${listed(l.href)[1]})`);
-    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, but ${excused.length}: ${excused.join('; ') || 'none'}`);
+    const backLinks = linksA.filter((l) => /^#noteref-/.test(l.href)).length;
+    assert.ok(backLinks > 0, 'the library\'s page holds a note\'s link back to its marker');
+    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, the ${backLinks} links back from a note to its marker included`);
     // Following a link scrolls to its target: the target's box comes to the top of the window, or the page scrolls as
     // far as it goes. A tag with no box of its own is scrolled to by no browser.
     await library.setViewport({ width: 760, height: 300 });
@@ -264,6 +267,12 @@ export async function run_tests() {
       assert.fail(`the built file with JavaScript off shows other words than the built page, from word ${at}:\n  built file: …${a.slice(Math.max(0, at - 8), at + 12).join(' ')}\n  built page: …${b.slice(Math.max(0, at - 8), at + 12).join(' ')}`);
     }
     console.log(`PASS: the built file of tea.html, with JavaScript off, shows the words the page built from tea.emd shows (${wordsOff.split(' ').length} words, ${written.compartments} compartments)`);
+    // Its links, with JavaScript off: each reaches an element of the page that has a box, so a browser scrolls to it.
+    const linksOff = await off.eval(linksShown, root);
+    const unboxed = linksOff.filter((l) => !l.boxed).map((l) => l.href);
+    assert.deepEqual(unboxed, [], `links of the built file, with JavaScript off, that reach no element with a box: ${unboxed.join(', ')}`);
+    assert.ok(linksOff.some((l) => /^#noteref-/.test(l.href)), 'the built file holds a note\'s link back to its marker');
+    console.log(`PASS: with JavaScript off, each of the ${linksOff.length} links of the built file reaches an element with a box, a note's link back to its marker included`);
 
     // f. The library takes the built file over: nothing written again, nothing moved.
     const takeover = await browser.page(false);

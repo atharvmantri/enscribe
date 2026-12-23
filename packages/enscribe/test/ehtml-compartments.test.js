@@ -9,9 +9,10 @@
 //     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
 //   - the facts the spec states are checked one by one: every compartment can be written in a built file; the
 //     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
-//     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
-//     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
-//     slot;
+//     a citation shows none of its words; a note shows only its marker, which Enscribe adds to the note's tag so
+//     that the note's link back reaches it, through one named slot; the list of notes and the list of references,
+//     whose tags the author did not place, each get a list tag that Enscribe adds to the root, and the root shows
+//     them through a slot;
 //   - each tag's `html_words` in the vocabulary holds on the pages of tea.html and settings.html: a tag that declares
 //     it has no slot for its words, and a tag whose words neither a slot nor its compartment shows declares it
 //     (packages/ehtml/SPEC.md; the stylesheet hides those tags until the library defines them).
@@ -46,7 +47,7 @@ function namer(nodes) {
 function describe(result, nodes) {
   const name = namer(nodes);
   const added = new Map(result.added.map((a) => [a.link, a]));
-  const shown = (link) => (added.has(link) ? `<${VOCABULARY[added.get(link).tag].html_name} data-emd-added>` : name(link, nodes));
+  const shown = (link) => (added.has(link) ? `<${added.get(link).node.tagName} data-emd-added>` : name(link, nodes));
   const tags = {};
   for (const [link, c] of [...result.tags].sort(([a], [b]) => a - b)) {
     tags[name(link, nodes)] = {
@@ -57,7 +58,7 @@ function describe(result, nodes) {
   return {
     tags,
     lists: Object.fromEntries([...result.lists].map(([link, children]) => [name(link, nodes), toHtml(children, { allowDangerousHtml: true })])),
-    added: result.added.map((a) => ({ into: name(a.into, nodes), tag: shown(a.link), children: toHtml(a.children, { allowDangerousHtml: true }) })),
+    added: result.added.map((a) => ({ into: name(a.into, nodes), added: toHtml(a.node, { allowDangerousHtml: true }) })),
     twoPlaces: result.twoPlaces.map((link) => name(link, nodes)),
     unwritable: result.unwritable.map(({ link, why }) => `${name(link, nodes)}: ${why}`),
   };
@@ -107,16 +108,27 @@ export function run() {
   assert.deepEqual(theorem.slots.map((s) => s.shows.map((l) => childOf(l)?.tagName)), [[VOCABULARY.name.html_name], [VOCABULARY.p.html_name]],
     'the theorem\'s first slot shows its name, its second its paragraph');
 
-  for (const key of ['note', 'cite']) {
-    for (const [, c] of tagOf(VOCABULARY[key].html_name)) assert.equal(c.slots.length, 0, `<${VOCABULARY[key].html_name}> shows none of its words`);
+  for (const [, c] of tagOf(VOCABULARY.cite.html_name)) assert.equal(c.slots.length, 0, `<${VOCABULARY.cite.html_name}> shows none of its words`);
+
+  // A note's marker stands in the page, where the note's link back reaches it (ehtml-spelling.md, "In the page, what a
+  // link leads to"): Enscribe adds it to the note's tag, marked, and one named slot shows it; no slot shows the words.
+  const notes = tagOf(VOCABULARY.note.html_name);
+  assert.ok(notes.length > 0, 'tea.html holds a note');
+  for (const [link, c] of notes) {
+    const marker = result.added.find((a) => a.into === link);
+    assert.ok(marker, 'Enscribe adds the note\'s marker to the note\'s tag');
+    assert.equal(marker.node.properties.id, `noteref-1`, 'the added child is the marker the note\'s link back leads to');
+    assert.ok(Object.hasOwn(marker.node.properties, 'dataEmdAdded'), 'the marker is marked as Enscribe\'s');
+    assert.deepEqual(c.slots.map((s) => [s.name, s.shows]), [['slot-1', [marker.link]]], 'one named slot shows the marker, and none of the note\'s words');
   }
 
   // tea.html places neither list tag: Enscribe adds both, the notes' and the references', in the page's order.
   const root = nodes.findIndex((el) => el?.tagName === VOCABULARY.article.html_name);
-  assert.deepEqual(result.added.map((a) => a.tag), ['endnotes', 'bibliography'], 'Enscribe adds a tag for the list of notes and one for the list of references');
-  for (const list of result.added) {
-    assert.equal(list.into, root, `the ${list.tag} tag is added to the root`);
-    assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), `the root shows the added ${list.tag} tag through a slot`);
+  const lists = result.added.filter((a) => a.into === root);
+  assert.deepEqual(lists.map((a) => a.node.tagName), [VOCABULARY.endnotes.html_name, VOCABULARY.bibliography.html_name], 'Enscribe adds a tag for the list of notes and one for the list of references');
+  for (const list of lists) {
+    assert.equal(list.into, root, `the ${list.node.tagName} tag is added to the root`);
+    assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), `the root shows the added ${list.node.tagName} tag through a slot`);
   }
   console.log('PASS: compartmentsOf — tea.html\'s compartments can all be written; figure, theorem, note, citation and the two lists as the spec says');
 
