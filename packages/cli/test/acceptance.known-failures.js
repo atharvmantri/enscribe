@@ -9,7 +9,26 @@
 // that is. Not a fault: the run says what took it.
 
 export const FAULTS = {
+  // A Quarto cell labelled as a listing (`lst-load`) loses its label (#900); a reference to a sub-figure a cell draws (#901).
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto/report.qmd': { marks: { '??xref: fig:load??': '#900', '??xref: fig:scatter-1??': '#901' } },
+  // A table made by code has no element until code runs (#353; the run says why); bookdown's theorem block is code (#700).
+  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/paper.Rmd': { marks: { '??xref: tab:rates??': '#353', '??xref: thm:cool??': '#700' }, gone: { THR1: '#700' } },
+  // bookdown's table label in a caption, `Table: (\#tab:cups) …`, is not read (#700).
+  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/report.Rmd': { marks: { '??xref: tab:cups??': '#700' } },
+  // A listing's caption (`lstlisting`, `caption={…}`) is lost; the run's line does not name it (#903).
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/paper.tex': { gone: { CCL1: '#903' } },
+  // A label on a list item is lost, so the reference to the item finds nothing (#902).
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/report.tex': { marks: { '??xref: item:one??': '#902' } },
+  // A hand-typed reference list: its citation finds no work (#750).
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/journal.tex': { marks: { '??cite: newton1701??': '#750' } },
 };
 
 export const SAID = {
+  // An author's affiliations, given in a map; the picture's `fig-alt`, among the image's attributes (#693 reads it); a
+  // passage for print only.
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto/paper.qmd': { AFFQ1: 'meta-author-map', AFFQ2: 'meta-author-map', ALTQ1: 'figure-image-attributes', PVQ1: 'quarto-passage-left-out' },
+  // The caption of an environment Enscribe does not read (`algorithm`).
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/paper.tex': { ALL1: 'latex-skipped-environment' },
+  // A figure's short caption, for a list of figures.
+  'packages/cli/test/fixtures/import-readback/real-papers/latex/report.tex': { SHR2: 'figure-short-caption' },
 };
