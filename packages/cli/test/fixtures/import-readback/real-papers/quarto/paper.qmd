@@ -127,7 +127,7 @@ Term DTQ1
 def fit(t): return t  # CODEQ1
 ```
 
-#### A deep heading H4Q1
+#### A deep heading HDQ1
 
 Words under the deep heading.\
 After a hard break HBQ1.

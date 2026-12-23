@@ -2,7 +2,7 @@
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
- "source-sha256": "52e737092c7ec9b59c5feeca78e98bc12cbb6c679aca41b598a94a4acd14544b",
+ "source-sha256": "b93d84120e7ca506b011532d46286629475d8d27cea60f98f3bb8dee721fecd9",
  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
  "tree": {
   "pandoc-api-version": [
@@ -2919,7 +2919,7 @@
     "c": [
      4,
      [
-      "a-deep-heading-h4q1",
+      "a-deep-heading-hdq1",
       [],
       []
      ],
@@ -2947,7 +2947,7 @@
       },
       {
        "t": "Str",
-       "c": "H4Q1"
+       "c": "HDQ1"
       }
      ]
     ]

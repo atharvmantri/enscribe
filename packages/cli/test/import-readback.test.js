@@ -351,6 +351,18 @@ export function run_tests() {
       assert.match(found, rule, `import read-back: the acceptance check breaks a rule without naming it: ${rule}\n${found}`);
     }
   }
+  // What the review of real-papers-guard found ("The real papers"): a marker matches as a whole word, in the page's text or
+  // a link's title, not in a picture's alt text or a script; a paper's markers include those of each file it pastes in;
+  // only the seven papers may have registry entries.
+  {
+    const gone = markersGone('CAPQ1 TITLQ1 ALTQ1 SCRQ1 KEPTQ1', '<p>TCAPQ1 KEPTQ1</p><a title="TITLQ1">x</a><img alt="ALTQ1"><script>SCRQ1</script>');
+    assert.deepEqual(gone, ['CAPQ1', 'ALTQ1', 'SCRQ1'], `import read-back: a marker is read as a whole word, in the text or a link's title only: ${JSON.stringify(gone)}`);
+    for (const [doc, marker] of [['quarto/report.qmd', 'INCQ2'], ['rmarkdown/report.Rmd', 'CHILDR3'], ['latex/report.tex', 'INPR2']]) {
+      const path = join(REPO_ROOT, 'packages/cli/test/fixtures/import-readback/real-papers', doc);
+      assert.ok(paperText(path).includes(marker), `import read-back: ${doc}'s markers include ${marker}, of a file it pastes in`);
+    }
+    assert.equal(registryProblems({ faults: { [ACCEPTANCE[0]]: { marks: { '??xref: x??': '#1' } } }, said: {} }).length, 1, 'import read-back: an acceptance paper cannot have a registry entry');
+  }
   const accepted = ACCEPTANCE.flatMap((doc) => acceptanceProblems(doc, records.find((r) => r.doc === doc)));
   for (const line of accepted) console.error(`  ACCEPTANCE: ${line}`);
   assert.equal(accepted.length, 0, `import read-back: the acceptance set: ${accepted.length} failure(s), each naming its document and its mark or marker`);
