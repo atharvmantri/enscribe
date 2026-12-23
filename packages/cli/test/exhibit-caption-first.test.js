@@ -48,7 +48,7 @@ const EXHIBITS = {
   },
   'a drawing on one line (reply 12)': {
     child: `${HEAD}<svg #fig:a viewBox="0 0 100 100" | <caption | A circle drawn in SVG>${CIRCLE}>\n`,
-    attribute: `${HEAD}<svg #fig:a viewBox="0 0 100 100" caption="A circle drawn in SVG" | ${CIRCLE}>\n`,
+    attribute: `${HEAD}<svg #fig:a viewBox="0 0 100 100" caption="A circle drawn in SVG" |${CIRCLE}>\n`,
     caption: 'A circle drawn in SVG',
   },
   'a diagram': {

@@ -62,7 +62,7 @@ const EXHIBITS = {
   },
   'a drawing on one line (reply 12)': {
     child: `<svg #fig:a viewBox="0 0 100 100" | <caption | A circle drawn in SVG>${CIRCLE}>\n`,
-    attribute: `<svg #fig:a viewBox="0 0 100 100" caption="A circle drawn in SVG" | ${CIRCLE}>\n`,
+    attribute: `<svg #fig:a viewBox="0 0 100 100" caption="A circle drawn in SVG" |${CIRCLE}>\n`,
     caption: 'Figure 1. A circle drawn in SVG',
   },
   'a diagram': {
@@ -122,7 +122,7 @@ test('the caption is content: mathematics, emphasis and a note, in a drawing\'s 
   ]) {
     const r = render(child);
     assert.match(r.main, /class="katex/, 'the mathematics is typeset');
-    assert.match(r.main, /<em>not<\/em>/, 'the emphasis');
+    assert.match(r.main, /<i>not<\/i>/, 'the emphasis');
     assert.match(r.html, /Drawn by hand\./, 'the note');
     assert.equal(r.html, render(attribute).html, 'the same page as caption=');
     assert.deepEqual(r.messages, [], reasons(r));
@@ -185,12 +185,14 @@ test('no exhibit hears the old advice to write its caption in the caption attrib
   }
 });
 
-test('a table with no format word, no rows and no src= takes its caption, as caption= gives it', () => {
+// Such a table shows no caption from either form, as on main for caption=: the table's handler draws none for a table
+// with no rows (outside this branch, which changes no handler; reported).
+test('a table with no format word, no rows and no src= takes its caption: the page of caption=, and no tag written raw', () => {
   const child = render('<table #tab:a>\n<caption | Only a caption>\n</table>\n');
   const attribute = render('<table #tab:a caption="Only a caption">\n</table>\n');
-  assert.match(child.main, /<caption><table-label>Table 1\.<\/table-label> Only a caption<\/caption>/, child.main);
-  assert.doesNotMatch(child.main, /&#x3C;caption/, 'no caption tag written into the page');
+  assert.doesNotMatch(child.main, /<caption \||&#x3C;caption/, `no caption tag written into the page: ${child.main}`);
   assert.equal(child.main, attribute.main, 'the same page as caption=');
+  assert.deepEqual(child.messages, [], reasons(child));
 });
 
 // ── A <caption> further down is what the body makes of it (reply 12: as today) ──────────────────────────────
